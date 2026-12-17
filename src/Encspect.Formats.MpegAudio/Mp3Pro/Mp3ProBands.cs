@@ -16,8 +16,10 @@ internal sealed class Mp3ProBands
 
     public const int MaxPatches = 6;
 
-    private Mp3ProBands(int[] master, int[] high, int[] low, int k0, int kx, int k2, int noiseBands, (int Source, int Count)[] patches)
+    private Mp3ProBands(int[] master, int[] high, int[] low, int k0, int kx, int k2, int noiseBands, (int Source, int Count)[] patches, int[] noiseBorders, int[] limiterBorders)
     {
+        NoiseBorders = noiseBorders;
+        LimiterBorders = limiterBorders;
         Master = master;
         High = high;
         Low = low;
@@ -46,6 +48,11 @@ internal sealed class Mp3ProBands
     public int LowBands => Low.Length - 1;
 
     public int NoiseBands { get; }
+
+    // The QMF band borders of the noise floor bands and of the limiter bands, taken from the low resolution table (docs/design/mp3pro.md; the limiter count is that of the header the tables were built for).
+    public int[] NoiseBorders { get; }
+
+    public int[] LimiterBorders { get; }
 
     // Per patch the first source band and the band count.
     public (int Source, int Count)[] Patches { get; }
@@ -128,7 +135,26 @@ internal sealed class Mp3ProBands
             return null;
         }
 
-        return new Mp3ProBands(master, high, low, k0, kx, master[^1], noise, patches);
+        int limiters = Math.Clamp(Nearest(DetMath.Log2((double)master[^1] / kx) * (header.LimiterBands switch { 0 => 1.0, 1 => 1.2, 2 => 2.0, _ => 3.0 })), 1, 12);
+        return new Mp3ProBands(master, high, low, k0, kx, master[^1], noise, patches, Divide(low, noise), Divide(low, limiters));
+    }
+
+    // Borders at the indexes of repeated division of the table's bands among the bands still to place.
+    private static int[] Divide(int[] low, int count)
+    {
+        var borders = new int[count + 1];
+        borders[0] = low[0];
+        int index = 0;
+        int remaining = low.Length - 1;
+        for (int i = 1; i <= count; i++)
+        {
+            int step = remaining / (count - i + 1);
+            index += step;
+            remaining -= step;
+            borders[i] = low[index];
+        }
+
+        return borders;
     }
 
     private static int Nearest(double x) => (int)Math.Floor(x + 0.5);

@@ -168,6 +168,82 @@ internal sealed class FrameDecoder : IFrameDecoder
         return written;
     }
 
+
+    // The core stage for a decoder that builds on the core (mp3PRO): decodes a Layer III frame from the lent buffers into planar floats at full scale 1.0, at the stream's
+    // channel count, in Planar (stride MaxFrameSamples). It writes, charges and withholds nothing. A gap before the frame starts the state again; a frame whose main data
+    // are not available leaves the state as a lost one and returns false.
+    internal bool DecodeCore(in CodedFrame frame, out int frameChannels)
+    {
+        ReadOnlySpan<byte> bytes = frame.Bytes.Span;
+        if (bytes.Length < 4)
+        {
+            throw new InvalidDataException("The frame is shorter than its header");
+        }
+
+        var header = new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(bytes));
+        if (!header.IsValid || !header.IsSameStream(_stream) || header.Layer != 3)
+        {
+            throw new InvalidDataException("The frame's version, layer or sample rate differs from the stream's");
+        }
+
+        SampleBuffers lent = _context.LentBuffers;
+        frameChannels = header.IsMono ? 1 : 2;
+        if (lent.IsEmpty || lent.Channels < frameChannels || lent.Stride < LentLayout.PerChannel)
+        {
+            throw new InvalidDataException("The frame was not walked into the lent buffers");
+        }
+
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        if (frame.FollowsGap && _state != State.Fresh)
+        {
+            Reset();
+            _state = State.Lost;
+        }
+
+        if ((lent.Narrow[LentLayout.FlagsIndex] & LentLayout.MainDataUnavailable) != 0)
+        {
+            Reset();
+            _state = State.Lost;
+            return false;
+        }
+
+        _state = State.Valid;
+        DecodeLayer3(header, bytes, lent, frameChannels);
+        int samples = header.Samples;
+        for (int n = 0; n < samples; n++)
+        {
+            if (_channels == frameChannels)
+            {
+                for (int c = 0; c < _channels; c++)
+                {
+                    _planar[(c * MaxFrameSamples) + n] = _interleaved[(n * frameChannels) + c];
+                }
+            }
+            else if (_channels == 2)
+            {
+                _planar[n] = _interleaved[n];
+                _planar[MaxFrameSamples + n] = _interleaved[n];
+            }
+            else
+            {
+                _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
+            }
+        }
+
+        return true;
+    }
+
+    internal float[] Planar => _planar;
+
+    internal const int PlanarStride = MaxFrameSamples;
+
+    // Starts the state again, as after a gap.
+    internal void Restart()
+    {
+        Reset();
+        _state = State.Lost;
+    }
+
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
 
     private void Reset()

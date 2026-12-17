@@ -43,7 +43,15 @@ internal sealed class SbrGrid
     public int NoiseEnvelopes => Envelopes == 1 ? 1 : 2;
 }
 
-internal sealed record SbrBlockComponent(int FirstBand, int Bands, int RangeCode, bool Fades);
+// Per sub-item (a band from FirstBand on): the width (4 or 5), the scale index and one signed magnitude per slot of the range (docs/design/mp3pro.md, "The element").
+internal sealed record SbrBlockComponent(int FirstBand, int Bands, int RangeCode, bool Fades)
+{
+    public int[] Widths { get; init; } = [];
+
+    public int[] Scales { get; init; } = [];
+
+    public int[][] Values { get; init; } = [];
+}
 
 // What an element holds after its header, per channel.
 internal sealed class SbrChannel
@@ -552,24 +560,34 @@ internal static class Mp3ProElement
 
             int slots = range == 3 ? 18 : 9;
             bool fades = bits.Read(1) == 1;
-            channel.Block.Add(new SbrBlockComponent(first, sub, range, fades));
+            var widths = new int[sub];
+            var scales = new int[sub];
+            var values = new int[sub][];
             for (int s = 0; s < sub; s++)
             {
                 int width = 4 + bits.Read(1);
-                bits.Read(5);
+                widths[s] = width;
+                scales[s] = bits.Read(5);
+                var row = new int[slots];
                 for (int j = 0; j < slots; j++)
                 {
-                    if (bits.Read(width - 1) != 0)
+                    int magnitude = bits.Read(width - 1);
+                    if (magnitude != 0 && bits.Read(1) == 1)
                     {
-                        bits.Read(1);
+                        magnitude = -magnitude;
                     }
+
+                    row[j] = magnitude;
                 }
 
+                values[s] = row;
                 if (bits.Overrun)
                 {
                     return false;
                 }
             }
+
+            channel.Block.Add(new SbrBlockComponent(first, sub, range, fades) { Widths = widths, Scales = scales, Values = values });
         }
 
         return !bits.Overrun;
