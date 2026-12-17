@@ -1,5 +1,5 @@
 {
- "description": "Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame 43 (counting from 0) for 80 frames, as a stream cut mid-way: the first frames' main data begin before the cut, so their elements cannot be located and they get no band replication; the first element inside the stream is judged by the first-frame gate, which it passes (Musicmatch 10 decodes the same where it opens such a file).",
+ "description": "Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame 43 (counting from 0) for 80 frames, as a stream cut mid-way: the first frame's main data begin before the cut and its element lies before the cut too, so it cannot be located and gets no band replication; the first-frame gate judges the first element inside the stream, which it passes (Musicmatch 10 decodes the same where it opens such a file).",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
