@@ -167,6 +167,7 @@ public sealed partial class OpusParser
         private readonly Queue<long> _tail = new();
         private long? _firstOffset;
         private long? _offset;
+        private long? _pageOffset;
         private bool _afterGap;
         private long? _lastPosition;
         private long _lastPositionDecoded;
@@ -577,12 +578,12 @@ public sealed partial class OpusParser
             if (_firstOffset is null)
             {
                 // A stream whose only position is the last one: a smaller position trims the end.
-                _firstOffset = _offset = packet.IsEndOfStream ? Math.Max(0, offset) : offset;
+                _firstOffset = _offset = _pageOffset = packet.IsEndOfStream ? Math.Max(0, offset) : offset;
                 _firstPositionField = packet.EndPositionField;
             }
             else if (_afterGap)
             {
-                _offset = offset;
+                _offset = _pageOffset = offset;
             }
             else if (offset != _offset && !packet.IsEndOfStream)
             {
@@ -600,11 +601,11 @@ public sealed partial class OpusParser
                 }
             }
 
-            if (_firstOffset is not null && !_afterGap && offset != _offset && !packet.IsEndOfStream)
+            if (!packet.IsEndOfStream)
             {
-                // The offset follows the page, as libopusfile's end trimming does (it measures the last page against the page before it): a packet that lasts no time
-                // in the decoders' count but is in the granule positions moves every later page by its samples once, not once per page.
-                _offset = offset;
+                // The end trimming measures the last page against the page before it, as libopusfile does: a packet that lasts no time in the decoders' count but is in
+                // the granule positions moves every later page by its samples, which the page before the last has already.
+                _pageOffset = offset;
             }
 
             _afterGap = false;
@@ -733,7 +734,7 @@ public sealed partial class OpusParser
                 return 0;
             }
 
-            long trim = _lastPositionDecoded + offset - position;
+            long trim = _lastPositionDecoded + (_pageOffset ?? offset) - position;
             Node field = _lastPositionField ?? _parent;
             if (trim < 0)
             {

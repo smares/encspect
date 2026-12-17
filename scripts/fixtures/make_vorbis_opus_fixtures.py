@@ -1313,6 +1313,24 @@ def opus_cut_last_packet():
     cut_last_page("opus-cut-last-packet", ".opus", packets, granules, opus_cuts(len(audio)), 0x0F0F0030, "Opus", 20)
 
 
+def opus_zero_frames_packet():
+    # A code 3 packet that declares no frames (RFC 6716, section 3.4, R5) in the middle of 20 ms packets, whose page granule positions still count its 20 ms, as a muxer that
+    # replaced a packet would leave them. The decoders' count gives the packet no time, so the granule positions of the pages after it are 960 above the packets' count: the
+    # end trimming of the last page is measured against the page before it (libopusfile's way), and applies.
+    good = v.opus_packet(31, 1, [140])
+    bad = bytes([(31 << 3) | 4 | 3, 0]) + bytes(40)
+    audio = [good] * 20 + [bad] + [good] * 19
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=648)
+    for k in range(22, len(granules)):
+        granules[k] += 960
+    f = single("opus-zero-frames-packet", packets, granules, [1, 1] + [10] * 4, serial=0x0F0F0042, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it "
+                     "count its 20 ms; the end trimming of the last page is measured against the page before it and applies.")
+    f.finding("opus.packet-r5", "1 packet breaks rule R5")
+    f.finding("opus.granule-inconsistent", "do not match the samples")
+    f.write()
+
+
 def vorbis_cut_mid_page():
     # The file ends inside the last page, about halfway through its body, with several whole packets before the cut: they are handed over and decoded, the packet the cut falls in is lost
     # (the rule of docs/formats/ogg.md, the same for every codec), where libogg drops the whole page.
@@ -1371,7 +1389,7 @@ FIXTURES = [
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
-    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet,
 ]
 
 
