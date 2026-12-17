@@ -25748,21 +25748,51 @@
                           "children": [
                             {
                               "name": "Patch 1",
-                              "value": "from QMF band 3, 18 bands",
+                              "value": 18,
+                              "unit": "bands",
                               "offset": 0,
-                              "length": 15444
+                              "length": 15444,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 15444
+                                }
+                              ]
                             },
                             {
                               "name": "Patch 2",
-                              "value": "from QMF band 3, 17 bands",
+                              "value": 17,
+                              "unit": "bands",
                               "offset": 0,
-                              "length": 15444
+                              "length": 15444,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 15444
+                                }
+                              ]
                             },
                             {
                               "name": "Patch 3",
-                              "value": "from QMF band 16, 5 bands",
+                              "value": 5,
+                              "unit": "bands",
                               "offset": 0,
-                              "length": 15444
+                              "length": 15444,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 16,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 15444
+                                }
+                              ]
                             }
                           ]
                         }

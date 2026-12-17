@@ -39,6 +39,81 @@ def flip(data, element, bit, fix):
         pro.fix_crc(data, element)
 
 
+# The bit at which the data of the source's element of each frame the growing fixtures change ends (the bit after its last extended data flag), counted from the first bit of the
+# element's segment, as the analyzer's report of the source reads it (the "Extended Data" nodes); the bits of the element's last byte after it are padding.
+DATA_END = {10: 62, 12: 62, 13: 62, 14: 62, 20: 62, 22: 77, 23: 77, 24: 70, 30: 64, 44: 64, 50: 66, 60: 65, 70: 63, 79: 95}
+
+
+def source_header():
+    """The 19 bits of the header of the source's first element (stereo, no extras): the header the fixtures below insert, with fields changed, into elements that have none."""
+    data = truncated(SOURCE)
+    element = pro.element_of(data, pro.segments_of(data, pro.frames_of(data))[0])
+    bits = pro.element_bits(data, element)[20:39]
+    assert len(bits) == 19 and bits[17] == 0 and bits[18] == 0
+    return bits
+
+
+def number(value, count):
+    return [(value >> k) & 1 for k in range(count - 1, -1, -1)]
+
+
+def extended_bits(count):
+    """The extended data of a channel with `count` bytes: the flag, the 4-bit count (15 and an 8-bit addition beyond it) and the bytes."""
+    bits = [1] + number(min(count, 15), 4) + (number(count - 15, 8) if count >= 15 else [])
+    for i in range(count):
+        bits += number((i * 37 + 11) & 255, 8)
+    return bits
+
+
+def edit_element(data, element, data_end, header=None, patch=None, frame_field_end=None, extended=None, extended_at=None, has_header=False):
+    """Rewrites the element with fields inserted, the later positions first so that the positions of the source's element stay valid: `extended` bytes of extended data at the flag
+    `extended_at`, the patch field(s) `patch` (3-bit values) after the frame field that ends at `frame_field_end`, and `header` (bits) at the start of the data."""
+    bits = pro.element_bits(data, element)[:data_end]
+    if extended is not None:
+        assert bits[extended_at] == 0
+        bits[extended_at:extended_at + 1] = extended_bits(extended)
+    if patch is not None:
+        bits[frame_field_end:frame_field_end] = [b for value in patch for b in number(value, 3)]
+    if header is not None:
+        bits[20:20] = header()
+    return bits, has_header or element["has_header"] or header is not None
+
+
+def header_with(extra2=None, patch=False):
+    """The source's header with the extra 2 settings (limiter bands, limiter gains, interpolation, smoothing; the extra bit stays 0) and the patch field flag as given."""
+    bits = source_header()
+    if patch:
+        bits[16] = 1
+    if extra2 is not None:
+        bands, gains, interpolation, smoothing = extra2
+        bits[18] = 1
+        bits += number(bands, 2) + number(gains, 2) + [interpolation, smoothing, 0]
+    return bits
+
+
+def inserted(**fields):
+    return lambda d, e, end: edit_element(d, e, end, **fields)
+
+
+def place(data, frames, frame, edit):
+    """Applies `edit` (which gives the element's new bits) to the element of `frame`, making room for the bytes it adds by moving the reservoir on (pro.grow)."""
+    segments = pro.segments_of(data, frames)
+    element = pro.element_of(data, segments[frame])
+    bits, has_header = edit(data, element, DATA_END[frame])
+    _, size = pro.layout(element, bits, has_header)
+    if size > element["size"]:
+        pro.grow(data, frames, element, size - element["size"])
+        element = pro.element_of(data, pro.segments_of(data, frames)[frame])
+    pro.store_bits(data, element, bits, has_header)
+
+
+def length_escape(data, element, end):
+    """Extended data on the last frame's first channel, long enough to take the element past 257 bytes, where its length field is 255 and a second byte follows."""
+    bits = pro.element_bits(data, element)[:end]
+    count = next(c for c in range(15, 270) if (12 + len(bits) - 12 + len(extended_bits(c)) - 1 + 7) // 8 >= 258)
+    return edit_element(data, element, end, extended=count, extended_at=93)
+
+
 # Each fixture: its name, the edits (frame counting from 0, what is done to the frame's element, how), and the findings it raises beyond mpeg-audio.mp3pro.
 # Bits count from the first bit of the element's segment: the 4-bit prefix, the 8-bit length, the CRC-present bit and the 7-bit CRC at bits 12 to 19, and the first bit of the
 # header or the data at bit 20. An edit that should not fail the CRC recomputes it.
@@ -63,6 +138,31 @@ FIXTURES = [
         (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (41, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
     ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    dict(name="header-extra-2", grows=True, edits=[
+        (10, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 0, interpolation 1, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((2, 0, 1, 0)))),
+        (20, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 1, interpolation 0, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 1, 0, 1)))),
+        (30, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 3, interpolation 1, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 3, 1, 1)))),
+        (50, "a header with the extra 2 fields inserted (limiter bands 0, limiter gains 2, interpolation 0, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((0, 2, 0, 0)))),
+        (60, "a header with the extra 2 fields inserted (limiter bands 3, limiter gains 2, interpolation 1, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((3, 2, 1, 1)))),
+        (70, "a header with the extra 2 fields inserted (limiter bands 1, limiter gains 2, interpolation 0, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((1, 2, 0, 0)))),
+    ], codes=[]),
+    dict(name="patch-field", grows=True, edits=[
+        (12, "a header with the patch field flag inserted and a patch field of 1 after the frame field, the CRC recomputed", inserted(header=lambda: header_with(patch=True), patch=[1], frame_field_end=35)),
+        (13, "a header like the source's inserted, which ends the patch field, the CRC recomputed", inserted(header=lambda: header_with())),
+        (22, "a header with the patch field flag inserted and a patch field of 3 after the frame field, the CRC recomputed", inserted(header=lambda: header_with(patch=True), patch=[3], frame_field_end=35)),
+        (23, "a header like the source's inserted, which ends the patch field, the CRC recomputed", inserted(header=lambda: header_with())),
+    ], codes=[]),
+    dict(name="extended-data", grows=True, edits=[
+        (14, "extended data of 3 bytes inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=3, extended_at=61)),
+        (24, "extended data of 20 bytes (the count's escape) inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=20, extended_at=69)),
+        (44, "extended data of 1 byte inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=1, extended_at=63)),
+    ], codes=[]),
+    dict(name="length-escape", grows=True, keeps_signature=False, edits=[
+        (79, "extended data of the first channel inserted in place of its flag, long enough to take the element past 257 bytes, where its length field is 255 and a second byte follows, the CRC recomputed", length_escape),
+    ], codes=[]),
+    dict(name="second-channel-failed", edits=[
+        (22, "the first bit of the second channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 56, True)),
+    ], codes=["envelope-out-of-range"]),
     dict(name="before-header", edits=[
         (0, "the header flag of the element cleared", lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
     ], codes=["before-header"]),
@@ -90,7 +190,10 @@ def derive(fixture):
     frames = pro.frames_of(source)
     segments = pro.segments_of(source, frames)
     for frame, _, edit in fixture["edits"]:
-        edit(data, pro.element_of(source, segments[frame]))
+        if fixture.get("grows"):
+            place(data, frames, frame, edit)
+        else:
+            edit(data, pro.element_of(source, segments[frame]))
     return bytes(data), frames
 
 
@@ -145,7 +248,7 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         },
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in frames],
-        "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), code, *also}),
+        "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), *([code] if code else []), *also}),
         "statistics": statistics,
     }
     result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None
@@ -241,7 +344,7 @@ def main():
             "these frames changed, each in its own way: " + "; ".join(f"frame {frame}, {text}" for frame, text, _ in fixture["edits"]) + ".")
         keeps = fixture.get("keeps_signature", True)
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
-        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0], codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
+        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."

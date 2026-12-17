@@ -43161,15 +43161,35 @@
                           "children": [
                             {
                               "name": "Patch 1",
-                              "value": "from QMF band 8, 20 bands",
+                              "value": 20,
+                              "unit": "bands",
                               "offset": 0,
-                              "length": 61127
+                              "length": 61127,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 8,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 61127
+                                }
+                              ]
                             },
                             {
                               "name": "Patch 2",
-                              "value": "from QMF band 12, 16 bands",
+                              "value": 16,
+                              "unit": "bands",
                               "offset": 0,
-                              "length": 61127
+                              "length": 61127,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 12,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 61127
+                                }
+                              ]
                             }
                           ]
                         }
