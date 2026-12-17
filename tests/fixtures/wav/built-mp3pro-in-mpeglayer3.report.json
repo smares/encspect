@@ -16014,9 +16014,19 @@
                                   "children": [
                                     {
                                       "name": "Patch 1",
-                                      "value": "from QMF band 3, 22 bands",
+                                      "value": 22,
+                                      "unit": "bands",
                                       "offset": 70,
-                                      "length": 16718
+                                      "length": 16718,
+                                      "children": [
+                                        {
+                                          "name": "Source QMF Band",
+                                          "value": 3,
+                                          "unit": "QMF band",
+                                          "offset": 70,
+                                          "length": 16718
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
