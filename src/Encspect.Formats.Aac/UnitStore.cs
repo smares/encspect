@@ -111,7 +111,7 @@ internal sealed class UnitStore
 
     // Stores the bits [0, end) of a block that its reader read without error, minus the cuts, which
     // lie in order inside it; returns where the entry starts.
-    public long AddSkeleton(ReadOnlySpan<byte> block, int start, int end, IReadOnlyList<BlockCut> cuts)
+    public long AddSkeleton(ReadOnlySpan<byte> block, int start, int end, IReadOnlyList<BlockCut> cuts, bool isRebuilt = false, bool isUnreadable = false)
     {
         int kept = end - start;
         foreach (BlockCut cut in cuts)
@@ -143,21 +143,21 @@ internal sealed class UnitStore
         }
 
         CopyBits(block, from, end - from, bits, to);
-        var head = new List<byte>(12) { 0 };
+        var head = new List<byte>(12) { (byte)((isRebuilt ? 2 : 0) | (isUnreadable ? 4 : 0)) };
         WriteVarint(head, kept);
         WriteVarint(head, cutBytes.Count);
         return Write(head, bits, cutBytes);
     }
 
     // Stores a block whole, as a block of bits from start to end.
-    public long AddWhole(ReadOnlySpan<byte> block, int start, int end)
+    public long AddWhole(ReadOnlySpan<byte> block, int start, int end, bool isRebuilt = false, bool isUnreadable = false)
     {
         int length = end - start;
         int bytes = (length + 7) >> 3;
         Span<byte> bits = bytes <= 4096 ? stackalloc byte[bytes] : new byte[bytes];
         bits.Clear();
         CopyBits(block, start, length, bits, 0);
-        var head = new List<byte>(12) { 1 };
+        var head = new List<byte>(12) { (byte)(1 | (isRebuilt ? 2 : 0) | (isUnreadable ? 4 : 0)) };
         WriteVarint(head, length);
         WriteVarint(head, 0);
         return Write(head, bits, []);
@@ -170,13 +170,14 @@ internal sealed class UnitStore
     {
         byte[] chunk = _chunks[(int)(position >> ChunkBits)];
         int at = (int)(position & (ChunkSize - 1));
-        bool whole = chunk[at++] == 1;
+        byte flags = chunk[at++];
+        bool whole = (flags & 1) == 1;
         int bits = ReadVarint(chunk, ref at);
         int cuts = ReadVarint(chunk, ref at);
         int bytes = (bits + 7) >> 3;
         var data = new ReadOnlyMemory<byte>(chunk, at, bytes);
         var cutList = new ReadOnlyMemory<byte>(chunk, at + bytes, cuts);
-        return new Entry(whole, bits, data, cutList);
+        return new Entry(whole, bits, data, cutList, (flags & 2) != 0, (flags & 4) != 0);
     }
 
     // The bits of the block an entry keeps, the ones its cuts leave out included: where the block
@@ -287,7 +288,7 @@ internal sealed class UnitStore
         }
     }
 
-    public readonly record struct Entry(bool IsWhole, int Bits, ReadOnlyMemory<byte> Data, ReadOnlyMemory<byte> Cuts);
+    public readonly record struct Entry(bool IsWhole, int Bits, ReadOnlyMemory<byte> Data, ReadOnlyMemory<byte> Cuts, bool IsRebuilt = false, bool IsUnreadable = false);
 }
 
 // A range of a raw data block that a skeleton leaves out: its kind, first bit and length, and an

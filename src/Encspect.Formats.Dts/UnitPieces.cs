@@ -4,8 +4,8 @@ namespace Encspect.Formats.Dts;
 
 // Where the units that are not one run of the file lie in it: a unit that a container hands over with stripped bytes put back (Matroska's header stripping, whose bytes come from
 // the ContentCompSettings) or put together from fragments. Such a unit is at a position of its own in the records, which is where its last piece is less the bytes before it, so
-// that it is unique and in the order of the stream; the nodes the syntax makes lie in the unit's bytes at that position, and are placed in the pieces by Place. Units of one run have
-// no entry. Written while the stream is read, read by the nodes built after it.
+// that it is in the order of the stream and, inside its last piece, the file offset; the positions of units that follow one another closely in the file overlap, so the nodes the syntax
+// makes lie in the unit's bytes at that position and are placed in the pieces with the unit named (PlaceIn), never by looking the position up. Units of one run have no entry. Written while the stream is read, read by the nodes built after it.
 internal sealed class UnitPieces
 {
     private readonly ChunkedList<long> _positions = new();
@@ -139,19 +139,25 @@ internal sealed class UnitPieces
 
     // The node as the file has it, where it lies in a unit in pieces: at the first piece's bytes it touches, to the end of the last, with Ranges where they are several; its children
     // the same, built when they are read where the node's are.
-    public Node Place(Node node)
-    {
-        if (IsEmpty || Find(node.Offset) is not (>= 0 and var index))
-        {
-            return node;
-        }
+    public Node Place(Node node) => IsEmpty || Find(node.Offset) is not (>= 0 and var index) ? node : PlaceIn(node, index);
 
+    // The node made at the unit that starts at position, placed in that unit's pieces; as made where the unit is one run of the file.
+    public Node PlaceIn(long position, Node node)
+    {
+        int index = IsEmpty ? -1 : Find(position);
+        return index >= 0 && _positions[index] == position ? PlaceIn(node, index) : node;
+    }
+
+    // A unit's positions can overlap the one before it (its position is where its last piece lies less the bytes before it, which reach back into the unit before when the blocks
+    // follow one another closely), so the children of a node are placed in the unit of the node, not in the one a position names.
+    private Node PlaceIn(Node node, int index)
+    {
         List<ByteRange> pieces = Pieces(index);
         long position = _positions[index];
         List<ByteRange> ranges = node.Length == 0 ? [] : Within(pieces, node.Offset - position, node.End - position);
-        long offset = ranges.Count > 0 ? ranges[0].Offset : Within(pieces, node.Offset - position, node.Offset - position + 1) is { Count: > 0 } one ? one[0].Offset : pieces[0].Offset;
+        long offset = ranges.Count > 0 ? ranges[0].Offset : Within(pieces, node.Offset - position, node.Offset - position + 1) is { Count: > 0 } one ? one[0].Offset : pieces[^1].End;
         long length = ranges.Count > 0 ? ranges[^1].End - ranges[0].Offset : 0;
-        Func<IReadOnlyList<Node>>? build = node.AreChildrenBuiltOnDemand ? () => [.. node.Children.Select(Place)] : null;
+        Func<IReadOnlyList<Node>>? build = node.AreChildrenBuiltOnDemand ? () => [.. node.Children.Select(c => PlaceIn(c, index))] : null;
         Node placed;
         if (node.BitOffset is { } bit && node.BitLength is { } bits)
         {
@@ -172,7 +178,7 @@ internal sealed class UnitPieces
         {
             foreach (Node child in node.Children)
             {
-                placed.Add(Place(child));
+                placed.Add(PlaceIn(child, index));
             }
         }
 

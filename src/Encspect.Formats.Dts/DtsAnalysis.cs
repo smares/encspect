@@ -195,116 +195,117 @@ internal sealed class DtsAnalysis
     {
         long offset = _unitOffset;
         Locator locator = _locator;
-        Node Field() => isGroup ? locator.Group(field, start, end) : locator.Field(field, start, end);
+        // The node is placed now, in the unit it belongs to: a lookup by offset could name the unit after it, whose position overlaps this one's end.
+        Node Field() => Pieces.PlaceIn(offset, isGroup ? locator.Group(field, start, end) : locator.Field(field, start, end));
         string at = $"the frame at {At(offset)}";
         switch (issue)
         {
             case Issue.ReservedValue:
-                Findings.Add(Severity.Warning, "dts.reserved-value", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.reserved-value", Field, count =>
                     $"{field} holds a value ETSI TS 102 114 reserves or calls invalid: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.UserDefinedArrangement:
-                Findings.Add(Severity.Info, "dts.user-defined-arrangement", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.user-defined-arrangement", Field, count =>
                     $"The channel arrangement is a user defined code ({detail}, 5.4.2 Table 5-4), whose channels and downmix a player has to be told; the report lists the channels the core codes. First in {at} ({Times(count)}).");
                 break;
             case Issue.RateCode:
-                Findings.Add(Severity.Warning, "dts.rate-code", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.rate-code", Field, count =>
                     $"RATE is not one of the codes Table 5-7 lists: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.RateLossless:
-                Findings.Add(Severity.Info, "dts.rate-lossless", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.rate-lossless", Field, count =>
                     $"RATE is 31, which Table 5-7 does not list; 5.6 uses it to select the step-size table of a lossless stream, and FFmpeg and libdca read it as lossless. First in {at} ({Times(count)}).");
                 break;
             case Issue.RevisionIncompatible:
-                Findings.Add(Severity.Warning, "dts.revision-incompatible", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.revision-incompatible", Field, count =>
                     $"{detail} is a revision incompatible with ETSI TS 102 114 (Tables 5-16 and 6-2); a decoder that does not know it mutes its output. First in {at} ({Times(count)}).");
                 break;
             case Issue.CrcPresent:
-                Findings.Add(Severity.Info, "dts.crc-present", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.crc-present", Field, count =>
                     $"CPF is 1: CRC words follow the headers and subframes, which the specification says should not be so (5.4.2); the words are read and not verified, as 5.4.2 says. First in {at} ({Times(count)}).");
                 break;
             case Issue.FrameTypeInconsistent:
-                Findings.Add(Severity.Warning, "dts.frame-type", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.frame-type", Field, count =>
                     $"The frame type and the deficit sample count disagree: {detail} (5.3, Table 5-3). First in {at} ({Times(count)}).");
                 break;
             case Issue.BlockCount:
-                Findings.Add(Severity.Warning, "dts.block-count", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.block-count", Field, count =>
                     $"A normal frame holds {detail}, where 5.4.2 gives 256, 512, 1,024, 2,048 or 4,096 samples (8, 16, 32, 64 or 128 blocks). First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeCount:
-                Findings.Add(Severity.Warning, "dts.subframe-count", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.subframe-count", Field, count =>
                     $"The frame's subframes and its blocks do not fit: {detail} (5.4.3, 5.5.1). First in {at} ({Times(count)}).");
                 break;
             case Issue.RateExceeded:
-                Findings.Add(Severity.Warning, "dts.rate-exceeded", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.rate-exceeded", Field, count =>
                     $"A frame is larger than the targeted bit rate allows: {detail}; 5.4.2 says the targeted rate is at least the actual one. First in {at} ({Times(count)}).");
                 break;
             case Issue.ChannelCount:
-                Findings.Add(Severity.Warning, "dts.channel-count", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.channel-count", Field, count =>
                     $"The number of primary channels does not fit the arrangement: {detail} (5.4.3). First in {at} ({Times(count)}).");
                 break;
             case Issue.SubbandCount:
-                Findings.Add(Severity.Warning, "dts.subband-count", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.subband-count", Field, count =>
                     $"A channel is coded with more subbands than the 32 of the filter bank: {detail} (5.4.3). First in {at} ({Times(count)}).");
                 break;
             case Issue.JointSource:
-                Findings.Add(Severity.Warning, "dts.joint-source", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.joint-source", Field, count =>
                     $"Joint intensity coding copies a later channel: {detail}; 5.4.3 assumes the source channel's index is smaller. First in {at} ({Times(count)}).");
                 break;
             case Issue.HeaderOverrun:
-                Findings.Add(Severity.Warning, "dts.header-overrun", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.header-overrun", Field, count =>
                     $"A header runs past the end of its data: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.ExtensionMissing:
-                Findings.Add(Severity.Warning, "dts.extension-missing", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.extension-missing", Field, count =>
                     $"The header says the frame holds an extension, but {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.ExtensionSizeLegacy:
-                Findings.Add(Severity.Info, "dts.extension-size-legacy", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.extension-size-legacy", Field, count =>
                     $"The extension's size field gives the distance itself, not one less, which 6.4.2's note accepts for legacy streams: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.CrcMismatch:
-                Findings.Add(Severity.Warning, "dts.crc-mismatch", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.crc-mismatch", Field, count =>
                     $"{detail}. A decoder that checks it does not trust the header. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubstreamOverrun:
-                Findings.Add(Severity.Warning, "dts.substream-overrun", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.substream-overrun", Field, count =>
                     $"A size in an extension substream runs past what contains it: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.AssetDescriptorOverrun:
-                Findings.Add(Severity.Warning, "dts.asset-descriptor-overrun", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.asset-descriptor-overrun", Field, count =>
                     $"An audio asset descriptor's fields run past its own size: {detail} (7.5.3.2). First in {at} ({Times(count)}).");
                 break;
             case Issue.ComponentSync:
-                Findings.Add(Severity.Warning, "dts.component-sync", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.component-sync", Field, count =>
                     $"A component of an asset does not start with its sync word at the place the sizes in the header lead to: {detail} (7.5.3.4). First in {at} ({Times(count)}).");
                 break;
             case Issue.SubstreamMisaligned:
-                Findings.Add(Severity.Warning, "dts.substream-misaligned", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.substream-misaligned", Field, count =>
                     $"An extension substream starts {detail} ; a decoder that follows FFmpeg looks for it on the boundary only, so the stream plays as its core. First in {at} ({Times(count)}).");
                 break;
             case Issue.LosslessInconsistent:
-                Findings.Add(Severity.Warning, "dts.lossless-inconsistent", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.lossless-inconsistent", Field, count =>
                     $"The lossless extension contradicts itself: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeSync:
-                Findings.Add(Severity.Warning, "dts.subframe-sync", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.subframe-sync", Field, count =>
                     $"A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeOverrun:
-                Findings.Add(Severity.Warning, "dts.subframe-overrun", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.subframe-overrun", Field, count =>
                     $"The subframes of a core frame run past the end of its data: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeInvalid:
-                Findings.Add(Severity.Warning, "dts.subframe-invalid", Field, count =>
+                Findings.AddInFile(Severity.Warning, "dts.subframe-invalid", Field, count =>
                     $"A subframe holds a value the syntax of 5.5 and 5.6 cannot use: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframePartial:
-                Findings.Add(Severity.Info, "dts.subframe-partial", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.subframe-partial", Field, count =>
                     $"A subframe ends with a partial subsubframe (5.5.1, PSC above 0), whose coding the specification does not give: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
                 break;
             case Issue.CodingModeAuxiliary:
-                Findings.Add(Severity.Info, "dts.coding-mode-auxiliary", Field, count =>
+                Findings.AddInFile(Severity.Info, "dts.coding-mode-auxiliary", Field, count =>
                     $"An asset has coding mode 3, auxiliary, which 7.5.3.4 reserves for the future; its data is not read. First in {at} ({Times(count)}).");
                 break;
         }
