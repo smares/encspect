@@ -1,12 +1,12 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream.",
+ "description": "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.",
+  "note": "Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.",
   "changes": [
-   "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
+   "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
   ]
  },
  "encoder": {
@@ -15,7 +15,7 @@
   "version": "2",
   "layer": 3,
   "sample_rate": 22050,
-  "channel_mode": "Joint stereo",
+  "channel_mode": "Mono",
   "protected": false,
   "copyright": false,
   "emphasis": "None",
@@ -24,51 +24,99 @@
  "ffprobe_packets": [
   [
    1024,
-   209
+   104
+  ],
+  [
+   1128,
+   105
   ],
   [
    1233,
-   209
+   104
+  ],
+  [
+   1337,
+   105
   ],
   [
    1442,
-   209
+   104
+  ],
+  [
+   1546,
+   105
   ],
   [
    1651,
-   209
+   104
+  ],
+  [
+   1755,
+   105
   ],
   [
    1860,
-   209
+   104
+  ],
+  [
+   1964,
+   105
   ],
   [
    2069,
-   209
+   104
+  ],
+  [
+   2173,
+   105
   ],
   [
    2278,
-   209
+   104
+  ],
+  [
+   2382,
+   105
   ],
   [
    2487,
-   209
+   104
+  ],
+  [
+   2591,
+   105
   ],
   [
    2696,
-   209
+   104
+  ],
+  [
+   2800,
+   105
   ],
   [
    2905,
-   209
+   104
+  ],
+  [
+   3009,
+   105
   ],
   [
    3114,
-   209
+   104
+  ],
+  [
+   3218,
+   105
   ],
   [
    3323,
-   209
+   104
+  ],
+  [
+   3427,
+   105
   ],
   [
    3532,
@@ -120,55 +168,55 @@
   ],
   [
    6040,
+   209
+  ],
+  [
+   6249,
+   209
+  ],
+  [
+   6458,
+   209
+  ],
+  [
+   6667,
+   209
+  ],
+  [
+   6876,
+   209
+  ],
+  [
+   7085,
+   209
+  ],
+  [
+   7294,
+   209
+  ],
+  [
+   7503,
+   209
+  ],
+  [
+   7712,
+   209
+  ],
+  [
+   7921,
+   209
+  ],
+  [
+   8130,
+   209
+  ],
+  [
+   8339,
+   209
+  ],
+  [
+   8548,
    208
-  ],
-  [
-   6248,
-   209
-  ],
-  [
-   6457,
-   209
-  ],
-  [
-   6666,
-   209
-  ],
-  [
-   6875,
-   209
-  ],
-  [
-   7084,
-   209
-  ],
-  [
-   7293,
-   209
-  ],
-  [
-   7502,
-   209
-  ],
-  [
-   7711,
-   209
-  ],
-  [
-   7920,
-   209
-  ],
-  [
-   8129,
-   209
-  ],
-  [
-   8338,
-   209
-  ],
-  [
-   8547,
-   209
   ],
   [
    8756,
@@ -316,127 +364,79 @@
   ],
   [
    16280,
+   209
+  ],
+  [
+   16489,
+   209
+  ],
+  [
+   16698,
+   209
+  ],
+  [
+   16907,
+   209
+  ],
+  [
+   17116,
+   209
+  ],
+  [
+   17325,
+   209
+  ],
+  [
+   17534,
+   209
+  ],
+  [
+   17743,
+   209
+  ],
+  [
+   17952,
+   209
+  ],
+  [
+   18161,
+   209
+  ],
+  [
+   18370,
+   209
+  ],
+  [
+   18579,
+   209
+  ],
+  [
+   18788,
    208
   ],
   [
-   16488,
-   209
-  ],
-  [
-   16697,
-   209
-  ],
-  [
-   16906,
-   209
-  ],
-  [
-   17115,
-   209
-  ],
-  [
-   17324,
-   209
-  ],
-  [
-   17533,
-   209
-  ],
-  [
-   17742,
-   104
-  ],
-  [
-   17846,
-   105
-  ],
-  [
-   17951,
-   104
-  ],
-  [
-   18055,
-   105
-  ],
-  [
-   18160,
-   104
-  ],
-  [
-   18264,
-   105
-  ],
-  [
-   18369,
-   104
-  ],
-  [
-   18473,
-   105
-  ],
-  [
-   18578,
-   104
-  ],
-  [
-   18682,
-   105
-  ],
-  [
-   18787,
-   104
-  ],
-  [
-   18891,
-   105
-  ],
-  [
    18996,
-   104
-  ],
-  [
-   19100,
-   105
+   209
   ],
   [
    19205,
-   104
-  ],
-  [
-   19309,
-   105
+   209
   ],
   [
    19414,
-   104
-  ],
-  [
-   19518,
-   105
+   209
   ],
   [
    19623,
-   104
-  ],
-  [
-   19727,
-   105
+   209
   ],
   [
    19832,
-   104
-  ],
-  [
-   19936,
-   105
+   209
   ],
   [
    20041,
-   104
-  ],
-  [
-   20145,
-   105
+   209
   ]
  ],
  "findings": [
@@ -456,10 +456,10 @@
   "Statistics/Joint Stereo Modes": "80 frames",
   "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.8%)",
   "Statistics/Joint Stereo Modes/Intensity stereo": "77 frames (96.2%)",
-  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
   "Statistics/Bitrate Distribution/32 kbps/Unpadded": "12 frames of 104 bytes",
   "Statistics/Bitrate Distribution/32 kbps/Padded": "12 frames of 105 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
   "Statistics/Block Usage": "184 granules",
   "Statistics/Block Usage/Long": "178 granules (96.7%)",
   "Statistics/Block Usage/Start": "2 granules (1.1%)",

@@ -98,11 +98,12 @@ def joined(start, count):
 def joined_to_stereo(count):
     """The mono file's first `count` frames, then the source's first FRAMES frames."""
     first = MONO.read_bytes()
-    data = first[: pro.frames_of(first)[count][0]] + truncated(SOURCE)
+    stereo = truncated(SOURCE)
+    data = first[: pro.frames_of(first)[count][0]] + stereo[pro.frames_of(stereo)[0][0] :]
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -121,6 +122,8 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "copyright": False,
         "emphasis": "None",
     }
+    if first_mono:
+        encoder["channel_mode"] = "Mono"
     if joined_mono:
         del encoder["bitrate"]
         encoder["channel_mode_changes"] = True
@@ -235,7 +238,7 @@ def main():
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
-    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True))
+    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True, note="Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.", first_mono=True))
     data, frames = joined(10, 14)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
     description = (

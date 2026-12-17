@@ -187,6 +187,9 @@ public class DecoderSessionInvariantTests
     {
         Analyzer analyzer = Analyzer.CreateDefault();
         HashSet<string> registered = [.. DefaultParsers.Decoders.Select(d => d.Id)];
+        // An mp3PRO stream states its core's codec name and takes its session from the MPEG audio streams' count, so its decoder has no codec name of its own here.
+        Assert.Contains("mp3pro", registered);
+        registered.Remove("mp3pro");
         Assert.All(DecoderOfCodec.Values, id => Assert.Contains(id, registered));
         Assert.Equal(registered.Order(StringComparer.Ordinal), DecoderOfCodec.Values.Distinct().Order(StringComparer.Ordinal));
 

@@ -1576,8 +1576,8 @@ MEDIAINFO_LONE = ("MediaInfo takes a single frame for a stream where it ends exa
                   "where the analyzer needs a chain of frames")
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
-    "mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
-    "mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
+    "mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, stereo, and the analyzer the stream's first audio frame's, mono"},
+    "mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, stereo, and the analyzer the stream's first audio frame's, mono"},
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
     "layer3/lone-frame-invalid-side-info": {"format": MEDIAINFO_LONE},
@@ -1586,7 +1586,7 @@ MEDIAINFO_READS_OTHERWISE = {
                                             "holds unidentified (SniffResult.WeakClass, format.weak-candidate)"},
     "mpeg-audio/tagged-stream": {"stream size": "MediaInfo sizes the 52-byte APE tag, which has no header, as 84 bytes (Tag/File__Tags.cpp, DetectBeginOfEndTags_Test: ApeTag_Size+=32 for version 2000, whatever the header flag; its trace: \"ApeTag (84 bytes)\"), and its byte count falls those 84 bytes short of the frames' 3343"},
     "vbr/lame-before-joined-frames": dict.fromkeys(["bitrate mode", "samples", "bitrate"], "MediaInfo reports the two streams as one (File_Mpega.cpp): their frames' two bitrates without a VBR header in the first frames make it VBR (Streams_Fill, BitRate_Count), so it gives no bitrate or sample count, and it counts the frames of both"),
-    "mpeg-audio/channel-mode-change": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, joint stereo"},
+    "mpeg-audio/channel-mode-change": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, stereo, and the analyzer the stream's first audio frame's, mono, joint stereo"},
     "vbr/xing-in-layer2": {"bitrate mode": "MediaInfo reads \"Xing\" as a VBR header in any layer (File_Mpega.cpp, Header_Xing), where Layer II frames carry none and the bytes are ancillary data"},
     "vbr/xing-after-junk": {"samples and bitrate of a variable bitrate without a VBR header": "observed with MediaInfo 26.01 (CI log): it reports 9216 samples and a bitrate of 137774 where the manifest's figures give 9217 and 137761, with the Xing frame behind the 50 junk bytes, which the analyzer leaves in the leading junk, in its bytes; its source was not traced"},
     "vbr/xing-implausible-junk": {"frames parsed of a variable bitrate without a VBR header": "observed with MediaInfo 26.01 (CI log): it counts 9 frames where the analyzer counts 8, as if it took the frame with the Xing signature, which the analyzer leaves in the leading junk because its flags are implausible, for a frame; its source was not traced",

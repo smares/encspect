@@ -658,6 +658,10 @@ def main(argv=None):
                     print(f"FAIL {path.name}: {len(streams)} decoded streams, and the file is not in {'NO_STREAM' if not streams else 'MULTIPLE_STREAMS'}")
                     failed += 1
                 continue
+            if streams[0].get("codec") == "mp3pro":
+                # The reference decoders play the core of an mp3PRO stream only; the analyzer's output is at twice its rate (docs/development.md, "mp3PRO decoding").
+                print(f"skip {path.name}: decoded as mp3PRO, at twice the core's rate")
+                continue
             work = base / f"work{number}"
             work.mkdir(exist_ok=True)
             problems = []

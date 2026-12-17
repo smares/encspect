@@ -34227,7 +34227,24 @@
                       "name": "Replicated Range",
                       "value": "8613 to 16192 Hz",
                       "offset": 2809,
-                      "length": 30563
+                      "length": 30563,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 1,
+                          "unit": "patches",
+                          "offset": 2809,
+                          "length": 30563,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": "from QMF band 3, 22 bands",
+                              "offset": 2809,
+                              "length": 30563
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",

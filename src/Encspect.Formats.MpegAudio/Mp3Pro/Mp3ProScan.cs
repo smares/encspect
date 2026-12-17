@@ -236,6 +236,8 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public int ChannelsChangedAt { get; private set; } = -1;
 
+    public bool UsesPatchField { get; private set; }
+
     public Dictionary<int, ByteRange[]> Ranges { get; } = [];
 
     public string? FirstTableError { get; private set; }
@@ -752,6 +754,7 @@ internal sealed class Mp3ProScan(int coreRate)
             if (data.PatchFields[c] >= 0)
             {
                 _fields[c] = data.PatchFields[c] == 1 ? 1 : 0;
+                UsesPatchField |= _fields[c] == 1;
             }
 
             if (capture is not null)

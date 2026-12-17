@@ -106,7 +106,7 @@ The MPEG codec parser also reads MP3 that WAV (ACM), MP4, Matroska and ASF hand 
 
 - **Stereo core:** two output channels.
 - **Mono core:** the element's pseudo-stereo bit, latched in the first frame whose element carries verified channel data (before the first header too), decides between one and two output channels. The decision above is taken after at least one verified element, so the latch is known when the session opens with `DecodeSetup.Channels`. Encspect latches once; the reference decoder unsets the latch where a rejected or failed header restores its default header and latches again in the next frame, which changes nothing while the bit stays the same, as it does in every encode.
-- **A latch the reference decoder sets later** (a mono header after stereo headers sets it whatever the bit says) or a core whose channel mode changes in mid-stream: the session keeps its channel count, as decision 13 of [lossy-decoders.md](lossy-decoders.md#decisions) has the MPEG decoder do: a mono frame is written to both channels of a two-channel session, and a two-channel frame is averaged into a one-channel session. The info finding `mpeg-audio.mp3pro-channels-changed` names the first frame. The reference decoder changes its channel count there; this is a listed residual.
+- **A core whose channel mode changes in mid-stream:** the session keeps its channel count, as decision 13 of [lossy-decoders.md](lossy-decoders.md#decisions) has the MPEG decoder do: a mono frame is written to both channels of a two-channel session, and a two-channel frame is averaged into a one-channel session. Only a mono first record without the pseudo-stereo latch followed by a stereo core frame changes what a decoder outputs: the info finding `mpeg-audio.mp3pro-channels-changed` names the first such frame, and the reference decoder changes its channel count there, a listed residual. A stream that starts as stereo, or whose mono core latches pseudo-stereo, has two channels throughout and no finding. A mono header after stereo headers, which sets the reference decoder's latch whatever the bit says, is not read as a change.
 
 ### The segment
 
@@ -247,7 +247,7 @@ Per-frame findings are collected as the MPEG parser's other per-frame findings a
 | `mpeg-audio.mp3pro-before-header` | info, per stream, on the first such frame's "SBR Element" | frames with elements before the first header, which decoders cannot apply (as `aac.sbr-before-header`); their output is withheld |
 | `mpeg-audio.mp3pro-reserved-bits` | info | `bs_reserved` of a header not 0 |
 | `mpeg-audio.mp3pro-decoded-as-core` | info, per stream, on the first frame's node | the first-frame gate holds although the stream carries verified elements; Musicmatch 10 and the players that behave like it play the core alone, other players differ |
-| `mpeg-audio.mp3pro-channels-changed` | info, per stream, on the first frame that changes it | the output channel count would change in mid-stream ([Channels](#channels)) |
+| `mpeg-audio.mp3pro-channels-changed` | info, per stream, on the first frame that changes it | a mono stream without the pseudo-stereo latch turns stereo, so the output channel count would change in mid-stream ([Channels](#channels)) |
 
 - The messages follow the MPEG parser's style: what was found, in which field, and what happens to the frame.
 - Each finding has a fixture (`FindingCoverageTests`): derived files of [Fixtures](#fixtures), one per finding.
@@ -299,7 +299,7 @@ The parser reads every element in every analysis, so the figures below need no d
 | SBR data size | the element's length | "SBR Data Size", bytes per frame (numeric) | built in step 1; AAC's counterpart (the SBR payload's bytes per access unit) queued for 0.6 |
 | SBR frame classes and envelopes | the grid of each channel | "SBR Frame Classes" and "SBR Envelopes", per channel (AAC's) | built in step 1 |
 | SBR crossover and replicated range | kx and k2 of the tables in force, in Hz at the output rate | "SBR Crossover" and "SBR Upper Edge", Hz per frame (numeric) | built in step 1; AAC's queued row (decision S32 of [spectral-analysis.md](spectral-analysis.md#beside-the-coded-data)) takes the same names |
-| SBR patches | each patch's first band, width and source of the tables in force | the patch layout of each header in force, under "SBR" (no series: it changes only with the header) | queued for step 2 (the patch rule depends on each channel's 3-bit field, which the parser does not yet track, so a layout built in step 1 could be the wrong one); AAC's queued row takes the same form |
+| SBR patches | each patch's first band, width and source of the tables in force | the patch layout of each header in force, under "SBR" (no series: it changes only with the header) | built in step 2: "Patches" under "Replicated Range" (the layout with the 3-bit field 0) and, where a stream uses field 1, "Patches With Patch Field"; AAC's queued row takes the same form |
 | SBR coupling | `bs_coupling` of stereo elements | "SBR Coupling", a flag series per frame | built in step 1; AAC's counterpart queued for 0.6 |
 | SBR delta coding | the direction bits: envelopes coded across time | "SBR Delta Coding", the share of a frame's envelopes coded across time (numeric) | built in step 1; AAC's counterpart queued for 0.6 |
 | SBR inverse filtering | the mode of each channel (mp3PRO codes one per channel and frame, AAC one per noise band) | "SBR Inverse Filtering", a category series per channel (modes 0 to 3) | built in step 1; AAC's per-band modes queued for 0.6 as the share of each mode |
@@ -429,10 +429,10 @@ Each step is one pull request, reviewed by an agent that has not seen the author
 
 Queued from step 1's reviews for step 2 (each with its decision, none parked):
 
-- **Derived files** for the paths no golden covers: a header with extra 2, the patch field, extended data with bytes, the 255 length escape and a second channel that fails (needs an element writer in `mp3pro_elements.py` that can insert fields).
+- **Derived files** for the paths no golden covers: a header with extra 2, the patch field, extended data with bytes, the 255 length escape and a second channel that fails (needs an element writer in `mp3pro_elements.py` that can insert fields). Moved to step 3, which builds the element writer for the fuzz inputs too (decided with the step 2 pull request).
 - **Flush frames:** the last readable frame is taken as one with reason none or border; a later element read after a failed CRC does not stop earlier no-element frames from becoming flush frames. Decide with the decoder whether "no frame after it carries a readable element" is meant strictly.
-- **`mpeg-audio.mp3pro-channels-changed`** fires on any change of the core's channel mode, also where the output channel count would not change (mono with pseudo-stereo latched joined to stereo); narrow it with the decoder's channel count.
-- **Signature fixtures:** `layer3/mp3pro-*.mp3` and `vbr/vbri-mp3pro.mp3` get the "no mp3PRO elements" sentence in their descriptions when their generators are next changed.
+- **`mpeg-audio.mp3pro-channels-changed`** (built in step 2): narrowed to the case where the decoder's channel count would change, a mono stream without the pseudo-stereo latch that turns stereo; the derived fixture `derived-nero-rom-mp3pro-cbr64-channels-changed` joins the mono file to the stereo one for it.
+- **Signature fixtures:** `layer3/mp3pro-*.mp3` and `vbr/vbri-mp3pro.mp3` have the "no mp3PRO elements" sentence in their descriptions (built in step 2).
 
 Step 1 needs no decoder and can land before it; step 2 depends on it, step 3 on step 2.
 

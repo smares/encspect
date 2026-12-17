@@ -536,6 +536,16 @@ public sealed partial class MpegAudioParser
         return node;
     }
 
+    private static void AddPatches(Node range, string name, Mp3ProBands bands, long start, long length)
+    {
+        Node patches = range.Add(name, start, length, NodeValue.Integer(bands.Patches.Length, "patches", "patch"), ExplainSbr.StatPatches, Topics.ReplicatedBands);
+        for (int i = 0; i < bands.Patches.Length; i++)
+        {
+            (int source, int count) = bands.Patches[i];
+            patches.Add($"Patch {i + 1}", start, length, $"from QMF band {source}, {count} {(count == 1 ? "band" : "bands")}", ExplainSbr.StatPatch);
+        }
+    }
+
     // The "SBR" statistics of a region (docs/design/mp3pro.md, "Per stream").
     private static void AddSbrStatistics(Node statistics, RegionState region, Mp3ProScan scan, long start, long length, long ticks, long bits)
     {
@@ -590,6 +600,11 @@ public sealed partial class MpegAudioParser
             sbr.Add("Amplitude Resolution", start, length, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.StatAmplitude);
             Node range = sbr.Add("Replicated Range", start, length, $"{Number(b.Kx * rate / 128)} to {Number(b.K2 * rate / 128)} Hz", ExplainSbr.StatRange, Topics.ReplicatedBands);
             region.Nodes.SbrRange = range;
+            AddPatches(range, "Patches", b, start, length);
+            if (scan.UsesPatchField && Mp3ProBands.Build(h, rate, 1, out _) is { } alternate)
+            {
+                AddPatches(range, "Patches With Patch Field", alternate, start, length);
+            }
             sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.SameTables(h))), ExplainSbr.StatHeaderChanges);
         }
 

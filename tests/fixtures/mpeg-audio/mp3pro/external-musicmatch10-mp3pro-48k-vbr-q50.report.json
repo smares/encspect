@@ -40273,7 +40273,24 @@
                       "name": "Replicated Range",
                       "value": "9000 to 16875 Hz",
                       "offset": 480,
-                      "length": 25920
+                      "length": 25920,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 1,
+                          "unit": "patches",
+                          "offset": 480,
+                          "length": 25920,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": "from QMF band 2, 21 bands",
+                              "offset": 480,
+                              "length": 25920
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",
@@ -122077,18 +122094,6 @@
           0,
           2,
           209
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.mp3pro-channels-changed",
-        "message": "The core's channel mode changes at 0x6690, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
-        "offset": 26256,
-        "length": 120,
-        "path": [
-          0,
-          215
         ],
         "count": 1
       },
