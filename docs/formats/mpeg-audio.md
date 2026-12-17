@@ -343,9 +343,9 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 
 - **Output:** twice the core's sample rate, 1,152 samples per frame and channel, none trimmed (the delay of 962 samples at the output rate is not removed). The core stage is the MPEG decoder's; the high band is built from the core's spectrum by band replication as ISO/IEC 14496-3 4.6.18 describes (analysis, patching, inverse filtering, envelope adjustment, synthesis), with mp3PRO's slot-coded blocks added to the envelopes.
 - **Channels:** the core's, or two for a mono core whose element sets the pseudo-stereo bit in a stream that latches it. A stream whose core turns from mono to stereo keeps its first frame's channel count (`mpeg-audio.mp3pro-channels-changed`); one that turns from stereo to mono keeps two.
-- **Off, re-bordered and lost frames:** an off frame is the core alone, upsampled through the same banks; a lost frame, one whose main data are not available or whose element is lost, restarts the state and is not written. The frames after a gap and the first frames until the band replication has all its history are withheld from the measurements.
-- **Failed checksums:** a frame whose element or frame CRC fails is decoded and written as read and left out of the measurements.
-- **Cost:** 41 units per core sample and channel, 22 plus 400 per output sample and channel, 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
+- **Off, re-bordered and lost frames:** an off frame is the core alone, upsampled through the same banks; a lost frame, one whose main data are not available or whose element is lost, restarts the state and is not written; the report counts its samples as lost. The frames after a gap, and the frames until the band replication has all its history (at least three frames, 3,074 samples), are not written either.
+- **Failed checksums:** a frame whose element or frame CRC fails is decoded and written as read and left out of the measurements, with the frames the band replication needs to settle after it, which have no minimum length.
+- **Cost:** 41 units per core sample and channel, 400 per output sample and core channel for the replication, 22 per output sample and output channel for the write, and 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
 - **Cross-check:** against Musicmatch 10 where it opens the file ([development.md](../development.md#mp3pro-decoding)).
 
 ## Channel layout
