@@ -611,7 +611,7 @@ internal sealed class Mp3ProChannel
         }
 
         _previousTransientLast = transient == envelopes;
-        for (int l = last; l < Rows; l++)
+        for (int l = last; l < Rows && borders[envelopes] <= 9; l++)
         {
             for (int k = kx; k < Math.Min(k2, 32); k++)
             {

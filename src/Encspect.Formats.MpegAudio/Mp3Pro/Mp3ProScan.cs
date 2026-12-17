@@ -284,7 +284,7 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         int index = Records.Count;
-        if (index > 0 && ChannelsChangedAt < 0 && coreIsMono != Records[0].IsMono)
+        if (index > 0 && ChannelsChangedAt < 0 && Records[0].IsMono && !coreIsMono)
         {
             ChannelsChangedAt = frame;
         }

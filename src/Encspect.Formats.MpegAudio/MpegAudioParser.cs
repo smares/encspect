@@ -597,9 +597,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         feed.Previous = header;
+        frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore, build.Runs.Count));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -1895,6 +1896,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private readonly ushort _codedLines;
         private readonly ushort _intensityLine;
         private readonly uint _runsBefore;
+        private readonly uint _runsAfter;
         private readonly byte _flags;
 
         public Entry(long offset, long length, uint header)
@@ -1964,6 +1966,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // The count of main-data runs recorded before the frame's own, which the deferred feed of a stream (mp3PRO's candidates) gathers its main data from, and whether
         // the reservoir placed those bytes (the frame's main data are available to a decoder).
         public int RunsBefore { get => (int)_runsBefore; init => _runsBefore = (uint)value; }
+
+        public int RunsAfter { get => (int)_runsAfter; init => _runsAfter = (uint)value; }
 
         public bool HasMainData
         {
@@ -2138,14 +2142,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public IReadOnlyList<ByteRange>? Failing { get; set; }
 
         // Whether any main-data byte the frame just added reads (its runs from index first, which reach back into earlier frames through the reservoir) comes from such a packet.
-        public bool RunsFailContainerCheck(int first)
+        public bool RunsFailContainerCheck(int first, int end)
         {
             if (Failing is null)
             {
                 return false;
             }
 
-            for (int i = first; i < Runs.Count; i++)
+            for (int i = first; i < end; i++)
             {
                 if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length))
                 {

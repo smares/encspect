@@ -208,6 +208,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("tta", StringComparison.Ordinal) => new TtaDecoder(),
         _ when name.StartsWith("tak", StringComparison.Ordinal) => new TakDecoder(),
         _ when name.StartsWith("mpeg", StringComparison.Ordinal) => new MpegDecoder(),
+        _ when name.StartsWith("mp3pro", StringComparison.Ordinal) => new Mp3ProDecoder(),
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => new VorbisDecoder(),
         _ when name.StartsWith("opus", StringComparison.Ordinal) => new OpusDecoder(),
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => new MusepackDecoder(),
@@ -236,7 +237,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("tak", StringComparison.Ordinal) => ".tak",
         _ when name.StartsWith("mpeg-layer2", StringComparison.Ordinal) => ".mp2",
         _ when name.StartsWith("mpeg-layer1", StringComparison.Ordinal) => ".mp1",
-        _ when name.StartsWith("mpeg", StringComparison.Ordinal) => ".mp3",
+        _ when name.StartsWith("mpeg", StringComparison.Ordinal) || name.StartsWith("mp3pro", StringComparison.Ordinal) => ".mp3",
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => ".ogg",
         _ when name.StartsWith("opus", StringComparison.Ordinal) => ".opus",
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => ".mpc",
@@ -405,6 +406,16 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("mpeg-" + label, () => new Case("mpeg-" + label, MpegCases.Repeated(file)));
+        }
+
+        // mp3PRO: a stereo stream and a mono core with the pseudo-stereo, each repeated whole as one stream; the decoder counts the core stage and its own.
+        foreach ((string label, string file) in new[]
+        {
+            ("stereo", "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"),
+            ("pseudo-stereo", "mp3pro/external-impload-mp3pro-44kmono-cbr40.mp3"),
+        })
+        {
+            Add("mp3pro-" + label, () => new Case("mp3pro-" + label, MpegCases.Repeated(file, decoder: () => new Mp3ProDecoder()), Decoder: () => new Mp3ProDecoder()));
         }
 
         // Musepack SV8: stereo at the standard profile and at the highest (the largest resolutions, 36 samples in 14 bits), mono, noise substitution, 32 and 48 kHz. Each case repeats the audio packets of an encoder's file in one stream whose header states no length.
@@ -1740,17 +1751,17 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     // The bytes of an MPEG audio fixture repeated until the decoding charges about Target units.
     internal static class MpegCases
     {
-        public static byte[] Repeated(string fixture, long target = Target)
+        public static byte[] Repeated(string fixture, long target = Target, Func<IDecoder>? decoder = null)
         {
             byte[] one = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", fixture));
-            long perCopy = Math.Max(1, Units(one));
+            long perCopy = Math.Max(1, Units(one, decoder));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 20);
             return Unpooled.Repeat(one, copies);
         }
 
-        public static long Units(byte[] file)
+        public static long Units(byte[] file, Func<IDecoder>? decoder = null)
         {
-            var counting = new CountingDecoder(new MpegDecoder());
+            var counting = new CountingDecoder(decoder?.Invoke() ?? new MpegDecoder());
             var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.mp3", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });

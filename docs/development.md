@@ -982,6 +982,19 @@ The decoder ([mpeg-audio.md](formats/mpeg-audio.md#decoding)) follows minimp3 (C
   - A fresh process (`encspect --csv` of the 300 s file, the JIT build, minimum of 5) takes 675 ms against 497 ms for `origin/main`, the first call's compilation of the walk included; with `--measure` the same file takes 2.8 s in all, decoding and measurements together. The ReadyToRun and NativeAOT builds have no compilation at the first call.
 - **Cost:** `DecoderWorkTests` has ten `mpeg-*` cases (stereo and joint stereo Layer III, short blocks, intensity and mid/side stereo in MPEG-2, mono in MPEG-2 and 2.5, free format, silence, Layer II and Layer I); `MemoryTests.DecodingManyMpegFramesHoldsNothingPerFrame` holds what decoding keeps per frame. Measured with the weights of 22 units a sample plus 41 (Layer III) and 29 (Layers I and II), the cases take 0.29 to 0.59 ns a unit against the FLAC reference's 0.36 to 0.61 ns (ratios 0.55 to 1.17, the bound is 2): the weights are generous, and the silent Layer III case, whose transforms of zero spectra are not skipped, is charged what it costs.
 
+### mp3PRO decoding
+
+The band replication layer is checked against Musicmatch 10's decoder plug-in (under Wine, as a black box, which cannot run in CI; its decodes are never committed): Musicmatch 10 decodes the same where it opens the file, and the decode goldens and the PCM hashes pin Encspect's output in CI.
+
+- **How it compares:** Encspect's output times 32,768, rounded to the nearest and saturated to 16 bits, per 1,152-sample frame and channel, the largest difference in LSB. The reference writes a mono file's header as stereo (the data are mono) and 1,152 zero samples in front of a stream with a VBRI header.
+- **Within 2 LSB in every frame:** Nero's four mp3PRO encodes (`cbr64` 386 of 386 frames, `vbr-low` 384, `mono-cbr32` 386, `cbr18-mono` 281), 14 of the 17 `mp3pro/external-*` files, among them both VBR files, the mono file with pseudo-stereo, the Audition 3 files and the Musicmatch files at 44.1 and 48 kHz, and three private recordings of music in full (7,979, 8,636 and 9,959 frames).
+- **Residuals** (frames above 2 LSB; the perturbation test with the core scaled by 1 plus or minus 2^-21 did not move them, so they are not core precision, and their cause is not traced):
+  - `external-impload-mp3pro-48k-cbr40.mp3`: frame 101 (3 LSB), 103 (5), 156 (19; the right channel near 15.9 kHz in an overlap frame with a one-component block) and 157 (3).
+  - `external-musicmatch10-mp3pro-44k-cbr18.mp3`: frame 73 (4 LSB).
+  - `external-musicmatch10-mp3pro-48k-cbr64.mp3`: frame 126 (3 LSB).
+- **Damaged input** (the `derived-*` files) follows the groups of [mp3pro.md](design/mp3pro.md#the-three-groups-of-damaged-input): the reference conceals frames whose element it rejects, Encspect does not imitate it.
+- **Rerun:** build `tests/Encspect.PcmDump`, dump the file, run Musicmatch 10's decoder on a copy and compare per frame as above; the comparison scripts are private.
+
 ### Vorbis decoding
 
 The decoder ([vorbis.md](formats/vorbis.md#decoding)) is written from the Vorbis I specification and follows libvorbis 1.3.7 (BSD-3-Clause) where the specification leaves details open; the design is [lossy-decoders.md](design/lossy-decoders.md#as-built-vorbis).

@@ -95,6 +95,13 @@ def joined(start, count):
     return data, pro.frames_of(data)
 
 
+def joined_to_stereo(count):
+    """The mono file's first `count` frames, then the source's first FRAMES frames."""
+    first = MONO.read_bytes()
+    data = first[: pro.frames_of(first)[count][0]] + truncated(SOURCE)
+    return data, pro.frames_of(data)
+
+
 def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None):
     infos = []
     for offset, length in frames:
@@ -225,9 +232,9 @@ def main():
         keeps = fixture.get("keeps_signature", True)
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
         write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0], codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
-    data, frames = joined(0, 24)
-    change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
-    description = "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
+    data, frames = joined_to_stereo(24)
+    change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
+    description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
     write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True))
     data, frames = joined(10, 14)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
@@ -236,7 +243,7 @@ def main():
         "of their own, and the stored header is a stereo one."
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
-                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
+                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
 
     cut = CUT_AT
     source = SOURCE.read_bytes()

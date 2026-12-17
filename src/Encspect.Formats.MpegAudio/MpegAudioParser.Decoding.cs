@@ -138,7 +138,7 @@ public sealed partial class MpegAudioParser
                 WalkFacts facts = default;
                 if (isAvailable)
                 {
-                    ReadOnlySpan<byte> mainData = GatherMainData(state, runsBefore, position, length, out int claimed);
+                    ReadOnlySpan<byte> mainData = GatherMainData(state, runsBefore, state.Build.Runs.Count, position, length, out int claimed);
                     facts = _walker.Walk(header, frame, mainData, planes, stride, claimed);
                 }
                 else
@@ -394,7 +394,7 @@ public sealed partial class MpegAudioParser
             WalkFacts facts = default;
             if (entry.HasMainData)
             {
-                ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.Offset, length, out int claimed);
+                ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.RunsAfter, entry.Offset, length, out int claimed);
                 facts = _walker.Walk(header, frame, mainData, planes, stride, claimed);
             }
             else if (!planes.IsEmpty)
@@ -412,7 +412,7 @@ public sealed partial class MpegAudioParser
                 IsWalked = !lent.IsEmpty && !isUnreadable,
                 IsUnreadable = isUnreadable || lent.IsEmpty,
                 IsDamaged = (facts.Problems & WalkProblems.HuffmanOverrun) != 0,
-                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore),
+                FailsChecksum = entry.FailsCrc || state.Build.FailsContainerCheck(entry.Offset, entry.Length) || state.Build.RunsFailContainerCheck(entry.RunsBefore, entry.RunsAfter),
                 FollowsGap = isPending,
             });
         }
@@ -482,11 +482,11 @@ public sealed partial class MpegAudioParser
 
         // The frame's main data: the runs the reservoir placed for it, in file order, read into one buffer (claimed bytes), then the bytes of the frame after the last run.
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-        private ReadOnlySpan<byte> GatherMainData(StreamState state, int runsBefore, long position, int length, out int claimed)
+        private ReadOnlySpan<byte> GatherMainData(StreamState state, int runsBefore, int runsAfter, long position, int length, out int claimed)
         {
             int total = 0;
             ChunkedList<MainDataRun> runs = state.Build.Runs;
-            for (int i = runsBefore; i < runs.Count; i++)
+            for (int i = runsBefore; i < runsAfter; i++)
             {
                 MainDataRun run = runs[i];
                 int count = Math.Min(run.Length, _mainData.Length - total);
@@ -495,9 +495,9 @@ public sealed partial class MpegAudioParser
             }
 
             claimed = total;
-            if (runs.Count > runsBefore)
+            if (runsAfter > runsBefore)
             {
-                MainDataRun last = runs[runs.Count - 1];
+                MainDataRun last = runs[runsAfter - 1];
                 long end = last.Offset + last.Length;
                 int extra = (int)Math.Min(position + length - end, _mainData.Length - total);
                 if (extra > 0)

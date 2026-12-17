@@ -423,10 +423,10 @@ public sealed partial class MpegAudioParser
                 FindingNode(frames[scan.JudgedFrame]));
         }
 
-        if (scan.ChannelsChangedAt >= 0)
+        if (scan.ChannelsChangedAt >= 0 && !scan.HasPseudoStereoLatch)
         {
             state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-channels-changed",
-                $"The core's channel mode changes at {state.Findings.At(frames[scan.ChannelsChangedAt].Offset)}, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
+                $"The core's channel mode changes at {state.Findings.At(frames[scan.ChannelsChangedAt].Offset)}, where a mono stream turns stereo and an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the one channel of the first frame and mixes the stereo frames down.",
                 FindingNode(frames[scan.ChannelsChangedAt]));
         }
 

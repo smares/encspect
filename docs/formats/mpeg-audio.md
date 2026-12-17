@@ -337,6 +337,17 @@ The band replication data of an mp3PRO stream ([mp3pro.md](../design/mp3pro.md) 
 - **Findings:** `mpeg-audio.mp3pro-element-missing`, `-crc-mismatch`, `-data-invalid`, `-continuity-mismatch`, `-header-rejected`, `-header-invalid`, `-border-mismatch`, `-envelope-out-of-range`, `-element-type-changed`, `-element-overlaps-main-data`, `-before-header`, `-reserved-bits`, `-decoded-as-core` and `-channels-changed`.
 - **Checksum:** the "SBR CRC-7" of the stream's verification covers the first 60 to 140 bits of each element, so it never counts as covering the audio.
 
+### mp3PRO decoding
+
+The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO elements](#mp3pro-elements) decides are mp3PRO; any other stream of MPEG-2 Layer III at 16, 22.05 or 24 kHz is decoded as MPEG audio, as before.
+
+- **Output:** twice the core's sample rate, 1,152 samples per frame and channel, none trimmed (the delay of 962 samples at the output rate is not removed). The core stage is the MPEG decoder's; the high band is built from the core's spectrum by band replication as ISO/IEC 14496-3 4.6.18 describes (analysis, patching, inverse filtering, envelope adjustment, synthesis), with mp3PRO's slot-coded blocks added to the envelopes.
+- **Channels:** the core's, or two for a mono core whose element sets the pseudo-stereo bit in a stream that latches it. A stream whose core turns from mono to stereo keeps its first frame's channel count (`mpeg-audio.mp3pro-channels-changed`); one that turns from stereo to mono keeps two.
+- **Off, re-bordered and lost frames:** an off frame is the core alone, upsampled through the same banks; a lost frame, one whose main data are not available or whose element is lost, restarts the state and is not written. The frames after a gap and the first frames until the band replication has all its history are withheld from the measurements.
+- **Failed checksums:** a frame whose element or frame CRC fails is decoded and written as read and left out of the measurements.
+- **Cost:** 41 units per core sample and channel, 22 plus 400 per output sample and channel, 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
+- **Cross-check:** against Musicmatch 10 where it opens the file ([development.md](../development.md#mp3pro-decoding)).
+
 ## Channel layout
 
 Mono, stereo, or the two discrete programs of dual channel. Where the file carries the MPEG-2 multichannel extension, its configuration, such as 3/2 + LFE as 5.1, with multilingual channels counted apart.
@@ -545,5 +556,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - An extension bitstream, the separate file ISO/IEC 13818-3 allows for data that does not fit the base frame, is never read: a stream whose frames set `ext_bit_stream_present` decodes its two base channels only, and its measurements say in their reason that only those were measured. Layers I and III with the extension (test22 and test23 of ISO/IEC 13818-4) are not read for it either.
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
-- **mp3PRO's band replication data** are read, not decoded in this release: the elements, their checksums, headers and per-frame decisions are reported ([mp3PRO elements](#mp3pro-elements)), and the stream decodes as its MP3 core. The decoder is queued in [plan.md](../plan.md). Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
+- **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
 - **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known.
