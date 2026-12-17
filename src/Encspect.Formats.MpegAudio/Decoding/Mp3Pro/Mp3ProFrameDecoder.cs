@@ -280,7 +280,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return null;
         }
 
-        _replay ??= new Mp3ProScan(_stream.SampleRate) { CapturesValues = true };
+        _replay ??= new Mp3ProScan(_stream.SampleRate) { CapturesValues = true, KeepsRecords = false };
         Mp3ProScan scan = _plan.Scan;
         while (_replayed <= index && _replayed < scan.Records.Count)
         {
@@ -304,7 +304,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         return _replay.LastCapture;
     }
 
-    // The dequantized envelope energies and noise levels of one channel (14496-3 4.6.18.7.1 and 4.6.18.7.2, for the coupled pair the balance's rules).
+    // The dequantized envelope energies and noise levels of one channel (14496-3 4.6.18.7.1 and 4.6.18.7.2, for the coupled pair the balance's rules). The exponents are clamped to plus or
+    // minus 60 doublings, wider than the 0 to 35 steps the parser's range checks let through, which only keeps the power finite for values the checks did not see.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Dequantize(SbrCapture capture, int source, int channel)
     {

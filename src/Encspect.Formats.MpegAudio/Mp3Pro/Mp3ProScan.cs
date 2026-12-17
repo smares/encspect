@@ -202,6 +202,12 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public ChunkedList<SbrRecord> Records { get; } = new();
 
+    // False for the decoder's replay, which needs the values of one frame at a time and the first record's mono flag: it keeps no record per frame, so its memory is bounded by the stream's state.
+    public bool KeepsRecords { get; init; } = true;
+
+    private int _recordCount;
+    private bool _firstIsMono;
+
     public List<SbrHeader> Headers { get; } = [];
 
     public List<Mp3ProBands> Tables { get; } = [];
@@ -285,8 +291,8 @@ internal sealed class Mp3ProScan(int coreRate)
             _beforeFrames++;
         }
 
-        int index = Records.Count;
-        if (index > 0 && ChannelsChangedAt < 0 && Records[0].IsMono && !coreIsMono)
+        int index = _recordCount;
+        if (index > 0 && ChannelsChangedAt < 0 && _firstIsMono && !coreIsMono)
         {
             ChannelsChangedAt = frame;
         }
@@ -316,7 +322,16 @@ internal sealed class Mp3ProScan(int coreRate)
             ResetAfterLost();
         }
 
-        Records.Add(record);
+        if (KeepsRecords)
+        {
+            Records.Add(record);
+        }
+
+        if (_recordCount++ == 0)
+        {
+            _firstIsMono = record.IsMono;
+        }
+
         if (AudioFrames - _beforeFrames <= EvidenceFrames && record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None
             && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
         {
