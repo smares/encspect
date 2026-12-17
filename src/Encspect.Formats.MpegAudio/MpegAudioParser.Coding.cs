@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 using static Encspect.Formats.MpegAudio.CodingCategories;
 
 namespace Encspect.Formats.MpegAudio;
@@ -147,6 +148,28 @@ public sealed partial class MpegAudioParser
         public Node? Prediction { get; set; }
 
         public Node? TransmissionChannelBits { get; set; }
+
+        public Node? Sbr { get; set; }
+
+        public Node? SbrRange { get; set; }
+
+        public Node? SbrDataSize { get; set; }
+
+        public Node? SbrFrameClasses { get; set; }
+
+        public Node? SbrEnvelopes { get; set; }
+
+        public Node? SbrInverseFiltering { get; set; }
+
+        public Node? SbrBlocks { get; set; }
+
+        public Node? SbrCoupling { get; set; }
+
+        public Node? SbrDelta { get; set; }
+
+        public Node? SbrPseudoStereo { get; set; }
+
+        public Node? SbrDecisions { get; set; }
     }
 
     // The figure of an audio frame (FrameFigures) from the bytes its record keeps; empty where it keeps none or the layer has
@@ -200,9 +223,11 @@ public sealed partial class MpegAudioParser
         private readonly CategorySeriesBuilder? _prediction;
         private readonly Numeric[] _channelBits = [];
         private int _unit;
+        private readonly SbrSeriesSet? _sbr;
 
-        public StreamCoding(BuildContext build, double[] offsets, int count, IReadOnlyList<RegionState> regions, MpegHeader header, bool hasTwoChannels, bool hasJointStereo)
+        public StreamCoding(BuildContext build, double[] offsets, int count, IReadOnlyList<RegionState> regions, MpegHeader header, bool hasTwoChannels, bool hasJointStereo, Mp3ProScan? pro)
         {
+            _sbr = pro is null ? null : new SbrSeriesSet(pro, offsets, count);
             (_build, _offsets, _regions, _hasTwoChannels, _layer) = (build, offsets, regions, hasTwoChannels, header.Layer);
             _channels = hasTwoChannels ? 2 : 1;
             if (_layer == 3)
@@ -244,8 +269,9 @@ public sealed partial class MpegAudioParser
         private bool Has(Func<RegionState, Node?> node) => _regions.Any(r => node(r) is not null);
 
         // One audio frame, the unit-th of the stream, starting in the given second of audio.
-        public void Add(in Entry frame, MpegHeader header, int second)
+        public void Add(in Entry frame, MpegHeader header, int second, int index)
         {
+            _sbr?.Add(index, second);
             _modes.Add((byte)header.ChannelModeBits);
             _stereo.Add(StereoCode(header));
             bool isJoint = header.ChannelModeBits == 1;
@@ -381,6 +407,7 @@ public sealed partial class MpegAudioParser
             }
 
             BuildTransmission(x, bitrate, time, series, categories);
+            _sbr?.Build(x, bitrate, time, secondStarts, series, categories, Anchor);
             if (_share?.Count > 0)
             {
                 Node? anchor = Anchor(r => r.Nodes.ChannelBitShare);

@@ -115,6 +115,13 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        if (SbrOf(region) is { IsMp3Pro: true })
+        {
+            // The output of an mp3PRO decoder has twice the core's rate and so twice its samples (docs/design/mp3pro.md, "Rate and samples in the report").
+            samples *= 2;
+            lost *= 2;
+        }
+
         int audio = region.AudioFrames;
         long start = Math.Min(region.AudioStart, cutStart);
         long length = Math.Max(region.AudioEnd, cutEnd) - start;
@@ -171,6 +178,10 @@ public sealed partial class MpegAudioParser
         }
 
         AddTally(node, region, start, length, bits / 8, ticks);
+        if (SbrOf(region) is { } sbrScan)
+        {
+            AddSbrStatistics(node, region, sbrScan, start, length, ticks, bits);
+        }
 
         Node? lameGapless = null;
         (long Delay, long Padding)? lame = null;

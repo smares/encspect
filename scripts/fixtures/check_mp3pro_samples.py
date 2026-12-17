@@ -17,7 +17,7 @@ script confirms the manifest with independent tools:
 
 With --analyzer, the analyzer's report on every file (encspect --ndjson) must match the manifest
 instead: frame count, version and sample rate, the mp3PRO enhancement with its ancillary bytes and
-rate, the mp3PRO encoder, and no warning or error but those "findings" lists.
+rate, the mp3PRO encoder, the stream's rate (the output rate), the band replication figures of the manifest's "sbr", and no warning or error but those "findings" lists.
 
 Needs curl, ffprobe and a C compiler, which builds mp3guessenc from third_party. Usage:
 
@@ -110,6 +110,21 @@ def analyzer_problems(analyzer, path, sample):
     encoder = child(region, "Encoder") if region else None
     if encoder is None or encoder["value"] != "mp3PRO encoder":
         problems.append(f"the analyzer names the encoder {encoder and encoder['value']}")
+    stream = report["streams"][0] if report["streams"] else {}
+    if stream.get("sampleRate") != sample["output_rate"]:
+        problems.append(f"the stream's rate is {stream.get('sampleRate')} Hz, the manifest lists the output rate {sample['output_rate']}")
+    statistics = next(walk(report["root"], "Statistics"), None)
+    sbr = child(statistics, "SBR") if statistics else None
+    fields = {c["name"]: c for c in sbr["children"]} if sbr else {}
+    decisions = {c["name"]: c["value"] for c in fields["SBR Decisions"]["children"]} if "SBR Decisions" in fields else {}
+    wanted = sample["sbr"]
+    actual = {"frames": (fields.get("SBR Frames") or {}).get("value"), "headers": (fields.get("SBR Headers") or {}).get("value"),
+              "verified_checksums": (fields.get("Verified SBR Checksums") or {}).get("value"),
+              "decoded_frames": int(decisions["Decoded"].split()[0]) if "Decoded" in decisions else None,
+              "start_frequency": int(str((fields.get("Start Frequency") or {}).get("value")).split()[0]) if "Start Frequency" in fields else None,
+              "stop_frequency": int(str((fields.get("Stop Frequency") or {}).get("value")).split()[0]) if "Stop Frequency" in fields else None}
+    if actual != wanted:
+        problems.append(f"the analyzer reports the band replication figures {actual}, the manifest {wanted}")
     serious = sorted(f["code"] for f in report["findings"] if f["severity"] != "Info")
     if serious != sample.get("findings", []):
         problems.append(f"the analyzer reports {serious}")

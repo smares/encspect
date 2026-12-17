@@ -1,0 +1,25 @@
+{
+ "description": "Adobe Audition 3.0 mp3PRO encoder, constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on, on a 5 s passage (2.0 s to 7.0 s) of the generated source music-44k-stereo.wav.",
+ "encoder": {
+  "tool": "Adobe Audition 3.0 (mp3PRO (FhG) export), run under Wine 9.0 in its own 32-bit prefix under Xvfb, driven through its Save As dialog, as a black box",
+  "version": "3.0",
+  "installer_sha256": "df3c0010dda588f1e5e81d35f8b1939f31c3b3acf7392e006c79177591b6d6ef",
+  "settings": "constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on; Mid/Side and Intensity joint stereo allowed, narrowing of the stereo image off, CRC checksums on, ISO padding, no private, copyright or original bits",
+  "resampler": "none: the source is 16-bit stereo at 44.1 kHz and the application's own sample rate conversion was not used",
+  "license": "installed from a licensed copy of Audition 3.0 with the serial number Adobe published for its CS2-era products (the serial is not recorded); the optional registration was declined and no activation or trial prompt appeared"
+ },
+ "input": {
+  "name": "music-44k-stereo.wav",
+  "sha256": "5272121c7f1c5b652f3f94287cd87cdbe5e2351a299a276d973557974166aa27",
+  "generator": "sources/make_sources.py of the sample kit (written from nothing, reproducible byte for byte)",
+  "passage": "2.0 s to 7.0 s, cut with Python's wave module (the passage's own SHA-256 below)",
+  "passage_sha256": "fdbcba1e3651b63cc9c6a55dd4c892868f1f84ceee799105c5dc1d44e7322dc7"
+ },
+ "selected_for": "the Low Complexity Stereo setting, which writes a mono core with pseudo-stereo",
+ "file": {
+  "bytes": 33500,
+  "sha256": "278b84af0a1a17fecb0361035387e2e6621afc36ef8c39571b40fd3c0ccbc179"
+ },
+ "reproducible": false,
+ "note": "The plug-in is Musicmatch's and is not redistributed; the file is committed as written and checked by its content."
+}

@@ -1089,7 +1089,7 @@ def mp3pro_then_mpeg1():
     f = Layer3Fixture(
         "mp3pro-then-mpeg1",
         "Twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature, then six MPEG-1 frames at 44100 Hz whose ancillary "
-        "segments start 0x00 0x00. The signature is kept for each stream, so the first stream is still mp3PRO.",
+        "segments start 0x00 0x00. The signature is kept for each stream, so the first stream is still mp3PRO." + NO_ELEMENTS,
         silent=False,
         guessenc=False,
     )
@@ -1159,7 +1159,15 @@ def ofl_block(delay, length, rest=b""):
     return b"\xb4" + delay.to_bytes(2, "big") + length.to_bytes(4, "big") + rest
 
 
+NO_ELEMENTS = (
+    " Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, "
+    "and its sample rate stays the core's."
+)
+
+
 def enhancement_fixture(name, description, segments, guess, encoder=None, ofl=None, **kwargs):
+    if encoder and encoder["name"] == "mp3PRO encoder":
+        description += NO_ELEMENTS
     f = Layer3Fixture(name, description)
     f.add_frames(enhanced_chain(segments, **kwargs))
     f.extra = {"detected_encoder": encoder, "mp3guessenc_guess": guess, "mp3guessenc_ofl": ofl}

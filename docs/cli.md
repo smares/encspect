@@ -305,6 +305,7 @@ A JSON report (schema version 1) is an object:
   - `ranges` for a node whose bytes are not contiguous (`"ranges": [{ "offset": 26, "length": 2 }, { "offset": 64, "length": 2 }]`), with `offset` and `length` covering them from the first to the last;
   - `children`.
 - **Streams** are the audio streams as the format defines them; an MPEG stream continues across a tag embedded in it and ends where the version, layer or sample rate changes.
+  - An mp3PRO stream (MPEG audio whose elements pass the evidence test and whose first frame does not gate it, [mpeg-audio.md](formats/mpeg-audio.md#mp3pro-elements)) states the sample rate and the samples of an mp3PRO decoder's output, twice the core's rate and 1,152 samples per frame, in the summary, the JSON and the CSV; the core's rate is the statistic "Core Sample Rate". A stream the parser decodes as MPEG audio keeps the core's rate.
   - `nodes` are the paths of the nodes that hold the stream.
   - `codingClass` follows `codec`: `lossless`, `lossy` or `hybrid` (see "The coding class of a stream"); left out for a stream whose coding has no class.
   - `duration` is in seconds and `averageBitrate` in kbps.

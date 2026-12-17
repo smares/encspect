@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -21,7 +22,7 @@ public sealed partial class MpegAudioParser
     // Terms); the counts the statistics show are the region's, summed over its streams.
     private static void ScanAncillary(StreamState state, RegionState region)
     {
-        var scan = new AncillaryScan(state.Blocks);
+        var scan = new AncillaryScan(state.Blocks, state.Build.Store);
         ChunkedList<Entry> frames = state.Build.Frames;
         int end = region.End ?? frames.Count;
         for (int i = region.First; i < end; i++)
@@ -30,7 +31,7 @@ public sealed partial class MpegAudioParser
             ref readonly Entry entry = ref frames[i];
             if (!entry.IsGap)
             {
-                scan.Add(entry);
+                scan.Add(entry, i);
             }
         }
 
@@ -38,6 +39,16 @@ public sealed partial class MpegAudioParser
         region.Ancillary = scan;
         foreach (StreamAncillary stream in scan.Streams)
         {
+            if (stream.Pro is { HasEvidence: true } pro)
+            {
+                state.Build.ProScans.Add(pro);
+                ReportSbr(state, pro);
+                if (SbrElementsNode(state, pro) is { } elements)
+                {
+                    region.MoreAncillary.Add(elements);
+                }
+            }
+
             if (stream.First is not null && stream.AudioFrames > 0)
             {
                 Report(state, region, stream);
@@ -131,6 +142,9 @@ public sealed partial class MpegAudioParser
 
         public OflBlock? Ofl { get; set; }
 
+        // mp3PRO's band replication data, where the stream is MPEG-2 Layer III at a core rate that an mp3PRO decoder accepts.
+        public Mp3ProScan? Pro { get; set; }
+
         public int AudioFrames { get; private set; }
 
         public long AudioStart { get; private set; }
@@ -159,7 +173,7 @@ public sealed partial class MpegAudioParser
     // keeps its place in the reservoir but has no segment; a stream change or a frame outside the
     // reservoir ends the stream, so the frame before it keeps the rest of its data, and the next
     // frame starts a stream of its own with its own signature, counts and first frame.
-    private sealed class AncillaryScan(BlockReader blocks)
+    private sealed class AncillaryScan(BlockReader blocks, ByteStore store)
     {
         // Frames without data after their side information add no bytes and are not kept, so the
         // list stays bounded whatever the frame lengths.
@@ -189,7 +203,7 @@ public sealed partial class MpegAudioParser
 
         public long LargestSegment { get; private set; }
 
-        public void Add(in Entry entry)
+        public void Add(in Entry entry, int index)
         {
             var header = entry.Parsed;
             // A truncated last frame keeps its place as long as its side information is there: its
@@ -206,6 +220,11 @@ public sealed partial class MpegAudioParser
                 }
 
                 stream = new StreamAncillary(header);
+                if (header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000)
+                {
+                    stream.Pro = new Mp3ProScan(header.SampleRate);
+                }
+
                 _stream = stream;
                 Streams.Add(stream);
             }
@@ -225,12 +244,24 @@ public sealed partial class MpegAudioParser
             _position += entry.End - dataOffset;
             if (!entry.HasSideInfo)
             {
+                if (entry.IsVbrHeader && stream.Pro is { } vbrPro)
+                {
+                    ProcessElement(vbrPro, entry, index, true, start);
+                }
+
                 return;
             }
 
             stream.First ??= entry;
             long begin = start - entry.MainDataBegin;
             long end = begin + entry.MainDataLength;
+            if (stream.Pro is { } pro)
+            {
+                MarkOverlap(pro, begin);
+                // An element is located where it starts inside the stream, also where the frame's main data begin before it.
+                long located = end >= 0 && end <= _position ? end : -1;
+                ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
+            }
 
             // R1: the segment between the previous frame and this one is skipped where this
             // frame's main data starts before the stream or inside the previous frame's, and the
@@ -252,6 +283,11 @@ public sealed partial class MpegAudioParser
 
         public void Close()
         {
+            if (_stream?.Pro is { IsDecided: false } pro)
+            {
+                pro.Finish();
+            }
+
             if (_hasPrevious && _previousEnd is { } previousEnd)
             {
                 Segment(previousEnd, _position, !_previousIsTruncated);
@@ -357,6 +393,89 @@ public sealed partial class MpegAudioParser
             }
 
             return new OflBlock(ranges[0].Offset, ranges[^1].Offset + ranges[^1].Length - ranges[0].Offset, ranges, delay, samples, isMp3Pro);
+        }
+
+        // The previous element's last byte lies in this frame's main data where it ends after the main data's start.
+        private long _proEnd = -1;
+        private int _proIndex = -1;
+
+        private void MarkOverlap(Mp3ProScan pro, long begin)
+        {
+            if (_proEnd > begin && begin >= 0 && _proIndex >= 0 && _proIndex < pro.Records.Count)
+            {
+                SbrRecord record = pro.Records[_proIndex];
+                record.Flags |= SbrFlags.Overlaps;
+                pro.Records.Set(_proIndex, record);
+            }
+
+            _proEnd = -1;
+            _proIndex = -1;
+        }
+
+        // Frames the segment from its first bytes, reads it where there is an element and hands it to the stream's scan.
+        private void ProcessElement(Mp3ProScan pro, in Entry entry, int index, bool isVbrHeader, long segmentStart, bool beforeStream = false)
+        {
+            bool isMono = entry.Parsed.IsMono;
+            long range = segmentStart < 0 ? 0 : Math.Min(_position - segmentStart, 510);
+            Span<byte> head = stackalloc byte[4];
+            int count = (int)Math.Min(range, 4);
+            if (count > 0)
+            {
+                ReadInto(segmentStart, head[..count]);
+            }
+
+            SbrFraming framing = Mp3ProElement.Frame(head[..count], (int)range, isMono);
+            byte[]? segment = null;
+            ByteRange[]? ranges = null;
+            long offset = -1;
+            uint data = 0;
+            if (framing.HasElement)
+            {
+                segment = new byte[framing.SegmentBytes];
+                ReadInto(segmentStart, segment);
+                data = store.Add(segment);
+                IReadOnlyList<ByteRange> pieces = RangesOf(segmentStart, segment.Length);
+                offset = pieces[0].Offset;
+                ranges = pieces.Count > 1 ? [.. pieces] : null;
+                if (!isVbrHeader)
+                {
+                    _proEnd = segmentStart + segment.Length;
+                    _proIndex = pro.Records.Count;
+                }
+            }
+
+            pro.Process(index, isVbrHeader, isMono, framing, segment, offset, ranges, data, beforeStream);
+        }
+
+        private IReadOnlyList<ByteRange> RangesOf(long position, int count)
+        {
+            var ranges = new List<ByteRange>();
+            foreach ((long stream, long file, int length) in _areas)
+            {
+                long low = Math.Max(position, stream);
+                long high = Math.Min(position + count, stream + length);
+                if (low < high)
+                {
+                    ranges.Add(new ByteRange(file + (low - stream), high - low));
+                }
+            }
+
+            return ranges;
+        }
+
+        private void ReadInto(long from, Span<byte> destination)
+        {
+            int done = 0;
+            foreach ((long stream, long file, int length) in _areas)
+            {
+                long low = Math.Max(from, stream);
+                long high = Math.Min(from + destination.Length, stream + length);
+                if (low < high)
+                {
+                    blocks.Read(file + (low - stream), (int)(high - low)).CopyTo(destination[done..]);
+                    done += (int)(high - low);
+                }
+            }
         }
 
         private byte[] Read(long from, int count)

@@ -1,0 +1,769 @@
+using Encspect.Core;
+
+namespace Encspect.Formats.MpegAudio.Mp3Pro;
+
+internal enum SbrDecision : byte
+{
+    None,
+    Decoded,
+    ReBordered,
+    Off,
+    Lost,
+}
+
+// Why a frame was decided as it was (the fixed list of "SBR Decision" in docs/design/mp3pro.md).
+internal enum SbrReason : byte
+{
+    None,
+    CrcFailed,
+    ContinuityBit,
+    BeforeHeader,
+    FlushFrame,
+    NoElement,
+    ReadFailed,
+    HeaderField1,
+    TablesNotBuilt,
+    UnderFailedTables,
+    Border,
+    Range,
+    SecondChannelFailed,
+    ElementType,
+    FirstFrameGate,
+}
+
+[Flags]
+internal enum SbrFlags : byte
+{
+    None = 0,
+    CrcFailed = 1,
+    ContinuityMismatch = 2,
+    HasHeader = 4,
+    Overlaps = 8,
+    ReservedBits = 16,
+    BorderMismatch = 32,
+    Readable = 64,
+}
+
+// One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
+internal struct SbrRecord
+{
+    public int Frame;
+
+    // The segment's first byte in the stream's image, or -1 where the frame has no element.
+    public long Offset;
+
+    public uint Data;
+
+    public int DataLength;
+
+    public SbrDecision Decision;
+
+    public SbrReason Reason;
+
+    public SbrFlags Flags;
+
+    public SbrFault Fault;
+
+    // The header in force after the frame, or -1.
+    public int Header;
+
+    // What the frame's own element decided before the gate: a gated stream's records read as off, and its findings keep these.
+    public SbrReason FindingReason;
+
+    public SbrDecision FindingDecision;
+
+    public SbrNoElement NoElement;
+
+    public bool IsMono;
+
+    // Per frame figures, packed by SbrFigures.
+    public uint Figures;
+
+    public readonly bool HasElement => DataLength > 0;
+}
+
+// Per-frame figures the series show, packed into 32 bits.
+internal static class SbrFigures
+{
+    public static uint Pack(SbrData data, SbrHeader header)
+    {
+        uint value = 1;
+        int channels = data.Channels.Length;
+        int timeCoded = 0;
+        int envelopes = 0;
+        for (int c = 0; c < channels; c++)
+        {
+            SbrChannel channel = data.Channels[c];
+            value |= (uint)channel.Grid.Class << (1 + (c * 2));
+            value |= (uint)(channel.Grid.Envelopes - 1) << (5 + (c * 2));
+            value |= (uint)channel.InverseFiltering << (9 + (c * 2));
+            value |= (channel.Block.Count > 0 ? 1u : 0u) << (13 + c);
+            foreach (int direction in channel.EnvelopeDirections)
+            {
+                envelopes++;
+                timeCoded += direction;
+            }
+        }
+
+        value |= (uint)timeCoded << 15;
+        value |= (uint)envelopes << 19;
+        value |= (data.Coupled ? 1u : 0u) << 23;
+        value |= (data.PseudoStereo ? 1u : 0u) << 24;
+        value |= (uint)channels << 25;
+        return value;
+    }
+
+    public static bool Has(uint figures) => (figures & 1) != 0;
+
+    public static int Channels(uint figures) => (int)(figures >> 25) & 3;
+
+    public static int FrameClass(uint figures, int channel) => (int)(figures >> (1 + (channel * 2))) & 3;
+
+    public static int Envelopes(uint figures, int channel) => ((int)(figures >> (5 + (channel * 2))) & 3) + 1;
+
+    public static int InverseFiltering(uint figures, int channel) => (int)(figures >> (9 + (channel * 2))) & 3;
+
+    public static bool HasBlock(uint figures, int channel) => ((figures >> (13 + channel)) & 1) != 0;
+
+    public static int TimeCoded(uint figures) => (int)(figures >> 15) & 15;
+
+    public static int TotalEnvelopes(uint figures) => (int)(figures >> 19) & 15;
+
+    public static bool IsCoupled(uint figures) => ((figures >> 23) & 1) != 0;
+
+    public static bool HasPseudoStereo(uint figures) => ((figures >> 24) & 1) != 0;
+}
+
+// What a stream's elements add up to.
+internal sealed class SbrTally
+{
+    public int Elements;
+    public int Headers;
+    public int Unread;
+    public int CrcStored;
+    public int CrcFailed;
+    public int FlushFrames;
+    public long ElementBytes;
+    public readonly Dictionary<int, int> Sizes = [];
+    public readonly int[] Decisions = new int[5];
+    public readonly int[] Reasons = new int[16];
+    public readonly int[] FrameClasses = new int[4];
+    public readonly int[] EnvelopeCounts = new int[5];
+    public int StereoElements;
+    public int CoupledElements;
+    public int EnvelopesTotal;
+    public int EnvelopesTimeCoded;
+    public readonly int[] InverseFiltering = new int[4];
+    public int Channels;
+    public int Blocks;
+    public int PseudoOn;
+    public int PseudoOff;
+    public readonly SortedDictionary<int, int> Widths = [];
+}
+
+// The state and records of one stream of Layer III frames at a core rate an mp3PRO decoder accepts.
+internal sealed class Mp3ProScan(int coreRate)
+{
+    private const int EvidenceFrames = 32;
+    private const int EvidenceNeeded = 8;
+    private const int FlushWindow = 4;
+
+    private readonly SbrHeader _default = new(0, 0, 5, 7, 0, 0, false, false, false, 0, 2, 1, 2, 2, 2, 1, 1, 0, 0);
+
+    // Stream state (docs/design/mp3pro.md, "Per-frame decisions").
+    private SbrHeader? _stored;
+    private Mp3ProBands? _tables;
+    private bool _hasAccepted;
+    private SbrStatus _status = SbrStatus.BeforeHeader;
+    private bool _storedMono;
+    private bool _hasType;
+    private bool _storedContinuity = true;
+    private readonly double[][] _references = [new double[64], new double[64]];
+    private readonly int[][] _noiseReferences = [new int[64], new int[64]];
+    private readonly int[] _lastBorder = new int[2];
+    private bool _skipBorder;
+    private readonly bool[] _skipRange = new bool[2];
+    private bool _latchSet;
+
+    public int OutputRate => coreRate * 2;
+
+    public ChunkedList<SbrRecord> Records { get; } = new();
+
+    public List<SbrHeader> Headers { get; } = [];
+
+    public List<Mp3ProBands> Tables { get; } = [];
+
+    public SbrTally Tally { get; } = new();
+
+    // The first frame's gate verdict, and whether the evidence holds.
+    public bool IsGated { get; private set; }
+
+    public bool HasEvidence { get; private set; }
+
+    public bool IsDecided { get; private set; }
+
+    public int FirstFrame { get; set; } = -1;
+
+    // The frame the first-frame gate judged: the first whose element lies inside the stream; -1 where there is none.
+    public int JudgedFrame { get; private set; } = -1;
+
+    private bool _isJudged;
+
+    private int _beforeFrames;
+
+    public int LastFrame { get; set; }
+
+    public int EvidenceCount { get; private set; }
+
+    public int AudioFrames { get; private set; }
+
+    public bool HasPseudoStereoLatch => _latchSet && _latchValue;
+
+    private bool _latchValue;
+
+    public int ChannelsChangedAt { get; private set; } = -1;
+
+    public Dictionary<int, ByteRange[]> Ranges { get; } = [];
+
+    public string? FirstTableError { get; private set; }
+
+    public string? FirstFaultText { get; private set; }
+
+    public enum SbrStatus
+    {
+        BeforeHeader,
+        On,
+        OffAfterFailure,
+        AwaitHeader,
+    }
+
+    public SbrStatus Status => _status;
+
+    // Processes one frame's segment: framing is from Mp3ProElement.Frame, segment holds its SegmentBytes where it has an element.
+    public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data, bool beforeStream = false)
+    {
+        var record = new SbrRecord { Frame = frame, Offset = -1, Header = -1, IsMono = coreIsMono, NoElement = framing.Reason };
+        if (FirstFrame < 0)
+        {
+            FirstFrame = frame;
+        }
+
+        // The gate judges the first frame whose element lies inside the stream; the frames before it, whose main data begin before the stream, have no band replication.
+        bool isBefore = beforeStream && !_isJudged;
+        if (!_isJudged && !isBefore)
+        {
+            _isJudged = true;
+            JudgedFrame = frame;
+            IsGated = Gate(isVbrHeader, framing, segment);
+        }
+
+        LastFrame = frame;
+        if (isVbrHeader)
+        {
+            return;
+        }
+
+        AudioFrames++;
+        if (isBefore)
+        {
+            _beforeFrames++;
+        }
+
+        int index = Records.Count;
+        if (index > 0 && ChannelsChangedAt < 0 && coreIsMono != Records[0].IsMono)
+        {
+            ChannelsChangedAt = frame;
+        }
+
+        if (framing.HasElement && segment is not null)
+        {
+            record.Offset = offset;
+            record.Data = data;
+            record.DataLength = segment.Length;
+            if (ranges is not null)
+            {
+                Ranges[index] = ranges;
+            }
+        }
+
+        if (!framing.HasElement || framing.Reason == SbrNoElement.TooShort)
+        {
+            DecideWithoutElement(ref record);
+        }
+        else
+        {
+            DecideWithElement(ref record, framing, segment!);
+        }
+
+        if (record.Decision == SbrDecision.Lost)
+        {
+            ResetAfterLost();
+        }
+
+        Records.Add(record);
+        if (AudioFrames - _beforeFrames <= EvidenceFrames && record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None
+            && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
+        {
+            EvidenceCount++;
+        }
+    }
+
+    private bool Gate(bool isVbrHeader, in SbrFraming framing, byte[]? segment)
+    {
+        if (!framing.HasElement)
+        {
+            return true;
+        }
+
+        if (framing.Reason == SbrNoElement.TooShort)
+        {
+            return !isVbrHeader;
+        }
+
+        (int stored, int computed) = Mp3ProElement.Crc(segment!, framing);
+        if (stored == computed && framing.HasHeader)
+        {
+            var bits = new SbrBits(segment!, framing.BodyBit + 8);
+            if (bits.Read(2) != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void DecideWithoutElement(ref SbrRecord record)
+    {
+        switch (_status)
+        {
+            case SbrStatus.BeforeHeader:
+                Off(ref record, SbrReason.BeforeHeader);
+                break;
+            case SbrStatus.OffAfterFailure:
+                Off(ref record, SbrReason.UnderFailedTables);
+                break;
+            case SbrStatus.AwaitHeader:
+                Lost(ref record, SbrReason.ElementType);
+                break;
+            default:
+                Lost(ref record, SbrReason.NoElement);
+                break;
+        }
+    }
+
+    private static void Off(ref SbrRecord record, SbrReason reason)
+    {
+        record.Decision = SbrDecision.Off;
+        record.Reason = reason;
+    }
+
+    private static void Lost(ref SbrRecord record, SbrReason reason, SbrFault fault = SbrFault.None)
+    {
+        record.Decision = SbrDecision.Lost;
+        record.Reason = reason;
+        record.Fault = fault;
+    }
+
+    private void ResetAfterLost()
+    {
+        Array.Clear(_references[0]);
+        Array.Clear(_references[1]);
+        Array.Clear(_noiseReferences[0]);
+        Array.Clear(_noiseReferences[1]);
+        _lastBorder[0] = _lastBorder[1] = 0;
+        _skipBorder = true;
+        _skipRange[0] = _skipRange[1] = true;
+    }
+
+    private void DecideWithElement(ref SbrRecord record, in SbrFraming framing, byte[] segment)
+    {
+        (int storedCrc, int computed) = Mp3ProElement.Crc(segment, framing);
+        bool crcHolds = storedCrc == computed;
+        Tally.CrcStored++;
+        Tally.Elements++;
+        Tally.ElementBytes += segment.Length;
+        Tally.Sizes[segment.Length] = Tally.Sizes.GetValueOrDefault(segment.Length) + 1;
+        if (!crcHolds)
+        {
+            Tally.CrcFailed++;
+            record.Flags |= SbrFlags.CrcFailed;
+        }
+
+        record.Flags |= framing.HasHeader ? SbrFlags.HasHeader : SbrFlags.None;
+        var bits = new SbrBits(segment, framing.BodyBit + 8);
+        SbrHeader? header = null;
+        if (framing.HasHeader)
+        {
+            header = Mp3ProElement.ReadHeader(ref bits, framing.IsMono);
+            if (bits.Position > framing.SegmentBits)
+            {
+                Lost(ref record, SbrReason.ReadFailed, SbrFault.Header);
+                return;
+            }
+
+            if (header.Reserved != 0)
+            {
+                record.Flags |= SbrFlags.ReservedBits;
+            }
+
+            if (header.Field1 != (_stored ?? _default).Field1)
+            {
+                Lost(ref record, SbrReason.HeaderField1);
+                return;
+            }
+
+            bool changed = !_hasAccepted || !_stored!.SameTables(header);
+            Mp3ProBands? tables = _tables;
+            bool isNew = Headers.Count == 0 || Headers[^1] != header;
+            if (changed)
+            {
+                tables = Mp3ProBands.Build(header, OutputRate, 0, out string? error);
+                if (tables is null)
+                {
+                    FirstTableError ??= error;
+                    _status = SbrStatus.OffAfterFailure;
+                    Lost(ref record, SbrReason.TablesNotBuilt);
+                    return;
+                }
+
+                Tables.Add(tables);
+            }
+
+            if (isNew)
+            {
+                Headers.Add(header);
+                if (!changed)
+                {
+                    Tables.Add(tables!);
+                }
+            }
+
+            _stored = header;
+            _tables = tables;
+            _hasAccepted = true;
+            _status = SbrStatus.On;
+            _storedMono = framing.IsMono;
+            _hasType = true;
+            Tally.Headers++;
+        }
+
+        record.Header = Headers.Count - 1;
+        if (_status == SbrStatus.BeforeHeader)
+        {
+            LatchBeforeHeader(ref record, ref bits, framing, crcHolds);
+            Off(ref record, SbrReason.BeforeHeader);
+            return;
+        }
+
+        if (_status == SbrStatus.OffAfterFailure)
+        {
+            Off(ref record, SbrReason.UnderFailedTables);
+            return;
+        }
+
+        if (_hasType && framing.IsMono != _storedMono && header is null)
+        {
+            _status = SbrStatus.AwaitHeader;
+            Lost(ref record, SbrReason.ElementType);
+            return;
+        }
+
+        if (_status == SbrStatus.AwaitHeader)
+        {
+            Lost(ref record, SbrReason.ElementType);
+            return;
+        }
+
+        SbrHeader inForce = _stored!;
+        SbrData? data = Mp3ProElement.ReadChannelData(segment, bits.Position, framing.IsMono, _tables!, inForce, out SbrFault fault);
+        if (data is null)
+        {
+            Lost(ref record, SbrReason.ReadFailed, fault);
+            return;
+        }
+
+        int end = bits.Position + data.BitsRead;
+        if ((end + 7) / 8 != segment.Length)
+        {
+            Lost(ref record, SbrReason.ReadFailed, SbrFault.Length);
+            return;
+        }
+
+        record.Flags |= SbrFlags.Readable;
+        if (data.Continuity != _storedContinuity)
+        {
+            record.Flags |= SbrFlags.ContinuityMismatch;
+        }
+
+        if (crcHolds)
+        {
+            _storedContinuity = data.Continuity;
+        }
+
+        if (framing.IsMono)
+        {
+            Latch(data.PseudoStereo, crcHolds);
+        }
+
+        if (!Envelopes(ref record, data, inForce))
+        {
+            return;
+        }
+
+        record.Figures = SbrFigures.Pack(data, inForce);
+        if (data.Channels.Length == 2)
+        {
+            Tally.StereoElements++;
+            Tally.CoupledElements += data.Coupled ? 1 : 0;
+        }
+
+        foreach (SbrChannel channel in data.Channels)
+        {
+            Tally.Channels++;
+            Tally.FrameClasses[(int)channel.Grid.Class]++;
+            Tally.EnvelopeCounts[channel.Grid.Envelopes]++;
+            Tally.InverseFiltering[channel.InverseFiltering]++;
+            Tally.Blocks += channel.Block.Count > 0 ? 1 : 0;
+            Tally.EnvelopesTotal += channel.EnvelopeDirections.Length;
+            Tally.EnvelopesTimeCoded += channel.EnvelopeDirections.Sum();
+        }
+
+        if (framing.IsMono)
+        {
+            Tally.PseudoOn += data.PseudoStereo ? 1 : 0;
+            Tally.PseudoOff += data.PseudoStereo ? 0 : 1;
+            Tally.Widths[inForce.PseudoStereoWidth] = Tally.Widths.GetValueOrDefault(inForce.PseudoStereoWidth) + 1;
+        }
+
+        if (record.Decision == SbrDecision.None)
+        {
+            record.Decision = SbrDecision.Decoded;
+            if ((record.Flags & SbrFlags.CrcFailed) != 0)
+            {
+                record.Reason = SbrReason.CrcFailed;
+            }
+            else if ((record.Flags & SbrFlags.ContinuityMismatch) != 0)
+            {
+                record.Reason = SbrReason.ContinuityBit;
+            }
+        }
+    }
+
+    private void LatchBeforeHeader(ref SbrRecord record, ref SbrBits bits, in SbrFraming framing, bool crcHolds)
+    {
+        if (!framing.IsMono || !crcHolds || _latchSet)
+        {
+            return;
+        }
+
+        if (bits.Position + 2 <= framing.SegmentBits)
+        {
+            bits.Read(1);
+            Latch(bits.Read(1) == 1, true);
+        }
+    }
+
+    private void Latch(bool value, bool crcHolds)
+    {
+        if (!_latchSet && crcHolds)
+        {
+            _latchSet = true;
+            _latchValue = value;
+        }
+    }
+
+    // Border continuity, the sums of envelopes and noise floors and the range check (docs/design/mp3pro.md, "Per-frame decisions").
+    private bool Envelopes(ref SbrRecord record, SbrData data, SbrHeader header)
+    {
+        int channels = data.Channels.Length;
+        bool highAmplitude = header.AmplitudeResolution == 1;
+        int step = highAmplitude ? 1 : 2;
+        int limit = highAmplitude ? 35 : 70;
+        bool wasSkippingBorder = _skipBorder;
+        _skipBorder = false;
+        var newBorder = new int[2];
+        bool reBordered = false;
+        var raises = new double[2];
+        for (int c = 0; c < channels; c++)
+        {
+            SbrGrid grid = data.Channels[c].Grid;
+            newBorder[c] = grid.Borders[grid.Envelopes] - 9;
+            int expected = _lastBorder[c];
+            int leading = grid.Borders[0];
+            if (wasSkippingBorder || leading == expected)
+            {
+                continue;
+            }
+
+            record.Flags |= SbrFlags.BorderMismatch;
+            if (data.Channels[c].EnvelopeDirections[0] == 1)
+            {
+                Lost(ref record, SbrReason.Border);
+                return false;
+            }
+
+            int span = grid.Borders[1] - expected;
+            if (span <= 0)
+            {
+                continue;
+            }
+
+            reBordered = true;
+            if (!(data.Coupled && c == 1))
+            {
+                raises[c] = step * DetMath.Log2((double)(grid.Borders[1] - leading) / span);
+            }
+        }
+
+        for (int c = 0; c < channels; c++)
+        {
+            bool isBalance = data.Coupled && c == 1;
+            SbrChannel channel = data.Channels[c];
+            double[] reference = _references[c];
+            bool checksRange = !_skipRange[c] || (channel.EnvelopeDirections[0] == 0 && channel.NoiseDirections[0] == 0);
+            for (int e = 0; e < channel.Grid.Envelopes; e++)
+            {
+                int bands = channel.Grid.Resolutions[e] == 1 ? _tables!.HighBands : _tables!.LowBands;
+                int[] raw = channel.Envelopes[e];
+                var current = new double[bands];
+                double raise = e == 0 ? raises[c] : 0;
+                for (int k = 0; k < bands; k++)
+                {
+                    double value = (isBalance ? 2 * raw[k] : raw[k]) + raise;
+                    if (channel.EnvelopeDirections[e] == 0)
+                    {
+                        current[k] = (k == 0 ? 0 : current[k - 1]) + value;
+                    }
+                    else
+                    {
+                        current[k] = reference[channel.Grid.Resolutions[e] == 1 ? k : 2 * k] + value;
+                    }
+                }
+
+                if (checksRange)
+                {
+                    foreach (double value in current)
+                    {
+                        if (value < 0 || value > limit)
+                        {
+                            Lost(ref record, c == 1 ? SbrReason.SecondChannelFailed : SbrReason.Range);
+                            record.Fault = SbrFault.None;
+                            return false;
+                        }
+                    }
+                }
+
+                for (int k = 0; k < bands; k++)
+                {
+                    if (channel.Grid.Resolutions[e] == 1)
+                    {
+                        reference[k] = current[k];
+                    }
+                    else
+                    {
+                        reference[2 * k] = current[k];
+                        reference[(2 * k) + 1] = current[k];
+                    }
+                }
+            }
+
+            int[] noise = _noiseReferences[c];
+            for (int q = 0; q < channel.Grid.NoiseEnvelopes; q++)
+            {
+                int[] raw = channel.Noise[q];
+                int sum = 0;
+                for (int k = 0; k < raw.Length; k++)
+                {
+                    int value = isBalance ? 2 * raw[k] : raw[k];
+                    sum = channel.NoiseDirections[q] == 0 ? sum + value : noise[k] + value;
+                    noise[k] = Math.Clamp(sum, 0, 35);
+                }
+            }
+
+            if (_skipRange[c] && channel.EnvelopeDirections[0] == 0 && channel.NoiseDirections[0] == 0)
+            {
+                _skipRange[c] = false;
+            }
+        }
+
+        for (int c = 0; c < channels; c++)
+        {
+            _lastBorder[c] = newBorder[c];
+        }
+
+        if (reBordered)
+        {
+            record.Decision = SbrDecision.ReBordered;
+            record.Reason = SbrReason.Border;
+        }
+
+        return true;
+    }
+
+    // The verdicts that need the stream's end: the evidence, the flush frames and the tallies of decisions.
+    // The index of the record of the frame, or -1.
+    public int FindRecord(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low].Frame == frame ? low : -1;
+    }
+
+    // Whether the stream decodes as mp3PRO: the evidence holds and the first frame's gate does not.
+    public bool IsMp3Pro => HasEvidence && !IsGated;
+
+    public void Finish()
+    {
+        IsDecided = true;
+        HasEvidence = EvidenceCount >= EvidenceNeeded;
+        int last = -1;
+        for (int i = Records.Count - 1; i >= 0 && last < 0; i--)
+        {
+            SbrRecord record = Records[i];
+            if (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && record.Reason is SbrReason.None or SbrReason.Border)
+            {
+                last = i;
+            }
+        }
+
+        for (int i = Math.Max(last + 1, Records.Count - FlushWindow); i < Records.Count; i++)
+        {
+            SbrRecord record = Records[i];
+            if (record.Reason is SbrReason.NoElement or SbrReason.ContinuityBit)
+            {
+                record.Decision = SbrDecision.Off;
+                record.Reason = SbrReason.FlushFrame;
+                Records.Set(i, record);
+                Tally.FlushFrames++;
+            }
+        }
+
+        for (int i = 0; i < Records.Count; i++)
+        {
+            SbrRecord record = Records[i];
+            record.FindingReason = record.Reason;
+            record.FindingDecision = record.Decision;
+            if (record.Reason == SbrReason.ReadFailed)
+            {
+                Tally.Unread++;
+            }
+
+            if (IsGated)
+            {
+                record.Decision = SbrDecision.Off;
+                record.Reason = SbrReason.FirstFrameGate;
+            }
+
+            Records.Set(i, record);
+            Tally.Decisions[(int)record.Decision]++;
+            Tally.Reasons[(int)record.Reason]++;
+        }
+    }
+}

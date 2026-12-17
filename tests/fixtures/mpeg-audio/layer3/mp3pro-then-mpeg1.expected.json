@@ -1,5 +1,5 @@
 {
- "description": "Twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature, then six MPEG-1 frames at 44100 Hz whose ancillary segments start 0x00 0x00. The signature is kept for each stream, so the first stream is still mp3PRO.",
+ "description": "Twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature, then six MPEG-1 frames at 44100 Hz whose ancillary segments start 0x00 0x00. The signature is kept for each stream, so the first stream is still mp3PRO. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 5014,
  "crosscheck": true,
  "regions": [

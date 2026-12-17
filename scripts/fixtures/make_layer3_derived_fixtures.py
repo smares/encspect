@@ -96,10 +96,11 @@ def manifest(data, frames):
             "copyright": False,
             "emphasis": "None",
         },
-        # The analyzer names no encoder: the signature of mp3PRO is gone with the ancillary data of frame 300 (the report's golden has no Encoder node).
+        # The analyzer names no encoder: the signature of mp3PRO is gone with the ancillary data of frame 300 (the report's golden has no Encoder node), and that frame has no element
+        # of band replication either.
         "detected_encoder": None,
         "ffprobe_packets": [[o, n] for o, n in frames],
-        "findings": ["id3v2.frame-empty"],
+        "findings": ["id3v2.frame-empty", "mpeg-audio.mp3pro-element-missing"],
         "statistics": statistics,
     }
 

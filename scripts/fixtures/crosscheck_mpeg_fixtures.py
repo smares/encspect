@@ -123,7 +123,7 @@ import vbr_tags
 from conformance_mpeg_audio import guessenc as guessenc_multichannel
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
-DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis"]
+DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis"]
 TAGS = ROOT / "tags"
 CHANNELS = {"Mono": 1}
 GUESSENC_MODES = {"Simple stereo": "0", "Intensity stereo": "1", "Mid-side stereo": "2", "Intensity and mid-side stereo": "3"}
@@ -889,6 +889,10 @@ def guessenc_frames_differ(path, manifest, counted, ours):
         if counted is not None and counted >= ours:
             return f"mp3guessenc now counts {counted} of {ours} frames, drop guessenc_skips_frames for no known reason"
         return "mp3guessenc leaves out every frame whose CRC fails and finds no stream"
+    if "derived-nero-rom-mp3pro-cbr64-" in path.stem and manifest.get("encoder", {}).get("channel_mode_changes"):
+        return "mp3guessenc stops counting where the channel mode changes (the joined mp3PRO fixtures), after the first 80 frames"
+    if "-musicmatch10-mp3pro-48k-vbr-q50" in path.stem and counted == ours - 1:
+        return "observed (mp3guessenc as pinned): it leaves out the file's last frame, whose channel mode and emphasis differ from the others; the cause is not checked"
     if manifest.get("gaps"):
         return "mp3guessenc reads the bit reservoir anew after data it resyncs over"
     for code in sorted(codes & set(GUESSENC_READS_OTHERWISE)):
@@ -1178,7 +1182,23 @@ M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old L
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
              "scfsi, the habit its rule excludes, does not exist")
 UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
+MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-44k-cbr64": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-44kmono-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-impload-mp3pro-48k-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-44k-cbr18": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-44k-cbr24": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-44k-cbr32": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-44k-cbr64-dual": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-48k-cbr32": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
+    "external-musicmatch10-mp3pro-48k-cbr64": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-cut-mid-stream": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-before-header": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-damaged-elements": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-damaged-headers": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-decoded-as-core": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
                                                                      "the mp3PRO signature, which is no longer in the ancillary data of every frame (frame 300's is cut to one byte), so it names none"),
     "external-uzura-mixed-clicks": ("FhG (fastenc or mp3enc)", UZURA_GUESS),
@@ -1556,6 +1576,8 @@ MEDIAINFO_LONE = ("MediaInfo takes a single frame for a stream where it ends exa
                   "where the analyzer needs a chain of frames")
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
+    "mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
+    "mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's"},
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
     "layer3/lone-frame-invalid-side-info": {"format": MEDIAINFO_LONE},
@@ -1680,7 +1702,9 @@ def check_mediainfo(path, tally):
     else:
         tally.skip("stream's mode", "several streams")
     if last["Layer"] == "III":
-        tally.compare("mode extension", track.get("Format_Settings_ModeExtension"), MEDIAINFO_EXTENSIONS.get(last.get("Mode Extension")))
+        # Where its 128th frame lies in the file's second half it stops there, so that frame's mode extension is the one it gives.
+        stopped = complete[MEDIAINFO_FRAMES - 1][1] if read is fixed and len(complete) >= MEDIAINFO_FRAMES else last
+        tally.compare("mode extension", track.get("Format_Settings_ModeExtension"), MEDIAINFO_EXTENSIONS.get(stopped.get("Mode Extension")))
     else:
         # MediaInfo names a Layer I or II bound with Layer III's stereo tools (File_Mpega.cpp,
         # Mpega_Codec_Profile_Extension), from the bits of the last frame.

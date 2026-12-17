@@ -16,7 +16,7 @@ The main window lists a folder's files on the right, with these columns:
 - format and codec (the coding class is in the detail window's streams line; for a file with a correction file, the codec cell's tooltip gives the pairing, worded as the command line words it: "Correction file: consistent (song.wvc), lossless with its correction file");
 - duration;
 - bitrate (VBR or CBR);
-- sample rate and channel mode;
+- sample rate and channel mode (an mp3PRO stream shows the rate of an mp3PRO decoder's output, twice the core's; the core's is in the detail window's statistics as "Core Sample Rate");
 - channel layout by its name (the cell's tooltip lists the speakers);
 - encoder with its confidence;
 - "Written by": the software that wrote the file around the audio (the muxer, the container writer, a tagger), with its confidence. It need not be the encoder: a remuxed file keeps the encoder of its audio. Software that changed the audio before it was encoded (lossyWAV; low confidence where only FLAC's or WavPack's counts of wasted bits show it) has no column: it shows as "processed by" in a stream's line, after the encoder and the writer, and as a Processor node with its confidence and evidence in the tree; the claim that a stream is the lossy part of a DualStream (OptimFROG) shows the same way as "lossy part of a DualStream (medium)" after the processor, and as a Lossy Part node;

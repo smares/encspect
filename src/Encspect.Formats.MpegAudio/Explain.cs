@@ -41,6 +41,10 @@ internal static class Topics
     public const string Mp3Pro = "mp3pro";
     public const string Mp3Surround = "mp3-surround";
     public const string CodedBandwidth = "coded-bandwidth";
+    public const string Sbr = "sbr";
+    public const string ReplicatedBands = "replicated-bands";
+    public const string SlotCodedBlock = "mp3pro-slot-coded-block";
+    public const string PseudoStereo = "pseudo-stereo";
 }
 
 // What each MPEG node is, in the words the report shows next to it. Constants only: frame nodes
