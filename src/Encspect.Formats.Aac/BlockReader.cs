@@ -77,6 +77,13 @@ internal sealed partial class BlockReader
     // The setup the stream is read with now: the configuration's, or that of the audio pre-roll element the last block switched to.
     public StreamSetup Setup => _setup;
 
+    // Whether the last block's audio pre-roll element rebuilt the decoder (its UsacConfig was scanned and taken).
+    public bool IsRebuilt => _prerollSwitch;
+
+    // Set where the reader reads a block again, with the setup the block was read with and whether it rebuilt the decoder: the scan for a pre-roll configuration is not run again.
+    private bool _isReplay;
+    private bool _replayRebuilt;
+
     // What the last block's skeleton leaves out, in order.
     public IReadOnlyList<BlockCut> Cuts => _cuts;
 
@@ -101,8 +108,10 @@ internal sealed partial class BlockReader
     }
 
     // The block's nodes, read from its bytes; error is what stopped the reading, with its node.
-    public List<Node> Nodes(ReadOnlySpan<byte> data, int start, int limit, UnitBytes where, out BlockError? error)
+    public List<Node> Nodes(ReadOnlySpan<byte> data, int start, int limit, UnitBytes where, out BlockError? error, bool isRebuilt = false)
     {
+        _isReplay = true;
+        _replayRebuilt = isRebuilt;
         _store = null;
         _nodes = true;
         _where = where;
@@ -117,6 +126,8 @@ internal sealed partial class BlockReader
     public List<Node> Nodes(UnitStore.Entry entry, UnitBytes where, MpegDrcConfig? uniDrcConfig = null)
     {
         _uniDrcConfig = uniDrcConfig;
+        _isReplay = true;
+        _replayRebuilt = entry.IsRebuilt;
         _store = null;
         _nodes = true;
         _where = where;
