@@ -138,6 +138,10 @@ FIXTURES = [
         (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (41, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
     ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    dict(name="crc-at-gap-span-end", edits=[
+        (36, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (39, "one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
     dict(name="header-extra-2", grows=True, edits=[
         (10, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 0, interpolation 1, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((2, 0, 1, 0)))),
         (20, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 1, interpolation 0, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 1, 0, 1)))),

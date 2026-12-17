@@ -34,6 +34,19 @@ public class Mp3ProDecoderTests
         Assert.DoesNotContain(withCrc.Blocks, b => b.Position <= 41 * 1152 && b.Position + b.Channels[0].Length > 41 * 1152);
     }
 
+    // A checksum that fails in the last frame of an after-gap span leaves the frames that depend on it written and out of the measurements, as it would without the gap.
+    [Fact]
+    public void A_failed_checksum_in_the_last_frame_of_an_after_gap_span_withholds_its_dependent_frames()
+    {
+        using var golden = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, Folder + "crc-at-gap-span-end.decode.json")));
+        System.Text.Json.JsonElement stream = golden.RootElement.GetProperty("streams")[0];
+        long afterGap = stream.GetProperty("withheldReasons").GetProperty("afterGap").GetInt64();
+        long failed = stream.GetProperty("withheldReasons").GetProperty("checksumFailed").GetInt64();
+        Assert.True(failed >= 30 * 1152, $"Only {failed} samples were withheld as failed after the span of {afterGap}.");
+        (_, VorbisStreams.RecordingSink sink) = Decode("crc-at-gap-span-end");
+        Assert.Contains(sink.Blocks, b => b.Position >= 40 * 1152);
+    }
+
     // The core stage of the mp3PRO decoder (FrameDecoder.DecodeCore) must give, frame by frame, what MpegDecoder writes for the same frames, de-emphasis included.
     [Theory]
     [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]

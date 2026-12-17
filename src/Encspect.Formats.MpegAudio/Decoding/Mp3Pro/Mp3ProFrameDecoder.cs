@@ -34,12 +34,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private int _replayed;
     private IPcmSink? _sink;
     private bool _isFresh = true;
-    private bool _active;
-    private bool _foundFrequencyCoded;
-    private int _spanCount;
-    private int _frequencyCodedAt;
-    private int _minimum;
-    private bool _measurementOnly;
+    // The span a gap or a lost frame opens (its frames are not written) and the span a failed checksum opens (its frames are written and left out of the measurements); they end
+    // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
+    private Tracker _gap;
+    private Tracker _crc;
+
+    private struct Tracker
+    {
+        public bool Active;
+        public bool Found;
+        public int Count;
+        public int At;
+        public int Minimum;
+
+        public void Begin(int minimum) => (Active, Found, Count, At, Minimum) = (true, false, 0, 0, minimum);
+    }
 
     public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan)
     {
@@ -99,13 +108,13 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (!decoded)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.MainDataUnavailable);
-            BeginSpan(measurementOnly: false);
+            BeginSpan();
             return 0;
         }
 
         if (gap)
         {
-            BeginSpan(measurementOnly: false);
+            BeginSpan();
         }
 
         int index = _plan.Current;
@@ -117,14 +126,14 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive))
         {
             Restart();
-            BeginSpan(measurementOnly: false);
+            BeginSpan();
             return 0;
         }
 
         if (!isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
         {
-            BeginSpan(measurementOnly: false);
-            _minimum = 0;
+            BeginSpan();
+            _gap.Minimum = 0;
         }
 
         for (int c = 0; c < coreChannels; c++)
@@ -151,13 +160,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Synthesize(_synth[c]);
         }
 
-        bool withheld = Span(record, isActive);
-        bool spanIsMeasurementOnly = _measurementOnly;
-        if (failsCrc && (!_active || _measurementOnly))
+        bool isGapSpan = Span(ref _gap, record, isActive);
+        bool isCrcSpan = Span(ref _crc, record, isActive);
+        if (failsCrc)
         {
-            // A failed checksum inside an after-gap span leaves that span as it is: its frames are not written, which covers the frames that depend on the checksum's state.
-            BeginSpan(measurementOnly: true);
-            _active = true;
+            _crc.Begin(0);
         }
 
         if (isActive && _pseudo is not null)
@@ -171,19 +178,13 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         ToPlanar(samples);
 
-        if (withheld)
+        if (isGapSpan)
         {
-            if (spanIsMeasurementOnly)
-            {
-                _context.WithholdFromMeasurements(frame.FirstSample, samples);
-            }
-            else
-            {
-                _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
-                return 0;
-            }
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
+            return 0;
         }
-        else if (failsCrc)
+
+        if (isCrcSpan || failsCrc)
         {
             _context.WithholdFromMeasurements(frame.FirstSample, samples);
         }
@@ -220,16 +221,17 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         _pseudo?.Reset();
     }
 
-    private void BeginSpan(bool measurementOnly)
+    private void BeginSpan()
     {
-        (_active, _foundFrequencyCoded, _spanCount, _frequencyCodedAt, _minimum, _measurementOnly) = (true, false, 0, 0, measurementOnly ? 0 : MinimumSpan, measurementOnly);
+        _gap.Begin(MinimumSpan);
+        _crc = default;
     }
 
     // Whether the frame's output depends on state a gap took: the first frames of a span, and the frames until the first one whose envelopes all code across frequency, and the one
     // after it, hold no state of the frames before them.
-    private bool Span(in SbrRecord record, bool isActive)
+    private static bool Span(ref Tracker span, in SbrRecord record, bool isActive)
     {
-        if (!_active)
+        if (!span.Active)
         {
             return false;
         }
@@ -241,21 +243,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
         {
-            _spanCount++;
+            span.Count++;
             return true;
         }
 
-        if (isActive && !_foundFrequencyCoded && (record.Flags & SbrFlags.FrequencyCoded) != 0)
+        if (isActive && !span.Found && (record.Flags & SbrFlags.FrequencyCoded) != 0)
         {
-            _foundFrequencyCoded = true;
-            _frequencyCodedAt = _spanCount;
+            span.Found = true;
+            span.At = span.Count;
         }
 
-        bool withheld = _spanCount < _minimum || !_foundFrequencyCoded || _spanCount <= _frequencyCodedAt + 1;
-        _spanCount++;
+        bool withheld = span.Count < span.Minimum || !span.Found || span.Count <= span.At + 1;
+        span.Count++;
         if (!withheld)
         {
-            _active = false;
+            span.Active = false;
         }
 
         return withheld;
