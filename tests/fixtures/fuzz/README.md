@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 96.
+- Fixtures: 98.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 96.
+- Without a manifest: 98.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (96)
+## Files without a manifest (98)
 
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
 - [`aac-ps-border-past-the-last-slot.bin`](aac-ps-border-past-the-last-slot.bin): Raw bytes; no manifest.
@@ -33,6 +33,8 @@ Back to the [index of the folders](../README.md).
 - [`dts-core-component-shorter-than-its-header.bin`](dts-core-component-shorter-than-its-header.bin): Raw bytes; no manifest.
 - [`dts-core-component-without-sync-in-cut-substream.bin`](dts-core-component-without-sync-in-cut-substream.bin): Raw bytes; no manifest.
 - [`dts-lbr-component-cut-to-a-byte.bin`](dts-lbr-component-cut-to-a-byte.bin): Raw bytes; no manifest.
+- [`dts-matroska-stripped-empty-group-at-the-end-of-a-frame.bin`](dts-matroska-stripped-empty-group-at-the-end-of-a-frame.bin): Raw bytes; no manifest.
+- [`dts-matroska-stripped-finding-in-the-last-bytes-of-a-frame.bin`](dts-matroska-stripped-finding-in-the-last-bytes-of-a-frame.bin): Raw bytes; no manifest.
 - [`dts-matroska-stripped-frames-back-to-back.bin`](dts-matroska-stripped-frames-back-to-back.bin): Raw bytes; no manifest.
 - [`dts-x96-component-past-a-one-byte-asset.bin`](dts-x96-component-past-a-one-byte-asset.bin): Raw bytes; no manifest.
 - [`dts-xxch-channel-set-header-size-of-one.bin`](dts-xxch-channel-set-header-size-of-one.bin): Raw bytes; no manifest.
