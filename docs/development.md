@@ -993,6 +993,7 @@ The band replication layer is checked against Musicmatch 10's decoder plug-in (u
   - `external-musicmatch10-mp3pro-44k-cbr18.mp3`: frame 73 (4 LSB).
   - `external-musicmatch10-mp3pro-48k-cbr64.mp3`: frame 126 (3 LSB).
 - **Damaged input** (the `derived-*` files) follows the groups of [mp3pro.md](design/mp3pro.md#the-three-groups-of-damaged-input): the reference conceals frames whose element it rejects, Encspect does not imitate it.
+- **The PCM cross-check of MPEG audio** (`crosscheck_mpeg_pcm.py`) skips a stream the analyzer decodes as mp3PRO: its output is at twice the core's rate, and minimp3, FFmpeg and mpg123 play the core only. The core stage of those streams is the MPEG decoder's, which the cross-check holds on the other fixtures.
 - **Rerun:** build `tests/Encspect.PcmDump`, dump the file, run Musicmatch 10's decoder on a copy and compare per frame as above; the comparison scripts are private.
 
 ### Vorbis decoding

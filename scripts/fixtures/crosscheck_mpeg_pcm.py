@@ -286,8 +286,6 @@ MINIMP3_NOTHING = {
     "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
     "tagged-stream.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with an ID3v2 tag, an APEv2 tag and an ID3v1 tag around the frames",
     "trailing-garbage.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with 50 bytes that are neither a frame nor a tag after the frames",
-    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
-    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "mpeg25-layer2-mono.mp2": "MPEG 2.5 is defined for Layer III only, and minimp3 takes no Layer II frame of it",
 }
 
