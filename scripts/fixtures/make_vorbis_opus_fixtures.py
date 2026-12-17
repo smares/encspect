@@ -1327,7 +1327,7 @@ def opus_zero_frames_packet():
     f.description = ("An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it "
                      "count its 20 ms; the end trimming of the last page is measured against the page before it and applies.")
     f.finding("opus.packet-r5", "1 packet breaks rule R5")
-    f.finding("opus.granule-inconsistent", "do not match the samples")
+    f.finding("opus.granule-inconsistent", "does not match the samples")
     f.write()
 
 
@@ -1345,7 +1345,7 @@ def opus_cut_mid_page():
     audio = [v.opus_packet(31, 1, [140]) for _ in range(30)]
     packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
     pages = pages_for(0x0F0F0041, packets, granules, opus_cuts(len(audio), per_page=20))
-    cut_last_page("opus-cut-mid-page", ".opus", packets, granules, opus_cuts(len(audio), per_page=20), 0x0F0F0041, "Opus", len(pages[-1].body) // 2,
+    cut_last_page("opus-cut-mid-page", ".opus", packets, granules, opus_cuts(len(audio), per_page=20), 0x0F0F0041, "Opus", len(pages[-1].body) // 2 + 50,
                   "An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.")
 
 

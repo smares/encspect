@@ -1,11 +1,11 @@
 {
  "description": "An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.",
- "length": 3738,
+ "length": 3688,
  "regions": [
   {
    "name": "Ogg",
    "offset": 0,
-   "length": 3738
+   "length": 3688
   }
  ],
  "pages": [
@@ -42,7 +42,7 @@
   {
    "name": "Page",
    "offset": 2996,
-   "length": 742,
+   "length": 692,
    "serial": 252641345,
    "sequence": 3,
    "granule": 28600,
@@ -175,7 +175,7 @@
      ],
      [
       3597,
-      141
+      91
      ]
     ],
     "tocs": [
@@ -381,36 +381,37 @@
      ]
     ],
     "statistics": {
-     "Packets": "25",
-     "Frames": "25",
+     "Packets": "24",
+     "Frames": "24",
      "Coded Samples": "24000 samples",
      "Start Trimming": "312 samples",
      "Start Offset": "0 samples",
      "End Trimming": "0 samples",
      "Samples": "23688 samples",
+     "Lost Samples": "960 samples",
      "Duration": "0.493 s",
      "Average Bitrate": "56.4 kbps",
      "Minimum Bitrate": "56.4 kbps",
      "Maximum Bitrate": "56.4 kbps",
      "Bitrate Mode": "constant",
      "Bitrate Distribution": null,
-     "Bitrate Distribution/32 to 63 kbps": "25 packets (100.0%)",
+     "Bitrate Distribution/32 to 63 kbps": "24 packets (100.0%)",
      "Packet Sizes": "all 141 bytes, as CBR encoding writes them",
      "Modes": "1 mode",
-     "Modes/CELT-only": "25 frames (100.0%)",
+     "Modes/CELT-only": "24 frames (100.0%)",
      "Bandwidths": "1 bandwidth",
-     "Bandwidths/Fullband (20 kHz)": "25 frames (100.0%)",
+     "Bandwidths/Fullband (20 kHz)": "24 frames (100.0%)",
      "Coded Bandwidth": null,
      "Coded Bandwidth/Lowest": "20000 Hz",
      "Coded Bandwidth/Most Common": "20000 Hz",
      "Coded Bandwidth/Highest": "20000 Hz",
      "Frame Sizes": "1 size",
-     "Frame Sizes/20 ms": "25 frames (100.0%)",
-     "Channel Coding": "25 stereo packets",
-     "Channel Coding/Stereo": "25 packets (100.0%)",
+     "Frame Sizes/20 ms": "24 frames (100.0%)",
+     "Channel Coding": "24 stereo packets",
+     "Channel Coding/Stereo": "24 packets (100.0%)",
      "Channel Coding/Mono": "0 packets (0.0%)",
      "Frame Packing": "1 code",
-     "Frame Packing/Code 0 (one frame)": "25 packets (100.0%)"
+     "Frame Packing/Code 0 (one frame)": "24 packets (100.0%)"
     },
     "oggz_missing": [
      20,
@@ -428,7 +429,7 @@
    "sample_rate": 48000,
    "channels": 2,
    "samples": 23688,
-   "lost_samples": 0,
+   "lost_samples": 960,
    "duration": 0.4935,
    "average_bitrate": 56.4,
    "is_vbr": false,

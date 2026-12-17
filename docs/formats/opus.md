@@ -77,7 +77,10 @@ From mapping family 0 or 1, in the Vorbis channel order, with the speakers named
 - Packet loss concealment of lost frames and in-band forward error correction (the LBRR frames of SILK are read and dropped): a lost or empty frame resets the decoder instead (see Gaps and empty frames).
 - CELT folding as a replicated band: not detected. CELT normalizes and spreads the folded band, so its fine structure correlates too weakly with the source for the replicated-bands figure: 0 of 42 Opus files with CELT frames read found, `external-opusenc-16-harmonic` and `-32-harmonic` included ([the design](../design/spectral-analysis.md#amendments-after-the-review-2026-11-27)). Detecting it by the band energies folding preserves is queued ([plan](../plan.md#after-06)).
 - The deep PLC, OSCE and DRED extensions of libopus 1.5, which are off in its default build, and the fixed-point decoder.
-- After an empty frame or a gap, the decoded state differs from libopus's concealed state for about 1,920 samples after the withheld 80 ms (up to 1.9 x 10^-3 of full scale), which are measured.
+- After an empty frame or a gap, the decoded state differs from libopus's concealed state, which the decoder does not reproduce, for as long as the filters take to converge to it; the samples after the withheld 80 ms are measured.
+  - In Encspect's test files that is about 1,920 samples and up to 1.9 x 10^-3 of full scale (`crosscheck_opus_pcm.py`).
+  - A real voice encode with discontinuous transmission (a mono SILK stream with 20 ms packets, an observation outside the committed files) took about 7,600 samples after the first of its two gaps and up to 2.4 x 10^-3, and 1 sample after the second, so no bound holds for every stream.
+  - The decoder's state itself is right: against libopus 1.5.2 reset (`OPUS_RESET_STATE`) at each frame of no data, the samples after the withheld span were equal in all 58,560 positions after both gaps.
 
 ## Articles
 
