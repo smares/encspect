@@ -291,7 +291,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
 - [`empty-pages-between.spx`](empty-pages-between.spx): Ogg Speex; origin not recorded.
   - A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
-  - Alongside: [manifest](empty-pages-between.expected.json), [report](empty-pages-between.report.json).
+  - Alongside: [manifest](empty-pages-between.expected.json), [report](empty-pages-between.report.json), [decode golden](empty-pages-between.decode.json).
 - [`encoder-other-format.spx`](encoder-other-format.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](encoder-other-format.expected.json), [report](encoder-other-format.report.json), [decode golden](encoder-other-format.decode.json).
