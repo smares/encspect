@@ -76,7 +76,7 @@ internal sealed class BlockLog
 
         if (!config.UsacLayout!.Elements.Any(x => x.Kind is "SCE" or "CPE" or "LFE"))
         {
-            return "The configuration of the xHE-AAC stream lists no single channel, channel pair or low frequency element, so it has no audio channel to decode";
+            return "The configuration of the xHE-AAC stream lists no single channel, channel pair or LFE element, so it has no audio channel to decode";
         }
 
         foreach (UsacElementLayout element in config.UsacLayout!.Elements)

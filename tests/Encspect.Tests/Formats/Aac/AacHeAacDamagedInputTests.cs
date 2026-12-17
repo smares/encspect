@@ -69,6 +69,7 @@ public class AacHeAacDamagedInputTests
         Report report = Decode("aac-usac-config-without-a-channel-element.bin");
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Contains(report.Findings, f => f.Code == "decode.not-possible" && f.Message.Contains("no audio channel", StringComparison.Ordinal));
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
     }
 
