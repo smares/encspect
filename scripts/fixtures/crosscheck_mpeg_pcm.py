@@ -173,6 +173,7 @@ EXPLAINED = {
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": {"ffmpeg": R4},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
+    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": {"ffmpeg": R5},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -286,6 +287,9 @@ MINIMP3_NOTHING = {
     "lone-frame-after-junk.mp3": "observed: minimp3 lists no frame of a single frame without a chain after junk",
     "tagged-stream.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with an ID3v2 tag, an APEv2 tag and an ID3v1 tag around the frames",
     "trailing-garbage.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with 50 bytes that are neither a frame nor a tag after the frames",
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
+    "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
+    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "mpeg25-layer2-mono.mp2": "MPEG 2.5 is defined for Layer III only, and minimp3 takes no Layer II frame of it",
 }
 
@@ -405,8 +409,9 @@ FFMPEG_RANGES = {
     "external-musicmatch10-mp3pro-44k-vbr-q25.mp3": [[90432, 93888], [95040, 99648], [101376, 104832], [105984, 110592], [111744, 112320]],
     "external-musicmatch10-mp3pro-48k-cbr64.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384], [121536, 122112]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384]],
-    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": [[46080, 47232], [58176, 59904]],
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": [[13824, 14976], [25920, 59904]],
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": [[46080, 48960], [52416, 54144]],
+    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": [[46080, 47232], [58176, 59904]],
     "external-plugger-pro-cbr.mp3": [[52992, 54720]],
     "external-plugger-cbr.mp3": [[43776, 45504], [70848, 71424]],
     "external-plugger-original.mp3": [[43776, 45504], [70848, 71424]],
@@ -536,6 +541,15 @@ def note_emphasis_decode(decodes, reference, path, raw):
         decodes.setdefault((reference, stem), {})[path.name] = hashlib.sha256(raw).hexdigest()
 
 
+def doubled(raw):
+    "Mono float32 samples as two identical channels, interleaved."
+    out = bytearray(2 * len(raw))
+    for i in range(0, len(raw), 4):
+        out[2 * i:2 * i + 4] = raw[i:i + 4]
+        out[2 * i + 4:2 * i + 8] = raw[i:i + 4]
+    return bytes(out)
+
+
 def compare(manifest, reference, channels, label, extra=()):
     raw = manifest.parent / f"{label}.f32"
     raw.write_bytes(reference)
@@ -640,7 +654,7 @@ def main(argv=None):
         base.mkdir(parents=True, exist_ok=True)
         for number, path in enumerate(files):
             dump = base / f"dump{number}"
-            result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
+            result = subprocess.run(shlex.split(args.pcmdump) + ["--core", str(dump), str(path)], capture_output=True)
             if result.returncode != 0:
                 print(f"FAIL {path.name}: PcmDump exits {result.returncode}: {result.stderr.decode('utf-8', 'replace')[-300:]}")
                 failed += 1
@@ -655,10 +669,6 @@ def main(argv=None):
                 else:
                     print(f"FAIL {path.name}: {len(streams)} decoded streams, and the file is not in {'NO_STREAM' if not streams else 'MULTIPLE_STREAMS'}")
                     failed += 1
-                continue
-            if streams[0].get("codec") == "mp3pro":
-                # The reference decoders play the core of an mp3PRO stream only; the analyzer's output is at twice its rate (docs/development.md, "mp3PRO decoding").
-                print(f"skip {path.name}: decoded as mp3PRO, at twice the core's rate")
                 continue
             work = base / f"work{number}"
             work.mkdir(exist_ok=True)
@@ -708,6 +718,9 @@ def main(argv=None):
                 if path.name in MINIMP3_NOTHING:
                     problems.append("minimp3 decodes the file, so its MINIMP3_NOTHING entry is not needed: remove it")
                 raw, channels, skipped, _, _ = reference
+                if streams[0].get("codec") == "mp3pro" and streams[0]["channels"] == 2 and channels == 1:
+                    # The pseudo-stereo latch makes the stream two channels over a mono core, which the core decoder writes to both.
+                    raw, channels = doubled(raw), 2
                 note_emphasis_decode(emphasis_decodes, "minimp3", path, raw)
                 if streams[0]["channels"] != channels:
                     problems.append(f"the analyzer decoded {streams[0]['channels']} channels, minimp3 {channels}")
@@ -744,6 +757,8 @@ def main(argv=None):
                 else:
                     problems.append("ffmpeg decodes nothing, and the file is not in FFMPEG_NOTHING")
             else:
+                if streams[0].get("codec") == "mp3pro" and streams[0]["channels"] == 2 and len(second) == 4 * streams[0]["samples"]:
+                    second = doubled(second)
                 note_emphasis_decode(emphasis_decodes, "ffmpeg", path, second)
                 if path.name in FFMPEG_NOTHING:
                     problems.append("ffmpeg decodes the file, so its FFMPEG_NOTHING entry is not needed: remove it")

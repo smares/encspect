@@ -73,6 +73,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         return rows;
     }
 
+    // The core's last frame in planar floats (stride FrameDecoder.PlanarStride), for the test that holds the core stage to the plain decoder's output.
+    internal float[] CorePlanar => _core.Planar;
+
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
 
     public int Decode(in CodedFrame frame)

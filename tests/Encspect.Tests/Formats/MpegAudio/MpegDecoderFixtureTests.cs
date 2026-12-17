@@ -204,7 +204,7 @@ public class MpegDecoderFixtureTests
     }
 
     // The verification of every stream with the hash of the PCM it decoded to, and the findings the decoder and the decode route add.
-    // A stream's hash is that of the sink whose stream node the report's stream holds, not the sink at the stream's index: a stream that decodes nothing opens no sink.
+    // A stream's hash is that of the sink whose stream node the report's stream holds, not the sink at the stream's index: a stream that decodes nothing opens no sink. Streams that share a node (the file's streams of one region) take its sinks in order.
     private static string Golden(Report report, List<PcmHashSink> sinks, List<Node> nodes)
     {
         using var stream = new MemoryStream();
@@ -212,6 +212,7 @@ public class MpegDecoderFixtureTests
         {
             writer.WriteStartObject();
             writer.WriteStartArray("streams");
+            var used = new HashSet<int>();
             foreach (StreamInfo info in report.Streams)
             {
                 StreamVerification v = info.Verification!;
@@ -240,9 +241,10 @@ public class MpegDecoderFixtureTests
                 }
 
                 writer.WriteEndArray();
-                int sink = nodes.FindIndex(info.Nodes.Contains);
+                int sink = Enumerable.Range(0, nodes.Count).FirstOrDefault(i => !used.Contains(i) && info.Nodes.Contains(nodes[i]), -1);
                 if (sink >= 0)
                 {
+                    used.Add(sink);
                     writer.WriteString("pcmSha256", sinks[sink].Hash());
                 }
 

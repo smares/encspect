@@ -206,30 +206,66 @@ internal sealed class FrameDecoder : IFrameDecoder
             return false;
         }
 
+        int deemphasis = DeEmphasis.Names(header.EmphasisBits) ? header.EmphasisBits : 0;
+        if (deemphasis != _deemphasis)
+        {
+            Array.Clear(_deemphasisState);
+            _deemphasis = deemphasis;
+        }
+
         _state = State.Valid;
         DecodeLayer3(header, bytes, lent, frameChannels);
-        int samples = header.Samples;
+        ToPlanar(header.Samples, frameChannels);
+        ApplyDeEmphasis(header.Samples);
+        return true;
+    }
+
+    private void ToPlanar(int samples, int frameChannels)
+    {
+        int stride = MaxFrameSamples;
         for (int n = 0; n < samples; n++)
         {
             if (_channels == frameChannels)
             {
                 for (int c = 0; c < _channels; c++)
                 {
-                    _planar[(c * MaxFrameSamples) + n] = _interleaved[(n * frameChannels) + c];
+                    _planar[(c * stride) + n] = _interleaved[(n * frameChannels) + c];
                 }
             }
             else if (_channels == 2)
             {
-                _planar[n] = _interleaved[n];
-                _planar[MaxFrameSamples + n] = _interleaved[n];
+                float value = _interleaved[n];
+                _planar[n] = value;
+                _planar[stride + n] = value;
             }
             else
             {
                 _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
             }
         }
+    }
 
-        return true;
+    private void ApplyDeEmphasis(int samples)
+    {
+        if (_deemphasis == 0)
+        {
+            return;
+        }
+
+        DeEmphasis.Section section;
+        if (_deemphasis == DeEmphasis.CcittJ17)
+        {
+            section = _ccittJ17 ??= DeEmphasis.Create(DeEmphasis.CcittJ17, _sampleRate);
+        }
+        else
+        {
+            section = _microseconds5015 ??= DeEmphasis.Create(DeEmphasis.Microseconds5015, _sampleRate);
+        }
+
+        for (int c = 0; c < _channels; c++)
+        {
+            DeEmphasis.Apply(_planar.AsSpan(c * MaxFrameSamples, samples), section, ref _deemphasisState[c]);
+        }
     }
 
     internal float[] Planar => _planar;
@@ -382,45 +418,13 @@ internal sealed class FrameDecoder : IFrameDecoder
         _dependentLeft -= dependent;
         int count = samples - withheld;
         int stride = MaxFrameSamples;
-        for (int n = 0; n < samples && _multichannel is null; n++)
+        if (_multichannel is null)
         {
-            if (_channels == frameChannels)
-            {
-                for (int c = 0; c < _channels; c++)
-                {
-                    _planar[(c * stride) + n] = _interleaved[(n * frameChannels) + c];
-                }
-            }
-            else if (_channels == 2)
-            {
-                float value = _interleaved[n];
-                _planar[n] = value;
-                _planar[stride + n] = value;
-            }
-            else
-            {
-                _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
-            }
+            ToPlanar(samples, frameChannels);
         }
 
-        if (_deemphasis != 0)
-        {
-            // Also over the samples that are withheld or not written, so the state is the one the stream's samples before the next frame leave.
-            DeEmphasis.Section section;
-            if (_deemphasis == DeEmphasis.CcittJ17)
-            {
-                section = _ccittJ17 ??= DeEmphasis.Create(DeEmphasis.CcittJ17, _sampleRate);
-            }
-            else
-            {
-                section = _microseconds5015 ??= DeEmphasis.Create(DeEmphasis.Microseconds5015, _sampleRate);
-            }
-
-            for (int c = 0; c < _channels; c++)
-            {
-                DeEmphasis.Apply(_planar.AsSpan(c * stride, samples), section, ref _deemphasisState[c]);
-            }
-        }
+        // Also over the samples that are withheld or not written, so the state is the one the stream's samples before the next frame leave.
+        ApplyDeEmphasis(samples);
 
         if (count == 0)
         {

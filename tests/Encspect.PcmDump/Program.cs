@@ -12,13 +12,22 @@ namespace Encspect.PcmDump;
 // jump between runs. Not shipped (docs/design/lossy-decoders.md, "The PCM cross-checks").
 internal static class Program
 {
+    private static bool s_coreOnly;
+
     private static int Main(string[] args)
     {
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
+        }
+
+        // --core: an mp3PRO stream is decoded by its MPEG-2 Layer III core alone, at the core's rate and positions, as the reference decoders play it.
+        if (args[0] == "--core")
+        {
+            s_coreOnly = true;
+            args = args[1..];
         }
 
         Directory.CreateDirectory(args[0]);
@@ -130,6 +139,31 @@ internal static class Program
         }
     }
 
+    private static Analyzer CreateAnalyzer() => s_coreOnly
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3pro" ? new CoreOnlyDecoder() : d))
+        : Analyzer.CreateDefault();
+
+    // Stands in for the mp3PRO decoder: the plain MPEG audio decoder over the core's frames, with the positions the feed scaled to the output rate brought back to the core's.
+    private sealed class CoreOnlyDecoder : IDecoder
+    {
+        private readonly Encspect.Formats.MpegAudio.Decoding.MpegDecoder _plain = new();
+
+        public string Id => "mp3pro";
+
+        public bool DeclaresChecksums => false;
+
+        public long WorkPerInputByte => _plain.WorkPerInputByte;
+
+        public IFrameDecoder Open(DecodeContext context) => new Core(_plain.Open(context));
+
+        private sealed class Core(IFrameDecoder inner) : IFrameDecoder
+        {
+            public int Decode(in CodedFrame frame) => 2 * inner.Decode(frame with { FirstSample = frame.FirstSample / 2, Samples = frame.Samples / 2 });
+
+            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => inner.Finish(end);
+        }
+    }
+
     private static void Dump(string folder, string path, int ordinal)
     {
         // Two inputs of the same name in different folders must not overwrite each other: the output names carry the input's number (ordinal).
@@ -152,7 +186,7 @@ internal static class Program
             };
 
             using FileStream input = File.OpenRead(path);
-            Report report = Analyzer.CreateDefault().Analyze(name, input, options);
+            Report report = CreateAnalyzer().Analyze(name, input, options);
             foreach (DumpSink sink in sinks)
             {
                 sink.Dispose();
