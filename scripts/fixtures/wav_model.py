@@ -157,7 +157,8 @@ def read_w64(data):
     chunks = []
     at = 40
     stop = at
-    while at + 24 <= end and len(chunks) < 2048:
+    listed = 0
+    while at + 24 <= end:
         stated = u64(data, at + 16)
         if stated < 24:
             break
@@ -165,7 +166,11 @@ def read_w64(data):
         length = end - at - 24 if past else stated - 24
         nxt = end if past else min(at + ((stated + 7) & ~7), end)
         guid = data[at:at + 16]
-        chunks.append({"id": w64_guid(guid), "key": w64_key(guid), "offset": at, "end": nxt, "size": stated - 24, "length": length, "placeholder": False, "stated": stated})
+        key = w64_key(guid)
+        # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
+        if listed < 2048 or key in ("fmt ", "data"):
+            chunks.append({"id": w64_guid(guid), "key": key, "offset": at, "end": nxt, "size": stated - 24, "length": length, "placeholder": False, "stated": stated})
+        listed += 1
         stop = nxt
         if past:
             break

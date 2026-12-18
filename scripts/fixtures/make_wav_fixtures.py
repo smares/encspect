@@ -475,7 +475,8 @@ fixture("built-w64-data-repeated", w64([W_FMT, W_DATA, w64_chunk("data", audio(2
 fixture("built-w64-format-too-short", w64([w64_chunk("fmt ", fmt_body()[:10]), W_DATA]), ["wav.chunk-too-short"], stream=False)
 fixture("built-w64-partial-sample-frame", w64([W_FMT, w64_chunk("data", audio(50)[:198])]), ["wav.partial-sample-frame"])
 fixture("built-w64-fact-mismatch", w64([W_FMT, w64_chunk("fact", struct.pack("<I", 999)), W_DATA]), ["wav.fact-samples-mismatch"])
-fixture("built-w64-chunk-limit", w64([W_FMT, *[w64_chunk("junk", b"\0\0") for _ in range(2100)], W_DATA]), ["wav.chunk-limit", "wav.no-data-chunk"], stream=False)
+fixture("built-w64-chunk-limit", w64([W_FMT, *[w64_chunk("junk", b"\0\0") for _ in range(2100)], W_DATA]), ["wav.chunk-limit"], description="2,100 junk chunks between the fmt chunk and the data chunk of a Wave64 file: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).")
+fixture("built-w64-chunk-limit-format-after", w64([*[w64_chunk("junk", b"\0\0") for _ in range(5000)], W_FMT, W_DATA]), ["wav.chunk-limit"], description="5,000 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under \"Further Chunks\".")
 
 
 # IEC 61937 bursts in the samples (S/PDIF passthrough). The payloads are those of the bursts FFmpeg's spdif muxer wrote into the encoder-made fixtures

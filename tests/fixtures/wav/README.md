@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 292.
-- With a manifest: 292, of which without a description: 254.
+- Fixtures: 293.
+- With a manifest: 293, of which without a description: 253.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (234)
+## Hand-built (235)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -597,8 +597,11 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-w64-ac3.expected.json), [report](built-w64-ac3.report.json), [decode golden](built-w64-ac3.decode.json).
 - [`built-w64-chunk-limit.w64`](built-w64-chunk-limit.w64): Wave64; hand-built.
-  - No description yet.
+  - 2,100 junk chunks between the fmt chunk and the data chunk of a Wave64 file: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).
   - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json).
+- [`built-w64-chunk-limit-format-after.w64`](built-w64-chunk-limit-format-after.w64): Wave64; hand-built.
+  - 5,000 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under "Further Chunks".
+  - Alongside: [manifest](built-w64-chunk-limit-format-after.expected.json).
 - [`built-w64-chunk-size-invalid.w64`](built-w64-chunk-size-invalid.w64): Wave64; hand-built.
   - No description yet.
   - Alongside: [manifest](built-w64-chunk-size-invalid.expected.json), [report](built-w64-chunk-size-invalid.report.json).
