@@ -1333,6 +1333,21 @@ def opus_zero_frames_packet():
     f.write()
 
 
+def opus_start_negative():
+    # The first audio page's granule position is 960 samples smaller than the samples of the packets up to it, and it is not the end-of-stream page: RFC 7845, section 4.5 makes
+    # the stream invalid, so the analyzer keeps the parse and the finding and decodes nothing (decode.not-possible), where libopus decodes the packets one by one.
+    audio = [v.opus_packet(31, 1, [140]) for _ in range(20)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, start_offset=-960)
+    f = single("opus-start-negative", packets, granules, opus_cuts(len(audio), per_page=10), serial=0x0F0F0043, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 "
+                     "section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured "
+                     "(decode.not-possible).")
+    f.finding("opus.start-negative", "960 samples smaller")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "opusdec and ffprobe": "they decode the packets of the stream, which the analyzer refuses as RFC 7845, section 4.5 requires"}}
+    f.write()
+
+
 def vorbis_cut_mid_page():
     # The file ends inside the last page, about halfway through its body, with several whole packets before the cut: they are handed over and decoded, the packet the cut falls in is lost
     # (the rule of docs/formats/ogg.md, the same for every codec), where libogg drops the whole page.
@@ -1391,7 +1406,7 @@ FIXTURES = [
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
-    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative,
 ]
 
 

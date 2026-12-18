@@ -166,6 +166,7 @@ public sealed partial class OpusParser
         private int _lastPacketSamples;
         private readonly Queue<long> _tail = new();
         private long? _firstOffset;
+        private string? _startRefusal;
         private long? _offset;
         private long? _pageOffset;
         private bool _afterGap;
@@ -580,6 +581,10 @@ public sealed partial class OpusParser
                 // A stream whose only position is the last one: a smaller position trims the end.
                 _firstOffset = _offset = _pageOffset = packet.IsEndOfStream ? Math.Max(0, offset) : offset;
                 _firstPositionField = packet.EndPositionField;
+                if (_firstOffset < 0)
+                {
+                    _startRefusal = "its first page's granule position is smaller than the samples of the packets before it, which RFC 7845 (section 4.5) requires a decoder to treat as invalid";
+                }
             }
             else if (_afterGap)
             {
@@ -705,7 +710,7 @@ public sealed partial class OpusParser
             else
             {
                 _findings.Add(Severity.Warning, "opus.start-negative", field, _ =>
-                    $"The first granule position is {Count(-offset, "sample", "samples")} smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page, and decoders treat the stream as invalid (section 4.5).");
+                    $"The first granule position is {Count(-offset, "sample", "samples")} smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page and requires the stream to be treated as invalid (section 4.5), so the analyzer decodes nothing of it.");
             }
         }
 

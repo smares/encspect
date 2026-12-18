@@ -95,7 +95,11 @@ public sealed partial class OpusParser
             bool unreadable = packet.IsCut || isMalformed || samples == 0;
             bool follows = packet.FollowsGap;
             bool restarts = follows || _areWalkersStale;
-            _session ??= StartSession();
+            if (_session is null && IsStartKnown)
+            {
+                _session = StartSession();
+            }
+
             if (!unreadable)
             {
                 if (restarts)
@@ -135,14 +139,9 @@ public sealed partial class OpusParser
             }
 
             _areWalkersStale = unreadable;
-            if (_session is null)
-            {
-                return;
-            }
-
             _held.Enqueue(new HeldPacket(packet, index, !unreadable, restarts, first, samples, follows));
             _heldSamples += samples;
-            while (_held.Count > _holdFrames && _heldSamples - _held.Peek().Samples >= HoldSamples)
+            while (_session is not null && _held.Count > _holdFrames && _heldSamples - _held.Peek().Samples >= HoldSamples)
             {
                 FeedOldest();
             }
@@ -255,7 +254,14 @@ public sealed partial class OpusParser
             BitsPerSample = 32,
             Configuration = new MappedBytes(_headBytes!, _headOffset),
             IsLossy = true,
+            Refusal = _startRefusal,
         });
+
+        // The first page's granule position is known (or the stream has none, or a long run of packets came without one): until then the packets are held, so that a stream RFC 7845
+        // section 4.5 makes invalid is refused before any of them is decoded.
+        private const int StartWaitPackets = 4096;
+
+        private bool IsStartKnown => _isContained || _firstOffset is not null || _held.Count >= StartWaitPackets;
 
         // The leading trim is stated once, before the first packet; the end trimming where the stream's end is known (FinishDecoding).
         private void FeedOldest()
@@ -347,6 +353,11 @@ public sealed partial class OpusParser
         // The end of the stream is known: the packets still waiting are the ones the end trimming takes samples from.
         private StreamVerification? FinishDecoding(long trim)
         {
+            if (_session is null && _held.Count > 0)
+            {
+                _session = StartSession();
+            }
+
             if (_session is null)
             {
                 return null;

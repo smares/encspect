@@ -32,6 +32,10 @@ public sealed record DecodeSetup
     // How the blocks of an ADPCM or GSM 6.10 data chunk are laid out (WAV, AIFF-C), for the decoders "adpcm" and "gsm610"; null for every other coding.
     public BlockCoding? Block { get; init; }
 
+    // The reason the stream must not be decoded where the format makes the parser itself refuse it (Opus's first page, RFC 7845 section 4.5): the session starts, reports
+    // decode.not-possible with this text and decodes nothing. Null for a stream that is decoded.
+    public string? Refusal { get; init; }
+
     // True where the stream decodes to DSD, whose unit is the byte of eight 1-bit samples of one channel (SampleFormat.Dsd, BitsPerSample 8); the measurements convert it
     // to PCM (docs/design/dsd-to-pcm.md).
     public bool IsDsd { get; init; }
