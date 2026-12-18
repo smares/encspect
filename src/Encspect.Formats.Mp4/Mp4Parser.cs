@@ -20,6 +20,45 @@ public sealed partial class Mp4Parser : IFormatParser
         "ftyp", "styp", "moov", "mdat", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
     ];
 
+    // A top-level box of a type that ISO/IEC 14496-12 4.2 leaves to the reader to skip by its size counts as a box of the run when its type is four printable
+    // characters, its size fits the file and what follows it is the end of the file or another such box, so a trailing tag (whose first four bytes
+    // read as a size far beyond the file) is never taken for one.
+    private static bool IsTopLevelBox(ByteReader reader, BoxHeader header)
+    {
+        if (TopLevel.Contains(header.Type))
+        {
+            return true;
+        }
+
+        long position = header.Offset;
+        for (int hops = 0; hops < 64; hops++)
+        {
+            if (ReadHeader(reader, position, reader.End) is not { IsToEnd: false } box || box.End > reader.End || !box.Type.All(c => c is >= ' ' and <= '~'))
+            {
+                return false;
+            }
+
+            if (box.End == reader.End)
+            {
+                return true;
+            }
+
+            if (ReadHeader(reader, box.End, reader.End) is not { } next)
+            {
+                return false;
+            }
+
+            if (TopLevel.Contains(next.Type))
+            {
+                return true;
+            }
+
+            position = box.End;
+        }
+
+        return false;
+    }
+
     // Boxes nest at most this deep below the file's MP4 node, so the tree stays within Node.MaxDepth
     // with the fields and the codec's nodes under the deepest box.
     private const int MaxBoxDepth = 40;
@@ -52,7 +91,7 @@ public sealed partial class Mp4Parser : IFormatParser
         int boxes = 0;
         for (int count = 0; count < 8 && position + 8 <= reader.End; count++)
         {
-            if (ReadHeader(reader, position, reader.End) is not { } header || !TopLevel.Contains(header.Type))
+            if (ReadHeader(reader, position, reader.End) is not { } header || !(TopLevel.Contains(header.Type) || (count > 0 && IsTopLevelBox(reader, header))))
             {
                 return sawMedia ? new SniffResult(95, reader.Start, boxes, End: position) : SniffResult.None;
             }
@@ -85,7 +124,7 @@ public sealed partial class Mp4Parser : IFormatParser
         while (position + 8 <= reader.End)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            if (ReadHeader(reader, position, long.MaxValue) is not { } header || !TopLevel.Contains(header.Type))
+            if (ReadHeader(reader, position, long.MaxValue) is not { } header || !(TopLevel.Contains(header.Type) || (position > reader.Start && IsTopLevelBox(reader, header))))
             {
                 break;
             }
@@ -264,7 +303,7 @@ public sealed partial class Mp4Parser : IFormatParser
             }
 
             BoxHeader? read = ReadHeader(reader, position, end);
-            if (read is not { } header || (topLevel && !TopLevel.Contains(header.Type) && position > start))
+            if (read is not { } header || (topLevel && position > start && !IsTopLevelBox(reader, header)))
             {
                 if (topLevel)
                 {

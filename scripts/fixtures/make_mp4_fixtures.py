@@ -1016,12 +1016,12 @@ def chapters():
     })]
 
 
-def fragmented():
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
     stbl = box("stbl", b"", stsd(entry), stts([]), stsc([]), stsz([]), stco([]))
-    trak = box("trak", b"", tkhd(1, 0), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
+    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
     mvex = box("mvex", b"", fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100)), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
     moov = box("moov", b"", mvhd(1000, 0), trak, mvex)
     head = [ftyp(b"iso6", 0, (b"iso6", b"dash", b"mp41")), moov]
@@ -1058,20 +1058,52 @@ def fragmented():
     # mfro states the size of mfra.
     mfra_size = len(write([tail])[0])
     data = data[:-4] + u32(mfra_size)
-    return [("fragmented", data, {
-        "description": "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
+    return [(name, data, {
+        "description": description or "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
                        "and the data offset from the moof (default-base-is-moof), and an mfra with a tfra and mfro.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
         "units": unit_rows,
-        "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1"},
-        "findings": [], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
+        "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1", **(fields or {})},
+        "findings": [list(f) for f in findings], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
                                        "skip": {"faad": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty.",
                                                 "faad_trace": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty."}},
     })]
 
 
 SKIP_ALL = {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged or oddly built file, which tools read in their own ways"}}
+
+
+def mp4_pack_gaps():
+    """The fixtures of the gaps the AAC decoder test pack showed: an unknown top-level box, an empty edit at the start, and edit lists of fragmented files."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    out = []
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    crosscheck = {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100)}
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
+    data, records, offsets = movie([track], before=[box("abcd", bytes(7))])
+    out.append(hand_built(
+        "box-unknown-before-moov", "A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+
+    # 0.25 s of empty edit, then the whole media (20,480 samples, 0.464 s; the movie's timescale is 1,000).
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(250, -1), (464, 0)])
+    data, records, offsets = movie([track])
+    out.append(hand_built(
+        "edit-list-leading-empty", "An edit list whose first edit is empty (media time -1) for 0.25 s and whose second plays the media from its start: the Gapless node states the leading empty time next to the edit list's other figures, and the decode holds the media's samples only.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Leading Empty Time (Edit List)": "0.250 s", "MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"},
+        crosscheck=crosscheck))
+
+    # The media of a fragmented file is 30 samples of 1,024 (0.696 s); mdhd holds 0.
+    out += fragmented("fragmented-edit-list", [(650, 1024)],
+                      "A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.",
+                      fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples"})
+    out += fragmented("fragmented-edit-beyond-media", [(800, 1024)],
+                      "A fragmented MP4 whose edit list plays 0.8 s of media from sample 1,024, past the 0.696 s the track runs of its fragments add up to: the finding names the media's duration from the fragments, 30,720 units.",
+                      findings=[["mp4.edit-beyond-media", "past the media's 30720"]])
+    return out
 
 
 def hand_built(name, description, data, records, streams, units_rows, findings, fields=None, crosscheck=None):
@@ -1560,7 +1592,7 @@ def adts_fixtures():
 
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
@@ -1571,7 +1603,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + structure() + mp3_gap() + corrupt() + trailing_tags()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

@@ -1002,6 +1002,18 @@ public sealed partial class Mp4Parser
         if (track.Edits is { } edits && track.EditListNode is { } elst)
         {
             CheckEdits(state, track, edits, elst);
+            // 8.6.6: an empty edit (media time -1) at the start of the list delays the media in the presentation; the movie's timescale counts it.
+            ulong leading = 0;
+            foreach (Edit empty in edits.TakeWhile(e => e.MediaTime == -1))
+            {
+                leading += empty.SegmentDuration;
+            }
+
+            if (leading > 0 && state.MovieTimescale > 0)
+            {
+                nodes.Add(Cover("Leading Empty Time (Edit List)", NodeValue.Decimal(leading / (double)state.MovieTimescale, 3, "s"), Explain.EditLeadingEmpty));
+            }
+
             Edit[] media = edits.Where(e => e.MediaTime >= 0).ToArray();
             if (media.Length == 1 && track.Timescale > 0 && state.MovieTimescale > 0)
             {
@@ -1085,7 +1097,9 @@ public sealed partial class Mp4Parser
             state.Findings.AddNow(Severity.Info, "mp4.edit-list-rate", $"The edit list of {label} plays media at a rate other than 1.", elst);
         }
 
-        if (track.MediaDuration is { } duration && track.Timescale > 0 && state.MovieTimescale > 0
+        // A fragmented file's mdhd box holds the media before its fragments (often 0): the fragments' samples add their durations (8.8.8).
+        ulong? mediaDuration = state.Fragments > 0 ? (track.MediaDuration is { } initial && initial != uint.MaxValue && initial != ulong.MaxValue ? initial : 0) + track.FragmentDuration : track.MediaDuration;
+        if (mediaDuration is { } duration && (state.Fragments == 0 || duration > 0) && track.Timescale > 0 && state.MovieTimescale > 0
             && edits.FindIndex(e => e.MediaTime >= 0 && e.MediaTime + (e.SegmentDuration * (double)track.Timescale / state.MovieTimescale) > duration + 1) is var at and >= 0)
         {
             Edit beyond = edits[at];

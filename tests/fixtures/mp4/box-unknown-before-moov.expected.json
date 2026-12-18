@@ -1,0 +1,229 @@
+{
+ "description": "A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.",
+ "length": 1285,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "abcd",
+   28,
+   15
+  ],
+  [
+   "moov",
+   43,
+   651
+  ],
+  [
+   "moov/mvhd",
+   51,
+   108
+  ],
+  [
+   "moov/trak",
+   159,
+   535
+  ],
+  [
+   "moov/trak/tkhd",
+   167,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   259,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   267,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   299,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   344,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   352,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   368,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   376,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   392,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   404,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   412,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   428,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   464,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   518,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   542,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   570,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   670,
+   24
+  ],
+  [
+   "mdat",
+   694,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   702,
+   6
+  ],
+  [
+   708,
+   45
+  ],
+  [
+   753,
+   42
+  ],
+  [
+   795,
+   39
+  ],
+  [
+   834,
+   36
+  ],
+  [
+   870,
+   33
+  ],
+  [
+   903,
+   30
+  ],
+  [
+   933,
+   27
+  ],
+  [
+   960,
+   24
+  ],
+  [
+   984,
+   20
+  ],
+  [
+   1004,
+   17
+  ],
+  [
+   1021,
+   14
+  ],
+  [
+   1035,
+   11
+  ],
+  [
+   1046,
+   8
+  ],
+  [
+   1054,
+   46
+  ],
+  [
+   1100,
+   43
+  ],
+  [
+   1143,
+   40
+  ],
+  [
+   1183,
+   37
+  ],
+  [
+   1220,
+   34
+  ],
+  [
+   1254,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ }
+}

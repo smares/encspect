@@ -7,6 +7,7 @@ MP4, M4A, M4B, 3GP and QuickTime files.
 Box by box:
 
 - every box's header;
+- top-level boxes of a type the parser does not know, which are skipped by their size as ISO/IEC 14496-12 4.2 has it, and shown as unread boxes: a box counts as one of the run of top-level boxes when its type is four printable characters, its size fits the file and what follows it is the end of the file or a known box (a trailing tag, whose first four bytes read as a size far beyond the file, is never taken for one);
 - the movie, track and media headers;
 - sample descriptions, with their esds box and QuickTime's sound descriptions;
 - the sample tables, edit lists, roll groups and movie fragments;
@@ -54,6 +55,7 @@ Each audio track's samples go to its codec's parser: [AAC](aac.md), [MPEG audio]
 - **User data lists** may end in a 32-bit zero (QuickTime File Format, "User data list"); it is shown as a terminator, without a warning.
 
 - **The Gapless node** under the trak box holds what the edit list (the first media edit's media time, the presented samples and the padding after them), the roll and pre-roll groups and iTunSMPB say, counted in the media's timescale: the sample rate for AAC LC, and the core's rate as fdkaac writes HE-AAC.
+- **Leading Empty Time (Edit List)** under the Gapless node, in seconds: the segment durations of the empty edits (media time -1, ISO/IEC 14496-12 8.6.6) at the start of the edit list, in the movie's timescale. It is the time the presentation holds before the media, so it comes before the start trimming and is not a part of it: "Encoder Delay (Edit List)" is the media the first media edit skips, and "Samples (Edit List)" what it presents; the leading empty time adds to neither. The decoder writes no samples for it (no silence and no concealment), so its output starts at the first presented sample and the measurements do not change; a player that honors the edit list starts playing after that time.
 - **Container Duration** and **Container Samples** under a track's "Gapless" node: the media duration of the mdhd box (ISO/IEC 14496-12, 8.4.2) in seconds, and in samples at the stream's output sample rate (the timescale of an HE-AAC track is usually the core rate, so its figure is twice the mdhd duration in timescale units; nothing for a fragmented file whose mdhd states 0); the tkhd duration and the edit list are other figures.
 - **Not covered:** the samples of a QuickTime text track, such as the chapter track of FAAC 3.0's `faam` (the chapters come from the Nero `chpl` box, and the track's `gmin` and `text` boxes are shown unread).
 
@@ -74,7 +76,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
   - boxes nest at most 40 deep (a warning), so the tree stays within the nesting limit with the fields and the codec's nodes under the deepest box;
   - stts and stsz counting different samples, stsc's order and sample description indexes, and chunks that hold fewer or more samples than stsz sizes;
 - required boxes missing or present twice, and ftyp not first;
-- edit lists with empty edits, more than one media edit, a rate other than 1, a media time below -1 or media past its end;
+- edit lists with empty edits, more than one media edit, a rate other than 1, a media time below -1 or media past its end (of a fragmented file, past the sum of its mdhd duration and the durations its track runs state, with `trex` and `tfhd` defaults, since mdhd holds the media before the fragments, often 0);
 - samples outside the file or outside mdat, samples the file ends inside (reported with the samples outside it, `mp4.sample-outside-file`), and samples that overlap;
 - boxes where they do not belong (a moov inside another box, a traf in a traf, a moof in a moof) and more boxes than the limit;
 - durations that disagree: mdhd's duration against the sum of stts's durations, tkhd's against the edit list or the media (ISO/IEC 14496-12 8.3.2.3);

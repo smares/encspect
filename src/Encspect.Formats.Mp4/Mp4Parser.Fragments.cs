@@ -229,6 +229,7 @@ public sealed partial class Mp4Parser
             }
 
             uint defaultDuration = fragment.DefaultDuration ?? defaults?.Duration ?? 0;
+            track.FragmentDuration += durations is null ? (ulong)count * defaultDuration : durations.Aggregate(0UL, (sum, d) => sum + d);
             long placed = 0;
             while (placed < count)
             {

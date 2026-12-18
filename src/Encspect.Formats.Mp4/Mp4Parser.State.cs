@@ -217,6 +217,9 @@ public sealed partial class Mp4Parser
 
         public ulong UnkeptDuration { get; set; }
 
+        // The durations of all samples the track's runs state, in the media's timescale, kept or not: the media's duration of a fragmented file (ISO/IEC 14496-12 8.8.8).
+        public ulong FragmentDuration { get; set; }
+
         // The fragment samples of no bytes, counted and not stored.
         public long EmptyFragmentSamples { get; set; }
 
