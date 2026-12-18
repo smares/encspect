@@ -168,6 +168,117 @@ internal sealed class FrameDecoder : IFrameDecoder
         return written;
     }
 
+    // The core stage for a decoder that builds on the core (mp3PRO): decodes a Layer III frame from the lent buffers into planar floats at full scale 1.0, at the stream's
+    // channel count, in Planar (stride MaxFrameSamples). It writes, charges and withholds nothing. A gap before the frame starts the state again; a frame whose main data
+    // are not available leaves the state as a lost one and returns false.
+    internal bool DecodeCore(in CodedFrame frame, out int frameChannels)
+    {
+        ReadOnlySpan<byte> bytes = frame.Bytes.Span;
+        if (bytes.Length < 4)
+        {
+            throw new InvalidDataException("The frame is shorter than its header");
+        }
+
+        var header = new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(bytes));
+        if (!header.IsValid || !header.IsSameStream(_stream) || header.Layer != 3)
+        {
+            throw new InvalidDataException("The frame's version, layer or sample rate differs from the stream's");
+        }
+
+        SampleBuffers lent = _context.LentBuffers;
+        frameChannels = header.IsMono ? 1 : 2;
+        if (lent.IsEmpty || lent.Channels < frameChannels || lent.Stride < LentLayout.PerChannel)
+        {
+            throw new InvalidDataException("The frame was not walked into the lent buffers");
+        }
+
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        if (frame.FollowsGap && _state != State.Fresh)
+        {
+            Reset();
+            _state = State.Lost;
+        }
+
+        if ((lent.Narrow[LentLayout.FlagsIndex] & LentLayout.MainDataUnavailable) != 0)
+        {
+            Reset();
+            _state = State.Lost;
+            return false;
+        }
+
+        int deemphasis = DeEmphasis.Names(header.EmphasisBits) ? header.EmphasisBits : 0;
+        if (deemphasis != _deemphasis)
+        {
+            Array.Clear(_deemphasisState);
+            _deemphasis = deemphasis;
+        }
+
+        _state = State.Valid;
+        DecodeLayer3(header, bytes, lent, frameChannels);
+        ToPlanar(header.Samples, frameChannels);
+        ApplyDeEmphasis(header.Samples);
+        return true;
+    }
+
+    private void ToPlanar(int samples, int frameChannels)
+    {
+        int stride = MaxFrameSamples;
+        for (int n = 0; n < samples; n++)
+        {
+            if (_channels == frameChannels)
+            {
+                for (int c = 0; c < _channels; c++)
+                {
+                    _planar[(c * stride) + n] = _interleaved[(n * frameChannels) + c];
+                }
+            }
+            else if (_channels == 2)
+            {
+                float value = _interleaved[n];
+                _planar[n] = value;
+                _planar[stride + n] = value;
+            }
+            else
+            {
+                _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
+            }
+        }
+    }
+
+    private void ApplyDeEmphasis(int samples)
+    {
+        if (_deemphasis == 0)
+        {
+            return;
+        }
+
+        DeEmphasis.Section section;
+        if (_deemphasis == DeEmphasis.CcittJ17)
+        {
+            section = _ccittJ17 ??= DeEmphasis.Create(DeEmphasis.CcittJ17, _sampleRate);
+        }
+        else
+        {
+            section = _microseconds5015 ??= DeEmphasis.Create(DeEmphasis.Microseconds5015, _sampleRate);
+        }
+
+        for (int c = 0; c < _channels; c++)
+        {
+            DeEmphasis.Apply(_planar.AsSpan(c * MaxFrameSamples, samples), section, ref _deemphasisState[c]);
+        }
+    }
+
+    internal float[] Planar => _planar;
+
+    internal const int PlanarStride = MaxFrameSamples;
+
+    // Starts the state again, as after a gap.
+    internal void Restart()
+    {
+        Reset();
+        _state = State.Lost;
+    }
+
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
 
     private void Reset()
@@ -307,45 +418,13 @@ internal sealed class FrameDecoder : IFrameDecoder
         _dependentLeft -= dependent;
         int count = samples - withheld;
         int stride = MaxFrameSamples;
-        for (int n = 0; n < samples && _multichannel is null; n++)
+        if (_multichannel is null)
         {
-            if (_channels == frameChannels)
-            {
-                for (int c = 0; c < _channels; c++)
-                {
-                    _planar[(c * stride) + n] = _interleaved[(n * frameChannels) + c];
-                }
-            }
-            else if (_channels == 2)
-            {
-                float value = _interleaved[n];
-                _planar[n] = value;
-                _planar[stride + n] = value;
-            }
-            else
-            {
-                _planar[n] = (_interleaved[2 * n] + _interleaved[(2 * n) + 1]) * 0.5f;
-            }
+            ToPlanar(samples, frameChannels);
         }
 
-        if (_deemphasis != 0)
-        {
-            // Also over the samples that are withheld or not written, so the state is the one the stream's samples before the next frame leave.
-            DeEmphasis.Section section;
-            if (_deemphasis == DeEmphasis.CcittJ17)
-            {
-                section = _ccittJ17 ??= DeEmphasis.Create(DeEmphasis.CcittJ17, _sampleRate);
-            }
-            else
-            {
-                section = _microseconds5015 ??= DeEmphasis.Create(DeEmphasis.Microseconds5015, _sampleRate);
-            }
-
-            for (int c = 0; c < _channels; c++)
-            {
-                DeEmphasis.Apply(_planar.AsSpan(c * stride, samples), section, ref _deemphasisState[c]);
-            }
-        }
+        // Also over the samples that are withheld or not written, so the state is the one the stream's samples before the next frame leave.
+        ApplyDeEmphasis(samples);
 
         if (count == 0)
         {

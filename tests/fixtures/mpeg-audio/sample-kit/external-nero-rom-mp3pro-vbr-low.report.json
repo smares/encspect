@@ -75203,7 +75203,50 @@
                       "name": "Replicated Range",
                       "value": "6546 to 16192 Hz",
                       "offset": 1494,
-                      "length": 52140
+                      "length": 52140,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 2,
+                          "unit": "patches",
+                          "offset": 1494,
+                          "length": 52140,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 16,
+                              "unit": "bands",
+                              "offset": 1494,
+                              "length": 52140,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 1494,
+                                  "length": 52140
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Patch 2",
+                              "value": 12,
+                              "unit": "bands",
+                              "offset": 1494,
+                              "length": 52140,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 7,
+                                  "unit": "QMF band",
+                                  "offset": 1494,
+                                  "length": 52140
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",
@@ -223591,18 +223634,6 @@
           1,
           1,
           383
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.mp3pro-channels-changed",
-        "message": "The core's channel mode changes at 0xD134, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
-        "offset": 53556,
-        "length": 52,
-        "path": [
-          1,
-          388
         ],
         "count": 1
       },

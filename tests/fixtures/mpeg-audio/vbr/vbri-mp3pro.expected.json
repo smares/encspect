@@ -1,5 +1,5 @@
 {
- "description": "A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: Fraunhofer's mp3PRO encoder.",
+ "description": "A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: Fraunhofer's mp3PRO encoder. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 2715,
  "crosscheck": true,
  "regions": [

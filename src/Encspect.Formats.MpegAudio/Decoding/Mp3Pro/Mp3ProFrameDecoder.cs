@@ -1,0 +1,363 @@
+using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
+using Encspect.Core;
+using Encspect.Formats.MpegAudio.Decoding.Mp3Pro;
+using Encspect.Formats.MpegAudio.Mp3Pro;
+
+namespace Encspect.Formats.MpegAudio.Decoding;
+
+internal sealed class Mp3ProFrameDecoder : IFrameDecoder
+{
+    // Per core sample of each channel the frame holds: the core's 41 units; per output sample of each core channel the band replication's 400, of each output channel the write's 22; per output sample of a pseudo-stereo stream, 16 more (docs/design/mp3pro.md, "Work units").
+    internal const long CoreUnits = FrameDecoder.Layer3StageUnits;
+    internal const long ReplicationUnits = 400;
+    internal const long PseudoStereoUnits = 16;
+
+    // The frames after a gap that are not written at least: the core's 1,056 samples that depend on it, at twice the rate and with the 962-sample delay, are 3,074 output samples, within three frames. A span of a failed checksum has no minimum.
+    private const int MinimumSpan = 3;
+
+    private readonly DecodeContext _context;
+    private readonly FrameDecoder _core;
+    private readonly MpegHeader _stream;
+    private readonly int _channels;
+    private readonly int _outputRate;
+    private readonly Mp3ProPlan _plan;
+    private readonly Mp3ProChannel[] _bands;
+    private readonly Mp3ProPseudoStereo? _pseudo;
+    private readonly double[][] _synth = [new double[1152], new double[1152]];
+    private readonly float[] _planar = new float[2 * 1152];
+    private readonly double[] _mono = new double[1152];
+    private readonly double[][][] _energy = [Create(5), Create(5)];
+    private readonly double[][][] _noise = [Create(2), Create(2)];
+    private readonly Dictionary<SbrHeader, Mp3ProBands> _fieldOne = [];
+    private Mp3ProScan? _replay;
+    private int _replayed;
+    private IPcmSink? _sink;
+    private bool _isFresh = true;
+    // The span a gap or a lost frame opens (its frames are not written) and the span a failed checksum opens (its frames are written and left out of the measurements); they end
+    // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
+    private Tracker _gap;
+    private Tracker _crc;
+
+    private struct Tracker
+    {
+        public bool Active;
+        public bool Found;
+        public int Count;
+        public int At;
+        public int Minimum;
+
+        public void Begin(int minimum) => (Active, Found, Count, At, Minimum) = (true, false, 0, 0, minimum);
+    }
+
+    public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan)
+    {
+        _context = context;
+        _stream = stream;
+        _channels = channels;
+        _plan = plan;
+        _outputRate = stream.SampleRate * 2;
+        _core = new FrameDecoder(context, stream, stream.IsMono ? 1 : 2, null);
+        int coreChannels = stream.IsMono ? 1 : 2;
+        _bands = new Mp3ProChannel[coreChannels];
+        for (int c = 0; c < coreChannels; c++)
+        {
+            _bands[c] = new Mp3ProChannel(_outputRate);
+        }
+
+        if (stream.IsMono && channels == 2)
+        {
+            _pseudo = new Mp3ProPseudoStereo(_outputRate, 1152);
+        }
+    }
+
+    private static double[][] Create(int count)
+    {
+        var rows = new double[count][];
+        for (int i = 0; i < count; i++)
+        {
+            rows[i] = new double[64];
+        }
+
+        return rows;
+    }
+
+    // The core's last frame in planar floats (stride FrameDecoder.PlanarStride), for the test that holds the core stage to the plain decoder's output.
+    internal float[] CorePlanar => _core.Planar;
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+
+    public int Decode(in CodedFrame frame)
+    {
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        var header = new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(frame.Bytes.Span));
+        int coreSamples = 576 * (header.IsMpeg1 ? 2 : 1);
+        int samples = 2 * coreSamples;
+        int coreChannels = _bands.Length;
+        long units = (CoreUnits * coreSamples * (header.IsMono ? 1 : 2)) + (ReplicationUnits * samples * coreChannels) + (DecodeWork.ForSample(4) * samples * _channels) + (_pseudo is null ? 0 : PseudoStereoUnits * samples);
+        _context.AddWork(units);
+
+        bool decoded = _core.DecodeCore(frame, out _);
+        bool gap = frame.FollowsGap || !decoded;
+        if (gap && !_isFresh)
+        {
+            Restart();
+        }
+
+        _isFresh = false;
+        if (!decoded)
+        {
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.MainDataUnavailable);
+            BeginSpan();
+            return 0;
+        }
+
+        if (gap)
+        {
+            BeginSpan();
+        }
+
+        int index = _plan.Current;
+        SbrRecord record = index >= 0 && index < _plan.Scan.Records.Count ? _plan.Scan.Records[index] : default;
+        SbrCapture? capture = Replay(index);
+        bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
+        bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
+        // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
+        if (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive))
+        {
+            Restart();
+            BeginSpan();
+            return 0;
+        }
+
+        if (!isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        {
+            BeginSpan();
+            _gap.Minimum = 0;
+        }
+
+        for (int c = 0; c < coreChannels; c++)
+        {
+            _bands[c].Analyze(_core.Planar.AsSpan(c * FrameDecoder.PlanarStride, coreSamples));
+        }
+
+        for (int c = 0; c < coreChannels; c++)
+        {
+            if (isActive)
+            {
+                // A mono element in a stream that opened with two core channels applies to both, as the core writes the mono frame to both.
+                int source = c < capture!.Channels ? c : 0;
+                SbrChannelCapture data = capture.Channel[source];
+                Mp3ProBands tables = data.PatchField == 1 ? FieldOne(capture) : capture.Tables;
+                Dequantize(capture, source, c);
+                _bands[c].Active(capture, data, tables, (record.Flags & SbrFlags.Rebuilt) != 0, _energy[c], _noise[c]);
+            }
+            else
+            {
+                _bands[c].Off();
+            }
+
+            _bands[c].Synthesize(_synth[c]);
+        }
+
+        bool isGapSpan = Span(ref _gap, record, isActive);
+        bool isCrcSpan = Span(ref _crc, record, isActive);
+        if (failsCrc)
+        {
+            // A failed core CRC-16 gives the core's dependent span, which reaches 770 samples into the third frame after it; an element's CRC has no minimum.
+            _crc.Begin(frame.FailsChecksum ? 3 : 0);
+        }
+
+        if (isActive && _pseudo is not null)
+        {
+            _pseudo.Process(_synth[0], capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1]);
+        }
+        else if (_pseudo is not null)
+        {
+            _pseudo.Process(_synth[0], 0, _synth[0], _synth[1]);
+        }
+
+        ToPlanar(samples);
+
+        if (isGapSpan)
+        {
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
+            return 0;
+        }
+
+        if (isCrcSpan || failsCrc)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples);
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
+        {
+            ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : _stream.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo,
+        });
+        _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 1152, _planar));
+        return samples;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void ToPlanar(int samples)
+    {
+        for (int c = 0; c < _channels; c++)
+        {
+            double[] source = _synth[Math.Min(c, _synth.Length - 1)];
+            for (int n = 0; n < samples; n++)
+            {
+                _planar[(c * 1152) + n] = (float)(source[n] / 32768.0);
+            }
+        }
+    }
+
+    private void Restart()
+    {
+        _core.Restart();
+        foreach (Mp3ProChannel channel in _bands)
+        {
+            channel.Reset();
+        }
+
+        _pseudo?.Reset();
+    }
+
+    private void BeginSpan()
+    {
+        _gap.Begin(MinimumSpan);
+        _crc = default;
+    }
+
+    // Whether the frame's output depends on state a gap took: the first frames of a span, and the frames until the first one whose envelopes all code across frequency, and the one
+    // after it, hold no state of the frames before them.
+    private static bool Span(ref Tracker span, in SbrRecord record, bool isActive)
+    {
+        if (!span.Active)
+        {
+            return false;
+        }
+
+        if (record.Decision == SbrDecision.Off && record.Reason == SbrReason.FlushFrame)
+        {
+            return false;
+        }
+
+        if (record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        {
+            span.Count++;
+            return true;
+        }
+
+        if (isActive && !span.Found && (record.Flags & SbrFlags.FrequencyCoded) != 0)
+        {
+            span.Found = true;
+            span.At = span.Count;
+        }
+
+        bool withheld = span.Count < span.Minimum || !span.Found || span.Count <= span.At + 1;
+        span.Count++;
+        if (!withheld)
+        {
+            span.Active = false;
+        }
+
+        return withheld;
+    }
+
+    private Mp3ProBands FieldOne(SbrCapture capture)
+    {
+        if (!_fieldOne.TryGetValue(capture.Header, out Mp3ProBands? tables))
+        {
+            tables = Mp3ProBands.Build(capture.Header, _outputRate, 1, out _) ?? capture.Tables;
+            _fieldOne[capture.Header] = tables;
+        }
+
+        return tables;
+    }
+
+    // Runs the scan's replay up to the record: the scan's own decisions are the first pass's, and the replay gives the values of the frame the decoder is on.
+    private SbrCapture? Replay(int index)
+    {
+        if (index < 0)
+        {
+            return null;
+        }
+
+        _replay ??= new Mp3ProScan(_stream.SampleRate) { CapturesValues = true, KeepsRecords = false };
+        Mp3ProScan scan = _plan.Scan;
+        while (_replayed <= index && _replayed < scan.Records.Count)
+        {
+            SbrRecord record = scan.Records[_replayed];
+            SbrFraming framing;
+            byte[]? segment = null;
+            if (record.HasElement)
+            {
+                segment = _plan.Store.Span(record.Data, record.DataLength).ToArray();
+                framing = Mp3ProElement.Frame(segment.AsSpan(0, Math.Min(4, segment.Length)), segment.Length, record.IsMono);
+            }
+            else
+            {
+                framing = new SbrFraming(false, false, false, 0, 0, 0, record.NoElement);
+            }
+
+            _replay.Process(record.Frame, false, record.IsMono, framing, segment, record.Offset, null, record.Data);
+            _replayed++;
+        }
+
+        return _replay.LastCapture;
+    }
+
+    // The dequantized envelope energies and noise levels of one channel (14496-3 4.6.18.7.1 and 4.6.18.7.2, for the coupled pair the balance's rules). The exponents are clamped to plus or
+    // minus 60 doublings, wider than the 0 to 35 steps the parser's range checks let through, which only keeps the power finite for values the checks did not see.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Dequantize(SbrCapture capture, int source, int channel)
+    {
+        double a = capture.Header.AmplitudeResolution == 1 ? 1.0 : 2.0;
+        SbrChannelCapture own = capture.Channel[source];
+        SbrChannelCapture first = capture.Channel[0];
+        bool coupled = capture.IsCoupled && capture.Channels > 1 && channel < 2;
+        SbrChannelCapture second = capture.Channel[1];
+        for (int e = 0; e < own.Levels.Length && e < _energy[channel].Length; e++)
+        {
+            double[] levels = own.Levels[e];
+            for (int m = 0; m < levels.Length && m < 64; m++)
+            {
+                double value;
+                if (coupled && e < second.Levels.Length && m < second.Levels[e].Length && e < first.Levels.Length && m < first.Levels[e].Length)
+                {
+                    double w = 64.0 * DetMath.Pow(2.0, Math.Clamp(first.Levels[e][m] / a, -60, 60));
+                    double r = DetMath.Pow(2.0, Math.Clamp((second.Levels[e][m] / a) - 12, -60, 60));
+                    value = channel == 0 ? 2 * w * r / (1 + r) : 2 * w / (1 + r);
+                }
+                else
+                {
+                    value = 64.0 * DetMath.Pow(2.0, Math.Clamp(levels[m] / a, -60, 60));
+                }
+
+                _energy[channel][e][m] = value;
+            }
+        }
+
+        for (int e = 0; e < own.Noise.Length && e < _noise[channel].Length; e++)
+        {
+            int[] levels = own.Noise[e];
+            for (int m = 0; m < levels.Length && m < 64; m++)
+            {
+                double value;
+                if (coupled && e < second.Noise.Length && m < second.Noise[e].Length && e < first.Noise.Length && m < first.Noise[e].Length)
+                {
+                    double ql = first.Noise[e][m];
+                    double qb = second.Noise[e][m];
+                    double common = DetMath.Pow(2.0, 5 - ql);
+                    value = channel == 0 ? common * (1 + DetMath.Pow(2.0, 12 - qb)) : common * (1 + DetMath.Pow(2.0, qb - 12));
+                }
+                else
+                {
+                    value = DetMath.Pow(2.0, 6 - levels[m]);
+                }
+
+                _noise[channel][e][m] = value;
+            }
+        }
+    }
+}

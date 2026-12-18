@@ -1,5 +1,6 @@
 using System.Globalization;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Pro;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -56,6 +57,7 @@ public sealed partial class MpegAudioParser
         long freeBits = 0;
         long freeTicks = 0;
         var fixedRates = new SortedDictionary<int, int>();
+        Mp3ProScan? pro = SbrOf(region) is { IsMp3Pro: true } scan ? scan : null;
         for (int i = region.First; i < end; i++)
         {
             state.CheckCancellation(i - region.First);
@@ -77,7 +79,7 @@ public sealed partial class MpegAudioParser
             }
 
             var header = frame.Parsed;
-            if (frame.IsUnreadable)
+            if (frame.IsUnreadable || IsSbrLost(pro, i))
             {
                 // Its samples and ticks are the audio's below; they are lost besides.
                 lost += header.Samples;

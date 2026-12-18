@@ -109,7 +109,7 @@ def element_of(data, segment):
         size = 3 + length
     if size > len(positions) or length < 2 or not segment_bits(data, positions, body, 1):
         return None
-    return dict(positions=positions[:size], has_header=bool(first & 0x20), mono=bool(first & 0x10), size=size, body_bit=body)
+    return dict(positions=positions[:size], segment=positions, has_header=bool(first & 0x20), mono=bool(first & 0x10), size=size, body_bit=body)
 
 
 def get(data, element, bit, count):
@@ -138,3 +138,62 @@ def crc_of(data, element):
 def fix_crc(data, element):
     """Rewrites the element's 7-bit CRC for its covered bits, as the encoder wrote it."""
     put(data, element, element["body_bit"] + 1, 7, crc_of(data, element))
+
+
+def element_bits(data, element):
+    """The element's bits, from the first bit of its segment, as a list of 0 and 1."""
+    return [segment_bits(data, element["positions"], i, 1) for i in range(element["size"] * 8)]
+
+
+def layout(element, bits, has_header):
+    """The bytes of the element as bits (the prefix with the length written for the new size, and the escape where the length reaches 255 bytes, docs/design/mp3pro.md, "The segment")
+    for `bits` as element_bits gave them with edits applied to the data after the prefix, and the element's size in bytes. The header flag is set as given."""
+    payload = list(bits[element["body_bit"]:])
+    prefix = list(bits[:2]) + [1 if has_header else 0, 1 if element["mono"] else 0]
+    size = (12 + len(payload) + 7) // 8
+    if size - 2 < 255:
+        out = prefix + [((size - 2) >> k) & 1 for k in range(7, -1, -1)] + payload
+    else:
+        size = max(258, (20 + len(payload) + 7) // 8)
+        out = prefix + [1] * 8 + [((size - 3 - 255) >> k) & 1 for k in range(7, -1, -1)] + payload
+    return out + [0] * (size * 8 - len(out)), size
+
+
+def store_bits(data, element, bits, has_header):
+    """Writes the element of layout(element, bits, has_header) at the element's place, with the CRC computed again. The bytes after the old element's end are not touched. Raises where
+    the new element does not fit the segment; returns the new element."""
+    out, size = layout(element, bits, has_header)
+    if size > len(element["segment"]):
+        raise ValueError(f"the element needs {size} bytes and the segment has {len(element['segment'])}")
+    for i, bit in enumerate(out):
+        set_segment_bits(data, element["segment"], i, 1, bit)
+    rewritten = element_of(data, dict(positions=element["segment"]))
+    assert rewritten is not None and rewritten["size"] == size, (size, rewritten and rewritten["size"])
+    fix_crc(data, rewritten)
+    return rewritten
+
+
+def grow(data, frames, element, count):
+    """Makes room for `count` more bytes after the element: the bytes of the bit reservoir that follow it move on by `count` bytes (the last `count` bytes, which must lie after the last frame's element (the main data of frames cut
+    off after it), fall off the end), and each later frame's main_data_begin falls by `count`, so that every frame reads the same main data and the same elements as before.
+    The stream's frames must be MPEG-2 (an 8-bit main_data_begin) and unprotected."""
+    areas, position = [], 0
+    for offset, length in frames:
+        side = 9 if (data[offset + 3] >> 6) == 3 else 17
+        areas.append((position, offset + 4 + side, length - 4 - side))
+        position += length - 4 - side
+    last = element["positions"][-1]
+    start = next(p + (last - file) for p, file, size in areas if file <= last < file + size) + 1
+    order = [file + q for p, file, size in areas for q in range(size)]
+    final = element_of(data, segments_of(data, frames)[-1])
+    where = {file: q for q, file in enumerate(order)}
+    assert where[final["positions"][-1]] + 1 + count <= len(order), "the bytes that fall off the end belong to the last frame's element"
+    for q in range(len(order) - 1, start + count - 1, -1):
+        data[order[q]] = data[order[q - count]]
+    for q in range(start, start + count):
+        data[order[q]] = 0
+    for index, (offset, length) in enumerate(frames):
+        begin = get_bits(data, (offset + 4) * 8, 8)
+        if areas[index][0] - begin >= start:
+            assert begin >= count, (index, begin, count)
+            set_bits(data, (offset + 4) * 8, 8, begin - count)

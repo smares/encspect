@@ -124,7 +124,7 @@ public class Mp3ProElementTests
     [InlineData("damaged-headers", "mpeg-audio.mp3pro-header-invalid")]
     [InlineData("damaged-headers", "mpeg-audio.mp3pro-reserved-bits")]
     [InlineData("before-header", "mpeg-audio.mp3pro-before-header")]
-    [InlineData("channels-changed", "mpeg-audio.mp3pro-channels-changed")]
+    [InlineData("stereo-after-mono", "mpeg-audio.mp3pro-channels-changed")]
     [InlineData("element-type-changed", "mpeg-audio.mp3pro-element-type-changed")]
     public void Each_edit_of_an_element_raises_its_finding_on_a_node_of_the_report(string fixture, string code)
     {

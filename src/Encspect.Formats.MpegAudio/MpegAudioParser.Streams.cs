@@ -82,6 +82,7 @@ public sealed partial class MpegAudioParser
         long crcsFailed = 0;
         var regions = new List<RegionState>();
         int region = RegionOf(state, start);
+        Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -124,7 +125,7 @@ public sealed partial class MpegAudioParser
                 ticks += Ticks(frame);
                 bits += frame.Length * 8;
                 samples += frame.Parsed.Samples;
-                lost += frame.IsUnreadable ? frame.Parsed.Samples : 0;
+                lost += frame.IsUnreadable || IsSbrLost(pro, i) ? frame.Parsed.Samples : 0;
                 hasTwoChannels |= !frame.Parsed.IsMono;
                 hasJointStereo |= frame.Parsed.ChannelModeBits == 1;
                 int? bitrate = BitrateOf(frame);
@@ -139,7 +140,6 @@ public sealed partial class MpegAudioParser
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(regions.Select(r => r.Writer).FirstOrDefault(w => w is not null));
         (IReadOnlyList<Speaker> layout, int multilingual) = Layout(state, start, end, header);
         (List<Series> series, List<CategorySeries> categories) = Series(state, start, end, audio, regions, hasTwoChannels, hasJointStereo);
-        Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
         bool isMp3Pro = pro is { IsMp3Pro: true };
         if (isMp3Pro)
         {

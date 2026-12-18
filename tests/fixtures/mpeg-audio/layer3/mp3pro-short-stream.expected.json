@@ -1,5 +1,5 @@
 {
- "description": "Six frames with the mp3PRO signature. mp3guessenc takes them as mp3PRO; the analyzer needs at least eight, so that the signature's three bits do not match by chance (1 in 8 per frame).",
+ "description": "Six frames with the mp3PRO signature. mp3guessenc takes them as mp3PRO; the analyzer needs at least eight, so that the signature's three bits do not match by chance (1 in 8 per frame). Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 1253,
  "crosscheck": true,
  "regions": [

@@ -1165,8 +1165,8 @@ NO_ELEMENTS = (
 )
 
 
-def enhancement_fixture(name, description, segments, guess, encoder=None, ofl=None, **kwargs):
-    if encoder and encoder["name"] == "mp3PRO encoder":
+def enhancement_fixture(name, description, segments, guess, encoder=None, ofl=None, no_elements=False, **kwargs):
+    if no_elements or (encoder and encoder["name"] == "mp3PRO encoder"):
         description += NO_ELEMENTS
     f = Layer3Fixture(name, description)
     f.add_frames(enhanced_chain(segments, **kwargs))
@@ -1190,7 +1190,7 @@ def mp3pro_signature_broken():
     return enhancement_fixture(
         "mp3pro-signature-broken",
         "The mp3PRO signature with the bit 0x08 missing from the second byte of the seventh frame's ancillary data: not "
-        "mp3PRO.", segments, OLD_XING, **MP3PRO)
+        "mp3PRO.", segments, OLD_XING, no_elements=True, **MP3PRO)
 
 
 @fixture
@@ -1200,7 +1200,7 @@ def mp3pro_frame_without_ancillary():
     return enhancement_fixture(
         "mp3pro-frame-without-ancillary",
         "The mp3PRO signature, except that the sixth frame has no ancillary data at all, as an mp3PRO encoder never "
-        "writes: not mp3PRO.", segments, OLD_XING, **MP3PRO)
+        "writes: not mp3PRO.", segments, OLD_XING, no_elements=True, **MP3PRO)
 
 
 @fixture
@@ -1217,7 +1217,7 @@ def mp3pro_short_stream():
         "mp3pro-short-stream",
         "Six frames with the mp3PRO signature. mp3guessenc takes them as mp3PRO; the analyzer needs at least eight, so "
         "that the signature's three bits do not match by chance (1 in 8 per frame).",
-        signatures(6, 0xC0, 0x08), "Fraunhofer IIS mp3PRO encoder", **MP3PRO)
+        signatures(6, 0xC0, 0x08), "Fraunhofer IIS mp3PRO encoder", no_elements=True, **MP3PRO)
 
 
 @fixture

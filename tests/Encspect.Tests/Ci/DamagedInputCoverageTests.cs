@@ -47,6 +47,7 @@ public sealed class DamagedInputCoverageTests
         ["ac-3"] = "ac3/",
         ["e-ac-3"] = "ac3/",
         ["mpeg-audio"] = "mpeg-audio/",
+        ["mp3pro"] = "mpeg-audio/mp3pro/",
         ["musepack"] = "musepack/",
         ["dts"] = "dts/",
         ["aac"] = "aac/",

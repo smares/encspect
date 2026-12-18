@@ -19611,7 +19611,34 @@
                       "name": "Replicated Range",
                       "value": "8613 to 16192 Hz",
                       "offset": 1024,
-                      "length": 19226
+                      "length": 19226,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 1,
+                          "unit": "patches",
+                          "offset": 1024,
+                          "length": 19226,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 22,
+                              "unit": "bands",
+                              "offset": 1024,
+                              "length": 19226,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 1024,
+                                  "length": 19226
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",
@@ -58113,18 +58140,6 @@
         "path": [
           1,
           1
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "mpeg-audio.mp3pro-channels-changed",
-        "message": "The core's channel mode changes at 0x454E, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
-        "offset": 17742,
-        "length": 104,
-        "path": [
-          1,
-          84
         ],
         "count": 1
       },
