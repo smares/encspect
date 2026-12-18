@@ -35,6 +35,7 @@
   "tests/fixtures/aac/adts/sbr-in-three-blocks.report.json",
   "tests/fixtures/aac/adts/sbr-in-truncated-frame.report.json",
   "tests/fixtures/aac/adts/sbr-lc-decided-broken-grid.report.json",
+  "tests/fixtures/aac/adts/sbr-lost-then-broken-element.report.json",
   "tests/fixtures/aac/adts/sbr-past-fill.report.json",
   "tests/fixtures/aac/adts/sbr-ps-cut-before-header.report.json",
   "tests/fixtures/aac/adts/sbr-too-many-patches.report.json",
@@ -507,6 +508,16 @@
    ],
    "name": "Lost",
    "goldens": [
+    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "lostSamples"
+   ],
+   "goldens": [
+    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
     "tests/fixtures/mp4/eld-sbr-truncated.report.json"
    ]
   },
