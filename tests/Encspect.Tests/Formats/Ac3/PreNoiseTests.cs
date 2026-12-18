@@ -171,16 +171,16 @@ public class PreNoiseTests
         Assert.Equal(770 + 562 + 710, spans.Sum(x => x.Samples));
     }
 
-    // A frame whose own CRC fails is written as silence (Annex E 3.2), so its transient data is not used: nothing is rewritten, and the range the correction would have covered,
-    // [location - (pn + length + 256), location), is reported as dependent on the failed frame, in front of the samples it holds.
+    // A frame whose own CRC fails is written as silence (Annex E 3.2) and its transient data is not used: the Reach (1,024) samples before it, which that data could have rewritten,
+    // are reported as dependent on the failed frame, whatever its damaged fields state, in front of the samples they hold.
     [Fact]
-    public void A_silenced_transient_rewrites_nothing_and_reports_the_samples_it_would_have_rewritten()
+    public void A_silenced_frame_reports_the_reach_before_it_as_dependent()
     {
         float[] signal = Signal(6144);
         var output = new float[signal.Length];
         var spans = new List<(long First, long Samples)>();
         var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples) => spans.Add((first, samples)));
-        pre.Add(0, 4500, 50, isDamaged: true, isSilenced: true);
+        pre.MarkSilenced([0], 4608, 6144, withholdReach: true);
         for (int at = 0; at < signal.Length; at += 256)
         {
             pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
@@ -188,9 +188,52 @@ public class PreNoiseTests
 
         pre.Flush();
         Assert.Equal(signal, output);
-        // pn = 256 + 4500 % 256 = 404: [4500 - (404 + 50 + 256), 4500).
-        Assert.Equal(710, spans.Sum(x => x.Samples));
-        Assert.Equal(3790, spans.Min(x => x.First));
-        Assert.Equal(4500, spans.Max(x => x.First + x.Samples));
+        Assert.Equal(1024, spans.Sum(x => x.Samples));
+        Assert.Equal(3584, spans.Min(x => x.First));
+        Assert.Equal(4608, spans.Max(x => x.First + x.Samples));
+    }
+
+    // The reach is cut at the start of the stream.
+    [Fact]
+    public void The_reach_before_a_silenced_frame_stops_at_the_start_of_the_stream()
+    {
+        float[] signal = Signal(2048);
+        var spans = new List<(long First, long Samples)>();
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        pre.MarkSilenced([0], 512, 2048, withholdReach: true);
+        for (int at = 0; at < signal.Length; at += 256)
+        {
+            pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
+        }
+
+        pre.Flush();
+        Assert.Equal(512, spans.Sum(x => x.Samples));
+        Assert.Equal(0, spans.Min(x => x.First));
+        Assert.Equal(512, spans.Max(x => x.First + x.Samples));
+    }
+
+    // A correction of the frame before, with intact data, may write into the silenced frame: the samples there stay zero.
+    [Fact]
+    public void A_correction_does_not_write_into_a_silenced_frame()
+    {
+        float[] signal = Signal(6144);
+        for (int n = 4608; n < 6144; n++)
+        {
+            signal[n] = 0f;
+        }
+
+        var output = new float[signal.Length];
+        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { });
+        pre.MarkSilenced([0], 4608, 6144, withholdReach: false);
+        // The transient at 4700 lies in block 18, so pn = 4700 - 17 * 256 = 348 and the correction writes [4046, 4700), 92 samples of it inside the silenced frame.
+        pre.Add(0, 4700, 50);
+        for (int at = 0; at < signal.Length; at += 256)
+        {
+            pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
+        }
+
+        pre.Flush();
+        Assert.NotEqual(signal[4100..4600], output[4100..4600]);
+        Assert.All(output[4608..6144], x => Assert.Equal(0f, x));
     }
 }

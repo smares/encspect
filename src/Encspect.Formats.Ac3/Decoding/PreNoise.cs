@@ -36,8 +36,9 @@ internal sealed class PreNoise
     // unwithheld, and the corrections' own output that is, in the order the corrections were made, until its samples leave.
     private readonly List<(long First, long End)> _damaged = [];
     private readonly List<(long First, long End)> _dependent = [];
+    private readonly List<(int Channel, long First, long End)> _silenced = [];
     private const int MaxRanges = 256;
-    private readonly List<(int Channel, long Location, int Length, bool IsDamaged, bool IsSilenced)> _pending = [];
+    private readonly List<(int Channel, long Location, int Length, bool IsDamaged)> _pending = [];
     private float[][] _buffer;
     private long _base;
     private int _length;
@@ -89,9 +90,28 @@ internal sealed class PreNoise
 
     // A channel's transient of a frame, at the sample position location, with the time scaling length. isDamaged: the frame failed its checksum, so the transient's
     // location and length are damaged and the samples the correction writes depend on them, whatever it reads.
-    // isSilenced: the frame's blocks are written as silence (its own CRC failed, Annex E 3.2), so its transient data is not used: the correction is not made, and the samples it would
-    // have rewritten are withheld, since they differ from a decode that uses the data.
-    public void Add(int channel, long location, int length, bool isDamaged = false, bool isSilenced = false) => _pending.Add((channel, location, length, isDamaged, isSilenced));
+    public void Add(int channel, long location, int length, bool isDamaged = false) => _pending.Add((channel, location, length, isDamaged));
+
+    // The positions [first, end) of the channels (output slots) a syncframe whose own CRC failed writes as silence (Annex E 3.2): no correction writes into them, so they stay zero.
+    // Its transient data is not used, so the corrections it would have made are not (withholdReach, where the stream uses the processing): the earlier samples they could have
+    // rewritten, the Reach samples before the frame, differ from a decode that uses the data and are withheld, whatever the damaged data states.
+    public void MarkSilenced(IEnumerable<int> channels, long first, long end, bool withholdReach)
+    {
+        foreach (int channel in channels)
+        {
+            if (_silenced.Count < MaxRanges)
+            {
+                _silenced.Add((channel, first, end));
+            }
+        }
+
+        if (withholdReach && _withhold is not null && _damaged.Count < MaxRanges)
+        {
+            long start = Math.Max(0, first - Reach);
+            _damaged.Add((start, first));
+            _dependent.Add((start, first));
+        }
+    }
 
     // The next samples of the program (planar, count for each channel). A run that does not follow the one before it ends that one.
     public void Append(long first, float[] planar, int count)
@@ -126,6 +146,7 @@ internal sealed class PreNoise
         _pending.Clear();
         _damaged.Clear();
         _dependent.Clear();
+        _silenced.Clear();
         _length = 0;
     }
 
@@ -147,19 +168,19 @@ internal sealed class PreNoise
     {
         for (int i = 0; i < _pending.Count; i++)
         {
-            (int channel, long location, int length, bool isDamaged, bool isSilenced) = _pending[i];
+            (int channel, long location, int length, bool isDamaged) = _pending[i];
             if (location > _base + _length)
             {
                 continue;
             }
 
             _pending.RemoveAt(i--);
-            Correct(channel, location, length, isDamaged, isSilenced);
+            Correct(channel, location, length, isDamaged);
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Correct(int channel, long location, int length, bool isDamaged, bool isSilenced)
+    private void Correct(int channel, long location, int length, bool isDamaged)
     {
         // The audio coding block before the one that holds the transient starts the pre-noise (3.7.2, Figure E3.2b).
         long blockStart = ((location / BlockSamples) - 1) * BlockSamples;
@@ -169,17 +190,6 @@ internal sealed class PreNoise
         long source = location - ((2 * Tc1) + (2 * pn));
         if (channel >= _channels || source < _base || start < _emitted || length >= Tc1)
         {
-            return;
-        }
-
-        if (isSilenced)
-        {
-            if (_withhold is not null && _damaged.Count < MaxRanges)
-            {
-                _damaged.Add((start, start + total));
-                _dependent.Add((start, start + total));
-            }
-
             return;
         }
 
@@ -208,6 +218,16 @@ internal sealed class PreNoise
         {
             float into = FadeIn2[n - (total - Tc2)];
             pcm[at + n] = (pcm[at + n] * into) + (synth[n] * (1.0f - into));
+        }
+
+        foreach ((int silencedChannel, long first, long end) in _silenced)
+        {
+            long from = Math.Max(first, start);
+            long to = Math.Min(end, start + total);
+            if (silencedChannel == channel && from < to)
+            {
+                Array.Clear(pcm, (int)(from - _base), (int)(to - from));
+            }
         }
     }
 
@@ -252,7 +272,7 @@ internal sealed class PreNoise
     {
         long end = _base + _length;
         long limit = force ? end : Math.Min(end, end - Reach);
-        foreach ((_, long location, int length, _, _) in _pending)
+        foreach ((_, long location, int length, _) in _pending)
         {
             long blockStart = ((location / BlockSamples) - 1) * BlockSamples;
             limit = Math.Min(limit, location - ((int)(location - blockStart) + length + Tc1));
@@ -274,6 +294,7 @@ internal sealed class PreNoise
 
         long keep = _emitted - ReadReach;
         _damaged.RemoveAll(r => r.End <= keep);
+        _silenced.RemoveAll(r => r.End <= keep);
         if (!force && keep - _base > 8192)
         {
             int drop = (int)(keep - _base);

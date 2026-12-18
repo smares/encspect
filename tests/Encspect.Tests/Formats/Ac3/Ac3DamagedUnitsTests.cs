@@ -131,11 +131,14 @@ public class Ac3DamagedUnitsTests
     }
 
     // eac3-signal-transient.eac3 has transient pre-noise processing data in every frame, some for a transient in the next frame. With the CRC of one frame changed in memory (the
-    // frame's blocks are written as silence, Annex E 3.2), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
-    // withheld; the same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block. The failed frame's own transient data is not used (its blocks are silence): it rewrites no earlier samples, and the samples it would have rewritten are withheld too, which the exact counts pin (the host takes the span before the frame's own).
+    // frame's blocks are written as silence, Annex E 3.2): the frame's samples are exactly zero in both channels, also where a correction of the frame before, with data that is intact,
+    // reaches into it (frame 4's left transient lies 1,616 samples in, inside frame 5, and its correction would write 7,078 to 7,760); the frame's own transient data is not used, and
+    // the 1,024 samples before the frame, which it could have rewritten, are withheld whatever its damaged fields state; the corrections that copy from the frame are withheld too. The
+    // same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block after it. The counts are pins; their floor is derived from the layout (the reach before
+    // the frame, the frame, the block after it).
     [Theory]
-    [InlineData(5, 3579)]
-    [InlineData(8, 4447)]
+    [InlineData(5, 4603)]
+    [InlineData(8, 5471)]
     public void CorrectionsThatCopyFromAFailedFrameAreWithheldBeyondItsBlock(int frame, long expected)
     {
         byte[] Change(string name)
@@ -162,11 +165,71 @@ public class Ac3DamagedUnitsTests
         Assert.Equal(1536 + 256, off.Streams[0].Measurements!.WithheldSamples);
         long withheld = measured.Streams[0].Measurements!.WithheldSamples;
         Assert.True(withheld > 1536 + 256, $"{withheld} samples withheld");
+        Assert.True(withheld >= 1024 + 1536 + 256, $"{withheld} samples withheld");
         Assert.Equal(expected, withheld);
         Assert.Equal(withheld, measured.Streams[0].Measurements!.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.NotEqual(undamagedPcm, pcm);
+        (_, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(Change("ac3/eac3-signal-transient.eac3"), "x.eac3");
+        for (int channel = 0; channel < 2; channel++)
+        {
+            Dictionary<long, float> samples = VorbisStreams.ByPosition(sink, channel);
+            for (long position = frame * 1536L; position < (frame + 1) * 1536L; position++)
+            {
+                Assert.Equal(0f, samples[position]);
+            }
+        }
+
         Assert.Equal(plainPcm, pcm);
         Assert.DoesNotContain(measured.Findings, f => f.Code is "decode.failed" or "measure.failed");
+    }
+
+    // substreams-dependent-crc.eac3 is substreams.eac3 with a byte of the first dependent frame changed: the dependent frame's channels are written as silence over its program frame
+    // (the first 1,536 samples) and nothing else changes in the output but the 256 samples after it that the failed frame's state reaches in those channels; the channels it does not
+    // carry are those of the undamaged decode everywhere.
+    [Fact]
+    public void ADependentFrameWhoseCrcFailsSilencesOnlyItsOwnChannels()
+    {
+        byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        // The file holds two programs; the first has the dependent frame.
+        (Report Report, VorbisStreams.RecordingSink First) DecodeFirstProgram(byte[] file)
+        {
+            var sinks = new List<VorbisStreams.RecordingSink>();
+            using var stream = new MemoryStream(file);
+            Report report = Analyzer.CreateDefault().Analyze("x.eac3", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => { sinks.Add(new VorbisStreams.RecordingSink()); return sinks[^1]; } } });
+            return (report, sinks[0]);
+        }
+
+        (_, VorbisStreams.RecordingSink before) = DecodeFirstProgram(Read("ac3/substreams.eac3"));
+        (Report report, VorbisStreams.RecordingSink after) = DecodeFirstProgram(Read("ac3/substreams-dependent-crc.eac3"));
+
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Sum(c => c.Failed));
+        int channels = before.Blocks[0].Channels.Length;
+        var silenced = new List<int>();
+        for (int channel = 0; channel < channels; channel++)
+        {
+            Dictionary<long, float> original = VorbisStreams.ByPosition(before, channel);
+            Dictionary<long, float> damaged = VorbisStreams.ByPosition(after, channel);
+            Assert.Equal(original.Count, damaged.Count);
+            bool isSilenced = Enumerable.Range(0, 1536).All(n => damaged[n] == 0f) && Enumerable.Range(0, 1536).Any(n => original[n] != 0f);
+            if (isSilenced)
+            {
+                silenced.Add(channel);
+            }
+            else
+            {
+                Assert.All(original, p => Assert.Equal(p.Value, damaged[p.Key]));
+            }
+
+            foreach ((long position, float value) in original)
+            {
+                if (position >= 1536 + 256)
+                {
+                    Assert.Equal(value, damaged[position]);
+                }
+            }
+        }
+
+        Assert.Equal(2, silenced.Count);
     }
 
     // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'

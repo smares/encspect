@@ -1442,7 +1442,7 @@ def opus_start_negative_crc_failed():
 def opus_gap_then_end_page():
     # A page is lost between the third page and the end-of-stream page, which holds one packet and trims 300 samples of it. RFC 7845 section 4.4 trims against the granule position
     # of the most recent audio data page with completed packets, which the lost page held, so the end page cannot be trimmed: the analyzer keeps the packet whole
-    # (opus.md, "What is not covered"), where libopusfile drops the page.
+    # (opus.md, "Not covered"), where libopusfile drops the page.
     audio = [v.opus_packet(19, 0, [40]) for _ in range(12)]
     packets, granules = opus_stream(v.opus_head(1, pre_skip=312, rate=48000), audio, end_trim=300)
     pages = pages_for(0x0F0F0046, packets, granules, Cuts(1, 1, 4, 4, 3, 1))

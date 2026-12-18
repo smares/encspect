@@ -111,6 +111,8 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         var present = new HashSet<int>();
         var transients = new List<(int Id, int Slot, long Location, int Length)>();
         var silencedIds = new HashSet<int>();
+        var silencedSlots = new List<int>();
+        bool usesPreNoise = false;
         var lastOwner = new Dictionary<int, int>();
         // Each substream's records are read in turn; the slots of the unit's blocks expect every substream that has a frame in it.
         for (int i = 0; i < blocks; i++)
@@ -154,9 +156,11 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
                 // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state is kept, but its transient data is not applied.
                 _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
                 silencedIds.Add(id);
+                silencedSlots.AddRange(slots.Where(slot => slot >= 0));
             }
 
             substream.DecodeUnit(ref r, frame.FirstSample, blocks);
+            usesPreNoise |= substream.Transients.Count > 0;
             foreach ((int channel, int location, int length) in substream.Transients)
             {
                 if (channel < slots.Length && slots[channel] >= 0)
@@ -177,10 +181,16 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         // A channel a later substream replaces takes that substream's pre-noise processing data, not the earlier one's.
         foreach ((int id, int outputSlot, long location, int length) in transients)
         {
-            if (lastOwner[outputSlot] == id)
+            if (lastOwner[outputSlot] == id && !silencedIds.Contains(id))
             {
-                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum, silencedIds.Contains(id));
+                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum);
             }
+        }
+
+        _usesPreNoise |= usesPreNoise;
+        if (silencedIds.Count > 0)
+        {
+            (_pre ??= NewPreNoise()).MarkSilenced(silencedSlots, frame.FirstSample, frame.FirstSample + frame.Samples, _usesPreNoise);
         }
 
         // A substream with no frame in this unit has lost its overlap.
@@ -306,6 +316,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     }
 
     private PreNoise? _pre;
+    private bool _usesPreNoise;
 
     private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
 
