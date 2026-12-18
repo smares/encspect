@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 179.
-- With a manifest: 179, of which without a description: 151.
+- Fixtures: 180.
+- With a manifest: 180, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (80)
+## Written by an encoder (81)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -91,6 +91,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-mono-silk-60ms-fec.expected.json), [report](external-libopus-mono-silk-60ms-fec.report.json), [decode golden](external-libopus-mono-silk-60ms-fec.decode.json).
+- [`external-libopus-mono-silk-dtx.opus`](external-libopus-mono-silk-dtx.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.
+  - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
@@ -360,7 +363,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).
 - [`opus-empty-page-bad-crc.opus`](opus-empty-page-bad-crc.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet, the first of which fails its CRC. The packet that continues across that page is flagged as one on a page that fails its CRC, as if the page held bytes of it: it is decoded and written, and its output is withheld from the measurements.
-  - Alongside: [manifest](opus-empty-page-bad-crc.expected.json).
+  - Alongside: [manifest](opus-empty-page-bad-crc.expected.json), [report](opus-empty-page-bad-crc.report.json), [decode golden](opus-empty-page-bad-crc.decode.json).
 - [`opus-empty-pages-between.opus`](opus-empty-pages-between.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
   - Alongside: [manifest](opus-empty-pages-between.expected.json), [report](opus-empty-pages-between.report.json), [decode golden](opus-empty-pages-between.decode.json).
@@ -396,7 +399,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-start-negative.expected.json), [report](opus-start-negative.report.json), [decode golden](opus-start-negative.decode.json).
 - [`opus-start-negative-crc-failed.opus`](opus-start-negative-crc-failed.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose first audio page has a granule position smaller than its samples and fails its CRC. A page that fails its CRC does not say where the stream starts: the start is judged on the first page that passes, which is consistent, so the stream is decoded (the page's output is withheld from the measurements).
-  - Alongside: [manifest](opus-start-negative-crc-failed.expected.json).
+  - Alongside: [manifest](opus-start-negative-crc-failed.expected.json), [report](opus-start-negative-crc-failed.report.json), [decode golden](opus-start-negative-crc-failed.decode.json).
 - [`opus-stereo-cbr.opus`](opus-stereo-cbr.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-stereo-cbr.expected.json), [report](opus-stereo-cbr.report.json), [decode golden](opus-stereo-cbr.decode.json).

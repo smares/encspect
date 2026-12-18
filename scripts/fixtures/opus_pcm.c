@@ -28,6 +28,9 @@ static OpusProjectionDecoder *projection; /* family 3 (RFC 8486): the decoder is
 
 static int emit(OpusMSDecoder *decoder, FILE *out, long number, const unsigned char *data, long bytes, int channels, long stored)
 {
+    /* With OPUS_PCM_RESET_EMPTY set, a packet of no frame data (discontinuous transmission) resets the decoder first, which is what the analyzer's decoder does at a frame of no data
+       (docs/design/lossy-decoders.md, decision 5): the samples after the span it withholds are then those of a decoder that started over, not of libopus's concealed state. */
+    if (getenv("OPUS_PCM_RESET_EMPTY") && bytes <= 1 && !projection) opus_multistream_decoder_ctl(decoder, OPUS_RESET_STATE);
     int samples = projection ? opus_projection_decode_float(projection, bytes > 0 ? data : NULL, (opus_int32)bytes, buffer, MAX_FRAME, 0)
         : opus_multistream_decode_float(decoder, bytes > 0 ? data : NULL, (opus_int32)bytes, buffer, MAX_FRAME, 0);
     opus_uint32 range = 0;

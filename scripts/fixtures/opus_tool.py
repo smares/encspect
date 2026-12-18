@@ -16,6 +16,7 @@
 """
 
 import json
+import os
 import pathlib
 import subprocess
 import tarfile
@@ -143,9 +144,10 @@ def build_enc(directory):
     return binary
 
 
-def decode_pcm(binary, mode, arguments, output):
-    """Runs opus_pcm (mode "ogg": [INPUT]; mode "bit": [CHANNELS, INPUT]) and returns (the packets, one dict each, and the stream's channels)."""
-    result = subprocess.run([str(binary), mode, *[str(a) for a in arguments], str(output)], capture_output=True, text=True)
+def decode_pcm(binary, mode, arguments, output, reset_empty=False):
+    """Runs opus_pcm (mode "ogg": [INPUT]; mode "bit": [CHANNELS, INPUT]; reset_empty resets the decoder at each packet of no frame data) and returns (the packets, one dict each, and the stream's channels)."""
+    environment = {**os.environ, "OPUS_PCM_RESET_EMPTY": "1"} if reset_empty else None
+    result = subprocess.run([str(binary), mode, *[str(a) for a in arguments], str(output)], capture_output=True, text=True, env=environment)
     if result.returncode != 0:
         return None
     lines = [json.loads(line) for line in result.stdout.splitlines()]
