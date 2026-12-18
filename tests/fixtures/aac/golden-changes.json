@@ -18,10 +18,12 @@
   "tests/fixtures/aac/adts/ps-phase.report.json",
   "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.report.json",
   "tests/fixtures/aac/adts/sbr-crc-checked.report.json",
+  "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
   "tests/fixtures/aac/adts/sbr-cut-before-header.report.json",
   "tests/fixtures/aac/adts/sbr-data-invalid.report.json",
   "tests/fixtures/aac/adts/sbr-fixvar-resolutions.report.json",
   "tests/fixtures/aac/adts/sbr-header-recovered.report.json",
+  "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
   "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
   "tests/fixtures/aac/adts/sbr-in-all-but-first-block.report.json",
   "tests/fixtures/aac/adts/sbr-in-first-block-only.report.json",
@@ -64,6 +66,7 @@
   "tests/fixtures/mp4/eld-sbr-mono-fixfix.report.json",
   "tests/fixtures/mp4/eld-sbr-mono-ldtran.report.json",
   "tests/fixtures/mp4/eld-sbr-stereo.report.json",
+  "tests/fixtures/mp4/eld-sbr-truncated.decode.json",
   "tests/fixtures/mp4/eld-sbr-truncated.report.json",
   "tests/fixtures/mp4/eld-sbr-unfilled-bands.report.json",
   "tests/fixtures/mp4/explicit-sbr-implicit-ps.report.json",
@@ -358,6 +361,24 @@
    "scope": "stream",
    "array": "categorySeries",
    "name": "SBR Decisions"
+  }
+ ],
+ "changed": [
+  {
+   "scope": "decode",
+   "fields": [
+    "decodedSamples",
+    "lostSamples",
+    "withheldSamples",
+    "withheldReasons",
+    "gaps",
+    "pcmSha256"
+   ],
+   "goldens": [
+    "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
+    "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
+    "tests/fixtures/mp4/eld-sbr-truncated.decode.json"
+   ]
   }
  ]
 }
