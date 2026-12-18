@@ -38,9 +38,9 @@ public class Mp3ProSpanTests
 
     private static readonly Dictionary<string, Spec> Specs = new()
     {
-        ["gap-span"] = new(80, 0, [40], None, None, None, false, 0, 40),
-        ["crc-in-gap-span"] = new(80, 0, [40], [41], None, None, false, 0, 40),
-        ["crc-at-gap-span-end"] = new(80, 0, [36], [39], None, None, false, 0, 36),
+        ["gap-span"] = new(80, 0, [10], None, None, None, false, 0, 10),
+        ["crc-in-gap-span"] = new(80, 0, [10], [11], None, None, false, 0, 10),
+        ["crc-at-gap-span-end"] = new(90, 0, [36], [39], None, None, false, 0, 36),
         ["element-crc-fails"] = new(80, 0, None, [40], None, None, false, 0, 40),
         ["core-crc-fails"] = new(84, 0, None, None, [78], None, false, 0, 78),
         ["core-crc-fails-far-from-frequency-coded"] = new(80, 0, None, None, [40], None, false, 0, 40),
@@ -63,6 +63,8 @@ public class Mp3ProSpanTests
     }
 
     // The records of the parser's scan of a file's elements, in file order.
+    // Without the map, the elements are placed by their order after the frames that have none at the start: the files this is used on have an element in every frame after those. A file with a frame
+    // missing an element mid-stream needs the map (Mp3ProMutationTests builds it from the undamaged file's offsets).
     internal static SbrRecord[] Records(byte[] file, int frames, Dictionary<long, int>? frameByOffset = null)
     {
         Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
