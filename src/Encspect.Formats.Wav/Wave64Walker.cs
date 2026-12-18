@@ -50,7 +50,7 @@ internal static class Wave64Walker
             {
                 // As in a RIFF file, the limit caps the chunks listed, not the search for the fmt and data chunks.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.Wave64 });
-                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {Walker.MaxListed} chunks at one level; the fmt chunk and the data chunk are still looked for.");
+                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {Walker.MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data) are still read.");
                 s.IsWalkCut = true;
                 parent = more;
                 isPastLimit = true;
@@ -81,7 +81,7 @@ internal static class Wave64Walker
 
             ChunkSpec spec = SpecOf(guid);
             string? id = Wave64.TextId(guid);
-            if (isPastLimit && id is not ("fmt " or "data"))
+            if (isPastLimit && id is not ("fmt " or "data" or "fact"))
             {
                 if (isPastEnd)
                 {

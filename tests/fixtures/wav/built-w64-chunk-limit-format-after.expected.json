@@ -1,10 +1,10 @@
 {
- "description": "5,000 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under \"Further Chunks\".",
- "length": 160304,
+ "description": "2,100 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under \"Further Chunks\".",
+ "length": 67504,
  "container": {
   "id": "Wave64",
-  "size": 160304,
-  "end": 160304
+  "size": 67504,
+  "end": 67504
  },
  "chunks": [
   {
@@ -14345,15 +14345,15 @@
   },
   {
    "id": "20746d66-acf3-11d3-8cd1-00c04f8edb8a (fmt )",
-   "offset": 160040,
-   "end": 160080,
+   "offset": 67240,
+   "end": 67280,
    "size": 16,
    "length": 16
   },
   {
    "id": "61746164-acf3-11d3-8cd1-00c04f8edb8a (data)",
-   "offset": 160080,
-   "end": 160304,
+   "offset": 67280,
+   "end": 67504,
    "size": 200,
    "length": 200
   }

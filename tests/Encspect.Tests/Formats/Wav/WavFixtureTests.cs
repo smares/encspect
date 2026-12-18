@@ -580,7 +580,7 @@ public class WavFixtureTests
         Assert.Equal(samples, stream.Samples);
         Assert.Equal(channels, stream.Channels);
         Assert.Equal(rate, stream.SampleRate);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 
     [Fact]
@@ -588,8 +588,8 @@ public class WavFixtureTests
     {
         StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list-8-bit.wav").Streams);
         Assert.Equal(70, stream.Samples);
-        Assert.NotNull(stream.Verification);
-        Assert.NotNull(Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list.wav").Streams).Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list.wav").Streams).Verification!.Decoding);
     }
 
     [Theory]
@@ -604,7 +604,27 @@ public class WavFixtureTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "wav.no-format-chunk" or "wav.no-data-chunk");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.True(stream.Samples > 0);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Theory]
+    [InlineData("wav/built-chunk-limit-fact-after.wav")]
+    [InlineData("wav/built-w64-chunk-limit-fact-after.w64")]
+    public void TheFactChunkPastTheChunkLimitIsRead(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.fact-samples-mismatch");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wav.fact-missing");
+    }
+
+    [Fact]
+    public void AWavlListPastTheChunkLimitIsRead()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-chunk-limit-wavl-after.wav");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "wav.no-data-chunk" or "wav.fact-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(70, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 
     [Fact]
@@ -614,7 +634,7 @@ public class WavFixtureTests
         Assert.Equal(2, Assert.Single(report.Findings, f => f.Code == "wav.chunk-id-case").Count);
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(50, stream.Samples);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
         Assert.Equal("FMT ", Fixtures.Resolve(report.Root, "RIFF/Format Chunk/Chunk ID").Single().Value?.AsText());
     }
 
@@ -625,7 +645,7 @@ public class WavFixtureTests
         Assert.Single(report.Findings, f => f.Code == "wav.pad-byte-missing");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(25, stream.Samples);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 
     [Fact]
@@ -635,7 +655,7 @@ public class WavFixtureTests
         Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(99, stream.Samples);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 
     [Theory]
@@ -649,7 +669,7 @@ public class WavFixtureTests
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal("PCM", stream.Codec);
         Assert.Equal(samples, stream.Samples);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 
     [Theory]
@@ -661,6 +681,6 @@ public class WavFixtureTests
         Assert.Contains(report.Findings, f => f.Code == "wav.ima-samples-per-block-missing");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal("IMA ADPCM", stream.Codec);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
 }

@@ -206,6 +206,7 @@ fixture("built-chunk-limit", form([chunk("COMM", comm(2, 10, 16, 44100)), *[chun
 # The limit caps the chunks listed, not the search for the Common Chunk and the Sound Data Chunk.
 fixture("built-chunk-limit-common-after", form([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("COMM", comm(2, 10, 16, 44100)), chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit"], description='2,100 chunks of an unknown type before the Common Chunk and the Sound Data Chunk of an AIFF file: the report lists 2,048 chunks and still finds both past them (aiff.chunk-limit).')
 fixture("built-aifc-chunk-limit-common-after", aifc([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("COMM", comm(2, 10, 16, 44100, "NONE", "not compressed")), chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit"], extension="aifc", description='The same layout in an AIFF-C file: 2,100 unknown chunks, then its Common Chunk and Sound Data Chunk, which the search past the listing limit finds.')
+fixture("built-aifc-chunk-limit-version-after", form([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("FVER", VERSION), chunk("COMM", comm(2, 10, 16, 44100, "NONE", "not compressed")), chunk("SSND", ssnd(sound(10)))], b"AIFC"), ["aiff.chunk-limit"], extension="aifc", description="The Format Version Chunk of an AIFC file stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so aiff.no-format-version is not raised.")
 # The compression types some writers spell in another case, and the one that is "in24" with its bytes reversed.
 fixture("built-aifc-fl32-uppercase", aifc([chunk("COMM", comm(2, 30, 32, 44100, "FL32", "32-bit floating point")), chunk("SSND", ssnd(struct.pack(">60f", *[0.5 * ((i % 7) - 3) / 3 for i in range(60)])))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written FL32 (upper case) over 32-bit floating-point samples: read as fl32 with aiff.compression-type-variant.')
 fixture("built-aifc-alaw-uppercase", aifc([chunk("COMM", comm(1, 80, 16, 8000, "ALAW", "ALaw 2:1")), chunk("SSND", ssnd(bytes((i * 5 + 0x80) % 256 for i in range(80))))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written ALAW (upper case): read as alaw with aiff.compression-type-variant.')
@@ -240,6 +241,7 @@ def with_chan(channels, chan_chunk, bits=16, kind=None):
 
 
 fixture("built-chan-layout-tag-5-1", with_chan(6, chan(tag(121, 6))))
+fixture("built-chunk-limit-layout-after", form([chunk("COMM", comm(6, 10, 16, 48000)), *[chunk("abcd", b"\0\0") for _ in range(2100)], chan(tag(121, 6)), chunk("SSND", ssnd(sound(10, 6, 16, 48000)))]), ["aiff.chunk-limit"], description="The Channel Layout Chunk (5.1) stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so the stream has its channel layout.")
 fixture("built-chan-layout-tag-center-first", with_chan(3, chan(tag(114, 3))))
 fixture("built-chan-layout-tag-7-1", with_chan(8, chan(tag(128, 8))))
 fixture("built-chan-layout-tag-quadraphonic", with_chan(4, chan(tag(132, 4))))

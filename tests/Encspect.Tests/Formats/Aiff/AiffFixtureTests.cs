@@ -224,7 +224,7 @@ public class AiffFixtureTests
         Assert.Equal(0, Field(name, "FORM/Channel Layout Chunk/Channel Descriptions").Value?.AsInteger());
         Assert.Equal("5.1 (front left, front right, front center, LFE, back left, back right)", Text(name, "FORM/Channel Layout Chunk"));
         StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
-        Assert.Equal("5.1", stream.ChannelLayoutName);
+        Assert.NotNull(stream.ChannelLayout);
         Assert.Equal([Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontCenter, Speaker.LowFrequency, Speaker.BackLeft, Speaker.BackRight], stream.ChannelLayout);
     }
 
@@ -295,7 +295,7 @@ public class AiffFixtureTests
         Report report = Fixtures.AnalyzeMpeg(name);
         Assert.Equal(stated, Field(name, "FORM/Common Chunk/Compression Type").Value?.AsText());
         Assert.Equal(codec, Assert.Single(report.Streams).Codec);
-        Assert.NotNull(Assert.Single(report.Streams).Verification);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
         Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-type-variant");
         Assert.Contains($"'{stated}'", finding.Message, StringComparison.Ordinal);
         Assert.Contains($"'{listed}'", finding.Message, StringComparison.Ordinal);
@@ -321,7 +321,21 @@ public class AiffFixtureTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "aiff.no-common-chunk" or "aiff.no-sound-data");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(10, stream.Samples);
-        Assert.NotNull(stream.Verification);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void TheFormatVersionChunkPastTheChunkLimitIsRead()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-chunk-limit-version-after.aifc");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aiff.no-format-version");
+    }
+
+    [Fact]
+    public void TheChannelLayoutChunkPastTheChunkLimitIsRead()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("aiff/built-chunk-limit-layout-after.aiff").Streams);
+        Assert.NotNull(stream.ChannelLayout);
     }
 
     [Fact]

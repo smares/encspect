@@ -148,7 +148,7 @@ internal static class Walker
                 }
             }
 
-            if (isPastLimit && id is not ("COMM" or "SSND"))
+            if (isPastLimit && id is not ("COMM" or "SSND" or "FVER" or "CHAN"))
             {
                 if (isPastEnd || isPlaceholder)
                 {

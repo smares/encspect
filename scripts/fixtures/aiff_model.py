@@ -114,7 +114,7 @@ def read_chunks(data, at, end):
         chunk["end"] = nxt
         # The report lists 2,048 chunks; past them it still looks for the Common Chunk and the Sound Data Chunk.
         chunk["beyond"] = listed >= 2048
-        if not chunk["beyond"] or cid in ("COMM", "SSND"):
+        if not chunk["beyond"] or cid in ("COMM", "SSND", "FVER", "CHAN"):
             chunks.append(chunk)
         listed += 1
         if stated > remaining or placeholder:

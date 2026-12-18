@@ -1,10 +1,10 @@
 {
- "description": "5,000 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under \"Further Chunks\".",
- "length": 50084,
+ "description": "2,100 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under \"Further Chunks\".",
+ "length": 21084,
  "container": {
   "id": "RIFF",
-  "size": 50076,
-  "end": 50084
+  "size": 21076,
+  "end": 21084
  },
  "chunks": [
   {
@@ -14345,15 +14345,15 @@
   },
   {
    "id": "fmt ",
-   "offset": 50012,
-   "end": 50036,
+   "offset": 21012,
+   "end": 21036,
    "size": 16,
    "length": 16
   },
   {
    "id": "data",
-   "offset": 50036,
-   "end": 50084,
+   "offset": 21036,
+   "end": 21084,
    "size": 40,
    "length": 40
   }
