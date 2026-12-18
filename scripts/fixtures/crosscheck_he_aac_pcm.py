@@ -320,7 +320,7 @@ NOT_COMPARED = {
     "sbr-after-coupling-channel.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-after-coupling-element.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",
-    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built and the analyzer reads no payload",
+    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built, so the analyzer loses the header's frame, withholds the rest and writes no samples",
     "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
 }
 

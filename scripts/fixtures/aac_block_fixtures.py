@@ -2166,7 +2166,7 @@ def sbr_header_unbuildable():
         [stream("HE-AAC", 2 * core, 2, "Stereo", 6 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(6, 6, "access unit")},
         [["aac.sbr-header-invalid", "bs_xover_band 2 lies beyond the 2 bands of the master frequency table"], ["aac.implicit-sbr", "6 of 6 raw data blocks hold SBR data: the stream is HE-AAC"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
-              "decode": "ffmpeg rejects the header's tables and decodes the core only, as the analyzer does."}, rate=core)
+              "decode": "ffmpeg rejects the header's tables and decodes the core only; the analyzer withholds those frames."}, rate=core)
 
 
 def sbr_unusable_payloads():
@@ -2189,7 +2189,7 @@ def sbr_unusable_payloads():
         "the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.", data, rows,
         [stream("HE-AAC", 2 * core, 2, "Stereo", 16 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(16, 16, "access unit")},
         [["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"], ["aac.implicit-sbr", "16 of 16 raw data blocks hold SBR data: the stream is HE-AAC"]],
-        skip={**skip, "decode": "ffmpeg conceals the payload it cannot read and decodes the other frames' SBR."}, rate=core)))
+        skip={**skip, "decode": "ffmpeg prints \"Invalid bitstream, too many SBR envelopes in FIXFIX type SBR frame: 8\" for the payload, the condition the fixture tests."}, rate=core)))
 
     blocks = []
     for i in range(16):
@@ -2201,7 +2201,7 @@ def sbr_unusable_payloads():
         "frames after it are withheld; the stream is HE-AAC at 44100 Hz.", data, rows,
         [stream("HE-AAC", 2 * core, 2, "Stereo", 16 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(16, 16, "access unit")},
         [["aac.sbr-past-fill", "SBR data that runs past its fill element"], ["aac.implicit-sbr", "16 of 16 raw data blocks hold SBR data: the stream is HE-AAC"]],
-        skip={**skip, "decode": "ffmpeg conceals the payload it cannot read and decodes the other frames' SBR."}, rate=core)))
+        skip={**skip, "decode": "ffmpeg prints \"Expected to read 8 SBR bytes actually read 11.\" for the payload, which is cut short."}, rate=core)))
 
     # The tables of the third frame's header cannot be built; the sixth frame's header can again. Frames 3 to 5 carry data coded for the tables before and are not read.
     bad = {"amp_res": 1, "start": 14, "stop": 0, "xover": 2, "freq_scale": 3, "alter_scale": 0}
@@ -2218,7 +2218,7 @@ def sbr_unusable_payloads():
         "and the seventh with a header that can: the header's frame is lost (a gap), the frames after it up to the next usable header are withheld, and the stream is HE-AAC at 22050 Hz.",
         data, rows, [stream("HE-AAC", 2 * small, 2, "Stereo", 16 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(16, 16, "access unit")},
         [["aac.sbr-header-invalid", "bs_xover_band 2 lies beyond the 2 bands of the master frequency table"], ["aac.implicit-sbr", "16 of 16 raw data blocks hold SBR data: the stream is HE-AAC"]],
-        skip={**skip, "decode": "ffmpeg rejects the header's tables and decodes the core only for those frames."}, rate=small)))
+        skip={**skip, "decode": "ffmpeg prints \"Invalid bitstream, crossover band index beyond array bounds: 2\" and \"SBR reset failed. Switching SBR to pure upsampling mode.\" for the header, the condition the fixture tests."}, rate=small)))
     return out
 
 

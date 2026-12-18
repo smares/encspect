@@ -103,7 +103,7 @@
   "faad": null,
   "skip": {
    "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
-   "decode": "ffmpeg conceals the payload it cannot read and decodes the other frames' SBR."
+   "decode": "ffmpeg prints \"Invalid bitstream, too many SBR envelopes in FIXFIX type SBR frame: 8\" for the payload, the condition the fixture tests."
   }
  }
 }

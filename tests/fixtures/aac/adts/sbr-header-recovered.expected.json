@@ -103,7 +103,7 @@
   "faad": null,
   "skip": {
    "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
-   "decode": "ffmpeg rejects the header's tables and decodes the core only for those frames."
+   "decode": "ffmpeg prints \"Invalid bitstream, crossover band index beyond array bounds: 2\" and \"SBR reset failed. Switching SBR to pure upsampling mode.\" for the header, the condition the fixture tests."
   }
  }
 }
