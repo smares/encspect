@@ -29,26 +29,26 @@ public class Mp3ProSpanTests
     // The frames after a failed core CRC-16's frame that depend on it: 962 + 2 x (576 + 1,056) output samples from its first.
     private static readonly int CoreDependent = (962 + (2 * (576 + 1056)) - 1) / Frame;
 
-    // A damage: the frames whose element is lost, whose element CRC fails, whose core CRC-16 fails, the core frames whose main data are not available (counted), whether the stream
+    // A damage: the frames whose element is lost, whose element CRC fails, whose core CRC-16 fails, the core frames whose main data are not available, whether the stream
     // starts without a usable header, the frames the fixture lacks from `Shift` on (the reference's frames are that many ahead of the fixture's from the first damage), and the frame
     // of the first damage that changes output (-1: none).
-    private sealed record Spec(int Frames, int Skipped, int[] Lost, int[] Crc, int[] Core, int Mdu, bool NoHeader, int Shift, int FirstDamage);
+    private sealed record Spec(int Frames, int Skipped, int[] Lost, int[] Crc, int[] Core, int[] Mdu, bool NoHeader, int Shift, int FirstDamage);
 
     private static readonly int[] None = [];
 
     private static readonly Dictionary<string, Spec> Specs = new()
     {
-        ["gap-span"] = new(80, 0, [40], None, None, 0, false, 0, 40),
-        ["crc-in-gap-span"] = new(80, 0, [40], [41], None, 0, false, 0, 40),
-        ["crc-at-gap-span-end"] = new(80, 0, [36], [39], None, 0, false, 0, 36),
-        ["element-crc-fails"] = new(80, 0, None, [40], None, 0, false, 0, 40),
-        ["core-crc-fails"] = new(84, 0, None, None, [78], 0, false, 0, 78),
-        ["core-crc-fails-far-from-frequency-coded"] = new(80, 0, None, None, [40], 0, false, 0, 40),
-        ["before-header"] = new(80, 0, None, None, None, 0, true, 0, 0),
-        ["cut-mid-stream"] = new(80, 43, None, None, None, 2, true, 0, 0),
-        ["damaged-headers"] = new(80, 0, [38, 76], None, None, 0, false, 0, 38),
-        ["damaged-elements"] = new(80, 0, [18, 20, 24, 28], [14], None, 0, false, 0, 12),
-        ["frame-dropped"] = new(120, 0, [40], None, None, 1, false, 1, 40),
+        ["gap-span"] = new(80, 0, [40], None, None, None, false, 0, 40),
+        ["crc-in-gap-span"] = new(80, 0, [40], [41], None, None, false, 0, 40),
+        ["crc-at-gap-span-end"] = new(80, 0, [36], [39], None, None, false, 0, 36),
+        ["element-crc-fails"] = new(80, 0, None, [40], None, None, false, 0, 40),
+        ["core-crc-fails"] = new(84, 0, None, None, [78], None, false, 0, 78),
+        ["core-crc-fails-far-from-frequency-coded"] = new(80, 0, None, None, [40], None, false, 0, 40),
+        ["before-header"] = new(80, 0, None, None, None, None, true, 0, 0),
+        ["cut-mid-stream"] = new(80, 43, None, None, None, [0, 1], true, 0, 0),
+        ["damaged-headers"] = new(80, 0, [38], None, None, None, false, 0, 38),
+        ["damaged-elements"] = new(80, 0, [18, 20, 24, 28], [14], None, None, false, 0, 12),
+        ["frame-dropped"] = new(120, 0, [40], None, None, [41], false, 1, 40),
     };
 
     public static TheoryData<string> Cases()
@@ -174,9 +174,10 @@ public class Mp3ProSpanTests
             Open(lost, 3);
         }
 
-        if (spec.FirstDamage >= 0 && spec.Mdu > 0 && spec.Skipped == 0)
+        // Each core frame whose main data are not available opens a span of its own (frame 41 of the dropped-frame file, one after its lost frame).
+        foreach (int unavailable in spec.Mdu.Where(_ => spec.Skipped == 0))
         {
-            Open(spec.FirstDamage, 3);
+            Open(unavailable, 3);
         }
 
         if (spec.NoHeader)
@@ -196,8 +197,8 @@ public class Mp3ProSpanTests
 
         int unwrittenCount = unwritten.Count(u => u);
         Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
-        Assert.Equal(spec.Mdu * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
-        Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal(spec.Mdu.Length * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
+        Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
 
         // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
         // the frames that depend on it).
@@ -247,7 +248,7 @@ public class Mp3ProSpanTests
 
         int pastSpan = Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)) + 1;
         bool hasGap = unwrittenCount > 0;
-        if (spec.Lost.Length + spec.Crc.Length + spec.Core.Length == 0 && !spec.NoHeader && spec.Mdu == 0)
+        if (spec.Lost.Length + spec.Crc.Length + spec.Core.Length == 0 && !spec.NoHeader && spec.Mdu.Length == 0)
         {
             return;
         }

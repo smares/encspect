@@ -130,8 +130,7 @@ FIXTURES = [
     dict(name="damaged-headers", edits=[
         (0, "a reserved bit of the header set, the CRC recomputed", lambda d, e: flip(d, e, 34, True)),
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
-        (76, "a bit of the header's start or stop band flipped, the CRC recomputed", lambda d, e: flip(d, e, 24, True)),
-    ], codes=["reserved-bits", "header-rejected", "header-invalid"]),
+    ], codes=["reserved-bits", "header-rejected"]),
     dict(name="element-crc-fails", edits=[
         (40, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
     ], codes=["crc-mismatch"]),
@@ -415,8 +414,9 @@ def main():
     data[source_frames[DROPPED_FRAME][0] + 4] = 10
     data = bytes(data)
     frames = pro.frames_of(data)
-    description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame set to 10 bytes, so that its main data "
-                   f"begin in the frame that is gone: the core cannot decode it (a core frame whose main data are not available, in the middle of a stream) and the span of a gap follows. {DROPPED_FRAMES} frames remain.")
+    description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame (now frame {DROPPED_FRAME}) set to 10 bytes, "
+                   f"so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame {DROPPED_FRAME + 1}) points back further than the reservoir holds, so its "
+                   f"main data are not available, in the middle of a stream, and the span of a gap follows. {DROPPED_FRAMES} frames remain.")
     write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed."))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"

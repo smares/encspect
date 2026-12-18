@@ -1,5 +1,5 @@
 {
- "description": "The first 121 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame 40 removed, and the main-data pointer of the next frame set to 10 bytes, so that its main data begin in the frame that is gone: the core cannot decode it (a core frame whose main data are not available, in the middle of a stream) and the span of a gap follows. 120 frames remain.",
+ "description": "The first 121 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame 40 removed, and the main-data pointer of the next frame (now frame 40) set to 10 bytes, so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame 41) points back further than the reservoir holds, so its main data are not available, in the middle of a stream, and the span of a gap follows. 120 frames remain.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",

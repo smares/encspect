@@ -252,7 +252,7 @@ public class Mp3ProMutationTests
         string[] baselineCodes = baseline.Findings.Select(f => f.Code).Distinct().ToArray();
         Dictionary<long, int> frameByOffset = FrameByOffset(elements, baseline);
         (string what, int mutated, bool changed) = ApplyField(data, elements, coreIsMono, field, value);
-        CheckMutant(data, frameByOffset, baseline, what, mutated, changed, "field", fixCrc, baselineCodes);
+        CheckMutant(data, frameByOffset, baseline, what, mutated, changed, "field:" + field, fixCrc, baselineCodes);
     }
 
     // The expected spans come from the mutant's own parser records and the design's rules (docs/design/mp3pro.md, "What is withheld"): a lost frame and the frames through the one
@@ -315,7 +315,7 @@ public class Mp3ProMutationTests
             }
         }
 
-        // Frames the decoder has no core output for are outside the oracle: a baseline frame that is not written stays unwritten.
+        // The two sources have no frame whose main data are unavailable, so the oracle needs no span for one.
         long mainDataUnavailable = measurements.WithheldByReason[WithholdReason.MainDataUnavailable];
         Assert.Equal(baseline.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.MainDataUnavailable], mainDataUnavailable);
         for (int i = 0; i < frames; i++)
@@ -392,6 +392,15 @@ public class Mp3ProMutationTests
                     break;
                 case "header-flag-cleared":
                     Assert.NotEmpty(added);
+                    break;
+                case "field:field1":
+                    Assert.Contains("mpeg-audio.mp3pro-header-rejected", added);
+                    break;
+                case "field:reserved":
+                    Assert.Contains("mpeg-audio.mp3pro-reserved-bits", added);
+                    break;
+                case "field:amplitude" or "field:start-frequency" or "field:stop-frequency" or "field:crossover":
+                    Assert.Contains(added, c => c is "mpeg-audio.mp3pro-data-invalid" or "mpeg-audio.mp3pro-header-invalid");
                     break;
             }
 
