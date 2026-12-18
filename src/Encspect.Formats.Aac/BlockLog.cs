@@ -129,6 +129,13 @@ internal sealed class BlockLog
 
     public CodingTally Tally { get; } = new();
 
+    // The samples of the blocks whose SBR payload the decoder loses, for a stream it decodes with SBR (DecodeFeed.HasLostSbr; implicit SBR over ER AAC is refused there). They count as lost
+    // in the report as the blocks the reading refuses do, because the parser's finding decides them.
+    public long SbrLostSamples(AacConfig config) =>
+        Tally.SbrLostBlocks > 0 && config.HasSbr && !config.IsUsac && Refusal(config) is null && !(config.IsSbrImplicit && config.ObjectType is 17 or 19 or 23)
+            ? Tally.SbrLostBlocks * 2L * config.CoreFrameLength
+            : 0;
+
     public UnitStore Store { get; } = new();
 
     // The coding series of the stream, recorded as the tally is counted.

@@ -813,11 +813,15 @@ internal sealed partial class BlockReader
             record[SbrRecord.Decision] = decision;
         }
 
+        if (decision == SbrRecord.DecisionLost && !record.IsEmpty)
+        {
+            _blockSbrLost = true;
+        }
+
         if (counts)
         {
-            int category = decision == SbrRecord.DecisionLost ? 1 : 2;
-            _tally!.SbrDecisions[category]++;
-            _recorder?.SbrDecision(category);
+            _tally!.SbrDecisions[decision]++;
+            _recorder?.SbrDecision(decision);
         }
     }
 

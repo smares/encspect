@@ -46,6 +46,9 @@ internal sealed partial class BlockReader
     private bool _windowFlagged;
     private int _block;
 
+    // Whether a payload of the block being read is one the decoder loses (SbrRecord.DecisionLost).
+    private bool _blockSbrLost;
+
     // AAC Main: per channel stream (by its number in its block) the frames in which each of the 30 predictor reset groups was used since it was last reset (ISO/IEC 13818-7 13.3.3).
     private readonly int[]? _groupActivity;
     private bool _overdueFlagged;
@@ -107,8 +110,15 @@ internal sealed partial class BlockReader
         _nodes = false;
         _where = where;
         _block = blockIndex;
+        _blockSbrLost = false;
         var bits = new AacBits(data, start, limit);
-        return Run(ref bits, null);
+        BlockResult result = Run(ref bits, null);
+        if (_blockSbrLost && _tally is not null)
+        {
+            _tally.SbrLostBlocks++;
+        }
+
+        return result;
     }
 
     // The block's nodes, read from its bytes; error is what stopped the reading, with its node.

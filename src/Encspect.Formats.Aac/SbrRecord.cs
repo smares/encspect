@@ -47,8 +47,8 @@ internal static class SbrRecord
     // unbuildable header, whose frame is a gap.
     public const int Decision = 24;
     public const int DecisionApplied = 0;
-    public const int DecisionWithheld = 1;
-    public const int DecisionLost = 2;
+    public const int DecisionWithheld = 2;
+    public const int DecisionLost = 1;
 
     public const int FirstChannel = 32;
     public const int ChannelStride = 704;

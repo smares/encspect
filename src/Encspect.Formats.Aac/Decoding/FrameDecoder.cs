@@ -149,6 +149,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly bool[] _hadSbr;
     private bool _hadPs;
 
+    // Frames before the first SBR header were withheld in a parametric stereo stream that had no ps_data yet: the first ps_data that follows is waited for unless it codes across frequency.
+    private bool _psAwait;
+
     // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleFrames = 2;
     private int _gapSettle;
@@ -502,6 +505,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
 
                 _gapPs |= _isPs && _hadPs;
+                _psAwait |= _isPs && !_hadPs;
             }
 
             element.Process(_planar, ch, _lines, slot);
@@ -521,6 +525,16 @@ internal sealed class FrameDecoder : IFrameDecoder
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
                 _hadPs |= !data.IsEmpty;
+                if (_psAwait && !data.IsEmpty)
+                {
+                    _psAwait = false;
+                    if (!PsDecoder.CodesAcrossFrequency(data))
+                    {
+                        _gapPs = true;
+                        withheld = true;
+                    }
+                }
+
                 if ((_gapPs || _failPs) && PsDecoder.CodesAcrossFrequency(data))
                 {
                     _gapPs = false;
