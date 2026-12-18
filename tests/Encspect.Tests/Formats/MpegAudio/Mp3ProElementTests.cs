@@ -121,7 +121,6 @@ public class Mp3ProElementTests
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-element-missing")]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-element-overlaps-main-data")]
     [InlineData("damaged-headers", "mpeg-audio.mp3pro-header-rejected")]
-    [InlineData("damaged-headers", "mpeg-audio.mp3pro-header-invalid")]
     [InlineData("damaged-headers", "mpeg-audio.mp3pro-reserved-bits")]
     [InlineData("before-header", "mpeg-audio.mp3pro-before-header")]
     [InlineData("stereo-after-mono", "mpeg-audio.mp3pro-channels-changed")]

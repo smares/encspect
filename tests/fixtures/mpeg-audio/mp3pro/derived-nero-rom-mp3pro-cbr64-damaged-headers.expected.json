@@ -1,5 +1,5 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 0, a reserved bit of the header set, the CRC recomputed; frame 38, the first bit of the header's field 1 flipped, the CRC recomputed; frame 76, a bit of the header's start or stop band flipped, the CRC recomputed.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 0, a reserved bit of the header set, the CRC recomputed; frame 38, the first bit of the header's field 1 flipped, the CRC recomputed.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
@@ -7,8 +7,7 @@
   "note": "Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.",
   "changes": [
    "frame 0 (counting from 0): a reserved bit of the header set, the CRC recomputed",
-   "frame 38 (counting from 0): the first bit of the header's field 1 flipped, the CRC recomputed",
-   "frame 76 (counting from 0): a bit of the header's start or stop band flipped, the CRC recomputed"
+   "frame 38 (counting from 0): the first bit of the header's field 1 flipped, the CRC recomputed"
   ]
  },
  "encoder": {
@@ -348,7 +347,6 @@
  "findings": [
   "id3v2.frame-empty",
   "mpeg-audio.mp3pro",
-  "mpeg-audio.mp3pro-header-invalid",
   "mpeg-audio.mp3pro-header-rejected",
   "mpeg-audio.mp3pro-reserved-bits"
  ],

@@ -1,5 +1,5 @@
 {
- "description": "The first 84 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame 78 stored and wrong (the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). The mp3PRO element of the next frame codes across frequency, so the band replication's own span after a failed checksum ends there, and the core's dependent span reaches three frames after the frame.",
+ "description": "The first 84 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame 78 stored and wrong (the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). The mp3PRO element of the next frame codes across frequency, so every frame it affects is among the core's dependent span, the frame and the three after it.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",

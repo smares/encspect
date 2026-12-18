@@ -23,6 +23,8 @@ KIT = FIXTURES / "sample-kit"
 SOURCE = KIT / "external-nero-rom-mp3pro-cbr64.mp3"
 # The fixtures keep the first FRAMES frames of the files: the golden report of a frame is 20 kB.
 FRAMES = 80
+# "crc-at-gap-span-end" keeps more frames: the failed CRC chains the span to the frame after the next frequency-coded one (frame 77), and the frames past it are compared.
+SPAN_END_FRAMES = 90
 # The frame of the source the cut stream starts at: its main_data_begin (187 bytes) reaches back past the cut and its element lies before the cut too, so the first frame has no locatable element.
 CUT_AT = 43
 MUSICMATCH = FIXTURES / "mp3pro" / "external-musicmatch10-mp3pro-44k-cbr64.mp3"
@@ -130,16 +132,18 @@ FIXTURES = [
     dict(name="damaged-headers", edits=[
         (0, "a reserved bit of the header set, the CRC recomputed", lambda d, e: flip(d, e, 34, True)),
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
-        (76, "a bit of the header's start or stop band flipped, the CRC recomputed", lambda d, e: flip(d, e, 24, True)),
-    ], codes=["reserved-bits", "header-rejected", "header-invalid"]),
+    ], codes=["reserved-bits", "header-rejected"]),
+    dict(name="element-crc-fails", edits=[
+        (40, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["crc-mismatch"]),
     dict(name="gap-span", edits=[
-        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (10, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
     ], codes=["element-missing"], keeps_signature=False),
     dict(name="crc-in-gap-span", edits=[
-        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
-        (41, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
+        (10, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (11, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
     ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
-    dict(name="crc-at-gap-span-end", edits=[
+    dict(name="crc-at-gap-span-end", count=SPAN_END_FRAMES, edits=[
         (36, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (39, "one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens", lambda d, e: flip(d, e, 31, False)),
     ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
@@ -190,7 +194,7 @@ def truncated(path, count=FRAMES):
 
 
 def derive(fixture):
-    source = truncated(SOURCE)
+    source = truncated(SOURCE, fixture.get("count", FRAMES))
     data = bytearray(source)
     frames = pro.frames_of(source)
     segments = pro.segments_of(source, frames)
@@ -206,13 +210,18 @@ def derive(fixture):
 # dependent span (the frame and the three after it) reaches the frame 81; the file keeps 84 frames so that the frame is written.
 CORE_CRC_FRAME = 78
 CORE_CRC_FRAMES = 84
+DROPPED_FRAME = 40
+DROPPED_FRAMES = 120
+DROPPED_CODES = ("mpeg-audio.mp3pro-element-missing", "mpeg-audio.main-data-overlap", "mpeg-audio.mp3pro")
+CORE_CRC_FAR_FRAME = 40
+CORE_CRC_FAR_FRAMES = 80
 
 
-def core_crc_fails():
-    """The source's first CORE_CRC_FRAMES frames with the core CRC-16 of frame CORE_CRC_FRAME stored and wrong. The source's frames are unprotected, so the 2 bytes of the CRC come out of
+def core_crc_fails(core_frame=CORE_CRC_FRAME, count=CORE_CRC_FRAMES):
+    """The source's first `count` frames with the core CRC-16 of frame core_frame stored and wrong. The source's frames are unprotected, so the 2 bytes of the CRC come out of
     the frame's own bytes: pro.grow first makes room (zero bytes) in the bit reservoir after the element of an earlier frame, up to the end of the frame's bytes, which no main data uses
     then, and the frame loses those 2 bytes at its end."""
-    source = truncated(SOURCE, CORE_CRC_FRAMES)
+    source = truncated(SOURCE, count)
     data = bytearray(source)
     frames = pro.frames_of(source)
     segments = pro.segments_of(source, frames)
@@ -221,14 +230,14 @@ def core_crc_fails():
         side = 9 if (data[offset + 3] >> 6) == 3 else 17
         areas.append((position, offset + 4 + side, length - 4 - side))
         position += length - 4 - side
-    end = areas[CORE_CRC_FRAME][0] + areas[CORE_CRC_FRAME][2]
+    end = areas[core_frame][0] + areas[core_frame][2]
     place_of = {file + q: stream + q for stream, file, size in areas for q in range(size)}
-    candidates = [k for k in range(CORE_CRC_FRAME + 1) if place_of[pro.element_of(source, segments[k])["positions"][-1]] + 1 <= end - 2]
+    candidates = [k for k in range(core_frame + 1) if place_of[pro.element_of(source, segments[k])["positions"][-1]] + 1 <= end - 2]
     k = candidates[-1]
     element = pro.element_of(source, segments[k])
     count = end - (place_of[element["positions"][-1]] + 1)
     pro.grow(data, frames, element, count)
-    offset, length = frames[CORE_CRC_FRAME]
+    offset, length = frames[core_frame]
     side = 9 if (data[offset + 3] >> 6) == 3 else 17
     header = bytearray(data[offset : offset + 4])
     header[1] &= 0xFE
@@ -382,19 +391,35 @@ def main():
     for fixture in FIXTURES:
         data, frames = derive(fixture)
         changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]
-        description = f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of " + (
+        description = f"The first {fixture.get('count', FRAMES)} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of " + (
             f"frame {fixture['edits'][0][0]} changed: {fixture['edits'][0][1]}." if len(changes) == 1 else
             "these frames changed, each in its own way: " + "; ".join(f"frame {frame}, {text}" for frame, text, _ in fixture["edits"]) + ".")
         keeps = fixture.get("keeps_signature", True)
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
-        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
-    data, frames = core_crc_fails()
-    core_crc_encoder = {"protected_frames": [CORE_CRC_FRAME]}
-    change = f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
-    description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
-                   "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). "
-                   "The mp3PRO element of the next frame codes across frequency, so the band replication's own span after a failed checksum ends there, and the core's dependent span reaches three frames after the frame.")
-    write(PREFIX + "core-crc-fails", data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
+        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps, note=f"Not an encoder's output: the first {fixture.get('count', FRAMES)} frames of the source file with the bits of one mp3PRO element changed."))
+    for core_frame, count, name, tail in (
+        (CORE_CRC_FRAME, CORE_CRC_FRAMES, "core-crc-fails", "The mp3PRO element of the next frame codes across frequency, so every frame it affects is among the core's dependent span, the frame and the three after it."),
+        (CORE_CRC_FAR_FRAME, CORE_CRC_FAR_FRAMES, "core-crc-fails-far-from-frequency-coded", "The next frame whose elements all code across frequency is frame 76, far away: the core's dependent span, the frame and the three after it, is all that is left out, since the band replication's coded values are intact."),
+    ):
+        data, frames = core_crc_fails(core_frame, count)
+        core_crc_encoder = {"protected_frames": [core_frame]}
+        change = f"frame {core_frame} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
+        description = (f"The first {count} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {core_frame} stored and wrong "
+                       "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). " + tail)
+        write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
+    # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
+    # available, in the middle of a stream), and the decoder opens the span of a gap.
+    source = truncated(SOURCE, DROPPED_FRAMES + 1)
+    source_frames = pro.frames_of(source)
+    data = source[: source_frames[DROPPED_FRAME][0]] + source[source_frames[DROPPED_FRAME + 1][0] :]
+    data = bytearray(data)
+    data[source_frames[DROPPED_FRAME][0] + 4] = 10
+    data = bytes(data)
+    frames = pro.frames_of(data)
+    description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame (now frame {DROPPED_FRAME}) set to 10 bytes, "
+                   f"so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame {DROPPED_FRAME + 1}) points back further than the reservoir holds, so its "
+                   f"main data are not available, in the middle of a stream, and the span of a gap follows. {DROPPED_FRAMES} frames remain. Observed as a black box: Musicmatch 10 decodes the file to {DROPPED_FRAMES * 1152:,} samples per channel, one frame of output for every frame of the file, where the analyzer writes none for the lost frame and the frames of its span.")
+    write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed."))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."

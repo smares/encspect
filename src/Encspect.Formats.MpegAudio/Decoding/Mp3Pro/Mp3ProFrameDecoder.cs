@@ -13,8 +13,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     internal const long ReplicationUnits = 400;
     internal const long PseudoStereoUnits = 16;
 
-    // The frames after a gap that are not written at least: the core's 1,056 samples that depend on it, at twice the rate and with the 962-sample delay, are 3,074 output samples, within three frames. A span of a failed checksum has no minimum.
+    // The frames after a gap that are not written at least: the core's 1,056 samples that depend on it, at twice the rate and with the 962-sample delay, are 3,074 output samples, within three frames. A span of a failed element checksum has no minimum.
     private const int MinimumSpan = 3;
+
+    // The frames after a frame whose core CRC-16 fails that depend on it: 2 x (576 + 1,056) + 962 = 4,226 output samples from its first, which end 770 samples into the third frame after it.
+    private const int CoreDependentFrames = 3;
 
     private readonly DecodeContext _context;
     private readonly FrameDecoder _core;
@@ -38,6 +41,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
     private Tracker _crc;
+    private int _coreSpan;
 
     private struct Tracker
     {
@@ -162,10 +166,22 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool isGapSpan = Span(ref _gap, record, isActive);
         bool isCrcSpan = Span(ref _crc, record, isActive);
-        if (failsCrc)
+        bool isCoreSpan = _coreSpan > 0;
+        if (isCoreSpan)
         {
-            // A failed core CRC-16 gives the core's dependent span, which reaches 770 samples into the third frame after it; an element's CRC has no minimum.
-            _crc.Begin(frame.FailsChecksum ? 3 : 0);
+            _coreSpan--;
+        }
+
+        if (frame.FailsChecksum)
+        {
+            // A failed core CRC-16 gives the core's dependent span, which reaches 770 samples into the third frame after it: the frame and the three after it, and nothing more, since
+            // the band replication's coded values are intact.
+            _coreSpan = CoreDependentFrames;
+        }
+
+        if ((record.Flags & SbrFlags.CrcFailed) != 0)
+        {
+            _crc.Begin(0);
         }
 
         if (isActive && _pseudo is not null)
@@ -185,7 +201,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (isCrcSpan || failsCrc)
+        if (isCrcSpan || isCoreSpan || failsCrc)
         {
             _context.WithholdFromMeasurements(frame.FirstSample, samples);
         }
@@ -226,6 +242,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     {
         _gap.Begin(MinimumSpan);
         _crc = default;
+        _coreSpan = 0;
     }
 
     // Whether the frame's output depends on state a gap took: the first frames of a span, and the frames until the first one whose envelopes all code across frequency, and the one
