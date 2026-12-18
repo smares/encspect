@@ -16,6 +16,42 @@ public class AacUnusableSbrTests
         return Analyzer.CreateDefault().Analyze(name, new MemoryStream(file, writable: false), new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } }).Streams.Single();
     }
 
+    // Where the decoder wrote samples, as runs of frames (first, end): a lost or withheld span is a jump between two runs.
+    private static (long First, long End)[] Written(string name)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", name));
+        var sink = new RunSink();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
+        Analyzer.CreateDefault().Analyze(name, new MemoryStream(file, writable: false), options);
+        return [.. sink.Runs.Select(r => (r.First / Frame, r.End / Frame))];
+    }
+
+    private sealed class RunSink : IPcmSink
+    {
+        public List<(long First, long End)> Runs { get; } = [];
+
+        public void Write(PcmBlock block)
+        {
+            if (block.Length == 0)
+            {
+                return;
+            }
+
+            if (Runs.Count > 0 && Runs[^1].End == block.Position)
+            {
+                Runs[^1] = (Runs[^1].First, block.Position + block.Length);
+            }
+            else
+            {
+                Runs.Add((block.Position, block.Position + block.Length));
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+
     // The payload's decision as the series of SBR Decisions counts it: applied, lost, withheld.
     private static long[] Decisions(string name)
     {
@@ -40,6 +76,8 @@ public class AacUnusableSbrTests
         Assert.Equal(3 * Frame, m.WithheldByReason.AfterGap);
         Assert.Equal(12 * Frame, m.Samples);
         Assert.Equal([15, 1, 0], Decisions(name));
+        Assert.Equal(Frame, Measure(name).LostSamples);
+        Assert.Equal([(0, 5), (9, 16)], Written(name));
     }
 
     // The header's frame is lost, the frames after it under the tables that cannot be built are withheld, and so are the frame of the next usable header and the one after it.
@@ -52,6 +90,9 @@ public class AacUnusableSbrTests
         Assert.Equal(5 * Frame, m.WithheldSamples);
         Assert.Equal(10 * Frame, m.Samples);
         Assert.Equal([12, 1, 3], Decisions("sbr-header-recovered.aac"));
+        Assert.Equal(5 * Frame, m.WithheldByReason.AfterGap);
+        Assert.Equal(Frame, Measure("sbr-header-recovered.aac").LostSamples);
+        Assert.Equal([(0, 2), (8, 16)], Written("sbr-header-recovered.aac"));
     }
 
     // Without a later usable header nothing is measured: the frames are no core-only output.
@@ -63,7 +104,9 @@ public class AacUnusableSbrTests
         Assert.Equal(0, m.Samples);
         Assert.Equal(Frame, m.LostSamples);
         Assert.Equal(5 * Frame, m.WithheldSamples);
+        Assert.Equal(5 * Frame, m.WithheldByReason.AfterGap);
         Assert.Equal([0, 1, 5], Decisions("sbr-header-unbuildable.aac"));
+        Assert.Empty(Written("sbr-header-unbuildable.aac"));
     }
 
     // Five payloads before the first header: the frames are decoded as the core alone and withheld, with the frame of the header and the one after it.
@@ -77,6 +120,7 @@ public class AacUnusableSbrTests
         Assert.Equal(7 * Frame, m.WithheldByReason.AfterGap);
         Assert.Equal(5 * Frame, m.Samples);
         Assert.Equal([7, 0, 5], Decisions("sbr-cut-before-header.aac"));
+        Assert.Equal([(7, 12)], Written("sbr-cut-before-header.aac"));
     }
 
     // A failed SBR CRC leaves the frame decoded as read, and its output is withheld as "checksum failed" and not as a gap.
@@ -99,5 +143,75 @@ public class AacUnusableSbrTests
 
         Assert.Equal(0, stream.Measurements!.SkippedSamples);
         Assert.Equal([6, 0, 0], Decisions("sbr-too-many-patches.aac"));
+    }
+
+    // The first block decides the stream is AAC LC: no stage uses the payload, so the broken one costs nothing, in the stream's figures and in the decoder's.
+    [Fact]
+    public void ABrokenPayloadInAStreamDecidedAsLcLosesNothing()
+    {
+        const string name = "sbr-lc-decided-broken-grid.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal("AAC LC", stream.Codec);
+        Assert.Equal(0, stream.LostSamples);
+        Assert.Equal(0, stream.Measurements!.LostSamples);
+        Assert.Equal(0, stream.Measurements.WithheldSamples);
+        Assert.Equal([(0, 10)], Written(name));
+    }
+
+    // The first frame carries the header with data that cannot be read, and the last frame's payload cannot be read: both are lost, and the frames between decode under the header of the first.
+    [Fact]
+    public void TheFirstAndTheLastFrameCanBeLost()
+    {
+        const string name = "sbr-first-and-last-invalid.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(2 * Frame, stream.LostSamples);
+        Assert.Equal(2 * Frame, stream.Measurements!.LostSamples);
+        Assert.Equal([(1, 9)], Written(name));
+    }
+
+    // A bad header in each of four frames: each frame is lost, and the frames up to the next usable header are withheld.
+    [Fact]
+    public void ABadHeaderRepeatedInLaterFramesLosesEachOfThem()
+    {
+        const string name = "sbr-header-repeated-unbuildable.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(4 * Frame, stream.LostSamples);
+        Assert.Equal([(0, 2), (11, 14)], Written(name));
+    }
+
+    // A parametric stereo stream cut before its first header: its frames before the header are withheld, and so are the frames until the first ps_data that codes across frequency; the broken
+    // payload loses its frame.
+    [Fact]
+    public void AParametricStereoStreamCutBeforeItsHeaderWaitsForItsParameters()
+    {
+        const string name = "sbr-ps-cut-before-header.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(Frame, stream.LostSamples);
+        Assert.Equal([(11, 14), (18, 18)], Written(name));
+    }
+
+    // A block of a single channel element and a channel pair element is withheld whole where one payload comes before its header, and lost whole where one cannot be read.
+    [Fact]
+    public void ABlockWithTwoElementsIsLostOrWithheldWhole()
+    {
+        const string name = "sbr-two-elements.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(Frame, stream.LostSamples);
+        Assert.Equal([(0, 0)], Written(name));
+    }
+
+    // Low-delay SBR: a block that ends inside its SBR data is lost as well.
+    [Fact]
+    public void ABlockOfLowDelaySbrThatEndsInsideItsDataIsLost()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "eld-sbr-truncated.m4a"));
+        StreamInfo stream = Analyzer.CreateDefault().Analyze("eld-sbr-truncated.m4a", new MemoryStream(file, writable: false)).Streams.Single();
+
+        Assert.Equal(1024, stream.LostSamples);
     }
 }
