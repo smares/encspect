@@ -103,6 +103,8 @@ AIFF-C's `ima4` and `GSM ` go to the decoders `adpcm` and `gsm610` that WAV uses
 
 ## What is not covered
 
+- **A channel count the Sound Data Chunk does not fit** (65 channels over the sound data of a 2-channel file): the stream is reported at the stated count, `aiff.sound-data-short` says the frames are fewer than the Common Chunk states, and the frames that are whole are decoded at that count, as for any short Sound Data Chunk (the lead, 2026-12-18). The decode is not refused.
+
 - A check of the samples: AIFF stores no checksum.
 - The contents of the packed codings ACE and MACE (the blocks of `ima4` and `GSM ` are decoded, above).
 - Other chunks Apple's tools add: they are listed by their ID and size. The coordinates of a channel description are shown, not interpreted, and `CHAN` chunks written by Apple's tools were not checked, and nothing read says that Apple's tools write the chunk into AIFF files.
