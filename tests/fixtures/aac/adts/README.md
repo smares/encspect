@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 98.
-- With a manifest: 98, of which without a description: 0.
+- Fixtures: 101.
+- With a manifest: 101, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (98)
+## Origin not recorded (101)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -235,9 +235,15 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-cut-before-header.aac`](sbr-cut-before-header.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of twelve channel pairs followed by SBR data, the SBR header only in the sixth, as in a stream cut before its first header: the five payloads before it cannot be read, but decoders take the stream for HE-AAC from the first, so it is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-cut-before-header.expected.json), [report](sbr-cut-before-header.report.json), [decode golden](sbr-cut-before-header.decode.json).
+- [`sbr-data-invalid.aac`](sbr-data-invalid.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes where the standard allows four: its data cannot be read, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
+  - Alongside: [manifest](sbr-data-invalid.expected.json), [report](sbr-data-invalid.report.json), [decode golden](sbr-data-invalid.decode.json).
 - [`sbr-fixvar-resolutions.aac`](sbr-fixvar-resolutions.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by SBR data with FIXVAR frame grids of three and two envelopes whose frequency resolutions differ (sent last envelope first): the first channel's envelopes are of high, low and low resolution, the second's of high and low.
   - Alongside: [manifest](sbr-fixvar-resolutions.expected.json), [report](sbr-fixvar-resolutions.report.json), [decode golden](sbr-fixvar-resolutions.decode.json).
+- [`sbr-header-recovered.aac`](sbr-header-recovered.aac): AAC; origin not recorded.
+  - ADTS at 11025 Hz of sixteen channel pairs followed by SBR payloads, the third with a header whose tables cannot be built (crossover band 2 beyond the two bands of the master table) and the seventh with a header that can: the header's frame is lost (a gap), the frames after it up to the next usable header are withheld, and the stream is HE-AAC at 22050 Hz.
+  - Alongside: [manifest](sbr-header-recovered.expected.json), [report](sbr-header-recovered.report.json), [decode golden](sbr-header-recovered.decode.json).
 - [`sbr-header-unbuildable.aac`](sbr-header-unbuildable.aac): AAC; origin not recorded.
   - ADTS at 11025 Hz of six channel pairs followed by SBR payloads whose header (start frequency 14, stop frequency 0, scale 3, crossover band 2) names a crossover band beyond the two bands of the master table at 22050 Hz: the tables cannot be built, the payloads are not read, and the stream is HE-AAC from the payloads' presence.
   - Alongside: [manifest](sbr-header-unbuildable.expected.json), [report](sbr-header-unbuildable.report.json), [decode golden](sbr-header-unbuildable.decode.json).
@@ -262,6 +268,9 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-in-truncated-frame.aac`](sbr-in-truncated-frame.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of two channel pair frames and a third that holds two blocks, each a channel pair followed by SBR data, and ends 5 bytes before its stated length: a damaged frame, so its SBR data counts for nothing and the stream stays AAC LC.
   - Alongside: [manifest](sbr-in-truncated-frame.expected.json), [report](sbr-in-truncated-frame.report.json), [decode golden](sbr-in-truncated-frame.decode.json).
+- [`sbr-past-fill.aac`](sbr-past-fill.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth cut to half its length: its data runs past its fill element, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
+  - Alongside: [manifest](sbr-past-fill.expected.json), [report](sbr-past-fill.report.json), [decode golden](sbr-past-fill.decode.json).
 - [`sbr-too-many-patches.aac`](sbr-too-many-patches.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of six channel pairs followed by SBR payloads whose header (start frequency 0, stop frequency 8, linear scale) needs six patches at 44100 Hz, where the standard allows five: the payloads are read and decoded with the six patches Figure 4.48 gives, and the stream is HE-AAC from the payloads' presence.
   - Alongside: [manifest](sbr-too-many-patches.expected.json), [report](sbr-too-many-patches.report.json), [decode golden](sbr-too-many-patches.decode.json).
