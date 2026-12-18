@@ -105,8 +105,16 @@ internal sealed record ChunkSpec(string? Name, string Description, string? Topic
     }
 
     // Whether the four bytes are the ID of a chunk the format lists, in any case.
-    public static bool IsKnownId(ReadOnlySpan<byte> bytes) => bytes.Length >= 4 && Top.ContainsKey(System.Text.Encoding.Latin1.GetString(bytes[..4]))
-        || CaseVariants.Contains(System.Text.Encoding.Latin1.GetString(bytes[..4]), StringComparer.OrdinalIgnoreCase);
+    public static bool IsKnownId(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < 4)
+        {
+            return false;
+        }
+
+        string id = System.Text.Encoding.Latin1.GetString(bytes[..4]);
+        return Top.ContainsKey(id) || CaseVariants.Contains(id, StringComparer.OrdinalIgnoreCase);
+    }
 
     public static ChunkSpec Of(string id, string? listType)
     {

@@ -99,7 +99,8 @@ internal static class Chunks
                 }
 
                 long textAt = f.Position;
-                if (count > f.Remaining)
+                bool isNameCut = count > f.Remaining;
+                if (isNameCut)
                 {
                     // The name is cut by the end of the chunk: what is there is read and the stream is kept.
                     long stated = count;
@@ -122,7 +123,7 @@ internal static class Chunks
                     long padAt = f.Position;
                     f.Node.Add("Pad Byte", padAt, 1, NodeValue.Hex(f.Reader.ReadByte(), 2), Explain.StringPad);
                 }
-                else if (hasCount && count % 2 == 0)
+                else if (hasCount && !isNameCut && count % 2 == 0)
                 {
                     long chunkStart = chunk.Offset;
                     s.Findings.Add(Severity.Info, "aiff.compression-name-pad-missing", chunk, _ =>
