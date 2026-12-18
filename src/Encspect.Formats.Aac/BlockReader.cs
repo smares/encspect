@@ -112,8 +112,9 @@ internal sealed partial class BlockReader
         _block = blockIndex;
         _blockSbrLost = false;
         var bits = new AacBits(data, start, limit);
+        // A block that breaks later is lost whole (DecodeFeed.Lost), not by its payload: it counts once, as lost, not again as a lost payload.
         BlockResult result = Run(ref bits, null);
-        if (_blockSbrLost && _tally is not null)
+        if (_blockSbrLost && result.Ok && _tally is not null)
         {
             _tally.SbrLostBlocks++;
         }

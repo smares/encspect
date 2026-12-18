@@ -62,6 +62,18 @@ public class AacUnusableSbrTests
         return [.. series.Counts];
     }
 
+    // A block whose payload cannot be used and that breaks later in an element is lost whole once: the report's lost samples and the measurements' agree.
+    [Fact]
+    public void ABlockLostForItsPayloadAndForALaterElementCountsOnce()
+    {
+        const string name = "sbr-lost-then-broken-element.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(Frame, stream.LostSamples);
+        Assert.Equal(Frame, stream.Measurements!.LostSamples);
+        Assert.Equal([(0, 5), (9, 12)], Written(name));
+    }
+
     // Data that breaks a rule and data that runs past its fill element lose their frame; the three frames after it (the first frame that codes the envelopes across frequency and the two that
     // hold the filter banks' history) are withheld.
     [Theory]

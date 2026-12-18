@@ -2307,6 +2307,26 @@ def sbr_unusable_edges():
         [stream("HE-AAC", 2 * core, 3, "3.0", 14 * 2048, ffprobe_profile="LC", lost_samples=2048, layout=["front center", "front left", "front right"])], {"ADTS/Statistics/SBR": share(14, 14, "access unit")},
         [["aac.implicit-sbr", "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"], ["aac.sbr-before-header", "raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
+    # The payload of the sixth block cannot be read and an element after it uses a reserved section codebook: the block is lost whole once, for the element that breaks it, not twice.
+    def bad_sce():
+        ics = channel(M.ONLY_LONG, 1, [[(11, 4)]], seed=41, rate=core)
+        ics.raw_sections = [(12, 4), (4, 5)]
+        ics.max_sfb = 4
+        ics.sections = [[(0, 4)]]
+        return M.Element(M.SCE, ics=ics)
+
+    def double(i):
+        payload = M.sbr_payload(counts, good if i % 8 == 0 else None, pair=True, **({"grid": "FIXFIX8"} if i == 5 else {}))
+        return pair_block(0, rate=core, extra=[M.Element(M.FIL, payload=payload), *([bad_sce()] if i == 5 else [])], first=channel(M.ONLY_LONG, 1, [[(11, 4)]], seed=i, rate=core),
+                          second=channel(M.ONLY_LONG, 1, [[(9, 4)]], seed=i + 1, rate=core))[0]
+
+    data, rows = concat(adts_frames([double(i) for i in range(12)], rate=core, channels=2))
+    out.append(("adts", "sbr-lost-then-broken-element.aac", data, manifest(
+        "ADTS at 22050 Hz of twelve channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes and followed by a single channel element with a reserved section codebook: "
+        "the sixth block is lost once, whole, and counts once in the lost samples.", data, rows,
+        [stream("HE-AAC", 2 * core, 2, "Stereo", 12 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Statistics/SBR": share(11, 12, "access unit")},
+        [["aac.implicit-sbr", "11 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
     return out
 
 
