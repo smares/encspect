@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 293.
-- With a manifest: 293, of which without a description: 253.
+- Fixtures: 299.
+- With a manifest: 299, of which without a description: 253.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (235)
+## Hand-built (241)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -119,9 +119,15 @@ Back to the [index of the folders](../README.md).
 - [`built-chunk-limit.wav`](built-chunk-limit.wav): WAV; hand-built.
   - 2,100 JUNK chunks between the fmt chunk and the data chunk: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).
   - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json), [decode golden](built-chunk-limit.decode.json).
+- [`built-chunk-limit-fact-after.wav`](built-chunk-limit-fact-after.wav): WAV; hand-built.
+  - The fact chunk stands after 2,100 empty JUNK chunks: the walk reads it past the chunk limit (it lists no more chunks), so its sample count is compared with the data (wav.fact-samples-mismatch) and wav.fact-missing is not raised.
+  - Alongside: [manifest](built-chunk-limit-fact-after.expected.json).
 - [`built-chunk-limit-format-after.wav`](built-chunk-limit-format-after.wav): WAV; hand-built.
-  - 5,000 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under "Further Chunks".
+  - 2,100 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under "Further Chunks".
   - Alongside: [manifest](built-chunk-limit-format-after.expected.json), [report](built-chunk-limit-format-after.report.json), [decode golden](built-chunk-limit-format-after.decode.json).
+- [`built-chunk-limit-wavl-after.wav`](built-chunk-limit-wavl-after.wav): WAV; hand-built.
+  - A wavl list of two data chunks and a silence chunk, and the fact chunk, after 2,100 empty JUNK chunks: the walk reads them past the chunk limit, so the stream has its 70 samples and wav.no-data-chunk is not raised.
+  - Alongside: [manifest](built-chunk-limit-wavl-after.expected.json).
 - [`built-cset.wav`](built-cset.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-cset.expected.json), [report](built-cset.report.json), [decode golden](built-cset.decode.json).
@@ -500,6 +506,9 @@ Back to the [index of the folders](../README.md).
 - [`built-pcm-24-bit-extensible-in-32.wav`](built-pcm-24-bit-extensible-in-32.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-24-bit-extensible-in-32.expected.json), [report](built-pcm-24-bit-extensible-in-32.report.json), [decode golden](built-pcm-24-bit-extensible-in-32.decode.json).
+- [`built-pcm-24-bit-wide-slots.wav`](built-pcm-24-bit-wide-slots.wav): WAV; hand-built.
+  - 24-bit stereo PCM whose block alignment (8 bytes) and byte rate state a slot of 4 bytes for each channel, over 50 frames: the frames are counted by the alignment, but no specification read says where a 24-bit sample sits in the wider slot, so no samples are decoded.
+  - Alongside: [manifest](built-pcm-24-bit-wide-slots.expected.json).
 - [`built-pcm-4-bit.wav`](built-pcm-4-bit.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-4-bit.expected.json), [report](built-pcm-4-bit.report.json), [decode golden](built-pcm-4-bit.decode.json).
@@ -598,10 +607,13 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-w64-ac3.expected.json), [report](built-w64-ac3.report.json), [decode golden](built-w64-ac3.decode.json).
 - [`built-w64-chunk-limit.w64`](built-w64-chunk-limit.w64): Wave64; hand-built.
   - 2,100 junk chunks between the fmt chunk and the data chunk of a Wave64 file: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).
-  - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json).
+  - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json), [decode golden](built-w64-chunk-limit.decode.json).
+- [`built-w64-chunk-limit-fact-after.w64`](built-w64-chunk-limit-fact-after.w64): Wave64; hand-built.
+  - The fact chunk of a Wave64 file stands after 2,100 junk chunks: the walk reads it past the chunk limit, so its sample count is compared with the data (wav.fact-samples-mismatch).
+  - Alongside: [manifest](built-w64-chunk-limit-fact-after.expected.json).
 - [`built-w64-chunk-limit-format-after.w64`](built-w64-chunk-limit-format-after.w64): Wave64; hand-built.
-  - 5,000 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under "Further Chunks".
-  - Alongside: [manifest](built-w64-chunk-limit-format-after.expected.json).
+  - 2,100 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under "Further Chunks".
+  - Alongside: [manifest](built-w64-chunk-limit-format-after.expected.json), [report](built-w64-chunk-limit-format-after.report.json), [decode golden](built-w64-chunk-limit-format-after.decode.json).
 - [`built-w64-chunk-size-invalid.w64`](built-w64-chunk-size-invalid.w64): Wave64; hand-built.
   - No description yet.
   - Alongside: [manifest](built-w64-chunk-size-invalid.expected.json), [report](built-w64-chunk-size-invalid.report.json).
@@ -701,6 +713,12 @@ Back to the [index of the folders](../README.md).
 - [`built-wavl-list-8-bit.wav`](built-wavl-list-8-bit.wav): WAV; hand-built.
   - 8-bit mono PCM in a wavl list: silence of 10 samples, 20 samples, silence of 30, 10 samples. It tests that the pieces join in order and that the silence of unsigned 8-bit samples is the value 128.
   - Alongside: [manifest](built-wavl-list-8-bit.expected.json), [report](built-wavl-list-8-bit.report.json), [decode golden](built-wavl-list-8-bit.decode.json).
+- [`built-wavl-list-a-law.wav`](built-wavl-list-a-law.wav): WAV; hand-built.
+  - A-law mono in a wavl list of two data chunks and no silence chunk: the pieces join and are decoded, where a list with silence of A-law would not be.
+  - Alongside: [manifest](built-wavl-list-a-law.expected.json).
+- [`built-wavl-list-odd-pieces.wav`](built-wavl-list-odd-pieces.wav): WAV; hand-built.
+  - 16-bit mono PCM in a wavl list of two data chunks of 19 and 21 bytes, which are not whole sample frames though their total is: wav.partial-sample-frame on each piece, and the list is not decoded.
+  - Alongside: [manifest](built-wavl-list-odd-pieces.expected.json).
 - [`built-wavl-list-without-fact.wav`](built-wavl-list-without-fact.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-wavl-list-without-fact.expected.json), [report](built-wavl-list-without-fact.report.json), [decode golden](built-wavl-list-without-fact.decode.json).

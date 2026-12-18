@@ -10,13 +10,13 @@
       "name": "File",
       "value": "Wave64",
       "offset": 0,
-      "length": 160304,
+      "length": 67504,
       "children": [
         {
           "name": "Wave64",
           "value": "WAVE",
           "offset": 0,
-          "length": 160304,
+          "length": 67504,
           "children": [
             {
               "name": "Chunk ID",
@@ -26,7 +26,7 @@
             },
             {
               "name": "Chunk Size",
-              "value": 160304,
+              "value": 67504,
               "unit": "bytes",
               "offset": 16,
               "length": 8
@@ -73767,69 +73767,69 @@
             },
             {
               "name": "Further Chunks",
-              "value": 94728,
+              "value": 1928,
               "unit": "bytes",
               "offset": 65576,
-              "length": 94728,
+              "length": 1928,
               "children": [
                 {
                   "name": "Format Chunk",
                   "value": "PCM, 2 channels, 44100 Hz, 16 bits",
-                  "offset": 160040,
+                  "offset": 67240,
                   "length": 40,
                   "children": [
                     {
                       "name": "Chunk ID",
                       "value": "20746d66-acf3-11d3-8cd1-00c04f8edb8a (fmt )",
-                      "offset": 160040,
+                      "offset": 67240,
                       "length": 16
                     },
                     {
                       "name": "Chunk Size",
                       "value": 40,
                       "unit": "bytes",
-                      "offset": 160056,
+                      "offset": 67256,
                       "length": 8
                     },
                     {
                       "name": "Format Tag",
                       "value": "0x0001 (PCM)",
-                      "offset": 160064,
+                      "offset": 67264,
                       "length": 2
                     },
                     {
                       "name": "Channels",
                       "value": 2,
                       "unit": "channels",
-                      "offset": 160066,
+                      "offset": 67266,
                       "length": 2
                     },
                     {
                       "name": "Samples Per Second",
                       "value": 44100,
                       "unit": "Hz",
-                      "offset": 160068,
+                      "offset": 67268,
                       "length": 4
                     },
                     {
                       "name": "Average Bytes Per Second",
                       "value": 176400,
                       "unit": "bytes/s",
-                      "offset": 160072,
+                      "offset": 67272,
                       "length": 4
                     },
                     {
                       "name": "Block Alignment",
                       "value": 4,
                       "unit": "bytes",
-                      "offset": 160076,
+                      "offset": 67276,
                       "length": 2
                     },
                     {
                       "name": "Bits Per Sample",
                       "value": 16,
                       "unit": "bits",
-                      "offset": 160078,
+                      "offset": 67278,
                       "length": 2
                     }
                   ]
@@ -73839,92 +73839,92 @@
                   "kind": "Stream",
                   "value": 200,
                   "unit": "bytes",
-                  "offset": 160080,
+                  "offset": 67280,
                   "length": 224,
                   "children": [
                     {
                       "name": "Chunk ID",
                       "value": "61746164-acf3-11d3-8cd1-00c04f8edb8a (data)",
-                      "offset": 160080,
+                      "offset": 67280,
                       "length": 16
                     },
                     {
                       "name": "Chunk Size",
                       "value": 224,
                       "unit": "bytes",
-                      "offset": 160096,
+                      "offset": 67296,
                       "length": 8
                     },
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "offset": 160080,
+                      "offset": 67280,
                       "length": 224,
                       "children": [
                         {
                           "name": "Codec",
                           "value": "PCM",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Sample Frames",
                           "value": 50,
                           "unit": "sample frames",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Duration",
                           "value": 0.0011337868480725624,
                           "unit": "s",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Sample Rate",
                           "value": 44100,
                           "unit": "Hz",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Channels",
                           "value": 2,
                           "unit": "channels",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Channel Layout",
                           "value": "stereo (front left, front right)",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Bits Per Sample",
                           "value": 16,
                           "unit": "bits",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Sample Format",
                           "value": "signed integer",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Byte Order",
                           "value": "little-endian",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         },
                         {
                           "name": "Average Bitrate",
                           "value": 1411.2,
                           "unit": "kbps",
-                          "offset": 160080,
+                          "offset": 67280,
                           "length": 224
                         }
                       ]
@@ -73968,9 +73968,9 @@
       {
         "severity": "Info",
         "code": "wav.chunk-limit",
-        "message": "The chunks from 0x10028 on are not listed: the report lists at most 2048 chunks at one level; the fmt chunk and the data chunk are still looked for.",
+        "message": "The chunks from 0x10028 on are not listed: the report lists at most 2048 chunks at one level; the chunks the stream depends on (fmt, fact and data) are still read.",
         "offset": 65576,
-        "length": 94728,
+        "length": 1928,
         "path": [
           0,
           2051

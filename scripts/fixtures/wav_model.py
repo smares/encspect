@@ -565,7 +565,7 @@ def is_wide_slot(fmt):
     width = (fmt["bits"] + 7) // 8
     channels = fmt["channels"]
     return (fmt["coding"] in LINEAR and channels > 0 and width > 0 and fmt["align"] > 0 and fmt["align"] % channels == 0
-            and fmt["align"] // channels > width)
+            and fmt["align"] // channels in (2, 3, 4, 8) and fmt["align"] // channels > width)
 
 
 def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):

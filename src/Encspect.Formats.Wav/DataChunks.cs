@@ -5,11 +5,11 @@ namespace Encspect.Formats.Wav;
 // The data chunk and what follows from it: the checks over the whole file, the hand-over of the audio to a codec parser, and the stream.
 internal static class DataChunks
 {
-    // A linear format whose block alignment is a whole number of bytes for each channel, more than the sample size takes (24-bit samples in slots of 4 bytes). No
-    // specification read says where the sample sits in the wider slot, so such samples are not decoded.
+    // A linear format whose block alignment is a slot of a container width (2, 3, 4 or 8 bytes) for each channel, more than the sample size takes (24-bit samples in
+    // slots of 4 bytes). No specification read says where the sample sits in the wider slot, so such samples are not decoded. Any other alignment is a wrong one.
     public static bool IsWideSlot(WaveFormat format) =>
         FormatTags.IsLinear(format.CodingTag) && format.Channels > 0 && format.BytesPerSample > 0 && format.BlockAlign > 0
-        && format.BlockAlign % format.Channels == 0 && format.BlockAlign / format.Channels > format.BytesPerSample;
+        && format.BlockAlign % format.Channels == 0 && format.BlockAlign / format.Channels is 2 or 3 or 4 or 8 && format.BlockAlign / format.Channels > format.BytesPerSample;
 
     public static void Read(State s, Fields f, Node chunk, long length)
     {
@@ -97,9 +97,9 @@ internal static class DataChunks
             {
                 if (piece.Chunk is { } pieceNode && piece.SilentFrames == 0 && piece.Length % frame != 0)
                 {
-                    long held = piece.Length;
+                    long pieceBytes = piece.Length;
                     s.Findings.Add(Severity.Warning, "wav.partial-sample-frame", pieceNode, _ =>
-                        $"This data chunk of the wavl list holds {Counts.Of(held, "byte", "bytes")}, not a whole number of sample frames of {Counts.Of(frame, "byte", "bytes")}; the pieces of the list would be out of step, so the list is not decoded.");
+                        $"This data chunk of the wavl list holds {Counts.Of(pieceBytes, "byte", "bytes")}, not a whole number of sample frames of {Counts.Of(frame, "byte", "bytes")}; the pieces of the list would be out of step, so the list is not decoded.");
                 }
             }
         }
