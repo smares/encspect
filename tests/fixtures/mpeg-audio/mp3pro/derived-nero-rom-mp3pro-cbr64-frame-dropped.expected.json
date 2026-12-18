@@ -1,0 +1,556 @@
+{
+ "description": "The first 121 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame 40 removed, and the main-data pointer of the next frame (now frame 40) set to 10 bytes, so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame 41) points back further than the reservoir holds, so its main data are not available, in the middle of a stream, and the span of a gap follows. 120 frames remain. Observed as a black box: Musicmatch 10 decodes the file to 138,240 samples per channel, one frame of output for every frame of the file, where the analyzer writes none for the lost frame and the frames of its span.",
+ "crosscheck": false,
+ "derived": {
+  "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
+  "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
+  "note": "Not an encoder's output: a frame of the source file removed.",
+  "changes": [
+   "frame 40 (counting from 0): the whole frame removed",
+   "frame 41, now frame 40: the main-data pointer set to 10 bytes"
+  ]
+ },
+ "encoder": {
+  "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "bitrate": 64,
+  "protected": false,
+  "copyright": false,
+  "emphasis": "None"
+ },
+ "ffprobe_packets": [
+  [
+   1024,
+   209
+  ],
+  [
+   1233,
+   209
+  ],
+  [
+   1442,
+   209
+  ],
+  [
+   1651,
+   209
+  ],
+  [
+   1860,
+   209
+  ],
+  [
+   2069,
+   209
+  ],
+  [
+   2278,
+   209
+  ],
+  [
+   2487,
+   209
+  ],
+  [
+   2696,
+   209
+  ],
+  [
+   2905,
+   209
+  ],
+  [
+   3114,
+   209
+  ],
+  [
+   3323,
+   209
+  ],
+  [
+   3532,
+   209
+  ],
+  [
+   3741,
+   209
+  ],
+  [
+   3950,
+   209
+  ],
+  [
+   4159,
+   209
+  ],
+  [
+   4368,
+   209
+  ],
+  [
+   4577,
+   209
+  ],
+  [
+   4786,
+   209
+  ],
+  [
+   4995,
+   209
+  ],
+  [
+   5204,
+   209
+  ],
+  [
+   5413,
+   209
+  ],
+  [
+   5622,
+   209
+  ],
+  [
+   5831,
+   209
+  ],
+  [
+   6040,
+   208
+  ],
+  [
+   6248,
+   209
+  ],
+  [
+   6457,
+   209
+  ],
+  [
+   6666,
+   209
+  ],
+  [
+   6875,
+   209
+  ],
+  [
+   7084,
+   209
+  ],
+  [
+   7293,
+   209
+  ],
+  [
+   7502,
+   209
+  ],
+  [
+   7711,
+   209
+  ],
+  [
+   7920,
+   209
+  ],
+  [
+   8129,
+   209
+  ],
+  [
+   8338,
+   209
+  ],
+  [
+   8547,
+   209
+  ],
+  [
+   8756,
+   209
+  ],
+  [
+   8965,
+   209
+  ],
+  [
+   9174,
+   209
+  ],
+  [
+   9383,
+   209
+  ],
+  [
+   9592,
+   209
+  ],
+  [
+   9801,
+   209
+  ],
+  [
+   10010,
+   209
+  ],
+  [
+   10219,
+   209
+  ],
+  [
+   10428,
+   209
+  ],
+  [
+   10637,
+   209
+  ],
+  [
+   10846,
+   209
+  ],
+  [
+   11055,
+   209
+  ],
+  [
+   11264,
+   209
+  ],
+  [
+   11473,
+   209
+  ],
+  [
+   11682,
+   209
+  ],
+  [
+   11891,
+   209
+  ],
+  [
+   12100,
+   209
+  ],
+  [
+   12309,
+   209
+  ],
+  [
+   12518,
+   209
+  ],
+  [
+   12727,
+   209
+  ],
+  [
+   12936,
+   209
+  ],
+  [
+   13145,
+   209
+  ],
+  [
+   13354,
+   209
+  ],
+  [
+   13563,
+   209
+  ],
+  [
+   13772,
+   209
+  ],
+  [
+   13981,
+   209
+  ],
+  [
+   14190,
+   209
+  ],
+  [
+   14399,
+   209
+  ],
+  [
+   14608,
+   209
+  ],
+  [
+   14817,
+   209
+  ],
+  [
+   15026,
+   209
+  ],
+  [
+   15235,
+   209
+  ],
+  [
+   15444,
+   209
+  ],
+  [
+   15653,
+   209
+  ],
+  [
+   15862,
+   209
+  ],
+  [
+   16071,
+   208
+  ],
+  [
+   16279,
+   209
+  ],
+  [
+   16488,
+   209
+  ],
+  [
+   16697,
+   209
+  ],
+  [
+   16906,
+   209
+  ],
+  [
+   17115,
+   209
+  ],
+  [
+   17324,
+   209
+  ],
+  [
+   17533,
+   209
+  ],
+  [
+   17742,
+   209
+  ],
+  [
+   17951,
+   209
+  ],
+  [
+   18160,
+   209
+  ],
+  [
+   18369,
+   209
+  ],
+  [
+   18578,
+   209
+  ],
+  [
+   18787,
+   209
+  ],
+  [
+   18996,
+   209
+  ],
+  [
+   19205,
+   209
+  ],
+  [
+   19414,
+   209
+  ],
+  [
+   19623,
+   209
+  ],
+  [
+   19832,
+   209
+  ],
+  [
+   20041,
+   209
+  ],
+  [
+   20250,
+   209
+  ],
+  [
+   20459,
+   209
+  ],
+  [
+   20668,
+   209
+  ],
+  [
+   20877,
+   209
+  ],
+  [
+   21086,
+   209
+  ],
+  [
+   21295,
+   209
+  ],
+  [
+   21504,
+   209
+  ],
+  [
+   21713,
+   209
+  ],
+  [
+   21922,
+   209
+  ],
+  [
+   22131,
+   209
+  ],
+  [
+   22340,
+   209
+  ],
+  [
+   22549,
+   209
+  ],
+  [
+   22758,
+   209
+  ],
+  [
+   22967,
+   209
+  ],
+  [
+   23176,
+   209
+  ],
+  [
+   23385,
+   209
+  ],
+  [
+   23594,
+   209
+  ],
+  [
+   23803,
+   209
+  ],
+  [
+   24012,
+   209
+  ],
+  [
+   24221,
+   209
+  ],
+  [
+   24430,
+   209
+  ],
+  [
+   24639,
+   209
+  ],
+  [
+   24848,
+   209
+  ],
+  [
+   25057,
+   209
+  ],
+  [
+   25266,
+   209
+  ],
+  [
+   25475,
+   209
+  ],
+  [
+   25684,
+   209
+  ],
+  [
+   25893,
+   209
+  ]
+ ],
+ "findings": [
+  "id3v2.frame-empty",
+  "mpeg-audio.main-data-overlap",
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.mp3pro-element-missing"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "120 frames (100.0%)",
+  "Statistics/Stereo Coding": "120 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "3 frames (2.5%)",
+  "Statistics/Stereo Coding/Intensity stereo": "117 frames (97.5%)",
+  "Statistics/Joint Stereo Modes": "120 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (2.5%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "117 frames (97.5%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "118 frames of 209 bytes",
+  "Statistics/Block Usage": "240 granules",
+  "Statistics/Block Usage/Long": "196 granules (81.7%)",
+  "Statistics/Block Usage/Start": "12 granules (5.0%)",
+  "Statistics/Block Usage/Short": "22 granules (9.2%)",
+  "Statistics/Block Usage/Stop": "10 granules (4.2%)",
+  "Statistics/Block Sizes": "240 granules",
+  "Statistics/Block Sizes/Long, start and stop": "218 granules (90.8%)",
+  "Statistics/Block Sizes/Short": "22 granules (9.2%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "144",
+  "Statistics/Global Gain/Channel 0/Maximum": "170",
+  "Statistics/Global Gain/Channel 1/Minimum": "144",
+  "Statistics/Global Gain/Channel 1/Maximum": "174",
+  "Statistics/Channel Bit Share/Lowest": "0.0 %",
+  "Statistics/Channel Bit Share/Overall": "65.0 %",
+  "Statistics/Channel Bit Share/Highest": "98.5 %",
+  "Statistics/Ancillary Data": "1435 bytes",
+  "Statistics/Ancillary Data/Share": "5.7 %",
+  "Statistics/Ancillary Data/Data Rate": "3.7 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "263 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "7.1 %",
+  "Statistics/Average Main Data Begin": "215.7 bytes",
+  "Statistics/Maximum Main Data Begin": "255 bytes"
+ },
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
+}

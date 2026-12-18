@@ -221,6 +221,13 @@ EXPLAINED = {
         "minimp3": "the private bits of this hand-built stereo stream are 111, which minimp3 reads as scfsi bits of the first granule (as in side-info-mono.mp3): it takes the scalefactors of "
                    "the second channel's first granule from the previous values and reads 6 bits of them instead of 41, so its Huffman data start 35 bits earlier than the specification places them; the comparison leaves out the last granule (positions 4,032 to 4,607, MINIMP3_RANGES)"
     },
+    "derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3": {
+        "minimp3": "in the last 336 samples before the dropped frame (positions 23,280 to 23,615; MINIMP3_RANGES) minimp3 differs from the analyzer by 0.000201 of full scale at most (RMS 6.9e-6): frame 40 decodes bits that are not its own "
+                   "(count1 table A, about 600 bits of count1 data), and a count1 quadruple whose sign bits cross part2_3_length is read by minimp3 and dropped by the analyzer, as for "
+                   "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3 (a scratch build of minimp3 that stops the loop before such a quadruple equals the analyzer to 1e-8 there and before it); frame 40 is lost in the band replication "
+                   "decode anyway, so nothing of it is measured. Frame 41's main data are not available (its pointer reaches back past the reservoir): minimp3 skips it too, and the analyzer withholds positions 23,616 to 25,247 "
+                   "(ONLY_IN_MINIMP3; the script fills the 576 positions of the skipped frame with zeros); the comparison leaves out positions 23,040 to 23,615",
+    },
     "reservoir-across-gap.mp3": {
         "ffmpeg": "after the 40 bytes of junk (less than a frame) the analyzer withholds 1,056 samples and decodes the frames whose main data reach back across the junk from the bytes before it; "
                   "minimp3 lists no frame before the junk (its first sync search does not take the four frames before it) and starts after it with an empty reservoir, outputting nothing for the two frames that reach back, and libmad (madplay 0.15.2b: \"lost synchronization\") skips those two frames too, so both agree with the analyzer exactly from the next one on; "
@@ -433,6 +440,7 @@ MINIMP3_RANGES = {
     "side-info-long-blocks.mp3": [[4032, 4608]],
     "side-info-mono.mp3": [[0, 1728]],
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3": [[172800, 174528]],
+    "derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3": [[23040, 23616]],
 }
 
 
@@ -451,6 +459,7 @@ ONLY_IN_MINIMP3 = {
     "damaged-bitrate.mp3": [[3456, 5664]],
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3": [[0, 2208]],
+    "derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3": [[23616, 25248]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[120960, 122112]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],
