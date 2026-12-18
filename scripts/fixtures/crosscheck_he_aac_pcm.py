@@ -221,8 +221,12 @@ LOSSY = {
     # parametric stereo files).
     "sbr-header-recovered.aac": (2, ""),
     "sbr-header-repeated-unbuildable.aac": (2, ""),
-    "sbr-ps-cut-before-header.aac": (1, "observed with FFmpeg 6.1.1: after the frame whose SBR data it cannot read its output is about 13 times quieter than the analyzer's (RMS 0.0012 against 0.0154 in the first channel); the cause is not identified"),
-    "sbr-two-elements.aac": (1, "observed with FFmpeg 6.1.1: after the lost block its output has the analyzer's level (RMS 0.0082 against 0.0077) and differs in every sample (0.8 of its RMS); the cause is not identified"),
+    # Both causes confirmed with undamaged twins (the same blocks with the broken grid replaced by a usable one, decoded by the analyzer and FFmpeg 6.1.1): the twins agree with each other (relative RMS of the
+    # difference 1e-4 for the first, 2e-4 to 4e-4 for the second), so the difference below comes from the loss, not from the stream.
+    "sbr-ps-cut-before-header.aac": (1, "FFmpeg conceals from the lost frame to its next SBR header and the stream has none after it (the headers are in the fifth and thirteenth blocks), so its output after the loss is about 13 times "
+                                        "quieter (RMS 0.0012 against 0.0154); the analyzer's frames after the loss keep the undamaged twin's level and differ from it by the noise's phase (0.59 of the twin's RMS)"),
+    "sbr-two-elements.aac": (1, "FFmpeg loses only the payload of the channel pair element and restarts the pair at its next header (the thirteenth block), keeping the single channel element's state, where the analyzer loses "
+                                "the whole block and restarts both elements at the gap; the frame after the loss differs from FFmpeg's in every sample (0.8 to 0.9 of its RMS) though the undamaged twin agrees with it to 4e-4"),
 }
 
 

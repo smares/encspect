@@ -532,16 +532,6 @@
     "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
     "tests/fixtures/mp4/eld-sbr-truncated.decode.json"
    ]
-  },
-  {
-   "scope": "stream",
-   "fields": [
-    "lostSamples"
-   ],
-   "goldens": [
-    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
-    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
-   ]
   }
  ]
 }

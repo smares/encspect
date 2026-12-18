@@ -2325,7 +2325,8 @@ def sbr_unusable_edges():
         "ADTS at 22050 Hz of twelve channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes and followed by a single channel element with a reserved section codebook: "
         "the sixth block is lost once, whole, and counts once in the lost samples.", data, rows,
         [stream("HE-AAC", 2 * core, 2, "Stereo", 12 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Statistics/SBR": share(11, 12, "access unit")},
-        [["aac.implicit-sbr", "11 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        [["aac.implicit-sbr", "11 of 11 raw data blocks hold SBR data: the stream is HE-AAC"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"],
+         ["aac.codebook-reserved", "names codebook 12, which the specification reserves"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
     return out
 

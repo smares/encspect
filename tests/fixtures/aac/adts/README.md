@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 106.
-- With a manifest: 106, of which without a description: 0.
+- Fixtures: 107.
+- With a manifest: 107, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (106)
+## Origin not recorded (107)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -277,6 +277,9 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-lc-decided-broken-grid.aac`](sbr-lc-decided-broken-grid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header), the sixth payload with a FIXFIX grid of eight envelopes: the first block decides, so the stream stays AAC LC at 22050 Hz, nothing uses the payloads and no block is lost.
   - Alongside: [manifest](sbr-lc-decided-broken-grid.expected.json), [report](sbr-lc-decided-broken-grid.report.json), [decode golden](sbr-lc-decided-broken-grid.decode.json).
+- [`sbr-lost-then-broken-element.aac`](sbr-lost-then-broken-element.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of twelve channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes and followed by a single channel element with a reserved section codebook: the sixth block is lost once, whole, and counts once in the lost samples.
+  - Alongside: [manifest](sbr-lost-then-broken-element.expected.json), [report](sbr-lost-then-broken-element.report.json), [decode golden](sbr-lost-then-broken-element.decode.json).
 - [`sbr-past-fill.aac`](sbr-past-fill.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth cut to half its length: its data runs past its fill element, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-past-fill.expected.json), [report](sbr-past-fill.report.json), [decode golden](sbr-past-fill.decode.json).
