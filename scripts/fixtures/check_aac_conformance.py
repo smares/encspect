@@ -100,8 +100,12 @@ def main(argv):
                 continue
             if not entry["references"]:
                 # No reference waveform in the public set (the low-delay SBR streams): the stream must decode to the samples its configuration gives.
-                described = json.loads(next(dump.glob("*.pcm.json")).read_text(encoding="utf-8"))["streams"][0]
-                print(f"ok   {name}: decoded, no reference waveform ({described.get('samples', '?')} samples)")
+                streams = json.loads(next(dump.glob("*.pcm.json")).read_text(encoding="utf-8"))["streams"]
+                if not streams:
+                    # Every block holds SBR data and no header ever comes (the `qmf` streams): each block is before the first header and withheld, so no samples are written.
+                    print(f"ok   {name}: no reference waveform; every block withheld (SBR data without a header), no samples written")
+                    continue
+                print(f"ok   {name}: decoded, no reference waveform ({streams[0].get('samples', '?')} samples)")
                 continue
             reference, channels = reference_floats([cache / r["file"] for r in entry["references"]])
             raw = dump / "reference.f32"

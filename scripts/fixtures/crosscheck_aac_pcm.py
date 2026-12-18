@@ -155,6 +155,7 @@ LIBXAAC_DIFFERENCES = {
     "sbr-in-one-block.aac": (LIBXAAC_SBR_SPARSE.format(11154), [6, 7, 8, 9], 961),
     "sbr-in-three-blocks.aac": (LIBXAAC_SBR_SPARSE.format(13202), [4, 5, 6, 7, 8, 9], 8479),
     "sbr-in-all-but-first-block.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
+    "sbr-lc-decided-broken-grid.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
     "tns-order-above-12.aac": ("a TNS filter of an order above 12, which FFmpeg's decoder refuses (DIFFERENCES): libxaac decodes blocks 2 to 4 and its output differs from the analyzer's, which takes the first 12 "
                                "coefficients (4.6.9.3, Table 4.174), in blocks 2 and 3, up to 6,198 LSB; the cause is not established", [2, 3], 6198),
     "apple-win-lc-m4a-q127-cbr128-tones.m4a": (LIBXAAC_TNS, [130], 57),
@@ -190,7 +191,7 @@ LIBXAAC_ER_DIFFERENCES = {
     "eld-sbr-stereo.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 562),
     "eld-sbr-crc.m4a": (LDSBR_REASON, [0, 1, 2, 3], 109),
     "eld-sbr-downsampled.m4a": (LDSBR_REASON, [0], 130),
-    "eld-sbr-truncated.m4a": (LDSBR_REASON, [0, 1, 3], 435),
+    "eld-sbr-truncated.m4a": (LDSBR_REASON + "; the analyzer loses the block whose SBR payload is cut short and withholds the two after it (5,120 samples were decoded before), so libxaac's burst in the fourth block is no longer compared", [0, 1], 327),
     "eld-sbr-unfilled-bands.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4], 232),
     "er-lc-tns-pulse.m4a": ("libxaac's 16-bit path for TNS filters in one channel (ixheaacd_tns_decode_coef, ixheaacd_tns_parcor_lpc_convert and ixheaacd_tns_ar_filter in ixheaacd_pns_js_thumb.c): "
                             "the filter's coefficients are 16 bits, and the all-pole filter of order 8 amplifies their rounding, where the analyzer filters with the standard's real values", [3], 40),
@@ -250,16 +251,20 @@ HE960_RMS_LSB = 2.0
 HE960_MAX_LSB = 25
 HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and FDK AAC 2.0.2 agree with each other and differ from the analyzer by 0.2 % to 0.5 % of the signal's RMS (the 34 bands libxaac maps to 20, docs/formats/aac.md); the cause of the rest is unverified"
 PAIR = "hand-built SBR data of a channel pair (or parametric stereo over a mono core), whose envelopes start at 12 and do not vary: the second channel of libxaac's output is about four times as loud as the analyzer's (the first channel agrees within 1 LSB RMS), and FDK AAC 2.0.2's two channels equal each other at levels between the two; the mono files of the same model agree within 1 LSB (sbr-960-crossover, sbr-crossover-rises), and so do FFmpeg and the analyzer at 1,024 samples; the cause is unverified"
-PS_ONSET = "the block where parametric stereo starts (the 54th, half way): 28 samples within 120 differ by 15 to 57 LSB, the stereo image's change at the start of the data differing by what libxaac's interpolation does in that block; the rest of the file is within 1 LSB"
 LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
+# Streams the analyzer writes no samples for: every raw data block holds SBR data and the stream has no SBR header, so each block is before the first header and withheld
+# (docs/formats/aac.md, "Unusable SBR data"), where libxaac upsamples the core.
+WITHHELD_THROUGHOUT = {f"al960_sbr_qmf_{rate}_1.mp4": "no SBR header in the stream: every block is withheld, so there is nothing to compare" for rate in (32, 44, 48)}
 HE960 = {
     "sbr-960-stereo.m4a": (PAIR, 30, 400), "ps-960.m4a": (PAIR, 10, 50), "sbr-960-crossover.m4a": None, "sbr-crossover-rises.m4a": None, "implicit-sbr.m4a": (PAIR, 5, 80),
     **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
-    **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
-    **{f"al960_sbr_ps_0{n}.mp4": (PS_ONSET, HE960_RMS_LSB, 60) for n in (0, 1, 2, 4, 5)},
-    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 10, 100) for rate in (32, 44, 48) for n in (1, 2)},
-    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 9, 120),
-    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 25, 260),
+    # The block where parametric stereo starts (half way) is withheld until its ps_data codes across frequency (docs/formats/aac.md, "Unusable SBR data"), so the 28 samples of it that differed by 15 to 57
+    # LSB from libxaac's interpolation are no longer compared: these files agree within the default bounds.
+    **{f"al960_sbr_ps_0{n}.mp4": None for n in (0, 1, 2, 4, 5)},
+    # The frames before the first SBR header are withheld, so the RMS is taken over the half of the file with SBR,, which weights the libxaac difference more than the whole file did: bounds 13 (measured 10.1 to 12.9).
+    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 13, 100) for rate in (32, 44, 48) for n in (1, 2)},
+    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 13, 120),
+    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 29, 260),
 }
 
 # The files FFmpeg's decoder decodes nothing of (observed with FFmpeg 8.0.1), each with the reason. The stale-entry rule of docs/development.md holds both ways: a file in the table
@@ -341,6 +346,7 @@ DIFFERENCES = {
     "sbr-in-three-blocks.aac": ("absolute ranges", "raw data blocks with SBR data in a stream whose first block holds none, so that it stays AAC LC: FFmpeg reads the SBR data of the first of them (its output differs in that block and the next), where the analyzer decodes the core "
                                            "(the first block decides, aac.sbr-data-sparse); the file's own peak is 7.7e-6 of full scale, so the design's absolute bounds hold it, with the later blocks within them (1e-5)"),
     "sbr-in-all-but-first-block.aac": ("absolute ranges", "SBR data in every block but the first, which decides: the stream stays AAC LC at the core rate, and FFmpeg's output differs in every block that holds SBR data (all but the first); the file's own peak is 7.7e-6 of full scale, so the design's absolute bounds hold it"),
+    "sbr-lc-decided-broken-grid.aac": ("absolute ranges", "SBR payloads in every block but the first, which decides: the stream stays AAC LC at the core rate and the analyzer never uses a payload (the sixth one's grid breaks a rule, and no block is lost), where FFmpeg reads the SBR data from the second block on and its output differs in the blocks before the one whose grid breaks a rule (the second to the fifth)"),
     "sbr-in-frames-failing-crc.aac": ("samples", "SBR data in frames that all fail their CRC: the analyzer takes no evidence from them and stays AAC LC at the core rate; FFmpeg checks no CRC and decodes HE-AAC at twice "
                                                  "the rate, so it has twice the samples and the ones both have differ"),
 }
@@ -361,11 +367,12 @@ DIFFERENCE_RANGES = {
     "sbr-in-one-block.aac": [[4096, 6144]],
     "sbr-in-three-blocks.aac": [[1024, 3072]],
     "sbr-in-all-but-first-block.aac": [[1024, 10240]],
+    "sbr-lc-decided-broken-grid.aac": [[1024, 6144]],
     "corrupt-soft.aac": [[10240, 12288]],
 }
 # The first position of FFmpeg's output at the coded stage for the files whose output differs too much for find_start to find it (it searches, and an entry's differences would
 # make it settle on another alignment): 0 for ADTS.
-DIFFERENCE_START = {"sbr-in-one-block.aac": 0, "sbr-in-three-blocks.aac": 0, "sbr-in-all-but-first-block.aac": 0, "stereo-tool-order.aac": 0, "window-sequences-invalid.aac": 0}
+DIFFERENCE_START = {"sbr-in-one-block.aac": 0, "sbr-in-three-blocks.aac": 0, "sbr-in-all-but-first-block.aac": 0, "sbr-lc-decided-broken-grid.aac": 0, "stereo-tool-order.aac": 0, "window-sequences-invalid.aac": 0}
 
 
 def conformance_files(cache):
@@ -472,24 +479,29 @@ def libxaac_rms(mine, values, channels, lag):
     return (math.sqrt(total / count) if count else 0.0), largest
 
 
-def libxaac_difference(mine, values, channels, lag, first=0):
+def libxaac_difference(mine, values, channels, lag, first=0, runs=None):
     """The blocks of 1,024 samples where the analyzer's floats, rounded to 16 bits, differ from libxaac's samples by more than LIBXAAC_MAX_LSB, and the largest difference over the file
-    (the samples where either side is at full scale left out, as compare_pcm.py leaves them)."""
+    (the samples where either side is at full scale left out, as compare_pcm.py leaves them). The blocks are those of the stream's positions: runs (the PCM description's
+    [position, length] of what the analyzer wrote) places each run of floats, where it withholds or loses frames."""
     blocks = set()
     largest = 0
-    for position in range(max(lag, first), len(mine) // channels):
-        source = position - lag
-        if source * channels + channels > len(values):
-            break
-        for c in range(channels):
-            analyzer = mine[position * channels + c] * 32768.0
-            reference = values[source * channels + c]
-            if abs(analyzer) >= 32767.0 or abs(reference) >= 32767:
-                continue
-            difference = abs(math.floor(analyzer + 0.5) - reference)
-            largest = max(largest, difference)
-            if difference > LIBXAAC_MAX_LSB:
-                blocks.add(position // 1024)
+    offset = 0
+    for run_position, length in runs or [[0, len(mine) // channels]]:
+        for index in range(max(lag, first, run_position) - run_position, length):
+            position = run_position + index
+            source = position - lag
+            if source * channels + channels > len(values):
+                break
+            for c in range(channels):
+                analyzer = mine[(offset + index) * channels + c] * 32768.0
+                reference = values[source * channels + c]
+                if abs(analyzer) >= 32767.0 or abs(reference) >= 32767:
+                    continue
+                difference = abs(math.floor(analyzer + 0.5) - reference)
+                largest = max(largest, difference)
+                if difference > LIBXAAC_MAX_LSB:
+                    blocks.add(position // 1024)
+        offset += length
     return sorted(blocks), largest
 
 
@@ -601,6 +613,16 @@ def main(argv=None):
             manifest = dump / f"{number:04d}-{path.name}.pcm.json"
             streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
             if not streams:
+                if path.name in WITHHELD_THROUGHOUT:
+                    compared += 1
+                    print(f"ok   {path.name} ({WITHHELD_THROUGHOUT[path.name]})")
+                elif path.name in HE960:
+                    failed += 1
+                    print(f"FAIL {path.name}: listed in HE960, but the analyzer writes no samples for it")
+                continue
+            if path.name in WITHHELD_THROUGHOUT:
+                failed += 1
+                print(f"FAIL {path.name}: listed in WITHHELD_THROUGHOUT, but the analyzer writes samples for it")
                 continue
             decoded += 1
             stream = streams[0]
@@ -620,7 +642,14 @@ def main(argv=None):
                     continue
                 # The conformance streams' output starts together (the coded stage), where a short or periodic file's search would find another alignment.
                 lag = 0 if path.name.startswith("al960_") else find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (0, 220))
-                rms, largest = libxaac_rms(mine, values, channels, lag)
+                # Where the analyzer withholds frames (before the first SBR header, after a gap) libxaac writes the core's upsampled output: each run the analyzer writes is compared at its own position.
+                rms, largest = 0.0, 0
+                offset = 0
+                for position, length in stream.get("runs") or [[0, len(mine) // channels]]:
+                    part = mine[offset * channels:(offset + length) * channels]
+                    run_rms, run_largest = libxaac_rms(part, values, channels, lag - position)
+                    rms, largest = max(rms, run_rms), max(largest, run_largest)
+                    offset += length
                 reason, rms_bound, max_bound = HE960[path.name] or (None, HE960_RMS_LSB, HE960_MAX_LSB)
                 compared += 1
                 if rms > rms_bound or largest > max_bound:
@@ -673,7 +702,7 @@ def main(argv=None):
                                                exclude_first=path.name in LIBXAAC_ER_FIRST_BLOCK)
                     if path.name in LIBXAAC_ER_DIFFERENCES:
                         reason, expected_blocks, expected_largest = LIBXAAC_ER_DIFFERENCES[path.name]
-                        blocks, largest = libxaac_difference(mine, values, channels, lag, 0)
+                        blocks, largest = libxaac_difference(mine, values, channels, lag, 0, stream.get("runs"))
                         if not found2:
                             failed += 1
                             print(f"FAIL {path.name}: listed in LIBXAAC_ER_DIFFERENCES, but libxaac agrees")
@@ -814,7 +843,7 @@ def main(argv=None):
                     outcome2, found2 = compare(manifest, pcm, channels, lag, ["--skip-full-scale", "--max-lsb", str(LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16", exclude_first=first_kbd)
                     if path.name in LIBXAAC_DIFFERENCES:
                         reason, expected_blocks, expected_largest = LIBXAAC_DIFFERENCES[path.name]
-                        blocks, largest = libxaac_difference(mine, values, channels, lag, FIRST_BLOCK if first_kbd else 0)
+                        blocks, largest = libxaac_difference(mine, values, channels, lag, FIRST_BLOCK if first_kbd else 0, stream.get("runs"))
                         if found2 is None:
                             problems.append("listed in LIBXAAC_DIFFERENCES, but libxaac agrees")
                         elif blocks != expected_blocks or largest > expected_largest:
