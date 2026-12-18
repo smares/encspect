@@ -895,6 +895,9 @@ def guessenc_frames_differ(path, manifest, counted, ours):
         return "observed (mp3guessenc as pinned): it leaves out the file's last frame, whose channel mode and emphasis differ from the others; the cause is not checked"
     if manifest.get("gaps"):
         return "mp3guessenc reads the bit reservoir anew after data it resyncs over"
+    protected = manifest.get("encoder", {}).get("protected_frames")
+    if protected and counted == ours - len(protected):
+        return "mp3guessenc leaves out the frame whose CRC fails"
     for code in sorted(codes & set(GUESSENC_READS_OTHERWISE)):
         return GUESSENC_READS_OTHERWISE[code]
     if counted == ours:
@@ -1203,6 +1206,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-length-escape": ("FhG (l3enc or fastenc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-core-crc-fails": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-extended-data": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-header-extra-2": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-patch-field": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
