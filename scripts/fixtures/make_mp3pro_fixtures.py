@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 
+import make_mpeg_fixtures as mpeg
 import mp3pro_elements as pro
 import stream_stats
 
@@ -201,6 +202,43 @@ def derive(fixture):
     return bytes(data), frames
 
 
+# The frame whose core CRC-16 fails in "core-crc-fails": the frame after it codes its envelopes across frequency, so the band replication's own span ends there and only the core's
+# dependent span (the frame and the three after it) reaches the frame 81; the file keeps 84 frames so that the frame is written.
+CORE_CRC_FRAME = 78
+CORE_CRC_FRAMES = 84
+
+
+def core_crc_fails():
+    """The source's first CORE_CRC_FRAMES frames with the core CRC-16 of frame CORE_CRC_FRAME stored and wrong. The source's frames are unprotected, so the 2 bytes of the CRC come out of
+    the frame's own bytes: pro.grow first makes room (zero bytes) in the bit reservoir after the element of an earlier frame, up to the end of the frame's bytes, which no main data uses
+    then, and the frame loses those 2 bytes at its end."""
+    source = truncated(SOURCE, CORE_CRC_FRAMES)
+    data = bytearray(source)
+    frames = pro.frames_of(source)
+    segments = pro.segments_of(source, frames)
+    position, areas = 0, []
+    for offset, length in frames:
+        side = 9 if (data[offset + 3] >> 6) == 3 else 17
+        areas.append((position, offset + 4 + side, length - 4 - side))
+        position += length - 4 - side
+    end = areas[CORE_CRC_FRAME][0] + areas[CORE_CRC_FRAME][2]
+    place_of = {file + q: stream + q for stream, file, size in areas for q in range(size)}
+    candidates = [k for k in range(CORE_CRC_FRAME + 1) if place_of[pro.element_of(source, segments[k])["positions"][-1]] + 1 <= end - 2]
+    k = candidates[-1]
+    element = pro.element_of(source, segments[k])
+    count = end - (place_of[element["positions"][-1]] + 1)
+    pro.grow(data, frames, element, count)
+    offset, length = frames[CORE_CRC_FRAME]
+    side = 9 if (data[offset + 3] >> 6) == 3 else 17
+    header = bytearray(data[offset : offset + 4])
+    header[1] &= 0xFE
+    side_info = bytes(data[offset + 4 : offset + 4 + side])
+    crc = mpeg.crc16(bytes(header[2:4]) + side_info) ^ 1
+    area = bytes(data[offset + 4 + side : offset + length - 2])
+    data[offset : offset + length] = bytes(header) + crc.to_bytes(2, "big") + side_info + area
+    return bytes(data), frames
+
+
 def joined(start, count):
     """The source's first FRAMES frames, then `count` frames of the mono file from its frame `start` on."""
     first, second = truncated(SOURCE), MONO.read_bytes()
@@ -349,6 +387,12 @@ def main():
         keeps = fixture.get("keeps_signature", True)
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
         write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
+    data, frames = core_crc_fails()
+    change = f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
+    description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
+                   "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). "
+                   "The mp3PRO element of the next frame codes across frequency, so the band replication's own span after a failed checksum ends there, and the core's dependent span reaches three frames after the frame.")
+    write(PREFIX + "core-crc-fails", data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected and its CRC-16 wrong."))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."

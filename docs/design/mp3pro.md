@@ -402,7 +402,7 @@ Per stream beside the core stage: per channel a slot buffer of 26 slots of 64 co
 
 ### Acceptance bar (the lead, 2026-12-09 and 2026-12-15)
 
-- **The core** is treated as for plain MP3: it is Encspect's MPEG decoder's, its precision differences from Musicmatch 10's core are accepted, and it is not changed to match.
+- **The core** is treated as for plain MP3: it is Encspect's MPEG decoder's, its differences from Musicmatch 10's output at the core's level are accepted, and it is not changed to match.
 - **The band replication layer** is held to 1 to 2 LSB of Musicmatch 10 on real encoder files, frame by frame, after clipping and alignment.
 - **Sorting a frame above 2 LSB:** the comparison runs Encspect's decode again with the core's output scaled by 1 + 2^-21 and by 1 − 2^-21 (a change far below 1 LSB of 16-bit audio). A frame whose output moves under that perturbation by at least its difference from the reference is core-sensitive and counts as core precision; any other frame above 2 LSB is a listed residual with its cause, or a defect to fix. Frames where the band replication gain reaches its cap fall under the first rule.
 - **Damaged input:** group 2 under the same rule; groups 1 and 3 by design, listed. The fuzz harness's 95 group-2 inputs at 3 to 10 LSB that the prototype left untraced were sorted by the same perturbation test on the prototype ([Residuals known from the prototype](#residuals-known-from-the-prototype)); step 3 repeats the sort on Encspect's decoder and records it in [development.md](../development.md).

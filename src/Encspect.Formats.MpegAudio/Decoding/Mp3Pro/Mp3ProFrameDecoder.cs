@@ -164,7 +164,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool isCrcSpan = Span(ref _crc, record, isActive);
         if (failsCrc)
         {
-            _crc.Begin(0);
+            // A failed core CRC-16 gives the core's dependent span, which reaches 770 samples into the third frame after it; an element's CRC has no minimum.
+            _crc.Begin(frame.FailsChecksum ? 3 : 0);
         }
 
         if (isActive && _pseudo is not null)
