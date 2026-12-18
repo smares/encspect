@@ -21,8 +21,10 @@
   "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
   "tests/fixtures/aac/adts/sbr-cut-before-header.report.json",
   "tests/fixtures/aac/adts/sbr-data-invalid.report.json",
+  "tests/fixtures/aac/adts/sbr-first-and-last-invalid.report.json",
   "tests/fixtures/aac/adts/sbr-fixvar-resolutions.report.json",
   "tests/fixtures/aac/adts/sbr-header-recovered.report.json",
+  "tests/fixtures/aac/adts/sbr-header-repeated-unbuildable.report.json",
   "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
   "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
   "tests/fixtures/aac/adts/sbr-in-all-but-first-block.report.json",
@@ -32,8 +34,11 @@
   "tests/fixtures/aac/adts/sbr-in-one-block.report.json",
   "tests/fixtures/aac/adts/sbr-in-three-blocks.report.json",
   "tests/fixtures/aac/adts/sbr-in-truncated-frame.report.json",
+  "tests/fixtures/aac/adts/sbr-lc-decided-broken-grid.report.json",
   "tests/fixtures/aac/adts/sbr-past-fill.report.json",
+  "tests/fixtures/aac/adts/sbr-ps-cut-before-header.report.json",
   "tests/fixtures/aac/adts/sbr-too-many-patches.report.json",
+  "tests/fixtures/aac/adts/sbr-two-elements.report.json",
   "tests/fixtures/aac/apple-he-m4a-cbr-mono44.report.json",
   "tests/fixtures/aac/apple-he-m4a-cbr-st44.report.json",
   "tests/fixtures/aac/apple-hev2-adts-cbr-st44.report.json",
@@ -125,6 +130,17 @@
   "tests/fixtures/mp4/sbr-signaled-absent.report.json"
  ],
  "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "ADTS",
+    "Statistics"
+   ],
+   "name": "Lost Samples",
+   "goldens": [
+    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json"
+   ]
+  },
   {
    "scope": "node",
    "parent": [
@@ -258,6 +274,20 @@
    "goldens": [
     "tests/fixtures/aac/adts/sbr-cut-before-header.report.json",
     "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json"
+   ]
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "Lost Samples",
+   "goldens": [
+    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
    ]
   },
   {
@@ -501,6 +531,16 @@
     "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
     "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
     "tests/fixtures/mp4/eld-sbr-truncated.decode.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "lostSamples"
+   ],
+   "goldens": [
+    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
+    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
    ]
   }
  ]
