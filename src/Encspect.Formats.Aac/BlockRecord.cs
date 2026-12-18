@@ -145,6 +145,9 @@ internal static class BlockRecord
 
     // A single channel or channel pair element with no SBR payload after it: a stream decoded with SBR loses the block.
     public const int BlockMissingSbr = 16;
+
+    // The same before the stream's first accepted SBR header: the decoder withholds the block, as it does a payload before the first header.
+    public const int BlockNoSbrWithheld = 32;
 }
 
 // The slots of the block being read, in an array of the reader's own that the block log copies into the buffers the session lends.

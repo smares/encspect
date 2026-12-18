@@ -113,15 +113,10 @@
   "tests/fixtures/mp4/eld-sbr-unfilled-bands.report.json",
   "tests/fixtures/mp4/explicit-sbr-implicit-ps.report.json",
   "tests/fixtures/mp4/he-aac-backward.decode.json",
-  "tests/fixtures/mp4/he-aac-backward.report.json",
   "tests/fixtures/mp4/he-aac-hierarchical.decode.json",
-  "tests/fixtures/mp4/he-aac-hierarchical.report.json",
   "tests/fixtures/mp4/he-aac-mono.decode.json",
-  "tests/fixtures/mp4/he-aac-mono.report.json",
   "tests/fixtures/mp4/he-aac-v2-backward.decode.json",
-  "tests/fixtures/mp4/he-aac-v2-backward.report.json",
   "tests/fixtures/mp4/he-aac-v2-hierarchical.decode.json",
-  "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json",
   "tests/fixtures/mp4/implicit-ps.report.json",
   "tests/fixtures/mp4/implicit-sbr.report.json",
   "tests/fixtures/mp4/ps-34-bands.report.json",
@@ -153,7 +148,6 @@
    ],
    "name": "Lost Samples",
    "goldens": [
-    "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.report.json",
     "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
     "tests/fixtures/aac/adts/sbr-in-first-block-only.report.json",
     "tests/fixtures/aac/adts/sbr-in-first-three-blocks.report.json"
@@ -305,12 +299,7 @@
    ],
    "name": "Lost Samples",
    "goldens": [
-    "tests/fixtures/mp4/eld-sbr-truncated.report.json",
-    "tests/fixtures/mp4/he-aac-backward.report.json",
-    "tests/fixtures/mp4/he-aac-hierarchical.report.json",
-    "tests/fixtures/mp4/he-aac-mono.report.json",
-    "tests/fixtures/mp4/he-aac-v2-backward.report.json",
-    "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json"
+    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
    ]
   },
   {
@@ -668,11 +657,6 @@
     "tests/fixtures/mp4/eld-sbr-truncated.report.json",
     "tests/fixtures/mp4/eld-sbr-unfilled-bands.report.json",
     "tests/fixtures/mp4/explicit-sbr-implicit-ps.report.json",
-    "tests/fixtures/mp4/he-aac-backward.report.json",
-    "tests/fixtures/mp4/he-aac-hierarchical.report.json",
-    "tests/fixtures/mp4/he-aac-mono.report.json",
-    "tests/fixtures/mp4/he-aac-v2-backward.report.json",
-    "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json",
     "tests/fixtures/mp4/implicit-ps.report.json",
     "tests/fixtures/mp4/implicit-sbr.report.json",
     "tests/fixtures/mp4/ps-34-bands.report.json",

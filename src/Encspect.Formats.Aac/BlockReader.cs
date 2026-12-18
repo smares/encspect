@@ -346,8 +346,10 @@ internal sealed partial class BlockReader
             }
         }
 
-        // A block with an element that has no SBR payload is one a stream decoded with SBR loses (docs/design/mp3pro.md, "Sharing with AAC's SBR"); the ER syntaxes put theirs elsewhere and are left out.
-        bool missingSbr = _tally is not null && !_setup.IsEr && _hasChannelElement && !_hasAnyPayload;
+        // A block with an element and no SBR payload anywhere is one a stream decoded with SBR loses once a header has been accepted (docs/design/mp3pro.md, "Sharing with AAC's SBR"), and
+        // withholds before that, as it does a payload that comes before the first header; the ER syntaxes put their payloads elsewhere and are left out.
+        bool noSbr = _tally is not null && !_setup.IsEr && _hasChannelElement && !_hasAnyPayload;
+        bool missingSbr = noSbr && _sbr.Values.Any(h => h.Bands is not null);
         if (missingSbr)
         {
             _blockSbrLost = true;
@@ -355,7 +357,7 @@ internal sealed partial class BlockReader
 
         if (_store is not null)
         {
-            _store.Flags = (missingSbr ? BlockRecord.BlockMissingSbr : 0) | (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);
+            _store.Flags = (missingSbr ? BlockRecord.BlockMissingSbr : noSbr ? BlockRecord.BlockNoSbrWithheld : 0) | (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);
         }
 
         return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure);

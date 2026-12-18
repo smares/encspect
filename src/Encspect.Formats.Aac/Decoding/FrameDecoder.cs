@@ -494,7 +494,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
             }
 
-            bool isUnusable = !slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld;
+            bool isUnusable = (!slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld) || (kind != BlockRecord.KindLfe && (record[BlockRecord.BlockFlags] & BlockRecord.BlockNoSbrWithheld) != 0);
             if (isUnusable)
             {
                 withheld = true;

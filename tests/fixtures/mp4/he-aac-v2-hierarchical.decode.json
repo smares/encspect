@@ -2,7 +2,11 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 0
+      "decodedSamples": 0,
+      "withheldSamples": 61440,
+      "withheldReasons": {
+        "afterGap": 61440
+      }
     }
   ],
   "findings": []
