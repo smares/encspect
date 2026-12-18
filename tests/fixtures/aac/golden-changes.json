@@ -513,16 +513,6 @@
   },
   {
    "scope": "stream",
-   "fields": [
-    "lostSamples"
-   ],
-   "goldens": [
-    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
-    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
-   ]
-  },
-  {
-   "scope": "stream",
    "array": "categorySeries",
    "name": "SBR Decisions"
   }
@@ -542,6 +532,16 @@
     "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
     "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
     "tests/fixtures/mp4/eld-sbr-truncated.decode.json"
+   ]
+  },
+  {
+   "scope": "stream",
+   "fields": [
+    "lostSamples"
+   ],
+   "goldens": [
+    "tests/fixtures/aac/adts/sbr-header-unbuildable.report.json",
+    "tests/fixtures/mp4/eld-sbr-truncated.report.json"
    ]
   }
  ]
