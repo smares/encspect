@@ -8,13 +8,13 @@ namespace Encspect.Tests.Formats.Ac3;
 // out as withheld samples ("checksum failed") while the verification and the findings stay as they are and the decoded PCM is the frame's as decoded, except for an E-AC-3 syncframe, whose blocks are written as silence.
 public class Ac3DamagedUnitsTests
 {
-    // The failed frames (or program frames) and the samples withheld: each failed frame's own and the 256 after it.
+    // The failed frames (or program frames) and the samples withheld: each failed frame's own and the 256 after it, and for an E-AC-3 syncframe the 1,024 before it that its transient data could have rewritten.
     public static TheoryData<string, int, long> Names => new()
     {
         { "ac3/crc-damaged.ac3", 2, 2 * (1536 + 256) },
         { "ac3/substreams-dependent-crc.eac3", 1, 1536 + 256 },
         { "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3", 2, 2 * (1536 + 256) },
-        { "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 1, 1536 + 256 },
+        { "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 1, 1024 + 1536 + 256 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, bool measure = true)
@@ -134,7 +134,7 @@ public class Ac3DamagedUnitsTests
     // frame's blocks are written as silence, Annex E 3.2): the frame's samples are exactly zero in both channels, also where a correction of the frame before, with data that is intact,
     // reaches into it (frame 4's left transient lies 1,616 samples in, inside frame 5, and its correction would write 7,078 to 7,760); the frame's own transient data is not used, and
     // the 1,024 samples before the frame, which it could have rewritten, are withheld whatever its damaged fields state; the corrections that copy from the frame are withheld too. The
-    // same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block after it. The counts are pins; their floor is derived from the layout (the reach before
+    // same file without the data (eac3-signal-transient-off) withholds exactly the frame, the block after it and the reach before it. The counts are pins; their floor is derived from the layout (the reach before
     // the frame, the frame, the block after it).
     [Theory]
     [InlineData(5, 4603)]
@@ -162,7 +162,7 @@ public class Ac3DamagedUnitsTests
         (_, string undamagedPcm) = Run(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/eac3-signal-transient.eac3")), measure: false);
 
         Assert.Equal(1, measured.Streams[0].Verification!.Checksums.Single().Failed);
-        Assert.Equal(1536 + 256, off.Streams[0].Measurements!.WithheldSamples);
+        Assert.Equal(1024 + 1536 + 256, off.Streams[0].Measurements!.WithheldSamples);
         long withheld = measured.Streams[0].Measurements!.WithheldSamples;
         Assert.True(withheld > 1536 + 256, $"{withheld} samples withheld");
         Assert.True(withheld >= 1024 + 1536 + 256, $"{withheld} samples withheld");
@@ -229,7 +229,8 @@ public class Ac3DamagedUnitsTests
             }
         }
 
-        Assert.Equal(2, silenced.Count);
+        // The program's channels are front left, front right, front center, low-frequency effects, side left, side right, back left, back right: the dependent frame carries the back pair.
+        Assert.Equal([6, 7], silenced);
     }
 
     // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'

@@ -1,12 +1,12 @@
 {
   "measurements": {
     "status": "complete",
-    "samples": 22784,
+    "samples": 21760,
     "firstPosition": 0,
     "lostSamples": 0,
-    "withheldSamples": 1792,
+    "withheldSamples": 2816,
     "withheldReasons": {
-      "checksumFailed": 1792
+      "checksumFailed": 2816
     },
     "gaps": 1,
     "sampleRate": 48000,
@@ -354,14 +354,14 @@
         "perChannel": [-12.4, -12.4]
       },
       "dcOffset": {
-        "value": 0.050142,
+        "value": 0.069473,
         "unit": "%",
-        "perChannel": [0.050142, 0.029384]
+        "perChannel": [0.056767, 0.069473]
       },
       "dcOffsetLevel": {
-        "value": -66,
+        "value": -63.2,
         "unit": "dBFS",
-        "perChannel": [-66, -70.6]
+        "perChannel": [-64.9, -63.2]
       },
       "clipping": {
         "minimumRunLength": 3,
@@ -472,8 +472,8 @@
       "columns": 12,
       "channels": 2,
       "unit": "16-bit sample codes",
-      "minimum": "sha256:92d261c1253b9a1f43ccc7870ff40f3cd70ddb3ed2370f8dc75dbdc48073ff86",
-      "maximum": "sha256:7bd338e746151f38a8d64ff91328bb6a7fc1214208b7f897778bee6827aead0f"
+      "minimum": "sha256:d5df072ea6e3edc53c3f9237279998368fad4210e9d07bc5c2b90cd2522fa718",
+      "maximum": "sha256:fa9241799d00f99eb58c4119e8a4fb7bb09dddd8bd76736274035e27c192dcdc"
     }
   },
   "findings": []

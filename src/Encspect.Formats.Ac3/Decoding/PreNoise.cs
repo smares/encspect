@@ -93,9 +93,9 @@ internal sealed class PreNoise
     public void Add(int channel, long location, int length, bool isDamaged = false) => _pending.Add((channel, location, length, isDamaged));
 
     // The positions [first, end) of the channels (output slots) a syncframe whose own CRC failed writes as silence (Annex E 3.2): no correction writes into them, so they stay zero.
-    // Its transient data is not used, so the corrections it would have made are not (withholdReach, where the stream uses the processing): the earlier samples they could have
+    // Its transient data is not used, so the corrections it would have made are not (always, whether or not the stream uses the processing): the earlier samples they could have
     // rewritten, the Reach samples before the frame, differ from a decode that uses the data and are withheld, whatever the damaged data states.
-    public void MarkSilenced(IEnumerable<int> channels, long first, long end, bool withholdReach)
+    public void MarkSilenced(IEnumerable<int> channels, long first, long end)
     {
         foreach (int channel in channels)
         {
@@ -105,7 +105,7 @@ internal sealed class PreNoise
             }
         }
 
-        if (withholdReach && _withhold is not null && _damaged.Count < MaxRanges)
+        if (_withhold is not null && _damaged.Count < MaxRanges)
         {
             long start = Math.Max(0, first - Reach);
             _damaged.Add((start, first));

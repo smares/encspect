@@ -180,7 +180,7 @@ public class PreNoiseTests
         var output = new float[signal.Length];
         var spans = new List<(long First, long Samples)>();
         var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples) => spans.Add((first, samples)));
-        pre.MarkSilenced([0], 4608, 6144, withholdReach: true);
+        pre.MarkSilenced([0], 4608, 6144);
         for (int at = 0; at < signal.Length; at += 256)
         {
             pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
@@ -200,7 +200,7 @@ public class PreNoiseTests
         float[] signal = Signal(2048);
         var spans = new List<(long First, long Samples)>();
         var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
-        pre.MarkSilenced([0], 512, 2048, withholdReach: true);
+        pre.MarkSilenced([0], 512, 2048);
         for (int at = 0; at < signal.Length; at += 256)
         {
             pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
@@ -224,7 +224,7 @@ public class PreNoiseTests
 
         var output = new float[signal.Length];
         var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { });
-        pre.MarkSilenced([0], 4608, 6144, withholdReach: false);
+        pre.MarkSilenced([0], 4608, 6144);
         // The transient at 4700 lies in block 18, so pn = 4700 - 17 * 256 = 348 and the correction writes [4046, 4700), 92 samples of it inside the silenced frame.
         pre.Add(0, 4700, 50);
         for (int at = 0; at < signal.Length; at += 256)
@@ -235,5 +235,30 @@ public class PreNoiseTests
         pre.Flush();
         Assert.NotEqual(signal[4100..4600], output[4100..4600]);
         Assert.All(output[4608..6144], x => Assert.Equal(0f, x));
+    }
+
+    // The reach stops at a gap: a run that starts after one begins at its first sample, and the reach before a silenced frame two blocks into it is clipped there.
+    [Fact]
+    public void The_reach_before_a_silenced_frame_stops_at_a_gap()
+    {
+        float[] signal = Signal(2048);
+        var spans = new List<(long First, long Samples)>();
+        var pre = new PreNoise(1, (first, planar, length) => { }, _ => { }, (first, samples) => spans.Add((first, samples)));
+        for (int at = 0; at < 1024; at += 256)
+        {
+            pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
+        }
+
+        pre.Flush();
+        pre.MarkSilenced([0], 6144, 7680);
+        for (int at = 5632; at < 7680; at += 256)
+        {
+            pre.Append(at, signal.AsSpan(at - 5632, 256).ToArray(), 256);
+        }
+
+        pre.Flush();
+        Assert.Equal(512, spans.Sum(x => x.Samples));
+        Assert.Equal(5632, spans.Min(x => x.First));
+        Assert.Equal(6144, spans.Max(x => x.First + x.Samples));
     }
 }

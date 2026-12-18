@@ -111,8 +111,6 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         var present = new HashSet<int>();
         var transients = new List<(int Id, int Slot, long Location, int Length)>();
         var silencedIds = new HashSet<int>();
-        var silencedSlots = new List<int>();
-        bool usesPreNoise = false;
         var lastOwner = new Dictionary<int, int>();
         // Each substream's records are read in turn; the slots of the unit's blocks expect every substream that has a frame in it.
         for (int i = 0; i < blocks; i++)
@@ -156,11 +154,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
                 // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state is kept, but its transient data is not applied.
                 _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
                 silencedIds.Add(id);
-                silencedSlots.AddRange(slots.Where(slot => slot >= 0));
             }
 
             substream.DecodeUnit(ref r, frame.FirstSample, blocks);
-            usesPreNoise |= substream.Transients.Count > 0;
             foreach ((int channel, int location, int length) in substream.Transients)
             {
                 if (channel < slots.Length && slots[channel] >= 0)
@@ -187,10 +183,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
         }
 
-        _usesPreNoise |= usesPreNoise;
         if (silencedIds.Count > 0)
         {
-            (_pre ??= NewPreNoise()).MarkSilenced(silencedSlots, frame.FirstSample, frame.FirstSample + frame.Samples, _usesPreNoise);
+            (_pre ??= NewPreNoise()).MarkSilenced(SilencedSlots(lastOwner, silencedIds), frame.FirstSample, frame.FirstSample + frame.Samples);
         }
 
         // A substream with no frame in this unit has lost its overlap.
@@ -207,6 +202,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         long first = Math.Max(frame.FirstSample, _withheldUntil);
         return (int)Math.Max(0, frame.Samples - (first - frame.FirstSample));
     }
+
+    // The output slots whose samples a silenced substream writes: those it still owns after the substreams of the frame that replace channels (a higher ID takes a slot over, as Deliver does).
+    internal static List<int> SilencedSlots(Dictionary<int, int> lastOwner, HashSet<int> silencedIds) => [.. lastOwner.Where(pair => silencedIds.Contains(pair.Value)).Select(pair => pair.Key)];
 
     private readonly Dictionary<int, int[]> _slotsOf = [];
 
@@ -316,7 +314,6 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     }
 
     private PreNoise? _pre;
-    private bool _usesPreNoise;
 
     private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
 
