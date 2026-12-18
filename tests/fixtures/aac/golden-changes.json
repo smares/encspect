@@ -528,6 +528,14 @@
    ]
   },
   {
+   "scope": "finding",
+   "code": "aac.sbr-payload-missing"
+  },
+  {
+   "scope": "finding",
+   "code": "aac.sbr-signaled-without-payload"
+  },
+  {
    "scope": "stream",
    "array": "categorySeries",
    "name": "SBR Decisions"
