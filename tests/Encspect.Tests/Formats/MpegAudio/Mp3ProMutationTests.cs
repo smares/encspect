@@ -95,7 +95,7 @@ public class Mp3ProMutationTests
         return framing.HasElement && framing.SegmentBits >= framing.BodyBit + 9 ? Mp3ProElement.Crc(segment, framing) is var (stored, computed) && stored != computed ? 1 : 0 : 0;
     }
 
-    private static string Apply(byte[] data, Element[] elements, bool coreIsMono, string family, bool fixCrc, int seed)
+    private static (string What, int Index, bool Changed) Apply(byte[] data, Element[] elements, bool coreIsMono, string family, bool fixCrc, int seed)
     {
         var random = new Random(1000 + seed * 7 + family.Length);
         // Elements of frames 10 and later: the first frames carry the stream's gate, which damaged-elements covers.
@@ -145,13 +145,14 @@ public class Mp3ProMutationTests
                 }
         }
 
+        bool changed = !segment.SequenceEqual(Segment(data, element));
         Store(data, element, segment);
         if (fixCrc)
         {
             FixCrc(data, element, coreIsMono);
         }
 
-        return what;
+        return (what, index, changed);
     }
 
     private static (Report Report, List<(long Position, int Length)> Written) Decode(byte[] data)
@@ -179,10 +180,10 @@ public class Mp3ProMutationTests
     public void A_mutant_decodes_without_failing_and_keeps_the_rules_of_its_damage(int source, string family, bool fixCrc, int seed)
     {
         (byte[] data, Element[] elements) = Load(Sources[source]);
-        bool coreIsMono = elements[0].IsMono;
         (Report baseline, _) = Decode(data);
+        bool coreIsMono = baseline.Streams.Single(s => s.Codec is not null).Channels == 1;
         int baselineCrcFailures = baseline.Findings.Count(f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
-        string what = Apply(data, elements, coreIsMono, family, fixCrc, seed);
+        (string what, int mutated, bool changed) = Apply(data, elements, coreIsMono, family, fixCrc, seed);
 
         (Report report, List<(long Position, int Length)> written) = Decode(data);
 
@@ -217,14 +218,16 @@ public class Mp3ProMutationTests
                 Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-element-missing");
                 Assert.True(measurements.LostSamples > 0 || measurements.WithheldSamples > 0, $"{what}: no sample counted as lost or withheld");
                 break;
-            case "flip" or "zero-byte" or "one-byte" or "ff-byte" when !fixCrc:
-                // A byte the CRC covers changed, or one past its cover: the finding appears exactly where the CRC fails.
-                Assert.Equal(crcFailures > baselineCrcFailures, Crc(data, elements[ElementOf(data, elements, what)], coreIsMono) == 1 || crcFailures > baselineCrcFailures);
+            case "flip" or "zero-byte" or "one-byte" or "ff-byte" when !fixCrc && changed:
+                // A byte inside the bits the CRC covers changed and the CRC was left as it was: the finding is raised.
+                if (Crc(data, elements[mutated], coreIsMono) == 1)
+                {
+                    Assert.True(crcFailures > baselineCrcFailures, $"{what}: no CRC finding");
+                }
+
                 break;
         }
     }
-
-    private static int ElementOf(byte[] data, Element[] elements, string what) => int.Parse(what[(what.LastIndexOf(' ') + 1)..]);
 
     [Fact]
     public void Clearing_the_header_flag_of_the_first_element_withholds_the_frames_until_the_next_header()
