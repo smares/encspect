@@ -166,7 +166,11 @@ public sealed partial class OpusParser
         private int _lastPacketSamples;
         private readonly Queue<long> _tail = new();
         private long? _firstOffset;
+        private string? _startRefusal;
+        private long? _shiftedFrom;
+        private bool _isRefused;
         private long? _offset;
+        private long? _pageOffset;
         private bool _afterGap;
         private long? _lastPosition;
         private long _lastPositionDecoded;
@@ -573,16 +577,33 @@ public sealed partial class OpusParser
                 return;
             }
 
+            // A page whose CRC fails is not trusted to say where the stream starts: libogg drops it, so the start is judged on the first page that passes.
+            if (packet.FailsChecksum && _firstOffset is null)
+            {
+                return;
+            }
+
             long offset = position - _decoded;
             if (_firstOffset is null)
             {
                 // A stream whose only position is the last one: a smaller position trims the end.
-                _firstOffset = _offset = packet.IsEndOfStream ? Math.Max(0, offset) : offset;
+                _firstOffset = _offset = _pageOffset = packet.IsEndOfStream ? Math.Max(0, offset) : offset;
                 _firstPositionField = packet.EndPositionField;
+                if (_firstOffset < 0)
+                {
+                    _startRefusal = "its first page's granule position is smaller than the samples of the packets before it, which RFC 7845 (section 4.5) requires a decoder to treat as invalid";
+                }
             }
             else if (_afterGap)
             {
+                _offset = _pageOffset = offset;
+                _shiftedFrom = null;
+            }
+            else if (offset != _offset && !packet.IsEndOfStream && offset == _shiftedFrom)
+            {
+                // Back where it was: the page before was the one that was off, which has been reported.
                 _offset = offset;
+                _shiftedFrom = null;
             }
             else if (offset != _offset && !packet.IsEndOfStream)
             {
@@ -592,12 +613,28 @@ public sealed partial class OpusParser
                 {
                     _findings.Add(Severity.Warning, "opus.end-trimming-early", field, count =>
                         $"{Count(count, "granule position", "granule positions")} before the last page {(count == 1 ? "is" : "are")} smaller than the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. RFC 7845 allows trimming the end only on the end-of-stream page (section 4.4).");
+                    _shiftedFrom = _offset;
+                    _offset = offset;
                 }
                 else
                 {
                     _findings.Add(Severity.Warning, "opus.granule-inconsistent", field, count =>
                         $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected} (RFC 7845, section 4).");
+                    // A shift is reported once: the pages after it are measured against the new offset, as libopusfile anchors each page on its own position.
+                    _shiftedFrom = _offset;
+                    _offset = offset;
                 }
+            }
+            else
+            {
+                _shiftedFrom = null;
+            }
+
+            if (!packet.IsEndOfStream)
+            {
+                // The end trimming measures the last page against the page before it, as libopusfile does: a packet that lasts no time in the decoders' count but is in
+                // the granule positions moves every later page by its samples, which the page before the last has already.
+                _pageOffset = offset;
             }
 
             _afterGap = false;
@@ -697,7 +734,8 @@ public sealed partial class OpusParser
             else
             {
                 _findings.Add(Severity.Warning, "opus.start-negative", field, _ =>
-                    $"The first granule position is {Count(-offset, "sample", "samples")} smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page, and decoders treat the stream as invalid (section 4.5).");
+                    $"The first granule position is {Count(-offset, "sample", "samples")} smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page and requires the stream to be treated as invalid (section 4.5)."
+                    + (_isRefused ? " The analyzer decodes nothing of it." : " The analyzer had begun decoding before the first position came, past its wait of 1 MiB or 4,096 packets, so it decodes the stream."));
             }
         }
 
@@ -726,7 +764,7 @@ public sealed partial class OpusParser
                 return 0;
             }
 
-            long trim = _lastPositionDecoded + offset - position;
+            long trim = _lastPositionDecoded + (_pageOffset ?? offset) - position;
             Node field = _lastPositionField ?? _parent;
             if (trim < 0)
             {

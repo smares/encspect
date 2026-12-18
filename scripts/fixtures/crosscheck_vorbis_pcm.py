@@ -53,6 +53,7 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 # packet's). Pinned, so that a change in what the analyzer withholds or decodes fails here.
 EXPECTED = {
     "vorbis-cut-last-packet.ogg": {"analyzer": [[26816, 39936]], "reference": []},
+    "vorbis-cut-mid-page.ogg": {"analyzer": [[32768, 35840]], "reference": []},
     "vorbis-end-page-repeated.ogg": {"analyzer": [], "reference": [[29696, 30720]]},
 }
 

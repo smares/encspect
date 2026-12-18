@@ -85,6 +85,12 @@ internal sealed class DecodeSession : IDecodeSession
     // Opens the decoder; a stream that cannot be decoded is reported (decode.not-possible) and the session decodes nothing.
     public void Open(IDecoder decoder)
     {
+        if (_setup.Refusal is { } refusal)
+        {
+            NotPossible(refusal);
+            return;
+        }
+
         try
         {
             _unitsPerByte = decoder.WorkPerInputByte;

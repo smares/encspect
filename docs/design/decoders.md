@@ -293,6 +293,10 @@ public sealed record DecodeSetup
 
     public required int Channels { get; init; }
 
+    // The reason the parser itself makes the stream not decodable (Opus's first page, RFC 7845 section 4.5): the session reports decode.not-possible with it and decodes
+    // nothing. Null for a stream that is decoded.
+    public string? Refusal { get; init; }
+
     // The width of a sample, which the canonical layout writes in ceil(BitsPerSample / 8) bytes. For DSD, 8, with one
     // byte of DSD per channel as one sample.
     public required int BitsPerSample { get; init; }

@@ -21574,7 +21574,7 @@
       {
         "severity": "Warning",
         "code": "opus.start-negative",
-        "message": "The first granule position is 960 samples smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page, and decoders treat the stream as invalid (section 4.5).",
+        "message": "The first granule position is 960 samples smaller than what the packets before it hold, which gives a negative start; RFC 7845 allows that only on the end-of-stream page and requires the stream to be treated as invalid (section 4.5). The analyzer decodes nothing of it.",
         "offset": 958,
         "length": 8,
         "path": [

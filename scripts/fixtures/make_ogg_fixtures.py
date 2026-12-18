@@ -147,6 +147,8 @@ def expect_stream(data, records, s):
                 if value < 255:
                     break
             gap = True
+        elif not count:
+            pass  # a page without segments changes nothing: the packet left unfinished goes on at the next page that has segments
         elif not r["flags"] & m.CONTINUED and pending is not None:
             pending, gap = None, True
         while index < count:
@@ -245,6 +247,8 @@ def hand_over(data, pages, s):
                 # libogg skips the rest of the page; the next page's continuation is an orphan as well.
                 pass
             length = 0
+        elif not present:
+            pass  # as above
         elif not r["flags"] & m.CONTINUED and pending is not None:
             pending, gap = None, True
         ends = []
@@ -440,6 +444,22 @@ def packet_spanning_pages():
     for p in pages:
         f.w.write(p)
     f.stream(0x0DD0BEEF, pages)
+    f.write()
+
+
+def empty_pages_between():
+    # The packets of packet-spanning-pages with pages of no segments between the pages of a packet: two after the first, one after each other.
+    f = Fixture("empty-pages-between")
+    comments = [b"COMMENT=" + bytes(range(65, 91)) * 48, b"TITLE=Spanning"]
+    packets, granules = speex_packets(1, [[(6, 3)] * 5] * 6, nframes=5, comments=comments)
+    pages = m.with_empty_pages(m.pages_for(0x0DD0BEF0, packets, granules, [1, 2, 2, 2, 3, 4, 5]))
+    for p in pages:
+        f.w.write(p)
+    f.stream(0x0DD0BEF0, pages)
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "speexdec's samples": "speexdec takes the -1 of a page that completes no packet as the last granule position (speexdec.c, last_granule = page_granule) and so trims the page after it by the whole granule position (observed: 7,679 samples where the pages give 9,377)"}}
+    f.description = ("A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: "
+                     "the packets continue across it, none is lost and no continuation finding is raised.")
     f.write()
 
 
@@ -1072,7 +1092,7 @@ def wideband_layer_skip():
 
 
 FIXTURES = [
-    narrowband, wideband, ultra_wideband, frames_and_stereo, stereo_parameters, multiplexed, chained, packet_spanning_pages, lacing_255,
+    narrowband, wideband, ultra_wideband, frames_and_stereo, stereo_parameters, multiplexed, chained, packet_spanning_pages, empty_pages_between, lacing_255,
     comment_edge_cases, writer_claims_differ, encoder_other_format, encoder_other_format_no_vendor, comment_empty, unknown_codec, tags_around, tag_signature_in_last_page,
     bad_crc, sequence_gap, truncated_page, missing_eos, garbage_between_pages, oggs_in_mp3, huge_lacing, continuation_errors,
     granule_errors, bos_missing, comment_invalid, header_invalid, header_bad_mode, header_short, frames_corrupt, deep_nesting,

@@ -136,6 +136,9 @@ FIXTURES = {
     "external-libopus-ambisonics-o2-stereo": ("libopus", 48000, 11, 0.5, ["audio", "176000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o3": ("libopus", 48000, 16, 0.5, ["audio", "256000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o3-stereo": ("libopus", 48000, 18, 0.5, ["audio", "288000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
+    # Discontinuous transmission (the last argument "dtx"): SILK frames of 20 ms in voice-like bursts with digital silence between them, where the encoder sends packets of no frame data. The
+    # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md). After the ambisonics entries, whose serial numbers are their indexes.
+    "external-libopus-mono-silk-dtx": ("libopus", 48000, 1, 7.5, ["voip", "16000", "20", "0", "wb", "silk", "dtx"], LIBOPUS_152, []),
 }
 
 
@@ -156,6 +159,7 @@ SERIALS = {
 }
 
 DESCRIPTIONS = {
+    "external-libopus-mono-silk-dtx": "libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.",
     "external-libopus-ambisonics-o1": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.",
     "external-libopus-ambisonics-o1-stereo": "The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.",
     "external-libopus-ambisonics-o2": "libopus 1.5.2's projection encoder (mapping family 3) on a second-order ambisonic scene of nine channels at 48 kHz, 0.5 s, 144 kbit/s, with the same two sources as the first-order file.",
@@ -185,6 +189,23 @@ for _order in ("o1", "o1-stereo", "o2", "o2-stereo", "o3", "o3-stereo"):
 
 def extension(name):
     return ".ogg" if FIXTURES[name][0].startswith(("oggenc", "aotuv", "wine", "xiph")) or "vorbis" in name else ".opus"
+
+
+def dtx_signal(rate, seconds):
+    """Mono voice-like bursts with digital silence between them, so that an encoder with discontinuous transmission stops sending: 0.8 s of the harmonics of a 140 Hz pitch with a slow
+    vibrato and a syllable rhythm, then 1.7 s of zeros, repeated."""
+    out = bytearray()
+    period = int(2.5 * rate)
+    for i in range(int(seconds * rate)):
+        at = i % period
+        value = 0.0
+        if at < int(0.8 * rate):
+            t = at / rate
+            pitch = 140 * (1 + 0.03 * math.sin(2 * math.pi * 5 * t))
+            envelope = 6000 * (0.5 + 0.5 * math.sin(2 * math.pi * 3.5 * t)) ** 0.5
+            value = envelope * sum(math.sin(2 * math.pi * pitch * k * t) / k for k in range(1, 9))
+        out += struct.pack("<h", max(-32768, min(32767, int(value))))
+    return bytes(out)
 
 
 def signal(rate, channels, seconds):
@@ -316,6 +337,8 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
         raw = varied_signal(rate, seconds, "varied" if "-varied-" in name else "bandlimited")
     elif "-pink-" in name:
         raw = pink_signal(rate, "-side-12-db" in name, seconds)
+    elif "-dtx" in name and tool == "libopus":
+        raw = dtx_signal(rate, seconds)
     elif "-ambisonics-" in name and tool == "libopus":
         raw = ambisonic_signal(rate, channels, seconds)
     else:

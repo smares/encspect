@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 170.
-- With a manifest: 170, of which without a description: 151.
+- Fixtures: 180.
+- With a manifest: 180, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (80)
+## Written by an encoder (81)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -91,6 +91,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-mono-silk-60ms-fec.expected.json), [report](external-libopus-mono-silk-60ms-fec.report.json), [decode golden](external-libopus-mono-silk-60ms-fec.decode.json).
+- [`external-libopus-mono-silk-dtx.opus`](external-libopus-mono-silk-dtx.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.
+  - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json), [report](external-libopus-mono-silk-dtx.report.json), [decode golden](external-libopus-mono-silk-dtx.decode.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
@@ -257,7 +260,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (90)
+## Origin not recorded (99)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -289,6 +292,9 @@ Back to the [index of the folders](../README.md).
 - [`deep-nesting.ogg`](deep-nesting.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
+- [`empty-pages-between.spx`](empty-pages-between.spx): Ogg Speex; origin not recorded.
+  - A Speex stream whose comment and audio packets span pages, with pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](empty-pages-between.expected.json), [report](empty-pages-between.report.json), [decode golden](empty-pages-between.decode.json).
 - [`encoder-other-format.spx`](encoder-other-format.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](encoder-other-format.expected.json), [report](encoder-other-format.report.json), [decode golden](encoder-other-format.decode.json).
@@ -349,9 +355,18 @@ Back to the [index of the folders](../README.md).
 - [`opus-cut-last-packet.opus`](opus-cut-last-packet.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-cut-last-packet.expected.json), [report](opus-cut-last-packet.report.json), [decode golden](opus-cut-last-packet.decode.json).
+- [`opus-cut-mid-page.opus`](opus-cut-mid-page.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.
+  - Alongside: [manifest](opus-cut-mid-page.expected.json), [report](opus-cut-mid-page.report.json), [decode golden](opus-cut-mid-page.decode.json).
 - [`opus-empty-first-frame.opus`](opus-empty-first-frame.opus): Ogg Opus; origin not recorded.
   - A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after it are withheld, and the frames of the same packet after that span are written.
   - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).
+- [`opus-empty-page-bad-crc.opus`](opus-empty-page-bad-crc.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet, the first of which fails its CRC. The packet that continues across that page is flagged as one on a page that fails its CRC, as if the page held bytes of it: it is decoded and written, and its output is withheld from the measurements.
+  - Alongside: [manifest](opus-empty-page-bad-crc.expected.json), [report](opus-empty-page-bad-crc.report.json), [decode golden](opus-empty-page-bad-crc.decode.json).
+- [`opus-empty-pages-between.opus`](opus-empty-pages-between.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](opus-empty-pages-between.expected.json), [report](opus-empty-pages-between.report.json), [decode golden](opus-empty-pages-between.decode.json).
 - [`opus-encoder-fields.opus`](opus-encoder-fields.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-encoder-fields.expected.json), [report](opus-encoder-fields.report.json), [decode golden](opus-encoder-fields.decode.json).
@@ -379,6 +394,12 @@ Back to the [index of the folders](../README.md).
 - [`opus-packets-corrupt.opus`](opus-packets-corrupt.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-packets-corrupt.expected.json), [report](opus-packets-corrupt.report.json), [decode golden](opus-packets-corrupt.decode.json).
+- [`opus-start-negative.opus`](opus-start-negative.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured (decode.not-possible).
+  - Alongside: [manifest](opus-start-negative.expected.json), [report](opus-start-negative.report.json), [decode golden](opus-start-negative.decode.json).
+- [`opus-start-negative-crc-failed.opus`](opus-start-negative-crc-failed.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose first audio page has a granule position smaller than its samples and fails its CRC. A page that fails its CRC does not say where the stream starts: the start is judged on the first page that passes, which is consistent, so the stream is decoded (the page's output is withheld from the measurements).
+  - Alongside: [manifest](opus-start-negative-crc-failed.expected.json), [report](opus-start-negative-crc-failed.report.json), [decode golden](opus-start-negative-crc-failed.decode.json).
 - [`opus-stereo-cbr.opus`](opus-stereo-cbr.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-stereo-cbr.expected.json), [report](opus-stereo-cbr.report.json), [decode golden](opus-stereo-cbr.decode.json).
@@ -391,6 +412,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-writer-claims-differ.opus`](opus-writer-claims-differ.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-writer-claims-differ.expected.json), [report](opus-writer-claims-differ.report.json), [decode golden](opus-writer-claims-differ.decode.json).
+- [`opus-zero-frames-packet.opus`](opus-zero-frames-packet.opus): Ogg Opus; origin not recorded.
+  - An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it count its 20 ms; the end trimming of the last page is measured against the page before it and applies.
+  - Alongside: [manifest](opus-zero-frames-packet.expected.json), [report](opus-zero-frames-packet.report.json), [decode golden](opus-zero-frames-packet.decode.json).
 - [`packet-spanning-pages.spx`](packet-spanning-pages.spx): Ogg Speex; origin not recorded.
   - No description yet.
   - Alongside: [manifest](packet-spanning-pages.expected.json), [report](packet-spanning-pages.report.json), [decode golden](packet-spanning-pages.decode.json).
@@ -439,9 +463,15 @@ Back to the [index of the folders](../README.md).
 - [`vorbis-cut-last-packet.ogg`](vorbis-cut-last-packet.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-cut-last-packet.expected.json), [report](vorbis-cut-last-packet.report.json), [decode golden](vorbis-cut-last-packet.decode.json).
+- [`vorbis-cut-mid-page.ogg`](vorbis-cut-mid-page.ogg): Ogg; origin not recorded.
+  - A Vorbis stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.
+  - Alongside: [manifest](vorbis-cut-mid-page.expected.json), [report](vorbis-cut-mid-page.report.json), [decode golden](vorbis-cut-mid-page.decode.json).
 - [`vorbis-empty-carrier.ogg`](vorbis-empty-carrier.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-empty-carrier.expected.json), [report](vorbis-empty-carrier.report.json), [decode golden](vorbis-empty-carrier.decode.json).
+- [`vorbis-empty-pages-between.ogg`](vorbis-empty-pages-between.ogg): Ogg; origin not recorded.
+  - A Vorbis stream whose packets of 300 to 900 bytes span pages, with 19 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
+  - Alongside: [manifest](vorbis-empty-pages-between.expected.json), [report](vorbis-empty-pages-between.report.json), [decode golden](vorbis-empty-pages-between.decode.json).
 - [`vorbis-encoder-fields.ogg`](vorbis-encoder-fields.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-encoder-fields.expected.json), [report](vorbis-encoder-fields.report.json), [decode golden](vorbis-encoder-fields.decode.json).

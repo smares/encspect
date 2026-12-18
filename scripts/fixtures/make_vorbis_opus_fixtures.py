@@ -31,7 +31,8 @@ VENDOR = b"Encspect fixture"
 def positions_of(page_ends, first_audio):
     out = []
     for r, ends, clean in page_ends:
-        if ends and r["granule"] != -1 and ends[-1] >= first_audio:
+        # A first position on a page that fails its CRC does not start the stream (the analyzer judges the start on the first page that passes).
+        if ends and r["granule"] != -1 and ends[-1] >= first_audio and (out or r.get("crc_ok", True)):
             out.append((ends[-1] - first_audio, r["granule"], bool(r["flags"] & m.EOS) and clean))
     return out
 
@@ -1257,9 +1258,10 @@ def opus_tags_variants():
     f.write()
 
 
-def cut_last_page(name, extension, packets, granules, cuts, serial, codec, cut_bytes):
+def cut_last_page(name, extension, packets, granules, cuts, serial, codec, cut_bytes, description=None):
     """A stream whose last page the file ends inside, so the last packet is cut (docs/design/samples-definition.md, "New fixtures")."""
     f = Fixture(name, extension)
+    f.description = description
     pages = pages_for(serial, packets, granules, cuts)
     for p in pages[:-1]:
         f.w.write(p)
@@ -1312,12 +1314,136 @@ def opus_cut_last_packet():
     cut_last_page("opus-cut-last-packet", ".opus", packets, granules, opus_cuts(len(audio)), 0x0F0F0030, "Opus", 20)
 
 
+def opus_zero_frames_packet():
+    # A code 3 packet that declares no frames (RFC 6716, section 3.4, R5) in the middle of 20 ms packets, whose page granule positions still count its 20 ms, as a muxer that
+    # replaced a packet would leave them. The decoders' count gives the packet no time, so the granule positions of the pages after it are 960 above the packets' count: the
+    # end trimming of the last page is measured against the page before it (libopusfile's way), and applies.
+    good = v.opus_packet(31, 1, [140])
+    bad = bytes([(31 << 3) | 4 | 3, 0]) + bytes(40)
+    audio = [good] * 20 + [bad] + [good] * 19
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=648)
+    for k in range(22, len(granules)):
+        granules[k] += 960
+    f = single("opus-zero-frames-packet", packets, granules, [1, 1] + [5] * 8, serial=0x0F0F0042, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it "
+                     "count its 20 ms; the end trimming of the last page is measured against the page before it and applies.")
+    f.finding("opus.packet-r5", "1 packet breaks rule R5")
+    f.finding("opus.granule-inconsistent", "1 granule position does not match the samples")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "opusinfo and ffprobe": "they take the packet's duration from its TOC byte and frame count, and libopus refuses the packet, as the findings say"}}
+    f.write()
+
+
+def opus_start_negative():
+    # The first audio page's granule position is 960 samples smaller than the samples of the packets up to it, and it is not the end-of-stream page: RFC 7845, section 4.5 makes
+    # the stream invalid, so the analyzer keeps the parse and the finding and decodes nothing (decode.not-possible), where libopus decodes the packets one by one.
+    audio = [v.opus_packet(31, 1, [140]) for _ in range(20)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, start_offset=-960)
+    f = single("opus-start-negative", packets, granules, opus_cuts(len(audio), per_page=10), serial=0x0F0F0043, extension=".opus", codec="Opus")
+    f.description = ("An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 "
+                     "section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured "
+                     "(decode.not-possible).")
+    f.finding("opus.start-negative", "960 samples smaller")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "opusdec and ffprobe": "they decode the packets of the stream, which the analyzer refuses as RFC 7845, section 4.5 requires"}}
+    f.write()
+
+
+def vorbis_cut_mid_page():
+    # The file ends inside the last page, about halfway through its body, with several whole packets before the cut: they are handed over and decoded, the packet the cut falls in is lost
+    # (the rule of docs/formats/ogg.md, the same for every codec), where libogg drops the whole page.
+    blocks = switching(48)
+    packets, granules = vorbis_stream(1, 44100, blocks, comments=[b"TITLE=Cut Vorbis"], sizes=[400, 520, 330], end_trim=300)
+    pages = pages_for(0x0B0B0041, packets, granules, vorbis_cuts(len(blocks), per_page=20))
+    cut_last_page("vorbis-cut-mid-page", ".ogg", packets, granules, vorbis_cuts(len(blocks), per_page=20), 0x0B0B0041, "Vorbis", len(pages[-1].body) // 2,
+                  "A Vorbis stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.")
+
+
+def opus_cut_mid_page():
+    audio = [v.opus_packet(31, 1, [140]) for _ in range(30)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
+    pages = pages_for(0x0F0F0041, packets, granules, opus_cuts(len(audio), per_page=20))
+    cut_last_page("opus-cut-mid-page", ".opus", packets, granules, opus_cuts(len(audio), per_page=20), 0x0F0F0041, "Opus", len(pages[-1].body) // 2 + 50,
+                  "An Opus stream whose file ends inside its last page, halfway through the page's body. The packets whole before the cut are decoded and written, the packet the cut falls in is lost, and the packets after it are not in the file.")
+
+
+def empty_pages(name, extension, packets, granules, serial, codec, header_groups, bad_crc=False):
+    """A stream whose packets span pages, with pages of no segments between the pages of a packet. The headers come first, header_groups packets to a page."""
+    headers = sum(header_groups)
+    cuts = Cuts(*header_groups).segments(packets)
+    cuts += [5] * (sum(len(m.lacing_of(len(p))) for p in packets[headers:]) // 5 + 1)
+    pages = m.with_empty_pages(m.pages_for(serial, packets, granules, cuts))
+    empty = sum(1 for p in pages if not p.lacing)
+    assert empty >= 4, empty
+    f = Fixture(name, extension)
+    broken = False
+    for p in pages:
+        # The first page of no segments gets a CRC that does not hold.
+        f.w.write(p, crc=0x12345678 if bad_crc and not p.lacing and not broken else None)
+        broken |= not p.lacing
+    f.stream(serial, pages, codec=codec)
+    f.crosscheck = {"valid": not bad_crc, "skip": {}} if codec == "Vorbis" else {"valid": not bad_crc}
+    return f, empty
+
+
+def vorbis_empty_pages_between():
+    blocks = switching(48)
+    packets, granules = vorbis_stream(1, 44100, blocks, comments=[b"TITLE=Empty pages"], sizes=[700, 300, 900], end_trim=300)
+    f, empty = empty_pages("vorbis-empty-pages-between", ".ogg", packets, granules, 0x0B0B0040, "Vorbis", (1, 2))
+    f.description = (f"A Vorbis stream whose packets of 300 to 900 bytes span pages, with {empty} pages of no segments between the pages of a packet. An empty page changes nothing: "
+                     "the packets continue across it, none is lost and no continuation finding is raised.")
+    f.write()
+
+
+def opus_empty_pages_between():
+    audio = [v.opus_packet(31, 1, [700]) for _ in range(30)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
+    f, empty = empty_pages("opus-empty-pages-between", ".opus", packets, granules, 0x0F0F0040, "Opus", (1, 1))
+    f.description = (f"An Opus stream whose packets of 700 bytes span pages, with {empty} pages of no segments between the pages of a packet. An empty page changes nothing: "
+                     "the packets continue across it, none is lost and no continuation finding is raised.")
+    f.write()
+
+
+def opus_empty_page_bad_crc():
+    # An empty page between the pages of a packet fails its CRC: libogg drops the page and loses the packet that was pending across it, so the packet is not trusted: it is decoded
+    # and written, and its output withheld (checksum failed) with the span after it, as for any page that fails its CRC.
+    audio = [v.opus_packet(31, 1, [700]) for _ in range(30)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio, end_trim=200)
+    f, empty = empty_pages("opus-empty-page-bad-crc", ".opus", packets, granules, 0x0F0F0044, "Opus", (1, 1), bad_crc=True)
+    f.description = (f"An Opus stream whose packets of 700 bytes span pages, with {empty} pages of no segments between the pages of a packet, the first of which fails its CRC. "
+                     "The packet that continues across that page is flagged as one on a page that fails its CRC, as if the page held bytes of it: it is decoded and written, and its output is withheld from the measurements.")
+    f.finding("ogg.crc-mismatch", "fails the CRC check")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "the decoders": "libogg drops the page and loses the packet pending across it, which the analyzer decodes and withholds from the measurements"}}
+    f.write()
+
+
+def opus_start_negative_crc_failed():
+    # The first audio page's granule position is smaller than its samples, but the page fails its CRC (the damaged byte is the position): libogg drops the page, so the start is judged
+    # on the first page that passes, and the stream is decoded.
+    audio = [v.opus_packet(31, 1, [140]) for _ in range(20)]
+    packets, granules = opus_stream(v.opus_head(2, pre_skip=312, rate=48000), audio)
+    granules[2 + 9] = 960
+    pages = pages_for(0x0F0F0045, packets, granules, opus_cuts(len(audio), per_page=10))
+    f = Fixture("opus-start-negative-crc-failed", ".opus")
+    for k, p in enumerate(pages):
+        f.w.write(p, crc=0x12345678 if k == 2 else None)
+    f.stream(0x0F0F0045, pages, codec="Opus")
+    f.description = ("An Opus stream whose first audio page has a granule position smaller than its samples and fails its CRC. A page that fails its CRC does not say where the stream "
+                     "starts: the start is judged on the first page that passes, which is consistent, so the stream is decoded (the page's output is withheld from the measurements).")
+    f.finding("ogg.crc-mismatch", "fails the CRC check")
+    f.crosscheck = {"valid": False, "oggz_validate": "ok", "packets": True, "not_compared": {
+        "the decoders": "libogg drops the page that fails its CRC, which the analyzer decodes and withholds from the measurements"}}
+    f.write()
+
+
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed,
 ]
 
 

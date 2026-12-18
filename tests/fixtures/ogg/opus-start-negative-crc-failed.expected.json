@@ -1,0 +1,401 @@
+{
+ "description": "An Opus stream whose first audio page has a granule position smaller than its samples and fails its CRC. A page that fails its CRC does not say where the stream starts: the start is judged on the first page that passes, which is consistent, so the stream is decoded (the page's output is withheld from the measurements).",
+ "length": 3023,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 3023
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 252641349,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 82,
+   "serial": 252641349,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 129,
+   "length": 1447,
+   "serial": 252641349,
+   "sequence": 2,
+   "granule": 960,
+   "flags": 0,
+   "crc_ok": false
+  },
+  {
+   "name": "Page",
+   "offset": 1576,
+   "length": 1447,
+   "serial": 252641349,
+   "sequence": 3,
+   "granule": 19200,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0045",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 4,
+   "packets": 12,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Opus fixture"
+     ]
+    },
+    "packets": [
+     [
+      166,
+      141
+     ],
+     [
+      307,
+      141
+     ],
+     [
+      448,
+      141
+     ],
+     [
+      589,
+      141
+     ],
+     [
+      730,
+      141
+     ],
+     [
+      871,
+      141
+     ],
+     [
+      1012,
+      141
+     ],
+     [
+      1153,
+      141
+     ],
+     [
+      1294,
+      141
+     ],
+     [
+      1435,
+      141
+     ],
+     [
+      1613,
+      141
+     ],
+     [
+      1754,
+      141
+     ],
+     [
+      1895,
+      141
+     ],
+     [
+      2036,
+      141
+     ],
+     [
+      2177,
+      141
+     ],
+     [
+      2318,
+      141
+     ],
+     [
+      2459,
+      141
+     ],
+     [
+      2600,
+      141
+     ],
+     [
+      2741,
+      141
+     ],
+     [
+      2882,
+      141
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "20",
+     "Frames": "20",
+     "Coded Samples": "19200 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "18888 samples",
+     "Duration": "0.394 s",
+     "Average Bitrate": "56.4 kbps",
+     "Minimum Bitrate": "56.4 kbps",
+     "Maximum Bitrate": "56.4 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/32 to 63 kbps": "20 packets (100.0%)",
+     "Packet Sizes": "all 141 bytes, as CBR encoding writes them",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "20 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "20 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "20 frames (100.0%)",
+     "Channel Coding": "20 stereo packets",
+     "Channel Coding/Stereo": "20 packets (100.0%)",
+     "Channel Coding/Mono": "0 packets (0.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "20 packets (100.0%)"
+    },
+    "oggz_missing": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 18888,
+   "lost_samples": 0,
+   "duration": 0.3935,
+   "average_bitrate": 56.4,
+   "is_vbr": false,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "ogg.crc-mismatch",
+   "contains": "fails the CRC check"
+  }
+ ],
+ "crosscheck": {
+  "valid": false,
+  "oggz_validate": "ok",
+  "packets": true,
+  "not_compared": {
+   "the decoders": "libogg drops the page that fails its CRC, which the analyzer decodes and withholds from the measurements"
+  }
+ }
+}

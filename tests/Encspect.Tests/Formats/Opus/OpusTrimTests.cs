@@ -76,6 +76,84 @@ public class OpusTrimTests
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 
+    // RFC 7845, section 4.5: a first audio page that is not the last and starts before the stream makes the stream invalid. The parse and the warning stay; nothing is decoded or measured.
+    [Fact]
+    public void A_negative_start_is_refused_and_nothing_is_decoded_or_measured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "opus-start-negative.opus"));
+        StreamInfo info = AnalyzeBytes(file, out IReadOnlyList<Finding> findings);
+
+        Assert.Contains(findings, f => f.Code == "opus.start-negative");
+        Assert.Contains(findings, f => f.Code == "decode.not-possible" && f.Message.Contains("RFC 7845", StringComparison.Ordinal));
+        Assert.Equal(DecodeStatus.NotPossible, info.Verification!.Decoding);
+        Assert.Equal(0, info.Verification.DecodedSamples);
+        Assert.Equal(MeasurementStatus.NotPossible, info.Measurements!.Status);
+        Assert.Equal(0, info.Measurements.Samples);
+    }
+
+    // The start wait: the packets are held until the first granule position, up to 1 MiB (or 4,096 packets). Past it the session has begun, so a negative start that comes later is reported,
+    // and the finding says that the stream is decoded; within it the stream is refused.
+    [Theory]
+    [InlineData(18, true)]
+    [InlineData(25, false)]
+    public void A_negative_start_after_the_start_wait_is_reported_as_decoded(int bigPackets, bool isRefused)
+    {
+        byte[] head = [.. "OpusHead"u8, 1, 2, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        byte[] tags = [.. "OpusTags"u8, 0, 0, 0, 0, 0, 0, 0, 0];
+        // Code 3, one frame, padded: 235 bytes of 255 (254 bytes of padding each) and a last one of 0, then a frame of 72 bytes, 60,000 bytes in all.
+        byte[] big = new byte[60_000];
+        big[0] = 0xFF;
+        big[1] = 0x41;
+        Array.Fill(big, (byte)0xFF, 2, 235);
+        byte[] small = new byte[141];
+        small[0] = 0xFC;
+        var builder = new OggBuilder();
+        builder.Page(1, 0, 2, head).Page(1, 0, 0, tags);
+        for (int i = 0; i < bigPackets; i++)
+        {
+            builder.Page(1, -1, 0, big);
+        }
+
+        long decoded = bigPackets * 960L;
+        for (int i = 0; i < 20; i++)
+        {
+            decoded += 960;
+            builder.Page(1, decoded - 40_000, i == 19 ? (byte)4 : (byte)0, small);
+        }
+
+        StreamInfo info = AnalyzeBytes(builder.Bytes, out IReadOnlyList<Finding> findings);
+
+        Finding negative = Assert.Single(findings, f => f.Code == "opus.start-negative");
+        Assert.Equal(isRefused, negative.Message.Contains("decodes nothing of it", StringComparison.Ordinal));
+        Assert.Equal(isRefused, findings.Any(f => f.Code == "decode.not-possible"));
+        Assert.Equal(isRefused ? DecodeStatus.NotPossible : DecodeStatus.Decoded, info.Verification!.Decoding);
+    }
+
+    // A shift of the granule positions is reported once, forward or backward, whatever the number of pages after it; a single page that is off is reported once as well.
+    [Theory]
+    [InlineData(-960, true, "opus.end-trimming-early", "1 granule position before the last page is")]
+    [InlineData(960, true, "opus.granule-inconsistent", "1 granule position does")]
+    [InlineData(-960, false, "opus.end-trimming-early", "1 granule position before the last page is")]
+    public void A_shift_of_the_granule_positions_is_reported_once(int shift, bool isPersistent, string code, string start)
+    {
+        byte[] head = [.. "OpusHead"u8, 1, 2, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        byte[] tags = [.. "OpusTags"u8, 0, 0, 0, 0, 0, 0, 0, 0];
+        byte[] small = new byte[141];
+        small[0] = 0xFC;
+        var builder = new OggBuilder();
+        builder.Page(1, 0, 2, head).Page(1, 0, 0, tags);
+        for (int i = 1; i <= 12; i++)
+        {
+            long granule = (i * 960L) + 5_000 + (i >= 5 && (isPersistent || i == 5) ? shift : 0);
+            builder.Page(1, granule, i == 12 ? (byte)4 : (byte)0, small);
+        }
+
+        AnalyzeBytes(builder.Bytes, out IReadOnlyList<Finding> findings);
+
+        Finding shifted = Assert.Single(findings, f => f.Code == code);
+        Assert.StartsWith(start, shifted.Message, StringComparison.Ordinal);
+    }
+
     private static StreamInfo AnalyzeBytes(byte[] file, out IReadOnlyList<Finding> findings)
     {
         using var stream = new MemoryStream(file);
@@ -121,7 +199,9 @@ public class OpusTrimTests
             }
 
             bool isLast = start + length >= data.Length;
-            builder.Page(serial, isLast ? granule + lastGranuleDelta : granule, flags, [.. packets]);
+            // Each broken packet lasts 960 samples more than the one it replaces, which the granule positions follow so that the first page does not start before 0 (RFC 7845, section 4.5).
+            long shifted = granule > 0 ? granule + (brokenAudioPackets * 960L) : granule;
+            builder.Page(serial, isLast ? shifted + lastGranuleDelta : shifted, flags, [.. packets]);
             at = start;
         }
 

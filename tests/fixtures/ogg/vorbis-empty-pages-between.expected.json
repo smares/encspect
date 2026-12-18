@@ -1,0 +1,1000 @@
+{
+ "description": "A Vorbis stream whose packets of 300 to 900 bytes span pages, with 19 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.",
+ "length": 32046,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 32046
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 185270336,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 148,
+   "serial": 185270336,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 206,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 2,
+   "granule": 1024,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 1238,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 3,
+   "granule": 2048,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2425,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 4,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2452,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 5,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2479,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 6,
+   "granule": 4096,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3511,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 7,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3538,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 8,
+   "granule": 5120,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4725,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 9,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4752,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 10,
+   "granule": 7168,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 5784,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 11,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 5811,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 12,
+   "granule": 9216,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 6933,
+   "length": 1097,
+   "serial": 185270336,
+   "sequence": 13,
+   "granule": 9792,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8030,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 14,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8057,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 15,
+   "granule": 10048,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 9179,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 16,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 9206,
+   "length": 977,
+   "serial": 185270336,
+   "sequence": 17,
+   "granule": 10752,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 10183,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 18,
+   "granule": 12800,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 11215,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 19,
+   "granule": 13824,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12402,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 20,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12429,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 21,
+   "granule": 15872,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13461,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 22,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13488,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 23,
+   "granule": 16896,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 14675,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 24,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 14702,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 25,
+   "granule": 18944,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 15734,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 26,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 15761,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 27,
+   "granule": 20992,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16883,
+   "length": 1097,
+   "serial": 185270336,
+   "sequence": 28,
+   "granule": 22016,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 17980,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 29,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 18007,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 30,
+   "granule": 24064,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 19129,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 31,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 19156,
+   "length": 977,
+   "serial": 185270336,
+   "sequence": 32,
+   "granule": 26112,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20133,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 33,
+   "granule": 26816,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 21165,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 34,
+   "granule": 26944,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 22352,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 35,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 22379,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 36,
+   "granule": 27648,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 23411,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 37,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 23438,
+   "length": 1187,
+   "serial": 185270336,
+   "sequence": 38,
+   "granule": 28672,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 24625,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 39,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 24652,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 40,
+   "granule": 30720,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 25684,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 41,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 25711,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 42,
+   "granule": 32768,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 26833,
+   "length": 1097,
+   "serial": 185270336,
+   "sequence": 43,
+   "granule": 33792,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 27930,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 44,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 27957,
+   "length": 1122,
+   "serial": 185270336,
+   "sequence": 45,
+   "granule": 35840,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 29079,
+   "length": 27,
+   "serial": 185270336,
+   "sequence": 46,
+   "granule": -1,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 29106,
+   "length": 977,
+   "serial": 185270336,
+   "sequence": 47,
+   "granule": 37888,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 30083,
+   "length": 1032,
+   "serial": 185270336,
+   "sequence": 48,
+   "granule": 39936,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 31115,
+   "length": 931,
+   "serial": 185270336,
+   "sequence": 49,
+   "granule": 40660,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0B0B0040",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 50,
+   "packets": 51,
+   "has_eos": true,
+   "vorbis": {
+    "header": {
+     "Packet Type": "1",
+     "Vorbis String": "vorbis",
+     "Vorbis Version": "0",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Sample Rate": "44100 Hz",
+     "Bitrate Maximum": "0 (not set)",
+     "Bitrate Nominal": "0 (not set)",
+     "Bitrate Minimum": "0 (not set)",
+     "Bitrate Hint": "None set: the encoder gives no hint",
+     "Blocksize 0": "256 samples",
+     "Blocksize 1": "2048 samples",
+     "Framing Bit": "true"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Empty pages"
+     ]
+    },
+    "setup": {
+     "value": "1 codebook, 1 floor, 1 residue, 1 mapping, 2 modes",
+     "groups": {
+      "Codebooks": "1 codebook",
+      "Time Domain Transforms": "1 placeholder",
+      "Floors": "1 floor, type 1",
+      "Residues": "1 residue, type 0",
+      "Mappings": "1 mapping, no coupling",
+      "Modes": "2 modes: 1 long, 1 short"
+     }
+    },
+    "packets": [
+     [
+      238,
+      700
+     ],
+     [
+      938,
+      300
+     ],
+     [
+      1270,
+      900
+     ],
+     [
+      2170,
+      700,
+      [
+       2170,
+       255
+      ],
+      [
+       2511,
+       445
+      ]
+     ],
+     [
+      2956,
+      300
+     ],
+     [
+      3256,
+      900,
+      [
+       3256,
+       255
+      ],
+      [
+       3570,
+       645
+      ]
+     ],
+     [
+      4215,
+      700,
+      [
+       4215,
+       510
+      ],
+      [
+       4784,
+       190
+      ]
+     ],
+     [
+      4974,
+      300
+     ],
+     [
+      5274,
+      900,
+      [
+       5274,
+       510
+      ],
+      [
+       5843,
+       390
+      ]
+     ],
+     [
+      6233,
+      700
+     ],
+     [
+      6965,
+      300
+     ],
+     [
+      7265,
+      900,
+      [
+       7265,
+       765
+      ],
+      [
+       8089,
+       135
+      ]
+     ],
+     [
+      8224,
+      700
+     ],
+     [
+      8924,
+      300,
+      [
+       8924,
+       255
+      ],
+      [
+       9238,
+       45
+      ]
+     ],
+     [
+      9283,
+      900
+     ],
+     [
+      10215,
+      700
+     ],
+     [
+      10915,
+      300
+     ],
+     [
+      11247,
+      900
+     ],
+     [
+      12147,
+      700,
+      [
+       12147,
+       255
+      ],
+      [
+       12461,
+       445
+      ]
+     ],
+     [
+      12906,
+      300
+     ],
+     [
+      13206,
+      900,
+      [
+       13206,
+       255
+      ],
+      [
+       13520,
+       645
+      ]
+     ],
+     [
+      14165,
+      700,
+      [
+       14165,
+       510
+      ],
+      [
+       14734,
+       190
+      ]
+     ],
+     [
+      14924,
+      300
+     ],
+     [
+      15224,
+      900,
+      [
+       15224,
+       510
+      ],
+      [
+       15793,
+       390
+      ]
+     ],
+     [
+      16183,
+      700
+     ],
+     [
+      16915,
+      300
+     ],
+     [
+      17215,
+      900,
+      [
+       17215,
+       765
+      ],
+      [
+       18039,
+       135
+      ]
+     ],
+     [
+      18174,
+      700
+     ],
+     [
+      18874,
+      300,
+      [
+       18874,
+       255
+      ],
+      [
+       19188,
+       45
+      ]
+     ],
+     [
+      19233,
+      900
+     ],
+     [
+      20165,
+      700
+     ],
+     [
+      20865,
+      300
+     ],
+     [
+      21197,
+      900
+     ],
+     [
+      22097,
+      700,
+      [
+       22097,
+       255
+      ],
+      [
+       22411,
+       445
+      ]
+     ],
+     [
+      22856,
+      300
+     ],
+     [
+      23156,
+      900,
+      [
+       23156,
+       255
+      ],
+      [
+       23470,
+       645
+      ]
+     ],
+     [
+      24115,
+      700,
+      [
+       24115,
+       510
+      ],
+      [
+       24684,
+       190
+      ]
+     ],
+     [
+      24874,
+      300
+     ],
+     [
+      25174,
+      900,
+      [
+       25174,
+       510
+      ],
+      [
+       25743,
+       390
+      ]
+     ],
+     [
+      26133,
+      700
+     ],
+     [
+      26865,
+      300
+     ],
+     [
+      27165,
+      900,
+      [
+       27165,
+       765
+      ],
+      [
+       27989,
+       135
+      ]
+     ],
+     [
+      28124,
+      700
+     ],
+     [
+      28824,
+      300,
+      [
+       28824,
+       255
+      ],
+      [
+       29138,
+       45
+      ]
+     ],
+     [
+      29183,
+      900
+     ],
+     [
+      30115,
+      700
+     ],
+     [
+      30815,
+      300
+     ],
+     [
+      31146,
+      900
+     ]
+    ],
+    "blocks": [
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1"
+    ],
+    "statistics": {
+     "Packets": "48",
+     "Block Sizes": "48 packets",
+     "Block Sizes/Long": "40 packets (83.3%)",
+     "Block Sizes/Short": "8 packets (16.7%)",
+     "Coded Samples": "40960 samples",
+     "Start Offset": "0 samples",
+     "Start Trimming": "0 samples",
+     "End Trimming": "300 samples",
+     "Samples": "40660 samples",
+     "Duration": "0.922 s",
+     "Average Bitrate": "261.8 kbps",
+     "Minimum Bitrate": "103.4 kbps",
+     "Maximum Bitrate": "2480.6 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/96 to 127 kbps": "13 packets (27.1%)",
+     "Bitrate Distribution/224 to 255 kbps": "13 packets (27.1%)",
+     "Bitrate Distribution/288 to 319 kbps": "14 packets (29.2%)",
+     "Bitrate Distribution/800 to 831 kbps": "3 packets (6.2%)",
+     "Bitrate Distribution/1920 to 1951 kbps": "3 packets (6.2%)",
+     "Bitrate Distribution/2464 to 2495 kbps": "2 packets (4.2%)",
+     "Packet Sizes": "3 sizes",
+     "Packet Sizes/Long Blocks": "300 to 900 bytes, 640.0 on average",
+     "Packet Sizes/Short Blocks": "300 to 900 bytes, 600.0 on average",
+     "Modes": "2 modes used",
+     "Modes/Mode 0 (short block)": "8 packets (16.7%)",
+     "Modes/Mode 1 (long block)": "40 packets (83.3%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "0 Hz",
+     "Coded Bandwidth/Most Common": "0 Hz",
+     "Coded Bandwidth/Highest": "0 Hz"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Vorbis",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 40660,
+   "lost_samples": 0,
+   "duration": 0.9219954648526077,
+   "average_bitrate": 261.84375,
+   "is_vbr": true,
+   "channel_mode": "Mono",
+   "playback_group": 1
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true,
+  "skip": {}
+ }
+}

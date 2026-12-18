@@ -332,6 +332,9 @@ public class SamplesDefinitionTests
         public const string opusEndTrim =
             "stage mix: the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
+        public const string opusEndTrimDtx =
+            "stage mix: the end trim of 648 samples lies under the 80 ms withheld after the last frame of no data (discontinuous transmission ends the stream in silence); `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 648 short";
+
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
@@ -432,6 +435,7 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
+        ["ogg/external-libopus-mono-silk-dtx.decode.json"] = Reasons.opusEndTrimDtx,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -446,6 +450,7 @@ public class SamplesDefinitionTests
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
+        ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.

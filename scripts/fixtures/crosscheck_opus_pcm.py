@@ -53,6 +53,8 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 #   80 ms after it (decision 5 of docs/design/lossy-decoders.md) and decodes the next frames on a fresh state, whose energy prediction (CELT) and filters (SILK) have not
 #   converged to libopus's in the 1,920 samples that follow the withheld span before the next frame of no bytes: the largest difference there is 1.9e-3 of full scale.
 #
+# - opus-empty-page-bad-crc.opus and opus-start-negative-crc-failed.opus: libogg drops a page that fails its CRC and the packets that were pending across it or that it holds, which the analyzer decodes
+#   and writes (and withholds from the measurements, docs/design/damaged-units.md); the positions are the analyzer's alone, the rest equals libopus's.
 # - opus-empty-first-frame.opus and opus-multistream-empty-frames.opus: the same, for packets whose first frame (or, in the second, one frame of each stream) holds no data; the
 #   frames of a packet after the withheld span are written, and they and the packets that follow are excluded for as long as the difference is outside the bound (largest 1.2e-3 right after the span). The tail
 #   frames the fix writes lie inside these ranges and are not compared by value, because libopus conceals where the analyzer starts over; their presence is pinned all the same, since a
@@ -72,8 +74,13 @@ EXPECTED = {
     "matroska/size-past-parent.mka": {"analyzer": [], "reference": [], "skip": "an element whose size runs past its parent: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "matroska/block-group-damaged.mka": {"analyzer": [], "reference": [], "skip": "a damaged block group: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "opus-empty-first-frame.opus": {"analyzer": [], "reference": [[9600, 14400], [24960, 28920]], "exclude": ["14400:19200", "28920:32760"]},
+    "opus-empty-page-bad-crc.opus": {"analyzer": [[27840, 28800]], "reference": []},
+    "opus-start-negative-crc-failed.opus": {"analyzer": [[9600, 19200]], "reference": []},
     "opus-multistream-empty-frames.opus": {"analyzer": [], "reference": [[9600, 15360]], "exclude": ["15360:20160"]},
+    "external-libopus-mono-silk-dtx.opus": {"analyzer": [], "reference": [], "skip": "the analyzer starts over at each frame of no data where libopus conceals and goes on with the state concealment leaves: the samples differ for the whole burst after each span (up to 0.074 of full scale in this file, 69,077 samples), and the comparison that holds is the one against libopus reset at each such frame (RESET_COMPARED), bit for bit"},
     "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
+    "opus-cut-mid-page.opus": {"analyzer": [[19200, 23040]], "reference": []},
+    "opus-zero-frames-packet.opus": {"analyzer": [], "reference": [[19200, 23040]], "exclude": ["23040:27840"]},
 }
 
 
@@ -126,6 +133,21 @@ CONTAINER_NO_AUDIO = {
 LIBOPUS_NOTHING = {
     "opus-cut-last-packet.opus": "libogg drops the page the file is cut in, and the analyzer decodes the whole packets before it",
     "matroska/lacing-invalid.mka": "observed: libopus decodes nothing of FFmpeg's copy (the blocks' lacing headers do not add up), and the analyzer decodes the whole frames it can read",
+}
+
+# The files whose stream the analyzer refuses (decode.not-possible) where libopus decodes its packets one by one: a first audio page that is not the last and has a granule position
+# smaller than the samples up to it, which RFC 7845, section 4.5 makes invalid (opus.start-negative). The analyzer decodes no stream of such a file. A listed file the analyzer decodes, and an
+# unlisted one it refuses, fails the run.
+ANALYZER_REFUSES = {
+    "opus-start-negative.opus": "RFC 7845, section 4.5: the first audio page's granule position is smaller than its samples",
+}
+
+
+# The files whose frames of no data (discontinuous transmission) the analyzer's decoder is also compared on against libopus 1.5.2 reset at each such packet (OPUS_PCM_RESET_EMPTY of opus_pcm.c),
+# which is what the analyzer does at a frame of no data (decision 5 of docs/design/lossy-decoders.md): the positions only libopus has are the spans the analyzer withholds, and every other
+# sample, those after the withheld 80 ms included, is held to the general bound. Where the comparison with libopus's concealed state differs for longer, EXPECTED excludes that stretch.
+RESET_COMPARED = {
+    "external-libopus-mono-silk-dtx.opus": {"analyzer": [], "reference": [[48000, 123840], [168000, 243840], [288000, 360960]]},
 }
 
 
@@ -279,7 +301,7 @@ def main(argv=None):
     work.mkdir(parents=True, exist_ok=True)
     binary = opus_tool.build_pcm(work)
     failed = compared = 0
-    seen_refused, seen_no_audio, seen_nothing, seen_skipped = set(), set(), set(), set()
+    seen_refused, seen_no_audio, seen_nothing, seen_skipped, seen_refuses, seen_reset = set(), set(), set(), set(), set(), set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -336,7 +358,7 @@ def main(argv=None):
             if skip_reason:
                 seen_skipped.add(name)
             reference = opus_tool.decode_pcm(binary, "ogg", [ogg], folder / "libopus.f32")
-            problems, notes = [], []
+            problems, notes, reset_problems = [], [], []
             if args.bits and reference is not None and ogg == path and reference[1]["channels"] <= 2 and not name.startswith("testvector") and not name.startswith("random-"):
                 args.bits.mkdir(parents=True, exist_ok=True)
                 audio = ogg_packets(ogg)
@@ -353,6 +375,10 @@ def main(argv=None):
                     notes.append(f"the container hands the analyzer no audio it can decode, which FFmpeg's copy does not show: {CONTAINER_NO_AUDIO[name]}")
                 else:
                     problems.append("the container hands the analyzer no audio it can decode, and the file is not in CONTAINER_NO_AUDIO")
+            elif not streams and name in ANALYZER_REFUSES:
+                seen_refuses.add(name)
+                print(f"ok   {name} (the analyzer refuses the stream, libopus decodes its packets: {ANALYZER_REFUSES[name]})")
+                continue
             elif not streams:
                 problems.append("the analyzer decodes no stream, libopus decodes one")
             else:
@@ -385,6 +411,20 @@ def main(argv=None):
                         # Of a container the packets are the demuxers' reading, which differs for damaged files (FFmpeg drops, joins or keeps blocks another way): only the samples both decode are held.
                         if ogg == path and (outcome["notComparedOnlyInAnalyzer"] != pinned["analyzer"] or outcome["notComparedOnlyInReference"] != pinned["reference"]):
                             problems.append(f"libopus: positions only one side has: analyzer {outcome['notComparedOnlyInAnalyzer']}, reference {outcome['notComparedOnlyInReference']}, expected {pinned}")
+                    if name in RESET_COMPARED:
+                        seen_reset.add(name)
+                        again = opus_tool.decode_pcm(binary, "ogg", [ogg], folder / "libopus-reset.f32", reset_empty=True)
+                        if again is None:
+                            reset_problems.append("libopus reset at the frames of no data refuses the stream")
+                        else:
+                            reset_outcome, found = compare(manifest, (folder / "libopus-reset.f32").read_bytes(), channels, "libopus-reset")
+                            reset_problems += found
+                            if reset_outcome is not None:
+                                pinned = RESET_COMPARED[name]
+                                if reset_outcome["notComparedOnlyInAnalyzer"] != pinned["analyzer"] or reset_outcome["notComparedOnlyInReference"] != pinned["reference"]:
+                                    reset_problems.append(f"libopus reset: positions only one side has: analyzer {reset_outcome['notComparedOnlyInAnalyzer']}, reference {reset_outcome['notComparedOnlyInReference']}, expected {pinned}")
+                                if any(c["max"] != 0 for c in reset_outcome["channels"]):
+                                    reset_problems.append(f"libopus reset: not bit exact (largest {max(c['max'] for c in reset_outcome['channels']):.3g}), where the state after a frame of no data must be")
                     if channels <= 2 and not problems and name.startswith("testvector"):
                         second = ffmpeg_reference(args.ffmpeg, path)
                         if second is None:
@@ -392,6 +432,10 @@ def main(argv=None):
                         else:
                             notes.append("ffmpeg trims by the pre-skip and the end, as opusdec does, and is not compared sample by sample here")
             note = "; ".join(notes)
+            if reset_problems:
+                failed += 1
+                print(f"FAIL {name}: " + "; ".join(reset_problems))
+                continue
             if skip_reason:
                 # A skipped file is still decoded and compared, and has to miss: where the comparison now holds, the skip is not needed.
                 if problems:
@@ -406,7 +450,7 @@ def main(argv=None):
                 print(f"ok   {name}" + (f" ({note})" if note else ""))
     if not args.files:
         for table, seen, what in ((REMUX_REFUSED, seen_refused, "FFmpeg copies the track"), (CONTAINER_NO_AUDIO, seen_no_audio, "the analyzer decodes it or it is not compared"),
-                                  (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
+                                  (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), (ANALYZER_REFUSES, seen_refuses, "the analyzer decodes it"), (RESET_COMPARED, seen_reset, "it is not compared"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
             for name in sorted(n for n in set(table) - seen if args.containers or "/" not in n):
                 print(f"FAIL {name}: listed as left out, and {what}: remove it")
                 failed += 1

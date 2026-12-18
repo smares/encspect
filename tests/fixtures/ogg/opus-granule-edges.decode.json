@@ -6,9 +6,8 @@
       "pcmSha256": "b14bed0612cd2c421039fb80ed8bc1af7482deffa08872d3f76d311446a2bb8b"
     },
     {
-      "decoding": "Decoded",
-      "decodedSamples": 19200,
-      "pcmSha256": "b14bed0612cd2c421039fb80ed8bc1af7482deffa08872d3f76d311446a2bb8b"
+      "decoding": "NotPossible",
+      "decodedSamples": 0
     },
     {
       "decoding": "Decoded",
@@ -46,5 +45,12 @@
       "pcmSha256": "b14bed0612cd2c421039fb80ed8bc1af7482deffa08872d3f76d311446a2bb8b"
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "code": "decode.not-possible",
+      "severity": "Info",
+      "count": 1,
+      "message": "The stream was not decoded: its first page\u0027s granule position is smaller than the samples of the packets before it, which RFC 7845 (section 4.5) requires a decoder to treat as invalid."
+    }
+  ]
 }

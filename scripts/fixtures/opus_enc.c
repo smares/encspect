@@ -41,9 +41,10 @@ static void write_packet(ogg_stream_state *os, FILE *out, unsigned char *data, l
 int main(int argc, char **argv)
 {
     int ambisonics = argc == 11 && !strcmp(argv[10], "ambisonics");
-    if (argc != 10 && !ambisonics)
+    int dtx = argc == 11 && !strcmp(argv[10], "dtx");
+    if (argc != 10 && !ambisonics && !dtx)
     {
-        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode\n");
+        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode [ambisonics|dtx]\n");
         return 2;
     }
     FILE *in = fopen(argv[1], "rb");
@@ -82,6 +83,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[9], "silk")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1000);
     else if (!strcmp(argv[9], "hybrid")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1001);
     else if (!strcmp(argv[9], "celt")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1002);
+    if (dtx) CTL(OPUS_SET_DTX(1));
     opus_int32 lookahead = 0;
     CTL(OPUS_GET_LOOKAHEAD(&lookahead));
     int preskip = (int)((long)lookahead * 48000 / rate);
