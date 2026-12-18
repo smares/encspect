@@ -93,6 +93,74 @@ public class MeasurementDamagedUnitsTests
         Assert.Equal(new WithheldCounts(100, 0, 0, 0, 200), m.WithheldByReason);
     }
 
+    // A decoder may report the earlier output a failed unit's data would have changed after the unit's own span (E-AC-3's pre-noise): the span is inserted in order and merged.
+    [Fact]
+    public void ASpanReportedBeforeOneAlreadyReportedIsInsertedInOrder()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(2000, 100);
+        measurer.WithholdWritten(1000, 100);
+        Write(measurer, 0, 3000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((2800L, 0L, 200L, 2), (m.Samples, m.LostSamples, m.WithheldSamples, m.Gaps));
+    }
+
+    [Fact]
+    public void ASpanThatBridgesSeveralSpansReplacesThemAndCountsOnce()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(1000, 100);
+        measurer.WithholdWritten(1200, 100);
+        measurer.WithholdWritten(1400, 100);
+        measurer.WithholdWritten(1050, 400);
+        Write(measurer, 0, 3000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((2500L, 0L, 500L, 1), (m.Samples, m.LostSamples, m.WithheldSamples, m.Gaps));
+    }
+
+    [Fact]
+    public void ASpanThatEndsWhereTheNextOneStartsIsOneSpan()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(1000, 100);
+        measurer.WithholdWritten(900, 100);
+        Write(measurer, 0, 3000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((2800L, 0L, 200L, 1), (m.Samples, m.LostSamples, m.WithheldSamples, m.Gaps));
+    }
+
+    // Samples before the span that were measured already stay measured; the part of the span still to come is withheld.
+    [Fact]
+    public void ASpanThatStartsInOutputAlreadyWrittenWithholdsTheRestOfItAfterThat()
+    {
+        StreamMeasurer measurer = Measurer();
+        Write(measurer, 0, 1000);
+        measurer.WithholdWritten(900, 200);
+        Write(measurer, 1000, 500);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((1400L, 0L, 100L, 1), (m.Samples, m.LostSamples, m.WithheldSamples, m.Gaps));
+    }
+
+    [Fact]
+    public void ASpanThatMergesWithAFollowingOneIsKeptAtTheCap()
+    {
+        StreamMeasurer measurer = Measurer();
+        for (int i = 0; i < StreamMeasurer.MaxPendingSpans; i++)
+        {
+            measurer.WithholdWritten(100 + (4 * i), 1);
+        }
+
+        measurer.WithholdWritten(98, 3);
+        Write(measurer, 0, 6000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((long)StreamMeasurer.MaxPendingSpans + 2, m.WithheldSamples);
+    }
+
     [Fact]
     public void SpansPastTheCapAreMeasuredAndNothingFails()
     {

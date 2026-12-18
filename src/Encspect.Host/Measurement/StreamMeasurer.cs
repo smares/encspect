@@ -555,22 +555,26 @@ internal sealed class StreamMeasurer
             at--;
         }
 
+        bool isMerged = false;
         if (at > 0 && _damaged[at - 1].End >= first)
         {
             at--;
             first = _damaged[at].First;
             end = Math.Max(end, _damaged[at].End);
             _damaged.RemoveAt(at);
-        }
-        else if (_damaged.Count >= MaxPendingSpans)
-        {
-            return;
+            isMerged = true;
         }
 
         while (at < _damaged.Count && _damaged[at].First <= end)
         {
             end = Math.Max(end, _damaged[at].End);
             _damaged.RemoveAt(at);
+            isMerged = true;
+        }
+
+        if (!isMerged && _damaged.Count >= MaxPendingSpans)
+        {
+            return;
         }
 
         _damaged.Insert(at, (first, end));
