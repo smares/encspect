@@ -10,6 +10,7 @@ internal static class DataChunks
         if (s.Data is not null && s.ListType == "wavl" && ReferenceEquals(s.WavlList, s.CurrentList))
         {
             s.WavlExtraBytes += length;
+            s.WavlPieces.Add(new WavlPiece(s.CurrentList!, f.Reader.Start, length, 0));
             return;
         }
 
@@ -26,6 +27,11 @@ internal static class DataChunks
 
         s.Data = new DataChunk(chunk, f.Reader.Start, length, s.ChunkStated, s.ChunkSizeIsUnknown);
         s.WavlList = s.ListType == "wavl" ? s.CurrentList : null;
+        if (s.WavlList is not null)
+        {
+            s.WavlPieces.Add(new WavlPiece(s.WavlList, f.Reader.Start, length, 0));
+        }
+
         s.DataSize32 = s.ChunkSize32;
         s.FirstDataNode = chunk;
     }
@@ -67,8 +73,9 @@ internal static class DataChunks
         }
 
         long stored = data.Available + s.WavlExtraBytes;
-        long blockAlign = format.BlockAlign > 0 ? format.BlockAlign : (long)format.Channels * format.BytesPerSample;
         bool isLinear = FormatTags.IsLinear(coding);
+        // A linear coding's sample frame is the channels times the container's sample width; a block alignment that states another (wav.block-align-mismatch) is not taken.
+        long blockAlign = isLinear && format.BytesPerSample > 0 ? (long)format.Channels * format.BytesPerSample : format.BlockAlign > 0 ? format.BlockAlign : (long)format.Channels * format.BytesPerSample;
         if (isLinear && blockAlign > 0 && stored % blockAlign != 0)
         {
             long partial = stored % blockAlign;

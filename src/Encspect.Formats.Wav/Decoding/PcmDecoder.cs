@@ -2,7 +2,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Wav.Decoding;
 
-// The decoder of the samples that WAV, Wave64, AIFF and AIFF-C store as they are: integers of 8 to 32 bits in either byte order, IEEE floats of 32 and 64 bits, and
+// The decoder of the samples that WAV, Wave64, AIFF and AIFF-C store as they are: integers of 8 to 32 bits in either byte order (and of 64 bits, output as their top 32), IEEE floats of 32 and 64 bits, and
 // G.711 A-law and mu-law (docs/design/spectral-analysis.md, "WAV, Wave64 and AIFF: a PCM decoder"). There is nothing to reconstruct, so it only unpacks:
 // each slice of whole sample frames the parser hands over becomes one block of planar samples for the sink. The container's value is output as stored, whatever the
 // valid bits of the format are. It stores no checksum, so the host opens it only when a front end asks for measurements or output.
@@ -22,14 +22,9 @@ public sealed class PcmDecoder : IDecoder
         switch (coding.Encoding)
         {
             case PcmEncoding.SignedInteger or PcmEncoding.UnsignedInteger:
-                if (bits > 32)
+                if (bits is not (8 or 16 or 24 or 32 or 64))
                 {
-                    throw new InvalidDataException($"Integer samples stored in {bits} bits are wider than the 32 bits the decoder's output holds");
-                }
-
-                if (bits is not (8 or 16 or 24 or 32))
-                {
-                    throw new InvalidDataException($"Integer samples stored in {bits} bits are not a width of 8, 16, 24 or 32 bits");
+                    throw new InvalidDataException($"Integer samples stored in {bits} bits are not a width of 8, 16, 24, 32 or 64 bits");
                 }
 
                 break;

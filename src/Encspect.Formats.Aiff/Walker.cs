@@ -239,6 +239,6 @@ internal static class Walker
             position = next;
         }
 
-        return position;
+        return isPastLimit ? end : position;
     }
 }

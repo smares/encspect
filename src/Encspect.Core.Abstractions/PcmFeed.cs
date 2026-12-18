@@ -9,7 +9,11 @@ public static class PcmFeed
 
     // frames sample frames of frameBytes bytes each start at start in the reader's file. A slice is no unit of the parser's tree, so each CodedFrame carries node (the
     // data chunk's) for findings about it. The frames the reader holds are the most that are read.
-    public static void Run(IDecodeSession session, ByteReader reader, long start, long frames, long frameBytes, Node node)
+    public static void Run(IDecodeSession session, ByteReader reader, long start, long frames, long frameBytes, Node node) =>
+        Run(session, reader, start, frames, frameBytes, node, 0);
+
+    // The same for a piece of a stream that is spread over several: firstFrame is the position of the piece's first sample frame in the stream.
+    public static void Run(IDecodeSession session, ByteReader reader, long start, long frames, long frameBytes, Node node, long firstFrame)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(reader);
@@ -35,7 +39,31 @@ public static class PcmFeed
             long at = start + (done * frameBytes);
             reader.Position = at;
             reader.Read(buffer.AsSpan(0, length));
-            session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), at), node.Name, done, count) { Node = node });
+            session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), at), node.Name, firstFrame + done, count) { Node = node });
+            done += count;
+        }
+    }
+
+    // frames sample frames of silence, each of frameBytes bytes that all hold fill (0x80 for unsigned 8-bit samples, 0 for the others), that no byte of the file stands for:
+    // the slnt chunks of a wavl list. The frames are attributed to node, the chunk that states them.
+    public static void RunSilence(IDecodeSession session, long frames, long frameBytes, byte fill, Node node, long firstFrame)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(node);
+
+        if (!session.IsDecoding || frameBytes < 1 || frames < 1)
+        {
+            return;
+        }
+
+        long perSlice = Math.Max(1, SliceBytes / frameBytes);
+        byte[] buffer = new byte[checked((int)(Math.Min(perSlice, frames) * frameBytes))];
+        Array.Fill(buffer, fill);
+        for (long done = 0; done < frames && session.IsDecoding;)
+        {
+            int count = (int)Math.Min(perSlice, frames - done);
+            int length = checked((int)(count * frameBytes));
+            session.Decode(new CodedFrame(new MappedBytes(buffer.AsMemory(0, length), node.Offset), node.Name, firstFrame + done, count) { Node = node });
             done += count;
         }
     }

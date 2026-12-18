@@ -81,6 +81,33 @@ internal sealed record ChunkSpec(string? Name, string Description, string? Topic
 
     private static readonly ChunkSpec UnlistedInfo = new(null, Explain.InfoUnlisted, Topics.RiffInfo, Chunks.InfoText);
 
+    // The chunks whose ID in another case is read as the chunk: the three the audio depends on. The IDs of the table are case-sensitive (JUNK and junk are two IDs),
+    // so no other is read this way.
+    private static readonly string[] CaseVariants = ["fmt ", "fact", "data"];
+
+    // The ID a chunk of a variant ID stands for ("FMT " is "fmt "), or null where the ID is no variant: only at the top level and in a wavl list's data chunks.
+    public static string? CaseVariantOf(string id, string? listType)
+    {
+        if (listType is not (null or "wavl"))
+        {
+            return null;
+        }
+
+        foreach (string key in CaseVariants)
+        {
+            if (id != key && string.Equals(id, key, StringComparison.OrdinalIgnoreCase) && (listType is null || key == "data"))
+            {
+                return key;
+            }
+        }
+
+        return null;
+    }
+
+    // Whether the four bytes are the ID of a chunk the format lists, in any case.
+    public static bool IsKnownId(ReadOnlySpan<byte> bytes) => bytes.Length >= 4 && Top.ContainsKey(System.Text.Encoding.Latin1.GetString(bytes[..4]))
+        || CaseVariants.Contains(System.Text.Encoding.Latin1.GetString(bytes[..4]), StringComparer.OrdinalIgnoreCase);
+
     public static ChunkSpec Of(string id, string? listType)
     {
         if (listType is not null && id == "LIST")
@@ -861,6 +888,11 @@ internal static class Chunks
     {
         uint samples = f.Dword("Sample Count", Explain.SlntSamples, "samples", Topics.PcmSamples);
         s.SilentSamples += samples;
+        if (s.ListType == "wavl" && s.CurrentList is { } list)
+        {
+            s.WavlPieces.Add(new WavlPiece(list, 0, 0, samples));
+        }
+
         chunk.Value = NodeValue.Integer(samples, "samples");
     }
 }

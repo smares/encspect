@@ -86,6 +86,9 @@ internal sealed class State(ParseContext context)
     // The bytes of the data chunks that follow the first one in the same wavl list.
     public long WavlExtraBytes { get; set; }
 
+    // The pieces of the wavl lists in file order, the data chunks (their bytes) and the slnt chunks (their sample frames of silence), with the list that holds each.
+    public List<WavlPiece> WavlPieces { get; } = [];
+
 
 
 

@@ -103,13 +103,13 @@ internal static class FormatChunk
                     Node size = chunk.Children[^1];
                     int held = extra;
                     s.Findings.Add(Severity.Warning, "wav.extensible-incomplete", size, _ =>
-                        $"The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states {Counts.Of(held, "byte", "bytes")}.");
+                        $"The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states {Counts.Of(held, "byte", "bytes")}; the samples are read as integer PCM of the channels and the sample size the chunk states.");
                     data = f.Bytes("Codec Specific Data", extra, Explain.CodecSpecificData);
                 }
                 else
                 {
                     s.Findings.Add(Severity.Warning, "wav.extensible-incomplete", chunk.Children[^1], _ =>
-                        "The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states 0.");
+                        "The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but it states 0; the samples are read as integer PCM of the channels and the sample size the chunk states.");
                 }
             }
             else if (extra > 0)
@@ -125,12 +125,19 @@ internal static class FormatChunk
         else if (tag == FormatTags.Extensible && length >= 16)
         {
             s.Findings.Add(Severity.Warning, "wav.extensible-incomplete", chunk.Children[^1], _ =>
-                "The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but the fmt chunk holds no cbSize.");
+                "The format tag is 0xFFFE (WAVEFORMATEXTENSIBLE), whose cbSize is at least 22 for the valid bits, the channel mask and the sub-format, but the fmt chunk holds no cbSize; the samples are read as integer PCM of the channels and the sample size the chunk states.");
         }
 
         if (f.Remaining > 0)
         {
             f.Bytes("Extra Data", f.Remaining, Explain.ExtraData);
+        }
+
+        if (tag == FormatTags.ImaAdpcm && block is null)
+        {
+            int alignment = align;
+            s.Findings.Add(Severity.Warning, "wav.ima-samples-per-block-missing", chunk, _ =>
+                $"The format is IMA ADPCM, whose fmt chunk holds wSamplesPerBlock after cbSize, but this one {(length < 20 ? "ends before it" : "states a cbSize under 2")}; the samples per block follow from the block alignment of {Counts.Of(alignment, "byte", "bytes")}.");
         }
 
         return new WaveFormat(tag, channels, rate, average, align, bits, extra, (int)length) { ValidBits = valid, ChannelMask = mask, SubFormat = sub, CodecData = data, Block = block };
@@ -294,7 +301,7 @@ internal static class FormatChunk
             {
                 int stated = format.BlockAlign;
                 s.Findings.Add(Severity.Warning, "wav.block-align-mismatch", At("Block Alignment"), _ =>
-                    $"The block alignment is {Counts.Of(stated, "byte", "bytes")}, but {Counts.Of(format.Channels, "channel", "channels")} of {Counts.Of(format.Bits, "bit", "bits")} take {Counts.Of(expectedAlign, "byte", "bytes")} per sample frame.");
+                    $"The block alignment is {Counts.Of(stated, "byte", "bytes")}, but {Counts.Of(format.Channels, "channel", "channels")} of {Counts.Of(format.Bits, "bit", "bits")} take {Counts.Of(expectedAlign, "byte", "bytes")} per sample frame; the samples are read by the channels and the sample size, not by the alignment.");
             }
 
             Int128 expectedRate = (Int128)format.SampleRate * format.Channels * format.Bits / 8;

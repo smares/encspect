@@ -1,0 +1,44 @@
+{
+ "description": "64-bit integer PCM in a RIFX (big-endian) file. It tests the top 32 bits of big-endian 64-bit samples.",
+ "length": 284,
+ "container": {
+  "id": "RIFX",
+  "size": 276,
+  "end": 284
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 284,
+   "size": 240,
+   "length": 240
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": 64,
+  "samples": 30,
+  "duration": 0.00375,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 512.0,
+  "pcm": {
+   "samples": 30,
+   "md5": "f9dc475e33a0ec35f8bc67d7de1efed6",
+   "bits": 32,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

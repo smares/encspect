@@ -1,0 +1,82 @@
+{
+ "description": "8-bit mono PCM in a wavl list: silence of 10 samples, 20 samples, silence of 30, 10 samples. It tests that the pieces join in order and that the silence of unsigned 8-bit samples is the value 128.",
+ "length": 130,
+ "container": {
+  "id": "RIFF",
+  "size": 122,
+  "end": 130
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "fact",
+   "offset": 36,
+   "end": 48,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "LIST",
+   "offset": 48,
+   "end": 130,
+   "size": 74,
+   "length": 74,
+   "list_type": "wavl",
+   "children": [
+    {
+     "id": "slnt",
+     "offset": 60,
+     "end": 72,
+     "size": 4,
+     "length": 4
+    },
+    {
+     "id": "data",
+     "offset": 72,
+     "end": 100,
+     "size": 20,
+     "length": 20
+    },
+    {
+     "id": "slnt",
+     "offset": 100,
+     "end": 112,
+     "size": 4,
+     "length": 4
+    },
+    {
+     "id": "data",
+     "offset": 112,
+     "end": 130,
+     "size": 10,
+     "length": 10
+    }
+   ]
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": 8,
+  "samples": 70,
+  "duration": 0.00875,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 27.428571428571427,
+  "pcm": {
+   "samples": 70,
+   "md5": "929c3de6d7af908f92a191f7642ca331",
+   "bits": 8,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

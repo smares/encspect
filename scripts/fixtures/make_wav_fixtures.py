@@ -26,10 +26,15 @@ FIXTURES = {}
 FIXTURE_DIRECTORY = ROOT / "tests" / "fixtures"
 
 
-def fixture(name, data, findings=(), stream=True, codec=None, note="", base=0, carried=None):
+DESCRIPTIONS = {}
+
+
+def fixture(name, data, findings=(), stream=True, codec=None, note="", base=0, carried=None, description=None):
     """Registers a fixture: findings is a list of codes (or (code, count)) the analyzer must raise, all of them; stream False for none; carried the
     (codec, rate, channels) of a stream the PCM samples hold."""
     FIXTURES[name] = (data, [(f, 1) if isinstance(f, str) else f for f in findings], stream, codec, note, base, carried)
+    if description:
+        DESCRIPTIONS[name] = description
 
 
 def payload(relative):
@@ -259,7 +264,7 @@ fixture("built-data-before-format", riff([chunk("data", audio(50)), chunk("fmt "
 fixture("built-zero-channels", riff([chunk("fmt ", fmt_body(channels=0, align=0, average=0)), chunk("data", audio(50))]), ["wav.channels-zero"], stream=False)
 fixture("built-zero-sample-rate", riff([chunk("fmt ", fmt_body(rate=0, average=0)), chunk("data", audio(50))]), ["wav.sample-rate-zero"], stream=False)
 fixture("built-zero-bits", riff([chunk("fmt ", fmt_body(bits=0, align=4, average=176400)), chunk("data", audio(50))]), ["wav.bits-per-sample-zero"])
-fixture("built-block-align-mismatch", riff([chunk("fmt ", fmt_body(align=3, average=176400)), chunk("data", audio(99)[:396])]), ["wav.block-align-mismatch"])
+fixture("built-block-align-mismatch", riff([chunk("fmt ", fmt_body(align=3, average=176400)), chunk("data", audio(99)[:396])]), ["wav.block-align-mismatch"], description="16-bit stereo PCM whose block alignment states 3 bytes, where a sample frame takes 4, over 99 sample frames. It tests that the samples are read by the channels and the sample size (99 sample frames, decoded), with wav.block-align-mismatch naming the damage.")
 fixture("built-average-bytes-mismatch", riff([chunk("fmt ", fmt_body(average=1000)), chunk("data", audio(50))]), ["wav.average-bytes-mismatch"])
 fixture("built-float-16-bits", riff([chunk("fmt ", fmt_body(3, 2, 44100, 16)), chunk("fact", struct.pack("<I", 50)), chunk("data", audio(50))]), ["wav.float-bits"])
 fixture("built-alaw-16-bits", riff([chunk("fmt ", fmt_body(6, 2, 8000, 16)), chunk("fact", struct.pack("<I", 50)), chunk("data", audio(50))]), ["wav.companded-bits"])
@@ -268,7 +273,7 @@ fixture("built-format-extra-size", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 
 fixture("built-format-too-short", riff([chunk("fmt ", fmt_body()[:10]), chunk("data", audio(50))]), ["wav.chunk-too-short"], stream=False)
 fixture("built-format-14-bytes-pcm", riff([chunk("fmt ", fmt_body()[:14]), chunk("data", audio(50))]), ["wav.format-short"])
 fixture("built-format-14-bytes-alaw", riff([chunk("fmt ", fmt_body(6, 1, 8000, 8)[:14]), chunk("fact", struct.pack("<I", 8)), chunk("data", b"\x55" * 8)]), ["wav.format-short"])
-fixture("built-extensible-incomplete", riff([chunk("fmt ", fmt_body(0xFFFE, 2, 44100, 16, extra=b"")), chunk("data", audio(50))]), ["wav.extensible-incomplete", "wav.fact-missing", "wav.coding-unknown"], codec="Other")
+fixture("built-extensible-incomplete", riff([chunk("fmt ", fmt_body(0xFFFE, 2, 44100, 16, extra=b"")), chunk("data", audio(50))]), ["wav.extensible-incomplete"], description="An extensible format chunk of 18 bytes whose cbSize is 0, too short for the valid bits, the channel mask and the sub-format. It tests that the samples are read as integer PCM of the stated channels and sample size, with wav.extensible-incomplete naming the damage.")
 fixture("built-extensible-mask-mismatch", riff([chunk("fmt ", extensible(2, 48000, 16, mask=0x3F)), chunk("data", audio(10))]), ["wav.channel-mask-mismatch"])
 fixture("built-extensible-mask-fewer", riff([chunk("fmt ", extensible(3, 48000, 16, mask=3)), chunk("data", audio(10, 3))]), ["wav.channel-mask-mismatch"])
 fixture("built-extensible-container-bits", riff([chunk("fmt ", extensible(2, 48000, 12, mask=3, align=4)), chunk("data", audio(10))]), ["wav.extensible-container-bits"])
@@ -302,7 +307,19 @@ fixture("built-partial-sample-frame", riff([chunk("fmt ", fmt_body()), chunk("da
 fixture("built-data-repeated", riff([*basic(), chunk("data", audio(20))]), ["wav.data-repeated"])
 fixture("built-data-size-zero", riff([chunk("fmt ", fmt_body()), chunk("data", audio(50), size=0)]), ["wav.data-size-placeholder"])
 fixture("built-data-size-ffffffff", riff([chunk("fmt ", fmt_body()), chunk("data", audio(50), size=0xFFFFFFFF)]), ["wav.data-size-placeholder"])
-fixture("built-chunk-limit", riff([chunk("fmt ", fmt_body()), *[chunk("JUNK", b"\0\0") for _ in range(2100)], chunk("data", audio(10))]), ["wav.chunk-limit", "wav.no-data-chunk"], stream=False)
+fixture("built-chunk-limit", riff([chunk("fmt ", fmt_body()), *[chunk("JUNK", b"\0\0") for _ in range(2100)], chunk("data", audio(10))]), ["wav.chunk-limit"], description="2,100 JUNK chunks between the fmt chunk and the data chunk: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).")
+
+# The test pack's files that the decoder refused (docs/formats/wav.md, "Damaged and unusual files"): each has a fixture of its own.
+fixture("built-chunk-limit-format-after", riff([*[chunk("JUNK", b"\0\0") for _ in range(5000)], chunk("fmt ", fmt_body()), chunk("data", audio(10))]), ["wav.chunk-limit"], description="5,000 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under \"Further Chunks\".")
+fixture("built-pcm-64-bit", riff([chunk("fmt ", fmt_body(1, 2, 48000, 64)), chunk("data", pcm("sine", 48000, 2, 40, 64))]), description="64-bit integer PCM, stereo at 48,000 Hz, 40 sample frames of a sine. It tests that the decoder outputs the top 32 bits of each sample (the output of integers holds 32 bits at most).")
+fixture("built-pcm-64-bit-big-endian", b"RIFX" + struct.pack(">I", 4 + 8 + 16 + 8 + 240) + b"WAVE" + b"fmt " + struct.pack(">I", 16) + struct.pack(">HHIIHH", 1, 1, 8000, 64000, 8, 64) + b"data" + struct.pack(">I", 240) + b"".join(((i * 0x0123456789ABCDE) % (1 << 63) - (1 << 62)).to_bytes(8, "big", signed=True) for i in range(30)), description="64-bit integer PCM in a RIFX (big-endian) file. It tests the top 32 bits of big-endian 64-bit samples.")
+fixture("built-chunk-id-case", riff([chunk("FMT ", fmt_body()), chunk("DATA", audio(50))]), [("wav.chunk-id-case", 2)], description="The chunk IDs FMT and DATA in upper case. It tests that they are read as fmt and data, with wav.chunk-id-case naming each.")
+fixture("built-pad-byte-missing-before-data", riff([chunk("fmt ", fmt_body()), chunk("junk", b"abc", pad=False), chunk("data", audio(25))]), ["wav.pad-byte-missing"], description="A chunk of 3 bytes without its pad byte, followed by a data chunk of 100 bytes, whose size byte 'd' after the letters \"ata\" also looks like an ID. It tests that the chunk the format lists (data) is taken as the next one: wav.pad-byte-missing, and the audio is decoded.")
+fixture("built-extensible-cbsize-small", riff([chunk("fmt ", fmt_body(0xFFFE, 2, 48000, 24, align=6, extra=bytes(10))), chunk("data", pcm("sine", 48000, 2, 30, 24))]), ["wav.extensible-incomplete"], description="An extensible format chunk whose cbSize is 10, under the 22 the extension needs. It tests that the samples are read as integer PCM of the stated 24 bits, with wav.extensible-incomplete.")
+fixture("built-extensible-no-cbsize", riff([chunk("fmt ", fmt_body(0xFFFE, 2, 44100, 16)), chunk("data", audio(50))]), ["wav.extensible-incomplete"], description="An extensible format chunk of 16 bytes that holds no cbSize. It tests that the samples are read as integer PCM, with wav.extensible-incomplete.")
+fixture("built-ima-adpcm-no-samples-per-block", riff([chunk("fmt ", fmt_body(0x11, 1, 11025, 4, 256, 5612)), chunk("fact", struct.pack("<I", 1010)), chunk("data", random_ima_blocks(21, 1, 256, 2))]), ["wav.ima-samples-per-block-missing"], codec="IMA ADPCM", description="IMA ADPCM, mono, two blocks of 256 bytes, in a format chunk of 16 bytes: no cbSize and no wSamplesPerBlock. It tests that the blocks are decoded by the block alignment, with wav.ima-samples-per-block-missing.")
+fixture("built-ima-adpcm-cbsize-zero", riff([chunk("fmt ", fmt_body(0x11, 2, 22050, 4, 512, 22050 * 512 // 505, extra=b"")), chunk("fact", struct.pack("<I", 1010)), chunk("data", random_ima_blocks(22, 2, 512, 2))]), ["wav.ima-samples-per-block-missing"], codec="IMA ADPCM", description="IMA ADPCM, stereo, two blocks of 512 bytes, whose format chunk states a cbSize of 0, so no wSamplesPerBlock. It tests the same reading as the chunk of 16 bytes.")
+fixture("built-wavl-list-8-bit", riff([chunk("fmt ", fmt_body(1, 1, 8000, 8)), chunk("fact", struct.pack("<I", 70)), chunk("LIST", b"wavl" + chunk("slnt", struct.pack("<I", 10)) + chunk("data", audio(20, 1, 8, 8000)) + chunk("slnt", struct.pack("<I", 30)) + chunk("data", audio(10, 1, 8, 8000)))]), description="8-bit mono PCM in a wavl list: silence of 10 samples, 20 samples, silence of 30, 10 samples. It tests that the pieces join in order and that the silence of unsigned 8-bit samples is the value 128.")
 
 # Routed codings: the sub-format GUIDs Microsoft's headers name and the format tags 0x0008 and the PCM samples that carry a DTS stream.
 AC3 = payload("wav/external-ac3-in-wav.wav")
@@ -568,6 +585,8 @@ def main():
         modeled = set(manifest.get("iec61937", {}).get("findings", {}))
         assert modeled <= declared, f"{name}: the model finds {sorted(modeled - declared)}, the fixture declares none of them"
         manifest = adpcm_descriptions.apply("wav", name, manifest)
+        if name in DESCRIPTIONS:
+            manifest = {"description": DESCRIPTIONS[name], **manifest}
         (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"{len(FIXTURES)} fixtures written")
 

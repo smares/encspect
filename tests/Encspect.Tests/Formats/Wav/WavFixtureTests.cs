@@ -568,4 +568,97 @@ public class WavFixtureTests
         Assert.Null(parser.DeclaredEnd(new SniffContext(new ByteReader(new MemoryStream(w64[..20])))));
         Assert.Equal(w64.Length, parser.DeclaredEnd(new SniffContext(new ByteReader(new MemoryStream(w64)))));
     }
+
+    // The files of the WAVE decoder test pack that the decoder once refused, each rebuilt as a fixture of the project's own.
+    [Theory]
+    [InlineData("wav/built-pcm-64-bit.wav", 40, 2, 48000)]
+    [InlineData("wav/built-pcm-64-bit-big-endian.wav", 30, 1, 8000)]
+    public void IntegersOf64BitsAreDecodedAndOutputAsTheirTop32Bits(string name, int samples, int channels, int rate)
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
+        Assert.Equal(64, stream.BitsPerSample);
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(channels, stream.Channels);
+        Assert.Equal(rate, stream.SampleRate);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Fact]
+    public void ThePiecesOfAWavlListAreDecodedInOrderWithTheirSilence()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list-8-bit.wav").Streams);
+        Assert.Equal(70, stream.Samples);
+        Assert.NotNull(stream.Verification);
+        Assert.NotNull(Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list.wav").Streams).Verification);
+    }
+
+    [Theory]
+    [InlineData("wav/built-chunk-limit.wav")]
+    [InlineData("wav/built-chunk-limit-format-after.wav")]
+    public void TheChunkLimitCapsTheListingNotTheSearchForTheFormatAndDataChunks(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.chunk-limit");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "wav.no-format-chunk" or "wav.no-data-chunk");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(10, stream.Samples);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Fact]
+    public void ChunkIdsInUpperCaseAreReadAsTheChunksTheyStandFor()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-chunk-id-case.wav");
+        Assert.Equal(2, Assert.Single(report.Findings, f => f.Code == "wav.chunk-id-case").Count);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.NotNull(stream.Verification);
+        Assert.Equal("FMT ", Fixtures.Resolve(report.Root, "RIFF/Format Chunk/Chunk ID").Single().Value?.AsText());
+    }
+
+    [Fact]
+    public void AnOddChunkWithoutItsPadByteIsToldFromAPaddedOneByTheNextChunkTheFormatLists()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-pad-byte-missing-before-data.wav");
+        Assert.Single(report.Findings, f => f.Code == "wav.pad-byte-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(25, stream.Samples);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Fact]
+    public void ABlockAlignmentThatIsWrongIsReportedAndTheSamplesAreReadByTheChannelsAndTheSampleSize()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-block-align-mismatch.wav");
+        Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(99, stream.Samples);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Theory]
+    [InlineData("wav/built-extensible-incomplete.wav", 50)]
+    [InlineData("wav/built-extensible-cbsize-small.wav", 30)]
+    [InlineData("wav/built-extensible-no-cbsize.wav", 50)]
+    public void AnExtensibleFormatChunkTooShortForItsExtensionIsReadAsIntegerPcm(string name, int samples)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.extensible-incomplete");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal("PCM", stream.Codec);
+        Assert.Equal(samples, stream.Samples);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Theory]
+    [InlineData("wav/built-ima-adpcm-no-samples-per-block.wav")]
+    [InlineData("wav/built-ima-adpcm-cbsize-zero.wav")]
+    public void ImaAdpcmWithoutSamplesPerBlockIsDecodedByTheBlockAlignment(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.ima-samples-per-block-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal("IMA ADPCM", stream.Codec);
+        Assert.NotNull(stream.Verification);
+    }
 }

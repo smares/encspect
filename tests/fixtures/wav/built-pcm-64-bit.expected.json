@@ -1,0 +1,45 @@
+{
+ "description": "64-bit integer PCM, stereo at 48,000 Hz, 40 sample frames of a sine. It tests that the decoder outputs the top 32 bits of each sample (the output of integers holds 32 bits at most).",
+ "length": 684,
+ "container": {
+  "id": "RIFF",
+  "size": 676,
+  "end": 684
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 684,
+   "size": 640,
+   "length": 640
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bits": 64,
+  "samples": 40,
+  "duration": 0.0008333333333333334,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 6144.0,
+  "pcm": {
+   "samples": 40,
+   "md5": "42b9d5de95e3697c4975f9e9eb9ae626",
+   "bits": 32,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

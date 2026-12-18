@@ -1,0 +1,56 @@
+{
+ "description": "IMA ADPCM, stereo, two blocks of 512 bytes, whose format chunk states a cbSize of 0, so no wSamplesPerBlock. It tests the same reading as the chunk of 16 bytes.",
+ "length": 1082,
+ "container": {
+  "id": "RIFF",
+  "size": 1074,
+  "end": 1082
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 38,
+   "size": 18,
+   "length": 18
+  },
+  {
+   "id": "fact",
+   "offset": 38,
+   "end": 50,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 50,
+   "end": 1082,
+   "size": 1024,
+   "length": 1024
+  }
+ ],
+ "stream": {
+  "codec": "IMA ADPCM",
+  "sample_rate": 22050,
+  "channels": 2,
+  "bits": null,
+  "samples": 1010,
+  "duration": 0.04580498866213152,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 178.8451485148515,
+  "pcm": {
+   "samples": 1010,
+   "md5": "cff4f9e9c6e69930579d4d078adeaf9e",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.ima-samples-per-block-missing"
+  }
+ ]
+}
