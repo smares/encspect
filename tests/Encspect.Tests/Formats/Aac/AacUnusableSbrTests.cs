@@ -156,7 +156,7 @@ public class AacUnusableSbrTests
         Assert.Equal(0, stream.LostSamples);
         Assert.Equal(0, stream.Measurements!.LostSamples);
         Assert.Equal(0, stream.Measurements.WithheldSamples);
-        Assert.Equal([(0, 10)], Written(name));
+        Assert.Equal([(0, 5)], Written(name));  // ten blocks of 1,024 samples, written whole
     }
 
     // The first frame carries the header with data that cannot be read, and the last frame's payload cannot be read: both are lost, and the frames between decode under the header of the first.
@@ -168,7 +168,7 @@ public class AacUnusableSbrTests
 
         Assert.Equal(2 * Frame, stream.LostSamples);
         Assert.Equal(2 * Frame, stream.Measurements!.LostSamples);
-        Assert.Equal([(1, 9)], Written(name));
+        Assert.Equal([(4, 9)], Written(name));
     }
 
     // A bad header in each of four frames: each frame is lost, and the frames up to the next usable header are withheld.
@@ -179,7 +179,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(4 * Frame, stream.LostSamples);
-        Assert.Equal([(0, 2), (11, 14)], Written(name));
+        Assert.Equal([(0, 2), (10, 14)], Written(name));
     }
 
     // A parametric stereo stream cut before its first header: its frames before the header are withheld, and so are the frames until the first ps_data that codes across frequency; the broken
@@ -191,7 +191,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(11, 14), (18, 18)], Written(name));
+        Assert.Equal([(11, 14), (18, 22)], Written(name));
     }
 
     // A block of a single channel element and a channel pair element is withheld whole where one payload comes before its header, and lost whole where one cannot be read.
@@ -202,7 +202,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(0, 0)], Written(name));
+        Assert.Equal([(6, 9), (13, 14)], Written(name));
     }
 
     // Low-delay SBR: a block that ends inside its SBR data is lost as well.

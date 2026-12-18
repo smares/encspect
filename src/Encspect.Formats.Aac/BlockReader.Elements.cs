@@ -813,7 +813,8 @@ internal sealed partial class BlockReader
             record[SbrRecord.Decision] = decision;
         }
 
-        if (decision == SbrRecord.DecisionLost && !record.IsEmpty)
+        // The decoder loses the block for a payload of a single channel element or channel pair element that the stream outputs; a report made without decoding counts it the same.
+        if (decision == SbrRecord.DecisionLost && counts && _lastChannelElement is 0 or 1)
         {
             _blockSbrLost = true;
         }

@@ -2275,13 +2275,13 @@ def sbr_unusable_edges():
         ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=135, seed=i, rate=core)
         return M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=payload)], rate_index=rate_index(core))
 
-    blocks = [mono(i, True if i < 10 else "wide", "FIXFIX8" if i == 14 else "FIXFIX") for i in range(18)]
+    blocks = [mono(i, True if i < 10 else "wide", "FIXFIX8" if i == 14 else "FIXFIX") for i in range(22)]
     data, rows = concat(adts_frames(blocks, rate=core, channels=1))
     out.append(("adts", "sbr-ps-cut-before-header.aac", data, manifest(
-        "ADTS at 22050 Hz, mono, of eighteen blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first "
+        "ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first "
         "header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, "
         "whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.", data, rows,
-        [stream("HE-AAC v2", 2 * core, 2, "Parametric stereo", 18 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(18, 18, "access unit")},
+        [stream("HE-AAC v2", 2 * core, 2, "Parametric stereo", 22 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(22, 22, "access unit")},
         [["aac.sbr-before-header", "4 raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
 

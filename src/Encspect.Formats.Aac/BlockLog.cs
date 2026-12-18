@@ -133,7 +133,7 @@ internal sealed class BlockLog
     // in the report as the blocks the reading refuses do, because the parser's finding decides them.
     public long SbrLostSamples(AacConfig config) =>
         Tally.SbrLostBlocks > 0 && config.HasSbr && !config.IsUsac && Refusal(config) is null && !(config.IsSbrImplicit && config.ObjectType is 17 or 19 or 23)
-            ? Tally.SbrLostBlocks * 2L * config.CoreFrameLength
+            ? Tally.SbrLostBlocks * (IsDownsampled(config) ? 1L : 2L) * config.CoreFrameLength
             : 0;
 
     public UnitStore Store { get; } = new();
