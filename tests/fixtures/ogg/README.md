@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 180.
-- With a manifest: 180, of which without a description: 151.
+- Fixtures: 182.
+- With a manifest: 182, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -260,7 +260,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (99)
+## Origin not recorded (101)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -379,6 +379,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-family-255.opus`](opus-family-255.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-family-255.expected.json), [report](opus-family-255.report.json), [decode golden](opus-family-255.decode.json).
+- [`opus-gap-then-end-page.opus`](opus-gap-then-end-page.opus): Ogg Opus; origin not recorded.
+  - A mono Opus stream of 12 packets of 20 ms on four audio pages, the third of which is missing, so that the end-of-stream page, which holds one packet and states a granule position 300 samples below the packets, follows a gap. The page's end trimming is measured against the page before it, which is lost, so it is not applied: the packet is kept whole.
+  - Alongside: [manifest](opus-gap-then-end-page.expected.json), [report](opus-gap-then-end-page.report.json), [decode golden](opus-gap-then-end-page.decode.json).
 - [`opus-granule-edges.opus`](opus-granule-edges.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-granule-edges.expected.json), [report](opus-granule-edges.report.json), [decode golden](opus-granule-edges.decode.json).
@@ -514,6 +517,9 @@ Back to the [index of the folders](../README.md).
 - [`vorbis-minimal-mono.ogg`](vorbis-minimal-mono.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-minimal-mono.expected.json), [report](vorbis-minimal-mono.report.json), [decode golden](vorbis-minimal-mono.decode.json).
+- [`vorbis-packet-ends-in-floors.ogg`](vorbis-packet-ends-in-floors.ogg): Ogg; origin not recorded.
+  - external-oggenc-q10.ogg with two of its audio packets cut short inside their floors: packet 24 after 2 bytes, inside the first channel's floor, and packet 61 after 11 bytes, inside the second channel's floor. Each still codes a block: its output vectors are zero and it goes on to the overlap-add, so it returns the samples of every block (Vorbis I, section 4.3.2) and nothing is lost.
+  - Alongside: [manifest](vorbis-packet-ends-in-floors.expected.json), [report](vorbis-packet-ends-in-floors.report.json), [decode golden](vorbis-packet-ends-in-floors.decode.json).
 - [`vorbis-packet-errors.ogg`](vorbis-packet-errors.ogg): Ogg; origin not recorded.
   - No description yet.
   - Alongside: [manifest](vorbis-packet-errors.expected.json), [report](vorbis-packet-errors.report.json), [decode golden](vorbis-packet-errors.decode.json).
