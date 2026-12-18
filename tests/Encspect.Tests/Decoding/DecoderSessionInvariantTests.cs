@@ -174,7 +174,6 @@ public class DecoderSessionInvariantTests
         ["dts/exss-only-static-first-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/exss-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["aiff/built-chunk-id-invalid.aiff"] = NotDescribable,
-        ["aiff/built-chunk-limit.aiff"] = NotDescribable,
         ["aiff/built-no-frames.aiff"] = NotDescribable,
         ["aiff/built-no-sound-data.aiff"] = NotDescribable,
         ["aiff/built-sample-size-zero.aiff"] = NotDescribable,
