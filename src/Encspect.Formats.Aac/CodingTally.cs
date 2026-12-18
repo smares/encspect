@@ -427,7 +427,7 @@ internal sealed class CodingTally
 
     public long SbrUnread { get; set; }
 
-    // The decoder's decision for each SBR payload of the channels the stream outputs: applied, lost, withheld (SbrRecord.Decision).
+    // The decoder's decision for each SBR payload of the channels the stream outputs: applied, lost, withheld (SbrRecord.Decision; a payload before the first header counts as withheld).
     public long[] SbrDecisions { get; } = new long[3];
 
     // The blocks with a payload the decoder loses (SbrRecord.DecisionLost), when it decodes the stream with SBR.

@@ -107,10 +107,11 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 ### Contract (Core.Abstractions)
 
 - `CodedFrame.FailsChecksum`: the parser compared a counting check over the unit and it failed (or is missing where stated). It is set beside `IsDamaged`, whose comment is rewritten to "cut or syntax damage".
-- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples)`: the decoder reports positions whose output it still writes but the measurements leave out.
+- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `ChecksumFailed` and `NoSbrHeader`.
   - It is for a check over decoded audio, and for the dependent span after a failed unit.
   - Spans come in stream order, before the `Write` of their first position, as `Withhold`'s do.
 - `WithholdReason.ChecksumFailed`, the fifth reason: text "checksum failed", JSON `checksumFailed`, with a field in `WithheldCounts`.
+- `WithholdReason.NoSbrHeader`, the last reason (HE-AAC, 0.6): text "no SBR header", JSON `noSbrHeader`, with a field in `WithheldCounts`. It is not a damage: the output of a block before the stream's first SBR header is the core upsampled, which the standard has a decoder write (ISO/IEC 14496-3, 4.5.2.8.2), and it is written to the sink like the output of a failed unit, while the measurements leave it out because it carries the core band alone. It does not depend on a unit's state, so no wait follows it.
 - `MappedBytes.FailsChecksum` for packets (decision 2): set by the container, read by the codec parser into `CodedFrame.FailsChecksum`.
 - **Host:** the decode session passes each `FailsChecksum` unit's span to the measurer before it calls the decoder, and keeps spans that come before the output is declared, as it keeps `Withhold`'s. The measurer cuts the spans out of written blocks, as it cuts `TrimInner` ranges, but counts them as withheld and resumes after them. The list is bounded by `MaxPendingSpans` and pruned as blocks pass.
 
@@ -248,7 +249,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
 - **Trims:** the part of a failed unit's span that the stream's syntax trims (before the start, from the end on, inside) is counted as trimmed, as for a decoder's withheld span; only the part inside the stream is withheld.
 - **A block wholly inside a span** is left out before it is looked at, so a failed unit whose block does not fit the declared output does not end the measuring.
 - **The GUI** shows "No audio was measured: 400 samples withheld (checksum failed)." for a stream in which every unit fails.
-- **`DecodeContext.Withhold`** refuses `ChecksumFailed`; a decoder reports written positions with `WithholdFromMeasurements`.
+- **`DecodeContext.Withhold`** refuses `ChecksumFailed` and `NoSbrHeader`; a decoder reports written positions with `WithholdFromMeasurements`.
 
 ## As built, pull request 3
 

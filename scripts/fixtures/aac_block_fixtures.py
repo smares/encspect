@@ -2280,14 +2280,14 @@ def sbr_unusable_edges():
     data, rows = concat(adts_frames(blocks, rate=core, channels=1))
     out.append(("adts", "sbr-ps-cut-before-header.aac", data, manifest(
         "ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first "
-        "header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, "
+        "header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are the core upsampled and left out of the measurements, "
         "whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.", data, rows,
         [stream("HE-AAC v2", 2 * core, 2, "Parametric stereo", 22 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Statistics/SBR": share(22, 22, "access unit")},
         [["aac.implicit-sbr", "and 17 carry the parametric stereo extension: the stream is HE-AAC v2"], ["aac.sbr-before-header", "4 raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
 
     # A single channel element and a channel pair element (channel configuration 3), each followed by its own SBR payload: the pair's has no header before the fifth block, and the tenth block's
-    # payload for the pair is broken while the single channel element's is fine, so each block is lost or withheld whole.
+    # payload for the pair is broken while the single channel element's is fine, so each block is lost or left out of the measurements whole.
     counts_pair = counts
 
     def two(i):
@@ -2302,7 +2302,7 @@ def sbr_unusable_edges():
     data, rows = concat(adts_frames(blocks, rate=core, channels=3))
     out.append(("adts", "sbr-two-elements.aac", data, manifest(
         "ADTS at 22050 Hz of fourteen blocks of channel configuration 3, a single channel element and a channel pair element each followed by an SBR payload, the single channel element's header in "
-        "the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is withheld whole where "
+        "the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is the core upsampled, and left out of the measurements, whole where "
         "one of its payloads comes before its header, and lost whole where one of them cannot be read.", data, rows,
         [stream("HE-AAC", 2 * core, 3, "3.0", 14 * 2048, ffprobe_profile="LC", lost_samples=2048, layout=["front center", "front left", "front right"])], {"ADTS/Statistics/SBR": share(14, 14, "access unit")},
         [["aac.implicit-sbr", "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"], ["aac.sbr-before-header", "raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],

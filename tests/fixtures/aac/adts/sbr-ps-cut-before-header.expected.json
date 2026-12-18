@@ -1,5 +1,5 @@
 {
- "description": "ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.",
+ "description": "ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are the core upsampled and left out of the measurements, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.",
  "length": 2266,
  "format": "AAC",
  "boxes": [],

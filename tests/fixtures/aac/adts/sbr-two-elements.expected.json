@@ -1,5 +1,5 @@
 {
- "description": "ADTS at 22050 Hz of fourteen blocks of channel configuration 3, a single channel element and a channel pair element each followed by an SBR payload, the single channel element's header in the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is withheld whole where one of its payloads comes before its header, and lost whole where one of them cannot be read.",
+ "description": "ADTS at 22050 Hz of fourteen blocks of channel configuration 3, a single channel element and a channel pair element each followed by an SBR payload, the single channel element's header in the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is the core upsampled, and left out of the measurements, whole where one of its payloads comes before its header, and lost whole where one of them cannot be read.",
  "length": 2475,
  "format": "AAC",
  "boxes": [],

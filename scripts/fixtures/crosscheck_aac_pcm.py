@@ -252,22 +252,16 @@ HE960_MAX_LSB = 25
 HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and FDK AAC 2.0.2 agree with each other and differ from the analyzer by 0.2 % to 0.5 % of the signal's RMS (the 34 bands libxaac maps to 20, docs/formats/aac.md); the cause of the rest is unverified"
 PAIR = "hand-built SBR data of a channel pair (or parametric stereo over a mono core), whose envelopes start at 12 and do not vary: the second channel of libxaac's output is about four times as loud as the analyzer's (the first channel agrees within 1 LSB RMS), and FDK AAC 2.0.2's two channels equal each other at levels between the two; the mono files of the same model agree within 1 LSB (sbr-960-crossover, sbr-crossover-rises), and so do FFmpeg and the analyzer at 1,024 samples; the cause is unverified"
 LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
-# Streams the analyzer writes no samples for: every raw data block holds SBR data and the stream has no SBR header, so each block is before the first header and withheld
-# (docs/formats/aac.md, "Unusable SBR data"), where libxaac upsamples the core. No header can come from elsewhere: the AudioSpecificConfig is two bytes of AAC LC (object type 2, no
-# sync extension, so 1.6.5 signals nothing and no header), the payloads' bs_header_flag is 0 in every block (4.5.2.8.2.2), and libxaac's output has no content above the core's Nyquist
-# frequency (energy ratio about 1e-8 above 8 kHz at 32 kHz output); 4.5.2.8.2: "as long as no SBR header part is present, the SBR decoder performs upsampling and delay adjustment only".
-# ISO/IEC 14496-26 (7.17.2) says the qmf streams test only the QMF implementation of the decoder, which a decoder without the test mode cannot show.
-WITHHELD_THROUGHOUT = {f"al960_sbr_qmf_{rate}_1.mp4": "no SBR header in the stream: every block is withheld, so there is nothing to compare" for rate in (32, 44, 48)}
 HE960 = {
     "sbr-960-stereo.m4a": (PAIR, 30, 400), "ps-960.m4a": (PAIR, 10, 50), "sbr-960-crossover.m4a": None, "sbr-crossover-rises.m4a": None, "implicit-sbr.m4a": (PAIR, 5, 80),
     **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
+    **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
     # The block where parametric stereo starts (half way) is withheld until its ps_data codes across frequency (docs/formats/aac.md, "Unusable SBR data"), so the 28 samples of it that differed by 15 to 57
     # LSB from libxaac's interpolation are no longer compared: these files agree within the default bounds.
     **{f"al960_sbr_ps_0{n}.mp4": None for n in (0, 1, 2, 4, 5)},
-    # The frames before the first SBR header are withheld, so the RMS is taken over the half of the file with SBR,, which weights the libxaac difference more than the whole file did: bounds 13 (measured 10.1 to 12.9).
-    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 13, 100) for rate in (32, 44, 48) for n in (1, 2)},
-    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 13, 120),
-    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 29, 260),
+    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 10, 100) for rate in (32, 44, 48) for n in (1, 2)},
+    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 9, 120),
+    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 25, 260),
 }
 
 # The files FFmpeg's decoder decodes nothing of (observed with FFmpeg 8.0.1), each with the reason. The stale-entry rule of docs/development.md holds both ways: a file in the table
@@ -616,16 +610,9 @@ def main(argv=None):
             manifest = dump / f"{number:04d}-{path.name}.pcm.json"
             streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
             if not streams:
-                if path.name in WITHHELD_THROUGHOUT:
-                    compared += 1
-                    print(f"ok   {path.name} ({WITHHELD_THROUGHOUT[path.name]})")
-                elif path.name in HE960:
+                if path.name in HE960:
                     failed += 1
                     print(f"FAIL {path.name}: listed in HE960, but the analyzer writes no samples for it")
-                continue
-            if path.name in WITHHELD_THROUGHOUT:
-                failed += 1
-                print(f"FAIL {path.name}: listed in WITHHELD_THROUGHOUT, but the analyzer writes samples for it")
                 continue
             decoded += 1
             stream = streams[0]

@@ -7189,7 +7189,7 @@
       {
         "severity": "Info",
         "code": "aac.sbr-payload-missing",
-        "message": "The raw data block at 0x185 holds a single channel or channel pair element and no SBR payload in a stream decoded with SBR, which 4.5.2.8.2.2 puts after each such element; the decoder loses the block or, before the first accepted SBR header, withholds it.",
+        "message": "The raw data block at 0x185 holds a single channel or channel pair element and no SBR payload in a stream decoded with SBR, which 4.5.2.8.2.2 puts after each such element; the decoder loses the block or, before the first accepted SBR header, writes the core upsampled.",
         "offset": 389,
         "length": 47,
         "path": [

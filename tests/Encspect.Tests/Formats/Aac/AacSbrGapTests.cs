@@ -86,9 +86,9 @@ public class AacSbrGapTests
         Assert.Equal(withheld, m.WithheldSamples);
     }
 
-    // The first frame fails its ADTS CRC and holds no SBR payload before the first header, so the stream decoded with SBR withholds it, as it does the frames after it that wait on the header.
+    // The first frame fails its ADTS CRC and holds no SBR payload before the first header, so the stream decoded with SBR writes it as the core upsampled and leaves it out of the measurements (as "checksum failed", which its failed CRC gives it first), and withholds the frames after it that wait on the header.
     [Fact]
-    public void AFirstBlockWithNoSbrPayloadBeforeTheFirstHeaderIsWithheld()
+    public void AFirstBlockWithNoSbrPayloadBeforeTheFirstHeaderIsWrittenAndLeftOutOfTheMeasurements()
     {
         const string name = "adts/sbr-after-first-frame-failing-crc.aac";
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -98,5 +98,7 @@ public class AacSbrGapTests
 
         Assert.Equal(12288, m.Samples);
         Assert.Equal(8192, m.WithheldSamples);
+        Assert.Equal(2048, m.WithheldByReason.ChecksumFailed);
+        Assert.Equal(6144, m.WithheldByReason.AfterGap);
     }
 }

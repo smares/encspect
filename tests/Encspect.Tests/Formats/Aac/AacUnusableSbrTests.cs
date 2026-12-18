@@ -3,8 +3,8 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// A frame whose SBR payload cannot be used is a gap, like any unit the decoder cannot decode, and the output after it is withheld; frames before the first SBR header and frames under a header
-// whose tables cannot be built are withheld, never measured as the core alone; a failed SBR CRC stays decoded and is withheld as "checksum failed" (docs/design/mp3pro.md, "Sharing with
+// A frame whose SBR payload cannot be used is a gap, like any unit the decoder cannot decode, and the output after it is withheld; frames under a header whose tables cannot be built are withheld,
+// and frames before the first SBR header are written as the core upsampled and left out of the measurements ("no SBR header"), never measured as the core alone; a failed SBR CRC stays decoded and is withheld as "checksum failed" (docs/design/mp3pro.md, "Sharing with
 // AAC's SBR"; docs/design/damaged-units.md). Each fixture has 2,048 samples of output a frame.
 public class AacUnusableSbrTests
 {
@@ -135,18 +135,20 @@ public class AacUnusableSbrTests
         Assert.Empty(Written("sbr-header-unbuildable.aac"));
     }
 
-    // Five payloads before the first header: the frames are decoded as the core alone and withheld, with the frame of the header and the one after it.
+    // Five payloads before the first header: the frames are the core upsampled (4.5.2.8.2), written and left out of the measurements ("no SBR header"); the frame of the header and the one after it
+    // are withheld as after a gap.
     [Fact]
-    public void FramesBeforeTheFirstHeaderAreWithheldNotMeasuredAsTheCoreAlone()
+    public void FramesBeforeTheFirstHeaderAreWrittenButNotMeasuredAsTheCoreAlone()
     {
         StreamMeasurements m = Measure("sbr-cut-before-header.aac").Measurements!;
 
         Assert.Equal(0, m.LostSamples);
         Assert.Equal(7 * Frame, m.WithheldSamples);
-        Assert.Equal(7 * Frame, m.WithheldByReason.AfterGap);
+        Assert.Equal(2 * Frame, m.WithheldByReason.AfterGap);
+        Assert.Equal(5 * Frame, m.WithheldByReason.NoSbrHeader);
         Assert.Equal(5 * Frame, m.Samples);
         Assert.Equal([7, 0, 5], Decisions("sbr-cut-before-header.aac"));
-        Assert.Equal([(7, 12)], Written("sbr-cut-before-header.aac"));
+        Assert.Equal([(0, 5), (7, 12)], Written("sbr-cut-before-header.aac"));
     }
 
     // A failed SBR CRC leaves the frame decoded as read, and its output is withheld as "checksum failed" and not as a gap.
@@ -208,7 +210,7 @@ public class AacUnusableSbrTests
         Assert.Equal([(0, 2), (10, 14)], Written(name));
     }
 
-    // A parametric stereo stream cut before its first header: its frames before the header are withheld, and so are the frames until the first ps_data that codes across frequency; the broken
+    // A parametric stereo stream cut before its first header: its frames before the header are written as the core upsampled, and the frames until the first ps_data that codes across frequency; the broken
     // payload loses its frame.
     [Fact]
     public void AParametricStereoStreamCutBeforeItsHeaderWaitsForItsParameters()
@@ -217,10 +219,10 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(11, 14), (18, 22)], Written(name));
+        Assert.Equal([(0, 4), (11, 14), (18, 22)], Written(name));
     }
 
-    // A block of a single channel element and a channel pair element is withheld whole where one payload comes before its header, and lost whole where one cannot be read.
+    // A block of a single channel element and a channel pair element is the core upsampled whole where one payload comes before its header, and lost whole where one cannot be read.
     [Fact]
     public void ABlockWithTwoElementsIsLostOrWithheldWhole()
     {
@@ -228,7 +230,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(6, 9), (13, 14)], Written(name));
+        Assert.Equal([(0, 4), (6, 9), (13, 14)], Written(name));
     }
 
     // Low-delay SBR: a block that ends inside its SBR data is lost as well.

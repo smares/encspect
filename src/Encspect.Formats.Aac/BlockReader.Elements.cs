@@ -821,8 +821,10 @@ internal sealed partial class BlockReader
 
         if (counts)
         {
-            _tally!.SbrDecisions[decision]++;
-            _recorder?.SbrDecision(decision);
+            // The series and the statistics count a payload before the first header as withheld, as they count one under tables that cannot be built.
+            int category = decision == SbrRecord.DecisionBeforeHeader ? SbrRecord.DecisionWithheld : decision;
+            _tally!.SbrDecisions[category]++;
+            _recorder?.SbrDecision(category);
         }
     }
 
@@ -909,7 +911,7 @@ internal sealed partial class BlockReader
         {
             Soft("aac.sbr-before-header", "SBR data before the first SBR header of its element, which decoders cannot read", dataStart, end, "SBR Data");
             tally.SbrUnread += misplaced ? 0 : 1;
-            DecideSbr(record, counts, SbrRecord.DecisionWithheld);
+            DecideSbr(record, counts, SbrRecord.DecisionBeforeHeader);
             return -1;
         }
 

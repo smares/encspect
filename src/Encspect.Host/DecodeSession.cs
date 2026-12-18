@@ -50,7 +50,7 @@ internal sealed class DecodeSession : IDecodeSession
     private long _trimEnd;
     private List<(long First, long Samples, WithholdReason Reason)>? _earlyWithheld;
     private List<(long First, long Samples)>? _earlyInnerTrims;
-    private List<(long First, long Samples)>? _earlyDamaged;
+    private List<(long First, long Samples, WithholdReason Reason)>? _earlyDamaged;
     private readonly long[] _earlyOverflow = new long[WithholdReasons.Count];
     private long _earlyEnd;
 
@@ -624,22 +624,22 @@ internal sealed class DecodeSession : IDecodeSession
 
     // Positions the decoder writes but the measurements leave out (CodedFrame.FailsChecksum, DecodeContext.WithholdFromMeasurements); the
     // front end's sink still gets the output. Spans before the declaration of the output wait for it, as the withheld ones do.
-    private void WithholdWrittenFromDecoder(long first, long samples)
+    private void WithholdWrittenFromDecoder(long first, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
         if (_sink is not null)
         {
-            _sink.Measurer?.WithholdWritten(first, samples);
+            _sink.Measurer?.WithholdWritten(first, samples, reason);
         }
         else
         {
-            List<(long First, long Samples)> early = _earlyDamaged ??= [];
-            if (early.Count > 0 && early[^1].First + early[^1].Samples == first)
+            List<(long First, long Samples, WithholdReason Reason)> early = _earlyDamaged ??= [];
+            if (early.Count > 0 && early[^1].First + early[^1].Samples == first && early[^1].Reason == reason)
             {
                 early[^1] = early[^1] with { Samples = early[^1].Samples + samples };
             }
             else if (early.Count < StreamMeasurer.MaxPendingSpans)
             {
-                early.Add((first, samples));
+                early.Add((first, samples, reason));
             }
         }
     }
@@ -702,9 +702,9 @@ internal sealed class DecodeSession : IDecodeSession
                 measurer.TrimInner(first, samples);
             }
 
-            foreach ((long first, long samples) in _earlyDamaged ?? [])
+            foreach ((long first, long samples, WithholdReason reason) in _earlyDamaged ?? [])
             {
-                measurer.WithholdWritten(first, samples);
+                measurer.WithholdWritten(first, samples, reason);
             }
 
             foreach ((long first, long samples, WithholdReason reason) in _earlyWithheld ?? [])

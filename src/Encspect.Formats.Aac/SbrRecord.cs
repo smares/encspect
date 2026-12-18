@@ -43,12 +43,13 @@ internal static class SbrRecord
     public const int IsUsac = 23;
 
     // What the decoder does with a payload that cannot be used (docs/design/mp3pro.md, "Sharing with AAC's SBR"): DecisionApplied (0) for a payload read to its end, DecisionWithheld for
-    // one before the first header or under a header's tables that cannot be built, whose frame is decoded as the core alone and withheld, DecisionLost for broken data or the frame of an
+    // one under a header's tables that cannot be built, whose frame is decoded as the core alone and withheld, DecisionBeforeHeader for one before the first header, whose frame is the core upsampled (4.5.2.8.2) and left out of the measurements, DecisionLost for broken data or the frame of an
     // unbuildable header, whose frame is a gap.
     public const int Decision = 24;
     public const int DecisionApplied = 0;
     public const int DecisionWithheld = 2;
     public const int DecisionLost = 1;
+    public const int DecisionBeforeHeader = 3;
 
     public const int FirstChannel = 32;
     public const int ChannelStride = 704;

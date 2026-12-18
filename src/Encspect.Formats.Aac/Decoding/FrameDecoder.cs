@@ -149,7 +149,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly bool[] _hadSbr;
     private bool _hadPs;
 
-    // Frames before the first SBR header were withheld in a parametric stereo stream that had no ps_data yet: the first ps_data that follows is waited for unless it codes across frequency.
+    // Frames before the first SBR header were written as the core upsampled in a parametric stereo stream that had no ps_data yet: the first ps_data that follows is waited for unless it codes across frequency.
     private bool _psAwait;
 
     // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
@@ -413,19 +413,26 @@ internal sealed class FrameDecoder : IFrameDecoder
         bool gapPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
         bool failPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
         bool sbrWithheld = false;
+        bool beforeHeader = false;
         if (_isSbr)
         {
-            sbrWithheld = RunSbr(record);
+            (sbrWithheld, beforeHeader) = RunSbr(record);
             count = _sbrLines;
             pcm = _sbrPlanar;
             stride = _sbrLines;
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
+        // The wait after blocks before the first header does not reach the next such block, which is the core upsampled as they are.
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || ((gapPending || _gapSettle > 0) && !beforeHeader) || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
+        if (beforeHeader && _isSbr)
+        {
+            _gapSettle = Math.Max(_gapSettle, SbrSettleFrames);
+        }
+
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
@@ -458,6 +465,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             _context.WithholdFromMeasurements(frame.FirstSample, count);
         }
+        else if (beforeHeader)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, count, WithholdReason.NoSbrHeader);
+        }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
         _sink.Write(new PcmBlock(frame.FirstSample, count, _outputChannels, stride, pcm));
@@ -465,11 +476,13 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).
-    // Returns whether a payload of the block cannot be used (before the first header of its element or under a header whose tables cannot be built): the block is the core alone, upsampled, and its output
-    // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR").
-    private bool RunSbr(ReadOnlySpan<int> record)
+    // Returns whether a payload of the block cannot be used under a header whose tables cannot be built, or parametric stereo waits for its ps_data: the block is the core alone, upsampled, and its output
+    // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR"); and whether an element of the block has no header yet
+    // (no payload, or a payload before the first header): until one is present the SBR decoder only upsamples the core (4.5.2.8.2), so the block is written and the measurements leave it out.
+    private (bool Withheld, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record)
     {
         bool withheld = false;
+        bool beforeHeader = false;
         int channelSlots = record[BlockRecord.Slots];
         int sbrSlots = record[BlockRecord.SbrSlots];
         int ch = 0;
@@ -494,7 +507,20 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
             }
 
-            bool isUnusable = (!slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld) || (kind != BlockRecord.KindLfe && (record[BlockRecord.BlockFlags] & BlockRecord.BlockNoSbrWithheld) != 0);
+            bool isBeforeHeader = (!slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionBeforeHeader) || (kind != BlockRecord.KindLfe && (record[BlockRecord.BlockFlags] & BlockRecord.BlockNoSbrBeforeHeader) != 0);
+            if (isBeforeHeader)
+            {
+                // The block itself is written; the frames after the last such block still wait for the envelope and noise floor states the header starts from (settled below, after this block's own check).
+                beforeHeader = true;
+                for (int c = 0; c < width; c++)
+                {
+                    _gapEnvelope[ch + c] = true;
+                }
+
+                _psAwait |= _isPs && !_hadPs;
+            }
+
+            bool isUnusable = !slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld;
             if (isUnusable)
             {
                 withheld = true;
@@ -558,7 +584,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             ch += width;
         }
 
-        return withheld;
+        return (withheld, beforeHeader);
     }
 
     // What the walk stored must be something the reconstruction can take; a block that is not is not decoded, and what follows it follows a loss.
