@@ -8,6 +8,9 @@ namespace Encspect.Formats.Ac3;
 // whose frames all pass them reads "verified (lossy stream)").
 internal sealed class DecodeFeed
 {
+    // Set in a substream's key of the walk's records where its own CRC fails: the decoder writes silence for its blocks (Annex E 2.2.6, 3.2).
+    internal const int FailedCrcKey = 0x200;
+
     internal const string Crc1 = "CRC1";
     internal const string Crc2 = "CRC2";
     internal const string Crc = "CRC";
@@ -93,7 +96,8 @@ internal sealed class DecodeFeed
         if (UsesUnits)
         {
             _unit = new Unit(offset, first, samples, followsGap, failsChecksum, isReadable, frame.ToArray());
-            _unit.Substreams.Add(new Substream(_isEac3 ? 0 : 0x100, Coded(Program.TokensOf(header, new FrameResult()), written), written));
+            // An E-AC-3 independent frame whose own CRC fails is silenced by the decoder (Annex E 2.2.6, 3.2); an AC-3 frame is not.
+            _unit.Substreams.Add(new Substream(_isEac3 ? 0 : 0x100, Coded(Program.TokensOf(header, new FrameResult()), written), written, _isEac3 && crc2 == Ac3Analysis.CrcState.Mismatch));
             return;
         }
 
@@ -132,7 +136,7 @@ internal sealed class DecodeFeed
         }
         else
         {
-            unit.Substreams.Add(new Substream(1 + header.SubstreamId, Coded(Program.TokensOf(header, result), written), written));
+            unit.Substreams.Add(new Substream(1 + header.SubstreamId, Coded(Program.TokensOf(header, result), written), written, crc2 == Ac3Analysis.CrcState.Mismatch));
         }
     }
 
@@ -156,7 +160,7 @@ internal sealed class DecodeFeed
     private static List<Program.Token> Coded(List<Program.Token> tokens, int[] records) =>
         records.Length >= 2 ? [.. tokens.Take(ChannelOf(records[0]) + (records[1] != 0 ? 1 : 0))] : tokens;
 
-    private sealed record Substream(int Id, List<Program.Token> Tokens, int[] Records);
+    private sealed record Substream(int Id, List<Program.Token> Tokens, int[] Records, bool FailsOwnCrc);
 
     // Hands the E-AC-3 program frame in hand to the session: the program's layout (that of the first frame, as the report gives it), then each substream's id, the output channel of each of
     // its coded channels (-1 where the layout has none) and its records.
@@ -186,7 +190,7 @@ internal sealed class DecodeFeed
         ints.Add(unit.Substreams.Count);
         foreach (Substream sub in unit.Substreams)
         {
-            ints.Add(sub.Id);
+            ints.Add(sub.Id | (sub.FailsOwnCrc ? FailedCrcKey : 0));
             ints.Add(sub.Tokens.Count);
             ints.AddRange(sub.Tokens.Select(t => _layout.IndexOf(t)));
             ints.AddRange(sub.Records);

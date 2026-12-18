@@ -1437,13 +1437,35 @@ def opus_start_negative_crc_failed():
     f.write()
 
 
+def opus_gap_then_end_page():
+    # A page is lost between the third page and the end-of-stream page, which holds one packet and trims 300 samples of it. RFC 7845 section 4.4 trims against the granule position
+    # of the most recent audio data page with completed packets, which the lost page held, so the end page cannot be trimmed: the analyzer keeps the packet whole
+    # (opus.md, "What is not covered"), where libopusfile drops the page.
+    audio = [v.opus_packet(19, 0, [40]) for _ in range(12)]
+    packets, granules = opus_stream(v.opus_head(1, pre_skip=312, rate=48000), audio, end_trim=300)
+    pages = pages_for(0x0F0F0046, packets, granules, Cuts(1, 1, 4, 4, 3, 1))
+    f = Fixture("opus-gap-then-end-page", ".opus")
+    for k, p in enumerate(pages):
+        if k != 4:
+            f.w.write(p)
+    f.stream(0x0F0F0046, pages[:4] + pages[5:], codec="Opus")
+    f.description = ("A mono Opus stream of 12 packets of 20 ms on four audio pages, the third of which is missing, so that the end-of-stream page, which holds one packet and states a "
+                     "granule position 300 samples below the packets, follows a gap. The page's end trimming is measured against the page before it, which is lost, so it is not applied: "
+                     "the packet is kept whole.")
+    f.finding("ogg.sequence-gap", "jumps from 3 to 5")
+    f.crosscheck = {"valid": True, "pins": {
+        "opusdec": {"fewer": 960, "reason": "libopusfile drops an end-of-stream page that follows a gap, since it cannot trim it, and so writes the 960 samples of the page's packet fewer than the analyzer, "
+                                            "which keeps the packet whole (docs/formats/opus.md)"}}}
+    f.write()
+
+
 FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
-    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed, opus_gap_then_end_page,
 ]
 
 

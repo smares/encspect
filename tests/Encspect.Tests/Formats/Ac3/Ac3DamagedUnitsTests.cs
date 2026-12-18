@@ -5,7 +5,7 @@ namespace Encspect.Tests.Formats.Ac3;
 
 // Frames whose CRC fails (docs/design/damaged-units.md): AC-3's parser flags a syncframe whose CRC1 or CRC2 fails, E-AC-3's one whose CRC fails, and a program frame in which
 // a dependent frame's fails; the decoders withhold the first block after it (256 samples), which depends on the overlap the failed frame left. The measurements leave all of it
-// out as withheld samples ("checksum failed") while the decoded PCM, the verification and the findings stay as they are.
+// out as withheld samples ("checksum failed") while the verification and the findings stay as they are and the decoded PCM is the frame's as decoded, except for an E-AC-3 syncframe, whose blocks are written as silence.
 public class Ac3DamagedUnitsTests
 {
     // The failed frames (or program frames) and the samples withheld: each failed frame's own and the 256 after it.
@@ -14,6 +14,7 @@ public class Ac3DamagedUnitsTests
         { "ac3/crc-damaged.ac3", 2, 2 * (1536 + 256) },
         { "ac3/substreams-dependent-crc.eac3", 1, 1536 + 256 },
         { "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3", 2, 2 * (1536 + 256) },
+        { "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 1, 1536 + 256 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, bool measure = true)
@@ -71,6 +72,41 @@ public class Ac3DamagedUnitsTests
         Assert.Equal(File.ReadAllText(path).ReplaceLineEndings("\n"), actual);
     }
 
+    // external-ffmpeg-eac3-stereo-96k-crc-changed.eac3 is the encoder's file with the CRC of its seventh syncframe changed (ATSC A/52 Annex E 2.2.6, 3.2): the decoder writes silence for
+    // that syncframe's blocks, every channel, and decodes the rest as the undamaged file; an AC-3 syncframe whose CRC fails is written as decoded (the test above).
+    [Fact]
+    public void AnEac3SyncframeWhoseCrcFailsIsWrittenAsSilenceAndNothingElseChanges()
+    {
+        const int frame = 6;
+        const int length = 1536;
+        byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        (_, VorbisStreams.RecordingSink before) = VorbisStreams.Decode(Read("ac3/external-ffmpeg-eac3-stereo-96k.eac3"), "x.eac3");
+        (Report report, VorbisStreams.RecordingSink after) = VorbisStreams.Decode(Read("ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.eac3"), "x.eac3");
+
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Sum(c => c.Failed));
+        for (int channel = 0; channel < 2; channel++)
+        {
+            Dictionary<long, float> original = VorbisStreams.ByPosition(before, channel);
+            Dictionary<long, float> damaged = VorbisStreams.ByPosition(after, channel);
+            Assert.Equal(original.Count, damaged.Count);
+            bool isLoud = false;
+            foreach ((long position, float value) in original)
+            {
+                if (position >= frame * length && position < (frame + 1) * length)
+                {
+                    Assert.Equal(0f, damaged[position]);
+                    isLoud |= value != 0f;
+                }
+                else
+                {
+                    Assert.Equal(value, damaged[position]);
+                }
+            }
+
+            Assert.True(isLoud, "the undamaged frame holds audio");
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void WithholdingChangesNeitherTheDecodedSamplesNorTheVerificationNorAFinding(string name, int gaps, long withheld)
@@ -95,7 +131,7 @@ public class Ac3DamagedUnitsTests
     }
 
     // eac3-signal-transient.eac3 has transient pre-noise processing data in every frame, some for a transient in the next frame. With the CRC of one frame changed in memory (the
-    // audio is intact, so the PCM stays), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
+    // frame's blocks are written as silence, Annex E 2.2.6), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
     // withheld; the same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block.
     [Theory]
     [InlineData(5)]
@@ -127,7 +163,7 @@ public class Ac3DamagedUnitsTests
         long withheld = measured.Streams[0].Measurements!.WithheldSamples;
         Assert.True(withheld > 1536 + 256, $"{withheld} samples withheld");
         Assert.Equal(withheld, measured.Streams[0].Measurements!.WithheldByReason[WithholdReason.ChecksumFailed]);
-        Assert.Equal(undamagedPcm, pcm);
+        Assert.NotEqual(undamagedPcm, pcm);
         Assert.Equal(plainPcm, pcm);
         Assert.DoesNotContain(measured.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }

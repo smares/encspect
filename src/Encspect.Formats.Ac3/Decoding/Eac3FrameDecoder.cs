@@ -52,6 +52,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         }
 
         _context.CancellationToken.ThrowIfCancellationRequested();
+        long firstSample = frame.FirstSample;
+        long keepFrom = firstSample - (4L * frame.Samples);
+        _silenced.RemoveAll(s => s.To <= keepFrom);
         var r = new IntReader(lent.Narrow);
         if (lent.Narrow.Length > 0 && lent.Narrow[0] == -1)
         {
@@ -119,6 +122,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             int key = r.Next();
             int id = key & 0xFF;
             bool isCore = (key & 0x100) != 0;
+            bool isSilenced = (key & DecodeFeed.FailedCrcKey) != 0;
             int count = r.Next();
             int[] slots = [.. r.Take(count).ToArray()];
             int acmod = r.Next();
@@ -144,6 +148,12 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
 
             _slotsOf[id] = slots;
+            if (isSilenced)
+            {
+                // The blocks of this syncframe are replaced by silence (Annex E 2.2.6, 3.2); the substream is still decoded, so its state and its pre-noise data are as before.
+                _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
+            }
+
             substream.DecodeUnit(ref r, frame.FirstSample, blocks);
             foreach ((int channel, int location, int length) in substream.Transients)
             {
@@ -188,6 +198,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
     private readonly Dictionary<int, int[]> _slotsOf = [];
 
+    // The spans of the syncframes whose own CRC failed, by substream ID; a block a substream delivers late (enhanced coupling) is matched by its position.
+    private readonly List<(int Id, long From, long To)> _silenced = [];
+
     private Block BlockAt(long first)
     {
         if (!_slots.TryGetValue(first, out Block? slot))
@@ -204,12 +217,25 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     {
         Block slot = BlockAt(first);
         int[] slots = _slotsOf[id];
+        bool isSilenced = false;
+        foreach ((int silencedId, long from, long to) in _silenced)
+        {
+            isSilenced |= silencedId == id && first >= from && first < to;
+        }
+
         for (int c = 0; c < slots.Length; c++)
         {
             if (slots[c] >= 0 && id >= slot.Owner[slots[c]])
             {
                 slot.Owner[slots[c]] = id;
-                Array.Copy(planar, (c * stride) + offset, slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                if (isSilenced)
+                {
+                    Array.Clear(slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                }
+                else
+                {
+                    Array.Copy(planar, (c * stride) + offset, slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                }
             }
         }
 
