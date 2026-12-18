@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 328.
-- With a manifest: 328, of which without a description: 0.
+- Fixtures: 332.
+- With a manifest: 332, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (294)
+## Origin not recorded (298)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -134,6 +134,9 @@ Back to the [index of the folders](../README.md).
 - [`box-size-zero-and-small.m4a`](box-size-zero-and-small.m4a): MP4; origin not recorded.
   - A udta box whose last box has size 0, which only the last box of the file may have, so it is read to the end of udta; and a second udta box holding a box whose size of 4 is smaller than its header, which ends the reading of that udta.
   - Alongside: [manifest](box-size-zero-and-small.expected.json), [report](box-size-zero-and-small.report.json), [decode golden](box-size-zero-and-small.decode.json).
+- [`box-unknown-before-moov.m4a`](box-unknown-before-moov.m4a): MP4; origin not recorded.
+  - A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.
+  - Alongside: [manifest](box-unknown-before-moov.expected.json), [report](box-unknown-before-moov.report.json), [decode golden](box-unknown-before-moov.decode.json).
 - [`cbc1-iv16.m4a`](cbc1-iv16.m4a): MP4; origin not recorded.
   - AAC LC protected with cbc1, AES-CBC with 16-byte IVs.
   - Alongside: [manifest](cbc1-iv16.expected.json), [report](cbc1-iv16.report.json), [decode golden](cbc1-iv16.decode.json).
@@ -395,6 +398,9 @@ Back to the [index of the folders](../README.md).
 - [`edit-list-itunsmpb.m4a`](edit-list-itunsmpb.m4a): MP4; origin not recorded.
   - An edit list and iTunSMPB that agree: 2112 samples of encoder delay, one second of audio, the rest padding.
   - Alongside: [manifest](edit-list-itunsmpb.expected.json), [report](edit-list-itunsmpb.report.json), [decode golden](edit-list-itunsmpb.decode.json).
+- [`edit-list-leading-empty.m4a`](edit-list-leading-empty.m4a): MP4; origin not recorded.
+  - An edit list whose first edit is empty (media time -1) for 0.25 s and whose second plays the media from its start: the Gapless node states the leading empty time next to the edit list's other figures, and the decode holds the media's samples only.
+  - Alongside: [manifest](edit-list-leading-empty.expected.json), [report](edit-list-leading-empty.report.json), [decode golden](edit-list-leading-empty.decode.json).
 - [`eld.m4a`](eld.m4a): MP4; origin not recorded.
   - AAC ELD, mono, 48000 Hz, 480 samples per frame: an error resilient object type, whose access units have no element IDs.
   - Alongside: [manifest](eld.expected.json), [report](eld.report.json), [decode golden](eld.decode.json).
@@ -593,6 +599,12 @@ Back to the [index of the folders](../README.md).
 - [`fragmented.mp4`](fragmented.mp4): MP4; origin not recorded.
   - A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size and the data offset from the moof (default-base-is-moof), and an mfra with a tfra and mfro.
   - Alongside: [manifest](fragmented.expected.json), [report](fragmented.report.json), [decode golden](fragmented.decode.json).
+- [`fragmented-edit-beyond-media.mp4`](fragmented-edit-beyond-media.mp4): MP4; origin not recorded.
+  - A fragmented MP4 whose edit list plays 0.8 s of media from sample 1,024, past the 0.696 s the track runs of its fragments add up to: the finding names the media's duration from the fragments, 30,720 units.
+  - Alongside: [manifest](fragmented-edit-beyond-media.expected.json), [report](fragmented-edit-beyond-media.report.json), [decode golden](fragmented-edit-beyond-media.decode.json).
+- [`fragmented-edit-list.mp4`](fragmented-edit-list.mp4): MP4; origin not recorded.
+  - A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.
+  - Alongside: [manifest](fragmented-edit-list.expected.json), [report](fragmented-edit-list.report.json), [decode golden](fragmented-edit-list.decode.json).
 - [`gapless-disagree.m4a`](gapless-disagree.m4a): MP4; origin not recorded.
   - An edit list that skips 1024 samples while iTunSMPB gives 2112 samples of encoder delay.
   - Alongside: [manifest](gapless-disagree.expected.json), [report](gapless-disagree.report.json), [decode golden](gapless-disagree.decode.json).
