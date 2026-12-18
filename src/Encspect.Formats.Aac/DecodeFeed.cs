@@ -131,22 +131,44 @@ internal sealed class DecodeFeed
             return;
         }
 
+        ReadOnlySpan<int> record = replaying ? (replay is null ? default : replay) : overflow ? default : _store.Seal();
+        if (HasLostSbr(record))
+        {
+            // A payload that cannot be used makes the block a unit the decoder cannot decode: a gap, with the samples after it withheld (docs/design/mp3pro.md, "Sharing with AAC's SBR").
+            Lose(frame, nodeName, node, first);
+            return;
+        }
+
         var unit = new Held(frame, nodeName, node, first, _followsGap, failsChecksum, false, null);
         _followsGap = false;
         if (_hold > 0)
         {
-            Enqueue(unit with { Record = replaying ? replay : overflow ? null : Snapshot() });
+            Enqueue(unit with { Record = replaying ? replay : overflow ? null : record.ToArray() });
             return;
         }
 
-        if (replaying)
+        Give(unit, record);
+    }
+
+    // Whether a payload of the block is one the decoder loses (SbrRecord.Decision).
+    private static bool HasLostSbr(ReadOnlySpan<int> record)
+    {
+        if (record.IsEmpty)
         {
-            Give(unit, replay);
+            return false;
         }
-        else
+
+        int channelSlots = Math.Max(1, record[BlockRecord.Slots]);
+        int sbrSlots = record[BlockRecord.SbrSlots];
+        for (int s = 0; s < sbrSlots; s++)
         {
-            Give(unit, overflow ? default : _store.Seal());
+            if (record[((channelSlots + s) * BlockRecord.Stride) + SbrRecord.Decision] == SbrRecord.DecisionLost)
+            {
+                return true;
+            }
         }
+
+        return false;
     }
 
     // The decision is made, and the blocks that waited for it are decoded.

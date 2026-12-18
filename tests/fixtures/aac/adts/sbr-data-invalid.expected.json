@@ -1,0 +1,109 @@
+{
+ "description": "ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes where the standard allows four: its data cannot be read, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.",
+ "length": 1028,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 32768,
+   "is_vbr": true,
+   "ffprobe_profile": "LC"
+  }
+ ],
+ "units": [
+  [
+   0,
+   66
+  ],
+  [
+   66,
+   64
+  ],
+  [
+   130,
+   64
+  ],
+  [
+   194,
+   65
+  ],
+  [
+   259,
+   65
+  ],
+  [
+   324,
+   60
+  ],
+  [
+   384,
+   65
+  ],
+  [
+   449,
+   64
+  ],
+  [
+   513,
+   66
+  ],
+  [
+   579,
+   63
+  ],
+  [
+   642,
+   63
+  ],
+  [
+   705,
+   64
+  ],
+  [
+   769,
+   64
+  ],
+  [
+   833,
+   65
+  ],
+  [
+   898,
+   65
+  ],
+  [
+   963,
+   65
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "16 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.sbr-data-invalid",
+   "an SBR frame of class FIXFIX with 8 envelopes, more than 4"
+  ],
+  [
+   "aac.implicit-sbr",
+   "16 of 16 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg conceals the payload it cannot read and decodes the other frames' SBR."
+  }
+ }
+}

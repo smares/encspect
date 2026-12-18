@@ -805,6 +805,22 @@ internal sealed partial class BlockReader
         bits.MoveTo(dataStart + length);
     }
 
+    // The decision for a payload that cannot be used (SbrRecord.Decision): the series and the statistics count it for the channels the stream outputs, as they count the payloads read.
+    private void DecideSbr(Span<int> record, bool counts, int decision)
+    {
+        if (!record.IsEmpty)
+        {
+            record[SbrRecord.Decision] = decision;
+        }
+
+        if (counts)
+        {
+            int category = decision == SbrRecord.DecisionLost ? 1 : 2;
+            _tally!.SbrDecisions[category]++;
+            _recorder?.SbrDecision(category);
+        }
+    }
+
     // Reads the payload's sbr_data in the pass that counts the coding, with the element's header:
     // returns where its parametric stereo extension's ID lies, or -1.
     private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int dataStart, int end, Node? n, bool misplaced = false)
@@ -887,6 +903,7 @@ internal sealed partial class BlockReader
         {
             Soft("aac.sbr-before-header", "SBR data before the first SBR header of its element, which decoders cannot read", dataStart, end, "SBR Data");
             tally.SbrUnread += misplaced ? 0 : 1;
+            DecideSbr(record, counts, SbrRecord.DecisionWithheld);
             return -1;
         }
 
@@ -894,6 +911,7 @@ internal sealed partial class BlockReader
         {
             Soft("aac.sbr-header-invalid", $"an SBR header whose frequency tables cannot be built: {current.BandError}", dataStart, end, "SBR Data");
             tally.SbrUnread += misplaced ? 0 : 1;
+            DecideSbr(record, counts, header is null ? SbrRecord.DecisionWithheld : SbrRecord.DecisionLost);
             return -1;
         }
 
@@ -920,12 +938,15 @@ internal sealed partial class BlockReader
             {
                 Soft("aac.sbr-data-invalid", $"SBR data with {error}", dataStart, end, "SBR Data");
                 tally.SbrUnread += misplaced ? 0 : 1;
+                DecideSbr(record, counts, SbrRecord.DecisionLost);
                 return -1;
             }
 
             if (counts)
             {
                 tally.SbrPayloads++;
+                tally.SbrDecisions[0]++;
+                _recorder?.SbrDecision(0);
                 tally.SbrPlainPayloads += plain ? 1 : 0;
                 tally.SbrFigures(figures);
                 _recorder?.SbrPayload(figures);
@@ -972,6 +993,7 @@ internal sealed partial class BlockReader
         {
             Soft("aac.sbr-past-fill", "SBR data that runs past its fill element", dataStart, end, "SBR Data");
             tally.SbrUnread += misplaced ? 0 : 1;
+            DecideSbr(record, counts, SbrRecord.DecisionLost);
             return -1;
         }
     }

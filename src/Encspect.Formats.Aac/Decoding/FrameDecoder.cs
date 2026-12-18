@@ -409,16 +409,17 @@ internal sealed class FrameDecoder : IFrameDecoder
         int stride = _lines;
         bool gapPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
         bool failPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
+        bool sbrWithheld = false;
         if (_isSbr)
         {
-            RunSbr(record);
+            sbrWithheld = RunSbr(record);
             count = _sbrLines;
             pcm = _sbrPlanar;
             stride = _sbrLines;
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0;
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
@@ -461,8 +462,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).
-    private void RunSbr(ReadOnlySpan<int> record)
+    // Returns whether a payload of the block cannot be used (before the first header of its element or under a header whose tables cannot be built): the block is the core alone, upsampled, and its output
+    // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR").
+    private bool RunSbr(ReadOnlySpan<int> record)
     {
+        bool withheld = false;
         int channelSlots = record[BlockRecord.Slots];
         int sbrSlots = record[BlockRecord.SbrSlots];
         int ch = 0;
@@ -485,6 +489,19 @@ internal sealed class FrameDecoder : IFrameDecoder
                         break;
                     }
                 }
+            }
+
+            bool isUnusable = !slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld;
+            if (isUnusable)
+            {
+                withheld = true;
+                _gapSettle = SbrSettleFrames + 1;
+                for (int c = 0; c < width; c++)
+                {
+                    _gapEnvelope[ch + c] = true;
+                }
+
+                _gapPs |= _isPs && _hadPs;
             }
 
             element.Process(_planar, ch, _lines, slot);
@@ -526,6 +543,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             output += width;
             ch += width;
         }
+
+        return withheld;
     }
 
     // What the walk stored must be something the reconstruction can take; a block that is not is not decoded, and what follows it follows a loss.

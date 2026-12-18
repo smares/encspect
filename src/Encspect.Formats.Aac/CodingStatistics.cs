@@ -43,6 +43,7 @@ internal static partial class CodingStatistics
         Node? psNode = null;
         Node? sbrFrameClassesNode = null;
         Node? sbrEnvelopesNode = null;
+        Node? sbrDecisionsNode = null;
         Node? psEnvelopesNode = null;
         Node? psBandsNode = null;
         Node? psMixingNode = null;
@@ -263,6 +264,7 @@ internal static partial class CodingStatistics
 
             sbrFrameClassesNode = AddCategories(cover, sbr, "SBR Frame Classes", setup.ObjectType == 39 ? [tally.SbrFrameClasses[0], tally.SbrFrameClasses[Sbr.FrameClassLdTran]] : tally.SbrFrameClasses[..4], setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : CodingCategories.SbrFrameClasses, Explain.StatSbrFrameClasses, Topics.Sbr, "SBR channel");
             sbrEnvelopesNode = AddCategories(cover, sbr, "SBR Envelopes", tally.SbrEnvelopeCounts[1..], CodingCategories.SbrEnvelopes, Explain.StatSbrEnvelopes, Topics.Sbr, "SBR channel");
+            sbrDecisionsNode = AddCategories(cover, sbr, "SBR Decisions", tally.SbrDecisions, CodingCategories.SbrDecisions, Explain.StatSbrDecisions, Topics.Sbr, "SBR payload");
             psEnvelopesNode = AddCategories(cover, psNode, "Parametric Stereo Envelopes", tally.PsEnvelopeCounts, CodingCategories.PsEnvelopes, Explain.StatPsEnvelopes, Topics.ParametricStereo, "raw data block");
             psBandsNode = AddCategories(cover, psNode, "Parametric Stereo Bands", tally.PsBandCounts, CodingCategories.PsBands, Explain.StatPsBands, Topics.ParametricStereo, "raw data block");
             psMixingNode = AddCategories(cover, psNode, "Parametric Stereo Mixing", tally.PsMixingCounts, CodingCategories.PsMixing, Explain.StatPsMixing, Topics.ParametricStereo, "raw data block");
@@ -326,6 +328,7 @@ internal static partial class CodingStatistics
             ParametricStereo = psNode,
             SbrFrameClasses = sbrFrameClassesNode,
             SbrEnvelopes = sbrEnvelopesNode,
+            SbrDecisions = sbrDecisionsNode,
             PsEnvelopes = psEnvelopesNode,
             PsBands = psBandsNode,
             PsMixing = psMixingNode,

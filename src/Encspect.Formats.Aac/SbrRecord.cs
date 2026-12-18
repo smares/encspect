@@ -42,6 +42,14 @@ internal static class SbrRecord
     // 1 where this payload is USAC's (eSBR): the decoder then reads the fields after the borders as Sbr.ReadUsac stores them.
     public const int IsUsac = 23;
 
+    // What the decoder does with a payload that cannot be used (docs/design/mp3pro.md, "Sharing with AAC's SBR"): DecisionApplied (0) for a payload read to its end, DecisionWithheld for
+    // one before the first header or under a header's tables that cannot be built, whose frame is decoded as the core alone and withheld, DecisionLost for broken data or the frame of an
+    // unbuildable header, whose frame is a gap.
+    public const int Decision = 24;
+    public const int DecisionApplied = 0;
+    public const int DecisionWithheld = 1;
+    public const int DecisionLost = 2;
+
     public const int FirstChannel = 32;
     public const int ChannelStride = 704;
 
