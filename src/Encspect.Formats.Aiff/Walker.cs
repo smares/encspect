@@ -72,6 +72,7 @@ internal static class Walker
     {
         ByteReader reader = s.Reader;
         int listed = 0;
+        bool isPastLimit = false;
         while (position + 8 <= end)
         {
             if (s.Nodes >= MaxNodes)
@@ -83,11 +84,14 @@ internal static class Walker
                 return end;
             }
 
-            if (listed >= MaxListed)
+            if (listed >= MaxListed && !isPastLimit)
             {
+                // The limit caps the chunks listed, not the search for the Common Chunk and the Sound Data Chunk: the walk goes on past it, and the two
+                // chunks it finds there are listed under this node.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.Container });
-                s.Findings.Add(Severity.Info, "aiff.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not read: the report lists at most {MaxListed} chunks.");
-                return end;
+                s.Findings.Add(Severity.Info, "aiff.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks; the Common Chunk and the Sound Data Chunk are still looked for.");
+                parent = more;
+                isPastLimit = true;
             }
 
             byte[] header = reader.ReadBytesAt(position, 8);
@@ -142,6 +146,17 @@ internal static class Walker
                     hasPad = true;
                     next = bodyEnd + 1;
                 }
+            }
+
+            if (isPastLimit && id is not ("COMM" or "SSND"))
+            {
+                if (isPastEnd || isPlaceholder)
+                {
+                    return end;
+                }
+
+                position = next;
+                continue;
             }
 
             ChunkSpec spec = ChunkSpec.Of(id);

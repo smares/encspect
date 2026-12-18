@@ -283,4 +283,73 @@ public class AiffFixtureTests
         Assert.Equal("not known (0x012C0002)", Text("aiff/built-chan-layout-tag-unknown.aiff", "FORM/Channel Layout Chunk/Layout Tag"));
         Assert.Equal("stereo", Assert.Single(report.Streams).ChannelLayoutName);
     }
+
+    // The test pack's compression types in other cases are read as the types they spell, with a finding that names the variant.
+    [Theory]
+    [InlineData("aiff/built-aifc-fl32-uppercase.aifc", "FL32", "fl32", "PCM (floating-point)")]
+    [InlineData("aiff/built-aifc-alaw-uppercase.aifc", "ALAW", "alaw", "A-law")]
+    [InlineData("aiff/built-aifc-ulaw-uppercase.aifc", "ULAW", "ulaw", "Mu-law")]
+    [InlineData("aiff/built-aifc-none-lowercase.aifc", "none", "NONE", "PCM")]
+    public void ACompressionTypeInAnotherCaseIsReadAsTheTypeItSpells(string name, string stated, string listed, string codec)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Equal(stated, Field(name, "FORM/Common Chunk/Compression Type").Value?.AsText());
+        Assert.Equal(codec, Assert.Single(report.Streams).Codec);
+        Assert.NotNull(Assert.Single(report.Streams).Verification);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-type-variant");
+        Assert.Contains($"'{stated}'", finding.Message, StringComparison.Ordinal);
+        Assert.Contains($"'{listed}'", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATypeThatIsAnotherTypeWithItsBytesReversedStaysUnknownAndIsNamed()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-in24-reversed.aifc");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-unknown");
+        Assert.Contains("in24 with its four bytes in reverse order", finding.Message, StringComparison.Ordinal);
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
+
+    [Theory]
+    [InlineData("aiff/built-chunk-limit.aiff")]
+    [InlineData("aiff/built-chunk-limit-common-after.aiff")]
+    [InlineData("aiff/built-aifc-chunk-limit-common-after.aifc")]
+    public void TheChunkLimitCapsTheListingNotTheSearchForTheCommonAndSoundDataChunks(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "aiff.chunk-limit");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "aiff.no-common-chunk" or "aiff.no-sound-data");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(10, stream.Samples);
+        Assert.NotNull(stream.Verification);
+    }
+
+    [Fact]
+    public void ANegativeChannelCountDrawsAFindingAndGivesNoStream()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-channels-negative.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.channels-negative");
+        Assert.Empty(report.Streams);
+    }
+
+    [Fact]
+    public void ACommonChunkCutAfterTheTypeKeepsTheStreamAndAMissingNamePadIsReported()
+    {
+        Report cut = Fixtures.AnalyzeMpeg("aiff/built-aifc-common-without-name-count.aifc");
+        Assert.Contains(cut.Findings, f => f.Code == "aiff.chunk-too-short");
+        Assert.Equal(50, Assert.Single(cut.Streams).Samples);
+        Assert.Equal("NONE", Field("aiff/built-aifc-common-without-name-count.aifc", "FORM/Common Chunk/Compression Type").Value?.AsText());
+
+        Report unpadded = Fixtures.AnalyzeMpeg("aiff/built-aifc-name-pad-missing.aifc");
+        Assert.Contains(unpadded.Findings, f => f.Code == "aiff.compression-name-pad-missing");
+        Assert.Equal(50, Assert.Single(unpadded.Streams).Samples);
+    }
+
+    [Fact]
+    public void ASampleSizeThatContradictsTheFixedWidthOfTheTypeOutputsNoSamples()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-sample-size-mismatch.aifc");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
 }

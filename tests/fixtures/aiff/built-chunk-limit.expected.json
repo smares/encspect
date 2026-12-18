@@ -1,4 +1,5 @@
 {
+ "description": "2,100 chunks of an unknown type between the Common Chunk and the Sound Data Chunk: the report lists 2,048 chunks and still finds the Sound Data Chunk past them (aiff.chunk-limit).",
  "length": 21094,
  "container": {
   "id": "FORM",
@@ -14355,15 +14356,18 @@
    "front left",
    "front right"
   ],
-  "average_bitrate": null,
-  "type": "NONE"
+  "average_bitrate": 1411.2,
+  "type": "NONE",
+  "pcm": {
+   "samples": 10,
+   "md5": "160ee7b57805910e530a50e8b5a6a2a7",
+   "bits": 16,
+   "format": "integer"
+  }
  },
  "findings": [
   {
    "code": "aiff.chunk-limit"
-  },
-  {
-   "code": "aiff.no-sound-data"
   }
  ]
 }

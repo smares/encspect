@@ -1,4 +1,5 @@
 {
+ "description": "An AIFF-C Common Chunk of type fl32 whose sample size is 16 over 16-bit samples: aiff.sample-size-mismatch, and no samples are output, since the type and the size give two widths.",
  "length": 332,
  "container": {
   "id": "FORM",
@@ -41,13 +42,7 @@
    "front right"
   ],
   "average_bitrate": 2822.4,
-  "type": "fl32",
-  "pcm": {
-   "samples": 30,
-   "md5": "cea67ffae620e6410ed0590dc6ec9b92",
-   "bits": 32,
-   "format": "float"
-  }
+  "type": "fl32"
  },
  "findings": [
   {

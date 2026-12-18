@@ -1,0 +1,32 @@
+{
+ "description": "A Common Chunk whose channel count is 0xFFFF, a negative number in the signed field: aiff.channels-negative, and no stream.",
+ "length": 254,
+ "container": {
+  "id": "FORM",
+  "form": "AIFF",
+  "size": 246,
+  "end": 254
+ },
+ "chunks": [
+  {
+   "id": "COMM",
+   "offset": 12,
+   "end": 38,
+   "size": 18,
+   "length": 18
+  },
+  {
+   "id": "SSND",
+   "offset": 38,
+   "end": 254,
+   "size": 208,
+   "length": 208
+  }
+ ],
+ "stream": null,
+ "findings": [
+  {
+   "code": "aiff.channels-negative"
+  }
+ ]
+}

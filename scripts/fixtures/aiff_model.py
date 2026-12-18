@@ -39,6 +39,9 @@ TYPES = {
 
 # compression type: (bytes of one compressed sample frame of one channel, samples of one channel it holds), for the codings that count compressed
 # sample frames in the Common Chunk (AIFF-C draft, section 4.0 and appendix C; Core Audio Format Specification for ima4).
+# The types some writers spell in another case, read as the type they spell in lower case.
+VARIANTS = {"FL32": "fl32", "ALAW": "alaw", "ULAW": "ulaw", "none": "NONE"}
+
 PACKETS = {"ima4": (34, 64), "ACE2": (1, 2), "ACE8": (3, 8), "MAC3": (2, 6), "MAC6": (1, 6)}
 
 # The layout tags of the Core Audio Format Specification's "Channel Layout Tags" (the upper 16 bits of the tag) with the channels in the abbreviations of its
@@ -88,7 +91,8 @@ def extended(raw):
 
 def read_chunks(data, at, end):
     chunks = []
-    while at + 8 <= end and len(chunks) < 2048:
+    listed = 0
+    while at + 8 <= end:
         raw = data[at:at + 4]
         if not is_id(raw):
             break
@@ -108,7 +112,11 @@ def read_chunks(data, at, end):
                 chunk["pad"] = True
                 nxt = body_end + 1
         chunk["end"] = nxt
-        chunks.append(chunk)
+        # The report lists 2,048 chunks; past them it still looks for the Common Chunk and the Sound Data Chunk.
+        chunk["beyond"] = listed >= 2048
+        if not chunk["beyond"] or cid in ("COMM", "SSND"):
+            chunks.append(chunk)
+        listed += 1
         if stated > remaining or placeholder:
             break
         at = nxt
@@ -140,6 +148,7 @@ def parse_comm(data, c, aifc):
     comm = {"channels": u16(data, at), "frames": u32(data, at + 2), "size": u16(data, at + 6), "rate": extended(data[at + 8:at + 18]), "type": "NONE" if not aifc else None, "name": None}
     if aifc and c["length"] >= 22:
         comm["type"] = data[at + 18:at + 22].decode("latin1")
+        comm["type"] = VARIANTS.get(comm["type"], comm["type"])
         count = data[at + 22] if c["length"] > 22 else 0
         comm["name"] = data[at + 23:at + 23 + count].decode("latin1")
     elif aifc:
@@ -200,7 +209,7 @@ def chan_channels(chan):
 
 
 def tree(chunks):
-    return [{"id": c["id"], "offset": c["offset"], "end": c["end"], "size": c["size"], "length": c["length"]} for c in chunks]
+    return [{"id": c["id"], "offset": c["offset"], "end": c["end"], "size": c["size"], "length": c["length"]} for c in chunks if not c["beyond"]]
 
 
 def manifest(data, base=0):
@@ -211,7 +220,7 @@ def manifest(data, base=0):
         c["end"] += base
     result = {"length": len(data), "container": {"id": "FORM", "form": aiff["form"], "size": aiff["size"], "end": aiff["end"] + base}, "chunks": chunks, "stream": None}
     comm = aiff.get("comm")
-    if comm is None or not comm["channels"]:
+    if comm is None or not 1 <= comm["channels"] <= 0x7FFF:
         return result
     rate = comm["rate"]
     valid_rate = rate is not None and 1 <= rate <= 2**31 - 1
@@ -303,6 +312,9 @@ def pcm_decoding(comm, kind, frame, frames, ssnd, data):
     """What the decoder "pcm" outputs for the sound data (pcm_model.decode), or None where no session is started: the packed codings, and a sample size no
     linear type has. The samples are the bytes as stored, whatever the sample size says."""
     if kind is None or ssnd is None or not frame:
+        return None
+    if kind[3] is not None and comm["size"] != kind[3]:
+        # A sample size that contradicts the width the type fixes leaves the bytes without a reading (aiff.sample-size-mismatch).
         return None
     channels = comm["channels"]
     width = frame // channels

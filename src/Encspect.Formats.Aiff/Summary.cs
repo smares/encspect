@@ -43,7 +43,7 @@ internal static class Summary
             s.Findings.Add(Severity.Warning, "aiff.no-sound-data", s.Container, _ => $"The Common Chunk states {Counts.Of(common.Frames, "sample frame", "sample frames")}, but the file has no Sound Data Chunk.");
         }
 
-        if (common.Channels > 0)
+        if (common.Channels is > 0 and <= short.MaxValue)
         {
             AddStream(s, common);
         }
@@ -57,7 +57,10 @@ internal static class Summary
         if (type is null)
         {
             string unknown = common.Type;
-            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ => $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
+            string? reversed = AifcType.ReversedNameOf(common.Type);
+            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ => reversed is null
+                ? $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states."
+                : $"The compression type {unknown} is the type {reversed} with its four bytes in reverse order, which no document read defines, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
         }
 
         int? frameBytes = type?.FrameBytes(common.Channels, common.SampleSize);
@@ -278,6 +281,13 @@ internal static class Summary
     private static StreamVerification? DecodePcm(State s, CommonChunk common, AifcType? type, long frames, int? frameBytes, IReadOnlyList<Speaker>? layout)
     {
         if (type is null || s.Sound is not { } sound || frameBytes is not > 0)
+        {
+            return null;
+        }
+
+        // A sample size that contradicts the width the type fixes (aiff.sample-size-mismatch) leaves the bytes without a reading: the type says one width and the
+        // field another, and nothing says which the writer meant, so no samples are output.
+        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits)
         {
             return null;
         }
