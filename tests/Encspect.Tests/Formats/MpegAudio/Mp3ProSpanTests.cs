@@ -343,6 +343,54 @@ public class Mp3ProSpanTests
         Assert.Equal(0, stream.Measurements.WithheldSamples);
     }
 
+    // A border mismatch that the parser re-borders, not loses, and a continuity bit flipped, which is decoded as read: both frames are written and measured, and no span follows them.
+    // Both are Musicmatch 10 files of the mp3PRO fixtures, whose first lost frame (frame 3 of the border file, frame 38 of the crossover file) has a span of its own earlier on.
+    [Theory]
+    [InlineData("derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches", 165, "ReBordered", 3)]
+    [InlineData("derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32", 37, "Decoded", -1)]
+    public void A_re_bordered_or_continuity_flipped_frame_is_written_and_measured_with_no_span(string name, int frame, string decision, int lost)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/" + name + ".mp3"));
+        (Report report, VorbisStreams.RecordingSink sink) = Decode(data);
+        int frames = report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Count(n => n.Name == "Frame");
+        SbrRecord[] records = Records(data, frames);
+        Assert.Equal(decision, records[frame].Decision.ToString());
+        ByFrame(sink, frames, out bool[] written);
+        Assert.True(written[frame], $"{name}: frame {frame} is not written");
+        StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
+        Assert.Equal(0, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+
+        // The frame is outside every span: the frames not written are those of the lost frames' spans (through the frame after the next frequency-coded one, at least three).
+        bool IsCoded(int i) => (records[i].Flags & SbrFlags.FrequencyCoded) != 0 && records[i].Decision is SbrDecision.Decoded or SbrDecision.ReBordered;
+        int NextCoded(int from) => Enumerable.Range(from, Math.Max(0, frames - from)).Cast<int?>().FirstOrDefault(j => IsCoded(j!.Value)) ?? frames;
+        var inSpan = new bool[frames];
+        for (int i = 0; i < frames; i++)
+        {
+            if (records[i].Decision == SbrDecision.Lost)
+            {
+                for (int j = i; j <= Math.Max(Math.Min(i + 3, frames - 1), Math.Min(NextCoded(i + 1) + 1, frames - 1)); j++)
+                {
+                    inSpan[j] = true;
+                }
+            }
+        }
+
+        Assert.False(inSpan[frame], $"{name}: frame {frame} lies in a span");
+        Assert.Equal(inSpan.Count(x => x) * (long)Frame, measurements.LostSamples + measurements.WithheldByReason[WithholdReason.AfterGap]);
+        if (lost >= 0)
+        {
+            Assert.Equal(SbrDecision.Lost, records[lost].Decision);
+        }
+
+        for (int i = 0; i < frames; i++)
+        {
+            if (i < 38 || i >= frame)
+            {
+                Assert.Equal(!inSpan[i], written[i]);
+            }
+        }
+    }
+
     private static bool Equal(float[][] actual, float[][] expected, int frame, int skipped) =>
         actual[0].AsSpan(frame * Frame, Frame).SequenceEqual(expected[0].AsSpan((skipped + frame) * Frame, Frame)) && actual[1].AsSpan(frame * Frame, Frame).SequenceEqual(expected[1].AsSpan((skipped + frame) * Frame, Frame));
 
