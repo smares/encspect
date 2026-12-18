@@ -253,7 +253,10 @@ HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and 
 PAIR = "hand-built SBR data of a channel pair (or parametric stereo over a mono core), whose envelopes start at 12 and do not vary: the second channel of libxaac's output is about four times as loud as the analyzer's (the first channel agrees within 1 LSB RMS), and FDK AAC 2.0.2's two channels equal each other at levels between the two; the mono files of the same model agree within 1 LSB (sbr-960-crossover, sbr-crossover-rises), and so do FFmpeg and the analyzer at 1,024 samples; the cause is unverified"
 LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
 # Streams the analyzer writes no samples for: every raw data block holds SBR data and the stream has no SBR header, so each block is before the first header and withheld
-# (docs/formats/aac.md, "Unusable SBR data"), where libxaac upsamples the core.
+# (docs/formats/aac.md, "Unusable SBR data"), where libxaac upsamples the core. No header can come from elsewhere: the AudioSpecificConfig is two bytes of AAC LC (object type 2, no
+# sync extension, so 1.6.5 signals nothing and no header), the payloads' bs_header_flag is 0 in every block (4.5.2.8.2.2), and libxaac's output has no content above the core's Nyquist
+# frequency (energy ratio about 1e-8 above 8 kHz at 32 kHz output); 4.5.2.8.2: "as long as no SBR header part is present, the SBR decoder performs upsampling and delay adjustment only".
+# ISO/IEC 14496-26 (7.17.2) says the qmf streams test only the QMF implementation of the decoder, which a decoder without the test mode cannot show.
 WITHHELD_THROUGHOUT = {f"al960_sbr_qmf_{rate}_1.mp4": "no SBR header in the stream: every block is withheld, so there is nothing to compare" for rate in (32, 44, 48)}
 HE960 = {
     "sbr-960-stereo.m4a": (PAIR, 30, 400), "ps-960.m4a": (PAIR, 10, 50), "sbr-960-crossover.m4a": None, "sbr-crossover-rises.m4a": None, "implicit-sbr.m4a": (PAIR, 5, 80),
