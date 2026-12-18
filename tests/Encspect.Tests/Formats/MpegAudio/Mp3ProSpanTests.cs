@@ -1,63 +1,92 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using System.Text.RegularExpressions;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
-// The spans of docs/design/mp3pro.md, "What is withheld", checked on the derived fixtures of Nero's mp3PRO 64 kbps file against the decode of the undamaged file. The span a damage
-// leaves out ends one frame after the next frame whose elements all code their first envelope and noise floor across frequency (found here by scanning the undamaged file's elements
-// with the parser's own scan, not by the decoder's spans) and is at least three frames after a lost frame.
-//   - Without a gap (an element's or the core's CRC fails), no noise generator restarts: past the span the output equals the undamaged decode sample for sample, in the whole band.
-//     The element that fails here is decoded as read, and its effect fades long before the span ends (the difference is 0.003 of an LSB at frame 45 and none from 75 on, the span ends at 77), so the span is not shown to be
-//     too long, only not too short; inside the span the output differs where the damage reaches.
-//   - After a gap the noise floor runs from a phase the lost frames moved. Below 6 kHz, which the noise floor does not reach, the output equals the undamaged decode in energy of the difference
-//     under 1 (the round-off of the float arithmetic is below -10 dB); in the replicated band the energy of each of four bands, summed over the frames past the span, equals the
-//     undamaged decode's within 2 dB (the noise floor's phase moves a band's energy by up to 6 dB in one frame, so the tolerance holds only summed over the frames past the span, and it cannot show a span too long or a state error smaller than that).
+// The spans of docs/design/mp3pro.md, "What is withheld", checked on the derived fixtures of Nero's mp3PRO 64 kbps file against the decode of the undamaged file. A span is computed
+// from the damage and the parser's scan of the elements (`Mp3ProScan` records: header flags and the frequency-coded flag, as the design defines them), never from the decoder's own
+// spans: a lost frame, or a core frame whose main data are not available, leaves out the frames through the later of the third frame after it and the frame after the next
+// frequency-coded frame; frames without a usable header, the frames through the frame after the first frequency-coded one at or after the next accepted header; a failed element CRC, the frames
+// through the frame after the next frequency-coded one; a failed core CRC-16, the frame and the three after it (2 x (576 + 1,056) + 962 output samples from its first). The test checks:
+//   - the frames written, exactly, and the lost, main-data-unavailable and after-gap counts;
+//   - the positions of the "checksum failed" span, by decoding the file cut after each frame around its ends (the count after a cut at frame N is the span's frames before N);
+//   - before the damage, bit for bit equality with the undamaged decode;
+//   - past every span, without a gap (an element's or the core's CRC fails; no noise generator restarts), bit for bit equality in the whole band;
+//   - past every span after a gap, the noise floor runs from a phase the lost frames moved: below the replicated range (less one QMF band) the energy of the difference is under 1 (float
+//     round-off), and in each of four bands of the replicated range the energy summed over the frames past the span is within 2 dB of the undamaged decode's and within 10 dB in each frame.
+// Limits: the replicated range's per-frame energies move by noise alone by up to 6 dB, so these tolerances cannot show a state error smaller than that, nor a span longer than it
+// needs to be; a failed element CRC's effect here fades long before the span's end (0.003 of an LSB at frame 45, none from 75 on, the span ends at 77), so that span is shown not too short only.
 public class Mp3ProSpanTests
 {
     private const string Source = "mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3";
     private const string Prefix = "mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-";
     private const int Frame = 1152;
     private const double ToleranceDb = 2.0;
+    private const double FrameToleranceDb = 10.0;
 
-    public enum Kind
-    {
-        Lost,
-        ElementCrc,
-        CoreCrc,
-        NoHeader,
-    }
+    // The frames after a failed core CRC-16's frame that depend on it: 962 + 2 x (576 + 1,056) output samples from its first.
+    private static readonly int CoreDependent = (962 + (2 * (576 + 1056)) - 1) / Frame;
 
-    // Name, frames of the fixture, frames cut off the source's start, kind, the damaged frame, and the frame whose element CRC also fails inside the span (-1 none).
-    public static TheoryData<string, int, int, Kind, int, int> Cases() => new()
+    // A damage: the frames whose element is lost, whose element CRC fails, whose core CRC-16 fails, the core frames whose main data are not available (counted), whether the stream
+    // starts without a usable header, the frames the fixture lacks from `Shift` on (the reference's frames are that many ahead of the fixture's from the first damage), and the frame
+    // of the first damage that changes output (-1: none).
+    private sealed record Spec(int Frames, int Skipped, int[] Lost, int[] Crc, int[] Core, int Mdu, bool NoHeader, int Shift, int FirstDamage);
+
+    private static readonly int[] None = [];
+
+    private static readonly Dictionary<string, Spec> Specs = new()
     {
-        { "gap-span", 80, 0, Kind.Lost, 40, -1 },
-        { "crc-in-gap-span", 80, 0, Kind.Lost, 40, 41 },
-        { "crc-at-gap-span-end", 80, 0, Kind.Lost, 36, 39 },
-        { "element-crc-fails", 80, 0, Kind.ElementCrc, 40, -1 },
-        { "core-crc-fails", 84, 0, Kind.CoreCrc, 78, -1 },
-        { "before-header", 80, 0, Kind.NoHeader, 0, -1 },
-        { "cut-mid-stream", 80, 43, Kind.NoHeader, 0, -1 },
+        ["gap-span"] = new(80, 0, [40], None, None, 0, false, 0, 40),
+        ["crc-in-gap-span"] = new(80, 0, [40], [41], None, 0, false, 0, 40),
+        ["crc-at-gap-span-end"] = new(80, 0, [36], [39], None, 0, false, 0, 36),
+        ["element-crc-fails"] = new(80, 0, None, [40], None, 0, false, 0, 40),
+        ["core-crc-fails"] = new(84, 0, None, None, [78], 0, false, 0, 78),
+        ["core-crc-fails-far-from-frequency-coded"] = new(80, 0, None, None, [40], 0, false, 0, 40),
+        ["before-header"] = new(80, 0, None, None, None, 0, true, 0, 0),
+        ["cut-mid-stream"] = new(80, 43, None, None, None, 2, true, 0, 0),
+        ["damaged-headers"] = new(80, 0, [38, 76], None, None, 0, false, 0, 38),
+        ["damaged-elements"] = new(80, 0, [18, 20, 24, 28], [14], None, 0, false, 0, 12),
+        ["frame-dropped"] = new(120, 0, [40], None, None, 1, false, 1, 40),
     };
 
-    // The frames of the undamaged file whose elements all code their first envelope and noise floor across frequency, by the parser's scan of its elements.
-    private static bool[] FrequencyCoded(byte[] whole, int frames)
+    public static TheoryData<string> Cases()
     {
-        Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(whole));
+        var data = new TheoryData<string>();
+        foreach (string name in Specs.Keys)
+        {
+            data.Add(name);
+        }
+
+        return data;
+    }
+
+    // The records of the parser's scan of a file's elements, in file order.
+    private static SbrRecord[] Records(byte[] file, int frames)
+    {
+        Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
         Node audio = probe.Root.Children.Single(n => n.Name == "MPEG Audio");
         bool isMono = probe.Streams.Single(s => s.Codec is not null).Channels == 1;
         var scan = new Mp3ProScan(22050);
         Node[] elements = audio.Children.Single(n => n.Name == "SBR Elements").Children.Where(n => n.Name == "SBR Element").ToArray();
-        for (int i = 0; i < frames; i++)
+        var records = new SbrRecord[frames];
+        int lead = frames - elements.Length;
+        for (int i = lead; i < frames; i++)
         {
-            Node element = elements[i];
+            Node element = elements[i - lead];
             ByteRange[] ranges = (element.Ranges ?? [new ByteRange(element.Offset, element.Length)]).ToArray();
-            byte[] segment = ranges.SelectMany(r => whole.AsSpan((int)r.Offset, (int)r.Length).ToArray()).ToArray();
+            byte[] segment = ranges.SelectMany(r => file.AsSpan((int)r.Offset, (int)r.Length).ToArray()).ToArray();
             SbrFraming framing = Mp3ProElement.Frame(segment.AsSpan(0, Math.Min(4, segment.Length)), segment.Length, isMono);
-            scan.Process(i, false, isMono, framing, segment, ranges[0].Offset, ranges.Length > 1 ? ranges : null, 0);
+            scan.Process(i - lead, false, isMono, framing, segment, ranges[0].Offset, ranges.Length > 1 ? ranges : null, 0);
         }
 
-        return Enumerable.Range(0, frames).Select(i => (scan.Records[i].Flags & SbrFlags.FrequencyCoded) != 0).ToArray();
+        for (int i = lead; i < frames; i++)
+        {
+            records[i] = scan.Records[i - lead];
+        }
+
+        return records;
     }
 
     private static (Report Report, VorbisStreams.RecordingSink Sink) Decode(byte[] data)
@@ -89,130 +118,215 @@ public class Mp3ProSpanTests
 
     [Theory]
     [MemberData(nameof(Cases))]
-    public void Output_past_the_span_equals_the_undamaged_decode(string name, int frames, int skipped, Kind kind, int damaged, int extraCrc)
+    public void The_spans_are_where_the_design_puts_them_and_the_output_past_them_equals_the_undamaged_decode(string name)
     {
+        Spec spec = Specs[name];
+        int frames = spec.Frames;
         byte[] whole = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Source));
         Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(whole));
         Node[] sourceFrames = probe.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
-        byte[] undamaged = whole[..(int)sourceFrames[skipped + frames].Offset];
-        bool[] coded = FrequencyCoded(whole, skipped + frames);
+        int sourceCount = spec.Skipped + frames + spec.Shift;
+        byte[] undamaged = whole[..(int)sourceFrames[sourceCount].Offset];
+        bool[] coded = Records(undamaged, sourceCount).Select(r => (r.Flags & SbrFlags.FrequencyCoded) != 0).ToArray();
         (Report _, VorbisStreams.RecordingSink referenceSink) = Decode(undamaged);
-        float[][] expected = ByFrame(referenceSink, skipped + frames, out _);
+        float[][] expected = ByFrame(referenceSink, sourceCount, out _);
 
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Prefix + name + ".mp3"));
         (Report report, VorbisStreams.RecordingSink sink) = Decode(data);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "decode.limit");
         float[][] actual = ByFrame(sink, frames, out bool[] written);
         StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
+        Node[] fixtureFrames = report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
 
-        // The design's span, computed from the undamaged file's frames: through the frame after the first frequency-coded frame after `from`, at least `minimum` frames long.
-        int SpanEnd(int from, int minimum) => Math.Max(from + minimum, Enumerable.Range(from + 1, frames - from - 1).First(j => coded[skipped + j]) + 1);
+        // The reference frame that a fixture frame corresponds to.
+        int Reference(int frame) => spec.Skipped + frame + (frame >= spec.FirstDamage && spec.FirstDamage >= 0 ? spec.Shift : 0);
+        bool IsCoded(int frame) => coded[Reference(frame)];
+        int NextCoded(int from) => Enumerable.Range(from, frames - from).Cast<int?>().FirstOrDefault(j => IsCoded(j!.Value)) ?? frames;
+        int SpanEnd(int from, int minimum) => Math.Max(Math.Min(from + minimum, frames - 1), Math.Min(NextCoded(from + 1) + 1, frames - 1));
 
-        int firstWritten = 0;
-        int failedFrom = -1;
-        int failedTo = -1;
-        switch (kind)
+        // The unwritten frames: each lost frame, main-data-unavailable frame or run without a header opens a span, and spans that overlap join.
+        var unwritten = new bool[frames];
+        void Open(int from, int minimum)
         {
-            case Kind.Lost or Kind.NoHeader:
-                int end = SpanEnd(damaged, kind == Kind.Lost ? 3 : 0);
-                for (int i = 0; i < frames; i++)
-                {
-                    Assert.Equal(i < damaged || i > end, written[i]);
-                }
-
-                firstWritten = end + 1;
-                long lostFrames = kind == Kind.Lost ? 1 : 0;
-                Assert.Equal(lostFrames * Frame, measurements.LostSamples);
-                Assert.Equal((end + 1 - damaged - lostFrames) * Frame, measurements.WithheldByReason[WithholdReason.AfterGap] + measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
-                if (extraCrc >= 0 && SpanEnd(extraCrc, 0) > end)
-                {
-                    failedFrom = end + 1;
-                    failedTo = SpanEnd(extraCrc, 0);
-                }
-
-                break;
-            case Kind.ElementCrc:
-                failedFrom = damaged;
-                failedTo = SpanEnd(damaged, 0);
-                Assert.All(written, w => Assert.True(w));
-                break;
-            default:
-                failedFrom = damaged;
-                failedTo = SpanEnd(damaged, 3);
-                Assert.All(written, w => Assert.True(w));
-                break;
-        }
-
-        long failedFrames = failedFrom < 0 ? 0 : failedTo - failedFrom + 1;
-        Assert.Equal(failedFrames * Frame, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
-
-        // Before the damage: the same samples, bit for bit.
-        for (int i = 0; i < damaged; i++)
-        {
-            Assert.True(Equal(actual, expected, i, skipped), $"{name}: frame {i} differs");
-        }
-
-        int pastSpan = Math.Max(firstWritten, failedTo + 1);
-        Assert.True(frames - pastSpan >= 2, $"{name}: only {frames - pastSpan} frames past the span");
-        if (kind is Kind.ElementCrc or Kind.CoreCrc)
-        {
-            // No gap: no noise generator restarts, so past the span the whole band equals the undamaged decode bit for bit.
-            for (int i = pastSpan; i < frames; i++)
+            for (int i = from; i <= SpanEnd(from, minimum); i++)
             {
-                Assert.True(Equal(actual, expected, i, skipped), $"{name}: frame {i} past the span differs");
+                unwritten[i] = true;
+            }
+        }
+
+        foreach (int lost in spec.Lost)
+        {
+            Open(lost, 3);
+        }
+
+        if (spec.FirstDamage >= 0 && spec.Mdu > 0 && spec.Skipped == 0)
+        {
+            Open(spec.FirstDamage, 3);
+        }
+
+        if (spec.NoHeader)
+        {
+            SbrRecord[] own = Records(data, frames);
+            int header = Enumerable.Range(0, frames).Cast<int?>().FirstOrDefault(i => (own[i!.Value].Flags & SbrFlags.HasHeader) != 0 && own[i.Value].Decision is SbrDecision.Decoded or SbrDecision.ReBordered) ?? frames;
+            for (int i = 0; i <= Math.Min(NextCoded(header) + 1, frames - 1); i++)
+            {
+                unwritten[i] = true;
+            }
+        }
+
+        for (int i = 0; i < frames; i++)
+        {
+            Assert.Equal(!unwritten[i], written[i]);
+        }
+
+        int unwrittenCount = unwritten.Count(u => u);
+        Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
+        Assert.Equal(spec.Mdu * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
+        Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
+
+        // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
+        // the frames that depend on it).
+        var failed = new bool[frames];
+        foreach (int crc in spec.Crc)
+        {
+            for (int i = crc; i <= SpanEnd(crc, 0); i++)
+            {
+                failed[i] = true;
+            }
+        }
+
+        foreach (int core in spec.Core)
+        {
+            for (int i = core; i <= Math.Min(core + CoreDependent, frames - 1); i++)
+            {
+                failed[i] = true;
+            }
+        }
+
+        for (int i = 0; i < frames; i++)
+        {
+            failed[i] &= written[i];
+        }
+
+        Assert.Equal(failed.Count(f => f) * (long)Frame, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+
+        // Their positions: the count of a file cut after frame N is the failed frames before N, for N at each end of each run.
+        for (int n = 1; n < frames; n++)
+        {
+            bool edge = failed[n - 1] != failed[n] || (n > 1 && failed[n - 2] != failed[n - 1]) || (n + 1 < frames && failed[n] != failed[n + 1]);
+            if (!edge || !failed.Any(f => f))
+            {
+                continue;
             }
 
-            if (kind == Kind.ElementCrc)
+            (Report cut, _) = Decode(data[..(int)fixtureFrames[n].Offset]);
+            long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
+            Assert.True(count == failed.Take(n).Count(f => f) * (long)Frame, $"{name}: {count / Frame} frames are withheld as checksum failed before frame {n}, expected {failed.Take(n).Count(f => f)}");
+        }
+
+        // Before the damage: the same samples, bit for bit.
+        for (int i = 0; i < spec.FirstDamage; i++)
+        {
+            Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} differs");
+        }
+
+        int pastSpan = Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)) + 1;
+        bool hasGap = unwrittenCount > 0;
+        if (spec.Lost.Length + spec.Crc.Length + spec.Core.Length == 0 && !spec.NoHeader && spec.Mdu == 0)
+        {
+            return;
+        }
+
+        if (!hasGap)
+        {
+            // No gap, no noise generator restarts: past the span the whole band equals the undamaged decode bit for bit.
+            Assert.True(frames - pastSpan >= 2, $"{name}: only {frames - pastSpan} frames past the span");
+            for (int i = pastSpan; i < frames; i++)
             {
-                // Inside the span the output differs where the damage reaches: the failing frame and the next differ by more than 1 LSB of 16-bit audio.
-                for (int i = damaged; i < damaged + 2; i++)
+                Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} past the span differs");
+            }
+
+            if (spec.Crc.Length > 0)
+            {
+                for (int i = spec.Crc[0]; i < spec.Crc[0] + 2; i++)
                 {
-                    Assert.True(MaxDifference(actual, expected, i, skipped) > 1.0 / 32768, $"{name}: frame {i} inside the span does not differ");
+                    Assert.True(MaxDifference(actual, expected, i, spec.Skipped) > 1.0 / 32768, $"{name}: frame {i} inside the span does not differ");
                 }
             }
             else
             {
-                // A failed core CRC-16 does not change the samples the decoder writes: the span is for the measurements only.
-                for (int i = damaged; i < pastSpan; i++)
+                // A failed core CRC-16 does not change the samples written: the span is for the measurements only.
+                for (int i = 0; i < frames; i++)
                 {
-                    Assert.True(Equal(actual, expected, i, skipped), $"{name}: frame {i} differs");
+                    Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} differs");
                 }
             }
 
             return;
         }
 
-        // After a gap: below 6 kHz the difference is round-off; in the replicated band the energy per band, summed over the frames past the span, agrees within the tolerance.
-        double[] bandsActual = new double[Bands.Length - 1];
-        double[] bandsExpected = new double[Bands.Length - 1];
+        if (pastSpan >= frames)
+        {
+            return;
+        }
+
+        // After a gap: below the replicated range the difference is round-off; in the replicated range the energy of each band agrees.
+        Node rangeNode = probe.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Single(n => n.Name == "SBR Elements").Children.SelectMany(e => e.Children).First(n => n.Name == "Replicated Range");
+        Match range = Regex.Match(rangeNode.Value?.ToString() ?? string.Empty, @"(\d+) to (\d+)");
+        double first = double.Parse(range.Groups[1].Value);
+        double last = double.Parse(range.Groups[2].Value);
+        double[] edges = Enumerable.Range(0, 5).Select(i => first + ((last - first) * i / 4)).ToArray();
+        double coreEdge = first - (44100.0 / 128);
+        var bandsActual = new double[4];
+        var bandsExpected = new double[4];
+        int compared = 0;
         for (int i = pastSpan; i < frames; i++)
         {
             for (int c = 0; c < 2; c++)
             {
-                double low = Energy(Difference(actual[c], expected[c], i * Frame, (skipped + i) * Frame), 0, 6000);
-                Assert.True(low < 1.0, $"{name}: frame {i} channel {c} differs below 6 kHz by an energy of {low:F2}");
-                for (int b = 0; b < bandsActual.Length; b++)
+                double low = Energy(Difference(actual[c], expected[c], i * Frame, Reference(i) * Frame), 0, coreEdge);
+                Assert.True(low < 1.0, $"{name}: frame {i} channel {c} differs below the replicated range by an energy of {low:F2}");
+                for (int b = 0; b < 4; b++)
                 {
-                    bandsActual[b] += Energy(Window(actual[c], i * Frame), Bands[b], Bands[b + 1]);
-                    bandsExpected[b] += Energy(Window(expected[c], (skipped + i) * Frame), Bands[b], Bands[b + 1]);
+                    double got = Energy(Window(actual[c], i * Frame), edges[b], edges[b + 1]);
+                    double want = Energy(Window(expected[c], Reference(i) * Frame), edges[b], edges[b + 1]);
+                    bandsActual[b] += got;
+                    bandsExpected[b] += want;
+                    double frameDb = 10 * Math.Log10(got / want);
+                    Assert.True(Math.Abs(frameDb) <= FrameToleranceDb, $"{name}: frame {i} channel {c}, the band from {edges[b]:F0} to {edges[b + 1]:F0} Hz differs by {frameDb:F2} dB");
                 }
             }
+
+            compared++;
         }
 
-        for (int b = 0; b < bandsActual.Length; b++)
+        for (int b = 0; b < 4; b++)
         {
             double db = 10 * Math.Log10(bandsActual[b] / bandsExpected[b]);
-            Assert.True(Math.Abs(db) <= ToleranceDb, $"{name}: the band from {Bands[b]} to {Bands[b + 1]} Hz differs by {db:F2} dB over the frames past the span");
+            Assert.True(Math.Abs(db) <= ToleranceDb, $"{name}: the band from {edges[b]:F0} to {edges[b + 1]:F0} Hz differs by {db:F2} dB over {compared} frames past the span");
         }
 
-        if (failedFrom >= 0)
+        int firstWritten = spec.Lost.Length > 0 ? Array.IndexOf(written, true, spec.Lost[0]) : -1;
+        if (spec.Crc.Any(c => c == firstWritten - 1))
         {
-            // Inside the span, in the first frame written after the gap, the failed element's tail reaches the core band: it differs there by far more than the round-off.
-            Assert.True(Energy(Difference(actual[0], expected[0], failedFrom * Frame, (skipped + failedFrom) * Frame), 0, 6000) > 1000, $"{name}: frame {failedFrom} inside the span does not differ");
+            // Inside the span, in the first frame written after the gap, the failed element's tail reaches the core band.
+            Assert.True(Energy(Difference(actual[0], expected[0], firstWritten * Frame, Reference(firstWritten) * Frame), 0, coreEdge) > 1000, $"{name}: frame {firstWritten} inside the span does not differ");
         }
     }
 
-    private static readonly double[] Bands = [6000, 10000, 14000, 18000, 22050];
+    // The flush frames at the end of an encode are written and measured: nothing is lost or withheld in the undamaged file.
+    [Fact]
+    public void Flush_frames_of_the_undamaged_file_are_written_and_measured()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Source));
+        (Report report, VorbisStreams.RecordingSink sink) = Decode(data);
+        StreamInfo stream = report.Streams.Single(s => s.Measurements is not null);
+        int frames = sink.Blocks.Sum(b => b.Item2[0].Length) / Frame;
+        ByFrame(sink, frames, out bool[] written);
+        Assert.All(written, w => Assert.True(w));
+        Assert.Equal(0, stream.Measurements!.LostSamples);
+        Assert.Equal(0, stream.Measurements.WithheldSamples);
+    }
 
     private static bool Equal(float[][] actual, float[][] expected, int frame, int skipped) =>
         actual[0].AsSpan(frame * Frame, Frame).SequenceEqual(expected[0].AsSpan((skipped + frame) * Frame, Frame)) && actual[1].AsSpan(frame * Frame, Frame).SequenceEqual(expected[1].AsSpan((skipped + frame) * Frame, Frame));

@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
 
-- Fixtures: 38.
-- With a manifest: 38, of which without a description: 0.
+- Fixtures: 39.
+- With a manifest: 39, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (quality 50 (variable bit rate, with a VBRI header frame)) of a passage of the sample kit's music-48k-stereo.wav: variable bit rate whose last frames are the plug-in's end of stream quirk: a stereo frame, a mono frame and an element that runs into main data. MPEG-2 Layer III at 24000 Hz, joint stereo, 212 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-48k-vbr-q50.expected.json), [report](external-musicmatch10-mp3pro-48k-vbr-q50.report.json), [decode golden](external-musicmatch10-mp3pro-48k-vbr-q50.decode.json), [provenance](external-musicmatch10-mp3pro-48k-vbr-q50.provenance.json).
 
-## Derived from other files (21)
+## Derived from other files (22)
 
 - [`derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3`](derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3): MPEG audio; derived from `mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3`. Not an encoder's output: the first 168 frames of the source file with the bits of one mp3PRO element changed.
   - The first 168 frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: frame 3, the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed; frame 165, the leading border of the first envelope, coded across frequency (class VARVAR), set to 0 where the frame before ended at 1, the CRC recomputed.
@@ -87,7 +87,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-core-crc-fails.expected.json), [report](derived-nero-rom-mp3pro-cbr64-core-crc-fails.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-core-crc-fails.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.mp3`](derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with one frame protected and its CRC-16 wrong.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame 40 stored and wrong (the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). The next frame whose elements all code across frequency is frame 76, far away: the core's dependent span, the frame and the three after it, is all that is left out, since the band replication's coded values are intact.
-  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.expected.json).
+  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.expected.json), [report](derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end.mp3`](derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 36, the first byte of the element set to 0; frame 39, one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end.expected.json), [report](derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-crc-at-gap-span-end.decode.json).
@@ -115,6 +115,9 @@ Back to the [index of the folders](../../README.md).
 - [`derived-nero-rom-mp3pro-cbr64-extended-data.mp3`](derived-nero-rom-mp3pro-cbr64-extended-data.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 14, extended data of 3 bytes inserted in place of the flag of no extended data, the CRC recomputed; frame 24, extended data of 20 bytes (the count's escape) inserted in place of the flag of no extended data, the CRC recomputed; frame 44, extended data of 1 byte inserted in place of the flag of no extended data, the CRC recomputed.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-extended-data.expected.json), [report](derived-nero-rom-mp3pro-cbr64-extended-data.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-extended-data.decode.json).
+- [`derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3`](derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: a frame of the source file removed.
+  - The first 121 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame 40 removed, and the main-data pointer of the next frame set to 10 bytes, so that its main data begin in the frame that is gone: the core cannot decode it (a core frame whose main data are not available, in the middle of a stream) and the span of a gap follows. 120 frames remain.
+  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-frame-dropped.expected.json).
 - [`derived-nero-rom-mp3pro-cbr64-gap-span.mp3`](derived-nero-rom-mp3pro-cbr64-gap-span.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame 40 changed: the first byte of the element set to 0.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-gap-span.expected.json), [report](derived-nero-rom-mp3pro-cbr64-gap-span.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-gap-span.decode.json).

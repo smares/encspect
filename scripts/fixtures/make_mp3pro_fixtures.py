@@ -209,6 +209,9 @@ def derive(fixture):
 # dependent span (the frame and the three after it) reaches the frame 81; the file keeps 84 frames so that the frame is written.
 CORE_CRC_FRAME = 78
 CORE_CRC_FRAMES = 84
+DROPPED_FRAME = 40
+DROPPED_FRAMES = 120
+DROPPED_CODES = ("mpeg-audio.mp3pro-element-missing", "mpeg-audio.main-data-overlap", "mpeg-audio.mp3pro")
 CORE_CRC_FAR_FRAME = 40
 CORE_CRC_FAR_FRAMES = 80
 
@@ -403,6 +406,18 @@ def main():
         description = (f"The first {count} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {core_frame} stored and wrong "
                        "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). " + tail)
         write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
+    # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
+    # available, in the middle of a stream), and the decoder opens the span of a gap.
+    source = truncated(SOURCE, DROPPED_FRAMES + 1)
+    source_frames = pro.frames_of(source)
+    data = source[: source_frames[DROPPED_FRAME][0]] + source[source_frames[DROPPED_FRAME + 1][0] :]
+    data = bytearray(data)
+    data[source_frames[DROPPED_FRAME][0] + 4] = 10
+    data = bytes(data)
+    frames = pro.frames_of(data)
+    description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame set to 10 bytes, so that its main data "
+                   f"begin in the frame that is gone: the core cannot decode it (a core frame whose main data are not available, in the middle of a stream) and the span of a gap follows. {DROPPED_FRAMES} frames remain.")
+    write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed."))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
