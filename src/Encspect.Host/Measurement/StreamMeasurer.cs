@@ -546,21 +546,34 @@ internal sealed class StreamMeasurer
         }
 
         long end = firstPosition > long.MaxValue - samples ? long.MaxValue : firstPosition + samples;
-        long floor = _damaged.Count > 0 ? _damaged[^1].End : long.MinValue;
-        long first = Math.Max(firstPosition, floor);
-        if (first >= end)
+        // Spans come in stream order, except that a decoder may report the earlier output a failed unit's data would have changed after the unit's own span (E-AC-3's
+        // transient pre-noise, docs/design/damaged-units.md); such a span is inserted in order and merged with the ones it meets.
+        long first = firstPosition;
+        int at = _damaged.Count;
+        while (at > 0 && _damaged[at - 1].First > first)
+        {
+            at--;
+        }
+
+        if (at > 0 && _damaged[at - 1].End >= first)
+        {
+            at--;
+            first = _damaged[at].First;
+            end = Math.Max(end, _damaged[at].End);
+            _damaged.RemoveAt(at);
+        }
+        else if (_damaged.Count >= MaxPendingSpans)
         {
             return;
         }
 
-        if (_damaged.Count > 0 && _damaged[^1].End == first)
+        while (at < _damaged.Count && _damaged[at].First <= end)
         {
-            _damaged[^1] = (_damaged[^1].First, end);
+            end = Math.Max(end, _damaged[at].End);
+            _damaged.RemoveAt(at);
         }
-        else if (_damaged.Count < MaxPendingSpans)
-        {
-            _damaged.Add((first, end));
-        }
+
+        _damaged.Insert(at, (first, end));
     }
 
     // The sink's side: a range inside the stream that its syntax trims (IDecodeSession.TrimInner). Kept until the blocks it lies in arrive; the part

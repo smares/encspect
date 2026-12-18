@@ -110,6 +110,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         int blocks = frame.Samples / BlockSamples;
         var present = new HashSet<int>();
         var transients = new List<(int Id, int Slot, long Location, int Length)>();
+        var silencedIds = new HashSet<int>();
         var lastOwner = new Dictionary<int, int>();
         // Each substream's records are read in turn; the slots of the unit's blocks expect every substream that has a frame in it.
         for (int i = 0; i < blocks; i++)
@@ -150,8 +151,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _slotsOf[id] = slots;
             if (isSilenced)
             {
-                // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state and its pre-noise data are as before.
+                // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state is kept, but its transient data is not applied.
                 _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
+                silencedIds.Add(id);
             }
 
             substream.DecodeUnit(ref r, frame.FirstSample, blocks);
@@ -177,7 +179,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         {
             if (lastOwner[outputSlot] == id)
             {
-                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum);
+                (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum, silencedIds.Contains(id));
             }
         }
 

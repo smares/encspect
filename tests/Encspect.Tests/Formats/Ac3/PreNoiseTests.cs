@@ -170,4 +170,27 @@ public class PreNoiseTests
         for (long n = 3790; n < 4500; n++) Assert.True(Covered(n), $"{n}");
         Assert.Equal(770 + 562 + 710, spans.Sum(x => x.Samples));
     }
+
+    // A frame whose own CRC fails is written as silence (Annex E 3.2), so its transient data is not used: nothing is rewritten, and the range the correction would have covered,
+    // [location - (pn + length + 256), location), is reported as dependent on the failed frame, in front of the samples it holds.
+    [Fact]
+    public void A_silenced_transient_rewrites_nothing_and_reports_the_samples_it_would_have_rewritten()
+    {
+        float[] signal = Signal(6144);
+        var output = new float[signal.Length];
+        var spans = new List<(long First, long Samples)>();
+        var pre = new PreNoise(1, (first, planar, length) => Array.Copy(planar, 0, output, (int)first, length), _ => { }, (first, samples) => spans.Add((first, samples)));
+        pre.Add(0, 4500, 50, isDamaged: true, isSilenced: true);
+        for (int at = 0; at < signal.Length; at += 256)
+        {
+            pre.Append(at, signal.AsSpan(at, 256).ToArray(), 256);
+        }
+
+        pre.Flush();
+        Assert.Equal(signal, output);
+        // pn = 256 + 4500 % 256 = 404: [4500 - (404 + 50 + 256), 4500).
+        Assert.Equal(710, spans.Sum(x => x.Samples));
+        Assert.Equal(3790, spans.Min(x => x.First));
+        Assert.Equal(4500, spans.Max(x => x.First + x.Samples));
+    }
 }

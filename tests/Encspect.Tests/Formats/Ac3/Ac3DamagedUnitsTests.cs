@@ -132,11 +132,11 @@ public class Ac3DamagedUnitsTests
 
     // eac3-signal-transient.eac3 has transient pre-noise processing data in every frame, some for a transient in the next frame. With the CRC of one frame changed in memory (the
     // frame's blocks are written as silence, Annex E 3.2), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
-    // withheld; the same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block.
+    // withheld; the same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block. The failed frame's own transient data is not used (its blocks are silence): it rewrites no earlier samples, and the samples it would have rewritten are withheld too, which the exact counts pin (the host takes the span before the frame's own).
     [Theory]
-    [InlineData(5)]
-    [InlineData(8)]
-    public void CorrectionsThatCopyFromAFailedFrameAreWithheldBeyondItsBlock(int frame)
+    [InlineData(5, 3579)]
+    [InlineData(8, 4447)]
+    public void CorrectionsThatCopyFromAFailedFrameAreWithheldBeyondItsBlock(int frame, long expected)
     {
         byte[] Change(string name)
         {
@@ -162,6 +162,7 @@ public class Ac3DamagedUnitsTests
         Assert.Equal(1536 + 256, off.Streams[0].Measurements!.WithheldSamples);
         long withheld = measured.Streams[0].Measurements!.WithheldSamples;
         Assert.True(withheld > 1536 + 256, $"{withheld} samples withheld");
+        Assert.Equal(expected, withheld);
         Assert.Equal(withheld, measured.Streams[0].Measurements!.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.NotEqual(undamagedPcm, pcm);
         Assert.Equal(plainPcm, pcm);

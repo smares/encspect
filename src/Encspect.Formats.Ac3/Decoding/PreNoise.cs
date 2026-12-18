@@ -37,7 +37,7 @@ internal sealed class PreNoise
     private readonly List<(long First, long End)> _damaged = [];
     private readonly List<(long First, long End)> _dependent = [];
     private const int MaxRanges = 256;
-    private readonly List<(int Channel, long Location, int Length, bool IsDamaged)> _pending = [];
+    private readonly List<(int Channel, long Location, int Length, bool IsDamaged, bool IsSilenced)> _pending = [];
     private float[][] _buffer;
     private long _base;
     private int _length;
@@ -89,7 +89,9 @@ internal sealed class PreNoise
 
     // A channel's transient of a frame, at the sample position location, with the time scaling length. isDamaged: the frame failed its checksum, so the transient's
     // location and length are damaged and the samples the correction writes depend on them, whatever it reads.
-    public void Add(int channel, long location, int length, bool isDamaged = false) => _pending.Add((channel, location, length, isDamaged));
+    // isSilenced: the frame's blocks are written as silence (its own CRC failed, Annex E 3.2), so its transient data is not used: the correction is not made, and the samples it would
+    // have rewritten are withheld, since they differ from a decode that uses the data.
+    public void Add(int channel, long location, int length, bool isDamaged = false, bool isSilenced = false) => _pending.Add((channel, location, length, isDamaged, isSilenced));
 
     // The next samples of the program (planar, count for each channel). A run that does not follow the one before it ends that one.
     public void Append(long first, float[] planar, int count)
@@ -145,19 +147,19 @@ internal sealed class PreNoise
     {
         for (int i = 0; i < _pending.Count; i++)
         {
-            (int channel, long location, int length, bool isDamaged) = _pending[i];
+            (int channel, long location, int length, bool isDamaged, bool isSilenced) = _pending[i];
             if (location > _base + _length)
             {
                 continue;
             }
 
             _pending.RemoveAt(i--);
-            Correct(channel, location, length, isDamaged);
+            Correct(channel, location, length, isDamaged, isSilenced);
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Correct(int channel, long location, int length, bool isDamaged)
+    private void Correct(int channel, long location, int length, bool isDamaged, bool isSilenced)
     {
         // The audio coding block before the one that holds the transient starts the pre-noise (3.7.2, Figure E3.2b).
         long blockStart = ((location / BlockSamples) - 1) * BlockSamples;
@@ -167,6 +169,17 @@ internal sealed class PreNoise
         long source = location - ((2 * Tc1) + (2 * pn));
         if (channel >= _channels || source < _base || start < _emitted || length >= Tc1)
         {
+            return;
+        }
+
+        if (isSilenced)
+        {
+            if (_withhold is not null && _damaged.Count < MaxRanges)
+            {
+                _damaged.Add((start, start + total));
+                _dependent.Add((start, start + total));
+            }
+
             return;
         }
 
@@ -239,7 +252,7 @@ internal sealed class PreNoise
     {
         long end = _base + _length;
         long limit = force ? end : Math.Min(end, end - Reach);
-        foreach ((_, long location, int length, _) in _pending)
+        foreach ((_, long location, int length, _, _) in _pending)
         {
             long blockStart = ((location / BlockSamples) - 1) * BlockSamples;
             limit = Math.Min(limit, location - ((int)(location - blockStart) + length + Tc1));
