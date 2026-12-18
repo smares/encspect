@@ -114,6 +114,10 @@
  },
  "findings": [
   [
+   "aac.implicit-sbr",
+   "and 17 carry the parametric stereo extension: the stream is HE-AAC v2"
+  ],
+  [
    "aac.sbr-before-header",
    "4 raw data blocks hold SBR data before the first SBR header"
   ],

@@ -83,6 +83,10 @@
  },
  "findings": [
   [
+   "aac.implicit-sbr",
+   "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"
+  ],
+  [
    "aac.sbr-before-header",
    "raw data blocks hold SBR data before the first SBR header"
   ],

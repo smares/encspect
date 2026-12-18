@@ -2283,7 +2283,7 @@ def sbr_unusable_edges():
         "header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, "
         "whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.", data, rows,
         [stream("HE-AAC v2", 2 * core, 2, "Parametric stereo", 22 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Statistics/SBR": share(22, 22, "access unit")},
-        [["aac.sbr-before-header", "4 raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
+        [["aac.implicit-sbr", "and 17 carry the parametric stereo extension: the stream is HE-AAC v2"], ["aac.sbr-before-header", "4 raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
 
     # A single channel element and a channel pair element (channel configuration 3), each followed by its own SBR payload: the pair's has no header before the fifth block, and the tenth block's
@@ -2305,7 +2305,7 @@ def sbr_unusable_edges():
         "the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is withheld whole where "
         "one of its payloads comes before its header, and lost whole where one of them cannot be read.", data, rows,
         [stream("HE-AAC", 2 * core, 3, "3.0", 14 * 2048, ffprobe_profile="LC", lost_samples=2048, layout=["front center", "front left", "front right"])], {"ADTS/Statistics/SBR": share(14, 14, "access unit")},
-        [["aac.sbr-before-header", "raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
+        [["aac.implicit-sbr", "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"], ["aac.sbr-before-header", "raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
     return out
 
