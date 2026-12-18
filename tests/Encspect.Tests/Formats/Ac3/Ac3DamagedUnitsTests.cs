@@ -168,4 +168,48 @@ public class Ac3DamagedUnitsTests
         Assert.Equal(plainPcm, pcm);
         Assert.DoesNotContain(measured.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
+
+    // The E-AC-3 frames of eac3-signal-transient.eac3 in a Matroska file, one frame to a Cluster, the Cluster of the last frame (11, from sample 16896) with a CRC-32 that fails; the frames'
+    // own CRCs hold, so nothing is silenced and the transient data is used. Frame 11's right channel states a transient 692 samples into the frame with length 71: its block starts at
+    // 17152, so the pre-noise is 436, the correction covers 436 + 71 + 256 = 763 samples before 17588 and starts at 16825, 71 samples before the frame. No frame follows, so the withheld
+    // range is [16825, 18432): the frame's own 1,536 samples and the 71 before it, which the frame's data rewrites.
+    [Fact]
+    public void AFrameThatFailsOnlyItsContainersCheckWithholdsTheEarlierSamplesItsTransientDataRewrites()
+    {
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ac3/eac3-signal-transient.eac3"));
+        const int failing = 11;
+        byte[] audio = MatroskaBuilder.Element(0xE1, MatroskaBuilder.Element(0xB5, [0x40, 0xE7, 0x70, 0, 0, 0, 0, 0]), MatroskaBuilder.Unsigned(0x9F, 2));
+        byte[] entry = MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1), MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_EAC3"), audio);
+        var parts = new List<byte[]> { MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1654AE6B, entry) };
+        for (int f = 0; f < source.Length / 4096; f++)
+        {
+            byte[] body = MatroskaBuilder.Concat(MatroskaBuilder.Unsigned(0xE7, (ulong)f * 32), MatroskaBuilder.SimpleBlock(1, 0, source[(f * 4096)..((f + 1) * 4096)]));
+            uint crc = Crc32(body) ^ (f == failing ? 0x55u : 0u);
+            byte[] element = [0xBF, 0x84, (byte)crc, (byte)(crc >> 8), (byte)(crc >> 16), (byte)(crc >> 24)];
+            parts.Add(MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Concat(element, body)));
+        }
+
+        using var stream = new MemoryStream(MatroskaBuilder.File([.. parts]));
+        Report report = Analyzer.CreateDefault().Analyze("x.mka", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = new PcmHashingSink().Declare, Measure = new MeasureOptions() } });
+
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, report.Streams[0].Verification!.Checksums.Sum(c => c.Failed));
+        Assert.Equal(18432 - 16825, report.Streams[0].Measurements!.WithheldSamples);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
+    }
+
+    private static uint Crc32(byte[] data)
+    {
+        uint crc = 0xFFFFFFFF;
+        foreach (byte b in data)
+        {
+            crc ^= b;
+            for (int i = 0; i < 8; i++)
+            {
+                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320 : crc >> 1;
+            }
+        }
+
+        return ~crc;
+    }
 }
