@@ -338,6 +338,9 @@ public class SamplesDefinitionTests
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
+        public const string aacUnusableSbr =
+            "correct behavior, HE-AAC: the decoder loses a block whose SBR payload cannot be used (docs/design/mp3pro.md, \"Sharing with AAC's SBR\"), which the parser's report still counts as read; the finding names it, so the block's samples are the measurer's lost samples beyond the report's";
+
         public const string wmaStdStartTrim =
             "correct behavior, standard WMA: lost frames inside the start trim count as lost at the coded stage (samples-definition.md:68), outside the samples";
 
@@ -431,6 +434,11 @@ public class SamplesDefinitionTests
     private static readonly Dictionary<string, string> LossyEqualityExceptions = new()
     {
         ["musepack/sv6-band-overrun.decode.json"] = Reasons.musepackSv6Overrun,
+        ["aac/adts/sbr-data-invalid.decode.json"] = Reasons.aacUnusableSbr,
+        ["aac/adts/sbr-past-fill.decode.json"] = Reasons.aacUnusableSbr,
+        ["aac/adts/sbr-header-recovered.decode.json"] = Reasons.aacUnusableSbr,
+        ["aac/adts/sbr-header-unbuildable.decode.json"] = Reasons.aacUnusableSbr,
+        ["mp4/eld-sbr-truncated.decode.json"] = Reasons.aacUnusableSbr,
         ["asf/writer-stamp-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
@@ -449,6 +457,11 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-not-last.decode.json"] = "0:4096/0",
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
+        ["aac/adts/sbr-data-invalid.decode.json"] = "0:-2048/2048",
+        ["aac/adts/sbr-past-fill.decode.json"] = "0:-2048/2048",
+        ["aac/adts/sbr-header-recovered.decode.json"] = "0:-2048/2048",
+        ["aac/adts/sbr-header-unbuildable.decode.json"] = "0:-2048/2048",
+        ["mp4/eld-sbr-truncated.decode.json"] = "0:-1024/1024",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = "0:-648/0",
     };

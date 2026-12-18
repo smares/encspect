@@ -998,6 +998,21 @@
                       ]
                     },
                     {
+                      "name": "SBR Decisions",
+                      "value": 82,
+                      "unit": "SBR payloads",
+                      "offset": 2048,
+                      "length": 10496,
+                      "children": [
+                        {
+                          "name": "Applied",
+                          "value": "82 SBR payloads (100.0%)",
+                          "offset": 2048,
+                          "length": 10496
+                        }
+                      ]
+                    },
+                    {
                       "name": "Start Frequency",
                       "value": "7 (QMF band 23, about 2875 Hz)",
                       "offset": 2048,
@@ -40502,6 +40517,51 @@
               [
                 0,
                 5
+              ]
+            ],
+            "seconds": [
+              0,
+              8,
+              16,
+              24,
+              32,
+              40,
+              47,
+              55,
+              63,
+              71,
+              79
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 82
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 82,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                82
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                82
               ]
             ],
             "seconds": [
