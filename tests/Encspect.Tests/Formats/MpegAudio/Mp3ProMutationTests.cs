@@ -18,12 +18,20 @@ public class Mp3ProMutationTests
         "mpeg-audio/sample-kit/external-nero-rom-mp3pro-mono-cbr32.mp3",
     ];
 
+    private static readonly string[] Families = ["flip", "zero-byte", "one-byte", "ff-byte", "header-flag-raised", "header-flag-cleared", "length-plus-1", "length-minus-1", "element-zeroed", "element-copied"];
+
+    // The header's fields, from the bit after the CRC: name, offset, width. Each is set to 0, 1 and its maximum.
+    private static readonly (string Name, int Offset, int Width)[] HeaderFields =
+    [
+        ("field1", 0, 2), ("amplitude", 2, 1), ("start-frequency", 3, 4), ("stop-frequency", 7, 4), ("crossover", 11, 3), ("reserved", 14, 2),
+    ];
+
     public static TheoryData<int, string, bool, int> Cases()
     {
         var data = new TheoryData<int, string, bool, int>();
         for (int source = 0; source < Sources.Length; source++)
         {
-            foreach (string family in new[] { "flip", "zero-byte", "one-byte", "ff-byte", "header-flag-raised", "header-flag-cleared", "length-plus-1", "length-minus-1", "element-zeroed", "element-copied" })
+            foreach (string family in Families)
             {
                 foreach (bool fixCrc in new[] { true, false })
                 {
@@ -31,6 +39,23 @@ public class Mp3ProMutationTests
                     {
                         data.Add(source, family, fixCrc, seed);
                     }
+                }
+            }
+        }
+
+        return data;
+    }
+
+    public static TheoryData<int, string, bool, int> FieldCases()
+    {
+        var data = new TheoryData<int, string, bool, int>();
+        for (int source = 0; source < Sources.Length; source++)
+        {
+            foreach ((string name, _, _) in HeaderFields)
+            {
+                for (int value = 0; value < 3; value++)
+                {
+                    data.Add(source, name, true, value);
                 }
             }
         }
@@ -88,18 +113,16 @@ public class Mp3ProMutationTests
         Store(data, element, segment);
     }
 
-    private static int Crc(byte[] data, Element element, bool coreIsMono)
-    {
-        byte[] segment = Segment(data, element);
-        SbrFraming framing = Mp3ProElement.Frame(segment.AsSpan(0, Math.Min(4, segment.Length)), segment.Length, coreIsMono);
-        return framing.HasElement && framing.SegmentBits >= framing.BodyBit + 9 ? Mp3ProElement.Crc(segment, framing) is var (stored, computed) && stored != computed ? 1 : 0 : 0;
-    }
-
     private static (string What, int Index, bool Changed) Apply(byte[] data, Element[] elements, bool coreIsMono, string family, bool fixCrc, int seed)
     {
-        var random = new Random(1000 + seed * 7 + family.Length);
+        var random = new Random(1000 + seed * 7 + Array.IndexOf(Families, family));
         // Elements of frames 10 and later: the first frames carry the stream's gate, which damaged-elements covers.
         int index = 10 + random.Next(elements.Length - 20);
+        if (family == "header-flag-cleared")
+        {
+            index = Enumerable.Range(index, elements.Length - 10 - index).Concat(Enumerable.Range(10, index - 10)).First(i => (data[elements[i].Positions[0]] & 0x20) != 0);
+        }
+
         Element element = elements[index];
         byte[] segment = Segment(data, element);
         int bytes = segment.Length;
@@ -175,6 +198,36 @@ public class Mp3ProMutationTests
         }
     }
 
+    // The frame of each element of the undamaged file, by the offset of its first byte.
+    private static Dictionary<long, int> FrameByOffset(Element[] elements, Report baseline)
+    {
+        int frames = baseline.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Count(n => n.Name == "Frame");
+        int lead = frames - elements.Length;
+        return elements.Select((e, j) => (e.Positions[0], j)).ToDictionary(x => (long)x.Item1, x => lead + x.j);
+    }
+
+    private static (string What, int Index, bool Changed) ApplyField(byte[] data, Element[] elements, bool coreIsMono, string field, int value)
+    {
+        (string _, int offset, int width) = HeaderFields.Single(f => f.Name == field);
+        int index = Enumerable.Range(10, elements.Length - 20).First(i => (data[elements[i].Positions[0]] & 0x20) != 0);
+        Element element = elements[index];
+        byte[] segment = Segment(data, element);
+        SbrFraming framing = Mp3ProElement.Frame(segment.AsSpan(0, Math.Min(4, segment.Length)), segment.Length, coreIsMono);
+        int set = value switch { 0 => 0, 1 => 1, _ => (1 << width) - 1 };
+        int bit = framing.BodyBit + 8 + offset;
+        for (int i = 0; i < width; i++)
+        {
+            int position = bit + i;
+            int one = (set >> (width - 1 - i)) & 1;
+            segment[position >> 3] = (byte)((segment[position >> 3] & ~(0x80 >> (position & 7))) | (one << (7 - (position & 7))));
+        }
+
+        bool changed = !segment.SequenceEqual(Segment(data, element));
+        Store(data, element, segment);
+        FixCrc(data, element, coreIsMono);
+        return ($"{field} = {set} at element {index}", index, changed);
+    }
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void A_mutant_decodes_without_failing_and_keeps_the_rules_of_its_damage(int source, string family, bool fixCrc, int seed)
@@ -183,49 +236,176 @@ public class Mp3ProMutationTests
         (Report baseline, _) = Decode(data);
         bool coreIsMono = baseline.Streams.Single(s => s.Codec is not null).Channels == 1;
         int baselineCrcFailures = baseline.Findings.Count(f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        string[] baselineCodes = baseline.Findings.Select(f => f.Code).Distinct().ToArray();
+        Dictionary<long, int> frameByOffset = FrameByOffset(elements, baseline);
         (string what, int mutated, bool changed) = Apply(data, elements, coreIsMono, family, fixCrc, seed);
+        CheckMutant(data, frameByOffset, baseline, what, mutated, changed, family, fixCrc, baselineCodes);
+    }
 
+    [Theory]
+    [MemberData(nameof(FieldCases))]
+    public void A_header_field_set_to_0_1_and_its_maximum_decodes_without_failing_and_keeps_the_rules_of_its_damage(int source, string field, bool fixCrc, int value)
+    {
+        (byte[] data, Element[] elements) = Load(Sources[source]);
+        (Report baseline, _) = Decode(data);
+        bool coreIsMono = baseline.Streams.Single(s => s.Codec is not null).Channels == 1;
+        string[] baselineCodes = baseline.Findings.Select(f => f.Code).Distinct().ToArray();
+        Dictionary<long, int> frameByOffset = FrameByOffset(elements, baseline);
+        (string what, int mutated, bool changed) = ApplyField(data, elements, coreIsMono, field, value);
+        CheckMutant(data, frameByOffset, baseline, what, mutated, changed, "field", fixCrc, baselineCodes);
+    }
+
+    // The expected spans come from the mutant's own parser records and the design's rules (docs/design/mp3pro.md, "What is withheld"): a lost frame and the frames through the one
+    // after the next frequency-coded frame (at least three), the same for a run of frames without a usable header, and, for each failed element CRC, the written frames through the
+    // one after the next frequency-coded frame as "checksum failed".
+    private static void CheckMutant(byte[] data, Dictionary<long, int> frameByOffset, Report baseline, string what, int mutated, bool changed, string family, bool fixCrc, string[] baselineCodes)
+    {
         (Report report, List<(long Position, int Length)> written) = Decode(data);
-
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "decode.limit");
         StreamInfo stream = report.Streams.Single(s => s.Codec is not null);
         StreamMeasurements measurements = stream.Measurements!;
-        long skipped = measurements.LostSamples + measurements.WithheldSamples;
+        Node[] frameNodes = report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        int frames = frameNodes.Length;
+        SbrRecord[] records = Mp3ProSpanTests.Records(data, frames, frameByOffset);
 
-        // Every hole in the written frames, a lost frame and the frames after it, is at least the three frames of the span long, where it does not reach the stream's end.
-        long[] frames = written.Select(w => w.Position / 1152).Distinct().Order().ToArray();
-        for (int i = 1; i < frames.Length; i++)
+        bool IsCoded(int i) => i < frames && (records[i].Flags & SbrFlags.FrequencyCoded) != 0 && records[i].Decision is SbrDecision.Decoded or SbrDecision.ReBordered;
+        int NextCoded(int from) => Enumerable.Range(from, Math.Max(0, frames - from)).Cast<int?>().FirstOrDefault(j => IsCoded(j!.Value)) ?? frames;
+        int SpanEnd(int from, int minimum) => Math.Max(Math.Min(from + minimum, frames - 1), Math.Min(NextCoded(from + 1) + 1, frames - 1));
+
+        var unwritten = new bool[frames];
+        void Open(int from, int to)
         {
-            long hole = frames[i] - frames[i - 1] - 1;
-            Assert.True(hole == 0 || hole >= 3, $"{what}: a hole of {hole} frame(s) before frame {frames[i]}");
+            for (int i = from; i <= to; i++)
+            {
+                unwritten[i] = true;
+            }
         }
 
-        if (measurements.LostSamples - measurements.TrailingLostSamples > 0)
+        int lostCount = 0;
+        for (int i = 0; i < frames; i++)
         {
-            Assert.True(measurements.WithheldByReason[WithholdReason.AfterGap] + measurements.WithheldByReason[WithholdReason.MainDataUnavailable] > 0, $"{what}: a lost frame without its span");
+            if (records[i].Decision == SbrDecision.Lost)
+            {
+                lostCount++;
+                Open(i, SpanEnd(i, 3));
+            }
         }
 
-        int crcFailures = report.Findings.Count(f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
-        if (crcFailures > baselineCrcFailures)
+        for (int i = 0; i < frames; i++)
         {
-            // A frame whose CRC fails is decoded and written, or lost and its samples counted: its 1,152 samples are among those the decode leaves out.
-            Assert.True(skipped >= 1152 * (crcFailures - baselineCrcFailures), $"{what}: {crcFailures - baselineCrcFailures} failed CRCs and {skipped} samples left out");
-        }
-
-        switch (family)
-        {
-            case "element-zeroed":
-                Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-element-missing");
-                Assert.True(measurements.LostSamples > 0 || measurements.WithheldSamples > 0, $"{what}: no sample counted as lost or withheld");
-                break;
-            case "flip" or "zero-byte" or "one-byte" or "ff-byte" when !fixCrc && changed:
-                // A byte inside the bits the CRC covers changed and the CRC was left as it was: the finding is raised.
-                if (Crc(data, elements[mutated], coreIsMono) == 1)
+            if (records[i].Decision == SbrDecision.Off && records[i].Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+            {
+                int end = i;
+                while (end + 1 < frames && records[end + 1].Decision == SbrDecision.Off && records[end + 1].Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
                 {
-                    Assert.True(crcFailures > baselineCrcFailures, $"{what}: no CRC finding");
+                    end++;
                 }
 
-                break;
+                Open(i, Math.Max(end, Math.Min(NextCoded(end + 1) + 1, frames - 1)));
+                i = end;
+            }
+        }
+
+        bool[] isWritten = new bool[frames];
+        foreach ((long position, int length) in written)
+        {
+            for (long f = position / 1152; f <= (position + length - 1) / 1152 && f < frames; f++)
+            {
+                isWritten[f] = true;
+            }
+        }
+
+        // Frames the decoder has no core output for are outside the oracle: a baseline frame that is not written stays unwritten.
+        long mainDataUnavailable = measurements.WithheldByReason[WithholdReason.MainDataUnavailable];
+        Assert.Equal(baseline.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.MainDataUnavailable], mainDataUnavailable);
+        for (int i = 0; i < frames; i++)
+        {
+            Assert.True(isWritten[i] == !unwritten[i], $"{what}: frame {i} is {(isWritten[i] ? "written" : "not written")}, expected {(unwritten[i] ? "not written" : "written")}");
+        }
+
+        long unwrittenCount = unwritten.Count(u => u);
+        Assert.Equal(lostCount * 1152L, measurements.LostSamples);
+        Assert.Equal((unwrittenCount - lostCount) * 1152L - mainDataUnavailable, measurements.WithheldByReason[WithholdReason.AfterGap]);
+
+        var failed = new bool[frames];
+        int failedRecords = 0;
+        for (int i = 0; i < frames; i++)
+        {
+            if ((records[i].Flags & SbrFlags.CrcFailed) != 0)
+            {
+                failedRecords++;
+                for (int j = i; j <= SpanEnd(i, 0); j++)
+                {
+                    failed[j] = true;
+                }
+            }
+        }
+
+        for (int i = 0; i < frames; i++)
+        {
+            failed[i] &= isWritten[i];
+        }
+
+        Assert.Equal(failed.Count(f => f) * 1152L, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        ChecksumTally tally = stream.Verification!.Checksums.Single(c => c.Name == "SBR CRC-7");
+        Assert.True(tally.Failed >= failedRecords, $"{what}: the tally counts {tally.Failed} failed CRCs, the records {failedRecords}");
+        int baselineFailed = (int)baseline.Streams.Single(s => s.Codec is not null).Verification!.Checksums.Single(c => c.Name == "SBR CRC-7").Failed;
+        // A changed length moves the end of the covered bits, which the element's bytes in place cannot hold the CRC of: only the other families are comparable.
+        if (fixCrc && family is not ("length-plus-1" or "length-minus-1" or "element-copied"))
+        {
+            Assert.True(tally.Failed == baselineFailed, $"{what}: the CRC was fixed and {tally.Failed - baselineFailed} CRC(s) fail");
+        }
+
+        // Positions of the "checksum failed" frames: a file cut after frame N counts the failed frames before N.
+        for (int n = 1; n < frames; n++)
+        {
+            bool edge = failed[n - 1] != failed[n] || (n > 1 && failed[n - 2] != failed[n - 1]);
+            if (!edge)
+            {
+                continue;
+            }
+
+            (Report cut, _) = Decode(data[..(int)frameNodes[n].Offset]);
+            long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
+            Assert.True(count == failed.Take(n).Count(f => f) * 1152L, $"{what}: {count / 1152} frames are withheld as checksum failed before frame {n}, expected {failed.Take(n).Count(f => f)}");
+        }
+
+        string[] added = report.Findings.Select(f => f.Code).Distinct().Except(baselineCodes).ToArray();
+        if (Environment.GetEnvironmentVariable("ENCSPECT_MUTANT_LOG") is { } log)
+        {
+            File.AppendAllText(log, $"{family}\t{fixCrc}\t{changed}\t{string.Join(",", added.Order())}\n");
+        }
+
+        // The findings of the rule each family breaks (the lists come from the mutants' own reports).
+        if (changed)
+        {
+            switch (family)
+            {
+                case "length-minus-1":
+                    Assert.Contains("mpeg-audio.mp3pro-data-invalid", added);
+                    break;
+                case "length-plus-1":
+                    Assert.Contains(added, c => c is "mpeg-audio.mp3pro-data-invalid" or "mpeg-audio.mp3pro-element-overlaps-main-data");
+                    break;
+                case "header-flag-raised":
+                    Assert.Contains("mpeg-audio.mp3pro-header-rejected", added);
+                    break;
+                case "header-flag-cleared":
+                    Assert.NotEmpty(added);
+                    break;
+            }
+
+        }
+
+        if (tally.Failed > baselineFailed)
+        {
+            Assert.Contains("mpeg-audio.mp3pro-crc-mismatch", added);
+        }
+
+        if (family == "element-zeroed")
+        {
+            Assert.Contains("mpeg-audio.mp3pro-element-missing", added.Concat(baselineCodes));
+            Assert.True(unwrittenCount > 0 || measurements.WithheldSamples > 0, $"{what}: no sample counted as lost or withheld");
         }
     }
 

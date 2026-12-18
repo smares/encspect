@@ -63,7 +63,7 @@ public class Mp3ProSpanTests
     }
 
     // The records of the parser's scan of a file's elements, in file order.
-    private static SbrRecord[] Records(byte[] file, int frames)
+    internal static SbrRecord[] Records(byte[] file, int frames, Dictionary<long, int>? frameByOffset = null)
     {
         Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(file));
         Node audio = probe.Root.Children.Single(n => n.Name == "MPEG Audio");
@@ -72,18 +72,33 @@ public class Mp3ProSpanTests
         Node[] elements = audio.Children.Single(n => n.Name == "SBR Elements").Children.Where(n => n.Name == "SBR Element").ToArray();
         var records = new SbrRecord[frames];
         int lead = frames - elements.Length;
-        for (int i = lead; i < frames; i++)
+        // The frame an element belongs to: by its place in the list, or, where frames have none, by the frame the undamaged file has at its offset.
+        Node?[] byFrame = new Node?[frames];
+        for (int j = 0; j < elements.Length; j++)
         {
-            Node element = elements[i - lead];
+            int frame = frameByOffset is null ? lead + j : frameByOffset[(elements[j].Ranges?.First().Offset) ?? elements[j].Offset];
+            byFrame[frame] = elements[j];
+        }
+
+        int first = frameByOffset is null ? lead : 0;
+        for (int i = first; i < frames; i++)
+        {
+            Node? element = byFrame[i];
+            if (element is null)
+            {
+                scan.Process(i - first, false, isMono, Mp3ProElement.Frame([], 0, isMono), null, -1, null, 0);
+                continue;
+            }
+
             ByteRange[] ranges = (element.Ranges ?? [new ByteRange(element.Offset, element.Length)]).ToArray();
             byte[] segment = ranges.SelectMany(r => file.AsSpan((int)r.Offset, (int)r.Length).ToArray()).ToArray();
             SbrFraming framing = Mp3ProElement.Frame(segment.AsSpan(0, Math.Min(4, segment.Length)), segment.Length, isMono);
-            scan.Process(i - lead, false, isMono, framing, segment, ranges[0].Offset, ranges.Length > 1 ? ranges : null, 0);
+            scan.Process(i - first, false, isMono, framing, segment, ranges[0].Offset, ranges.Length > 1 ? ranges : null, 0);
         }
 
-        for (int i = lead; i < frames; i++)
+        for (int i = first; i < frames; i++)
         {
-            records[i] = scan.Records[i - lead];
+            records[i] = scan.Records[i - first];
         }
 
         return records;
