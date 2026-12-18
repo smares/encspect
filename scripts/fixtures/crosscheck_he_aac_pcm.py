@@ -206,6 +206,44 @@ def ratios(a, b, shift, skip=0):
     return out
 
 
+# Files with frames the analyzer loses or withholds (SBR data that cannot be used), whose written samples fall in runs apart. Each run is held to the bound at the shift of the strongest correlation within this many
+# samples of its position: FFmpeg's decoder drops the frame whose SBR data it cannot read and its output after it lies two blocks (4,096 samples) off the stream's positions (observed on `sbr-data-invalid.aac`).
+REALIGNED = {"sbr-data-invalid.aac": 8192, "sbr-past-fill.aac": 8192, "sbr-header-recovered.aac": 8192}
+
+
+def run_ratios(a, b, runs, window, skip=0):
+    """The ratios of the analyzer's runs of written samples (`runs` of the PCM description: where a run starts and how long it is) against FFmpeg's samples, each run at its own shift within `window` samples of its
+    position. The result is the first run's shift and, per channel, the largest ratio of any run that is long enough to compare; None where none is."""
+    worst = None
+    first = None
+    offset = 0
+    for position, length in runs:
+        part = a[offset:offset + length]
+        offset += length
+        low = max(0, position - window)
+        segment = b[low:position + length + window]
+        if len(part) < 2 * TRIM:
+            continue
+        # FFmpeg's samples end where the stream does: the part that lies past it is zeros, so that a run shifted beyond the end still has its overlap counted.
+        segment = np.concatenate([segment, np.zeros((position + length + window - low - len(segment), segment.shape[1]), segment.dtype)])
+        n = 1 << int(np.ceil(np.log2(len(segment) + len(part))))
+        correlation = np.fft.irfft(np.fft.rfft(segment[:, 0], n) * np.conj(np.fft.rfft(part[:, 0], n)), n)[:len(segment) - len(part) + 1]
+        # The signals repeat from block to block, so the peaks of the correlation do not say the alignment alone: the five highest are tried, as best_shift does.
+        found = None
+        shift = position
+        remaining = correlation.copy()
+        for _ in range(5):
+            candidate = int(np.argmax(remaining))
+            remaining[max(0, candidate - 1024):candidate + 1025] = -np.inf
+            tried = ratios(part, b, low + candidate, skip)
+            if tried is not None and (found is None or max(tried) < max(found)):
+                found, shift = tried, low + candidate
+        if found is not None:
+            first = shift if first is None else first
+            worst = found if worst is None else [max(x, y) for x, y in zip(worst, found)]
+    return None if worst is None else (first, worst)
+
+
 # Fraunhofer's FDK AAC 2.0.2 (commit 801f67f, built by hand: the cross-check's third opinion on the hand-built parametric stereo files, never part of a CI gate, since its build is not in the job): fdk_pcm.c
 # feeds the access units of unit_list.py to its decoder and writes the 16-bit PCM it returns. FDK is a black box here (its headers and its output only). It is compared where --fdk-pcm is given, for the files of
 # FDK_FILES (MP4 only), and its figures are printed beside the other two, never counted as failures.
@@ -385,7 +423,15 @@ def main():
         if args.fdk_pcm and path.name in FDK_FILES:
             report_third_opinion(args, path, samples, reference)
         skip = START_UP_SAMPLES if path.name in START_UP else 0
-        found = best_shift(samples, reference, skip) if path.name not in FIXED_SHIFT else (FIXED_SHIFT[path.name], ratios(samples, reference, FIXED_SHIFT[path.name]))
+        runs = fmt.get("runs") or []
+        if path.name in FIXED_SHIFT:
+            # The first run starts where the decoder first writes: the frames before it are withheld.
+            shift = FIXED_SHIFT[path.name] + (runs[0][0] if runs else 0)
+            found = (shift, ratios(samples, reference, shift))
+        elif path.name in REALIGNED:
+            found = run_ratios(samples, reference, runs, REALIGNED[path.name], skip)
+        else:
+            found = best_shift(samples, reference, skip)
         if found is None and path.name in DIFFERENCES:
             listed.add(path.name)
             compared += 1
