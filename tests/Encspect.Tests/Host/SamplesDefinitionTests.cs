@@ -332,9 +332,6 @@ public class SamplesDefinitionTests
         public const string opusEndTrim =
             "stage mix: the end trim of 500 samples lies under the 80 ms withheld after the last empty frame; `decodedSamples` is at the coded stage while the measurer's withheld count leaves trimmed positions out, so the sum is 500 short (`OpusTrimTests` pins the exact figures)";
 
-        public const string mp3proCoreRate =
-            "step 1 of mp3PRO: the stream is reported at twice its core's rate (its band replication elements pass the evidence test), and the MPEG decoder still writes the core's samples, so the sum is the half the stream states; the decoder of band replication (step 2) closes it";
-
         public const string musepackSv6Overrun =
             "correct behavior, Musepack SV6: libmpcdec synthesizes one more frame after the last (the extra frame of `Reasons.musepacksv6`), and after a band overrun its output meets the end trim, so the sum is 481 over the coded stage; not modeled";
 
@@ -435,36 +432,6 @@ public class SamplesDefinitionTests
         ["asf/writer-stamp-not-last.decode.json"] = Reasons.wmaStdStartTrim,
         ["asf/fragments-in-two-streams.decode.json"] = Reasons.wmaStdStartTrim,
         ["ogg/opus-toc-configs.decode.json"] = Reasons.opusEndTrim,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-before-header.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-cut-mid-stream.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr48-lcs.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64-legacy.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-44kmono-cbr40.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-48k-cbr40.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr18.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr24.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr32.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr40.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64-dual.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr96.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-cbr32.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-cbr64.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-vbr-q50.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr18-mono.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-mono-cbr32.decode.json"] = Reasons.mp3proCoreRate,
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json"] = Reasons.mp3proCoreRate,
     };
 
     // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
@@ -479,36 +446,6 @@ public class SamplesDefinitionTests
         ["asf/fragments-in-two-streams.decode.json"] = "0:4096/0 1:4096/0",
         ["musepack/sv6-band-overrun.decode.json"] = "0:481/0",
         ["ogg/opus-toc-configs.decode.json"] = "0:-500/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-before-header.decode.json"] = "0:-46080/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed.decode.json"] = "0:-59904/0",
-        ["mpeg-audio/layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.decode.json"] = "0:-222336/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-cut-mid-stream.decode.json"] = "0:-46080/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json"] = "0:-46080/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json"] = "0:-46080/0",
-        ["mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json"] = "0:-54144/0",
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.decode.json"] = "0:-96768/0",
-        ["mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-crossover-above-band-32.decode.json"] = "0:-96768/0",
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr48-lcs.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64-legacy.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.decode.json"] = "0:-108864/0",
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-44kmono-cbr40.decode.json"] = "0:-108288/0",
-        ["mpeg-audio/mp3pro/external-impload-mp3pro-48k-cbr40.decode.json"] = "0:-108288/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr18.decode.json"] = "0:-82368/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr24.decode.json"] = "0:-82368/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr32.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr40.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64-dual.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr96.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.decode.json"] = "0:-112320/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-cbr32.decode.json"] = "0:-122112/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-cbr64.decode.json"] = "0:-122112/0",
-        ["mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-vbr-q50.decode.json"] = "0:-122112/0",
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr18-mono.decode.json"] = "0:-161856/0",
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.decode.json"] = "0:-222336/0",
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-mono-cbr32.decode.json"] = "0:-222336/0",
-        ["mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json"] = "0:-222336/0",
     };
 
     // The goldens without a report, named so that a new one is noticed.

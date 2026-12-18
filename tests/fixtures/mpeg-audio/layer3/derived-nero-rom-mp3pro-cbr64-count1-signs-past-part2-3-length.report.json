@@ -71803,6 +71803,12 @@
                   "length": 80666
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 1152,
+                  "offset": 1024,
+                  "length": 80666
+                },
+                {
                   "name": "Duration",
                   "value": 10.083,
                   "unit": "s",
@@ -72284,7 +72290,34 @@
                       "name": "Replicated Range",
                       "value": "8613 to 16192 Hz",
                       "offset": 1024,
-                      "length": 80666
+                      "length": 80666,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 1,
+                          "unit": "patches",
+                          "offset": 1024,
+                          "length": 80666,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 22,
+                              "unit": "bands",
+                              "offset": 1024,
+                              "length": 80666,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 1024,
+                                  "length": 80666
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",
@@ -210366,6 +210399,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 444672,
+        "lostSamples": 1152,
         "duration": 10.083265306122449,
         "averageBitrate": 63.999902849740934,
         "isVbr": false,

@@ -21,6 +21,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // The streams of a file; the frames from the one that would start the next stream on are in no stream.
     public const int MaxStreams = 64;
 
+    // The frames the mp3PRO scan decides are lost reach the decoder as unreadable; set, they are fed as the core's frames, for the cross-check dump that plays the core alone (tests/Encspect.PcmDump).
+    public bool FeedsLostFramesAsCore { get; init; }
+
     public string Name => "MPEG Audio";
 
     public string Id => CodecId;
@@ -144,6 +147,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             ClaimRoles.CompleteVersion(region.Encoder, context.EncoderClaims);
         }
 
+        stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         AddStatistics(stream);
         if (map is not null)
         {
@@ -521,7 +525,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         byte[]? vbrFrame = HasVbrMagic(blocks, position, available, header) ? blocks.Read(position, (int)available) : null;
         VbrHeader? vbr = vbrFrame is null ? null : VbrHeader.TryRead(vbrFrame, header);
 
-        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length, FreeKbps = (ushort)header.FreeKbps };
+        var frame = new Entry(position, available, header.Raw) { Crc = stored, ComputedCrc = computed, IsTruncated = available < length, FreeKbps = (ushort)header.FreeKbps, RunsBefore = runsBefore };
         MainDataPlacement? placement = null;
         Layer3SideInfo? audioSideInfo = null;
         long sideInfoOffset = position + 4 + (header.IsProtected ? 2 : 0);
@@ -543,6 +547,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 MainDataLength = info.MainDataLength,
                 Earlier = placement.Value.Earlier,
                 ReservoirFill = (int)Math.Min(placement.Value.Reservoir, (1 << info.MainDataBegin.Length) - 1),
+                HasMainData = placement.Value is { Problem: MainDataProblem.None or MainDataProblem.AcrossGap, Overflows: false, IsLost: false },
             };
             if (isComplete)
             {
@@ -595,9 +600,10 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         feed.Previous = header;
+        frame = frame with { RunsAfter = build.Runs.Count };
         if (vbr is null && !feed.IsLimited)
         {
-            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore));
+            (int codedLines, int overruns, int intensityLine, bool isUnreadable) = feed.Feed(state, index, position, available, length, isComplete, header, placement, runsBefore, frame.FailsCrc || build.FailsContainerCheck(position, available) || build.RunsFailContainerCheck(runsBefore, build.Runs.Count));
             if (codedLines >= 0)
             {
                 frame = frame with { CodedLines = codedLines, IntensityLine = intensityLine };
@@ -1880,6 +1886,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte CandidateFlag = 8;
         private const byte UndefinedScalefactorFlag = 16;
         private const byte UnreadableFlag = 32;
+        private const byte MainDataFlag = 64;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -1891,6 +1898,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private readonly ushort _reservoirFill;
         private readonly ushort _codedLines;
         private readonly ushort _intensityLine;
+        private readonly uint _runsBefore;
+        private readonly uint _runsAfter;
         private readonly byte _flags;
 
         public Entry(long offset, long length, uint header)
@@ -1955,6 +1964,18 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             get => (_flags & UnreadableFlag) != 0;
             init => _flags = value ? (byte)(_flags | UnreadableFlag) : _flags;
+        }
+
+        // The count of main-data runs recorded before the frame's own, which the deferred feed of a stream (mp3PRO's candidates) gathers its main data from, and whether
+        // the reservoir placed those bytes (the frame's main data are available to a decoder).
+        public int RunsBefore { get => (int)_runsBefore; init => _runsBefore = (uint)value; }
+
+        public int RunsAfter { get => (int)_runsAfter; init => _runsAfter = (uint)value; }
+
+        public bool HasMainData
+        {
+            get => (_flags & MainDataFlag) != 0;
+            init => _flags = value ? (byte)(_flags | MainDataFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }
@@ -2124,14 +2145,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public IReadOnlyList<ByteRange>? Failing { get; set; }
 
         // Whether any main-data byte the frame just added reads (its runs from index first, which reach back into earlier frames through the reservoir) comes from such a packet.
-        public bool RunsFailContainerCheck(int first)
+        public bool RunsFailContainerCheck(int first, int end)
         {
             if (Failing is null)
             {
                 return false;
             }
 
-            for (int i = first; i < Runs.Count; i++)
+            for (int i = first; i < end; i++)
             {
                 if (FailsContainerCheck(Runs[i].Offset, Runs[i].Length))
                 {

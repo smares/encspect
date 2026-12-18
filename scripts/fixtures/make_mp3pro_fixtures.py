@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 
+import make_mpeg_fixtures as mpeg
 import mp3pro_elements as pro
 import stream_stats
 
@@ -39,6 +40,81 @@ def flip(data, element, bit, fix):
         pro.fix_crc(data, element)
 
 
+# The bit at which the data of the source's element of each frame the growing fixtures change ends (the bit after its last extended data flag), counted from the first bit of the
+# element's segment, as the analyzer's report of the source reads it (the "Extended Data" nodes); the bits of the element's last byte after it are padding.
+DATA_END = {10: 62, 12: 62, 13: 62, 14: 62, 20: 62, 22: 77, 23: 77, 24: 70, 30: 64, 44: 64, 50: 66, 60: 65, 70: 63, 79: 95}
+
+
+def source_header():
+    """The 19 bits of the header of the source's first element (stereo, no extras): the header the fixtures below insert, with fields changed, into elements that have none."""
+    data = truncated(SOURCE)
+    element = pro.element_of(data, pro.segments_of(data, pro.frames_of(data))[0])
+    bits = pro.element_bits(data, element)[20:39]
+    assert len(bits) == 19 and bits[17] == 0 and bits[18] == 0
+    return bits
+
+
+def number(value, count):
+    return [(value >> k) & 1 for k in range(count - 1, -1, -1)]
+
+
+def extended_bits(count):
+    """The extended data of a channel with `count` bytes: the flag, the 4-bit count (15 and an 8-bit addition beyond it) and the bytes."""
+    bits = [1] + number(min(count, 15), 4) + (number(count - 15, 8) if count >= 15 else [])
+    for i in range(count):
+        bits += number((i * 37 + 11) & 255, 8)
+    return bits
+
+
+def edit_element(data, element, data_end, header=None, patch=None, frame_field_end=None, extended=None, extended_at=None, has_header=False):
+    """Rewrites the element with fields inserted, the later positions first so that the positions of the source's element stay valid: `extended` bytes of extended data at the flag
+    `extended_at`, the patch field(s) `patch` (3-bit values) after the frame field that ends at `frame_field_end`, and `header` (bits) at the start of the data."""
+    bits = pro.element_bits(data, element)[:data_end]
+    if extended is not None:
+        assert bits[extended_at] == 0
+        bits[extended_at:extended_at + 1] = extended_bits(extended)
+    if patch is not None:
+        bits[frame_field_end:frame_field_end] = [b for value in patch for b in number(value, 3)]
+    if header is not None:
+        bits[20:20] = header()
+    return bits, has_header or element["has_header"] or header is not None
+
+
+def header_with(extra2=None, patch=False):
+    """The source's header with the extra 2 settings (limiter bands, limiter gains, interpolation, smoothing; the extra bit stays 0) and the patch field flag as given."""
+    bits = source_header()
+    if patch:
+        bits[16] = 1
+    if extra2 is not None:
+        bands, gains, interpolation, smoothing = extra2
+        bits[18] = 1
+        bits += number(bands, 2) + number(gains, 2) + [interpolation, smoothing, 0]
+    return bits
+
+
+def inserted(**fields):
+    return lambda d, e, end: edit_element(d, e, end, **fields)
+
+
+def place(data, frames, frame, edit):
+    """Applies `edit` (which gives the element's new bits) to the element of `frame`, making room for the bytes it adds by moving the reservoir on (pro.grow)."""
+    segments = pro.segments_of(data, frames)
+    element = pro.element_of(data, segments[frame])
+    bits, has_header = edit(data, element, DATA_END[frame])
+    _, size = pro.layout(element, bits, has_header)
+    if size > element["size"]:
+        pro.grow(data, frames, element, size - element["size"])
+        element = pro.element_of(data, pro.segments_of(data, frames)[frame])
+    pro.store_bits(data, element, bits, has_header)
+
+
+def length_escape(data, element, end):
+    """Extended data on the last frame's first channel, long enough to take the element past 257 bytes, where its length field is 255 and a second byte follows."""
+    bits = pro.element_bits(data, element)[:end]
+    count = next(c for c in range(15, 270) if (12 + len(bits) - 12 + len(extended_bits(c)) - 1 + 7) // 8 >= 258)
+    return edit_element(data, element, end, extended=count, extended_at=93)
+
+
 # Each fixture: its name, the edits (frame counting from 0, what is done to the frame's element, how), and the findings it raises beyond mpeg-audio.mp3pro.
 # Bits count from the first bit of the element's segment: the 4-bit prefix, the 8-bit length, the CRC-present bit and the 7-bit CRC at bits 12 to 19, and the first bit of the
 # header or the data at bit 20. An edit that should not fail the CRC recomputes it.
@@ -56,6 +132,42 @@ FIXTURES = [
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
         (76, "a bit of the header's start or stop band flipped, the CRC recomputed", lambda d, e: flip(d, e, 24, True)),
     ], codes=["reserved-bits", "header-rejected", "header-invalid"]),
+    dict(name="gap-span", edits=[
+        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+    ], codes=["element-missing"], keeps_signature=False),
+    dict(name="crc-in-gap-span", edits=[
+        (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (41, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    dict(name="crc-at-gap-span-end", edits=[
+        (36, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
+        (39, "one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["element-missing", "crc-mismatch"], keeps_signature=False),
+    dict(name="header-extra-2", grows=True, edits=[
+        (10, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 0, interpolation 1, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((2, 0, 1, 0)))),
+        (20, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 1, interpolation 0, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 1, 0, 1)))),
+        (30, "a header with the extra 2 fields inserted (limiter bands 2, limiter gains 3, interpolation 1, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((2, 3, 1, 1)))),
+        (50, "a header with the extra 2 fields inserted (limiter bands 0, limiter gains 2, interpolation 0, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((0, 2, 0, 0)))),
+        (60, "a header with the extra 2 fields inserted (limiter bands 3, limiter gains 2, interpolation 1, smoothing 1), the CRC recomputed", inserted(header=lambda: header_with((3, 2, 1, 1)))),
+        (70, "a header with the extra 2 fields inserted (limiter bands 1, limiter gains 2, interpolation 0, smoothing 0), the CRC recomputed", inserted(header=lambda: header_with((1, 2, 0, 0)))),
+    ], codes=[]),
+    dict(name="patch-field", grows=True, edits=[
+        (12, "a header with the patch field flag inserted and a patch field of 1 after the frame field, the CRC recomputed", inserted(header=lambda: header_with(patch=True), patch=[1], frame_field_end=35)),
+        (13, "a header like the source's inserted, which ends the patch field, the CRC recomputed", inserted(header=lambda: header_with())),
+        (22, "a header with the patch field flag inserted and a patch field of 3 after the frame field, the CRC recomputed", inserted(header=lambda: header_with(patch=True), patch=[3], frame_field_end=35)),
+        (23, "a header like the source's inserted, which ends the patch field, the CRC recomputed", inserted(header=lambda: header_with())),
+    ], codes=[]),
+    dict(name="extended-data", grows=True, edits=[
+        (14, "extended data of 3 bytes inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=3, extended_at=61)),
+        (24, "extended data of 20 bytes (the count's escape) inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=20, extended_at=69)),
+        (44, "extended data of 1 byte inserted in place of the flag of no extended data, the CRC recomputed", inserted(extended=1, extended_at=63)),
+    ], codes=[]),
+    dict(name="length-escape", grows=True, keeps_signature=False, edits=[
+        (79, "extended data of the first channel inserted in place of its flag, long enough to take the element past 257 bytes, where its length field is 255 and a second byte follows, the CRC recomputed", length_escape),
+    ], codes=[]),
+    dict(name="second-channel-failed", edits=[
+        (22, "the first bit of the second channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 56, True)),
+    ], codes=["envelope-out-of-range"]),
     dict(name="before-header", edits=[
         (0, "the header flag of the element cleared", lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
     ], codes=["before-header"]),
@@ -83,7 +195,47 @@ def derive(fixture):
     frames = pro.frames_of(source)
     segments = pro.segments_of(source, frames)
     for frame, _, edit in fixture["edits"]:
-        edit(data, pro.element_of(source, segments[frame]))
+        if fixture.get("grows"):
+            place(data, frames, frame, edit)
+        else:
+            edit(data, pro.element_of(source, segments[frame]))
+    return bytes(data), frames
+
+
+# The frame whose core CRC-16 fails in "core-crc-fails": the frame after it codes its envelopes across frequency, so the band replication's own span ends there and only the core's
+# dependent span (the frame and the three after it) reaches the frame 81; the file keeps 84 frames so that the frame is written.
+CORE_CRC_FRAME = 78
+CORE_CRC_FRAMES = 84
+
+
+def core_crc_fails():
+    """The source's first CORE_CRC_FRAMES frames with the core CRC-16 of frame CORE_CRC_FRAME stored and wrong. The source's frames are unprotected, so the 2 bytes of the CRC come out of
+    the frame's own bytes: pro.grow first makes room (zero bytes) in the bit reservoir after the element of an earlier frame, up to the end of the frame's bytes, which no main data uses
+    then, and the frame loses those 2 bytes at its end."""
+    source = truncated(SOURCE, CORE_CRC_FRAMES)
+    data = bytearray(source)
+    frames = pro.frames_of(source)
+    segments = pro.segments_of(source, frames)
+    position, areas = 0, []
+    for offset, length in frames:
+        side = 9 if (data[offset + 3] >> 6) == 3 else 17
+        areas.append((position, offset + 4 + side, length - 4 - side))
+        position += length - 4 - side
+    end = areas[CORE_CRC_FRAME][0] + areas[CORE_CRC_FRAME][2]
+    place_of = {file + q: stream + q for stream, file, size in areas for q in range(size)}
+    candidates = [k for k in range(CORE_CRC_FRAME + 1) if place_of[pro.element_of(source, segments[k])["positions"][-1]] + 1 <= end - 2]
+    k = candidates[-1]
+    element = pro.element_of(source, segments[k])
+    count = end - (place_of[element["positions"][-1]] + 1)
+    pro.grow(data, frames, element, count)
+    offset, length = frames[CORE_CRC_FRAME]
+    side = 9 if (data[offset + 3] >> 6) == 3 else 17
+    header = bytearray(data[offset : offset + 4])
+    header[1] &= 0xFE
+    side_info = bytes(data[offset + 4 : offset + 4 + side])
+    crc = mpeg.crc16(bytes(header[2:4]) + side_info) ^ 1
+    area = bytes(data[offset + 4 + side : offset + length - 2])
+    data[offset : offset + length] = bytes(header) + crc.to_bytes(2, "big") + side_info + area
     return bytes(data), frames
 
 
@@ -95,7 +247,15 @@ def joined(start, count):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None):
+def joined_to_stereo(count):
+    """The mono file's first `count` frames, then the source's first FRAMES frames."""
+    first = MONO.read_bytes()
+    stereo = truncated(SOURCE)
+    data = first[: pro.frames_of(first)[count][0]] + stereo[pro.frames_of(stereo)[0][0] :]
+    return data, pro.frames_of(data)
+
+
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -114,6 +274,9 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "copyright": False,
         "emphasis": "None",
     }
+    encoder.update(encoder_extra or {})
+    if first_mono:
+        encoder["channel_mode"] = "Mono"
     if joined_mono:
         del encoder["bitrate"]
         encoder["channel_mode_changes"] = True
@@ -128,7 +291,7 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         },
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in frames],
-        "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), code, *also}),
+        "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), *([code] if code else []), *also}),
         "statistics": statistics,
     }
     result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None
@@ -224,11 +387,22 @@ def main():
             "these frames changed, each in its own way: " + "; ".join(f"frame {frame}, {text}" for frame, text, _ in fixture["edits"]) + ".")
         keeps = fixture.get("keeps_signature", True)
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
-        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0], codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
+        write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
+    data, frames = core_crc_fails()
+    core_crc_encoder = {"protected_frames": [CORE_CRC_FRAME]}
+    change = f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
+    description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
+                   "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). "
+                   "The mp3PRO element of the next frame codes across frequency, so the band replication's own span after a failed checksum ends there, and the core's dependent span reaches three frames after the frame.")
+    write(PREFIX + "core-crc-fails", data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
+    data, frames = joined_to_stereo(24)
+    change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
+    description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
+    write(PREFIX + "stereo-after-mono", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True, note="Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.", first_mono=True))
     data, frames = joined(0, 24)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
-    description = "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream."
-    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True))
+    description = "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core turns from stereo to mono mid-stream: the decoder keeps its two channels and applies each mono element to both."
+    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.channel-mode-changed", ["mpeg-audio.mp3pro"], True, True))
     data, frames = joined(10, 14)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) from its frame 10 on, which is not a header frame"
     description = (
@@ -236,7 +410,7 @@ def main():
         "of their own, and the stored header is a stereo one."
     )
     write(PREFIX + "element-type-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-element-type-changed",
-                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-channels-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
+                                                         ["mpeg-audio.channel-mode-changed", "mpeg-audio.mp3pro-element-missing"], False, True))
 
     cut = CUT_AT
     source = SOURCE.read_bytes()

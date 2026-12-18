@@ -161,7 +161,7 @@ Back to the [index of the folders](../../README.md).
   - A VBRI header frame, 100 bytes that are not audio, then the audio frames, as one of the private MP3 samples has them.
   - Alongside: [manifest](vbri-junk-after.expected.json), [report](vbri-junk-after.report.json), [decode golden](vbri-junk-after.decode.json).
 - [`vbri-mp3pro.mp3`](vbri-mp3pro.mp3): MPEG audio; origin not recorded.
-  - A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: Fraunhofer's mp3PRO encoder.
+  - A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: Fraunhofer's mp3PRO encoder. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](vbri-mp3pro.expected.json), [report](vbri-mp3pro.report.json), [decode golden](vbri-mp3pro.decode.json).
 - [`vbri-mpeg2-mono.mp3`](vbri-mpeg2-mono.mp3): MPEG audio; origin not recorded.
   - MPEG-2 Layer III mono, 22050 Hz: VBRI is 36 bytes into the frame in every mode; 3-byte TOC entries with a scale of 2, two frames per entry.

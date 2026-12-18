@@ -26361,7 +26361,66 @@
                       "name": "Replicated Range",
                       "value": "5000 to 15250 Hz",
                       "offset": 0,
-                      "length": 11596
+                      "length": 11596,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 3,
+                          "unit": "patches",
+                          "offset": 0,
+                          "length": 11596,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 17,
+                              "unit": "bands",
+                              "offset": 0,
+                              "length": 11596,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 2,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 11596
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Patch 2",
+                              "value": 18,
+                              "unit": "bands",
+                              "offset": 0,
+                              "length": 11596,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 1,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 11596
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Patch 3",
+                              "value": 6,
+                              "unit": "bands",
+                              "offset": 0,
+                              "length": 11596,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 13,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 11596
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",

@@ -320,7 +320,7 @@ public sealed partial class MpegAudioParser
                     topic = Topics.SlotCodedBlock;
                     break;
                 default:
-                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[Math.Min(mark.Channel, data.Channels.Length - 1)].ExtendedBytes is var bytes && bytes <= 0 ? "absent" : $"{bytes} bytes";
+                    value = data is null ? NodeValue.Integer(mark.End - mark.Start, "bits") : data.Channels[Math.Min(mark.Channel, data.Channels.Length - 1)].ExtendedBytes is var bytes && bytes <= 0 ? "absent" : NodeValue.Integer(bytes, "bytes", "byte");
                     description = ExplainSbr.ExtendedData;
                     break;
             }
@@ -423,10 +423,10 @@ public sealed partial class MpegAudioParser
                 FindingNode(frames[scan.JudgedFrame]));
         }
 
-        if (scan.ChannelsChangedAt >= 0)
+        if (scan.ChannelsChangedAt >= 0 && !scan.HasPseudoStereoLatch)
         {
             state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3pro-channels-changed",
-                $"The core's channel mode changes at {state.Findings.At(frames[scan.ChannelsChangedAt].Offset)}, where an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the channels of the first frame.",
+                $"The core's channel mode changes at {state.Findings.At(frames[scan.ChannelsChangedAt].Offset)}, where a mono stream turns stereo and an mp3PRO decoder would change its channel count in mid-stream. The decoding keeps the one channel of the first frame and mixes the stereo frames down.",
                 FindingNode(frames[scan.ChannelsChangedAt]));
         }
 
@@ -517,6 +517,10 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    // Whether the scan of an mp3PRO stream decided the frame is lost (docs/design/mp3pro.md, "What is withheld"): its samples are lost ones in the report.
+    private static bool IsSbrLost(Mp3ProScan? pro, int frame) =>
+        pro is { IsMp3Pro: true } && pro.FindRecord(frame) is >= 0 and int record && pro.Records[record].Decision == SbrDecision.Lost;
+
     // The scan of a region's evidence-passing mp3PRO stream, or null.
     private static Mp3ProScan? SbrOf(RegionState region) =>
         region.Ancillary?.Streams.Select(s => s.Pro).FirstOrDefault(p => p is { HasEvidence: true });
@@ -534,6 +538,17 @@ public sealed partial class MpegAudioParser
         }
 
         return node;
+    }
+
+    private static void AddPatches(Node range, string name, Mp3ProBands bands, long start, long length)
+    {
+        Node patches = range.Add(name, start, length, NodeValue.Integer(bands.Patches.Length, "patches", "patch"), ExplainSbr.StatPatches, Topics.ReplicatedBands);
+        for (int i = 0; i < bands.Patches.Length; i++)
+        {
+            (int source, int count) = bands.Patches[i];
+            Node patch = patches.Add($"Patch {i + 1}", start, length, NodeValue.Integer(count, "bands", "band"), ExplainSbr.StatPatch);
+            patch.Add("Source QMF Band", start, length, NodeValue.Integer(source, "QMF band", "QMF band"), ExplainSbr.StatPatchSource);
+        }
     }
 
     // The "SBR" statistics of a region (docs/design/mp3pro.md, "Per stream").
@@ -590,6 +605,11 @@ public sealed partial class MpegAudioParser
             sbr.Add("Amplitude Resolution", start, length, h.AmplitudeResolution == 0 ? "1.5 dB" : "3 dB", ExplainSbr.StatAmplitude);
             Node range = sbr.Add("Replicated Range", start, length, $"{Number(b.Kx * rate / 128)} to {Number(b.K2 * rate / 128)} Hz", ExplainSbr.StatRange, Topics.ReplicatedBands);
             region.Nodes.SbrRange = range;
+            AddPatches(range, "Patches", b, start, length);
+            if (scan.UsesPatchField && Mp3ProBands.Build(h, rate, 1, out _) is { } alternate)
+            {
+                AddPatches(range, "Patches With Patch Field", alternate, start, length);
+            }
             sbr.Add("HasHeaderChanges", start, length, NodeValue.Boolean(scan.Headers.Any(x => !x.SameTables(h))), ExplainSbr.StatHeaderChanges);
         }
 

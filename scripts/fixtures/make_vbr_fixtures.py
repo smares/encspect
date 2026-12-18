@@ -710,7 +710,8 @@ def vbri_mp3pro():
     f = VbrLayer3Fixture(
         "vbri-mp3pro",
         "A VBRI header before twelve MPEG-2 frames at 22050 Hz with the mp3PRO signature in their ancillary data: "
-        "Fraunhofer's mp3PRO encoder.",
+        "Fraunhofer's mp3PRO encoder. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, "
+        "and its sample rate stays the core's.",
         encoder=encoder("Fraunhofer mp3PRO encoder", "High"),
     )
     audio = layer3.enhanced_chain(layer3.signatures(12, 0xC0, 0x08), **layer3.MP3PRO)

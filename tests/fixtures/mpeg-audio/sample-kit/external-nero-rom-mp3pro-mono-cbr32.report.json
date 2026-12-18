@@ -63082,7 +63082,50 @@
                       "name": "Replicated Range",
                       "value": "6201 to 16192 Hz",
                       "offset": 1024,
-                      "length": 40333
+                      "length": 40333,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 2,
+                          "unit": "patches",
+                          "offset": 1024,
+                          "length": 40333,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 15,
+                              "unit": "bands",
+                              "offset": 1024,
+                              "length": 40333,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 2,
+                                  "unit": "QMF band",
+                                  "offset": 1024,
+                                  "length": 40333
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Patch 2",
+                              "value": 14,
+                              "unit": "bands",
+                              "offset": 1024,
+                              "length": 40333,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 1024,
+                                  "length": 40333
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",

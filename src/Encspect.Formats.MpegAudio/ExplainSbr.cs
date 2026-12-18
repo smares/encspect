@@ -76,6 +76,10 @@ internal static class ExplainSbr
     public const string StatStop = "The stop frequency field of the first header, with the QMF band it selects.";
     public const string StatCrossover = "The crossover band field of the first header.";
     public const string StatAmplitude = "The amplitude resolution field of the first header.";
+    public const string StatPatches = "How the replicated range is filled from the bands below the crossover, as ISO/IEC 14496-3 Figure 4.48 lays out the patches: how many there are and, for each, the QMF band it copies from and how many bands it covers.";
+    public const string StatPatch = "One patch of the replicated range: the number of bands it fills, and below it the QMF band it starts copying from.";
+
+    public const string StatPatchSource = "The QMF band at which this patch starts copying (ISO/IEC 14496-3 Figure 4.48).";
     public const string StatRange = "The frequencies of the replicated range of the first header, at the output rate.";
     public const string StatHeaderChanges = "Whether later headers change any field that rebuilds the band tables.";
     public const string StatFrameClasses = "How often each frame class occurs, per channel.";

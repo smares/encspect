@@ -32,7 +32,7 @@ internal enum SbrReason : byte
 }
 
 [Flags]
-internal enum SbrFlags : byte
+internal enum SbrFlags : ushort
 {
     None = 0,
     CrcFailed = 1,
@@ -42,6 +42,12 @@ internal enum SbrFlags : byte
     ReservedBits = 16,
     BorderMismatch = 32,
     Readable = 64,
+
+    // Every channel codes its first envelope and its first noise floor across frequency (the frame whose references hold no state of the frames before it).
+    FrequencyCoded = 128,
+
+    // The band tables were built at this frame's header.
+    Rebuilt = 256,
 }
 
 // One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
@@ -187,7 +193,20 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public int OutputRate => coreRate * 2;
 
+    // Set before Process by a decoder that replays the scan: the frame's values are put in LastCapture.
+    public bool CapturesValues { get; set; }
+
+    public SbrCapture? LastCapture { get; private set; }
+
+    private readonly int[] _fields = new int[2];
+
     public ChunkedList<SbrRecord> Records { get; } = new();
+
+    // False for the decoder's replay, which needs the values of one frame at a time and the first record's mono flag: it keeps no record per frame, so its memory is bounded by the stream's state.
+    public bool KeepsRecords { get; init; } = true;
+
+    private int _recordCount;
+    private bool _firstIsMono;
 
     public List<SbrHeader> Headers { get; } = [];
 
@@ -223,6 +242,8 @@ internal sealed class Mp3ProScan(int coreRate)
 
     public int ChannelsChangedAt { get; private set; } = -1;
 
+    public bool UsesPatchField { get; private set; }
+
     public Dictionary<int, ByteRange[]> Ranges { get; } = [];
 
     public string? FirstTableError { get; private set; }
@@ -242,6 +263,7 @@ internal sealed class Mp3ProScan(int coreRate)
     // Processes one frame's segment: framing is from Mp3ProElement.Frame, segment holds its SegmentBytes where it has an element.
     public void Process(int frame, bool isVbrHeader, bool coreIsMono, in SbrFraming framing, byte[]? segment, long offset, ByteRange[]? ranges, uint data, bool beforeStream = false)
     {
+        LastCapture = null;
         var record = new SbrRecord { Frame = frame, Offset = -1, Header = -1, IsMono = coreIsMono, NoElement = framing.Reason };
         if (FirstFrame < 0)
         {
@@ -269,8 +291,8 @@ internal sealed class Mp3ProScan(int coreRate)
             _beforeFrames++;
         }
 
-        int index = Records.Count;
-        if (index > 0 && ChannelsChangedAt < 0 && coreIsMono != Records[0].IsMono)
+        int index = _recordCount;
+        if (index > 0 && ChannelsChangedAt < 0 && _firstIsMono && !coreIsMono)
         {
             ChannelsChangedAt = frame;
         }
@@ -300,7 +322,16 @@ internal sealed class Mp3ProScan(int coreRate)
             ResetAfterLost();
         }
 
-        Records.Add(record);
+        if (KeepsRecords)
+        {
+            Records.Add(record);
+        }
+
+        if (_recordCount++ == 0)
+        {
+            _firstIsMono = record.IsMono;
+        }
+
         if (AudioFrames - _beforeFrames <= EvidenceFrames && record.HasElement && (record.Flags & SbrFlags.CrcFailed) == 0 && framing.Reason == SbrNoElement.None
             && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed)
         {
@@ -419,6 +450,15 @@ internal sealed class Mp3ProScan(int coreRate)
             if (changed)
             {
                 tables = Mp3ProBands.Build(header, OutputRate, 0, out string? error);
+                if (tables is not null && (_fields[0] == 1 || _fields[1] == 1))
+                {
+                    // The patches are built with each channel's field in force; a layout that cannot be built fails the rebuild.
+                    if (Mp3ProBands.Build(header, OutputRate, 1, out error) is null)
+                    {
+                        tables = null;
+                    }
+                }
+
                 if (tables is null)
                 {
                     FirstTableError ??= error;
@@ -426,6 +466,8 @@ internal sealed class Mp3ProScan(int coreRate)
                     Lost(ref record, SbrReason.TablesNotBuilt);
                     return;
                 }
+
+                record.Flags |= SbrFlags.Rebuilt;
 
                 Tables.Add(tables);
             }
@@ -488,6 +530,19 @@ internal sealed class Mp3ProScan(int coreRate)
         {
             Lost(ref record, SbrReason.ReadFailed, SbrFault.Length);
             return;
+        }
+
+        for (int c = 0; c < data.Channels.Length; c++)
+        {
+            int read = data.PatchFields[c];
+            if (read >= 0 && (read == 1) != (_fields[c] == 1) && Mp3ProBands.Build(inForce, OutputRate, read == 1 ? 1 : 0, out string? fieldError) is null)
+            {
+                // A change of the 3-bit field rebuilds the channel's patches; a layout that cannot be built fails like a table rebuild.
+                FirstTableError ??= fieldError;
+                _status = SbrStatus.OffAfterFailure;
+                Lost(ref record, SbrReason.TablesNotBuilt);
+                return;
+            }
         }
 
         record.Flags |= SbrFlags.Readable;
@@ -585,12 +640,15 @@ internal sealed class Mp3ProScan(int coreRate)
         var newBorder = new int[2];
         bool reBordered = false;
         var raises = new double[2];
+        var leadings = new int[2];
+        SbrCapture? capture = CapturesValues ? new SbrCapture { Header = header, Tables = _tables!, IsMono = data.Channels.Length == 1, IsCoupled = data.Coupled, PseudoStereo = data.PseudoStereo, Channels = channels } : null;
         for (int c = 0; c < channels; c++)
         {
             SbrGrid grid = data.Channels[c].Grid;
             newBorder[c] = grid.Borders[grid.Envelopes] - 9;
             int expected = _lastBorder[c];
             int leading = grid.Borders[0];
+            leadings[c] = leading;
             if (wasSkippingBorder || leading == expected)
             {
                 continue;
@@ -610,6 +668,7 @@ internal sealed class Mp3ProScan(int coreRate)
             }
 
             reBordered = true;
+            leadings[c] = expected;
             if (!(data.Coupled && c == 1))
             {
                 raises[c] = step * DetMath.Log2((double)(grid.Borders[1] - leading) / span);
@@ -621,6 +680,7 @@ internal sealed class Mp3ProScan(int coreRate)
             bool isBalance = data.Coupled && c == 1;
             SbrChannel channel = data.Channels[c];
             double[] reference = _references[c];
+            var levels = new double[channel.Grid.Envelopes][];
             bool checksRange = !_skipRange[c] || (channel.EnvelopeDirections[0] == 0 && channel.NoiseDirections[0] == 0);
             for (int e = 0; e < channel.Grid.Envelopes; e++)
             {
@@ -641,6 +701,7 @@ internal sealed class Mp3ProScan(int coreRate)
                     }
                 }
 
+                levels[e] = current;
                 if (checksRange)
                 {
                     foreach (double value in current)
@@ -669,16 +730,31 @@ internal sealed class Mp3ProScan(int coreRate)
             }
 
             int[] noise = _noiseReferences[c];
+            var noiseLevels = new int[channel.Grid.NoiseEnvelopes][];
             for (int q = 0; q < channel.Grid.NoiseEnvelopes; q++)
             {
                 int[] raw = channel.Noise[q];
                 int sum = 0;
+                noiseLevels[q] = new int[raw.Length];
                 for (int k = 0; k < raw.Length; k++)
                 {
                     int value = isBalance ? 2 * raw[k] : raw[k];
                     sum = channel.NoiseDirections[q] == 0 ? sum + value : noise[k] + value;
                     noise[k] = Math.Clamp(sum, 0, 35);
+                    noiseLevels[q][k] = noise[k];
                 }
+            }
+
+            if (capture is not null)
+            {
+                SbrChannelCapture cc = capture.Channel[c];
+                cc.Grid = channel.Grid;
+                cc.LeadingBorder = leadings[c];
+                cc.IsBalance = isBalance;
+                cc.Levels = levels;
+                cc.Noise = noiseLevels;
+                cc.InverseFiltering = channel.InverseFiltering;
+                cc.Block = channel.Block;
             }
 
             if (_skipRange[c] && channel.EnvelopeDirections[0] == 0 && channel.NoiseDirections[0] == 0)
@@ -690,6 +766,33 @@ internal sealed class Mp3ProScan(int coreRate)
         for (int c = 0; c < channels; c++)
         {
             _lastBorder[c] = newBorder[c];
+            if (data.PatchFields[c] >= 0)
+            {
+                _fields[c] = data.PatchFields[c] == 1 ? 1 : 0;
+                UsesPatchField |= _fields[c] == 1;
+            }
+
+            if (capture is not null)
+            {
+                capture.Channel[c].PatchField = _fields[c];
+            }
+        }
+
+        bool isFrequencyCoded = true;
+        for (int c = 0; c < channels; c++)
+        {
+            isFrequencyCoded &= data.Channels[c].EnvelopeDirections[0] == 0 && data.Channels[c].NoiseDirections[0] == 0;
+        }
+
+        if (isFrequencyCoded)
+        {
+            record.Flags |= SbrFlags.FrequencyCoded;
+        }
+
+        if (capture is not null)
+        {
+            capture.IsValid = true;
+            LastCapture = capture;
         }
 
         if (reBordered)
@@ -727,7 +830,7 @@ internal sealed class Mp3ProScan(int coreRate)
         for (int i = Records.Count - 1; i >= 0 && last < 0; i--)
         {
             SbrRecord record = Records[i];
-            if (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && record.Reason is SbrReason.None or SbrReason.Border)
+            if ((record.Flags & SbrFlags.Readable) != 0)
             {
                 last = i;
             }

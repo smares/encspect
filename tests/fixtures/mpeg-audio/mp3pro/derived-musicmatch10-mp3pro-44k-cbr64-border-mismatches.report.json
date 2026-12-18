@@ -31614,6 +31614,12 @@
                   "length": 35109
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 1152,
+                  "offset": 0,
+                  "length": 35109
+                },
+                {
                   "name": "Duration",
                   "value": 4.389,
                   "unit": "s",
@@ -32107,7 +32113,34 @@
                       "name": "Replicated Range",
                       "value": "8613 to 16192 Hz",
                       "offset": 0,
-                      "length": 35109
+                      "length": 35109,
+                      "children": [
+                        {
+                          "name": "Patches",
+                          "value": 1,
+                          "unit": "patches",
+                          "offset": 0,
+                          "length": 35109,
+                          "children": [
+                            {
+                              "name": "Patch 1",
+                              "value": 22,
+                              "unit": "bands",
+                              "offset": 0,
+                              "length": 35109,
+                              "children": [
+                                {
+                                  "name": "Source QMF Band",
+                                  "value": 3,
+                                  "unit": "QMF band",
+                                  "offset": 0,
+                                  "length": 35109
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "name": "HasHeaderChanges",
@@ -92407,6 +92440,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 193536,
+        "lostSamples": 1152,
         "duration": 4.388571428571429,
         "averageBitrate": 64.00078125,
         "isVbr": false,

@@ -1,5 +1,5 @@
 {
- "description": "The mp3PRO signature, except that the sixth frame has no ancillary data at all, as an mp3PRO encoder never writes: not mp3PRO.",
+ "description": "The mp3PRO signature, except that the sixth frame has no ancillary data at all, as an mp3PRO encoder never writes: not mp3PRO. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, \"mp3PRO elements\"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.",
  "length": 2507,
  "crosscheck": true,
  "regions": [

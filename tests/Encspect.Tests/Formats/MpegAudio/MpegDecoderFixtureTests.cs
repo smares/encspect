@@ -43,9 +43,13 @@ public class MpegDecoderFixtureTests
         }
     }
 
-    private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
+    private static (Report Report, List<PcmHashSink> Sinks) Decode(string name) => DecodeWithNodes(name, out _);
+
+    private static (Report Report, List<PcmHashSink> Sinks) DecodeWithNodes(string name, out List<Node> nodes)
     {
         var sinks = new List<PcmHashSink>();
+        var sinkNodes = new List<Node>();
+        nodes = sinkNodes;
         var options = new AnalysisOptions
         {
             Decoding = new DecodeOptions
@@ -56,6 +60,7 @@ public class MpegDecoderFixtureTests
                     var sink = new PcmHashSink();
                     sink.Format(stream.Format);
                     sinks.Add(sink);
+                    sinkNodes.Add(stream.Stream);
                     return sink;
                 },
             },
@@ -180,13 +185,13 @@ public class MpegDecoderFixtureTests
     [MemberData(nameof(Names))]
     public void DecodingAddsWhatTheDecodeGoldenHolds(string name)
     {
-        (Report report, List<PcmHashSink> sinks) = Decode(name);
+        (Report report, List<PcmHashSink> sinks) = DecodeWithNodes(name, out List<Node> nodes);
         if (report.Streams.Count == 0)
         {
             return;
         }
 
-        string actual = Golden(report, sinks);
+        string actual = Golden(report, sinks, nodes);
         string path = Fixtures.MpegCompanion(name, ".decode.json");
         if (Fixtures.UpdateGolden)
         {
@@ -199,14 +204,15 @@ public class MpegDecoderFixtureTests
     }
 
     // The verification of every stream with the hash of the PCM it decoded to, and the findings the decoder and the decode route add.
-    private static string Golden(Report report, List<PcmHashSink> sinks)
+    // A stream's hash is that of the sink whose stream node the report's stream holds, not the sink at the stream's index: a stream that decodes nothing opens no sink. Streams that share a node (the file's streams of one region) take its sinks in order.
+    private static string Golden(Report report, List<PcmHashSink> sinks, List<Node> nodes)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
         {
             writer.WriteStartObject();
             writer.WriteStartArray("streams");
-            int hashed = 0;
+            var used = new HashSet<int>();
             foreach (StreamInfo info in report.Streams)
             {
                 StreamVerification v = info.Verification!;
@@ -235,9 +241,11 @@ public class MpegDecoderFixtureTests
                 }
 
                 writer.WriteEndArray();
-                if (v.DecodedSamples > 0 && hashed < sinks.Count)
+                int sink = Enumerable.Range(0, nodes.Count).FirstOrDefault(i => !used.Contains(i) && info.Nodes.Contains(nodes[i]), -1);
+                if (sink >= 0)
                 {
-                    writer.WriteString("pcmSha256", sinks[hashed++].Hash());
+                    used.Add(sink);
+                    writer.WriteString("pcmSha256", sinks[sink].Hash());
                 }
 
                 writer.WriteEndObject();

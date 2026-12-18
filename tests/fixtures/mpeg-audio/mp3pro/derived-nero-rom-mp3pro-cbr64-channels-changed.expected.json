@@ -1,5 +1,5 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core's channel mode changes mid-stream.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core turns from stereo to mono mid-stream: the decoder keeps its two channels and applies each mono element to both.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
@@ -442,8 +442,7 @@
  "findings": [
   "id3v2.frame-empty",
   "mpeg-audio.channel-mode-changed",
-  "mpeg-audio.mp3pro",
-  "mpeg-audio.mp3pro-channels-changed"
+  "mpeg-audio.mp3pro"
  ],
  "statistics": {
   "Statistics/Channel Modes": "2 modes",

@@ -74,7 +74,7 @@ Back to the [index of the folders](../../README.md).
   - The MP3 Surround signature at 32000 Hz, a sample rate MP3 Surround does not use: not MP3 Surround.
   - Alongside: [manifest](mp3-surround-signature-32khz.expected.json), [report](mp3-surround-signature-32khz.report.json), [decode golden](mp3-surround-signature-32khz.decode.json).
 - [`mp3pro-frame-without-ancillary.mp3`](mp3pro-frame-without-ancillary.mp3): MPEG audio; origin not recorded.
-  - The mp3PRO signature, except that the sixth frame has no ancillary data at all, as an mp3PRO encoder never writes: not mp3PRO.
+  - The mp3PRO signature, except that the sixth frame has no ancillary data at all, as an mp3PRO encoder never writes: not mp3PRO. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](mp3pro-frame-without-ancillary.expected.json), [report](mp3pro-frame-without-ancillary.report.json), [decode golden](mp3pro-frame-without-ancillary.decode.json).
 - [`mp3pro-ofl.mp3`](mp3pro-ofl.mp3): MPEG audio; origin not recorded.
   - mp3PRO with an Original File Length block in the first frame's ancillary data: a delay of 1500 and 12000 samples at 44100 Hz, twice the 22050 Hz core, as Thomson's mp3PRO encoder counts them. The twelve frames hold 13824 samples at that rate, so the block fits, though it would not at the core's rate. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
@@ -83,13 +83,13 @@ Back to the [index of the folders](../../README.md).
   - mp3PRO with an Original File Length block that claims 13000 samples after a delay of 1500, more than the 13824 samples at twice the core rate that the twelve frames hold. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](mp3pro-ofl-exceeds-stream.expected.json), [report](mp3pro-ofl-exceeds-stream.report.json), [decode golden](mp3pro-ofl-exceeds-stream.decode.json).
 - [`mp3pro-short-stream.mp3`](mp3pro-short-stream.mp3): MPEG audio; origin not recorded.
-  - Six frames with the mp3PRO signature. mp3guessenc takes them as mp3PRO; the analyzer needs at least eight, so that the signature's three bits do not match by chance (1 in 8 per frame).
+  - Six frames with the mp3PRO signature. mp3guessenc takes them as mp3PRO; the analyzer needs at least eight, so that the signature's three bits do not match by chance (1 in 8 per frame). Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](mp3pro-short-stream.expected.json), [report](mp3pro-short-stream.report.json), [decode golden](mp3pro-short-stream.decode.json).
 - [`mp3pro-signature.mp3`](mp3pro-signature.mp3): MPEG audio; origin not recorded.
   - Twelve MPEG-2 Layer III frames at 22050 Hz whose ancillary data starts with the mp3PRO signature: every first byte keeps the bits 0xC0, every second byte the bit 0x08. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](mp3pro-signature.expected.json), [report](mp3pro-signature.report.json), [decode golden](mp3pro-signature.decode.json).
 - [`mp3pro-signature-broken.mp3`](mp3pro-signature-broken.mp3): MPEG audio; origin not recorded.
-  - The mp3PRO signature with the bit 0x08 missing from the second byte of the seventh frame's ancillary data: not mp3PRO.
+  - The mp3PRO signature with the bit 0x08 missing from the second byte of the seventh frame's ancillary data: not mp3PRO. Its ancillary data hold no mp3PRO elements (docs/formats/mpeg-audio.md, "mp3PRO elements"), so the stream does not pass the analyzer's test for band replication, and its sample rate stays the core's.
   - Alongside: [manifest](mp3pro-signature-broken.expected.json), [report](mp3pro-signature-broken.report.json), [decode golden](mp3pro-signature-broken.decode.json).
 - [`mp3pro-signature-mpeg1.mp3`](mp3pro-signature-mpeg1.mp3): MPEG audio; origin not recorded.
   - The mp3PRO signature in MPEG-1 frames at 44100 Hz. mp3PRO only exists for MPEG-2 and 2.5, so it is not mp3PRO.
