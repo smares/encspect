@@ -1800,6 +1800,27 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Decisions",
+                                  "value": 5,
+                                  "unit": "SBR payloads",
+                                  "offset": 624,
+                                  "length": 1674,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "4 SBR payloads (80.0%)",
+                                      "offset": 624,
+                                      "length": 1674
+                                    },
+                                    {
+                                      "name": "Lost",
+                                      "value": "1 SBR payload (20.0%)",
+                                      "offset": 624,
+                                      "length": 1674
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "5 (QMF band 13, about 4875 Hz)",
                                   "offset": 624,
@@ -3432,6 +3453,49 @@
               [
                 1,
                 4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 4
+              },
+              {
+                "name": "Lost",
+                "count": 1
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 5,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                5
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
               ]
             ],
             "seconds": [
