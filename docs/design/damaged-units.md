@@ -109,7 +109,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 - `CodedFrame.FailsChecksum`: the parser compared a counting check over the unit and it failed (or is missing where stated). It is set beside `IsDamaged`, whose comment is rewritten to "cut or syntax damage".
 - `DecodeContext.WithholdFromMeasurements(long firstSample, long samples)`: the decoder reports positions whose output it still writes but the measurements leave out.
   - It is for a check over decoded audio, and for the dependent span after a failed unit.
-  - Spans come in stream order, before the `Write` of their first position, as `Withhold`'s do.
+  - Spans come before the `Write` of their first position, as `Withhold`'s do (which also come in stream order); a span may start before one already reported (it is inserted in order and merged with the ones it meets).
 - `WithholdReason.ChecksumFailed`, the fifth reason: text "checksum failed", JSON `checksumFailed`, with a field in `WithheldCounts`.
 - `MappedBytes.FailsChecksum` for packets (decision 2): set by the container, read by the codec parser into `CodedFrame.FailsChecksum`.
 - **Host:** the decode session passes each `FailsChecksum` unit's span to the measurer before it calls the decoder, and keeps spans that come before the output is declared, as it keeps `Withhold`'s. The measurer cuts the spans out of written blocks, as it cuts `TrimInner` ranges, but counts them as withheld and resumes after them. The list is bounded by `MaxPendingSpans` and pruned as blocks pass.
