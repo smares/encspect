@@ -5574,6 +5574,18 @@
           1
         ],
         "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "aac.sbr-payload-missing",
+        "message": "9 raw data blocks hold a single channel or channel pair element and no SBR payload in a stream decoded with SBR, which 4.5.2.8.2.2 puts after each such element; the decoder loses the block or, before the first accepted SBR header, withholds it; the first at 0x42.",
+        "offset": 66,
+        "length": 46,
+        "path": [
+          0,
+          2
+        ],
+        "count": 9
       }
     ]
   }
