@@ -1,6 +1,6 @@
 {
- "description": "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (with a 64-bit size) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
- "length": 1429,
+ "description": "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (28 bytes) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
+ "length": 1421,
  "format": "MP4",
  "boxes": [
   [
@@ -16,116 +16,116 @@
   [
    "efgh",
    43,
-   36
+   28
   ],
   [
    "moov",
-   79,
+   71,
    651
   ],
   [
    "moov/mvhd",
-   87,
+   79,
    108
   ],
   [
    "moov/trak",
-   195,
+   187,
    535
   ],
   [
    "moov/trak/tkhd",
-   203,
+   195,
    92
   ],
   [
    "moov/trak/mdia",
-   295,
+   287,
    435
   ],
   [
    "moov/trak/mdia/mdhd",
-   303,
+   295,
    32
   ],
   [
    "moov/trak/mdia/hdlr",
-   335,
+   327,
    45
   ],
   [
    "moov/trak/mdia/minf",
-   380,
+   372,
    350
   ],
   [
    "moov/trak/mdia/minf/smhd",
-   388,
+   380,
    16
   ],
   [
    "moov/trak/mdia/minf/dinf",
-   404,
+   396,
    36
   ],
   [
    "moov/trak/mdia/minf/dinf/dref",
-   412,
+   404,
    28
   ],
   [
    "moov/trak/mdia/minf/dinf/dref/url ",
-   428,
+   420,
    12
   ],
   [
    "moov/trak/mdia/minf/stbl",
-   440,
+   432,
    290
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
-   448,
+   440,
    106
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a",
-   464,
+   456,
    90
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
-   500,
+   492,
    54
   ],
   [
    "moov/trak/mdia/minf/stbl/stts",
-   554,
+   546,
    24
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
-   578,
+   570,
    28
   ],
   [
    "moov/trak/mdia/minf/stbl/stsz",
-   606,
+   598,
    100
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
-   706,
+   698,
    24
   ],
   [
    "ijkl",
-   730,
+   722,
    108
   ],
   [
    "mdat",
-   838,
+   830,
    591
   ]
  ],
@@ -145,83 +145,83 @@
  ],
  "units": [
   [
-   846,
+   838,
    6
   ],
   [
-   852,
+   844,
    45
   ],
   [
-   897,
+   889,
    42
   ],
   [
-   939,
+   931,
    39
   ],
   [
-   978,
+   970,
    36
   ],
   [
-   1014,
+   1006,
    33
   ],
   [
-   1047,
+   1039,
    30
   ],
   [
-   1077,
+   1069,
    27
   ],
   [
-   1104,
+   1096,
    24
   ],
   [
-   1128,
+   1120,
    20
   ],
   [
-   1148,
+   1140,
    17
   ],
   [
-   1165,
+   1157,
    14
   ],
   [
-   1179,
+   1171,
    11
   ],
   [
-   1190,
+   1182,
    8
   ],
   [
-   1198,
+   1190,
    46
   ],
   [
-   1244,
+   1236,
    43
   ],
   [
-   1287,
+   1279,
    40
   ],
   [
-   1327,
+   1319,
    37
   ],
   [
-   1364,
+   1356,
    34
   ],
   [
-   1398,
+   1390,
    31
   ]
  ],

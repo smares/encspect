@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 342.
-- With a manifest: 342, of which without a description: 0.
+- Fixtures: 343.
+- With a manifest: 343, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (308)
+## Origin not recorded (309)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -140,6 +140,9 @@ Back to the [index of the folders](../README.md).
 - [`box-trak-between-moov-mdat.m4a`](box-trak-between-moov-mdat.m4a): MP4; origin not recorded.
   - A trak box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.
   - Alongside: [manifest](box-trak-between-moov-mdat.expected.json), [report](box-trak-between-moov-mdat.report.json), [decode golden](box-trak-between-moov-mdat.decode.json).
+- [`box-unknown-64-bit.m4a`](box-unknown-64-bit.m4a): MP4; origin not recorded.
+  - A top-level box of the unknown type efgh with a 64-bit size before moov: it is skipped by its size.
+  - Alongside: [manifest](box-unknown-64-bit.expected.json), [report](box-unknown-64-bit.report.json), [decode golden](box-unknown-64-bit.decode.json).
 - [`box-unknown-at-end.m4a`](box-unknown-at-end.m4a): MP4; origin not recorded.
   - A 15-byte top-level box of the unknown type abcd after mdat, ending exactly at the end of the file: it is skipped by its size, not reported as trailing data.
   - Alongside: [manifest](box-unknown-at-end.expected.json), [report](box-unknown-at-end.report.json), [decode golden](box-unknown-at-end.decode.json).
@@ -150,7 +153,7 @@ Back to the [index of the folders](../README.md).
   - A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.
   - Alongside: [manifest](box-unknown-before-moov.expected.json), [report](box-unknown-before-moov.report.json), [decode golden](box-unknown-before-moov.decode.json).
 - [`box-unknown-run.m4a`](box-unknown-run.m4a): MP4; origin not recorded.
-  - Three top-level boxes of unknown types: abcd (15 bytes) and efgh (with a 64-bit size) before moov, and ijkl between moov and mdat: all are skipped by their sizes.
+  - Three top-level boxes of unknown types: abcd (15 bytes) and efgh (28 bytes) before moov, and ijkl between moov and mdat: all are skipped by their sizes.
   - Alongside: [manifest](box-unknown-run.expected.json), [report](box-unknown-run.report.json), [decode golden](box-unknown-run.decode.json).
 - [`cbc1-iv16.m4a`](cbc1-iv16.m4a): MP4; origin not recorded.
   - AAC LC protected with cbc1, AES-CBC with 16-byte IVs.

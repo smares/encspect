@@ -1088,11 +1088,16 @@ def mp4_pack_gaps():
         "box-unknown-before-moov", "A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.",
         data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
 
-    # Several unknown boxes in a row (one with a 64-bit size) before moov, and one between moov and mdat.
-    data, records, offsets = movie([track], before=[box("abcd", bytes(7)), box("efgh", bytes(20), large=True)], between=[box("ijkl", bytes(100))])
+    # Several unknown boxes in a row before moov, and one between moov and mdat.
+    data, records, offsets = movie([track], before=[box("abcd", bytes(7)), box("efgh", bytes(20))], between=[box("ijkl", bytes(100))])
     out.append(hand_built(
-        "box-unknown-run", "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (with a 64-bit size) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
+        "box-unknown-run", "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (28 bytes) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
         data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+    data, records, offsets = movie([track], before=[box("efgh", bytes(20), large=True)])
+    out.append(hand_built(
+        "box-unknown-64-bit", "A top-level box of the unknown type efgh with a 64-bit size before moov: it is skipped by its size.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10),
+        [], crosscheck={"ffprobe": True, "mp4box": True, "faad": None, "skip": {"faad": "faad2's MP4 reader stops at a box with a 64-bit size (invalid atom size 1).", "faad_trace": "faad2's MP4 reader stops at a box with a 64-bit size (invalid atom size 1)."}}))
     data, records, offsets = movie([track], after=[box("abcd", bytes(7))])
     out.append(hand_built(
         "box-unknown-at-end", "A 15-byte top-level box of the unknown type abcd after mdat, ending exactly at the end of the file: it is skipped by its size, not reported as trailing data.",
