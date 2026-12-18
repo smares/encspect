@@ -1,6 +1,6 @@
 # mp3PRO decoding
 
-**Status:** design, written on 2026-12-15 by a Claude agent (Opus) for the 0.6 item "mp3PRO decoding" of [plan.md](../plan.md), revised the same day after its independent review and with the lead's decisions of 2026-12-15 ([Decisions](#decisions)). Nothing of it is built yet. It fixes where the decoder lives, what the parser reads and reports in every analysis, what the decoder adds, how damaged data are handled, what it costs and how it is checked; the steps under [Implementation order](#implementation-order) each end in one pull request.
+**Status:** design, written on 2026-12-15 by a Claude agent (Opus) for the 0.6 item "mp3PRO decoding" of [plan.md](../plan.md), revised the same day after its independent review and with the lead's decisions of 2026-12-15 ([Decisions](#decisions)). Steps 1 and 2 are built (#539, #540) and step 3 is in progress. It fixes where the decoder lives, what the parser reads and reports in every analysis, what the decoder adds, how damaged data are handled, what it costs and how it is checked; the steps under [Implementation order](#implementation-order) each end in one pull request.
 
 mp3PRO keeps spectral band replication (SBR) data in the ancillary bytes of an MPEG-2 Layer III stream, which an mp3PRO decoder uses to rebuild the upper half of the spectrum on top of the MP3 core at twice its sample rate. Encspect detects mp3PRO today from a signature and does not read the data ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data)). No specification of the format is public.
 
