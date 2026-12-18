@@ -225,5 +225,5 @@ def fixtures():
     out.append(eld_fixture("eld-sbr-downsampled", "ER AAC ELD, mono, downsampled low-delay SBR (ldSbrSamplingRate 0): the output has the core's rate, only the lowest 32 QMF bands are synthesized.",
                            mono(dual=False), [dict(grid="FIXFIX1", amp_res=1), dict(grid="FIXFIX2"), dict(grid="LDTRAN", position=4), dict(grid="FIXFIX1", amp_res=0)]))
     out.append(eld_fixture("eld-sbr-truncated", "ER AAC ELD, mono, low-delay SBR: the third block ends inside its SBR data, which is reported and not applied.",
-                           mono(), [dict(grid="FIXFIX2")] * 5, damage=(2, -3), findings=[["aac.sbr-past-fill", "runs past its fill element"]]))
+                           mono(), [dict(grid="FIXFIX2")] * 5, damage=(2, -3), lost=1, findings=[["aac.sbr-past-fill", "runs past its fill element"]]))
     return out

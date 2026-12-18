@@ -206,42 +206,35 @@ def ratios(a, b, shift, skip=0):
     return out
 
 
-# Files with frames the analyzer loses or withholds (SBR data that cannot be used), whose written samples fall in runs apart. Each run is held to the bound at the shift of the strongest correlation within this many
-# samples of its position: FFmpeg's decoder drops the frame whose SBR data it cannot read and its output after it lies two blocks (4,096 samples) off the stream's positions (observed on `sbr-data-invalid.aac`).
-REALIGNED = {"sbr-data-invalid.aac": 8192, "sbr-past-fill.aac": 8192, "sbr-header-recovered.aac": 8192}
+# Files with frames the analyzer loses or withholds (SBR data that cannot be used), whose written samples fall in runs apart. Each run is compared at the stream's own shift (the analyzer's position against
+# FFmpeg's, 0 for ADTS), never at a searched one: the first AGREE runs are held to the bound, and the runs after them, which lie after a lost frame, must differ, with the reason. A run too short to compare fails.
+# Observed on `sbr-data-invalid.aac` against FFmpeg 6.1.1: FFmpeg writes all 16 frames and conceals the frames from the lost one to its next SBR header; it restarts its SBR state there (the noise index and the
+# smoothing), where the analyzer restarts at the gap, so the two states never line up again (the analyzer's frame 9 equals its own decode of the undamaged stream 6 frames earlier, FFmpeg's equals its own 8 frames
+# earlier) and the output differs by the noise's phase after the loss, at every position.
+RESTART = ("FFmpeg conceals the lost frame and the frames to its next SBR header and restarts its SBR state (noise index and smoothing) there, where the analyzer restarts it at the gap, so the noise's phase differs "
+           "at every position after the loss")
+LOSSY = {
+    "sbr-data-invalid.aac": (1, RESTART),
+    "sbr-past-fill.aac": (1, RESTART),
+    "sbr-header-recovered.aac": (1, RESTART),
+}
 
 
-def run_ratios(a, b, runs, window, skip=0):
-    """The ratios of the analyzer's runs of written samples (`runs` of the PCM description: where a run starts and how long it is) against FFmpeg's samples, each run at its own shift within `window` samples of its
-    position. The result is the first run's shift and, per channel, the largest ratio of any run that is long enough to compare; None where none is."""
-    worst = None
-    first = None
+def run_ratios(a, b, runs, shift):
+    """The ratios of each of the analyzer's runs of written samples (`runs` of the PCM description: where a run starts and how long it is) against FFmpeg's, at the stream's own shift, per run and channel; the edges of
+    a run (a part of it) are left out as ratios() does. A run that cannot be compared is None."""
+    out = []
     offset = 0
     for position, length in runs:
-        part = a[offset:offset + length]
+        stream_shift = shift + position - offset
+        start = offset
+        stop = min(offset + length, len(b) - stream_shift)
+        trim = min(TRIM, (stop - start) // 8)
+        start += trim
+        stop -= trim
+        out.append(None if stop - start < 1024 else window_ratio(a, b, stream_shift, start, stop))
         offset += length
-        low = max(0, position - window)
-        segment = b[low:position + length + window]
-        if len(part) < 2 * TRIM:
-            continue
-        # FFmpeg's samples end where the stream does: the part that lies past it is zeros, so that a run shifted beyond the end still has its overlap counted.
-        segment = np.concatenate([segment, np.zeros((position + length + window - low - len(segment), segment.shape[1]), segment.dtype)])
-        n = 1 << int(np.ceil(np.log2(len(segment) + len(part))))
-        correlation = np.fft.irfft(np.fft.rfft(segment[:, 0], n) * np.conj(np.fft.rfft(part[:, 0], n)), n)[:len(segment) - len(part) + 1]
-        # The signals repeat from block to block, so the peaks of the correlation do not say the alignment alone: the five highest are tried, as best_shift does.
-        found = None
-        shift = position
-        remaining = correlation.copy()
-        for _ in range(5):
-            candidate = int(np.argmax(remaining))
-            remaining[max(0, candidate - 1024):candidate + 1025] = -np.inf
-            tried = ratios(part, b, low + candidate, skip)
-            if tried is not None and (found is None or max(tried) < max(found)):
-                found, shift = tried, low + candidate
-        if found is not None:
-            first = shift if first is None else first
-            worst = found if worst is None else [max(x, y) for x, y in zip(worst, found)]
-    return None if worst is None else (first, worst)
+    return out
 
 
 # Fraunhofer's FDK AAC 2.0.2 (commit 801f67f, built by hand: the cross-check's third opinion on the hand-built parametric stereo files, never part of a CI gate, since its build is not in the job): fdk_pcm.c
@@ -428,8 +421,22 @@ def main():
             # The first run starts where the decoder first writes: the frames before it are withheld.
             shift = FIXED_SHIFT[path.name] + (runs[0][0] if runs else 0)
             found = (shift, ratios(samples, reference, shift))
-        elif path.name in REALIGNED:
-            found = run_ratios(samples, reference, runs, REALIGNED[path.name], skip)
+        elif path.name in LOSSY:
+            agree, reason = LOSSY[path.name]
+            per_run = run_ratios(samples, reference, runs, 0)
+            compared += 1
+            problems = []
+            for index, ratio in enumerate(per_run):
+                if ratio is None:
+                    problems.append(f"run {index} is too short to compare")
+                elif index < agree and max(ratio) > args.max_ratio:
+                    problems.append(f"run {index} differs from FFmpeg's (ratios {[round(r, 4) for r in ratio]})")
+                elif index >= agree and max(ratio) <= args.max_ratio:
+                    problems.append(f"run {index} agrees with FFmpeg's (ratios {[round(r, 4) for r in ratio]}), but LOSSY says it differs: remove the entry")
+            shown = ", ".join("short" if r is None else str([round(x, 4) for x in r]) for r in per_run)
+            print(f"{path.name}: runs at the stream's own shift, ratios {shown}; the runs after the first {agree} differ as listed: {reason}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
+            failures += 1 if problems else 0
+            continue
         else:
             found = best_shift(samples, reference, skip)
         if found is None and path.name in DIFFERENCES:

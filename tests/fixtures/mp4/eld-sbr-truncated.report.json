@@ -1413,6 +1413,13 @@
                               "length": 1674
                             },
                             {
+                              "name": "Lost Samples",
+                              "value": 1024,
+                              "unit": "samples",
+                              "offset": 624,
+                              "length": 1674
+                            },
+                            {
                               "name": "Duration",
                               "value": 0.10666666666666667,
                               "unit": "s",
@@ -3147,6 +3154,7 @@
         ],
         "channelLayoutName": "mono",
         "samples": 5120,
+        "lostSamples": 1024,
         "duration": 0.10666666666666667,
         "averageBitrate": 125.55,
         "isVbr": true,

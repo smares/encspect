@@ -240,7 +240,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](sbr-data-invalid.expected.json), [report](sbr-data-invalid.report.json), [decode golden](sbr-data-invalid.decode.json).
 - [`sbr-first-and-last-invalid.aac`](sbr-first-and-last-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: the first and the last frame are lost, and the frames between them are decoded with the header the first carries.
-  - Alongside: [manifest](sbr-first-and-last-invalid.expected.json).
+  - Alongside: [manifest](sbr-first-and-last-invalid.expected.json), [report](sbr-first-and-last-invalid.report.json), [decode golden](sbr-first-and-last-invalid.decode.json).
 - [`sbr-fixvar-resolutions.aac`](sbr-fixvar-resolutions.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by SBR data with FIXVAR frame grids of three and two envelopes whose frequency resolutions differ (sent last envelope first): the first channel's envelopes are of high, low and low resolution, the second's of high and low.
   - Alongside: [manifest](sbr-fixvar-resolutions.expected.json), [report](sbr-fixvar-resolutions.report.json), [decode golden](sbr-fixvar-resolutions.decode.json).
@@ -249,7 +249,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](sbr-header-recovered.expected.json), [report](sbr-header-recovered.report.json), [decode golden](sbr-header-recovered.decode.json).
 - [`sbr-header-repeated-unbuildable.aac`](sbr-header-repeated-unbuildable.aac): AAC; origin not recorded.
   - ADTS at 11025 Hz of fourteen channel pairs followed by SBR payloads, the third to the sixth each with a header whose tables cannot be built (crossover band 2 beyond the two bands of the master table) and the first and the ninth with a header that can: each of the four frames with the bad header is lost, and the frames after them up to the ninth are withheld.
-  - Alongside: [manifest](sbr-header-repeated-unbuildable.expected.json).
+  - Alongside: [manifest](sbr-header-repeated-unbuildable.expected.json), [report](sbr-header-repeated-unbuildable.report.json), [decode golden](sbr-header-repeated-unbuildable.decode.json).
 - [`sbr-header-unbuildable.aac`](sbr-header-unbuildable.aac): AAC; origin not recorded.
   - ADTS at 11025 Hz of six channel pairs followed by SBR payloads whose header (start frequency 14, stop frequency 0, scale 3, crossover band 2) names a crossover band beyond the two bands of the master table at 22050 Hz: the tables cannot be built, the payloads are not read, and the stream is HE-AAC from the payloads' presence.
   - Alongside: [manifest](sbr-header-unbuildable.expected.json), [report](sbr-header-unbuildable.report.json), [decode golden](sbr-header-unbuildable.decode.json).
@@ -276,19 +276,19 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](sbr-in-truncated-frame.expected.json), [report](sbr-in-truncated-frame.report.json), [decode golden](sbr-in-truncated-frame.decode.json).
 - [`sbr-lc-decided-broken-grid.aac`](sbr-lc-decided-broken-grid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header), the sixth payload with a FIXFIX grid of eight envelopes: the first block decides, so the stream stays AAC LC at 22050 Hz, nothing uses the payloads and no block is lost.
-  - Alongside: [manifest](sbr-lc-decided-broken-grid.expected.json).
+  - Alongside: [manifest](sbr-lc-decided-broken-grid.expected.json), [report](sbr-lc-decided-broken-grid.report.json), [decode golden](sbr-lc-decided-broken-grid.decode.json).
 - [`sbr-past-fill.aac`](sbr-past-fill.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth cut to half its length: its data runs past its fill element, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-past-fill.expected.json), [report](sbr-past-fill.report.json), [decode golden](sbr-past-fill.decode.json).
 - [`sbr-ps-cut-before-header.aac`](sbr-ps-cut-before-header.aac): AAC; origin not recorded.
-  - ADTS at 22050 Hz, mono, of eighteen blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.
-  - Alongside: [manifest](sbr-ps-cut-before-header.expected.json).
+  - ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.
+  - Alongside: [manifest](sbr-ps-cut-before-header.expected.json), [report](sbr-ps-cut-before-header.report.json), [decode golden](sbr-ps-cut-before-header.decode.json).
 - [`sbr-too-many-patches.aac`](sbr-too-many-patches.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of six channel pairs followed by SBR payloads whose header (start frequency 0, stop frequency 8, linear scale) needs six patches at 44100 Hz, where the standard allows five: the payloads are read and decoded with the six patches Figure 4.48 gives, and the stream is HE-AAC from the payloads' presence.
   - Alongside: [manifest](sbr-too-many-patches.expected.json), [report](sbr-too-many-patches.report.json), [decode golden](sbr-too-many-patches.decode.json).
 - [`sbr-two-elements.aac`](sbr-two-elements.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of fourteen blocks of channel configuration 3, a single channel element and a channel pair element each followed by an SBR payload, the single channel element's header in the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is withheld whole where one of its payloads comes before its header, and lost whole where one of them cannot be read.
-  - Alongside: [manifest](sbr-two-elements.expected.json).
+  - Alongside: [manifest](sbr-two-elements.expected.json), [report](sbr-two-elements.report.json), [decode golden](sbr-two-elements.decode.json).
 - [`ssr-gain-control.aac`](ssr-gain-control.aac): AAC; origin not recorded.
   - AAC SSR (ADTS profile 2): gain control data for two bands in a frame of each window sequence, whose location fields differ in width.
   - Alongside: [manifest](ssr-gain-control.expected.json), [report](ssr-gain-control.report.json).
