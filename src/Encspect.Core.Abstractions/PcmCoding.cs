@@ -35,6 +35,9 @@ public sealed record PcmCoding
     // stated as they are and the decoder refuses them (decode.not-possible).
     public required int ContainerBits { get; init; }
 
+    // The widest integer sample the container's specification allows, which the decoder refuses to go past: 64 bits for WAVE, 32 for AIFF.
+    public int MaxIntegerBits { get; init; } = 64;
+
     // The sample rate the container states, or 0 where it states none. A rate over int.MaxValue is stated as int.MaxValue.
     public int SampleRate { get; init; }
 

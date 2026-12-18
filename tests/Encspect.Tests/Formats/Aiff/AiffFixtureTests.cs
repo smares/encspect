@@ -366,4 +366,21 @@ public class AiffFixtureTests
         Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
         Assert.Null(Assert.Single(report.Streams).Verification);
     }
+
+    [Fact]
+    public void ASampleSizeThatGivesTheWidthOfTheTypeIsReadAsTheTypeSays()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-in24-sample-size-20.aifc");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ASampleSizeOf64BitsIsRefusedByTheDecoder()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-sample-size-64.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-invalid");
+        Assert.Equal(DecodeStatus.NotPossible, Assert.Single(report.Streams).Verification!.Decoding);
+    }
 }

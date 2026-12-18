@@ -308,13 +308,18 @@ def block_decoding(comm, ssnd, data):
     return adpcm_model.decode(kind, channels, size, body)
 
 
+def name_is_float(name):
+    return name in ("fl32", "fl64")
+
+
 def pcm_decoding(comm, kind, frame, frames, ssnd, data):
     """What the decoder "pcm" outputs for the sound data (pcm_model.decode), or None where no session is started: the packed codings, and a sample size no
     linear type has. The samples are the bytes as stored, whatever the sample size says."""
     if kind is None or ssnd is None or not frame:
         return None
-    if kind[3] is not None and comm["size"] != kind[3]:
-        # A sample size that contradicts the width the type fixes leaves the bytes without a reading (aiff.sample-size-mismatch).
+    if kind[3] is not None and comm["size"] != kind[3] and (name_is_float(comm["type"]) or (comm["size"] + 7) // 8 != kind[3] // 8):
+        # A float type with another sample size, or a size that gives another container width than the type fixes, leaves the bytes without a reading
+        # (aiff.sample-size-mismatch); a size that gives the same width (in24 with 20 bits) reads as the type says.
         return None
     channels = comm["channels"]
     width = frame // channels
@@ -334,6 +339,9 @@ def pcm_decoding(comm, kind, frame, frames, ssnd, data):
     else:
         mode = "signed"
     start = ssnd["chunk"]["offset"] + 8 + 8 + ssnd["offset"]
+    if mode in ("signed", "unsigned") and width > 4:
+        # AIFF allows sample sizes of 1 to 32 bits: the decoder refuses a wider container.
+        return {"not_possible": f"integer samples stored in {width * 8} bits are wider than the 32 bits the container's specification allows"}
     return pcm_model.decode(mode, width, channels, name != "sowt", data[start:start + frames * frame])
 
 

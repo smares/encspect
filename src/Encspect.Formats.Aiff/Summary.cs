@@ -277,7 +277,7 @@ internal static class Summary
     }
 
     // The samples as they are stored go to the decoder "pcm" (docs/design/spectral-analysis.md, "WAV, Wave64 and AIFF: a PCM decoder"): the linear types, whose
-    // sample points are output as stored in their bytes, and A-law and mu-law. The packed codings, an unlisted type and a sample size of 0 are not; a sample size over 32 bits starts a session the decoder refuses.
+    // sample points are output as stored in their bytes, and A-law and mu-law. The packed codings, an unlisted type and a sample size of 0 are not; a sample size over 32 bits (the AIFF specification allows 1 to 32) starts a session the decoder refuses.
     private static StreamVerification? DecodePcm(State s, CommonChunk common, AifcType? type, long frames, int? frameBytes, IReadOnlyList<Speaker>? layout)
     {
         if (type is null || s.Sound is not { } sound || frameBytes is not > 0)
@@ -285,9 +285,10 @@ internal static class Summary
             return null;
         }
 
-        // A sample size that contradicts the width the type fixes (aiff.sample-size-mismatch) leaves the bytes without a reading: the type says one width and the
-        // field another, and nothing says which the writer meant, so no samples are output.
-        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits)
+        // A float type with another sample size, or a size that gives another container width than the type fixes (aiff.sample-size-mismatch), leaves the bytes
+        // without a reading: the type says one width and the field another, and nothing says which the writer meant, so no samples are output. A size that
+        // gives the same container width (in24 with 20 bits) reads as the type says.
+        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits && (type.IsFloat || (common.SampleSize + 7) / 8 != fixedBits / 8))
         {
             return null;
         }
@@ -313,6 +314,7 @@ internal static class Summary
             Encoding = encoding.Value,
             IsBigEndian = !type.IsLittleEndian,
             ContainerBits = bytes * 8,
+            MaxIntegerBits = 32,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
             ChannelLayout = layout,
         };

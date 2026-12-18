@@ -22,6 +22,11 @@ public sealed class PcmDecoder : IDecoder
         switch (coding.Encoding)
         {
             case PcmEncoding.SignedInteger or PcmEncoding.UnsignedInteger:
+                if (bits > coding.MaxIntegerBits)
+                {
+                    throw new InvalidDataException($"Integer samples stored in {bits} bits are wider than the {coding.MaxIntegerBits} bits the container's specification allows");
+                }
+
                 if (bits is not (8 or 16 or 24 or 32 or 64))
                 {
                     throw new InvalidDataException($"Integer samples stored in {bits} bits are not a width of 8, 16, 24, 32 or 64 bits");
