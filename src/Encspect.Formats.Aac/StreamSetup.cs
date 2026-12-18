@@ -8,6 +8,9 @@ internal sealed class StreamSetup
 {
     private readonly AacConfig _config;
 
+    // The configuration signals SBR (explicitly, not by the blocks' payloads).
+    public bool IsSbrSignaled { get; }
+
     public StreamSetup(AacConfig config)
     {
         _config = config;
@@ -42,6 +45,7 @@ internal sealed class StreamSetup
         HasLowDelaySbrCrc = config.HasLowDelaySbrCrc;
         LowDelaySbrTimeSlots = HasLowDelaySbr ? config.CoreFrameLength / 32 : 0;
         SbrSampleRate = 2 * config.CoreSampleRate;
+        IsSbrSignaled = config.Sbr == true;
         if (config.IsUsac && UsacSetup.CanRead(config))
         {
             Usac = new UsacSetup(config, config.UsacLayout!);

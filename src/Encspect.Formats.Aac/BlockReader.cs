@@ -355,6 +355,12 @@ internal sealed partial class BlockReader
             _blockSbrLost = true;
         }
 
+        // Only a stream decoded with SBR needs the payload: the configuration signals SBR, or the first block read to its end decides it (BlockLog.AddEvidence); a stream with no payload at all has the finding of its own (BlockLog.ReportSignaling).
+        if (noSbr && _tally!.SbrBlocks > 0 && (_setup.IsSbrSignaled || (_tally.EvidenceBlocks > 0 && _tally.FirstBlockHasSbr)))
+        {
+            Soft("aac.sbr-payload-missing", "a single channel or channel pair element and no SBR payload in a stream decoded with SBR, which 4.5.2.8.2.2 puts after each such element; the decoder loses the block or, before the first accepted SBR header, withholds it", 0, 0, null);
+        }
+
         if (_store is not null)
         {
             _store.Flags = (missingSbr ? BlockRecord.BlockMissingSbr : noSbr ? BlockRecord.BlockNoSbrWithheld : 0) | (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);

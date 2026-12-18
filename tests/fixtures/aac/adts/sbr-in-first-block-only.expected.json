@@ -70,6 +70,10 @@
    "1 of 10 raw data blocks hold SBR data: the stream is HE-AAC"
   ],
   [
+   "aac.sbr-payload-missing",
+   "no SBR payload in a stream decoded with SBR"
+  ],
+  [
    "aac.sbr-inconsistent",
    "but 1 of 10 raw data blocks hold SBR data; the first block that disagrees is raw data block 2"
   ]
