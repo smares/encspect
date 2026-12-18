@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
 
-- Fixtures: 36.
-- With a manifest: 36, of which without a description: 0.
+- Fixtures: 37.
+- With a manifest: 37, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (quality 50 (variable bit rate, with a VBRI header frame)) of a passage of the sample kit's music-48k-stereo.wav: variable bit rate whose last frames are the plug-in's end of stream quirk: a stereo frame, a mono frame and an element that runs into main data. MPEG-2 Layer III at 24000 Hz, joint stereo, 212 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-48k-vbr-q50.expected.json), [report](external-musicmatch10-mp3pro-48k-vbr-q50.report.json), [decode golden](external-musicmatch10-mp3pro-48k-vbr-q50.decode.json), [provenance](external-musicmatch10-mp3pro-48k-vbr-q50.provenance.json).
 
-## Derived from other files (19)
+## Derived from other files (20)
 
 - [`derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3`](derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3): MPEG audio; derived from `mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3`. Not an encoder's output: the first 168 frames of the source file with the bits of one mp3PRO element changed.
   - The first 168 frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: frame 3, the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed; frame 165, the leading border of the first envelope, coded across frequency (class VARVAR), set to 0 where the frame before ended at 1, the CRC recomputed.
@@ -103,6 +103,9 @@ Back to the [index of the folders](../../README.md).
 - [`derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3`](derived-nero-rom-mp3pro-cbr64-decoded-as-core.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame 0 changed: the first byte of the element set to 0, which leaves the stream without the evidence of its first frames.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-decoded-as-core.expected.json), [report](derived-nero-rom-mp3pro-cbr64-decoded-as-core.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-decoded-as-core.decode.json).
+- [`derived-nero-rom-mp3pro-cbr64-element-crc-fails.mp3`](derived-nero-rom-mp3pro-cbr64-element-crc-fails.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
+  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of frame 40 changed: one bit the CRC covers flipped, the CRC left as it was.
+  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-element-crc-fails.expected.json).
 - [`derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3`](derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 14 frames of Nero's mp3PRO mono 32 kbps file from its frame 10 on: the mono elements that follow have no header of their own, and the stored header is a stereo one.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-element-type-changed.expected.json), [report](derived-nero-rom-mp3pro-cbr64-element-type-changed.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-element-type-changed.decode.json).

@@ -132,6 +132,9 @@ FIXTURES = [
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
         (76, "a bit of the header's start or stop band flipped, the CRC recomputed", lambda d, e: flip(d, e, 24, True)),
     ], codes=["reserved-bits", "header-rejected", "header-invalid"]),
+    dict(name="element-crc-fails", edits=[
+        (40, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
+    ], codes=["crc-mismatch"]),
     dict(name="gap-span", edits=[
         (40, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
     ], codes=["element-missing"], keeps_signature=False),
