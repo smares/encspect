@@ -14,10 +14,12 @@ statistics. The expectations are worked out by vorbis_opus_model.py from the spe
 Standard library only and deterministic, so CI reruns it and fails when the committed files differ.
 """
 
+import pathlib
 import random
 import struct
 
 import make_ogg_fixtures as hand
+import make_ogg_matroska_damaged_units_fixtures as damaged
 import ogg_model as m
 import vorbis_opus_model as v
 import vorbis_walk as w
@@ -1453,9 +1455,60 @@ def opus_gap_then_end_page():
                      "granule position 300 samples below the packets, follows a gap. The page's end trimming is measured against the page before it, which is lost, so it is not applied: "
                      "the packet is kept whole.")
     f.finding("ogg.sequence-gap", "jumps from 3 to 5")
-    f.crosscheck = {"valid": True, "pins": {
+    f.crosscheck = {"valid": True, "skip": {"opusinfo": "opusinfo takes the playback length from the granule positions, which count the lost page's samples (0.227 s), where the analyzer counts what it has"}, "pins": {
         "opusdec": {"fewer": 960, "reason": "libopusfile drops an end-of-stream page that follows a gap, since it cannot trim it, and so writes the 960 samples of the page's packet fewer than the analyzer, "
                                             "which keeps the packet whole (docs/formats/opus.md)"}}}
+    f.write()
+
+
+def vorbis_packet_ends_in_floors():
+    # external-oggenc-q10.ogg (stereo, oggenc 1.4.0) with two audio packets cut short inside their floors, so that each ends before it has read its floors (Vorbis I specification,
+    # section 4.3.2: the packet decode then zeroes all channel output vectors and goes on to the overlap-add): the first packet from the 21st on that has a floor to cut inside is cut
+    # inside the first channel's floor, the first from the 41st on inside the second channel's (the model's walk finds the floors' ends). Each still codes a block, which returns its samples: its own contribution is silence and the overlap with its neighbors is as in the source.
+    # The container hands the packets over whole, so neither is a cut packet and none is lost (a packet the container cut is a lost block).
+    source = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ogg" / "external-oggenc-q10.ogg"
+    data = source.read_bytes()
+    found, page_granules = damaged.ogg_packets(data)
+    packets = [p for p, _ in found]
+    setup = w.Setup(packets[2], 2)
+    audio_start = 3
+
+    def floor_ends(packet):
+        reader = v.BitReader(packet, 1)
+        mode = reader.read(setup.mode_bits)
+        if setup.modes[mode][0]:
+            reader.read(2)
+        _, _, mux, submap = setup.mappings[setup.modes[mode][1]]
+        ends = []
+        for ch in range(setup.channels):
+            w.floor1_nonzero(setup, setup.floors[submap[mux[ch]][0]], reader)
+            ends.append(reader.position)
+        return ends
+
+    cuts_at = {}
+    for first, where in ((audio_start + 20, 0), (audio_start + 40, 1)):
+        for index in range(first, len(packets)):
+            ends = floor_ends(packets[index])
+            before = ends[where - 1] if where else 0
+            keep = max(2, (before + 8) // 8)
+            if before < 8 * keep < ends[where] and len(packets[index]) > keep:
+                cuts_at[index] = keep
+                break
+        else:
+            raise AssertionError("no packet with a floor to cut inside")
+    for index, keep in cuts_at.items():
+        packets[index] = packets[index][:keep]
+    granules = [0] * len(packets)
+    segments = []
+    for page in range(len(page_granules)):
+        on_page = [i for i, (_, pg) in enumerate(found) if pg == page]
+        granules[on_page[-1]] = page_granules[page]
+        segments.append(sum(len(m.lacing_of(len(packets[i]))) for i in on_page))
+    f = single("vorbis-packet-ends-in-floors", packets, granules, segments, serial=struct.unpack("<I", data[14:18])[0], codec="Vorbis")
+    first, second = sorted(cuts_at)
+    f.description = (f"external-oggenc-q10.ogg with two of its audio packets cut short inside their floors: packet {first + 1} after {cuts_at[first]} bytes, inside the first channel's floor, "
+                     f"and packet {second + 1} after {cuts_at[second]} bytes, inside the second channel's floor. Each still codes a block: its output vectors are zero and it goes on to the overlap-add, so it returns the samples of every block "
+                     "(Vorbis I, section 4.3.2) and nothing is lost.")
     f.write()
 
 
@@ -1465,7 +1518,7 @@ FIXTURES = [
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
     opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
-    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed, opus_gap_then_end_page,
+    vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed, opus_gap_then_end_page, vorbis_packet_ends_in_floors,
 ]
 
 

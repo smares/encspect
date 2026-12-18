@@ -8,7 +8,7 @@ namespace Encspect.Formats.Ac3;
 // whose frames all pass them reads "verified (lossy stream)").
 internal sealed class DecodeFeed
 {
-    // Set in a substream's key of the walk's records where its own CRC fails: the decoder writes silence for its blocks (Annex E 2.2.6, 3.2).
+    // Set in a substream's key of the walk's records where its own CRC fails: the decoder writes silence for its blocks (Annex E 3.2).
     internal const int FailedCrcKey = 0x200;
 
     internal const string Crc1 = "CRC1";
@@ -96,7 +96,7 @@ internal sealed class DecodeFeed
         if (UsesUnits)
         {
             _unit = new Unit(offset, first, samples, followsGap, failsChecksum, isReadable, frame.ToArray());
-            // An E-AC-3 independent frame whose own CRC fails is silenced by the decoder (Annex E 2.2.6, 3.2); an AC-3 frame is not.
+            // An E-AC-3 independent frame whose own CRC fails is silenced by the decoder (Annex E 3.2); an AC-3 frame is not.
             _unit.Substreams.Add(new Substream(_isEac3 ? 0 : 0x100, Coded(Program.TokensOf(header, new FrameResult()), written), written, _isEac3 && crc2 == Ac3Analysis.CrcState.Mismatch));
             return;
         }

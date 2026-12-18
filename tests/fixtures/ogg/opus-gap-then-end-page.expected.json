@@ -257,6 +257,9 @@
  ],
  "crosscheck": {
   "valid": true,
+  "skip": {
+   "opusinfo": "opusinfo takes the playback length from the granule positions, which count the lost page's samples (0.227 s), where the analyzer counts what it has"
+  },
   "pins": {
    "opusdec": {
     "fewer": 960,

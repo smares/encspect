@@ -150,7 +150,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             _slotsOf[id] = slots;
             if (isSilenced)
             {
-                // The blocks of this syncframe are replaced by silence (Annex E 2.2.6, 3.2); the substream is still decoded, so its state and its pre-noise data are as before.
+                // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state and its pre-noise data are as before.
                 _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
             }
 

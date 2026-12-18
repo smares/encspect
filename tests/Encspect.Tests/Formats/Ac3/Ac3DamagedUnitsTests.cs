@@ -72,7 +72,7 @@ public class Ac3DamagedUnitsTests
         Assert.Equal(File.ReadAllText(path).ReplaceLineEndings("\n"), actual);
     }
 
-    // external-ffmpeg-eac3-stereo-96k-crc-changed.eac3 is the encoder's file with the CRC of its seventh syncframe changed (ATSC A/52 Annex E 2.2.6, 3.2): the decoder writes silence for
+    // external-ffmpeg-eac3-stereo-96k-crc-changed.eac3 is the encoder's file with the CRC of its seventh syncframe changed (ATSC A/52 Annex E 3.2): the decoder writes silence for
     // that syncframe's blocks, every channel, and decodes the rest as the undamaged file; an AC-3 syncframe whose CRC fails is written as decoded (the test above).
     [Fact]
     public void AnEac3SyncframeWhoseCrcFailsIsWrittenAsSilenceAndNothingElseChanges()
@@ -131,7 +131,7 @@ public class Ac3DamagedUnitsTests
     }
 
     // eac3-signal-transient.eac3 has transient pre-noise processing data in every frame, some for a transient in the next frame. With the CRC of one frame changed in memory (the
-    // frame's blocks are written as silence, Annex E 2.2.6), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
+    // frame's blocks are written as silence, Annex E 3.2), the corrections that copy from the frame, and those it adds, rewrite more than the frame and the block after it, and all of that is
     // withheld; the same file without the data (eac3-signal-transient-off) withholds exactly the frame and the block.
     [Theory]
     [InlineData(5)]

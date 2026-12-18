@@ -7,7 +7,7 @@ frame changed, so that frame fails its per-unit check but its data is intact and
 - external-lame-crc-crc-changed.mp3: external-lame-crc.mp3 (Layer III) with the CRC-16 of its tenth audio frame changed;
 - external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3: external-ffmpeg-stereo-192k.ac3 with the CRC1 of its fourth syncframe and the CRC2 of its tenth changed;
 - external-ffmpeg-eac3-stereo-96k-crc-changed.eac3: external-ffmpeg-eac3-stereo-96k.eac3 (E-AC-3) with the CRC of its seventh syncframe changed: the decoder writes silence for the
-  frame's blocks (ATSC A/52 Annex E 2.2.6 and 3.2), whatever its data holds.
+  frame's blocks (ATSC A/52 Annex E 3.2), whatever its data holds.
 """
 
 import json

@@ -1,0 +1,569 @@
+{
+ "description": "external-oggenc-q10.ogg with two of its audio packets cut short inside their floors: packet 24 after 2 bytes, inside the first channel's floor, and packet 61 after 11 bytes, inside the second channel's floor. Each still codes a block: its output vectors are zero and it goes on to the overlap-add, so it returns the samples of every block (Vorbis I, section 4.3.2) and nothing is lost.",
+ "length": 21580,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 21580
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 442432646,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 4020,
+   "serial": 442432646,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4078,
+   "length": 4246,
+   "serial": 442432646,
+   "sequence": 2,
+   "granule": 11776,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8324,
+   "length": 3812,
+   "serial": 442432646,
+   "sequence": 3,
+   "granule": 18880,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12136,
+   "length": 3987,
+   "serial": 442432646,
+   "sequence": 4,
+   "granule": 37696,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16123,
+   "length": 4281,
+   "serial": 442432646,
+   "sequence": 5,
+   "granule": 45888,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20404,
+   "length": 1176,
+   "serial": 442432646,
+   "sequence": 6,
+   "granule": 48000,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x1A5EFC86",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 7,
+   "packets": 78,
+   "has_eos": true,
+   "vorbis": {
+    "header": {
+     "Packet Type": "1",
+     "Vorbis String": "vorbis",
+     "Vorbis Version": "0",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Sample Rate": "48000 Hz",
+     "Bitrate Maximum": "0 (not set)",
+     "Bitrate Nominal": "499821 bps",
+     "Bitrate Minimum": "0 (not set)",
+     "Bitrate Hint": "Only the nominal: VBR or ABR that averages it",
+     "Blocksize 0": "256 samples",
+     "Blocksize 1": "2048 samples",
+     "Framing Bit": "true"
+    },
+    "comment": {
+     "vendor": "Xiph.Org libVorbis I 20200704 (Reducing Environment)",
+     "comments": []
+    },
+    "setup": {
+     "value": "44 codebooks, 2 floors, 2 residues, 2 mappings, 2 modes",
+     "groups": {
+      "Codebooks": "44 codebooks",
+      "Time Domain Transforms": "1 placeholder",
+      "Floors": "2 floors, type 1",
+      "Residues": "2 residues, type 2",
+      "Mappings": "2 mappings, 2 coupling steps",
+      "Modes": "2 modes: 1 long, 1 short"
+     }
+    },
+    "packets": [
+     [
+      4132,
+      196
+     ],
+     [
+      4328,
+      174
+     ],
+     [
+      4502,
+      438
+     ],
+     [
+      4940,
+      314
+     ],
+     [
+      5254,
+      300
+     ],
+     [
+      5554,
+      295
+     ],
+     [
+      5849,
+      285
+     ],
+     [
+      6134,
+      268
+     ],
+     [
+      6402,
+      273
+     ],
+     [
+      6675,
+      284
+     ],
+     [
+      6959,
+      282
+     ],
+     [
+      7241,
+      319
+     ],
+     [
+      7560,
+      420
+     ],
+     [
+      7980,
+      116
+     ],
+     [
+      8096,
+      115
+     ],
+     [
+      8211,
+      113
+     ],
+     [
+      8371,
+      186
+     ],
+     [
+      8557,
+      197
+     ],
+     [
+      8754,
+      119
+     ],
+     [
+      8873,
+      488
+     ],
+     [
+      9361,
+      2
+     ],
+     [
+      9363,
+      504
+     ],
+     [
+      9867,
+      527
+     ],
+     [
+      10394,
+      574
+     ],
+     [
+      10968,
+      590
+     ],
+     [
+      11558,
+      578
+     ],
+     [
+      12205,
+      555
+     ],
+     [
+      12760,
+      508
+     ],
+     [
+      13268,
+      420
+     ],
+     [
+      13688,
+      497
+     ],
+     [
+      14185,
+      118
+     ],
+     [
+      14303,
+      113
+     ],
+     [
+      14416,
+      124
+     ],
+     [
+      14540,
+      208
+     ],
+     [
+      14748,
+      249
+     ],
+     [
+      14997,
+      1
+     ],
+     [
+      14998,
+      1
+     ],
+     [
+      14999,
+      1
+     ],
+     [
+      15000,
+      1
+     ],
+     [
+      15001,
+      1
+     ],
+     [
+      15002,
+      1
+     ],
+     [
+      15003,
+      1
+     ],
+     [
+      15004,
+      1
+     ],
+     [
+      15005,
+      1
+     ],
+     [
+      15006,
+      1
+     ],
+     [
+      15007,
+      1
+     ],
+     [
+      15008,
+      1
+     ],
+     [
+      15009,
+      1
+     ],
+     [
+      15010,
+      1
+     ],
+     [
+      15011,
+      1
+     ],
+     [
+      15012,
+      1
+     ],
+     [
+      15013,
+      1
+     ],
+     [
+      15014,
+      1
+     ],
+     [
+      15015,
+      1
+     ],
+     [
+      15016,
+      1
+     ],
+     [
+      15017,
+      1
+     ],
+     [
+      15018,
+      1
+     ],
+     [
+      15019,
+      11
+     ],
+     [
+      15030,
+      211
+     ],
+     [
+      15241,
+      463
+     ],
+     [
+      15704,
+      419
+     ],
+     [
+      16171,
+      468
+     ],
+     [
+      16639,
+      537
+     ],
+     [
+      17176,
+      573
+     ],
+     [
+      17749,
+      590
+     ],
+     [
+      18339,
+      601
+     ],
+     [
+      18940,
+      562
+     ],
+     [
+      19502,
+      473
+     ],
+     [
+      19975,
+      429
+     ],
+     [
+      20438,
+      508
+     ],
+     [
+      20946,
+      117
+     ],
+     [
+      21063,
+      113
+     ],
+     [
+      21176,
+      115
+     ],
+     [
+      21291,
+      121
+     ],
+     [
+      21412,
+      168
+     ]
+    ],
+    "blocks": [
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "L1",
+     "S0",
+     "S0",
+     "S0",
+     "S0",
+     "S0"
+    ],
+    "statistics": {
+     "Packets": "75",
+     "Block Sizes": "75 packets",
+     "Block Sizes/Long": "43 packets (57.3%)",
+     "Block Sizes/Short": "32 packets (42.7%)",
+     "Coded Samples": "48000 samples",
+     "Start Offset": "0 samples",
+     "Start Trimming": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "48000 samples",
+     "Duration": "1.000 s",
+     "Average Bitrate": "138.0 kbps",
+     "Minimum Bitrate": "0.4 kbps",
+     "Maximum Bitrate": "747.0 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "23 packets (30.7%)",
+     "Bitrate Distribution/32 to 63 kbps": "1 packet (1.3%)",
+     "Bitrate Distribution/96 to 127 kbps": "9 packets (12.0%)",
+     "Bitrate Distribution/128 to 159 kbps": "3 packets (4.0%)",
+     "Bitrate Distribution/160 to 191 kbps": "10 packets (13.3%)",
+     "Bitrate Distribution/192 to 223 kbps": "9 packets (12.0%)",
+     "Bitrate Distribution/224 to 255 kbps": "1 packet (1.3%)",
+     "Bitrate Distribution/320 to 351 kbps": "7 packets (9.3%)",
+     "Bitrate Distribution/352 to 383 kbps": "4 packets (5.3%)",
+     "Bitrate Distribution/480 to 511 kbps": "1 packet (1.3%)",
+     "Bitrate Distribution/512 to 543 kbps": "1 packet (1.3%)",
+     "Bitrate Distribution/544 to 575 kbps": "1 packet (1.3%)",
+     "Bitrate Distribution/576 to 607 kbps": "2 packets (2.7%)",
+     "Bitrate Distribution/608 to 639 kbps": "2 packets (2.7%)",
+     "Bitrate Distribution/736 to 767 kbps": "1 packet (1.3%)",
+     "Packet Sizes": "48 sizes",
+     "Packet Sizes/Long Blocks": "1 to 601 bytes, 333.8 on average",
+     "Packet Sizes/Short Blocks": "1 to 249 bytes, 90.5 on average",
+     "Modes": "2 modes used",
+     "Modes/Mode 0 (short block)": "32 packets (42.7%)",
+     "Modes/Mode 1 (long block)": "43 packets (57.3%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "0 Hz",
+     "Coded Bandwidth/Most Common": "0 Hz",
+     "Coded Bandwidth/Highest": "24000 Hz"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Vorbis",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 48000,
+   "lost_samples": 0,
+   "duration": 1.0,
+   "average_bitrate": 138.0,
+   "is_vbr": true,
+   "channel_mode": "Stereo",
+   "playback_group": 1
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true,
+  "skip": {}
+ }
+}
