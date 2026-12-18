@@ -44,7 +44,14 @@ public sealed partial class Mp4Parser
                 TrackFragmentHeader(state, node, f, flags);
                 break;
             case "tfdt":
-                f.Field(node, "Base Media Decode Time", size, Explain.BaseMediaDecodeTime);
+                {
+                    ulong decodeTime = f.Field(node, "Base Media Decode Time", size, Explain.BaseMediaDecodeTime);
+                    if (state.Fragment is { } timed)
+                    {
+                        timed.DecodeTime = decodeTime;
+                    }
+                }
+
                 break;
             case "trun":
                 TrackRun(state, node, f, version, flags);
@@ -193,6 +200,7 @@ public sealed partial class Mp4Parser
     private static void FinishFragment(State state, FragmentTrack fragment)
     {
         ResolveFragment(state, fragment);
+        // A fragment with two tfhd boxes returns here: its runs add no duration to any track.
         if (fragment.HeaderCount > 1)
         {
             state.Findings.Add(Severity.Warning, "mp4.fragment-two-headers", fragment.Node, count =>
@@ -220,6 +228,7 @@ public sealed partial class Mp4Parser
         long position = baseOffset;
         long fileEnd = state.Reader.End;
         bool isAudio = track.Handler == "soun";
+        ulong fragmentDuration = 0;
         foreach (FragmentRun runInfo in fragment.Runs)
         {
             (long? dataOffset, uint count, List<uint>? sizes, List<uint>? durations, Node run) = (runInfo.DataOffset, runInfo.Count, runInfo.Sizes, runInfo.Durations, runInfo.Node);
@@ -229,7 +238,7 @@ public sealed partial class Mp4Parser
             }
 
             uint defaultDuration = fragment.DefaultDuration ?? defaults?.Duration ?? 0;
-            track.FragmentDuration += durations is null ? (ulong)count * defaultDuration : durations.Aggregate(0UL, (sum, d) => sum + d);
+            fragmentDuration = Saturate(fragmentDuration, durations is null ? (ulong)count * defaultDuration : durations.Aggregate(0UL, (sum, d) => sum + d));
             long placed = 0;
             while (placed < count)
             {
@@ -309,10 +318,14 @@ public sealed partial class Mp4Parser
             }
         }
 
+        track.FragmentDuration = Saturate(track.FragmentDuration, fragmentDuration);
+        track.FragmentEnd = Math.Max(track.FragmentEnd, Saturate(fragment.DecodeTime ?? track.FragmentEnd, fragmentDuration));
         track.FirstFragment ??= fragment.Node;
         state.LastFragmentEnd = position;
         state.LastFragmentMoof = moof;
     }
+
+    private static ulong Saturate(ulong a, ulong b) => a + b < a ? ulong.MaxValue : a + b;
 
     // 8.16.3: references to subsegments with their sizes, durations and stream access points.
     private static void SegmentIndex(Node node, BoxFields f, int size)

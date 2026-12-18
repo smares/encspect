@@ -1003,15 +1003,15 @@ public sealed partial class Mp4Parser
         {
             CheckEdits(state, track, edits, elst);
             // 8.6.6: an empty edit (media time -1) at the start of the list delays the media in the presentation; the movie's timescale counts it.
-            ulong leading = 0;
+            double leading = 0;
             foreach (Edit empty in edits.TakeWhile(e => e.MediaTime == -1))
             {
                 leading += empty.SegmentDuration;
             }
 
-            if (leading > 0 && state.MovieTimescale > 0)
+            if (leading > 0 && state.MovieTimescale > 0 && track.Timescale > 0 && leading * track.Timescale / state.MovieTimescale < long.MaxValue / 2.0)
             {
-                nodes.Add(Cover("Leading Empty Time (Edit List)", NodeValue.Decimal(leading / (double)state.MovieTimescale, 3, "s"), Explain.EditLeadingEmpty));
+                nodes.Add(Cover("Start Offset", Units((long)Math.Round(leading * track.Timescale / state.MovieTimescale, MidpointRounding.ToEven)), Explain.EditLeadingEmpty));
             }
 
             Edit[] media = edits.Where(e => e.MediaTime >= 0).ToArray();
@@ -1098,7 +1098,11 @@ public sealed partial class Mp4Parser
         }
 
         // A fragmented file's mdhd box holds the media before its fragments (often 0): the fragments' samples add their durations (8.8.8).
-        ulong? mediaDuration = state.Fragments > 0 ? (track.MediaDuration is { } initial && initial != uint.MaxValue && initial != ulong.MaxValue ? initial : 0) + track.FragmentDuration : track.MediaDuration;
+        // A writer that states the whole presentation in mdhd of a fragmented file makes the sum count its media twice, which only makes the check more lenient.
+        // The timeline of the fragments starts at their tfdt, so where it does not start at 0 its end is the larger figure.
+        ulong? mediaDuration = state.Fragments > 0
+            ? Math.Max(Saturate(track.MediaDuration is { } initial && initial != uint.MaxValue && initial != ulong.MaxValue ? initial : 0, track.FragmentDuration), track.FragmentEnd)
+            : track.MediaDuration;
         if (mediaDuration is { } duration && (state.Fragments == 0 || duration > 0) && track.Timescale > 0 && state.MovieTimescale > 0
             && edits.FindIndex(e => e.MediaTime >= 0 && e.MediaTime + (e.SegmentDuration * (double)track.Timescale / state.MovieTimescale) > duration + 1) is var at and >= 0)
         {

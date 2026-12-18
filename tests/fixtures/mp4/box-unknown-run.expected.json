@@ -1,0 +1,239 @@
+{
+ "description": "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (with a 64-bit size) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
+ "length": 1429,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "abcd",
+   28,
+   15
+  ],
+  [
+   "efgh",
+   43,
+   36
+  ],
+  [
+   "moov",
+   79,
+   651
+  ],
+  [
+   "moov/mvhd",
+   87,
+   108
+  ],
+  [
+   "moov/trak",
+   195,
+   535
+  ],
+  [
+   "moov/trak/tkhd",
+   203,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   295,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   303,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   335,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   380,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   388,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   404,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   412,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   428,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   440,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   448,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   464,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   500,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   554,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   578,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   606,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   706,
+   24
+  ],
+  [
+   "ijkl",
+   730,
+   108
+  ],
+  [
+   "mdat",
+   838,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   846,
+   6
+  ],
+  [
+   852,
+   45
+  ],
+  [
+   897,
+   42
+  ],
+  [
+   939,
+   39
+  ],
+  [
+   978,
+   36
+  ],
+  [
+   1014,
+   33
+  ],
+  [
+   1047,
+   30
+  ],
+  [
+   1077,
+   27
+  ],
+  [
+   1104,
+   24
+  ],
+  [
+   1128,
+   20
+  ],
+  [
+   1148,
+   17
+  ],
+  [
+   1165,
+   14
+  ],
+  [
+   1179,
+   11
+  ],
+  [
+   1190,
+   8
+  ],
+  [
+   1198,
+   46
+  ],
+  [
+   1244,
+   43
+  ],
+  [
+   1287,
+   40
+  ],
+  [
+   1327,
+   37
+  ],
+  [
+   1364,
+   34
+  ],
+  [
+   1398,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ }
+}

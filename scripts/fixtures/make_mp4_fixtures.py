@@ -1016,7 +1016,7 @@ def chapters():
     })]
 
 
-def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None):
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
@@ -1029,9 +1029,10 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
 
     def fragment(sequence, chunk, decode_time, offset):
         def build(data_offset):
-            sizes = b"".join(u32(len(s)) for s in chunk)
-            trun = fullbox("trun", 0, 0x201, u32(len(chunk)) + struct.pack(">i", data_offset) + sizes)
-            traf = box("traf", b"", fullbox("tfhd", 0, 0x20000, u32(1)), fullbox("tfdt", 1, 0, u64(decode_time)), trun)
+            sizes = b"".join((u32(run_durations) if run_durations else b"") + u32(len(s)) for s in chunk)
+            trun = fullbox("trun", 0, 0x201 | (0x100 if run_durations else 0), u32(len(chunk)) + struct.pack(">i", data_offset) + sizes)
+            tfhd = fullbox("tfhd", 0, 0x20000 | (0x8 if tfhd_duration else 0), u32(1) + (u32(tfhd_duration) if tfhd_duration else b""))
+            traf = box("traf", b"", tfhd, fullbox("tfdt", 1, 0, u64(decode_time)), trun)
             return box("moof", b"", fullbox("mfhd", 0, 0, u32(sequence)), traf)
 
         moof_bytes, _ = write([build(0)], offset)
@@ -1040,7 +1041,7 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
 
     boxes = list(head)
     unit_rows = []
-    decode = 0
+    decode = decode_start
     for sequence, start in enumerate(range(0, 30, 10)):
         offset = len(write(boxes)[0])
         chunk = samples[start:start + 10]
@@ -1051,7 +1052,7 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
         for sample in chunk:
             unit_rows.append([position, len(sample)])
             position += len(sample)
-        decode += len(chunk) * 1024
+        decode += len(chunk) * (run_durations or tfhd_duration or 1024)
     mfra_body = fullbox("tfra", 1, 0, u32(1) + u32(0) + u32(1) + u64(0) + u64(len(write(head)[0])) + u8(1) + u8(1) + u8(1))
     tail = box("mfra", b"", mfra_body, fullbox("mfro", 0, 0, u32(0)))
     data, records = write(boxes + [tail])
@@ -1087,19 +1088,67 @@ def mp4_pack_gaps():
         "box-unknown-before-moov", "A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.",
         data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
 
+    # Several unknown boxes in a row (one with a 64-bit size) before moov, and one between moov and mdat.
+    data, records, offsets = movie([track], before=[box("abcd", bytes(7)), box("efgh", bytes(20), large=True)], between=[box("ijkl", bytes(100))])
+    out.append(hand_built(
+        "box-unknown-run", "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (with a 64-bit size) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+    data, records, offsets = movie([track], after=[box("abcd", bytes(7))])
+    out.append(hand_built(
+        "box-unknown-at-end", "A 15-byte top-level box of the unknown type abcd after mdat, ending exactly at the end of the file: it is skipped by its size, not reported as trailing data.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+    data, records, offsets = movie([track], after=[box("abcd", bytes(7))], trailer=b"TAG" + bytes(125))
+    out.append(hand_built(
+        "box-unknown-before-id3v1", "A 15-byte box of the unknown type abcd after mdat, then an ID3v1 tag at the end of the file: the box is skipped by its size and the tag is read as a tag.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=SKIP_ALL))
+    # A box of a known type that does not belong at the top level ends the run of boxes, as an unreadable one does.
+    data, records, offsets = movie([track], between=[track.trak([0], 1000)])
+    out.append(hand_built(
+        "box-trak-between-moov-mdat", "A trak box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.",
+        data, [r for r in records if r[0] == "ftyp" or r[0].startswith("moov")], stream_row, unit_list(offsets[0], samples, 10),
+        [["mp4.sample-outside-mdat", "lie outside every mdat box"], ["mp4.trailing-data", "after the last box"]]))
+    data, records, offsets = movie([track], between=[box("ilst", b"", text_item(b"\xa9nam", "Out of place"))])
+    out.append(hand_built(
+        "box-ilst-between-moov-mdat", "An ilst box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.",
+        data, [r for r in records if r[0] == "ftyp" or r[0].startswith("moov")], stream_row, unit_list(offsets[0], samples, 10),
+        [["mp4.sample-outside-mdat", "lie outside every mdat box"], ["mp4.trailing-data", "after the last box"]]))
+
+    # Empty edits: two at the start add up (0.25 s), one after the media does not count.
+    track_empty = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(100, -1), (150, -1), (464, 0)])
+    data, records, offsets = movie([track_empty])
+    out.append(hand_built(
+        "edit-list-leading-empty-two", "An edit list of two empty edits (0.1 s and 0.15 s) and then the media: the Start Offset is their sum, 11,025 samples.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Start Offset": "11025 samples"}, crosscheck=crosscheck))
+    track_empty = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(464, 0), (250, -1)])
+    data, records, offsets = movie([track_empty])
+    out.append(hand_built(
+        "edit-list-empty-after-media", "An edit list that plays the media and then an empty edit of 0.25 s: the empty edit is not at the start, so there is no Start Offset.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"}, crosscheck=crosscheck))
+
     # 0.25 s of empty edit, then the whole media (20,480 samples, 0.464 s; the movie's timescale is 1,000).
     track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(250, -1), (464, 0)])
     data, records, offsets = movie([track])
     out.append(hand_built(
-        "edit-list-leading-empty", "An edit list whose first edit is empty (media time -1) for 0.25 s and whose second plays the media from its start: the Gapless node states the leading empty time next to the edit list's other figures, and the decode holds the media's samples only.",
+        "edit-list-leading-empty", "An edit list whose first edit is empty (media time -1) for 0.25 s and whose second plays the media from its start: the Gapless node states the leading empty time as its Start Offset, next to the edit list's other figures, and the decode holds the media's samples only.",
         data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
-        fields={"MP4/moov/trak/Gapless/Leading Empty Time (Edit List)": "0.250 s", "MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"},
+        fields={"MP4/moov/trak/Gapless/Start Offset": "11025 samples", "MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"},
         crosscheck=crosscheck))
 
     # The media of a fragmented file is 30 samples of 1,024 (0.696 s); mdhd holds 0.
     out += fragmented("fragmented-edit-list", [(650, 1024)],
                       "A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.",
                       fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples"})
+    out += fragmented("fragmented-edit-tfhd-duration", [(1300, 1024)],
+                      "A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
+                      tfhd_duration=2048)
+    out += fragmented("fragmented-edit-run-durations", [(1300, 1024)],
+                      "A fragmented MP4 whose track runs give each sample a duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
+                      run_durations=2048)
+    out += fragmented("fragmented-edit-decode-time", [(650, 441000 + 1024)],
+                      "A fragmented MP4 whose track fragments start at a base media decode time of 441,000 (10 s) and whose edit list plays 0.65 s from 441,000 + 1,024: the media lasts to 471,720, so nothing is reported.",
+                      decode_start=441000)
     out += fragmented("fragmented-edit-beyond-media", [(800, 1024)],
                       "A fragmented MP4 whose edit list plays 0.8 s of media from sample 1,024, past the 0.696 s the track runs of its fragments add up to: the finding names the media's duration from the fragments, 30,720 units.",
                       findings=[["mp4.edit-beyond-media", "past the media's 30720"]])
@@ -1592,7 +1641,7 @@ def adts_fixtures():
 
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
