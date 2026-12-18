@@ -213,10 +213,16 @@ def ratios(a, b, shift, skip=0):
 # earlier) and the output differs by the noise's phase after the loss, at every position.
 RESTART = ("FFmpeg conceals the lost frame and the frames to its next SBR header and restarts its SBR state (noise index and smoothing) there, where the analyzer restarts it at the gap, so the noise's phase differs "
            "at every position after the loss")
+START_UP_RUN = 2048
 LOSSY = {
     "sbr-data-invalid.aac": (1, RESTART),
-    "sbr-past-fill.aac": (1, RESTART),
-    "sbr-header-recovered.aac": (1, RESTART),
+    "sbr-past-fill.aac": (1, "the same ratios as `sbr-data-invalid.aac`, so the same difference: " + RESTART),
+    # The good header after the lost frame restarts both decoders at the same frame: the runs on both sides of the loss agree (the first run's first 2,048 samples are FFmpeg's start-up, as START_UP says for the short
+    # parametric stereo files).
+    "sbr-header-recovered.aac": (2, ""),
+    "sbr-header-repeated-unbuildable.aac": (2, ""),
+    "sbr-ps-cut-before-header.aac": (1, "observed with FFmpeg 6.1.1: after the frame whose SBR data it cannot read its output is about 13 times quieter than the analyzer's (RMS 0.0012 against 0.0154 in the first channel); the cause is not identified"),
+    "sbr-two-elements.aac": (1, "observed with FFmpeg 6.1.1: after the lost block its output has the analyzer's level (RMS 0.0082 against 0.0077) and differs in every sample (0.8 of its RMS); the cause is not identified"),
 }
 
 
@@ -230,7 +236,7 @@ def run_ratios(a, b, runs, shift):
         start = offset
         stop = min(offset + length, len(b) - stream_shift)
         trim = min(TRIM, (stop - start) // 8)
-        start += trim
+        start += max(trim, START_UP_RUN if offset == 0 else 0)
         stop -= trim
         out.append(None if stop - start < 1024 else window_ratio(a, b, stream_shift, start, stop))
         offset += length
@@ -353,12 +359,14 @@ NOT_COMPARED = {
     "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",
     "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built, so the analyzer loses the header's frame, withholds the rest and writes no samples",
     "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
+    "sbr-first-and-last-invalid.aac": "observed with FFmpeg 6.1.1: its output is silent (RMS 1.7e-6) for the whole stream after the first frame, whose SBR header comes with data it cannot read (\"too many SBR envelopes in FIXFIX type SBR frame: 8\"), "
+                                      "while the analyzer decodes the frames between the lost first and last under the header the first carries; there is nothing to compare",
 }
 
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 180
+FILES_NOT_HE_AAC = 181
 
 
 def main():
@@ -433,8 +441,10 @@ def main():
                     problems.append(f"run {index} differs from FFmpeg's (ratios {[round(r, 4) for r in ratio]})")
                 elif index >= agree and max(ratio) <= args.max_ratio:
                     problems.append(f"run {index} agrees with FFmpeg's (ratios {[round(r, 4) for r in ratio]}), but LOSSY says it differs: remove the entry")
-            shown = ", ".join("short" if r is None else str([round(x, 4) for x in r]) for r in per_run)
-            print(f"{path.name}: runs at the stream's own shift, ratios {shown}; the runs after the first {agree} differ as listed: {reason}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
+            offsets = np.cumsum([0] + [length for _, length in runs])
+            level = ", ".join(f"{float(np.sqrt(np.mean(samples[o:o + n, 0] ** 2))):.4f}/{float(np.sqrt(np.mean(reference[p:p + n, 0] ** 2))):.4f}" for o, (p, n) in zip(offsets, runs))
+            shown = ", ".join("short" if r is None else str([round(x, 4) for x in r]) for r in per_run) + f" (RMS of the first channel, analyzer/FFmpeg: {level})"
+            print(f"{path.name}: runs at the stream's own shift, ratios {shown}{'; the runs after the first ' + str(agree) + ' differ as listed: ' + reason if reason else ''}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
             failures += 1 if problems else 0
             continue
         else:
