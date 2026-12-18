@@ -7,19 +7,19 @@ namespace Encspect.Formats.Wav;
 internal static class PcmRoute
 {
     // The coding of the first data chunk's samples, or null where there is none to describe: a coding that does not store samples as they are, a width that
-    // the coding does not have (the findings wav.float-bits and wav.companded-bits say so), a block alignment that is not the channels times the width, samples
+    // the coding does not have (the findings wav.float-bits and wav.companded-bits say so), a block alignment that states a wider slot for each channel than the width, samples
     // spread over the pieces of a wavl list, or samples that hold another stream (IEC 61937 bursts, DTS).
     public static PcmCoding? CodingOf(State s, WaveFormat format)
     {
-        if (s.Burst is not null || s.CarriedCodec is not null || s.Data is null || format.Channels < 1 || !IsWavlReadable(s))
+        if (s.Burst is not null || s.CarriedCodec is not null || s.Data is null || format.Channels < 1 || DataChunks.IsWideSlot(format) || !IsWavlReadable(s))
         {
             return null;
         }
 
-        // The block alignment is not taken: a file whose alignment is not the channels times the sample width (wav.block-align-mismatch) is read by the channels and the
+        // The block alignment is not taken, unless it states a wider slot (above): a file whose alignment is another multiple of the sample width (wav.block-align-mismatch) is read by the channels and the
         // container size, the figures every other part of the fmt chunk's layout states.
         PcmCoding? coding = WaveFormatRoutes.PcmCodingOf(format.CodingTag, format.Channels, format.Bits, 0, format.SampleRate, s.IsBigEndian, DataChunks.StreamLayout(format), out _);
-        return coding is { Encoding: PcmEncoding.ALaw or PcmEncoding.MuLaw } && s.WavlPieces.Count > 0 ? null : coding;
+        return coding is { Encoding: PcmEncoding.ALaw or PcmEncoding.MuLaw } && s.SilentSamples > 0 ? null : coding;
     }
 
     // Whether the audio is one data chunk with no silence, or the pieces of one wavl list (data and slnt chunks) that are whole sample frames: only then do the pieces
@@ -77,7 +77,7 @@ internal static class PcmRoute
     }
 
     // The pieces of a wavl list in file order: the bytes of each data chunk and the frames of silence of each slnt chunk, which a piece that is not whole sample frames
-    // would make out of step, so the list is then not decoded (wav.partial-sample-frame says so).
+    // would make out of step, so the list is then not decoded (wav.partial-sample-frame on that piece says so).
     private static StreamVerification? RunWavl(State s, WaveFormat format, PcmCoding coding, DataChunk data, long frameBytes)
     {
         long total = 0;

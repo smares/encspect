@@ -301,7 +301,7 @@ internal static class FormatChunk
             {
                 int stated = format.BlockAlign;
                 s.Findings.Add(Severity.Warning, "wav.block-align-mismatch", At("Block Alignment"), _ =>
-                    $"The block alignment is {Counts.Of(stated, "byte", "bytes")}, but {Counts.Of(format.Channels, "channel", "channels")} of {Counts.Of(format.Bits, "bit", "bits")} take {Counts.Of(expectedAlign, "byte", "bytes")} per sample frame; the samples are read by the channels and the sample size, not by the alignment.");
+                    $"The block alignment is {Counts.Of(stated, "byte", "bytes")}, but {Counts.Of(format.Channels, "channel", "channels")} of {Counts.Of(format.Bits, "bit", "bits")} take {Counts.Of(expectedAlign, "byte", "bytes")} per sample frame; {(DataChunks.IsWideSlot(format) ? "the alignment states a wider slot for each channel than the sample size, and no specification read says where a sample sits in it, so the samples are not decoded" : "the samples are read by the channels and the sample size, not by the alignment")}.");
             }
 
             Int128 expectedRate = (Int128)format.SampleRate * format.Channels * format.Bits / 8;

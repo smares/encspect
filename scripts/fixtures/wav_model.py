@@ -531,7 +531,8 @@ def manifest(data, extra_codec=None, base=0, carried=None):
     pcm = None
     if coding in LINEAR:
         # The sample frame of a linear coding is the channels times the container's sample width, whatever block alignment is stated.
-        align = fmt["channels"] * ((fmt["bits"] + 7) // 8) or fmt["align"]
+        # One whose alignment states a wider slot for each channel (24-bit samples in slots of 4 bytes) is the frame as the file states it, and its samples are not decoded.
+        align = fmt["align"] if is_wide_slot(fmt) else fmt["channels"] * ((fmt["bits"] + 7) // 8) or fmt["align"]
         samples = (chunk["length"] + wavl_bytes) // align + silent
         bits = (fmt["valid"] if fmt["tag"] == 0xFFFE and fmt["valid"] and fmt["valid"] <= fmt["bits"] else fmt["bits"]) or None
         codec = CODECS[coding]
@@ -560,6 +561,13 @@ def manifest(data, extra_codec=None, base=0, carried=None):
     return result
 
 
+def is_wide_slot(fmt):
+    width = (fmt["bits"] + 7) // 8
+    channels = fmt["channels"]
+    return (fmt["coding"] in LINEAR and channels > 0 and width > 0 and fmt["align"] > 0 and fmt["align"] % channels == 0
+            and fmt["align"] // channels > width)
+
+
 def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     """What the decoder "pcm" outputs for the first data chunk (pcm_model.decode), or None where no session is started: samples spread over a wavl list, a
     container that is not a whole number of bytes per sample frame (the block alignment must be the channels times the sample width), a float of other than
@@ -567,7 +575,7 @@ def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     coding = fmt["coding"]
     width = (fmt["bits"] + 7) // 8
     channels = fmt["channels"]
-    if width < 1 or channels < 1:
+    if width < 1 or channels < 1 or is_wide_slot(fmt):
         return None
     pieces, first_list = wavl_pieces(riff)
     if first_list is None and silent:
@@ -583,7 +591,7 @@ def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     else:
         return None
     if first_list is not None:
-        if kind in ("alaw", "mulaw"):
+        if kind in ("alaw", "mulaw") and silent:
             return None
         frame = width * channels
         body = b""

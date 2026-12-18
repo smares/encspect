@@ -5,12 +5,18 @@ namespace Encspect.Formats.Wav;
 // The data chunk and what follows from it: the checks over the whole file, the hand-over of the audio to a codec parser, and the stream.
 internal static class DataChunks
 {
+    // A linear format whose block alignment is a whole number of bytes for each channel, more than the sample size takes (24-bit samples in slots of 4 bytes). No
+    // specification read says where the sample sits in the wider slot, so such samples are not decoded.
+    public static bool IsWideSlot(WaveFormat format) =>
+        FormatTags.IsLinear(format.CodingTag) && format.Channels > 0 && format.BytesPerSample > 0 && format.BlockAlign > 0
+        && format.BlockAlign % format.Channels == 0 && format.BlockAlign / format.Channels > format.BytesPerSample;
+
     public static void Read(State s, Fields f, Node chunk, long length)
     {
         if (s.Data is not null && s.ListType == "wavl" && ReferenceEquals(s.WavlList, s.CurrentList))
         {
             s.WavlExtraBytes += length;
-            s.WavlPieces.Add(new WavlPiece(s.CurrentList!, f.Reader.Start, length, 0));
+            s.WavlPieces.Add(new WavlPiece(s.CurrentList!, f.Reader.Start, length, 0, chunk));
             return;
         }
 
@@ -29,7 +35,7 @@ internal static class DataChunks
         s.WavlList = s.ListType == "wavl" ? s.CurrentList : null;
         if (s.WavlList is not null)
         {
-            s.WavlPieces.Add(new WavlPiece(s.WavlList, f.Reader.Start, length, 0));
+            s.WavlPieces.Add(new WavlPiece(s.WavlList, f.Reader.Start, length, 0, chunk));
         }
 
         s.DataSize32 = s.ChunkSize32;
@@ -74,13 +80,28 @@ internal static class DataChunks
 
         long stored = data.Available + s.WavlExtraBytes;
         bool isLinear = FormatTags.IsLinear(coding);
-        // A linear coding's sample frame is the channels times the container's sample width; a block alignment that states another (wav.block-align-mismatch) is not taken.
-        long blockAlign = isLinear && format.BytesPerSample > 0 ? (long)format.Channels * format.BytesPerSample : format.BlockAlign > 0 ? format.BlockAlign : (long)format.Channels * format.BytesPerSample;
+        // A linear coding's sample frame is the channels times the container's sample width; a block alignment that states another (wav.block-align-mismatch) is not
+        // taken, except one that states a wider slot for each channel, which is the frame as the file states it (the samples are not decoded then, see IsWideSlot).
+        long blockAlign = isLinear && IsWideSlot(format) ? format.BlockAlign : isLinear && format.BytesPerSample > 0 ? (long)format.Channels * format.BytesPerSample : format.BlockAlign > 0 ? format.BlockAlign : (long)format.Channels * format.BytesPerSample;
         if (isLinear && blockAlign > 0 && stored % blockAlign != 0)
         {
             long partial = stored % blockAlign;
             s.Findings.Add(Severity.Warning, "wav.partial-sample-frame", data.Node, _ =>
                 $"The data chunk's {Counts.Of(stored, "byte", "bytes")} are not a whole number of sample frames of {Counts.Of(blockAlign, "byte", "bytes")}; {Counts.Of(partial, "byte", "bytes")} {(partial == 1 ? "is" : "are")} left over.");
+        }
+
+        if (isLinear && s.WavlList is not null && format.BytesPerSample > 0)
+        {
+            long frame = (long)format.Channels * format.BytesPerSample;
+            foreach (WavlPiece piece in s.WavlPieces)
+            {
+                if (piece.Chunk is { } pieceNode && piece.SilentFrames == 0 && piece.Length % frame != 0)
+                {
+                    long held = piece.Length;
+                    s.Findings.Add(Severity.Warning, "wav.partial-sample-frame", pieceNode, _ =>
+                        $"This data chunk of the wavl list holds {Counts.Of(held, "byte", "bytes")}, not a whole number of sample frames of {Counts.Of(frame, "byte", "bytes")}; the pieces of the list would be out of step, so the list is not decoded.");
+                }
+            }
         }
 
         long samples = isLinear && blockAlign > 0 ? (stored / blockAlign) + s.SilentSamples : s.FactNode is not null ? (long)Math.Min(s.FactSamples64, long.MaxValue) : 0;

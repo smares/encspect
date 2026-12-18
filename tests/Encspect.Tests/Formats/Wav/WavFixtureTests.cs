@@ -683,4 +683,30 @@ public class WavFixtureTests
         Assert.Equal("IMA ADPCM", stream.Codec);
         Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
     }
+
+    [Fact]
+    public void ASlotWiderThanTheSampleIsCountedButNotDecoded()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-pcm-24-bit-wide-slots.wav");
+        Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.Null(stream.Verification);
+    }
+
+    [Fact]
+    public void AWavlPieceThatIsNotWholeSampleFramesDrawsAFindingAndIsNotDecoded()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-wavl-list-odd-pieces.wav");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wav.partial-sample-frame");
+        Assert.Equal(2, finding.Count);
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
+
+    [Fact]
+    public void AWavlListOfALawWithoutSilenceIsDecoded()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("wav/built-wavl-list-a-law.wav").Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
 }

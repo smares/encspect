@@ -50,7 +50,7 @@ internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long B
 internal sealed record Ds64(ulong RiffSize, ulong DataSize, ulong SampleCount, Dictionary<string, ulong> Table);
 
 // One piece of the audio of a wavl list: the bytes of a data chunk (Start and Length in the file), or SilentFrames sample frames of silence (a slnt chunk).
-internal sealed record WavlPiece(Node List, long Start, long Length, long SilentFrames);
+internal sealed record WavlPiece(Node List, long Start, long Length, long SilentFrames, Node? Chunk = null);
 
 // The data chunk the stream is taken from: where its bytes are, how many the file holds, and what the header states.
 internal sealed record DataChunk(Node Node, long Start, long Available, ulong Stated, bool IsSizeUnknown);
