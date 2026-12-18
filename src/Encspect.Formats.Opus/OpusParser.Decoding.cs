@@ -248,7 +248,13 @@ public sealed partial class OpusParser
             return true;
         }
 
-        private IDecodeSession StartSession() => context.StartDecoding(CodecId, new DecodeSetup
+        private IDecodeSession StartSession()
+        {
+            _isRefused = _startRefusal is not null;
+            return StartSessionWith();
+        }
+
+        private IDecodeSession StartSessionWith() => context.StartDecoding(CodecId, new DecodeSetup
         {
             Stream = _parent,
             Channels = _head!.Channels,

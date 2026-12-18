@@ -943,6 +943,7 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
     sizes = [len(d) for i, (_, d, _) in enumerate(packets) if i not in cuts]  # the sizes and bitrates cover the packets handed over whole
     first_offset = offset = page_offset = last = None
     after_gap = False
+    shifted_from = None
     bitrates = []
     last_samples = 0
     for index, (_, data, _) in enumerate(packets):
@@ -999,10 +1000,14 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
                 first_offset = offset = page_offset = max(0, o) if is_end else o
             elif after_gap:
                 offset = page_offset = o
+                shifted_from = None
+            elif o != offset and not is_end and o == shifted_from:
+                offset, shifted_from = o, None
             elif o != offset and not is_end:
                 findings.append("opus.end-trimming-early" if o < offset else "opus.granule-inconsistent")
-                if o > offset:
-                    offset = o
+                shifted_from, offset = offset, o
+            else:
+                shifted_from = None
             if not is_end:
                 page_offset = o  # the end trimming measures the last page against the page before it
             after_gap = False
