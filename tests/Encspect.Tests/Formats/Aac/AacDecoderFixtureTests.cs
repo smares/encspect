@@ -124,10 +124,11 @@ public class AacDecoderFixtureTests
     }
 
     // The decoder decides implicit SBR on the blocks the report counts: the output has the samples the report states, the first block that counts deciding (a first frame
-    // that fails its CRC is no evidence).
+    // that fails its CRC is no evidence). The blocks with no SBR payload of a stream decided as HE-AAC are lost and not counted: the first block alone is written in the first, and the second
+    // has its first block and the three after the gap they leave withheld.
     [Theory]
-    [InlineData("aac/adts/sbr-in-first-block-only.aac", 10 * 2048)]
-    [InlineData("aac/adts/sbr-after-first-frame-failing-crc.aac", 10 * 2048)]
+    [InlineData("aac/adts/sbr-in-first-block-only.aac", 1 * 2048)]
+    [InlineData("aac/adts/sbr-after-first-frame-failing-crc.aac", 6 * 2048)]
     [InlineData("aac/adts/sbr-in-all-but-first-block.aac", 10 * 1024)]
     [InlineData("aac/adts/sbr-in-frames-failing-crc.aac", 12 * 1024)]
     public void TheDecoderDecidesOnTheBlocksTheReportCounts(string name, long samples)

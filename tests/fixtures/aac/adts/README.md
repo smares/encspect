@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 107.
-- With a manifest: 107, of which without a description: 0.
+- Fixtures: 108.
+- With a manifest: 108, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (107)
+## Origin not recorded (108)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -257,10 +257,10 @@ Back to the [index of the folders](../../README.md).
   - ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header): the first block decides, so the stream stays AAC LC at 22050 Hz, and most blocks disagree.
   - Alongside: [manifest](sbr-in-all-but-first-block.expected.json), [report](sbr-in-all-but-first-block.report.json), [decode golden](sbr-in-all-but-first-block.decode.json).
 - [`sbr-in-first-block-only.aac`](sbr-in-first-block-only.aac): AAC; origin not recorded.
-  - ADTS at 22050 Hz of ten channel pairs, the first block of ten followed by an SBR payload with an SBR header and no other holding any: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.
+  - ADTS at 22050 Hz of ten channel pairs, the first block of ten followed by an SBR payload with an SBR header and no other holding any: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree: the blocks with no payload are lost.
   - Alongside: [manifest](sbr-in-first-block-only.expected.json), [report](sbr-in-first-block-only.report.json), [decode golden](sbr-in-first-block-only.decode.json).
 - [`sbr-in-first-three-blocks.aac`](sbr-in-first-three-blocks.aac): AAC; origin not recorded.
-  - ADTS at 22050 Hz of ten channel pairs, the first three blocks of ten followed by an SBR payload (the first with an SBR header): the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.
+  - ADTS at 22050 Hz of ten channel pairs, the first three blocks of ten followed by an SBR payload (the first with an SBR header): the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree: the blocks with no payload are lost.
   - Alongside: [manifest](sbr-in-first-three-blocks.expected.json), [report](sbr-in-first-three-blocks.report.json), [decode golden](sbr-in-first-three-blocks.decode.json).
 - [`sbr-in-frames-failing-crc.aac`](sbr-in-frames-failing-crc.aac): AAC; origin not recorded.
   - Protected ADTS frames at 22050 Hz of twelve channel pairs followed by SBR data, every frame with a wrong CRC: their SBR data counts for nothing and the stream stays AAC LC.
@@ -283,6 +283,9 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-past-fill.aac`](sbr-past-fill.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth cut to half its length: its data runs past its fill element, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-past-fill.expected.json), [report](sbr-past-fill.report.json), [decode golden](sbr-past-fill.decode.json).
+- [`sbr-payload-missing.aac`](sbr-payload-missing.aac): AAC; origin not recorded.
+  - ADTS at 22050 Hz of twelve channel pairs, all but the seventh followed by an SBR payload (the first and the ninth with an SBR header): the seventh block has none, which 4.5.2.8.2.2 does not allow in a stream with SBR, so it is lost whole, and the frames after it are withheld.
+  - Alongside: [manifest](sbr-payload-missing.expected.json), [report](sbr-payload-missing.report.json), [decode golden](sbr-payload-missing.decode.json).
 - [`sbr-ps-cut-before-header.aac`](sbr-ps-cut-before-header.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.
   - Alongside: [manifest](sbr-ps-cut-before-header.expected.json), [report](sbr-ps-cut-before-header.report.json), [decode golden](sbr-ps-cut-before-header.decode.json).

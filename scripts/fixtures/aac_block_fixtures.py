@@ -1618,8 +1618,8 @@ def sbr_evidence():
         blocks = [pair(i, M.Element(M.FIL, payload=M.sbr_payload(counts, SBR_HEADER if i == 0 else None, pair=True)) if i in present else None) for i in range(10)]
         data, rows = concat(adts_frames(blocks, rate=core, channels=2))
         out.append(("adts", name, data, manifest(
-            f"ADTS at 22050 Hz of ten channel pairs, {text}: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.",
-            data, rows, [stream("HE-AAC", 2 * core, 2, "Stereo", 10 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(len(present), 10, "access unit")},
+            f"ADTS at 22050 Hz of ten channel pairs, {text}: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree: the blocks with no payload are lost.",
+            data, rows, [stream("HE-AAC", 2 * core, 2, "Stereo", 10 * 2048, ffprobe_profile="LC", lost_samples=(10 - len(present)) * 2048)], {"ADTS/Statistics/SBR": share(len(present), 10, "access unit")},
             [["aac.implicit-sbr", f"{len(present)} of 10 raw data blocks hold SBR data: the stream is HE-AAC"],
              ["aac.sbr-inconsistent", f"but {len(present)} of 10 raw data blocks hold SBR data; the first block that disagrees is raw data block {len(present) + 1}"]],
             skip={**skip, **ffmpeg_he}, rate=core)))
@@ -1639,7 +1639,7 @@ def sbr_evidence():
     out.append(("adts", "sbr-after-first-frame-failing-crc.aac", data, manifest(
         "Protected ADTS frames at 22050 Hz of ten channel pairs, the first with a wrong CRC and no SBR data and the others followed by an SBR payload: the "
         "first frame is no evidence, so the second block decides and the stream is HE-AAC at 44100 Hz.", data, rows,
-        [stream("HE-AAC", 2 * core, 2, "Stereo", 10 * 2048, ffprobe_profile="LC")], {"ADTS/Frame/CRC/Check": "mismatch"},
+        [stream("HE-AAC", 2 * core, 2, "Stereo", 10 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Frame/CRC/Check": "mismatch"},
         [["aac.crc-mismatch", "1 ADTS frame fails the CRC check"], ["aac.implicit-sbr", "9 of 9 raw data blocks hold SBR data: the stream is HE-AAC"]],
         skip={**skip, **ffmpeg_he, "ffprobe": "ffmpeg does not check ADTS CRCs, and its first block holds no SBR data.", "decode": "ffmpeg does not check ADTS CRCs, and its first block holds no SBR data."}, rate=core)))
     # SBR data after a coupling channel element: 4.5.2.8.2.2 puts an SBR element after each independently switched coupling channel element (id_aac ID_SCE,
@@ -2328,6 +2328,16 @@ def sbr_unusable_edges():
         [["aac.implicit-sbr", "11 of 11 raw data blocks hold SBR data: the stream is HE-AAC"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"],
          ["aac.codebook-reserved", "names codebook 12, which the specification reserves"]],
         skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
+    # A block with no SBR payload in the middle of a stream decoded with SBR: 4.5.2.8.2.2 puts a payload after every single channel and channel pair element, so the block is lost, as mp3PRO's block
+    # with a missing element is.
+    blocks = [block(i, None if i == 6 else M.sbr_payload(counts, good if i % 8 == 0 else None, pair=True)) for i in range(12)]
+    data, rows = concat(adts_frames(blocks, rate=core, channels=2))
+    out.append(("adts", "sbr-payload-missing.aac", data, manifest(
+        "ADTS at 22050 Hz of twelve channel pairs, all but the seventh followed by an SBR payload (the first and the ninth with an SBR header): the seventh block has none, which 4.5.2.8.2.2 does "
+        "not allow in a stream with SBR, so it is lost whole, and the frames after it are withheld.", data, rows,
+        [stream("HE-AAC", 2 * core, 2, "Stereo", 12 * 2048, ffprobe_profile="LC", lost_samples=2048)], {"ADTS/Statistics/SBR": share(11, 12, "access unit")},
+        [["aac.implicit-sbr", "11 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={**skip, "decode": "ffmpeg upsamples the block from the core, which the cross-check does not compare."}, rate=core)))
     return out
 
 

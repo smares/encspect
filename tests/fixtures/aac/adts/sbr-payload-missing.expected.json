@@ -1,0 +1,90 @@
+{
+ "description": "ADTS at 22050 Hz of twelve channel pairs, all but the seventh followed by an SBR payload (the first and the ninth with an SBR header): the seventh block has none, which 4.5.2.8.2.2 does not allow in a stream with SBR, so it is lost whole, and the frames after it are withheld.",
+ "length": 756,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 24576,
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "lost_samples": 2048
+  }
+ ],
+ "units": [
+  [
+   0,
+   66
+  ],
+  [
+   66,
+   64
+  ],
+  [
+   130,
+   64
+  ],
+  [
+   194,
+   65
+  ],
+  [
+   259,
+   65
+  ],
+  [
+   324,
+   65
+  ],
+  [
+   389,
+   47
+  ],
+  [
+   436,
+   64
+  ],
+  [
+   500,
+   66
+  ],
+  [
+   566,
+   63
+  ],
+  [
+   629,
+   63
+  ],
+  [
+   692,
+   64
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "11 access units (91.7%)"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "11 of 12 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg upsamples the block from the core, which the cross-check does not compare."
+  }
+ }
+}

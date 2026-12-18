@@ -39,6 +39,13 @@
                   "length": 484
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 18432,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 484
+                },
+                {
                   "name": "Duration",
                   "value": 0.46439909297052157,
                   "unit": "s",
@@ -4909,6 +4916,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 20480,
+        "lostSamples": 18432,
         "duration": 0.46439909297052157,
         "averageBitrate": 8.33765625,
         "isVbr": true,

@@ -142,6 +142,9 @@ internal static class BlockRecord
 
     // An SBR payload after a single channel, channel pair or LFE element: the evidence that makes an unsignaled stream HE-AAC (BlockResult.HasSbrEvidence).
     public const int BlockHasSbrEvidence = 8;
+
+    // A single channel or channel pair element with no SBR payload after it: a stream decoded with SBR loses the block.
+    public const int BlockMissingSbr = 16;
 }
 
 // The slots of the block being read, in an array of the reader's own that the block log copies into the buffers the session lends.

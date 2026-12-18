@@ -882,6 +882,7 @@ internal sealed partial class BlockReader
         // channel element (which is added to its targets before their SBR) or before any channel element has no AAC element to enhance: it is reported and not read or applied (decoders
         // differ on what they do with it; FAAC 2.0 and 2.1 write theirs after the LFE in 5.1).
         _hasSbrEvidence |= !misplaced;
+        _hasAnyPayload = true;
         Span<int> record = default;
         if (_store is not null && !misplaced && _lastChannelElement is 0 or 1 && _ics[0].Slot >= 0)
         {

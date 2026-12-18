@@ -48,6 +48,9 @@ internal sealed partial class BlockReader
 
     // Whether a payload of the block being read is one the decoder loses (SbrRecord.DecisionLost).
     private bool _blockSbrLost;
+    // Whether the block has a single channel or channel pair element and no SBR payload anywhere (4.5.2.8.2.2 puts one after each); a stream decoded with SBR loses such a block.
+    private bool _hasChannelElement;
+    private bool _hasAnyPayload;
 
     // AAC Main: per channel stream (by its number in its block) the frames in which each of the 30 predictor reset groups was used since it was last reset (ISO/IEC 13818-7 13.3.3).
     private readonly int[]? _groupActivity;
@@ -169,6 +172,8 @@ internal sealed partial class BlockReader
         _eldElements = 0;
         _elementIds = 0;
         _hasSbr = false;
+        _hasChannelElement = false;
+        _hasAnyPayload = false;
         _hasSbrEvidence = false;
         _hasSbrCrcFailure = false;
         _hasPs = false;
@@ -341,12 +346,24 @@ internal sealed partial class BlockReader
             }
         }
 
+        // A block with an element that has no SBR payload is one a stream decoded with SBR loses (docs/design/mp3pro.md, "Sharing with AAC's SBR"); the ER syntaxes put theirs elsewhere and are left out.
+        bool missingSbr = _tally is not null && !_setup.IsEr && _hasChannelElement && !_hasAnyPayload;
+        if (missingSbr)
+        {
+            _blockSbrLost = true;
+        }
+
         if (_store is not null)
         {
-            _store.Flags = (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);
+            _store.Flags = (missingSbr ? BlockRecord.BlockMissingSbr : 0) | (_hasSbr ? BlockRecord.BlockHasSbr : 0) | (_hasPs ? BlockRecord.BlockHasPs : 0) | (_hasCoupling ? BlockRecord.BlockHasCoupling : 0) | (_hasSbrEvidence ? BlockRecord.BlockHasSbrEvidence : 0);
         }
 
         return new BlockResult(true, bits.Original, Packed(), _hasSbr, _hasPs, null, _hasSbrEvidence, _hasSbrCrcFailure);
+    }
+
+    private void NoteSbrElement()
+    {
+        _hasChannelElement |= _lastChannelElement is 0 or 1;
     }
 
     private void CountDamaged()
@@ -387,6 +404,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = id;
             _lastChannelTag = tag;
+            NoteSbrElement();
             NoteAudioElement(tag);
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
             ChannelStream(ref bits, n, _ics[0], false, 0, "Channel", start + idBits + tagBits);
@@ -432,6 +450,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = 1;
             _lastChannelTag = tag;
+            NoteSbrElement();
             NoteAudioElement(tag);
             int mask = 0;
             int msStart = -1;

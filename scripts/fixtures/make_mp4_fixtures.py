@@ -98,13 +98,14 @@ def faad_line(label, channels, rate):
 
 
 def plain(name, description, config, layout, codec, rate, channels, mode, samples=None, output_rate=None, output_channels=None, frame=1024,
-          findings=(), fields=None, faad=None, chunk=10, timescale=None, ffprobe_channels=None, faad_channels=None, extra=(), skip=None, **options):
+          findings=(), fields=None, faad=None, chunk=10, timescale=None, ffprobe_channels=None, faad_channels=None, extra=(), skip=None, lost_all=False, **options):
     samples = samples or units(layout, 30)
     output_rate = output_rate or rate
     entry = aac_entry(config, rate, channels, extra=extra)
     track = Track(1, samples, rate, channels, entry, timescale=timescale, chunk=chunk)
     data, records, offsets = movie([track], **options)
-    entry = stream(codec, output_rate, output_channels or channels, mode, len(samples) * frame, vbr=True)
+    # Frames with no SBR payload in a stream signaled with SBR are lost (docs/design/mp3pro.md, "Sharing with AAC's SBR"): the signaling fixtures' frames are the core alone.
+    entry = stream(codec, output_rate, output_channels or channels, mode, len(samples) * frame, vbr=True, lost_samples=len(samples) * frame if lost_all else 0)
     if ffprobe_channels is not None:
         entry["ffprobe_channels"] = ffprobe_channels
     manifest = {
@@ -139,20 +140,20 @@ def he_aac_configs():
         plain("he-aac-hierarchical", "HE-AAC signaled hierarchically: audio object type 5, the output rate, then the AAC LC core at half the rate.",
               asc(2, 22050, 2, sbr=True, signaling="hierarchical", extension_rate=44100), "stereo", "HE-AAC", 22050, 2, "Stereo", output_rate=44100,
               frame=2048, fields={ASC + "/Audio Object Type": "5 (SBR)", ASC + "/Extension Sample Rate": "44100 Hz", ASC + "/Core Audio Object Type": "2 (AAC LC)"},
-              faad="LC AAC"),
+              lost_all=True, faad="LC AAC"),
         plain("he-aac-backward", "HE-AAC signaled backward compatibly: an AAC LC configuration followed by the sync extension 0x2B7 with SBR present.",
               asc(2, 22050, 2, sbr=True, signaling="backward", extension_rate=44100), "stereo", "HE-AAC", 22050, 2, "Stereo", output_rate=44100, frame=2048,
-              fields={ASC + "/Sync Extension": "SBR present", ASC + "/Sync Extension/Extension Sample Rate": "44100 Hz"}, faad="HE AAC"),
+              fields={ASC + "/Sync Extension": "SBR present", ASC + "/Sync Extension/Extension Sample Rate": "44100 Hz"}, lost_all=True, faad="HE AAC"),
         plain("he-aac-v2-hierarchical", "HE-AAC v2 signaled hierarchically: audio object type 29 over a mono AAC LC core.",
               asc(2, 22050, 1, sbr=True, ps=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC v2", 22050, 1, "Parametric stereo",
-              output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Audio Object Type": "29 (PS)"}, faad="LC AAC"),
+              output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Audio Object Type": "29 (PS)"}, lost_all=True, faad="LC AAC"),
         plain("he-aac-v2-backward", "HE-AAC v2 signaled backward compatibly: the sync extensions 0x2B7 (SBR) and 0x548 (PS) after a mono AAC LC configuration.",
               asc(2, 22050, 1, sbr=True, ps=True, signaling="backward", extension_rate=44100), "mono", "HE-AAC v2", 22050, 1, "Parametric stereo",
               output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Sync Extension": "SBR and PS present", ASC + "/Sync Extension/HasPs": "true"},
-              faad="HE AAC"),
+              lost_all=True, faad="HE AAC"),
         plain("he-aac-mono", "HE-AAC over a mono core, signaled hierarchically with object type 5: PS stays possible.",
               asc(2, 22050, 1, sbr=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC", 22050, 1, "Mono",
-              output_rate=44100, frame=2048, faad="LC AAC", ffprobe_channels=2, faad_channels=2),
+              output_rate=44100, frame=2048, lost_all=True, faad="LC AAC", ffprobe_channels=2, faad_channels=2),
         plain("pce-5-1", "AAC LC 5.1 at 48000 Hz whose channel configuration 0 leaves the layout to a program config element in the configuration.",
               asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "6 channels", samples=units("5.1", 20),
               fields={ASC + "/Channel Configuration": "0 (defined in a program config element)", ASC + "/Program Config Element": "6 channels",

@@ -74,6 +74,20 @@ public class AacUnusableSbrTests
         Assert.Equal([(0, 5), (9, 12)], Written(name));
     }
 
+    // 4.5.2.8.2.2 puts an SBR payload after every single channel and channel pair element: a block with none, in a stream decoded with SBR, is lost like one whose payload cannot be used.
+    [Fact]
+    public void ABlockWithNoSbrPayloadInAStreamWithSbrIsLost()
+    {
+        const string name = "sbr-payload-missing.aac";
+        StreamInfo stream = Measure(name);
+
+        Assert.Equal(Frame, stream.LostSamples);
+        Assert.Equal(Frame, stream.Measurements!.LostSamples);
+        Assert.Equal(3 * Frame, stream.Measurements!.WithheldByReason.AfterGap);
+        Assert.Equal([(0, 6), (10, 12)], Written(name));
+        Assert.Equal([11, 0, 0], Decisions(name));
+    }
+
     // Data that breaks a rule and data that runs past its fill element lose their frame; the three frames after it (the first frame that codes the envelopes across frequency and the two that
     // hold the filter banks' history) are withheld.
     [Theory]

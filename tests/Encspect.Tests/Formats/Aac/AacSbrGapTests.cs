@@ -86,10 +86,9 @@ public class AacSbrGapTests
         Assert.Equal(withheld, m.WithheldSamples);
     }
 
-    // The block whose SBR CRC fails is written and left out of the measurements; its own envelope values are not trusted, so it does not clear the flags that the blocks after it wait on, and they
-    // stay out until a block codes across frequency, then two blocks more.
+    // The first frame fails its ADTS CRC and holds no SBR payload, so the stream decoded with SBR loses it; the three blocks after the gap are withheld and the rest is written.
     [Fact]
-    public void ABlockThatFailsItsChecksumDoesNotClearItsOwnEnvelopeFlag()
+    public void AFirstBlockWithNoSbrPayloadIsLostAndTheThreeAfterItAreWithheld()
     {
         const string name = "adts/sbr-after-first-frame-failing-crc.aac";
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
@@ -98,6 +97,6 @@ public class AacSbrGapTests
         StreamMeasurements m = Analyzer.CreateDefault().Analyze(name, new MemoryStream(file), options).Streams.Single().Measurements!;
 
         Assert.Equal(12288, m.Samples);
-        Assert.Equal(8192, m.WithheldSamples);
+        Assert.Equal(6144, m.WithheldSamples);
     }
 }

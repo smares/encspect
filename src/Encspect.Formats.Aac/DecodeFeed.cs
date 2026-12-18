@@ -132,10 +132,10 @@ internal sealed class DecodeFeed
         }
 
         ReadOnlySpan<int> record = replaying ? (replay is null ? default : replay) : overflow ? default : _store.Seal();
-        if (_config.IsSbrSignaled && _config.Refusal is null && HasLostSbr(record))
+        if (_config.IsSbrSignaled && _config.Refusal is null && (HasLostSbr(record) || (!record.IsEmpty && (record[BlockRecord.BlockFlags] & BlockRecord.BlockMissingSbr) != 0)))
         {
             // Only a stream decoded with SBR has a stage that needs the payload.
-            // A payload that cannot be used makes the block a unit the decoder cannot decode: a gap, with the samples after it withheld (docs/design/mp3pro.md, "Sharing with AAC's SBR").
+            // A payload that cannot be used, or an element with none, makes the block a unit the decoder cannot decode: a gap, with the samples after it withheld (docs/design/mp3pro.md, "Sharing with AAC's SBR").
             Lose(frame, nodeName, node, first);
             return;
         }
