@@ -130,6 +130,13 @@ LIBOPUS_NOTHING = {
     "matroska/lacing-invalid.mka": "observed: libopus decodes nothing of FFmpeg's copy (the blocks' lacing headers do not add up), and the analyzer decodes the whole frames it can read",
 }
 
+# The files whose stream the analyzer refuses (decode.not-possible) where libopus decodes its packets one by one: a first audio page that is not the last and has a granule position
+# smaller than the samples up to it, which RFC 7845, section 4.5 makes invalid (opus.start-negative). The analyzer decodes no stream of such a file. A listed file the analyzer decodes, and an
+# unlisted one it refuses, fails the run.
+ANALYZER_REFUSES = {
+    "opus-start-negative.opus": "RFC 7845, section 4.5: the first audio page's granule position is smaller than its samples",
+}
+
 
 def ogg_crc(data):
     table = []
@@ -281,7 +288,7 @@ def main(argv=None):
     work.mkdir(parents=True, exist_ok=True)
     binary = opus_tool.build_pcm(work)
     failed = compared = 0
-    seen_refused, seen_no_audio, seen_nothing, seen_skipped = set(), set(), set(), set()
+    seen_refused, seen_no_audio, seen_nothing, seen_skipped, seen_refuses = set(), set(), set(), set(), set()
     with tempfile.TemporaryDirectory() as temporary:
         base = args.keep or pathlib.Path(temporary)
         base.mkdir(parents=True, exist_ok=True)
@@ -355,6 +362,10 @@ def main(argv=None):
                     notes.append(f"the container hands the analyzer no audio it can decode, which FFmpeg's copy does not show: {CONTAINER_NO_AUDIO[name]}")
                 else:
                     problems.append("the container hands the analyzer no audio it can decode, and the file is not in CONTAINER_NO_AUDIO")
+            elif not streams and name in ANALYZER_REFUSES:
+                seen_refuses.add(name)
+                print(f"ok   {name} (the analyzer refuses the stream, libopus decodes its packets: {ANALYZER_REFUSES[name]})")
+                continue
             elif not streams:
                 problems.append("the analyzer decodes no stream, libopus decodes one")
             else:
@@ -408,7 +419,7 @@ def main(argv=None):
                 print(f"ok   {name}" + (f" ({note})" if note else ""))
     if not args.files:
         for table, seen, what in ((REMUX_REFUSED, seen_refused, "FFmpeg copies the track"), (CONTAINER_NO_AUDIO, seen_no_audio, "the analyzer decodes it or it is not compared"),
-                                  (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
+                                  (LIBOPUS_NOTHING, seen_nothing, "libopus decodes it or it is not compared"), (ANALYZER_REFUSES, seen_refuses, "the analyzer decodes it"), ({n: 1 for n, e in EXPECTED.items() if e.get("skip")}, seen_skipped, "it is not an input")):
             for name in sorted(n for n in set(table) - seen if args.containers or "/" not in n):
                 print(f"FAIL {name}: listed as left out, and {what}: remove it")
                 failed += 1

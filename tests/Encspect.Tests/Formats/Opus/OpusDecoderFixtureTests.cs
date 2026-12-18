@@ -118,6 +118,8 @@ public class OpusDecoderFixtureTests
         }
     }
 
+    private static bool IsRefused(string name) => name is "ogg/opus-start-negative.opus" or "ogg/opus-granule-edges.opus";
+
     // A decoder fails no packet the parser walked: every packet whose framing is valid decodes, or is a gap the parser reported (a cut packet).
     [Theory]
     [MemberData(nameof(Names))]
@@ -129,6 +131,14 @@ public class OpusDecoderFixtureTests
         foreach (StreamInfo stream in report.Streams.Where(s => s.Codec == "Opus" && s.Verification is not null))
         {
             StreamVerification verification = stream.Verification!;
+            // A stream RFC 7845 (section 4.5) makes invalid is refused: the parse and its finding stay, and nothing is decoded.
+            if (verification.Decoding == DecodeStatus.NotPossible)
+            {
+                Assert.True(IsRefused(name));
+                Assert.Equal(0, verification.DecodedSamples);
+                continue;
+            }
+
             Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
             Assert.True(verification.IsLossy);
             Assert.Empty(verification.Checksums);

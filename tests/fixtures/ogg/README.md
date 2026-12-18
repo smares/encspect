@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 176.
-- With a manifest: 176, of which without a description: 151.
+- Fixtures: 177.
+- With a manifest: 177, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -257,7 +257,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (96)
+## Origin not recorded (97)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -388,6 +388,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-packets-corrupt.opus`](opus-packets-corrupt.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-packets-corrupt.expected.json), [report](opus-packets-corrupt.report.json), [decode golden](opus-packets-corrupt.decode.json).
+- [`opus-start-negative.opus`](opus-start-negative.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured (decode.not-possible).
+  - Alongside: [manifest](opus-start-negative.expected.json), [report](opus-start-negative.report.json), [decode golden](opus-start-negative.decode.json).
 - [`opus-stereo-cbr.opus`](opus-stereo-cbr.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-stereo-cbr.expected.json), [report](opus-stereo-cbr.report.json), [decode golden](opus-stereo-cbr.decode.json).

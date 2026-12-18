@@ -76,6 +76,21 @@ public class OpusTrimTests
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 
+    // RFC 7845, section 4.5: a first audio page that is not the last and starts before the stream makes the stream invalid. The parse and the warning stay; nothing is decoded or measured.
+    [Fact]
+    public void A_negative_start_is_refused_and_nothing_is_decoded_or_measured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "opus-start-negative.opus"));
+        StreamInfo info = AnalyzeBytes(file, out IReadOnlyList<Finding> findings);
+
+        Assert.Contains(findings, f => f.Code == "opus.start-negative");
+        Assert.Contains(findings, f => f.Code == "decode.not-possible" && f.Message.Contains("RFC 7845", StringComparison.Ordinal));
+        Assert.Equal(DecodeStatus.NotPossible, info.Verification!.Decoding);
+        Assert.Equal(0, info.Verification.DecodedSamples);
+        Assert.Equal(MeasurementStatus.NotPossible, info.Measurements!.Status);
+        Assert.Equal(0, info.Measurements.Samples);
+    }
+
     private static StreamInfo AnalyzeBytes(byte[] file, out IReadOnlyList<Finding> findings)
     {
         using var stream = new MemoryStream(file);
@@ -121,7 +136,9 @@ public class OpusTrimTests
             }
 
             bool isLast = start + length >= data.Length;
-            builder.Page(serial, isLast ? granule + lastGranuleDelta : granule, flags, [.. packets]);
+            // Each broken packet lasts 960 samples more than the one it replaces, which the granule positions follow so that the first page does not start before 0 (RFC 7845, section 4.5).
+            long shifted = granule > 0 ? granule + (brokenAudioPackets * 960L) : granule;
+            builder.Page(serial, isLast ? shifted + lastGranuleDelta : shifted, flags, [.. packets]);
             at = start;
         }
 
