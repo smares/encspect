@@ -349,6 +349,8 @@ public sealed partial class OggParser
                 _gap = true;
             }
 
+            // A page that fails its CRC lies inside a packet that is pending across it, whether or not it holds a segment: its segment table cannot be trusted to say it held no byte of it.
+            _failsChecksum |= failsCrc && _length > 0;
             int lastEnding = _runs.FindLastIndex(r => r is { Ends: true, Kind: RunKind.Packet });
             for (int r = 0; r < _runs.Count; r++)
             {

@@ -139,6 +139,7 @@ public sealed partial class OpusParser
             }
 
             _areWalkersStale = unreadable;
+            _waitedBytes += _session is null ? packet.Length : 0;
             _held.Enqueue(new HeldPacket(packet, index, !unreadable, restarts, first, samples, follows));
             _heldSamples += samples;
             while (_session is not null && _held.Count > _holdFrames && _heldSamples - _held.Peek().Samples >= HoldSamples)
@@ -261,7 +262,11 @@ public sealed partial class OpusParser
         // section 4.5 makes invalid is refused before any of them is decoded.
         private const int StartWaitPackets = 4096;
 
-        private bool IsStartKnown => _isContained || _firstOffset is not null || _held.Count >= StartWaitPackets;
+        private const int StartWaitBytes = 1 << 20;
+
+        private long _waitedBytes;
+
+        private bool IsStartKnown => _isContained || _firstOffset is not null || _held.Count >= StartWaitPackets || _waitedBytes >= StartWaitBytes;
 
         // The leading trim is stated once, before the first packet; the end trimming where the stream's end is known (FinishDecoding).
         private void FeedOldest()

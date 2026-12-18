@@ -1,11 +1,11 @@
 {
  "description": "An Opus stream of 20 ms packets with one code 3 packet that declares no frames. It lasts no time in the decoders' count, but the pages' granule positions after it count its 20 ms; the end trimming of the last page is measured against the page before it and applies.",
- "length": 5818,
+ "length": 5926,
  "regions": [
   {
    "name": "Ogg",
    "offset": 0,
-   "length": 5818
+   "length": 5926
   }
  ],
  "pages": [
@@ -32,39 +32,79 @@
   {
    "name": "Page",
    "offset": 129,
-   "length": 1447,
+   "length": 737,
    "serial": 252641346,
    "sequence": 2,
+   "granule": 4800,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 866,
+   "length": 737,
+   "serial": 252641346,
+   "sequence": 3,
    "granule": 9600,
    "flags": 0,
    "crc_ok": true
   },
   {
    "name": "Page",
-   "offset": 1576,
-   "length": 1447,
+   "offset": 1603,
+   "length": 737,
    "serial": 252641346,
-   "sequence": 3,
+   "sequence": 4,
+   "granule": 14400,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 2340,
+   "length": 737,
+   "serial": 252641346,
+   "sequence": 5,
    "granule": 19200,
    "flags": 0,
    "crc_ok": true
   },
   {
    "name": "Page",
-   "offset": 3023,
-   "length": 1348,
+   "offset": 3077,
+   "length": 638,
    "serial": 252641346,
-   "sequence": 4,
+   "sequence": 6,
+   "granule": 24000,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3715,
+   "length": 737,
+   "serial": 252641346,
+   "sequence": 7,
    "granule": 28800,
    "flags": 0,
    "crc_ok": true
   },
   {
    "name": "Page",
-   "offset": 4371,
-   "length": 1447,
+   "offset": 4452,
+   "length": 737,
    "serial": 252641346,
-   "sequence": 5,
+   "sequence": 8,
+   "granule": 33600,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 5189,
+   "length": 737,
+   "serial": 252641346,
+   "sequence": 9,
    "granule": 37752,
    "flags": 4,
    "crc_ok": true
@@ -75,7 +115,7 @@
    "serial": "0x0F0F0042",
    "codec": "Opus",
    "link": 1,
-   "pages": 6,
+   "pages": 10,
    "packets": 42,
    "has_eos": true,
    "opus": {
@@ -97,163 +137,163 @@
     },
     "packets": [
      [
-      166,
+      161,
       141
      ],
      [
-      307,
+      302,
       141
      ],
      [
-      448,
+      443,
       141
      ],
      [
-      589,
+      584,
       141
      ],
      [
-      730,
+      725,
       141
      ],
      [
-      871,
+      898,
       141
      ],
      [
-      1012,
+      1039,
       141
      ],
      [
-      1153,
+      1180,
       141
      ],
      [
-      1294,
+      1321,
       141
      ],
      [
-      1435,
+      1462,
       141
      ],
      [
-      1613,
+      1635,
       141
      ],
      [
-      1754,
+      1776,
       141
      ],
      [
-      1895,
+      1917,
       141
      ],
      [
-      2036,
+      2058,
       141
      ],
      [
-      2177,
+      2199,
       141
      ],
      [
-      2318,
+      2372,
       141
      ],
      [
-      2459,
+      2513,
       141
      ],
      [
-      2600,
+      2654,
       141
      ],
      [
-      2741,
+      2795,
       141
      ],
      [
-      2882,
+      2936,
       141
      ],
      [
-      3060,
+      3109,
       42
      ],
      [
-      3102,
+      3151,
       141
      ],
      [
-      3243,
+      3292,
       141
      ],
      [
-      3384,
+      3433,
       141
      ],
      [
-      3525,
+      3574,
       141
      ],
      [
-      3666,
+      3747,
       141
      ],
      [
-      3807,
+      3888,
       141
      ],
      [
-      3948,
+      4029,
       141
      ],
      [
-      4089,
+      4170,
       141
      ],
      [
-      4230,
+      4311,
       141
      ],
      [
-      4408,
+      4484,
       141
      ],
      [
-      4549,
+      4625,
       141
      ],
      [
-      4690,
+      4766,
       141
      ],
      [
-      4831,
+      4907,
       141
      ],
      [
-      4972,
+      5048,
       141
      ],
      [
-      5113,
+      5221,
       141
      ],
      [
-      5254,
+      5362,
       141
      ],
      [
-      5395,
+      5503,
       141
      ],
      [
-      5536,
+      5644,
       141
      ],
      [
-      5677,
+      5785,
       141
      ]
     ],
@@ -640,7 +680,7 @@
   },
   {
    "code": "opus.granule-inconsistent",
-   "contains": "does not match the samples"
+   "contains": "1 granule position does not match the samples"
   }
  ],
  "crosscheck": {

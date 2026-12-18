@@ -575,6 +575,12 @@ public sealed partial class OpusParser
                 return;
             }
 
+            // A page whose CRC fails is not trusted to say where the stream starts: libogg drops it, so the start is judged on the first page that passes.
+            if (packet.FailsChecksum && _firstOffset is null)
+            {
+                return;
+            }
+
             long offset = position - _decoded;
             if (_firstOffset is null)
             {
@@ -603,6 +609,8 @@ public sealed partial class OpusParser
                 {
                     _findings.Add(Severity.Warning, "opus.granule-inconsistent", field, count =>
                         $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected} (RFC 7845, section 4).");
+                    // A shift is reported once: the pages after it are measured against the new offset, as libopusfile anchors each page on its own position.
+                    _offset = offset;
                 }
             }
 

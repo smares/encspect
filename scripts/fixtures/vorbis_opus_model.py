@@ -1001,6 +1001,8 @@ def opus_expectations(head, packets, positions, gaps=(), cuts=()):
                 offset = page_offset = o
             elif o != offset and not is_end:
                 findings.append("opus.end-trimming-early" if o < offset else "opus.granule-inconsistent")
+                if o > offset:
+                    offset = o
             if not is_end:
                 page_offset = o  # the end trimming measures the last page against the page before it
             after_gap = False

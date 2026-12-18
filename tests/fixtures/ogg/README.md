@@ -6,8 +6,8 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 177.
-- With a manifest: 177, of which without a description: 151.
+- Fixtures: 179.
+- With a manifest: 179, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
@@ -257,7 +257,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-speexenc-wb-vbr.expected.json), [report](external-speexenc-wb-vbr.report.json), [decode golden](external-speexenc-wb-vbr.decode.json).
 
-## Origin not recorded (97)
+## Origin not recorded (99)
 
 - [`bad-crc.spx`](bad-crc.spx): Ogg Speex; origin not recorded.
   - No description yet.
@@ -358,6 +358,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-empty-first-frame.opus`](opus-empty-first-frame.opus): Ogg Opus; origin not recorded.
   - A mono Opus stream of 20 ms packets with two packets whose first frame holds no data: six frames of 20 ms and 48 frames of 2.5 ms. The empty frame and the 80 ms after it are withheld, and the frames of the same packet after that span are written.
   - Alongside: [manifest](opus-empty-first-frame.expected.json), [report](opus-empty-first-frame.report.json), [decode golden](opus-empty-first-frame.decode.json).
+- [`opus-empty-page-bad-crc.opus`](opus-empty-page-bad-crc.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet, the first of which fails its CRC. The packet that continues across that page is flagged as one on a page that fails its CRC, as if the page held bytes of it: it is decoded and written, and its output is withheld from the measurements.
+  - Alongside: [manifest](opus-empty-page-bad-crc.expected.json).
 - [`opus-empty-pages-between.opus`](opus-empty-pages-between.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose packets of 700 bytes span pages, with 13 pages of no segments between the pages of a packet. An empty page changes nothing: the packets continue across it, none is lost and no continuation finding is raised.
   - Alongside: [manifest](opus-empty-pages-between.expected.json), [report](opus-empty-pages-between.report.json), [decode golden](opus-empty-pages-between.decode.json).
@@ -391,6 +394,9 @@ Back to the [index of the folders](../README.md).
 - [`opus-start-negative.opus`](opus-start-negative.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured (decode.not-possible).
   - Alongside: [manifest](opus-start-negative.expected.json), [report](opus-start-negative.report.json), [decode golden](opus-start-negative.decode.json).
+- [`opus-start-negative-crc-failed.opus`](opus-start-negative-crc-failed.opus): Ogg Opus; origin not recorded.
+  - An Opus stream whose first audio page has a granule position smaller than its samples and fails its CRC. A page that fails its CRC does not say where the stream starts: the start is judged on the first page that passes, which is consistent, so the stream is decoded (the page's output is withheld from the measurements).
+  - Alongside: [manifest](opus-start-negative-crc-failed.expected.json).
 - [`opus-stereo-cbr.opus`](opus-stereo-cbr.opus): Ogg Opus; origin not recorded.
   - No description yet.
   - Alongside: [manifest](opus-stereo-cbr.expected.json), [report](opus-stereo-cbr.report.json), [decode golden](opus-stereo-cbr.decode.json).
