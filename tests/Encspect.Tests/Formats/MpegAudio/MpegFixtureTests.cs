@@ -316,13 +316,19 @@ public class MpegFixtureTests
             }
         }
 
+        // A stream whose frames are unprotected but for a few (the mp3PRO fixture with a failed core CRC-16) lists their indexes.
+        HashSet<int> protectedFrames = encoder.TryGetProperty("protected_frames", out JsonElement listed) ? listed.EnumerateArray().Select(e => e.GetInt32()).ToHashSet() : [];
+        int index = 0;
         foreach (Node frame in audioFrames)
         {
-            foreach ((string path, string value) in expected)
+            foreach ((string path, string expectedValue) in expected)
             {
+                string value = path == "Header/IsProtected" && protectedFrames.Contains(index) ? "true" : expectedValue;
                 string? actual = Fixtures.Resolve(frame, path).FirstOrDefault()?.Value?.ToString();
                 Assert.True(value == actual, $"Frame at {frame.Offset}, field {path}: \"{actual}\", expected \"{value}\"");
             }
+
+            index++;
 
             // A free-format frame also shows the bitrate its length gives; a fixed-bitrate one has no such node.
             string? computed = Fixtures.Resolve(frame, "Computed Bitrate").FirstOrDefault()?.Value?.ToString();

@@ -255,7 +255,7 @@ def joined_to_stereo(count):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -274,6 +274,7 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "copyright": False,
         "emphasis": "None",
     }
+    encoder.update(encoder_extra or {})
     if first_mono:
         encoder["channel_mode"] = "Mono"
     if joined_mono:
@@ -388,11 +389,12 @@ def main():
         codes = [f"mpeg-audio.mp3pro-{c}" for c in fixture["codes"]]
         write(PREFIX + fixture["name"], data, manifest(data, frames, description, changes, codes[0] if codes else ("mpeg-audio.mp3pro" if keeps else None), codes[1:] + (["mpeg-audio.mp3pro"] if keeps else []), keeps))
     data, frames = core_crc_fails()
+    core_crc_encoder = {"protected_frames": [CORE_CRC_FRAME]}
     change = f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
     description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
                    "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). "
                    "The mp3PRO element of the next frame codes across frequency, so the band replication's own span after a failed checksum ends there, and the core's dependent span reaches three frames after the frame.")
-    write(PREFIX + "core-crc-fails", data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected and its CRC-16 wrong."))
+    write(PREFIX + "core-crc-fails", data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
