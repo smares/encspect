@@ -15,7 +15,7 @@ public class Mp3ProDecoderTests
     [Fact]
     public void A_stereo_stream_that_turns_mono_keeps_two_channels_and_decodes_every_frame()
     {
-        (Report report, VorbisStreams.RecordingSink sink) = Decode("mono-after-stereo");
+        (Report report, VorbisStreams.RecordingSink sink) = Decode("channels-changed");
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.NotEmpty(sink.Blocks);

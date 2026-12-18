@@ -177,7 +177,7 @@ EXPLAINED = {
                   "is the square root of 2 times the analyzer's to a largest difference of 5e-7 (in frame 103, the loudest), and frame 24, whose output also holds the overlap of the last mono block, differs by 0.004"
     },
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
-    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": {"ffmpeg": R5},
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -293,7 +293,7 @@ MINIMP3_NOTHING = {
     "trailing-garbage.mp3": "observed: minimp3 lists one skipped region as long as the file and no decoded frame, with 50 bytes that are neither a frame nor a tag after the frames",
     "derived-nero-rom-mp3pro-cbr64-stereo-after-mono.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
-    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "mpeg25-layer2-mono.mp2": "MPEG 2.5 is defined for Layer III only, and minimp3 takes no Layer II frame of it",
 }
 
@@ -415,7 +415,7 @@ FFMPEG_RANGES = {
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[98496, 101952], [103104, 108288], [110592, 114048], [115200, 120384]],
     "derived-nero-rom-mp3pro-cbr64-stereo-after-mono.mp3": [[13824, 14976], [25920, 59904]],
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": [[46080, 48960], [52416, 54144]],
-    "derived-nero-rom-mp3pro-cbr64-mono-after-stereo.mp3": [[46080, 47232], [58176, 59904]],
+    "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": [[46080, 47232], [58176, 59904]],
     "external-plugger-pro-cbr.mp3": [[52992, 54720]],
     "external-plugger-cbr.mp3": [[43776, 45504], [70848, 71424]],
     "external-plugger-original.mp3": [[43776, 45504], [70848, 71424]],

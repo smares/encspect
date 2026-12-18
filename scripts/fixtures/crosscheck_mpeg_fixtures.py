@@ -1589,7 +1589,7 @@ MEDIAINFO_LONE = ("MediaInfo takes a single frame for a stream where it ends exa
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
 MEDIAINFO_READS_OTHERWISE = {
     "mp3pro/derived-nero-rom-mp3pro-cbr64-stereo-after-mono": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, stereo, and the analyzer the stream's first audio frame's, mono"},
-    "mp3pro/derived-nero-rom-mp3pro-cbr64-mono-after-stereo": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, stereo"},
+    "mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, stereo"},
     "mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, stereo"},
     "mpeg-audio/lone-frame-overflow": {"format": MEDIAINFO_LONE},
     "mpeg-audio/lone-frames-forbidden-allocation": {"format": MEDIAINFO_LONE},
