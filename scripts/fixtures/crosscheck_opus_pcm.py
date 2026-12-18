@@ -53,6 +53,8 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 #   80 ms after it (decision 5 of docs/design/lossy-decoders.md) and decodes the next frames on a fresh state, whose energy prediction (CELT) and filters (SILK) have not
 #   converged to libopus's in the 1,920 samples that follow the withheld span before the next frame of no bytes: the largest difference there is 1.9e-3 of full scale.
 #
+# - opus-empty-page-bad-crc.opus and opus-start-negative-crc-failed.opus: libogg drops a page that fails its CRC and the packets that were pending across it or that it holds, which the analyzer decodes
+#   and writes (and withholds from the measurements, docs/design/damaged-units.md); the positions are the analyzer's alone, the rest equals libopus's.
 # - opus-empty-first-frame.opus and opus-multistream-empty-frames.opus: the same, for packets whose first frame (or, in the second, one frame of each stream) holds no data; the
 #   frames of a packet after the withheld span are written, and they and the packets that follow are excluded for as long as the difference is outside the bound (largest 1.2e-3 right after the span). The tail
 #   frames the fix writes lie inside these ranges and are not compared by value, because libopus conceals where the analyzer starts over; their presence is pinned all the same, since a
@@ -72,6 +74,8 @@ EXPECTED = {
     "matroska/size-past-parent.mka": {"analyzer": [], "reference": [], "skip": "an element whose size runs past its parent: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "matroska/block-group-damaged.mka": {"analyzer": [], "reference": [], "skip": "a damaged block group: FFmpeg's demuxer reads other blocks than the analyzer, so the packets differ"},
     "opus-empty-first-frame.opus": {"analyzer": [], "reference": [[9600, 14400], [24960, 28920]], "exclude": ["14400:19200", "28920:32760"]},
+    "opus-empty-page-bad-crc.opus": {"analyzer": [[27840, 28800]], "reference": []},
+    "opus-start-negative-crc-failed.opus": {"analyzer": [[9600, 19200]], "reference": []},
     "opus-multistream-empty-frames.opus": {"analyzer": [], "reference": [[9600, 15360]], "exclude": ["15360:20160"]},
     "external-libopus-mono-silk-dtx.opus": {"analyzer": [], "reference": [], "skip": "the analyzer starts over at each frame of no data where libopus conceals and goes on with the state concealment leaves: the samples differ for the whole burst after each span (up to 0.074 of full scale in this file, 69,077 samples), and the comparison that holds is the one against libopus reset at each such frame (RESET_COMPARED), bit for bit"},
     "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},

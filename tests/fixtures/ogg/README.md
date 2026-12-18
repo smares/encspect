@@ -93,7 +93,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-libopus-mono-silk-60ms-fec.expected.json), [report](external-libopus-mono-silk-60ms-fec.report.json), [decode golden](external-libopus-mono-silk-60ms-fec.decode.json).
 - [`external-libopus-mono-silk-dtx.opus`](external-libopus-mono-silk-dtx.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.
-  - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json).
+  - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json), [report](external-libopus-mono-silk-dtx.report.json), [decode golden](external-libopus-mono-silk-dtx.decode.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
