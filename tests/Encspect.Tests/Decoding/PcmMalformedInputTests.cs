@@ -163,22 +163,35 @@ public class PcmMalformedInputTests
         Assert.Equal(1000, stream.Measurements!.Samples);
     }
 
+    // The samples are read by the channels and the sample width, whatever block alignment the header states (wav.block-align-mismatch says so).
     [Theory]
-    [InlineData(1, 2, 8, 100)]
-    [InlineData(1, 1, 16, 7)]
-    public void ABlockAlignmentThatDisagreesWithTheChannelsAndWidthStartsNoSession(ushort tag, ushort channels, ushort bits, ushort align)
+    [InlineData(1, 2, 8, 100, 500)]
+    [InlineData(1, 1, 16, 7, 500)]
+    public void ABlockAlignmentThatDisagreesWithTheChannelsAndWidthIsNotTaken(ushort tag, ushort channels, ushort bits, ushort align, int frames)
     {
         Report report = Analyze("align.wav", Wav(tag, channels, 44100, align, bits, Noise(1000)));
 
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Null(stream.Verification);
-        Assert.Null(stream.Measurements);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(frames, stream.Verification.DecodedSamples);
+        Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
+    }
+
+    [Fact]
+    public void IntegersOf64BitsAreDecodedAsTheirTop32Bits()
+    {
+        Report report = Analyze("wide64.wav", Wav(1, 2, 44100, 16, 64, Noise(1000)));
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(62, stream.Verification.DecodedSamples);
+        Assert.Equal(MeasurementStatus.Complete, stream.Measurements!.Status);
     }
 
     [Theory]
     [InlineData(40, 10)]
-    [InlineData(64, 16)]
-    public void IntegersWiderThan32BitsAreNotDecoded(ushort bits, ushort align)
+    [InlineData(48, 12)]
+    public void IntegersOfAWidthTheDecoderDoesNotReadAreNotDecoded(ushort bits, ushort align)
     {
         Report report = Analyze("wide.wav", Wav(1, 2, 44100, align, bits, Noise(1000)));
 
