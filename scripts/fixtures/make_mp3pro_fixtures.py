@@ -398,7 +398,7 @@ def main():
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
-    write(PREFIX + "channels-changed", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True, note="Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.", first_mono=True))
+    write(PREFIX + "stereo-after-mono", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro-channels-changed", ["mpeg-audio.mp3pro", "mpeg-audio.channel-mode-changed"], True, True, note="Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.", first_mono=True))
     data, frames = joined(0, 24)
     change = "frames 80 on (counting from 0): the audio of Nero's mp3PRO mono 32 kbps file (external-nero-rom-mp3pro-mono-cbr32.mp3) instead of the source's"
     description = "The first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), then 24 frames of Nero's mp3PRO mono 32 kbps file from its first frame, so that the core turns from stereo to mono mid-stream: the decoder keeps its two channels and applies each mono element to both."

@@ -71,7 +71,7 @@ public class Mp3ProDecoderTests
     // The core stage of the mp3PRO decoder (FrameDecoder.DecodeCore) must give, frame by frame, what MpegDecoder writes for the same frames, de-emphasis included.
     [Theory]
     [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]
-    [InlineData("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed.mp3")]
+    [InlineData("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-stereo-after-mono.mp3")]
     [InlineData("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-gap-span.mp3")]
     public void The_core_stage_equals_the_plain_decoders_output(string name) => CompareCore(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name)), name);
 
