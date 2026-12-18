@@ -7,7 +7,7 @@ MP4, M4A, M4B, 3GP and QuickTime files.
 Box by box:
 
 - every box's header;
-- top-level boxes of a type the parser does not know, which are skipped by their size as ISO/IEC 14496-12 4.2 has it, and shown as unread boxes: a box counts as one of the run of top-level boxes when its type is four printable characters, its size fits the file and what follows it is the end of the file or a known box (a trailing tag, whose first four bytes read as a size far beyond the file, is never taken for one);
+- top-level boxes of a type the parser does not know, which are skipped by their size as ISO/IEC 14496-12 4.2 has it, and shown as unread boxes: a box counts as one of the run of top-level boxes when its type is four printable characters, its size fits the file and a box of a known type follows it, directly or after more such boxes (the bytes after the last known box stay trailing data, so a tag, whose first four bytes read as a size far beyond the file, or a box at the end of the file is never taken for one);
 - the movie, track and media headers;
 - sample descriptions, with their esds box and QuickTime's sound descriptions;
 - the sample tables, edit lists, roll groups and movie fragments;

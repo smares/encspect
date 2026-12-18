@@ -21,8 +21,8 @@ public sealed partial class Mp4Parser : IFormatParser
     ];
 
     // A top-level box of a type that ISO/IEC 14496-12 4.2 leaves to the reader to skip by its size counts as a box of the run when its type is four printable
-    // characters, its size fits the file and what follows it is the end of the file or another such box, so a trailing tag (whose first four bytes
-    // read as a size far beyond the file) is never taken for one.
+    // characters, its size fits the file and a box of a known type follows it (or another such box, then one), so trailing bytes such as a tag (whose first four
+    // bytes read as a size far beyond the file) or a misplaced box at the end of the file stay trailing data.
     private static bool IsTopLevelBox(ByteReader reader, BoxHeader header)
     {
         if (TopLevel.Contains(header.Type))
@@ -40,7 +40,8 @@ public sealed partial class Mp4Parser : IFormatParser
 
             if (box.End == reader.End)
             {
-                return true;
+                // Nothing known follows: the bytes may be a misplaced box of a known type or a tag, which stay trailing data.
+                return false;
             }
 
             if (ReadHeader(reader, box.End, reader.End) is not { } next)
