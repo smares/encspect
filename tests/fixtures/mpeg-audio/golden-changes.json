@@ -1,72 +1,218 @@
 {
  "goldens": [
-  "tests/fixtures/mpeg-audio/concatenated-files.decode.json",
-  "tests/fixtures/mpeg-audio/cut-frame-stream-change.decode.json",
-  "tests/fixtures/mpeg-audio/damaged-bitrate.decode.json",
-  "tests/fixtures/mpeg-audio/damaged-units/external-lame-crc-crc-changed.decode.json",
-  "tests/fixtures/mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.decode.json",
-  "tests/fixtures/mpeg-audio/damaged-units/layer1-crc-changed.decode.json",
-  "tests/fixtures/mpeg-audio/external-8hz-48k.decode.json",
-  "tests/fixtures/mpeg-audio/external-8hz-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-8hz-flags.decode.json",
-  "tests/fixtures/mpeg-audio/external-8hz-mono.decode.json",
-  "tests/fixtures/mpeg-audio/external-blade080-stereo.decode.json",
-  "tests/fixtures/mpeg-audio/external-blade082-stereo.decode.json",
-  "tests/fixtures/mpeg-audio/external-fhg-acm19-mono-16k.decode.json",
-  "tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame320w-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame320w-vbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame334w-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame357w-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame357w-vbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame370w-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-lame370w-vbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-m3e-48k.decode.json",
-  "tests/fixtures/mpeg-audio/external-m3e-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-m3e-mono.decode.json",
-  "tests/fixtures/mpeg-audio/external-m3e-vbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-m3e-vbr4.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-48k.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-flags.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-mono.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-original.decode.json",
-  "tests/fixtures/mpeg-audio/external-plugger-pro-cbr.decode.json",
-  "tests/fixtures/mpeg-audio/external-shine-joint.decode.json",
-  "tests/fixtures/mpeg-audio/external-shine-music.decode.json",
-  "tests/fixtures/mpeg-audio/layer2/crc-mismatch.decode.json",
-  "tests/fixtures/mpeg-audio/layer2/free-format-44100-crc-mismatch.decode.json",
-  "tests/fixtures/mpeg-audio/layer2/mc-crc-mismatch.decode.json",
-  "tests/fixtures/mpeg-audio/layer2/mc-too-long.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/derived-lame370-cbr-copyright.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/main-data-overflow.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-across-gap.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-before-stream-later.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-cut-start.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-free-to-fixed.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-splice.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/reservoir-stream-change.decode.json",
-  "tests/fixtures/mpeg-audio/layer3/side-info-invalid.decode.json",
-  "tests/fixtures/mpeg-audio/mpeg1-layer3-crc-mismatch.decode.json",
-  "tests/fixtures/mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.decode.json",
-  "tests/fixtures/mpeg-audio/sync-inside-header.decode.json",
-  "tests/fixtures/mpeg-audio/sync-lost.decode.json",
-  "tests/fixtures/mpeg-audio/truncated-last-frame.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/lame-after-gap.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/lame-mid-stream-junk-after.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/lame-truncated-last-frame.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/main-data-before-header-frame.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame-after-junk.decode.json",
-  "tests/fixtures/mpeg-audio/vbr/main-data-in-header-frame.decode.json",
-  "tests/fixtures/mpeg-audio/zero-bytes-between-chains.decode.json"
+  "tests/fixtures/mpeg-audio/mp3pro/",
+  "tests/fixtures/mpeg-audio/layer3/",
+  "tests/fixtures/mpeg-audio/sample-kit/",
+  "tests/fixtures/wav/built-mp3pro-in-mpeglayer3.report.json"
+ ],
+ "added": [
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range"
+   ],
+   "name": "Patches"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 1"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 2"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 3"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 3"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range"
+   ],
+   "name": "Patches"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 1"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 1"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 2"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 2"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches"
+   ],
+   "name": "Patch 3"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "RIFF",
+    "Data Chunk",
+    "MPEG Audio",
+    "Statistics",
+    "SBR",
+    "Replicated Range",
+    "Patches",
+    "Patch 3"
+   ],
+   "name": "Source QMF Band"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MPEG Audio",
+    "Statistics"
+   ],
+   "name": "Lost Samples"
+  },
+  {
+   "scope": "stream",
+   "key": "lostSamples"
+  }
+ ],
+ "removed": [
+  {
+   "scope": "finding",
+   "code": "mpeg-audio.mp3pro-channels-changed",
+   "goldens": [
+    "tests/fixtures/mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed.report.json",
+    "tests/fixtures/mpeg-audio/mp3pro/external-musicmatch10-mp3pro-48k-vbr-q50.report.json",
+    "tests/fixtures/mpeg-audio/sample-kit/external-nero-rom-mp3pro-vbr-low.report.json"
+   ]
+  }
  ],
  "changed": [
   {
    "scope": "decode",
    "fields": [
+    "decodedSamples",
+    "pcmSha256",
     "lostSamples",
     "withheldSamples",
     "withheldReasons",
+    "afterGap",
+    "mainDataUnavailable",
     "gaps"
    ]
   }
