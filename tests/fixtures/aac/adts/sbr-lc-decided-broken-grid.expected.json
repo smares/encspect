@@ -1,0 +1,84 @@
+{
+ "description": "ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header), the sixth payload with a FIXFIX grid of eight envelopes: the first block decides, so the stream stays AAC LC at 22050 Hz, nothing uses the payloads and no block is lost.",
+ "length": 622,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 22050,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 10240,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   46
+  ],
+  [
+   46,
+   66
+  ],
+  [
+   112,
+   64
+  ],
+  [
+   176,
+   65
+  ],
+  [
+   241,
+   65
+  ],
+  [
+   306,
+   60
+  ],
+  [
+   366,
+   65
+  ],
+  [
+   431,
+   64
+  ],
+  [
+   495,
+   64
+  ],
+  [
+   559,
+   63
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "9 access units (90.0%)"
+ },
+ "findings": [
+  [
+   "aac.sbr-data-invalid",
+   "an SBR frame of class FIXFIX with 8 envelopes, more than 4"
+  ],
+  [
+   "aac.sbr-data-sparse",
+   "9 of 10 raw data blocks hold SBR data after a channel element"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg prints \"No quantized data read for sbr_dequant\" for the SBR payloads after the first block."
+  }
+ }
+}

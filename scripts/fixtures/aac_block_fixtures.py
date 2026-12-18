@@ -2222,6 +2222,93 @@ def sbr_unusable_payloads():
     return out
 
 
+def sbr_unusable_edges():
+    """Fixtures of unusable SBR payloads at the edges of a stream and in streams that are not plain HE-AAC channel pairs: a stream the first block decides is AAC LC (the payload is never used),
+    the first and last frames lost, a frame whose header comes with broken data, a bad header repeated in later frames, a parametric stereo stream cut before its first header, and a
+    single channel element followed by a channel pair element, each with its own payload."""
+    core = 22050
+    good = SBR_HEADER
+    counts = M.sbr_bands(good, 2 * core)
+    skip = {"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}
+    out = []
+
+    def block(i, payload, rate=core):
+        return pair_block(0, rate=rate, extra=[M.Element(M.FIL, payload=payload)] if payload is not None else [], first=channel(M.ONLY_LONG, 1, [[(11, 4)]], seed=i, rate=rate),
+                          second=channel(M.ONLY_LONG, 1, [[(9, 4)]], seed=i + 1, rate=rate))[0]
+
+    # The first block holds no SBR data, which decides the stream for AAC LC: the broken payload of the sixth block is never used, so the block is decoded.
+    blocks = [block(i, None if i == 0 else M.sbr_payload(counts, good if i == 1 else None, pair=True, **({"grid": "FIXFIX8"} if i == 5 else {}))) for i in range(10)]
+    data, rows = concat(adts_frames(blocks, rate=core, channels=2))
+    out.append(("adts", "sbr-lc-decided-broken-grid.aac", data, manifest(
+        "ADTS at 22050 Hz of ten channel pairs, all but the first followed by an SBR payload (the second with an SBR header), the sixth payload with a FIXFIX grid of eight envelopes: the first "
+        "block decides, so the stream stays AAC LC at 22050 Hz, nothing uses the payloads and no block is lost.", data, rows,
+        [stream("AAC LC", core, 2, "Stereo", 10 * 1024)], {"ADTS/Statistics/SBR": share(9, 10, "access unit")},
+        [["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"], ["aac.sbr-data-sparse", "9 of 10 raw data blocks hold SBR data after a channel element"]],
+        skip={**skip, "decode": "ffmpeg prints \"No quantized data read for sbr_dequant\" for the SBR payloads after the first block."}, rate=core)))
+
+    # The header comes with data that cannot be read (the first frame), and the last frame's payload cannot be read either; the frames between use the header of the first.
+    blocks = [block(i, M.sbr_payload(counts, good if i == 0 else None, pair=True, **({"grid": "FIXFIX8"} if i in (0, 9) else {}))) for i in range(10)]
+    data, rows = concat(adts_frames(blocks, rate=core, channels=2))
+    out.append(("adts", "sbr-first-and-last-invalid.aac", data, manifest(
+        "ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: "
+        "the first and the last frame are lost, and the frames between them are decoded with the header the first carries.", data, rows,
+        [stream("HE-AAC", 2 * core, 2, "Stereo", 10 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(10, 10, "access unit")},
+        [["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"], ["aac.implicit-sbr", "10 of 10 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={**skip, "decode": "ffmpeg prints \"Invalid bitstream, too many SBR envelopes in FIXFIX type SBR frame: 8\" for the payloads, the condition the fixture tests."}, rate=core)))
+
+    # A header whose tables cannot be built in every frame from the third to the sixth, then a header that can.
+    bad = {"amp_res": 1, "start": 14, "stop": 0, "xover": 2, "freq_scale": 3, "alter_scale": 0}
+    small = 11025
+    small_counts = M.sbr_bands(good, 2 * small)
+    blocks = [block(i, M.sbr_payload(small_counts, bad if 2 <= i <= 5 else good if i in (0, 8) else None, pair=True), rate=small) for i in range(14)]
+    data, rows = concat(adts_frames(blocks, rate=small, channels=2))
+    out.append(("adts", "sbr-header-repeated-unbuildable.aac", data, manifest(
+        "ADTS at 11025 Hz of fourteen channel pairs followed by SBR payloads, the third to the sixth each with a header whose tables cannot be built (crossover band 2 beyond the two bands of the "
+        "master table) and the first and the ninth with a header that can: each of the four frames with the bad header is lost, and the frames after them up to the ninth are withheld.",
+        data, rows, [stream("HE-AAC", 2 * small, 2, "Stereo", 14 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(14, 14, "access unit")},
+        [["aac.sbr-header-invalid", "bs_xover_band 2 lies beyond the 2 bands of the master frequency table"], ["aac.implicit-sbr", "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={**skip, "decode": "ffmpeg prints \"Invalid bitstream, crossover band index beyond array bounds: 2\" and \"SBR reset failed. Switching SBR to pure upsampling mode.\" for the headers, the condition the fixture tests."}, rate=small)))
+
+    # Parametric stereo, cut before its first header: the ps_data of the frames from the header on has no envelope until the eleventh, which codes across frequency; the fifteenth payload is broken.
+    def mono(i, ps, grid="FIXFIX"):
+        payload = M.sbr_payload(counts, good if i in (4, 12) else None, pair=False, ps=ps, grid=grid)
+        ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=135, seed=i, rate=core)
+        return M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=payload)], rate_index=rate_index(core))
+
+    blocks = [mono(i, True if i < 10 else "wide", "FIXFIX8" if i == 14 else "FIXFIX") for i in range(18)]
+    data, rows = concat(adts_frames(blocks, rate=core, channels=1))
+    out.append(("adts", "sbr-ps-cut-before-header.aac", data, manifest(
+        "ADTS at 22050 Hz, mono, of eighteen blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first "
+        "header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are withheld, "
+        "whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.", data, rows,
+        [stream("HE-AAC v2", 2 * core, 2, "Parametric stereo", 18 * 2048, ffprobe_profile="LC")], {"ADTS/Statistics/SBR": share(18, 18, "access unit")},
+        [["aac.sbr-before-header", "4 raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
+        skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
+
+    # A single channel element and a channel pair element (channel configuration 3), each followed by its own SBR payload: the pair's has no header before the fifth block, and the tenth block's
+    # payload for the pair is broken while the single channel element's is fine, so each block is lost or withheld whole.
+    counts_pair = counts
+
+    def two(i):
+        sce = M.Element(M.SCE, ics=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 10)]], gain=140, seed=i, rate=core))
+        cpe = M.Element(M.CPE, ics=(channel(M.ONLY_LONG, 1, [[(9, 4), (3, 10)]], gain=140, seed=i + 20, rate=core), channel(M.ONLY_LONG, 1, [[(9, 4), (1, 10)]], gain=140, seed=i + 40, rate=core)),
+                        common=True, mask=0)
+        mono_payload = M.sbr_payload(counts, good if i in (0, 8) else None, pair=False)
+        pair_payload = M.sbr_payload(counts_pair, good if i in (4, 12) else None, pair=True, **({"grid": "FIXFIX8"} if i == 9 else {}))
+        return M.raw_data_block([sce, M.Element(M.FIL, payload=mono_payload), cpe, M.Element(M.FIL, payload=pair_payload)], rate_index=rate_index(core))
+
+    blocks = [two(i) for i in range(14)]
+    data, rows = concat(adts_frames(blocks, rate=core, channels=3))
+    out.append(("adts", "sbr-two-elements.aac", data, manifest(
+        "ADTS at 22050 Hz of fourteen blocks of channel configuration 3, a single channel element and a channel pair element each followed by an SBR payload, the single channel element's header in "
+        "the first and ninth block and the pair's in the fifth and thirteenth, and the pair's payload in the tenth block with a FIXFIX grid of eight envelopes: a block is withheld whole where "
+        "one of its payloads comes before its header, and lost whole where one of them cannot be read.", data, rows,
+        [stream("HE-AAC", 2 * core, 3, "3.0", 14 * 2048, ffprobe_profile="LC", layout=["front center", "front left", "front right"])], {"ADTS/Statistics/SBR": share(14, 14, "access unit")},
+        [["aac.sbr-before-header", "raw data blocks hold SBR data before the first SBR header"], ["aac.sbr-data-invalid", "an SBR frame of class FIXFIX with 8 envelopes, more than 4"]],
+        skip={**skip, "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."}, rate=core)))
+    return out
+
+
 def lfe_restrictions():
     """A single channel element and an LFE element from a program config element, the LFE channel stream first within the restrictions of 4.5.2.1.3.1 and then with a Kaiser-Bessel
     derived window, coefficients above the lowest 12 and TNS."""
@@ -2280,5 +2367,5 @@ def fixtures():
     out += aac_960_fixtures.fixtures()
     import aac_usac_fixtures
     out += aac_usac_fixtures.fixtures()
-    out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures() + sbr_unusable_payloads()
+    out += eld_ld_sbr() + parametric_stereo_cores() + signature_streams() + streams_limited() + sbr_evidence() + blocks_missing() + prediction_bands() + rate_fixtures() + sbr_unusable_payloads() + sbr_unusable_edges()
     return out
