@@ -43,7 +43,7 @@ internal static class Summary
             s.Findings.Add(Severity.Warning, "aiff.no-sound-data", s.Container, _ => $"The Common Chunk states {Counts.Of(common.Frames, "sample frame", "sample frames")}, but the file has no Sound Data Chunk.");
         }
 
-        if (common.Channels > 0)
+        if (common.Channels is > 0 and <= short.MaxValue)
         {
             AddStream(s, common);
         }
@@ -57,7 +57,10 @@ internal static class Summary
         if (type is null)
         {
             string unknown = common.Type;
-            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ => $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
+            string? reversed = AifcType.ReversedNameOf(common.Type);
+            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ => reversed is null
+                ? $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states."
+                : $"The compression type {unknown} is the type {reversed} with its four bytes in reverse order, which no document read defines, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
         }
 
         int? frameBytes = type?.FrameBytes(common.Channels, common.SampleSize);
@@ -274,10 +277,18 @@ internal static class Summary
     }
 
     // The samples as they are stored go to the decoder "pcm" (docs/design/spectral-analysis.md, "WAV, Wave64 and AIFF: a PCM decoder"): the linear types, whose
-    // sample points are output as stored in their bytes, and A-law and mu-law. The packed codings, an unlisted type and a sample size of 0 are not; a sample size over 32 bits starts a session the decoder refuses.
+    // sample points are output as stored in their bytes, and A-law and mu-law. The packed codings, an unlisted type and a sample size of 0 are not; a sample size over 32 bits (the AIFF specification allows 1 to 32) starts a session the decoder refuses.
     private static StreamVerification? DecodePcm(State s, CommonChunk common, AifcType? type, long frames, int? frameBytes, IReadOnlyList<Speaker>? layout)
     {
         if (type is null || s.Sound is not { } sound || frameBytes is not > 0)
+        {
+            return null;
+        }
+
+        // A float type with another sample size (aiff.sample-size-mismatch) leaves the bytes without a reading: float against integer, and nothing says which the
+        // writer meant, so no samples are output. An integer type fixes the bytes of a sample, so a size that disagrees only changes the valid bits, and the samples are
+        // read at the type's width.
+        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits && type.IsFloat)
         {
             return null;
         }
@@ -303,6 +314,7 @@ internal static class Summary
             Encoding = encoding.Value,
             IsBigEndian = !type.IsLittleEndian,
             ContainerBits = bytes * 8,
+            MaxIntegerBits = 32,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
             ChannelLayout = layout,
         };

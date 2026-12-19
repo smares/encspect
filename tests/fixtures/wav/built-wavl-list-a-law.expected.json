@@ -1,0 +1,68 @@
+{
+ "description": "A-law mono in a wavl list of two data chunks and no silence chunk: the pieces join and are decoded, where a list with silence of A-law would not be.",
+ "length": 106,
+ "container": {
+  "id": "RIFF",
+  "size": 98,
+  "end": 106
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "fact",
+   "offset": 36,
+   "end": 48,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "LIST",
+   "offset": 48,
+   "end": 106,
+   "size": 50,
+   "length": 50,
+   "list_type": "wavl",
+   "children": [
+    {
+     "id": "data",
+     "offset": 60,
+     "end": 88,
+     "size": 20,
+     "length": 20
+    },
+    {
+     "id": "data",
+     "offset": 88,
+     "end": 106,
+     "size": 10,
+     "length": 10
+    }
+   ]
+  }
+ ],
+ "stream": {
+  "codec": "A-law",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": 8,
+  "samples": 30,
+  "duration": 0.00375,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 64.0,
+  "pcm": {
+   "samples": 30,
+   "md5": "82795affb7462fbfc13dfce41665e8b8",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

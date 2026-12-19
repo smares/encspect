@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 133.
-- With a manifest: 133, of which without a description: 122.
+- Fixtures: 148.
+- With a manifest: 148, of which without a description: 120.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (110)
+## Hand-built (125)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -35,12 +35,27 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-alaw.aifc`](built-aifc-alaw.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-alaw.expected.json), [report](built-aifc-alaw.report.json), [decode golden](built-aifc-alaw.decode.json).
+- [`built-aifc-alaw-uppercase.aifc`](built-aifc-alaw-uppercase.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is written ALAW (upper case): read as alaw with aiff.compression-type-variant.
+  - Alongside: [manifest](built-aifc-alaw-uppercase.expected.json), [report](built-aifc-alaw-uppercase.report.json), [decode golden](built-aifc-alaw-uppercase.decode.json).
+- [`built-aifc-chunk-limit-common-after.aifc`](built-aifc-chunk-limit-common-after.aifc): AIFF-C; hand-built.
+  - The same layout in an AIFF-C file: 2,100 unknown chunks, then its Common Chunk and Sound Data Chunk, which the search past the listing limit finds.
+  - Alongside: [manifest](built-aifc-chunk-limit-common-after.expected.json), [report](built-aifc-chunk-limit-common-after.report.json), [decode golden](built-aifc-chunk-limit-common-after.decode.json).
+- [`built-aifc-chunk-limit-version-after.aifc`](built-aifc-chunk-limit-version-after.aifc): AIFF-C; hand-built.
+  - The Format Version Chunk of an AIFC file stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so aiff.no-format-version is not raised.
+  - Alongside: [manifest](built-aifc-chunk-limit-version-after.expected.json), [report](built-aifc-chunk-limit-version-after.report.json), [decode golden](built-aifc-chunk-limit-version-after.decode.json).
+- [`built-aifc-common-without-name-count.aifc`](built-aifc-common-without-name-count.aifc): AIFF-C; hand-built.
+  - An AIFF-C Common Chunk that ends right after the compression type, without the name count byte: aiff.chunk-too-short, the type is kept and the stream is decoded.
+  - Alongside: [manifest](built-aifc-common-without-name-count.expected.json), [report](built-aifc-common-without-name-count.report.json), [decode golden](built-aifc-common-without-name-count.decode.json).
 - [`built-aifc-common-without-type.aifc`](built-aifc-common-without-type.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-common-without-type.expected.json), [report](built-aifc-common-without-type.report.json), [decode golden](built-aifc-common-without-type.decode.json).
 - [`built-aifc-fl32.aifc`](built-aifc-fl32.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-fl32.expected.json), [report](built-aifc-fl32.report.json), [decode golden](built-aifc-fl32.decode.json).
+- [`built-aifc-fl32-uppercase.aifc`](built-aifc-fl32-uppercase.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is written FL32 (upper case) over 32-bit floating-point samples: read as fl32 with aiff.compression-type-variant.
+  - Alongside: [manifest](built-aifc-fl32-uppercase.expected.json), [report](built-aifc-fl32-uppercase.report.json), [decode golden](built-aifc-fl32-uppercase.decode.json).
 - [`built-aifc-fl64.aifc`](built-aifc-fl64.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-fl64.expected.json), [report](built-aifc-fl64.report.json), [decode golden](built-aifc-fl64.decode.json).
@@ -80,6 +95,15 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-in24.aifc`](built-aifc-in24.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).
+- [`built-aifc-in24-reversed.aifc`](built-aifc-in24-reversed.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is 42ni, in24 with its four bytes reversed: the type stays unknown (aiff.compression-unknown), whose message names the reversal.
+  - Alongside: [manifest](built-aifc-in24-reversed.expected.json), [report](built-aifc-in24-reversed.report.json).
+- [`built-aifc-in24-sample-size-16.aifc`](built-aifc-in24-sample-size-16.aifc): AIFF-C; hand-built.
+  - An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.
+  - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json), [report](built-aifc-in24-sample-size-16.report.json), [decode golden](built-aifc-in24-sample-size-16.decode.json).
+- [`built-aifc-in24-sample-size-20.aifc`](built-aifc-in24-sample-size-20.aifc): AIFF-C; hand-built.
+  - An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.
+  - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json), [report](built-aifc-in24-sample-size-20.report.json), [decode golden](built-aifc-in24-sample-size-20.decode.json).
 - [`built-aifc-in32.aifc`](built-aifc-in32.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in32.expected.json), [report](built-aifc-in32.report.json), [decode golden](built-aifc-in32.decode.json).
@@ -92,9 +116,15 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-mac6.aifc`](built-aifc-mac6.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-mac6.expected.json), [report](built-aifc-mac6.report.json).
+- [`built-aifc-name-pad-missing.aifc`](built-aifc-name-pad-missing.aifc): AIFF-C; hand-built.
+  - An AIFF-C Common Chunk whose compression name has an even length and no pad byte after it: aiff.compression-name-pad-missing.
+  - Alongside: [manifest](built-aifc-name-pad-missing.expected.json), [report](built-aifc-name-pad-missing.report.json), [decode golden](built-aifc-name-pad-missing.decode.json).
 - [`built-aifc-none.aifc`](built-aifc-none.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-none.expected.json), [report](built-aifc-none.report.json), [decode golden](built-aifc-none.decode.json).
+- [`built-aifc-none-lowercase.aifc`](built-aifc-none-lowercase.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is written none (lower case) over 16-bit samples: read as NONE with aiff.compression-type-variant.
+  - Alongside: [manifest](built-aifc-none-lowercase.expected.json), [report](built-aifc-none-lowercase.report.json), [decode golden](built-aifc-none-lowercase.decode.json).
 - [`built-aifc-raw.aifc`](built-aifc-raw.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-raw.expected.json), [report](built-aifc-raw.report.json), [decode golden](built-aifc-raw.decode.json).
@@ -113,6 +143,9 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-ulaw.aifc`](built-aifc-ulaw.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-ulaw.expected.json), [report](built-aifc-ulaw.report.json), [decode golden](built-aifc-ulaw.decode.json).
+- [`built-aifc-ulaw-uppercase.aifc`](built-aifc-ulaw-uppercase.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is written ULAW (upper case): read as ulaw with aiff.compression-type-variant.
+  - Alongside: [manifest](built-aifc-ulaw-uppercase.expected.json), [report](built-aifc-ulaw-uppercase.report.json), [decode golden](built-aifc-ulaw-uppercase.decode.json).
 - [`built-aifc-unknown-type.aifc`](built-aifc-unknown-type.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-unknown-type.expected.json), [report](built-aifc-unknown-type.report.json).
@@ -197,12 +230,21 @@ Back to the [index of the folders](../README.md).
 - [`built-chan-too-short.aiff`](built-chan-too-short.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chan-too-short.expected.json), [report](built-chan-too-short.report.json), [decode golden](built-chan-too-short.decode.json).
+- [`built-channels-negative.aiff`](built-channels-negative.aiff): AIFF; hand-built.
+  - A Common Chunk whose channel count is 0xFFFF, a negative number in the signed field: aiff.channels-negative, and no stream.
+  - Alongside: [manifest](built-channels-negative.expected.json), [report](built-channels-negative.report.json).
 - [`built-chunk-id-invalid.aiff`](built-chunk-id-invalid.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chunk-id-invalid.expected.json), [report](built-chunk-id-invalid.report.json).
 - [`built-chunk-limit.aiff`](built-chunk-limit.aiff): AIFF; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json).
+  - 2,100 chunks of an unknown type between the Common Chunk and the Sound Data Chunk: the report lists 2,048 chunks and still finds the Sound Data Chunk past them (aiff.chunk-limit).
+  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json), [decode golden](built-chunk-limit.decode.json).
+- [`built-chunk-limit-common-after.aiff`](built-chunk-limit-common-after.aiff): AIFF; hand-built.
+  - 2,100 chunks of an unknown type before the Common Chunk and the Sound Data Chunk of an AIFF file: the report lists 2,048 chunks and still finds both past them (aiff.chunk-limit).
+  - Alongside: [manifest](built-chunk-limit-common-after.expected.json), [report](built-chunk-limit-common-after.report.json), [decode golden](built-chunk-limit-common-after.decode.json).
+- [`built-chunk-limit-layout-after.aiff`](built-chunk-limit-layout-after.aiff): AIFF; hand-built.
+  - The Channel Layout Chunk (5.1) stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so the stream has its channel layout.
+  - Alongside: [manifest](built-chunk-limit-layout-after.expected.json), [report](built-chunk-limit-layout-after.report.json), [decode golden](built-chunk-limit-layout-after.decode.json).
 - [`built-chunk-repeated.aiff`](built-chunk-repeated.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chunk-repeated.expected.json), [report](built-chunk-repeated.report.json), [decode golden](built-chunk-repeated.decode.json).
@@ -308,9 +350,12 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-size-33.aiff`](built-sample-size-33.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sample-size-33.expected.json), [report](built-sample-size-33.report.json), [decode golden](built-sample-size-33.decode.json).
+- [`built-sample-size-64.aiff`](built-sample-size-64.aiff): AIFF; hand-built.
+  - A Common Chunk of sample size 64, where AIFF allows 1 to 32: aiff.sample-size-invalid, and the decoder refuses the 64-bit container (decode.not-possible).
+  - Alongside: [manifest](built-sample-size-64.expected.json), [report](built-sample-size-64.report.json), [decode golden](built-sample-size-64.decode.json).
 - [`built-sample-size-mismatch.aifc`](built-sample-size-mismatch.aifc): AIFF-C; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-sample-size-mismatch.expected.json), [report](built-sample-size-mismatch.report.json), [decode golden](built-sample-size-mismatch.decode.json).
+  - An AIFF-C Common Chunk of type fl32 whose sample size is 16 over 16-bit samples: aiff.sample-size-mismatch, and no samples are output, since the type and the size give two widths.
+  - Alongside: [manifest](built-sample-size-mismatch.expected.json), [report](built-sample-size-mismatch.report.json).
 - [`built-sample-size-zero.aiff`](built-sample-size-zero.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sample-size-zero.expected.json), [report](built-sample-size-zero.report.json).

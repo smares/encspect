@@ -25,8 +25,13 @@ FIXTURES = {}
 VERSION = struct.pack(">I", 2726318400)
 
 
-def fixture(name, data, findings=(), stream=True, base=0, extension="aiff"):
+DESCRIPTIONS = {}
+
+
+def fixture(name, data, findings=(), stream=True, base=0, extension="aiff", description=None):
     FIXTURES[name] = (data, [(f, 1) if isinstance(f, str) else f for f in findings], stream, base, extension)
+    if description:
+        DESCRIPTIONS[name] = description
 
 
 def sound(frames=50, channels=2, bits=16, rate=44100):
@@ -173,7 +178,10 @@ fixture("built-sample-rate-infinite", form([chunk("COMM", comm(2, 50, 16, b"\x7f
 fixture("built-sample-rate-negative", form([chunk("COMM", comm(2, 50, 16, b"\xc0\x0e\xac\x44\x00\x00\x00\x00\x00\x00")), chunk("SSND", ssnd(sound()))]), ["aiff.sample-rate-invalid"])
 fixture("built-sample-size-zero", form([chunk("COMM", comm(2, 50, 0, 44100)), chunk("SSND", ssnd(sound()))]), ["aiff.sample-size-invalid"])
 fixture("built-sample-size-33", form([chunk("COMM", comm(2, 20, 33, 44100)), chunk("SSND", ssnd(bytes(range(200))))]), ["aiff.sample-size-invalid"])
-fixture("built-sample-size-mismatch", aifc([chunk("COMM", comm(2, 30, 16, 44100, "fl32", "32-bit floating point")), chunk("SSND", ssnd(b"\0" * 240))]), ["aiff.sample-size-mismatch"], extension="aifc")
+fixture("built-sample-size-64", form([chunk("COMM", comm(2, 20, 64, 44100)), chunk("SSND", ssnd(bytes(i % 251 for i in range(320))))]), ["aiff.sample-size-invalid"], description="A Common Chunk of sample size 64, where AIFF allows 1 to 32: aiff.sample-size-invalid, and the decoder refuses the 64-bit container (decode.not-possible).")
+fixture("built-aifc-in24-sample-size-16", aifc([chunk("COMM", comm(2, 30, 16, 44100, "in24", "24-bit integer")), chunk("SSND", ssnd(bytes((i * 11 + 2) % 256 for i in range(180))))]), ["aiff.sample-size-mismatch"], extension="aifc", description="An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.")
+fixture("built-aifc-in24-sample-size-20", aifc([chunk("COMM", comm(2, 30, 20, 44100, "in24", "24-bit integer")), chunk("SSND", ssnd(bytes((i * 5 + 1) % 256 for i in range(180))))]), ["aiff.sample-size-mismatch"], extension="aifc", description="An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.")
+fixture("built-sample-size-mismatch", aifc([chunk("COMM", comm(2, 30, 16, 44100, "fl32", "32-bit floating point")), chunk("SSND", ssnd(b"\0" * 240))]), ["aiff.sample-size-mismatch"], extension="aifc", description='An AIFF-C Common Chunk of type fl32 whose sample size is 16 over 16-bit samples: aiff.sample-size-mismatch, and no samples are output, since the type and the size give two widths.')
 fixture("built-sound-data-short", form([chunk("COMM", comm(2, 100, 16, 44100)), chunk("SSND", ssnd(sound(50)))]), ["aiff.sound-data-short"])
 fixture("built-sound-data-extra", form([chunk("COMM", comm(2, 50, 16, 44100)), chunk("SSND", ssnd(sound(60)))]), ["aiff.sound-data-extra"])
 fixture("built-sample-frames-zero", form([chunk("COMM", comm(2, 0, 16, 44100)), chunk("SSND", ssnd(sound(50)))]), ["aiff.sample-frames-zero"])
@@ -197,7 +205,22 @@ fixture("built-marker-id-repeated", form([*basic(), chunk("MARK", struct.pack(">
 fixture("built-marker-id-not-positive", form([*basic(), chunk("MARK", struct.pack(">H", 1) + marker(0, 0, "Zero"))]), ["aiff.marker-id-not-positive"])
 fixture("built-marker-missing", form([*basic(), chunk("MARK", struct.pack(">H", 1) + marker(1, 0, "A")), chunk("INST", bytes([60, 0, 0, 127, 1, 127]) + struct.pack(">h", 0) + loop(1, 1, 2) + loop(0, 0, 0))]), ["aiff.marker-missing"])
 fixture("built-comment-count-mismatch", form([*basic(), chunk("COMT", struct.pack(">H", 4) + comment(0, 0, "Only"))]), ["aiff.comment-count-mismatch"])
-fixture("built-chunk-limit", form([chunk("COMM", comm(2, 10, 16, 44100)), *[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit", "aiff.no-sound-data"])
+fixture("built-chunk-limit", form([chunk("COMM", comm(2, 10, 16, 44100)), *[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit"], description='2,100 chunks of an unknown type between the Common Chunk and the Sound Data Chunk: the report lists 2,048 chunks and still finds the Sound Data Chunk past them (aiff.chunk-limit).')
+# The limit caps the chunks listed, not the search for the Common Chunk and the Sound Data Chunk.
+fixture("built-chunk-limit-common-after", form([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("COMM", comm(2, 10, 16, 44100)), chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit"], description='2,100 chunks of an unknown type before the Common Chunk and the Sound Data Chunk of an AIFF file: the report lists 2,048 chunks and still finds both past them (aiff.chunk-limit).')
+fixture("built-aifc-chunk-limit-common-after", aifc([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("COMM", comm(2, 10, 16, 44100, "NONE", "not compressed")), chunk("SSND", ssnd(sound(10)))]), ["aiff.chunk-limit"], extension="aifc", description='The same layout in an AIFF-C file: 2,100 unknown chunks, then its Common Chunk and Sound Data Chunk, which the search past the listing limit finds.')
+fixture("built-aifc-chunk-limit-version-after", form([*[chunk("abcd", b"\0\0") for _ in range(2100)], chunk("FVER", VERSION), chunk("COMM", comm(2, 10, 16, 44100, "NONE", "not compressed")), chunk("SSND", ssnd(sound(10)))], b"AIFC"), ["aiff.chunk-limit"], extension="aifc", description="The Format Version Chunk of an AIFC file stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so aiff.no-format-version is not raised.")
+# The compression types some writers spell in another case, and the one that is "in24" with its bytes reversed.
+fixture("built-aifc-fl32-uppercase", aifc([chunk("COMM", comm(2, 30, 32, 44100, "FL32", "32-bit floating point")), chunk("SSND", ssnd(struct.pack(">60f", *[0.5 * ((i % 7) - 3) / 3 for i in range(60)])))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written FL32 (upper case) over 32-bit floating-point samples: read as fl32 with aiff.compression-type-variant.')
+fixture("built-aifc-alaw-uppercase", aifc([chunk("COMM", comm(1, 80, 16, 8000, "ALAW", "ALaw 2:1")), chunk("SSND", ssnd(bytes((i * 5 + 0x80) % 256 for i in range(80))))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written ALAW (upper case): read as alaw with aiff.compression-type-variant.')
+fixture("built-aifc-ulaw-uppercase", aifc([chunk("COMM", comm(1, 80, 16, 8000, "ULAW", "ULaw 2:1")), chunk("SSND", ssnd(bytes((i * 5 + 0x80) % 256 for i in range(80))))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written ULAW (upper case): read as ulaw with aiff.compression-type-variant.')
+fixture("built-aifc-none-lowercase", aifc([chunk("COMM", comm(2, 50, 16, 44100, "none", "not compressed")), chunk("SSND", ssnd(sound()))]), ["aiff.compression-type-variant"], extension="aifc", description='An AIFF-C file whose compression type is written none (lower case) over 16-bit samples: read as NONE with aiff.compression-type-variant.')
+fixture("built-aifc-in24-reversed", aifc([chunk("COMM", comm(2, 30, 24, 44100, "42ni", "")), chunk("SSND", ssnd(bytes((i * 7 + 3) % 256 for i in range(180))))]), ["aiff.compression-unknown"], extension="aifc", description='An AIFF-C file whose compression type is 42ni, in24 with its four bytes reversed: the type stays unknown (aiff.compression-unknown), whose message names the reversal.')
+# The Common Chunk's channel count is a signed field.
+fixture("built-channels-negative", form([chunk("COMM", comm(0xFFFF, 50, 16, 44100)), chunk("SSND", ssnd(sound()))]), ["aiff.channels-negative"], stream=False, description='A Common Chunk whose channel count is 0xFFFF, a negative number in the signed field: aiff.channels-negative, and no stream.')
+# The Common Chunk of an AIFF-C file that ends after the compression type, and one whose name of even length lacks its pad byte.
+fixture("built-aifc-common-without-name-count", aifc([chunk("COMM", comm(2, 50, 16, 44100) + b"NONE"), chunk("SSND", ssnd(sound()))]), ["aiff.chunk-too-short"], extension="aifc", description='An AIFF-C Common Chunk that ends right after the compression type, without the name count byte: aiff.chunk-too-short, the type is kept and the stream is decoded.')
+fixture("built-aifc-name-pad-missing", aifc([chunk("COMM", comm(2, 50, 16, 44100) + b"NONE" + bytes([14]) + b"not compressed"), chunk("SSND", ssnd(sound()))]), ["aiff.compression-name-pad-missing"], extension="aifc", description='An AIFF-C Common Chunk whose compression name has an even length and no pad byte after it: aiff.compression-name-pad-missing.')
 
 
 # The Channel Layout chunk (CHAN): Core Audio's AudioChannelLayout, as the Core Audio Format Specification gives it for CAF files (layout tag, channel
@@ -221,6 +244,7 @@ def with_chan(channels, chan_chunk, bits=16, kind=None):
 
 
 fixture("built-chan-layout-tag-5-1", with_chan(6, chan(tag(121, 6))))
+fixture("built-chunk-limit-layout-after", form([chunk("COMM", comm(6, 10, 16, 48000)), *[chunk("abcd", b"\0\0") for _ in range(2100)], chan(tag(121, 6)), chunk("SSND", ssnd(sound(10, 6, 16, 48000)))]), ["aiff.chunk-limit"], description="The Channel Layout Chunk (5.1) stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so the stream has its channel layout.")
 fixture("built-chan-layout-tag-center-first", with_chan(3, chan(tag(114, 3))))
 fixture("built-chan-layout-tag-7-1", with_chan(8, chan(tag(128, 8))))
 fixture("built-chan-layout-tag-quadraphonic", with_chan(4, chan(tag(132, 4))))
@@ -260,6 +284,8 @@ def main():
             manifest["stream"] = None
         manifest["findings"] = [{"code": code, **({"count": count} if count != 1 else {})} for code, count in findings]
         manifest = adpcm_descriptions.apply("aiff", name, manifest)
+        if name in DESCRIPTIONS:
+            manifest = {"description": DESCRIPTIONS[name], **manifest}
         (OUT / f"{name}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"{len(FIXTURES)} fixtures written")
 

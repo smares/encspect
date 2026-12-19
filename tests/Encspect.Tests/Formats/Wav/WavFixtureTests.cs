@@ -568,4 +568,145 @@ public class WavFixtureTests
         Assert.Null(parser.DeclaredEnd(new SniffContext(new ByteReader(new MemoryStream(w64[..20])))));
         Assert.Equal(w64.Length, parser.DeclaredEnd(new SniffContext(new ByteReader(new MemoryStream(w64)))));
     }
+
+    // The files of the WAVE decoder test pack that the decoder once refused, each rebuilt as a fixture of the project's own.
+    [Theory]
+    [InlineData("wav/built-pcm-64-bit.wav", 40, 2, 48000)]
+    [InlineData("wav/built-pcm-64-bit-big-endian.wav", 30, 1, 8000)]
+    public void IntegersOf64BitsAreDecodedAndOutputAsTheirTop32Bits(string name, int samples, int channels, int rate)
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeDecoding(name).Streams);
+        Assert.Equal(64, stream.BitsPerSample);
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(channels, stream.Channels);
+        Assert.Equal(rate, stream.SampleRate);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ThePiecesOfAWavlListAreDecodedInOrderWithTheirSilence()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeDecoding("wav/built-wavl-list-8-bit.wav").Streams);
+        Assert.Equal(70, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(Fixtures.AnalyzeDecoding("wav/built-wavl-list.wav").Streams).Verification!.Decoding);
+    }
+
+    [Theory]
+    [InlineData("wav/built-chunk-limit.wav")]
+    [InlineData("wav/built-chunk-limit-format-after.wav")]
+    [InlineData("wav/built-w64-chunk-limit.w64")]
+    [InlineData("wav/built-w64-chunk-limit-format-after.w64")]
+    public void TheChunkLimitCapsTheListingNotTheSearchForTheFormatAndDataChunks(string name)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.chunk-limit");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "wav.no-format-chunk" or "wav.no-data-chunk");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.True(stream.Samples > 0);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Theory]
+    [InlineData("wav/built-chunk-limit-fact-after.wav")]
+    [InlineData("wav/built-w64-chunk-limit-fact-after.w64")]
+    public void TheFactChunkPastTheChunkLimitIsRead(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.fact-samples-mismatch");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wav.fact-missing");
+    }
+
+    [Fact]
+    public void AWavlListPastTheChunkLimitIsRead()
+    {
+        Report report = Fixtures.AnalyzeDecoding("wav/built-chunk-limit-wavl-after.wav");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "wav.no-data-chunk" or "wav.fact-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(70, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ChunkIdsInUpperCaseAreReadAsTheChunksTheyStandFor()
+    {
+        Report report = Fixtures.AnalyzeDecoding("wav/built-chunk-id-case.wav");
+        Assert.Equal(2, Assert.Single(report.Findings, f => f.Code == "wav.chunk-id-case").Count);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal("FMT ", Fixtures.Resolve(report.Root, "RIFF/Format Chunk/Chunk ID").Single().Value?.AsText());
+    }
+
+    [Fact]
+    public void AnOddChunkWithoutItsPadByteIsToldFromAPaddedOneByTheNextChunkTheFormatLists()
+    {
+        Report report = Fixtures.AnalyzeDecoding("wav/built-pad-byte-missing-before-data.wav");
+        Assert.Single(report.Findings, f => f.Code == "wav.pad-byte-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(25, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ABlockAlignmentThatIsWrongIsReportedAndTheSamplesAreReadByTheChannelsAndTheSampleSize()
+    {
+        Report report = Fixtures.AnalyzeDecoding("wav/built-block-align-mismatch.wav");
+        Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(99, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Theory]
+    [InlineData("wav/built-extensible-incomplete.wav", 50)]
+    [InlineData("wav/built-extensible-cbsize-small.wav", 30)]
+    [InlineData("wav/built-extensible-no-cbsize.wav", 50)]
+    public void AnExtensibleFormatChunkTooShortForItsExtensionIsReadAsIntegerPcm(string name, int samples)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.extensible-incomplete");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal("PCM", stream.Codec);
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Theory]
+    [InlineData("wav/built-ima-adpcm-no-samples-per-block.wav")]
+    [InlineData("wav/built-ima-adpcm-cbsize-zero.wav")]
+    public void ImaAdpcmWithoutSamplesPerBlockIsDecodedByTheBlockAlignment(string name)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "wav.ima-samples-per-block-missing");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal("IMA ADPCM", stream.Codec);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ASlotWiderThanTheSampleIsCountedButNotDecoded()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-pcm-24-bit-wide-slots.wav");
+        Assert.Contains(report.Findings, f => f.Code == "wav.block-align-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.Null(stream.Verification);
+    }
+
+    [Fact]
+    public void AWavlPieceThatIsNotWholeSampleFramesDrawsAFindingAndIsNotDecoded()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-wavl-list-odd-pieces.wav");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wav.partial-sample-frame");
+        Assert.Equal(2, finding.Count);
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
+
+    [Fact]
+    public void AWavlListOfALawWithoutSilenceIsDecoded()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeDecoding("wav/built-wavl-list-a-law.wav").Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
 }

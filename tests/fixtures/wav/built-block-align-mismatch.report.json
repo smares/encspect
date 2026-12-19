@@ -134,14 +134,14 @@
                     },
                     {
                       "name": "Sample Frames",
-                      "value": 132,
+                      "value": 99,
                       "unit": "sample frames",
                       "offset": 36,
                       "length": 404
                     },
                     {
                       "name": "Duration",
-                      "value": 0.002993197278911565,
+                      "value": 0.0022448979591836735,
                       "unit": "s",
                       "offset": 36,
                       "length": 404
@@ -187,7 +187,7 @@
                     },
                     {
                       "name": "Average Bitrate",
-                      "value": 1058.4,
+                      "value": 1411.2,
                       "unit": "kbps",
                       "offset": 36,
                       "length": 404
@@ -219,9 +219,9 @@
         ],
         "channelLayoutName": "stereo",
         "bitsPerSample": 16,
-        "samples": 132,
-        "duration": 0.002993197278911565,
-        "averageBitrate": 1058.4,
+        "samples": 99,
+        "duration": 0.0022448979591836735,
+        "averageBitrate": 1411.2,
         "isVbr": false,
         "series": []
       }
@@ -230,7 +230,7 @@
       {
         "severity": "Warning",
         "code": "wav.block-align-mismatch",
-        "message": "The block alignment is 3 bytes, but 2 channels of 16 bits take 4 bytes per sample frame.",
+        "message": "The block alignment is 3 bytes, but 2 channels of 16 bits take 4 bytes per sample frame; the samples are read by the channels and the sample size, not by the alignment.",
         "offset": 32,
         "length": 2,
         "path": [
