@@ -98,7 +98,7 @@ public class AacSbrGapTests
 
         Assert.Equal(12288, m.Samples);
         Assert.Equal(8192, m.WithheldSamples);
-        Assert.Equal(2048, m.WithheldByReason.ChecksumFailed);
-        Assert.Equal(6144, m.WithheldByReason.AfterGap);
+        Assert.Equal(4096, m.WithheldByReason.ChecksumFailed);
+        Assert.Equal(4096, m.WithheldByReason.AfterGap);
     }
 }

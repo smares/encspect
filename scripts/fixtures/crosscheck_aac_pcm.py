@@ -457,6 +457,12 @@ def read_wav(path):
 def libxaac_rms(mine, values, channels, lag):
     """The RMS and the largest of the difference in LSB of 16 bits between the analyzer's floats, rounded to nearest, and libxaac's samples over what both have, leaving out the first
     and the last 4,096 samples and every sample where either side is at full scale (libxaac wraps around there)."""
+    total, count, largest = libxaac_sums(mine, values, channels, lag)
+    return (math.sqrt(total / count) if count else 0.0), largest
+
+
+def libxaac_sums(mine, values, channels, lag):
+    """The sum of squares, the count and the largest of what libxaac_rms takes the RMS of, so that the runs of a stream with withheld frames add up to one RMS."""
     total = 0.0
     count = 0
     largest = 0
@@ -473,7 +479,7 @@ def libxaac_rms(mine, values, channels, lag):
             largest = max(largest, difference)
             total += difference * difference
             count += 1
-    return (math.sqrt(total / count) if count else 0.0), largest
+    return total, count, largest
 
 
 def libxaac_difference(mine, values, channels, lag, first=0, runs=None):
@@ -633,13 +639,14 @@ def main(argv=None):
                 # The conformance streams' output starts together (the coded stage), where a short or periodic file's search would find another alignment.
                 lag = 0 if path.name.startswith("al960_") else find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (0, 220))
                 # Where the analyzer withholds frames (before the first SBR header, after a gap) libxaac writes the core's upsampled output: each run the analyzer writes is compared at its own position.
-                rms, largest = 0.0, 0
+                total, count, largest = 0.0, 0, 0
                 offset = 0
                 for position, length in stream.get("runs") or [[0, len(mine) // channels]]:
                     part = mine[offset * channels:(offset + length) * channels]
-                    run_rms, run_largest = libxaac_rms(part, values, channels, lag - position)
-                    rms, largest = max(rms, run_rms), max(largest, run_largest)
+                    run_total, run_count, run_largest = libxaac_sums(part, values, channels, lag - position)
+                    total, count, largest = total + run_total, count + run_count, max(largest, run_largest)
                     offset += length
+                rms = math.sqrt(total / count) if count else 0.0
                 reason, rms_bound, max_bound = HE960[path.name] or (None, HE960_RMS_LSB, HE960_MAX_LSB)
                 compared += 1
                 if rms > rms_bound or largest > max_bound:

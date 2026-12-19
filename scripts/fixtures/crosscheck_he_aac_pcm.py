@@ -221,14 +221,16 @@ LOSSY = {
     # The good header after the lost frame restarts both decoders at the same frame: the runs on both sides of the loss agree (the first run's first 2,048 samples are FFmpeg's start-up, as START_UP says for the short
     # parametric stereo files).
     "sbr-header-recovered.aac": (2, ""),
+    # The five frames before the first header are the core upsampled in both decoders; the analyzer withholds the header's frame and the one after it, and the rest agrees.
+    "sbr-cut-before-header.aac": (2, ""),
     "sbr-lost-then-broken-element.aac": (1, "the same difference as `sbr-data-invalid.aac` (ratios 1.41 against 1.45): " + RESTART),
     "sbr-payload-missing.aac": (1, "FFmpeg upsamples the block with no payload from the core (its RMS 0.0024 against 0.0062 around it), writes silence for the next frame, and restarts its SBR state at the header in the ninth block, where the analyzer loses the block and restarts at the gap, so the noise's phase differs at every position after it (ratios 1.41)"),
     "sbr-header-repeated-unbuildable.aac": (2, ""),
     # Both causes confirmed with undamaged twins (the same blocks with the broken grid replaced by a usable one, decoded by the analyzer and FFmpeg 6.1.1): the twins agree with each other (relative RMS of the
     # difference 1e-4 for the first, 2e-4 to 4e-4 for the second), so the difference below comes from the loss, not from the stream.
-    "sbr-ps-cut-before-header.aac": (1, "FFmpeg conceals from the lost frame to its next SBR header and the stream has none after it (the headers are in the fifth and thirteenth blocks), so its output after the loss is about 13 times "
+    "sbr-ps-cut-before-header.aac": (2, "FFmpeg conceals from the lost frame to its next SBR header and the stream has none after it (the headers are in the fifth and thirteenth blocks), so its output after the loss is about 13 times "
                                         "quieter (RMS 0.0012 against 0.0154); the analyzer's frames after the loss keep the undamaged twin's level and differ from it by the noise's phase (0.59 of the twin's RMS)"),
-    "sbr-two-elements.aac": (1, "FFmpeg loses only the payload of the channel pair element and restarts the pair at its next header (the thirteenth block), keeping the single channel element's state, where the analyzer loses "
+    "sbr-two-elements.aac": (2, "FFmpeg loses only the payload of the channel pair element and restarts the pair at its next header (the thirteenth block), keeping the single channel element's state, where the analyzer loses "
                                 "the whole block and restarts both elements at the gap; the frame after the loss differs from FFmpeg's in every sample (0.8 to 0.9 of its RMS) though the undamaged twin agrees with it to 4e-4"),
 }
 
@@ -244,6 +246,7 @@ def run_ratios(a, b, runs, shift):
         stop = min(offset + length, len(b) - stream_shift)
         trim = min(TRIM, (stop - start) // 8)
         start += max(trim, START_UP_RUN if offset == 0 else 0)
+        start = max(start, -stream_shift)
         stop -= trim
         out.append(None if stop - start < 1024 else window_ratio(a, b, stream_shift, start, stop))
         offset += length
@@ -436,6 +439,10 @@ def main():
             # The first run starts where the decoder first writes: the frames before it are withheld.
             shift = FIXED_SHIFT[path.name] + (runs[0][0] if runs else 0)
             found = (shift, ratios(samples, reference, shift))
+            if len(runs) > 1:
+                # The frames before the first header are written (the core upsampled) and the frames after it that wait on it are not: each run is compared at its own position.
+                per_run = [r for r in run_ratios(samples, reference, runs, FIXED_SHIFT[path.name]) if r is not None]
+                found = (FIXED_SHIFT[path.name], [max(r[ch] for r in per_run) for ch in range(samples.shape[1])])
         elif path.name in LOSSY:
             agree, reason = LOSSY[path.name]
             per_run = run_ratios(samples, reference, runs, 0)
@@ -454,6 +461,17 @@ def main():
             print(f"{path.name}: runs at the stream's own shift, ratios {shown}{'; the runs after the first ' + str(agree) + ' differ as listed: ' + reason if reason else ''}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
             failures += 1 if problems else 0
             continue
+        elif len(runs) > 1:
+            # The analyzer wrote the frames before the first SBR header (the core upsampled) and withholds the frames after it that wait on the header, so its samples fall in runs apart. The shift is
+            # searched on the longest run and applied by position, so that each run is compared with FFmpeg's samples at its own place; the figures are the worst of the runs that are long enough.
+            longest = max(range(len(runs)), key=lambda i: runs[i][1])
+            first = sum(length for _, length in runs[:longest])
+            head = best_shift(samples[first:first + runs[longest][1]], reference, skip)
+            found = None
+            if head is not None:
+                stream_shift = head[0] - runs[longest][0]
+                per_run = [r for r in run_ratios(samples, reference, runs, stream_shift) if r is not None]
+                found = (stream_shift, [max(r[ch] for r in per_run) for ch in range(samples.shape[1])]) if per_run else None
         else:
             found = best_shift(samples, reference, skip)
         if found is None and path.name in DIFFERENCES:
