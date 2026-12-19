@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-MAXLAG = 4096
+MAXLAG = int(__import__('os').environ.get('ALIGN_MAXLAG', 8192))
 
 
 def read_wav_f32(path):
@@ -63,7 +63,15 @@ def align(ours, apple, first):
         if v > bestv:
             best, bestv = k, v
     lag = lo - best  # Apple[i] ~ ours[i + lag]
-    return lag
+    # The strongest other peaks at least 64 lags away, with their value relative to the best: a periodic signal has many.
+    order = np.argsort(-np.abs(corr[:2 * MAXLAG + 1]))
+    peaks = []
+    for k in order:
+        if all(abs(int(k) - q) > 64 for q, _ in peaks):
+            peaks.append((int(k), float(abs(corr[k]) / bestv)))
+        if len(peaks) == 8:
+            break
+    return lag, [(lo - q, round(v, 3)) for q, v in peaks]
 
 
 def residual(ours, apple, lag, first):
@@ -115,11 +123,22 @@ def main():
             for s, ours in read_dump(manifest):
                 e = {"file": name, "apple_tool": tool, "apple_rate": rate, "apple_channels": channels, "apple_frames": int(len(apple)), "ours_rate": s["sampleRate"], "ours_channels": s["channels"], "ours_samples": s["samples"], "ours_runs": s["runs"][:6], "ours_stream_codec": s.get("streamCodec"), "ours_noSbrHeaderSamples": s.get("noSbrHeaderSamples")}
                 if s["runs"] and s["runs"][0][0] != 0:
-                    e["note"] = "first run starts at position %d" % s["runs"][0][0]
+                    e["note"] = (e.get("note", "") + " first run starts at position %d" % s["runs"][0][0]).strip()
+                if channels == 1 and s["channels"] == 2 and np.array_equal(ours[:, 0], ours[:, 1]):
+                    ours = ours[:, :1]
+                    e["note"] = "the analyzer's two channels are identical; the first is compared"
+                    s = dict(s, channels=1)
                 if rate != s["sampleRate"] or channels != s["channels"]:
                     e["note"] = (e.get("note", "") + " rate or channel count differs; not aligned").strip()
                 else:
-                    lag = align(ours, apple, s["runs"][0][0] if s["runs"] else 0)
+                    r = align(ours, apple, s["runs"][0][0] if s["runs"] else 0)
+                    lag = r[0] if r else None
+                    if r:
+                        e["peaks"] = r[1]
+                        # A tonal signal correlates at many lags: the residual of each candidate decides.
+                        scored = [(residual(ours, apple, c, 0)["residual_db_after_gain"], c) for c, _ in r[1]]
+                        lag = min(scored)[1]
+                        e["candidate_residuals_db"] = [[c, round(v, 2)] for v, c in scored]
                     e["lag_frames"] = lag
                     if lag is not None:
                         e["lag_meaning"] = "Apple[i] ~ Encspect[i + lag]"

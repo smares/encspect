@@ -131,6 +131,13 @@ def aiff_write(out):
         attempts.append((s, ["-f", "AIFC", "-d", f"LEI{bits}", "-e", "little"], f"LEI{bits}+-e little"))
         attempts.append((s, ["-f", "AIFC", "-d", f"LEI{bits}", "--little-endian"], f"LEI{bits}+--little-endian"))
         attempts.append((s, ["-f", "AIFC", "-d", f"LEI{bits}", "-r", "0"], f"LEI{bits}+-r 0"))
+    # AIFF (not AIFC) with little-endian formats, and little-endian PCM written to CAF first and then converted to AIFC (afconvert may take the
+    # input's byte order or refuse it).
+    for bits in (16, 24, 32):
+        attempts.append((f"i{bits}.wav", ["-f", "AIFF", "-d", f"LEI{bits}"], f"AIFF-file LEI{bits}"))
+        attempts.append((f"i{bits}.wav", ["-f", "AIFC", "-d", f"BEI{bits}", "-r", "127"], f"BEI{bits}+-r 127"))
+    attempts.append(("i16.wav", ["-f", "AIFC", "-d", "I16@44100"], "I16@44100"))
+    attempts.append(("i16.wav", ["-f", "AIFC", "-d", "-LEI16"], "-LEI16"))
     for tag in ("BEF32", "LEF32", "F32", "BEF64", "LEF64"):
         attempts.append(("f32.wav", ["-f", "AIFC", "-d", tag], tag))
     for tag in ("sowt", "in24", "in32", "42ni", "23ni", "42n1", "fl32", "NONE"):
