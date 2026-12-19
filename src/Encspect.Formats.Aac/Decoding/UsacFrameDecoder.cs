@@ -138,6 +138,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
     private bool _isLpdTainted;
+
+    // Per channel: what the audio pre-roll units left behind that the carry of UsacLpd does not follow (the adaptive codebook, the synthesis and the bass postfilter memories of a frame that
+    // started from an lpc0 it did not know), kept while the pre-roll's last frame is of the linear prediction core and ended by a frame of the other core. The first unit after the pre-roll
+    // depends on it (a cut of a stream at a unit with its pre-roll differs from the continuous decode by up to 28 LSB of 16 bits in the first 256 samples of the first unit, and 2 LSB after
+    // about 1,500 samples: docs/design/usac.md), so it is withheld, and decode.preroll-state-unknown says so.
+    private readonly bool[] _preTaint;
+    private int _preTaintUnits;
+    private long _firstPreTaintOffset;
+    private long _unitOffset;
+    private bool _isPreTainted;
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
@@ -188,6 +198,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _lpd = new UsacLpd?[_channels];
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
+        _preTaint = new bool[_channels];
         _tail = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -311,6 +322,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
+        if (_preTaintUnits > 0)
+        {
+            long at = _firstPreTaintOffset;
+            _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", _preTaintUnits == 1
+                ? $"The access unit at 0x{at:X} follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+                : $"{_preTaintUnits} access units follow audio pre-roll units whose linear prediction frames start from a filter that is not in the stream, first the one at 0x{at:X}: their samples are withheld (after a gap).", null, _preTaintUnits);
+        }
+
         return [];
     }
 
@@ -346,6 +365,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         _lostBefore = false;
+        _unitOffset = frame.Bytes.FileStart;
+        Array.Clear(_preTaint);
         if (primes)
         {
             Reset(record);
@@ -403,6 +424,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
+        if (_isPreTainted)
+        {
+            if (_preTaintUnits++ == 0)
+            {
+                _firstPreTaintOffset = _unitOffset;
+            }
+
+            _isPreTainted = false;
+        }
+
         bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
         _isLpdTainted = false;
@@ -461,6 +492,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _lastSequence[ch] = 0;
             _previousShape[ch] = 0;
             _prevLpd[ch] = false;
+            _preTaint[ch] = false;
             Array.Clear(_tail[ch]);
             _lpd[ch]?.Reset();
         }
@@ -696,19 +728,40 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
+            bool wasLpd = _prevLpd[ch];
+            bool isTainted;
             if (_isLpd[ch])
             {
-                DecodeLpdChannel(ch, slot);
+                isTainted = DecodeLpdChannel(ch, slot);
                 _lastSequence[ch] = 2;
                 _previousShape[ch] = 0;
                 _prevLpd[ch] = true;
+            }
+            else
+            {
+                Synthesize(ch, slot);
+
+                // The frame takes its first samples from the tail of the linear prediction core before it: those that lag out of a tainted frame are tainted.
+                isTainted = _lpd[ch]?.Skip(_lines) == true && wasLpd;
+                _lastSequence[ch] = _sequence[ch];
+                _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
+                _prevLpd[ch] = false;
+            }
+
+            if (unit != 0)
+            {
+                _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
                 continue;
             }
 
-            Synthesize(ch, slot);
-            _lastSequence[ch] = _sequence[ch];
-            _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
-            _prevLpd[ch] = false;
+            if (_preTaint[ch])
+            {
+                _preTaint[ch] = false;
+                _isPreTainted = true;
+                isTainted = true;
+            }
+
+            _isLpdTainted |= isTainted;
         }
 
         if (_isSbr)
@@ -895,16 +948,21 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
-    private void DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
+    // Whether the samples it delivers depend on a filter that was not known.
+    // The taint a pre-roll frame hands to the first unit: a frame of the frequency domain core ends it, however tainted the lagged samples it took were, since they are in its own discarded output.
+    internal static bool NextPreTaint(bool isLpd, bool kept, bool isTainted) => isLpd && (kept | isTainted);
+
+    private bool DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
-        _isLpdTainted |= lpd.IsTainted;
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;
         }
+
+        return lpd.IsTainted;
     }
 
     // The first frame of the frequency domain core after the linear prediction domain core (ixheaacd_windowing_long2 and long3, short1 and short2): the window of the transition has 2 * lfac samples, the

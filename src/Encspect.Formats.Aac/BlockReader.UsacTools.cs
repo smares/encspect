@@ -974,6 +974,11 @@ internal sealed partial class BlockReader
                 u.Add(_where.Bits("Length", lengthAt, unitStart, NodeValue.Integer(unitLength, "bytes", "byte"), Explain.UsacPreRollUnitLength));
             }
 
+            if (i == 0 && _tally is not null && bits.Peek(1) == 0)
+            {
+                Soft("aac.usac-preroll-dependent", "an audio pre-roll element whose first access unit is not independent (usacIndependencyFlag 0, where ISO/IEC 23003-3 7.18.2 asks for 1)", unitStart, unitStart + 1, null);
+            }
+
             _usacUnit = i + 1;
             UsacNestedUnit(ref bits, u, unitStart, unitEnd, preRollState);
             _usacUnit = 0;

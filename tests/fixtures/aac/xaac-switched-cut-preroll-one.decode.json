@@ -1,0 +1,22 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 47104,
+      "withheldSamples": 2048,
+      "withheldReasons": {
+        "afterGap": 2048
+      },
+      "gaps": 1,
+      "pcmSha256": "58b950df01eb6acf32c0d1faf17cb9a67abe45f653ab045dd0ac418757a66c5c"
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.preroll-state-unknown",
+      "severity": "Info",
+      "count": 1,
+      "message": "The access unit at 0x2C9 follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+    }
+  ]
+}

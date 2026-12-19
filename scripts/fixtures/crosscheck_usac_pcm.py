@@ -105,6 +105,9 @@ FIXTURE_DIFFERENCES = {
     "xaac-esbr-8-3.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, and with that line changed libxaac equals the analyzer within 1 LSB",
     "exhale-sbr-silent-lead.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index, 4.6.18.7.6, one frame behind in every frame); the first channel is within 1 LSB, and the second channel of this file, white noise coded as the eSBR band's noise, shows it most (made by write_silent_lead)",
     "xaac-switched.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, and the second channel's difference lies above 10 kHz, in the band eSBR builds",
+    "xaac-switched-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, the second channel's difference lies in the band eSBR builds, as in xaac-switched.m4a",
+    "xaac-switched-cut-preroll-one.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from; the first unit is withheld)",
+    "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
