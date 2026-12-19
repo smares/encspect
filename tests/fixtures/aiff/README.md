@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 147.
-- With a manifest: 147, of which without a description: 120.
+- Fixtures: 148.
+- With a manifest: 148, of which without a description: 120.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (124)
+## Hand-built (125)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -98,6 +98,9 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-in24-reversed.aifc`](built-aifc-in24-reversed.aifc): AIFF-C; hand-built.
   - An AIFF-C file whose compression type is 42ni, in24 with its four bytes reversed: the type stays unknown (aiff.compression-unknown), whose message names the reversal.
   - Alongside: [manifest](built-aifc-in24-reversed.expected.json), [report](built-aifc-in24-reversed.report.json).
+- [`built-aifc-in24-sample-size-16.aifc`](built-aifc-in24-sample-size-16.aifc): AIFF-C; hand-built.
+  - An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.
+  - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json).
 - [`built-aifc-in24-sample-size-20.aifc`](built-aifc-in24-sample-size-20.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.
   - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json), [report](built-aifc-in24-sample-size-20.report.json), [decode golden](built-aifc-in24-sample-size-20.decode.json).

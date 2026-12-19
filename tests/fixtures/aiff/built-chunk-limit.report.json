@@ -45310,7 +45310,7 @@
       {
         "severity": "Info",
         "code": "aiff.chunk-limit",
-        "message": "The chunks from 0x501C on are not listed: the report lists at most 2048 chunks; the Common Chunk and the Sound Data Chunk are still looked for.",
+        "message": "The chunks from 0x501C on are not listed: the report lists at most 2048 chunks; the Common Chunk, the Sound Data Chunk, the Format Version Chunk and the Channel Layout Chunk are still looked for.",
         "offset": 20508,
         "length": 586,
         "path": [
