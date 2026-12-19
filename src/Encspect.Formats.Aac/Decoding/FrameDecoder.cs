@@ -204,7 +204,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _isPs = config.IsSbrSignaled && config.IsPsSignaled;
         _channels = _isPs ? 1 : _outputChannels;
         _elements = new SbrElement?[_channels];
-        _isDownsampledSbr = _isEld && _isSbr && config.IsDownsampled;
+        _isDownsampledSbr = _isSbr && config.IsDownsampled;
         _sbrLines = _isDownsampledSbr ? _lines : 2 * _lines;
         _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);

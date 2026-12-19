@@ -1,16 +1,10 @@
 {
   "streams": [
     {
-      "decoding": "NotPossible",
-      "decodedSamples": 0
+      "decoding": "Decoded",
+      "decodedSamples": 12288,
+      "pcmSha256": "5869c521cc7d21b4a457faa9c96a023b79fb0038fd6ae71803832f817397e2e2"
     }
   ],
-  "findings": [
-    {
-      "code": "decode.not-possible",
-      "severity": "Info",
-      "count": 1,
-      "message": "The stream was not decoded: Downsampled SBR (the extension rate equals the core\u0027s) is not decoded."
-    }
-  ]
+  "findings": []
 }
