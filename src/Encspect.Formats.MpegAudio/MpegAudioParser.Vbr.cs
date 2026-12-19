@@ -641,7 +641,7 @@ public sealed partial class MpegAudioParser
             {
                 AncillaryEvidence.Add(Evidence(enhanced, region.EnhancementLeftOut == 0
                     ? $"{enhanced.Value} signature in the ancillary data of every frame"
-                    : $"{enhanced.Value} signature in the ancillary data of every frame but the {Counts.Of(region.EnhancementLeftOut, "frame", "frames")} left out as damaged"));
+                    : $"{enhanced.Value} signature in the ancillary data of every frame but {(region.EnhancementLeftOut == 1 ? "the one" : $"the {region.EnhancementLeftOut}")} left out as damaged"));
             }
 
             if (region.Ofl is { } ofl)

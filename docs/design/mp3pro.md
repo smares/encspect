@@ -88,7 +88,17 @@ The parser decides, per stream and in every analysis, whether the stream is mp3P
 - **Not gating:** a failed CRC in the first frame; a VBRI header frame whose element is short (Nero's and Musicmatch's VBR encodes carry a 3-byte segment with a length of 1 there: `external-nero-rom-mp3pro-vbr-low.mp3` has `C0 1E E8` after the VBRI frame's side information); a first frame whose header's tables cannot be built or whose grid cannot be read. An `Info` or `Xing` frame holds its tag where the segment would start, so it gates.
 - **A gated stream** decodes as MPEG at the core rate, with the info finding `mpeg-audio.mp3pro-decoded-as-core` where the stream carries verified elements. The finding says that Musicmatch 10 and the players that behave like it play the core alone there, and that other mp3PRO players differ. Its measurements show the core's bandwidth, not the replicated band.
 - **Evidence:** besides the gate, at least eight frames among the first 32 frames with side information (a stream with fewer than eight such frames has no evidence) carry an element whose CRC holds and that ends where its length says. The decision is taken at the 32nd frame or at the stream's end. The reference decoder has no such test; it keeps an MPEG-2 file whose first bytes after the main data happen to pass the gate from being decoded at twice its rate with band replication off throughout.
-- **Detection stays as it is:** the info finding `mpeg-audio.mp3pro` and the Enhancement node follow the signature rules of [mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), which mp3guessenc's cross-check holds. Verified elements become further evidence in the 0.6 item "mp3PRO detection in damaged files", which this design does not change.
+- **Detection stays as it is:** the info finding `mpeg-audio.mp3pro` and the Enhancement node follow the signature rules of [mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), which mp3guessenc's cross-check holds. The 0.6 item "mp3PRO detection in damaged files" leaves frames the analyzer knows are damaged out of the signature check ([mpeg-audio.md](../formats/mpeg-audio.md#r2-signature)); it does not take verified elements as evidence, and this design does not change that.
+- **Frames encoders write near the end:** see [below](#frames-encoders-write-near-the-end).
+
+### Frames encoders write near the end
+
+Observed in Encspect's test files (the black-box comparison with Musicmatch 10 and the bytes of the files), not specified anywhere:
+
+- **Where:** `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (Musicmatch Jukebox 10's mp3PRO plug-in, quality 50, variable bit rate with a VBRI header frame) at 0x6690 and `sample-kit/external-nero-rom-mp3pro-vbr-low.mp3` (Nero Burning ROM 2026, mp3PRO output, variable bit rate with a VBRI header frame) at 0xD134. Each is the second-to-last frame of its file.
+- **What:** the frame's header byte 3 and the high bits of its main_data_begin are all ones (`FF F3 54 FF` and `FF F3 20 FF`; main_data_begin 255 and 253 against 15 and 14 free bytes), while its side information is laid out as in the stereo frames around it. The parser reports `mpeg-audio.main-data-overlap` for it.
+- **Where it does not occur:** the other mp3PRO encodes of Encspect's test files, the constant bit rate encodes and Musicmatch's quality 25 encode.
+- **What the analyzer does:** it leaves such a frame out of the signature check, as any frame whose main data begin inside the previous frame's, and does not count it as damaged where it is among the stream's last four frames: no "left out" evidence, no step of confidence. It uses the observation for that rule only, no other.
 
 ### Rate and samples in the report
 
@@ -315,7 +325,7 @@ The parser reads every element in every analysis, so the figures below need no d
 ### Gap items this unlocks
 
 - **[mpeg-audio.md](../formats/mpeg-audio.md#not-yet-covered):** the mp3PRO lines of "Not yet covered" (detected but not decoded; the sizes, the bitrate and its share, the header fields and the replicated range without decoding) are replaced by a section on mp3PRO in step 1 (the fields) and step 2 (the decoding).
-- **[plan.md](../plan.md):** "mp3PRO detection in damaged files" gains the verified elements as evidence where a damaged frame hides the signature; its rule and fixture stay that item's.
+- **[plan.md](../plan.md):** "mp3PRO detection in damaged files" keeps its rule and fixture: frames known damaged are left out of the signature check. Verified elements as further evidence are not part of it.
 - **[lossy-decoders.md](lossy-decoders.md):** the table of decoders, work units, per-byte allowances and memory gains mp3PRO's rows in step 2, with an "As built: mp3PRO" section.
 - **[README.md](../../README.md):** the MPEG audio line and the status say that mp3PRO is decoded, in step 2.
 

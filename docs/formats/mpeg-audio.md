@@ -271,7 +271,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **The scan closes** at a stream change or a non-Layer-III frame, and anywhere a frame's side information is missing. The frame before that point keeps the rest of the reservoir as its segment. A new stream starts empty.
 - **Skips:**
   - P has no segment if P's main data would start before position 0 or would end past the reservoir as it stands after P.
-  - The segment between P and N is skipped if N's main data would start before position 0 or before P's main data ends.
+  - The segment between P and N is skipped if N's main data would start before position 0 or before P's main data ends (N's main data start inside P's main data).
 - **An empty segment** (start equal to end) is still a segment.
 - **Gaps:** junk between two frames of one stream does not close the scan. The reservoir continues across it without the junk's bytes, so a segment can join bytes from both sides of the gap.
 
@@ -280,7 +280,12 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **Start value:** the two signature bytes start as 0xFF, 0xFF.
 - **An empty segment** sets both to 0x00.
 - **Any other segment** ANDs its byte 0 into signature byte 0 and, if it has at least two bytes, its byte 1 into signature byte 1. R3 gives the exceptions for the first frame's segment.
-- **Frames known damaged are left out** (Encspect's rule; mp3guessenc has none, and the cross-check lists the difference): a frame with a failed CRC, a cut frame, a frame after bytes that are no frame (a resync) and a frame whose main data begin before the stream or inside the previous frame's data. The frame's segment and the segment before it, which its main data begin bound, add nothing to the signature and are not counted among the 8 segments R4 needs; their bytes still count in the statistics. The stream's frames left out are counted.
+- **Frames known damaged are left out** (Encspect's rule; mp3guessenc has none, and the cross-check lists the difference): a frame with a failed CRC, a cut frame, a frame after bytes that are no frame (a resync) and a frame whose main data begin before the stream or inside the previous frame's main data (the first frame of a stream, whose main data may begin before the stream, is not one).
+  - The frame's own segment adds nothing to the signature and is not counted among the 8 segments R4 needs; its bytes still count in the statistics.
+  - The segment before the frame, which its main_data_begin bounds, is left out too where that value cannot be trusted (a failed CRC, a resync, main data that begin before the stream or inside the previous frame's); a cut frame's side information is intact, so the segment before it stays in.
+  - Bytes after a VBR header frame (`mpeg-audio.junk-after-vbr-header-frame`) are no resync: no audio frame before them has a reservoir to break.
+  - Frames after a run of zero bytes (a zero-fill gap) are not checked: the zeros stand for audio of unknown length, so the analyzer cannot tell whether such a frame's main_data_begin points into them, and it leaves the frame in.
+  - The stream's frames left out are counted, except a frame whose main data begin inside the previous frame's among the stream's last four frames: it is left out of the signature all the same but is no damage (R4).
 
 ### R3. Original File Length block, each stream's first frame's segment only
 
@@ -302,7 +307,10 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 
 - **The test applies to each stream, and only when** the stream has at least 8 segments and their bytes total more than zero.
 - **mp3PRO:** the stream is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
-  - **Evidence and confidence:** where frames were left out (R2), the evidence reads "signature in the ancillary data of every frame but the N frames left out as damaged" and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame". Of Encspect's test files, the one real mp3PRO encode that loses a confidence step is `external-musicmatch10-mp3pro-48k-vbr-q50.mp3`, whose frame at 0x6690 has a main_data_begin that reaches past the free bytes (`mpeg-audio.main-data-overlap`); the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` leaves out the same kind of frame (0xD134) and is named by its VBRI header, whose confidence stays high; the other encodes leave out none. A cut last frame is left out too and has no band replication element decision.
+  - **Evidence and confidence:** where frames were left out as damaged (R2), the evidence reads "signature in the ancillary data of every frame but the one left out as damaged" (or "but the N left out as damaged") and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame".
+  - **Encoder-written frames:** a frame whose main data begin inside the previous frame's, among the stream's last four frames, stays out of the signature but is not counted as damage, so it changes neither the evidence nor the confidence. Encspect's test files show two encoders writing one ([the observation](../design/mp3pro.md#frames-encoders-write-near-the-end)); the analyzer uses it only for this rule.
+  - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
+  - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); MP3 Surround's is not read.

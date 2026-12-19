@@ -93,6 +93,26 @@ public class MpegAncillaryStreamTests
         Assert.Equal(21 + 4 + 3, block.Length);
     }
 
+    [Fact]
+    public void BytesAfterTheVbrHeaderFrameDoNotLeaveTheFirstAudioFrameOutAsDamaged()
+    {
+        // Musicmatch 10's variable bit rate encode: the VBRI header frame is the first frame, at 470, and the first audio frame follows at 600.
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3pro", "external-musicmatch10-mp3pro-44k-vbr-q25.mp3"));
+        byte[] file = [.. source[..600], .. Enumerable.Repeat((byte)0x55, 40), .. source[600..]];
+
+        Report report = Analyze(file);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.junk-after-vbr-header-frame");
+        StreamInfo stream = report.Streams.Single();
+        Assert.Equal("Fraunhofer mp3PRO encoder", stream.Encoder);
+        Assert.Equal(Confidence.High, stream.EncoderConfidence);
+        Node encoder = Descendants(report.Root).Single(c => c.Name == "Encoder");
+        Assert.Contains(encoder.Children, c => c.Name == "Evidence" && c.Value!.ToString()!.Contains("signature in the ancillary data of every frame", StringComparison.Ordinal));
+        Assert.DoesNotContain(encoder.Children, c => c.Name == "Evidence" && c.Value!.ToString()!.Contains("left out", StringComparison.Ordinal));
+    }
+
+    private static IEnumerable<Node> Descendants(Node node) => node.Children.SelectMany(c => Descendants(c).Prepend(c));
+
     private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("ancillary.mp3", new MemoryStream(data));
 
     private static Node Region(Report report) => Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");
