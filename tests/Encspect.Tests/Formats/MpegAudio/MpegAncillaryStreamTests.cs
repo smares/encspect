@@ -96,9 +96,9 @@ public class MpegAncillaryStreamTests
     [Fact]
     public void BytesAfterTheVbrHeaderFrameDoNotLeaveTheFirstAudioFrameOutAsDamaged()
     {
-        // Musicmatch 10's variable bit rate encode: the VBRI header frame is the first frame, at 470, and the first audio frame follows at 600.
+        // Musicmatch 10's variable bit rate encode: the VBRI header frame is the first frame, at 0, and the first audio frame follows at 470.
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3pro", "external-musicmatch10-mp3pro-44k-vbr-q25.mp3"));
-        byte[] file = [.. source[..600], .. Enumerable.Repeat((byte)0x55, 40), .. source[600..]];
+        byte[] file = [.. source[..470], .. Enumerable.Repeat((byte)0x55, 40), .. source[470..]];
 
         Report report = Analyze(file);
 
