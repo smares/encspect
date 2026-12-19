@@ -405,6 +405,10 @@ WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "b
              "side left", "side right"]
 
 
+# The decoder's PCM carries no channel layout for a stream whose channels come from a program config element; these files' layout is the one their manifests state.
+PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac")}
+
+
 def to_ffmpeg_order(samples, layout):
     channels = len(layout)
     if channels <= 2 or any(name not in WAV_ORDER for name in layout):
@@ -763,12 +767,13 @@ def main(argv=None):
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or [""] * channels), reference, channels)
+            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name) or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
             # The manifest's samples are in the analyzer's order; compare_pcm.py takes the reference in the same order, so the reference is mapped back.
-            if channels > 2 and stream.get("channelLayout") and all(n in WAV_ORDER for n in stream["channelLayout"]):
-                order = sorted(range(channels), key=lambda c: WAV_ORDER.index(stream["channelLayout"][c]))
+            layout = stream.get("channelLayout") or PCE_LAYOUTS.get(path.name)
+            if channels > 2 and layout and all(n in WAV_ORDER for n in layout):
+                order = sorted(range(channels), key=lambda c: WAV_ORDER.index(layout[c]))
                 back = array.array("f", [0.0]) * len(reference)
                 for frame in range(len(reference) // channels):
                     for target, source in enumerate(order):
