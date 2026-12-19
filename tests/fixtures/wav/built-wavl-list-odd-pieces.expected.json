@@ -1,10 +1,10 @@
 {
  "description": "16-bit mono PCM in a wavl list of two data chunks of 19 and 21 bytes, which are not whole sample frames though their total is: wav.partial-sample-frame on each piece, and the list is not decoded.",
- "length": 116,
+ "length": 118,
  "container": {
   "id": "RIFF",
-  "size": 108,
-  "end": 116
+  "size": 110,
+  "end": 118
  },
  "chunks": [
   {
@@ -24,9 +24,9 @@
   {
    "id": "LIST",
    "offset": 48,
-   "end": 116,
-   "size": 60,
-   "length": 60,
+   "end": 118,
+   "size": 62,
+   "length": 62,
    "list_type": "wavl",
    "children": [
     {
@@ -39,9 +39,9 @@
     {
      "id": "data",
      "offset": 88,
-     "end": 116,
-     "size": 20,
-     "length": 20
+     "end": 118,
+     "size": 21,
+     "length": 21
     }
    ]
   }
@@ -51,14 +51,17 @@
   "sample_rate": 8000,
   "channels": 1,
   "bits": 16,
-  "samples": 19,
-  "duration": 0.002375,
+  "samples": 20,
+  "duration": 0.0025,
   "layout": [
    "front center"
   ],
-  "average_bitrate": 131.36842105263156
+  "average_bitrate": 128.0
  },
  "findings": [
+  {
+   "code": "wav.partial-sample-frame"
+  },
   {
    "code": "wav.partial-sample-frame"
   }

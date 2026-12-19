@@ -43,7 +43,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-aifc-chunk-limit-common-after.expected.json), [report](built-aifc-chunk-limit-common-after.report.json), [decode golden](built-aifc-chunk-limit-common-after.decode.json).
 - [`built-aifc-chunk-limit-version-after.aifc`](built-aifc-chunk-limit-version-after.aifc): AIFF-C; hand-built.
   - The Format Version Chunk of an AIFC file stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so aiff.no-format-version is not raised.
-  - Alongside: [manifest](built-aifc-chunk-limit-version-after.expected.json).
+  - Alongside: [manifest](built-aifc-chunk-limit-version-after.expected.json), [report](built-aifc-chunk-limit-version-after.report.json), [decode golden](built-aifc-chunk-limit-version-after.decode.json).
 - [`built-aifc-common-without-name-count.aifc`](built-aifc-common-without-name-count.aifc): AIFF-C; hand-built.
   - An AIFF-C Common Chunk that ends right after the compression type, without the name count byte: aiff.chunk-too-short, the type is kept and the stream is decoded.
   - Alongside: [manifest](built-aifc-common-without-name-count.expected.json), [report](built-aifc-common-without-name-count.report.json), [decode golden](built-aifc-common-without-name-count.decode.json).
@@ -100,7 +100,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-aifc-in24-reversed.expected.json), [report](built-aifc-in24-reversed.report.json).
 - [`built-aifc-in24-sample-size-20.aifc`](built-aifc-in24-sample-size-20.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.
-  - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json).
+  - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json), [report](built-aifc-in24-sample-size-20.report.json), [decode golden](built-aifc-in24-sample-size-20.decode.json).
 - [`built-aifc-in32.aifc`](built-aifc-in32.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in32.expected.json), [report](built-aifc-in32.report.json), [decode golden](built-aifc-in32.decode.json).
@@ -241,7 +241,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-chunk-limit-common-after.expected.json), [report](built-chunk-limit-common-after.report.json), [decode golden](built-chunk-limit-common-after.decode.json).
 - [`built-chunk-limit-layout-after.aiff`](built-chunk-limit-layout-after.aiff): AIFF; hand-built.
   - The Channel Layout Chunk (5.1) stands after 2,100 chunks of an unknown type: the walk reads it past the chunk limit, so the stream has its channel layout.
-  - Alongside: [manifest](built-chunk-limit-layout-after.expected.json).
+  - Alongside: [manifest](built-chunk-limit-layout-after.expected.json), [report](built-chunk-limit-layout-after.report.json), [decode golden](built-chunk-limit-layout-after.decode.json).
 - [`built-chunk-repeated.aiff`](built-chunk-repeated.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chunk-repeated.expected.json), [report](built-chunk-repeated.report.json), [decode golden](built-chunk-repeated.decode.json).
@@ -349,7 +349,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-sample-size-33.expected.json), [report](built-sample-size-33.report.json), [decode golden](built-sample-size-33.decode.json).
 - [`built-sample-size-64.aiff`](built-sample-size-64.aiff): AIFF; hand-built.
   - A Common Chunk of sample size 64, where AIFF allows 1 to 32: aiff.sample-size-invalid, and the decoder refuses the 64-bit container (decode.not-possible).
-  - Alongside: [manifest](built-sample-size-64.expected.json).
+  - Alongside: [manifest](built-sample-size-64.expected.json), [report](built-sample-size-64.report.json), [decode golden](built-sample-size-64.decode.json).
 - [`built-sample-size-mismatch.aifc`](built-sample-size-mismatch.aifc): AIFF-C; hand-built.
   - An AIFF-C Common Chunk of type fl32 whose sample size is 16 over 16-bit samples: aiff.sample-size-mismatch, and no samples are output, since the type and the size give two widths.
   - Alongside: [manifest](built-sample-size-mismatch.expected.json), [report](built-sample-size-mismatch.report.json).
