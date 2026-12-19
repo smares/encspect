@@ -36,6 +36,7 @@ internal sealed class PreNoise
     // unwithheld, and the corrections' own output that is, in the order the corrections were made, until its samples leave.
     private readonly List<(long First, long End)> _damaged = [];
     private readonly List<(long First, long End)> _dependent = [];
+    private readonly List<(int Channel, long First, long End)> _silenced = [];
     private const int MaxRanges = 256;
     private readonly List<(int Channel, long Location, int Length, bool IsDamaged)> _pending = [];
     private float[][] _buffer;
@@ -91,6 +92,27 @@ internal sealed class PreNoise
     // location and length are damaged and the samples the correction writes depend on them, whatever it reads.
     public void Add(int channel, long location, int length, bool isDamaged = false) => _pending.Add((channel, location, length, isDamaged));
 
+    // The positions [first, end) of the channels (output slots) a syncframe whose own CRC failed writes as silence (Annex E 3.2): no correction writes into them, so they stay zero.
+    // Its transient data is not used, so the corrections it would have made are not (always, whether or not the stream uses the processing): the earlier samples they could have
+    // rewritten, the Reach samples before the frame, differ from a decode that uses the data and are withheld, whatever the damaged data states.
+    public void MarkSilenced(IEnumerable<int> channels, long first, long end)
+    {
+        foreach (int channel in channels)
+        {
+            if (_silenced.Count < MaxRanges)
+            {
+                _silenced.Add((channel, first, end));
+            }
+        }
+
+        if (_withhold is not null && _damaged.Count < MaxRanges)
+        {
+            long start = Math.Max(0, first - Reach);
+            _damaged.Add((start, first));
+            _dependent.Add((start, first));
+        }
+    }
+
     // The next samples of the program (planar, count for each channel). A run that does not follow the one before it ends that one.
     public void Append(long first, float[] planar, int count)
     {
@@ -124,6 +146,7 @@ internal sealed class PreNoise
         _pending.Clear();
         _damaged.Clear();
         _dependent.Clear();
+        _silenced.Clear();
         _length = 0;
     }
 
@@ -196,6 +219,16 @@ internal sealed class PreNoise
             float into = FadeIn2[n - (total - Tc2)];
             pcm[at + n] = (pcm[at + n] * into) + (synth[n] * (1.0f - into));
         }
+
+        foreach ((int silencedChannel, long first, long end) in _silenced)
+        {
+            long from = Math.Max(first, start);
+            long to = Math.Min(end, start + total);
+            if (silencedChannel == channel && from < to)
+            {
+                Array.Clear(pcm, (int)(from - _base), (int)(to - from));
+            }
+        }
     }
 
     // The positions of the samples about to leave that a correction made from damaged samples, in order and merged.
@@ -261,6 +294,7 @@ internal sealed class PreNoise
 
         long keep = _emitted - ReadReach;
         _damaged.RemoveAll(r => r.End <= keep);
+        _silenced.RemoveAll(r => r.End <= keep);
         if (!force && keep - _base > 8192)
         {
             int drop = (int)(keep - _base);

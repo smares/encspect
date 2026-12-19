@@ -1,5 +1,5 @@
 {
- "description": "ADTS at 22050 Hz of ten channel pairs, the first block of ten followed by an SBR payload with an SBR header and no other holding any: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree.",
+ "description": "ADTS at 22050 Hz of ten channel pairs, the first block of ten followed by an SBR payload with an SBR header and no other holding any: the first block decides, so the stream is HE-AAC at 44100 Hz, and most blocks disagree: the blocks with no payload are lost.",
  "length": 484,
  "format": "AAC",
  "boxes": [],
@@ -15,7 +15,8 @@
    ],
    "samples": 20480,
    "is_vbr": true,
-   "ffprobe_profile": "LC"
+   "ffprobe_profile": "LC",
+   "lost_samples": 18432
   }
  ],
  "units": [
@@ -67,6 +68,10 @@
   [
    "aac.implicit-sbr",
    "1 of 10 raw data blocks hold SBR data: the stream is HE-AAC"
+  ],
+  [
+   "aac.sbr-payload-missing",
+   "no SBR payload in a stream decoded with SBR"
   ],
   [
    "aac.sbr-inconsistent",

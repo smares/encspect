@@ -473,7 +473,7 @@ def interleave(tracks):
 
 
 def movie(tracks, before=(), after=(), movie_timescale=1000, moov_first=True, wide=False, large_mdat=False, moov_extra=(), mdat_extra=b"", ftyp_box=None,
-          stco_boxes=None, trailer=b""):
+          stco_boxes=None, trailer=b"", between=()):
     """A file of ftyp, moov and mdat (in either order), with the tracks' chunks interleaved in mdat."""
     payload, relative = interleave(tracks)
     payload += mdat_extra
@@ -484,7 +484,7 @@ def movie(tracks, before=(), after=(), movie_timescale=1000, moov_first=True, wi
         moov = box("moov", b"", mvhd(movie_timescale, max(durations) if durations else 0, next_track=len(tracks) + 1), *traks, *moov_extra)
         mdat = box("mdat", payload, large=large_mdat)
         head = [ftyp_box or ftyp()] + list(before)
-        return head + ([moov, mdat] if moov_first else [mdat, moov]) + list(after)
+        return head + ([moov, *between, mdat] if moov_first else [mdat, *between, moov]) + list(after)
 
     data, boxes = write(build(0))
     mdat_start = next(offset for path, offset, size in boxes if path == "mdat") + (16 if large_mdat else 8)

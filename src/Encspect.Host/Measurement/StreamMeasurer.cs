@@ -122,7 +122,7 @@ internal sealed class StreamMeasurer
     private long _trimmedInner;
     private long _pendingInner;
     private readonly List<(long First, long End)> _innerTrims = [];
-    private readonly List<(long First, long End)> _damaged = [];
+    private readonly List<(long First, long End, WithholdReason Reason)> _damaged = [];
     private readonly List<(int From, int To)> _segments = [];
     private readonly long[] _withheld = new long[WithholdReasons.Count];
     private readonly List<Span> _pending = [];
@@ -538,7 +538,7 @@ internal sealed class StreamMeasurer
     // The sink's side: positions whose output is written but left out of every figure (a failed unit's, docs/design/damaged-units.md). Kept until
     // the blocks they lie in arrive; the part of a block inside them is cut out of it and counted as withheld ("checksum failed"), and measuring
     // resumes after it as after a jump. Spans past MaxPendingSpans are not kept, so their output is measured.
-    public void WithholdWritten(long firstPosition, long samples)
+    public void WithholdWritten(long firstPosition, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
         if (_isStopped || samples <= 0 || firstPosition < 0)
         {
@@ -546,21 +546,68 @@ internal sealed class StreamMeasurer
         }
 
         long end = firstPosition > long.MaxValue - samples ? long.MaxValue : firstPosition + samples;
-        long floor = _damaged.Count > 0 ? _damaged[^1].End : long.MinValue;
-        long first = Math.Max(firstPosition, floor);
-        if (first >= end)
+        // Spans come in stream order, except that a decoder may report the earlier output a failed unit's data would have changed after the unit's own span (E-AC-3's
+        // transient pre-noise, docs/design/damaged-units.md); such a span fills only the positions no span holds yet, which keep their reason, in order.
+        long cursor = firstPosition;
+        int at = 0;
+        while (cursor < end)
         {
-            return;
+            while (at < _damaged.Count && _damaged[at].End <= cursor)
+            {
+                at++;
+            }
+
+            if (at < _damaged.Count && _damaged[at].First <= cursor)
+            {
+                cursor = _damaged[at].End;
+                at++;
+                continue;
+            }
+
+            long pieceEnd = at < _damaged.Count ? Math.Min(end, _damaged[at].First) : end;
+            int held = InsertDamaged(at, cursor, pieceEnd, reason);
+            if (held < 0)
+            {
+                return;
+            }
+
+            cursor = _damaged[held].End;
+            at = held + 1;
+        }
+    }
+
+    // Puts [first, end) before the span at index at, joined to a neighbor it touches with the same reason; returns the index of the span that holds
+    // it, or -1 where MaxPendingSpans are kept already.
+    private int InsertDamaged(int at, long first, long end, WithholdReason reason)
+    {
+        bool joinsBefore = at > 0 && _damaged[at - 1].End == first && _damaged[at - 1].Reason == reason;
+        bool joinsAfter = at < _damaged.Count && _damaged[at].First == end && _damaged[at].Reason == reason;
+        if (joinsBefore && joinsAfter)
+        {
+            _damaged[at - 1] = (_damaged[at - 1].First, _damaged[at].End, reason);
+            _damaged.RemoveAt(at);
+            return at - 1;
         }
 
-        if (_damaged.Count > 0 && _damaged[^1].End == first)
+        if (joinsBefore)
         {
-            _damaged[^1] = (_damaged[^1].First, end);
+            _damaged[at - 1] = (_damaged[at - 1].First, end, reason);
+            return at - 1;
         }
-        else if (_damaged.Count < MaxPendingSpans)
+
+        if (joinsAfter)
         {
-            _damaged.Add((first, end));
+            _damaged[at] = (first, _damaged[at].End, reason);
+            return at;
         }
+
+        if (_damaged.Count >= MaxPendingSpans)
+        {
+            return -1;
+        }
+
+        _damaged.Insert(at, (first, end, reason));
+        return at;
     }
 
     // The sink's side: a range inside the stream that its syntax trims (IDecodeSession.TrimInner). Kept until the blocks it lies in arrive; the part
@@ -711,7 +758,7 @@ internal sealed class StreamMeasurer
         }
 
         int at = 0;
-        foreach ((long first, long spanEnd) in _damaged)
+        foreach ((long first, long spanEnd, WithholdReason _) in _damaged)
         {
             if (first >= end)
             {
@@ -778,7 +825,7 @@ internal sealed class StreamMeasurer
         }
 
         int at = 0;
-        foreach ((long first, long spanEnd) in _damaged)
+        foreach ((long first, long spanEnd, WithholdReason reason) in _damaged)
         {
             if (first >= end)
             {
@@ -794,7 +841,7 @@ internal sealed class StreamMeasurer
 
             if (b > a)
             {
-                WithholdDamagedPart(block, start, a, b);
+                WithholdDamagedPart(block, start, a, b, reason);
             }
 
             at = b;
@@ -812,7 +859,7 @@ internal sealed class StreamMeasurer
 
     // The part [a, b) of the block lies in a failed unit. What the syntax trims there (before the start while measuring has not begun, from the end on,
     // the inner ranges) is not a sample of the stream, so it goes through Process as trimmed; the rest is withheld.
-    private void WithholdDamagedPart(PcmBlock block, long start, int a, int b)
+    private void WithholdDamagedPart(PcmBlock block, long start, int a, int b, WithholdReason reason)
     {
         long cursor = start + a;
         long end = start + b;
@@ -854,7 +901,7 @@ internal sealed class StreamMeasurer
             }
             else
             {
-                Withhold(cursor, next - cursor, WithholdReason.ChecksumFailed);
+                Withhold(cursor, next - cursor, reason);
             }
 
             cursor = next;
@@ -1769,17 +1816,18 @@ internal sealed class StreamMeasurer
             trailingWithheld = trailing > 0 ? Overlap(_pending, _received, trailingTo, withheld) : 0;
         }
 
-        // The two ends of a converted stream are filter edges, which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
+        // The two ends of a converted stream are filter edges (and the start of an HE-AAC stream before its first SBR header is written), which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
         long[] leadingByReason = new long[WithholdReasons.Count];
         long[] trailingByReason = new long[WithholdReasons.Count];
-        if (_conversion is not null && _hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+        if (_hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
         {
             Overlap(_leading, Math.Max(_codedStart, Math.Min(_trimStart, _firstReceived)), _firstReceived, leadingByReason);
             Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
         }
 
-        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge];
-        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge];
+        // Output before the first SBR header is written, so withholding it from the measurements is no gap either.
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader];
 
         if (leading == 0)
         {

@@ -11,10 +11,10 @@ public sealed class DecodeContext
     private readonly Action<long> _addWork;
     private readonly LentBuffersProvider? _lent;
     private readonly Action<long, long, WithholdReason>? _withhold;
-    private readonly Action<long, long>? _withholdFromMeasurements;
+    private readonly Action<long, long, WithholdReason>? _withholdFromMeasurements;
 
     public DecodeContext(DecodeSetup setup, CancellationToken cancellationToken, Action<Severity, string, string, Node?, int> addFinding,
-        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long>? withholdFromMeasurements = null)
+        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null)
     {
         ArgumentNullException.ThrowIfNull(setup);
         ArgumentNullException.ThrowIfNull(addFinding);
@@ -65,9 +65,9 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge)
+        if (!Enum.IsDefined(reason) || reason is WithholdReason.ChecksumFailed or WithholdReason.FilterEdge or WithholdReason.NoSbrHeader)
         {
-            // ChecksumFailed is for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
+            // ChecksumFailed and NoSbrHeader are for output that is written: WithholdFromMeasurements; FilterEdge is the host converter's own.
             throw new ArgumentOutOfRangeException(nameof(reason));
         }
 
@@ -77,17 +77,22 @@ public sealed class DecodeContext
         }
     }
 
-    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed"): a check over
+    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed", or with the reason NoSbrHeader): a check over
     // decoded audio that failed, or the output that depends on a failed unit's state (docs/design/damaged-units.md). A unit the parser flagged
-    // with CodedFrame.FailsChecksum is reported by the host. Spans come in stream order, before the Write of their first position. Zero
+    // with CodedFrame.FailsChecksum is reported by the host. Spans come before the Write of their first position; a span may start before one already reported (it is inserted in order and merged). Zero
     // samples is no span. Throws ArgumentOutOfRangeException for a negative position or count, which reaches the host as decode.failed.
-    public void WithholdFromMeasurements(long firstSample, long samples)
+    public void WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
+        if (reason is not (WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader))
+        {
+            throw new ArgumentOutOfRangeException(nameof(reason));
+        }
+
         if (samples > 0)
         {
-            _withholdFromMeasurements?.Invoke(firstSample, samples);
+            _withholdFromMeasurements?.Invoke(firstSample, samples, reason);
         }
     }
 

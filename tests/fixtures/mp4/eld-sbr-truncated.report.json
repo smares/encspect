@@ -1413,6 +1413,13 @@
                               "length": 1674
                             },
                             {
+                              "name": "Lost Samples",
+                              "value": 1024,
+                              "unit": "samples",
+                              "offset": 624,
+                              "length": 1674
+                            },
+                            {
                               "name": "Duration",
                               "value": 0.10666666666666667,
                               "unit": "s",
@@ -1794,6 +1801,27 @@
                                     {
                                       "name": "2 envelopes",
                                       "value": "4 SBR channels (100.0%)",
+                                      "offset": 624,
+                                      "length": 1674
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Decisions",
+                                  "value": 5,
+                                  "unit": "SBR payloads",
+                                  "offset": 624,
+                                  "length": 1674,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "4 SBR payloads (80.0%)",
+                                      "offset": 624,
+                                      "length": 1674
+                                    },
+                                    {
+                                      "name": "Lost",
+                                      "value": "1 SBR payload (20.0%)",
                                       "offset": 624,
                                       "length": 1674
                                     }
@@ -3126,6 +3154,7 @@
         ],
         "channelLayoutName": "mono",
         "samples": 5120,
+        "lostSamples": 1024,
         "duration": 0.10666666666666667,
         "averageBitrate": 125.55,
         "isVbr": true,
@@ -3432,6 +3461,49 @@
               [
                 1,
                 4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 4
+              },
+              {
+                "name": "Lost",
+                "count": 1
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 5,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                5
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
               ]
             ],
             "seconds": [

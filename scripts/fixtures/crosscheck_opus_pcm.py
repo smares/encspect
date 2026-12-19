@@ -55,6 +55,8 @@ DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / 
 #
 # - opus-empty-page-bad-crc.opus and opus-start-negative-crc-failed.opus: libogg drops a page that fails its CRC and the packets that were pending across it or that it holds, which the analyzer decodes
 #   and writes (and withholds from the measurements, docs/design/damaged-units.md); the positions are the analyzer's alone, the rest equals libopus's.
+# - opus-gap-then-end-page.opus: the packet of the end-of-stream page that follows a lost page is decoded and written, and its 960 positions are withheld as after a gap (80 ms of
+#   pre-roll, RFC 7845 section 4.6), so they are the reference's alone; the page is kept whole, where opusdec drops it (docs/formats/opus.md).
 # - opus-empty-first-frame.opus and opus-multistream-empty-frames.opus: the same, for packets whose first frame (or, in the second, one frame of each stream) holds no data; the
 #   frames of a packet after the withheld span are written, and they and the packets that follow are excluded for as long as the difference is outside the bound (largest 1.2e-3 right after the span). The tail
 #   frames the fix writes lie inside these ranges and are not compared by value, because libopus conceals where the analyzer starts over; their presence is pinned all the same, since a
@@ -80,6 +82,7 @@ EXPECTED = {
     "external-libopus-mono-silk-dtx.opus": {"analyzer": [], "reference": [], "skip": "the analyzer starts over at each frame of no data where libopus conceals and goes on with the state concealment leaves: the samples differ for the whole burst after each span (up to 0.074 of full scale in this file, 69,077 samples), and the comparison that holds is the one against libopus reset at each such frame (RESET_COMPARED), bit for bit"},
     "opus-toc-configs.opus": {"analyzer": [], "reference": [[61440, 67200], [69120, 71040]], "exclude": ["67200:69120"]},
     "opus-cut-mid-page.opus": {"analyzer": [[19200, 23040]], "reference": []},
+    "opus-gap-then-end-page.opus": {"analyzer": [], "reference": [[7680, 8640]]},
     "opus-zero-frames-packet.opus": {"analyzer": [], "reference": [[19200, 23040]], "exclude": ["23040:27840"]},
 }
 

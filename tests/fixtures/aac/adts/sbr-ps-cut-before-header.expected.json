@@ -1,0 +1,138 @@
+{
+ "description": "ADTS at 22050 Hz, mono, of twenty-two blocks followed by SBR payloads with a parametric stereo extension, the SBR header only in the fifth and thirteenth, as in a stream cut before its first header, the extension coding no envelope until the eleventh block, and the fifteenth payload with a FIXFIX grid of eight envelopes: HE-AAC v2, whose first four frames are the core upsampled and left out of the measurements, whose parametric stereo parameters are waited for until the eleventh, and whose fifteenth frame is lost.",
+ "length": 2266,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 45056,
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "lost_samples": 2048
+  }
+ ],
+ "units": [
+  [
+   0,
+   96
+  ],
+  [
+   96,
+   98
+  ],
+  [
+   194,
+   97
+  ],
+  [
+   291,
+   98
+  ],
+  [
+   389,
+   100
+  ],
+  [
+   489,
+   97
+  ],
+  [
+   586,
+   98
+  ],
+  [
+   684,
+   96
+  ],
+  [
+   780,
+   96
+  ],
+  [
+   876,
+   96
+  ],
+  [
+   972,
+   107
+  ],
+  [
+   1079,
+   108
+  ],
+  [
+   1187,
+   110
+  ],
+  [
+   1297,
+   108
+  ],
+  [
+   1405,
+   107
+  ],
+  [
+   1512,
+   108
+  ],
+  [
+   1620,
+   109
+  ],
+  [
+   1729,
+   108
+  ],
+  [
+   1837,
+   107
+  ],
+  [
+   1944,
+   107
+  ],
+  [
+   2051,
+   107
+  ],
+  [
+   2158,
+   108
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "22 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "and 17 carry the parametric stereo extension: the stream is HE-AAC v2"
+  ],
+  [
+   "aac.sbr-before-header",
+   "4 raw data blocks hold SBR data before the first SBR header"
+  ],
+  [
+   "aac.sbr-data-invalid",
+   "an SBR frame of class FIXFIX with 8 envelopes, more than 4"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg conceals the frames it cannot read, which the cross-check does not compare."
+  }
+ }
+}

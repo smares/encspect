@@ -52,6 +52,9 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         }
 
         _context.CancellationToken.ThrowIfCancellationRequested();
+        long firstSample = frame.FirstSample;
+        long keepFrom = firstSample - (4L * frame.Samples);
+        _silenced.RemoveAll(s => s.To <= keepFrom);
         var r = new IntReader(lent.Narrow);
         if (lent.Narrow.Length > 0 && lent.Narrow[0] == -1)
         {
@@ -107,6 +110,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         int blocks = frame.Samples / BlockSamples;
         var present = new HashSet<int>();
         var transients = new List<(int Id, int Slot, long Location, int Length)>();
+        var silencedIds = new HashSet<int>();
         var lastOwner = new Dictionary<int, int>();
         // Each substream's records are read in turn; the slots of the unit's blocks expect every substream that has a frame in it.
         for (int i = 0; i < blocks; i++)
@@ -119,6 +123,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             int key = r.Next();
             int id = key & 0xFF;
             bool isCore = (key & 0x100) != 0;
+            bool isSilenced = (key & DecodeFeed.FailedCrcKey) != 0;
             int count = r.Next();
             int[] slots = [.. r.Take(count).ToArray()];
             int acmod = r.Next();
@@ -144,6 +149,13 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
             }
 
             _slotsOf[id] = slots;
+            if (isSilenced)
+            {
+                // The blocks of this syncframe are replaced by silence (Annex E 3.2); the substream is still decoded, so its state is kept, but its transient data is not applied.
+                _silenced.Add((id, frame.FirstSample, frame.FirstSample + frame.Samples));
+                silencedIds.Add(id);
+            }
+
             substream.DecodeUnit(ref r, frame.FirstSample, blocks);
             foreach ((int channel, int location, int length) in substream.Transients)
             {
@@ -165,10 +177,15 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         // A channel a later substream replaces takes that substream's pre-noise processing data, not the earlier one's.
         foreach ((int id, int outputSlot, long location, int length) in transients)
         {
-            if (lastOwner[outputSlot] == id)
+            if (lastOwner[outputSlot] == id && !silencedIds.Contains(id))
             {
                 (_pre ??= NewPreNoise()).Add(outputSlot, location, length, frame.FailsChecksum);
             }
+        }
+
+        if (silencedIds.Count > 0)
+        {
+            (_pre ??= NewPreNoise()).MarkSilenced(SilencedSlots(lastOwner, silencedIds), frame.FirstSample, frame.FirstSample + frame.Samples);
         }
 
         // A substream with no frame in this unit has lost its overlap.
@@ -186,7 +203,13 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
         return (int)Math.Max(0, frame.Samples - (first - frame.FirstSample));
     }
 
+    // The output slots whose samples a silenced substream writes: those it still owns after the substreams of the frame that replace channels (a higher ID takes a slot over, as Deliver does).
+    internal static List<int> SilencedSlots(Dictionary<int, int> lastOwner, HashSet<int> silencedIds) => [.. lastOwner.Where(pair => silencedIds.Contains(pair.Value)).Select(pair => pair.Key)];
+
     private readonly Dictionary<int, int[]> _slotsOf = [];
+
+    // The spans of the syncframes whose own CRC failed, by substream ID; a block a substream delivers late (enhanced coupling) is matched by its position.
+    private readonly List<(int Id, long From, long To)> _silenced = [];
 
     private Block BlockAt(long first)
     {
@@ -204,12 +227,25 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
     {
         Block slot = BlockAt(first);
         int[] slots = _slotsOf[id];
+        bool isSilenced = false;
+        foreach ((int silencedId, long from, long to) in _silenced)
+        {
+            isSilenced |= silencedId == id && first >= from && first < to;
+        }
+
         for (int c = 0; c < slots.Length; c++)
         {
             if (slots[c] >= 0 && id >= slot.Owner[slots[c]])
             {
                 slot.Owner[slots[c]] = id;
-                Array.Copy(planar, (c * stride) + offset, slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                if (isSilenced)
+                {
+                    Array.Clear(slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                }
+                else
+                {
+                    Array.Copy(planar, (c * stride) + offset, slot.Samples, slots[c] * BlockSamples, BlockSamples);
+                }
             }
         }
 
@@ -279,7 +315,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
     private PreNoise? _pre;
 
-    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
+    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, (first, samples) => _context.WithholdFromMeasurements(first, samples));
 
     private void Output(long first, float[] planar, int length)
     {

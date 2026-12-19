@@ -2503,6 +2503,21 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Decisions",
+                                  "value": 96,
+                                  "unit": "SBR payloads",
+                                  "offset": 1044,
+                                  "length": 3936,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "96 SBR payloads (100.0%)",
+                                      "offset": 1044,
+                                      "length": 3936
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "5 (QMF band 14, about 4823 Hz)",
                                   "offset": 1044,
@@ -32110,6 +32125,45 @@
               },
               {
                 "name": "5 envelopes",
+                "count": 0
+              }
+            ],
+            "total": 96,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                96
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                96
+              ]
+            ],
+            "seconds": [
+              0,
+              22,
+              44,
+              65,
+              87
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 96
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
                 "count": 0
               }
             ],

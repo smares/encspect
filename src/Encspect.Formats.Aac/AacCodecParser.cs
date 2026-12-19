@@ -212,6 +212,11 @@ public sealed class AacCodecParser : ICodecParser
 
         ClaimRoles.CompleteVersion(encoder, context.EncoderClaims, AacEncoder.WriterName);
 
+        if (config is not null && !encrypted && log.Blocks is { } lostBlocks)
+        {
+            figures.AddLost(lostBlocks.SbrLostSamples(config));
+        }
+
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, description, kind), "Access Unit", "Access Units", out Node bitrate);
         if (log.HasElements)
         {

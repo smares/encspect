@@ -25,7 +25,7 @@ public class WmaStandardStateTests
             Assert.Null(Parameters.Unsupported);
             var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 16, Shared = Parameters };
             var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new Collector(this), _ => { }, () => new SampleBuffers(_record, default, 2, 0),
-                (first, length, _) => Withheld.Add((first, length)), (first, length) => LeftOut.Add((first, length)));
+                (first, length, _) => Withheld.Add((first, length)), (first, length, _) => LeftOut.Add((first, length)));
             Decoder = new StdFrameDecoder(context, Parameters);
         }
 

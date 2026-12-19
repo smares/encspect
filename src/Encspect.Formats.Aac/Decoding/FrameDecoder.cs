@@ -149,6 +149,16 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly bool[] _hadSbr;
     private bool _hadPs;
 
+    // Frames before the first SBR header were withheld in a parametric stereo stream that had no ps_data yet (after a header whose tables cannot be built): the first ps_data that follows is waited for unless it codes across frequency.
+    private bool _psAwait;
+
+    // The same waits after the blocks before the stream's first SBR header, which are the core upsampled (4.5.2.8.2): the state the SBR stage starts from comes from the core alone, not from a lost unit, so the frames
+    // that wait are written and left out of the measurements as "no SBR header" (_preEnvelope per channel, _prePsAwait until the first ps_data, _prePs while it is waited for, _preSettle in frames).
+    private readonly bool[] _preEnvelope;
+    private bool _prePsAwait;
+    private bool _prePs;
+    private int _preSettle;
+
     // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleFrames = 2;
     private int _gapSettle;
@@ -224,6 +234,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _gapEnvelope = new bool[_channels];
         _failEnvelope = new bool[_channels];
+        _preEnvelope = new bool[_channels];
         _hadSbr = new bool[_channels];
         _bandGroups = new uint[_longBands + 1];
         _predictionLines = _longOffsets[Math.Min(BandTables.PredictionMax[index], _longBands)];
@@ -409,19 +420,25 @@ internal sealed class FrameDecoder : IFrameDecoder
         int stride = _lines;
         bool gapPending = _gapPs || Array.IndexOf(_gapEnvelope, true) >= 0;
         bool failPending = _failPs || Array.IndexOf(_failEnvelope, true) >= 0;
+        bool sbrWithheld = false;
+        bool noHeader = false;
+        bool beforeHeader = false;
+        bool prePending = _prePs || Array.IndexOf(_preEnvelope, true) >= 0 || _preSettle > 0;
         if (_isSbr)
         {
-            RunSbr(record);
+            (sbrWithheld, noHeader, beforeHeader) = RunSbr(record);
             count = _sbrLines;
             pcm = _sbrPlanar;
             stride = _sbrLines;
         }
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
-        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0;
+        bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
+        _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
+
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
         _fail.Settle(isFailWithheld, failDepends, position + _lines);
         if (frame.FailsChecksum)
@@ -454,6 +471,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             _context.WithholdFromMeasurements(frame.FirstSample, count);
         }
+        else if (noHeader || prePending)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, count, WithholdReason.NoSbrHeader);
+        }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
         _sink.Write(new PcmBlock(frame.FirstSample, count, _outputChannels, stride, pcm));
@@ -461,8 +482,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).
-    private void RunSbr(ReadOnlySpan<int> record)
+    // Returns whether a payload of the block cannot be used under a header whose tables cannot be built, or parametric stereo waits for its ps_data after such a header: the block is the core alone, upsampled, and its output
+    // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR"); and whether an element of the block has no header yet
+    // (no payload, or a payload before the first header): until one is present the SBR decoder only upsamples the core (4.5.2.8.2), so the block is written and the measurements leave it out.
+    private (bool Withheld, bool NoHeader, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record)
     {
+        bool withheld = false;
+        bool noHeader = false;
+        bool beforeHeader = false;
         int channelSlots = record[BlockRecord.Slots];
         int sbrSlots = record[BlockRecord.SbrSlots];
         int ch = 0;
@@ -487,12 +514,41 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
             }
 
+            bool isBeforeHeader = (!slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionBeforeHeader) || (kind != BlockRecord.KindLfe && (record[BlockRecord.BlockFlags] & BlockRecord.BlockNoSbrBeforeHeader) != 0);
+            if (isBeforeHeader)
+            {
+                // The block is written and left out of the measurements, and so are the frames after the last such block until the envelope and noise floor values the header starts from are coded across frequency.
+                beforeHeader = true;
+                noHeader = true;
+                for (int c = 0; c < width; c++)
+                {
+                    _preEnvelope[ch + c] = true;
+                }
+
+                _prePsAwait |= _isPs && !_hadPs;
+            }
+
+            bool isUnusable = !slot.IsEmpty && slot[SbrRecord.Decision] == SbrRecord.DecisionWithheld;
+            if (isUnusable)
+            {
+                withheld = true;
+                _gapSettle = SbrSettleFrames + 1;
+                for (int c = 0; c < width; c++)
+                {
+                    _gapEnvelope[ch + c] = true;
+                }
+
+                _gapPs |= _isPs && _hadPs;
+                _psAwait |= _isPs && !_hadPs;
+            }
+
             element.Process(_planar, ch, _lines, slot);
             for (int c = 0; c < width; c++)
             {
                 _hadSbr[ch + c] |= element.IsActive;
-                if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
+                if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c] || _preEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
+                    _preEnvelope[ch + c] = false;
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;
                 }
@@ -504,10 +560,31 @@ internal sealed class FrameDecoder : IFrameDecoder
                 PsDecoder ps = _ps ??= new PsDecoder(_lines / 32);
                 ReadOnlySpan<int> data = !slot.IsEmpty && slot[SbrRecord.HasPs] == 1 ? slot.Slice(SbrRecord.Ps) : default;
                 _hadPs |= !data.IsEmpty;
-                if ((_gapPs || _failPs) && PsDecoder.CodesAcrossFrequency(data))
+                if (_psAwait && !data.IsEmpty)
+                {
+                    _psAwait = false;
+                    if (!PsDecoder.CodesAcrossFrequency(data))
+                    {
+                        _gapPs = true;
+                        withheld = true;
+                    }
+                }
+
+                if (_prePsAwait && !data.IsEmpty)
+                {
+                    _prePsAwait = false;
+                    if (!PsDecoder.CodesAcrossFrequency(data))
+                    {
+                        _prePs = true;
+                        noHeader = true;
+                    }
+                }
+
+                if ((_gapPs || _failPs || _prePs) && PsDecoder.CodesAcrossFrequency(data))
                 {
                     _gapPs = false;
                     _failPs = false;
+                    _prePs = false;
                 }
 
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
@@ -526,6 +603,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             output += width;
             ch += width;
         }
+
+        return (withheld, noHeader, beforeHeader);
     }
 
     // What the walk stored must be something the reconstruction can take; a block that is not is not decoded, and what follows it follows a loss.

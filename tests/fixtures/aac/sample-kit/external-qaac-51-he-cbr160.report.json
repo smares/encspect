@@ -3814,6 +3814,21 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Decisions",
+                                  "value": 432,
+                                  "unit": "SBR payloads",
+                                  "offset": 1648,
+                                  "length": 122582,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "432 SBR payloads (100.0%)",
+                                      "offset": 1648,
+                                      "length": 122582
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "14 (QMF band 27, about 10125 Hz)",
                                   "offset": 1648,
@@ -207497,6 +207512,47 @@
               [
                 0,
                 35
+              ]
+            ],
+            "seconds": [
+              0,
+              24,
+              47,
+              71,
+              94,
+              118,
+              141
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 432
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 432,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                144
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                432
               ]
             ],
             "seconds": [

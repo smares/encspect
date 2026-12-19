@@ -217,6 +217,12 @@ public sealed partial class Mp4Parser
 
         public ulong UnkeptDuration { get; set; }
 
+        // The durations of all samples the track's runs state, in the media's timescale, kept or not: the media's duration of a fragmented file (ISO/IEC 14496-12 8.8.8).
+        public ulong FragmentDuration { get; set; }
+
+        // Where the media timeline of the fragments ends: the largest of each fragment's tfdt (else where the previous one ended) plus its runs' durations.
+        public ulong FragmentEnd { get; set; }
+
         // The fragment samples of no bytes, counted and not stored.
         public long EmptyFragmentSamples { get; set; }
 
@@ -357,6 +363,9 @@ public sealed partial class Mp4Parser
         public uint? DefaultDuration { get; set; }
 
         public uint? DefaultFlags { get; set; }
+
+        // The tfdt box's base media decode time, where the fragment has one.
+        public ulong? DecodeTime { get; set; }
 
         // Each run's data offset, sample count, and the samples' sizes and durations where the run states them.
         public List<FragmentRun> Runs { get; } = [];

@@ -169,6 +169,8 @@ internal static class Adif
 
         ClaimRoles.CompleteVersion(encoder, claims, AacEncoder.WriterName);
 
+        figures.AddLost(log.SbrLostSamples(config));
+
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, kind, description), "Block", "Blocks", out Node bitrate);
         CodingNodes nodes = CodingStatistics.Add(statistics, log, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
         leading.Add(statistics);
