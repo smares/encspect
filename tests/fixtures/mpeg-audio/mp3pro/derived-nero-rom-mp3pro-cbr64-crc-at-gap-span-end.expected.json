@@ -1,10 +1,10 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 36, the first byte of the element set to 0; frame 39, one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens.",
+ "description": "The first 90 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 36, the first byte of the element set to 0; frame 39, one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.",
+  "note": "Not an encoder's output: the first 90 frames of the source file with the bits of one mp3PRO element changed.",
   "changes": [
    "frame 36 (counting from 0): the first byte of the element set to 0",
    "frame 39 (counting from 0): one bit the CRC covers flipped, the CRC left as it was, in the last frame of the span the missing element opens"
@@ -342,6 +342,46 @@
   [
    17533,
    209
+  ],
+  [
+   17742,
+   209
+  ],
+  [
+   17951,
+   209
+  ],
+  [
+   18160,
+   209
+  ],
+  [
+   18369,
+   209
+  ],
+  [
+   18578,
+   209
+  ],
+  [
+   18787,
+   209
+  ],
+  [
+   18996,
+   209
+  ],
+  [
+   19205,
+   209
+  ],
+  [
+   19414,
+   209
+  ],
+  [
+   19623,
+   209
   ]
  ],
  "findings": [
@@ -351,40 +391,40 @@
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
-  "Statistics/Channel Modes/Joint stereo": "80 frames (100.0%)",
-  "Statistics/Stereo Coding": "80 frames",
-  "Statistics/Stereo Coding/Left/right stereo": "3 frames (3.8%)",
-  "Statistics/Stereo Coding/Intensity stereo": "77 frames (96.2%)",
-  "Statistics/Joint Stereo Modes": "80 frames",
-  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.8%)",
-  "Statistics/Joint Stereo Modes/Intensity stereo": "77 frames (96.2%)",
+  "Statistics/Channel Modes/Joint stereo": "90 frames (100.0%)",
+  "Statistics/Stereo Coding": "90 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "3 frames (3.3%)",
+  "Statistics/Stereo Coding/Intensity stereo": "87 frames (96.7%)",
+  "Statistics/Joint Stereo Modes": "90 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.3%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "87 frames (96.7%)",
   "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
-  "Statistics/Block Usage": "160 granules",
-  "Statistics/Block Usage/Long": "154 granules (96.2%)",
-  "Statistics/Block Usage/Start": "2 granules (1.2%)",
-  "Statistics/Block Usage/Short": "2 granules (1.2%)",
-  "Statistics/Block Usage/Stop": "2 granules (1.2%)",
-  "Statistics/Block Sizes": "160 granules",
-  "Statistics/Block Sizes/Long, start and stop": "158 granules (98.8%)",
-  "Statistics/Block Sizes/Short": "2 granules (1.2%)",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "88 frames of 209 bytes",
+  "Statistics/Block Usage": "180 granules",
+  "Statistics/Block Usage/Long": "164 granules (91.1%)",
+  "Statistics/Block Usage/Start": "4 granules (2.2%)",
+  "Statistics/Block Usage/Short": "8 granules (4.4%)",
+  "Statistics/Block Usage/Stop": "4 granules (2.2%)",
+  "Statistics/Block Sizes": "180 granules",
+  "Statistics/Block Sizes/Long, start and stop": "172 granules (95.6%)",
+  "Statistics/Block Sizes/Short": "8 granules (4.4%)",
   "Statistics/Global Gain/Channel 0/Minimum": "144",
   "Statistics/Global Gain/Channel 0/Maximum": "170",
   "Statistics/Global Gain/Channel 1/Minimum": "144",
-  "Statistics/Global Gain/Channel 1/Maximum": "170",
+  "Statistics/Global Gain/Channel 1/Maximum": "172",
   "Statistics/Channel Bit Share/Lowest": "0.0 %",
-  "Statistics/Channel Bit Share/Overall": "65.2 %",
+  "Statistics/Channel Bit Share/Overall": "65.0 %",
   "Statistics/Channel Bit Share/Highest": "98.5 %",
-  "Statistics/Ancillary Data": "937 bytes",
-  "Statistics/Ancillary Data/Share": "5.6 %",
-  "Statistics/Ancillary Data/Data Rate": "3.6 kbps",
+  "Statistics/Ancillary Data": "1030 bytes",
+  "Statistics/Ancillary Data/Share": "5.5 %",
+  "Statistics/Ancillary Data/Data Rate": "3.5 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
-  "Statistics/Ancillary Data/Largest Amount": "267 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "264 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
-  "Statistics/Scalefactor Scaling": "10.6 %",
-  "Statistics/Average Main Data Begin": "196.9 bytes",
+  "Statistics/Scalefactor Scaling": "9.4 %",
+  "Statistics/Average Main Data Begin": "203.3 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
  "detected_encoder": null

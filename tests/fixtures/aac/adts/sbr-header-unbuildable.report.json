@@ -39,6 +39,13 @@
                   "length": 543
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 2048,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 543
+                },
+                {
                   "name": "Duration",
                   "value": 0.5572789115646258,
                   "unit": "s",
@@ -449,6 +456,27 @@
                       "unit": "payloads",
                       "offset": 0,
                       "length": 543
+                    },
+                    {
+                      "name": "SBR Decisions",
+                      "value": 6,
+                      "unit": "SBR payloads",
+                      "offset": 0,
+                      "length": 543,
+                      "children": [
+                        {
+                          "name": "Lost",
+                          "value": "1 SBR payload (16.7%)",
+                          "offset": 0,
+                          "length": 543
+                        },
+                        {
+                          "name": "Withheld",
+                          "value": "5 SBR payloads (83.3%)",
+                          "offset": 0,
+                          "length": 543
+                        }
+                      ]
                     },
                     {
                       "name": "Start Frequency",
@@ -3552,6 +3580,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 12288,
+        "lostSamples": 2048,
         "duration": 0.5572789115646258,
         "averageBitrate": 7.79501953125,
         "isVbr": true,
@@ -3941,6 +3970,45 @@
               [
                 1,
                 12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 0
+              },
+              {
+                "name": "Lost",
+                "count": 1
+              },
+              {
+                "name": "Withheld",
+                "count": 5
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                6
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                5
               ]
             ],
             "seconds": [

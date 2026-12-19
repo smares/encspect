@@ -682,6 +682,21 @@
                                   ]
                                 },
                                 {
+                                  "name": "SBR Decisions",
+                                  "value": 159,
+                                  "unit": "SBR payloads",
+                                  "offset": 32,
+                                  "length": 20352,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "159 SBR payloads (100.0%)",
+                                      "offset": 32,
+                                      "length": 20352
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Start Frequency",
                                   "value": "4 (QMF band 16, about 4000 Hz)",
                                   "offset": 32,
@@ -65510,6 +65525,51 @@
               [
                 0,
                 39
+              ]
+            ],
+            "seconds": [
+              0,
+              16,
+              32,
+              47,
+              63,
+              79,
+              94,
+              110,
+              125,
+              141,
+              157
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 159
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 159,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                159
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                159
               ]
             ],
             "seconds": [

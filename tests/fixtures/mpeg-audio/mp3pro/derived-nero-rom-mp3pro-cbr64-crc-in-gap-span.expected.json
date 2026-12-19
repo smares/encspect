@@ -1,13 +1,13 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 40, the first byte of the element set to 0; frame 41, one bit the CRC covers flipped, the CRC left as it was.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 10, the first byte of the element set to 0; frame 11, one bit the CRC covers flipped, the CRC left as it was.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
   "note": "Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.",
   "changes": [
-   "frame 40 (counting from 0): the first byte of the element set to 0",
-   "frame 41 (counting from 0): one bit the CRC covers flipped, the CRC left as it was"
+   "frame 10 (counting from 0): the first byte of the element set to 0",
+   "frame 11 (counting from 0): one bit the CRC covers flipped, the CRC left as it was"
   ]
  },
  "encoder": {

@@ -388,6 +388,10 @@ GRID_CLASSES = {"FIXFIX": 0, "FIXVAR": 1, "VARFIX": 2, "VARVAR": 3}
 def sbr_grid(w, kind="FIXFIX"):
     """sbr_grid with one envelope, of high frequency resolution. FIXFIX uses 1.5 dB steps for one envelope; the other classes (FIXVAR, VARFIX
     and VARVAR, here without relative borders and with bs_pointer 0) use the header's bs_amp_res."""
+    if kind == "FIXFIX8":
+        # A FIXFIX grid of eight envelopes (bs_num_env_raw 3), where 4.6.18.3.2 allows four at most: the data cannot be read.
+        w.put(0, 2).put(3, 2).put(1, 1)
+        return
     w.put(GRID_CLASSES[kind], 2)
     if kind == "FIXFIX":
         w.put(0, 2).put(1, 1)                        # bs_num_env_raw, bs_freq_res

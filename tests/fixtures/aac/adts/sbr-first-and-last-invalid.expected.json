@@ -1,0 +1,86 @@
+{
+ "description": "ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: the first and the last frame are lost, and the frames between them are decoded with the header the first carries.",
+ "length": 635,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "lost_samples": 4096
+  }
+ ],
+ "units": [
+  [
+   0,
+   61
+  ],
+  [
+   61,
+   64
+  ],
+  [
+   125,
+   64
+  ],
+  [
+   189,
+   65
+  ],
+  [
+   254,
+   65
+  ],
+  [
+   319,
+   65
+  ],
+  [
+   384,
+   65
+  ],
+  [
+   449,
+   64
+  ],
+  [
+   513,
+   64
+  ],
+  [
+   577,
+   58
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "10 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.sbr-data-invalid",
+   "an SBR frame of class FIXFIX with 8 envelopes, more than 4"
+  ],
+  [
+   "aac.implicit-sbr",
+   "10 of 10 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg prints \"Invalid bitstream, too many SBR envelopes in FIXFIX type SBR frame: 8\" for the payloads, the condition the fixture tests."
+  }
+ }
+}

@@ -39,6 +39,13 @@
                   "length": 484
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 18432,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 484
+                },
+                {
                   "name": "Duration",
                   "value": 0.46439909297052157,
                   "unit": "s",
@@ -468,6 +475,21 @@
                         {
                           "name": "1 envelope",
                           "value": "2 SBR channels (100.0%)",
+                          "offset": 0,
+                          "length": 484
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SBR Decisions",
+                      "value": 1,
+                      "unit": "SBR payloads",
+                      "offset": 0,
+                      "length": 484,
+                      "children": [
+                        {
+                          "name": "Applied",
+                          "value": "1 SBR payload (100.0%)",
                           "offset": 0,
                           "length": 484
                         }
@@ -4894,6 +4916,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 20480,
+        "lostSamples": 18432,
         "duration": 0.46439909297052157,
         "averageBitrate": 8.33765625,
         "isVbr": true,
@@ -5420,6 +5443,45 @@
             ]
           },
           {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 1
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 1,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                9
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
             "name": "SBR",
             "valueLabel": "raw data block",
             "categories": [
@@ -5512,6 +5574,18 @@
           1
         ],
         "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "aac.sbr-payload-missing",
+        "message": "9 raw data blocks hold a single channel or channel pair element and no SBR payload in a stream decoded with SBR, which 4.5.2.8.2.2 puts after each such element; the decoder loses the block or, before the first accepted SBR header, writes the core upsampled; the first at 0x42.",
+        "offset": 66,
+        "length": 46,
+        "path": [
+          0,
+          2
+        ],
+        "count": 9
       }
     ]
   }

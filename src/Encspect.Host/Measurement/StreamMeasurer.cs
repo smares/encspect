@@ -122,7 +122,7 @@ internal sealed class StreamMeasurer
     private long _trimmedInner;
     private long _pendingInner;
     private readonly List<(long First, long End)> _innerTrims = [];
-    private readonly List<(long First, long End)> _damaged = [];
+    private readonly List<(long First, long End, WithholdReason Reason)> _damaged = [];
     private readonly List<(int From, int To)> _segments = [];
     private readonly long[] _withheld = new long[WithholdReasons.Count];
     private readonly List<Span> _pending = [];
@@ -538,7 +538,7 @@ internal sealed class StreamMeasurer
     // The sink's side: positions whose output is written but left out of every figure (a failed unit's, docs/design/damaged-units.md). Kept until
     // the blocks they lie in arrive; the part of a block inside them is cut out of it and counted as withheld ("checksum failed"), and measuring
     // resumes after it as after a jump. Spans past MaxPendingSpans are not kept, so their output is measured.
-    public void WithholdWritten(long firstPosition, long samples)
+    public void WithholdWritten(long firstPosition, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
         if (_isStopped || samples <= 0 || firstPosition < 0)
         {
@@ -553,13 +553,13 @@ internal sealed class StreamMeasurer
             return;
         }
 
-        if (_damaged.Count > 0 && _damaged[^1].End == first)
+        if (_damaged.Count > 0 && _damaged[^1].End == first && _damaged[^1].Reason == reason)
         {
-            _damaged[^1] = (_damaged[^1].First, end);
+            _damaged[^1] = (_damaged[^1].First, end, reason);
         }
         else if (_damaged.Count < MaxPendingSpans)
         {
-            _damaged.Add((first, end));
+            _damaged.Add((first, end, reason));
         }
     }
 
@@ -711,7 +711,7 @@ internal sealed class StreamMeasurer
         }
 
         int at = 0;
-        foreach ((long first, long spanEnd) in _damaged)
+        foreach ((long first, long spanEnd, WithholdReason _) in _damaged)
         {
             if (first >= end)
             {
@@ -778,7 +778,7 @@ internal sealed class StreamMeasurer
         }
 
         int at = 0;
-        foreach ((long first, long spanEnd) in _damaged)
+        foreach ((long first, long spanEnd, WithholdReason reason) in _damaged)
         {
             if (first >= end)
             {
@@ -794,7 +794,7 @@ internal sealed class StreamMeasurer
 
             if (b > a)
             {
-                WithholdDamagedPart(block, start, a, b);
+                WithholdDamagedPart(block, start, a, b, reason);
             }
 
             at = b;
@@ -812,7 +812,7 @@ internal sealed class StreamMeasurer
 
     // The part [a, b) of the block lies in a failed unit. What the syntax trims there (before the start while measuring has not begun, from the end on,
     // the inner ranges) is not a sample of the stream, so it goes through Process as trimmed; the rest is withheld.
-    private void WithholdDamagedPart(PcmBlock block, long start, int a, int b)
+    private void WithholdDamagedPart(PcmBlock block, long start, int a, int b, WithholdReason reason)
     {
         long cursor = start + a;
         long end = start + b;
@@ -854,7 +854,7 @@ internal sealed class StreamMeasurer
             }
             else
             {
-                Withhold(cursor, next - cursor, WithholdReason.ChecksumFailed);
+                Withhold(cursor, next - cursor, reason);
             }
 
             cursor = next;
@@ -1769,17 +1769,18 @@ internal sealed class StreamMeasurer
             trailingWithheld = trailing > 0 ? Overlap(_pending, _received, trailingTo, withheld) : 0;
         }
 
-        // The two ends of a converted stream are filter edges, which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
+        // The two ends of a converted stream are filter edges (and the start of an HE-AAC stream before its first SBR header is written), which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
         long[] leadingByReason = new long[WithholdReasons.Count];
         long[] trailingByReason = new long[WithholdReasons.Count];
-        if (_conversion is not null && _hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+        if (_hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
         {
             Overlap(_leading, Math.Max(_codedStart, Math.Min(_trimStart, _firstReceived)), _firstReceived, leadingByReason);
             Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
         }
 
-        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge];
-        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge];
+        // Output before the first SBR header is written, so withholding it from the measurements is no gap either.
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader];
 
         if (leading == 0)
         {

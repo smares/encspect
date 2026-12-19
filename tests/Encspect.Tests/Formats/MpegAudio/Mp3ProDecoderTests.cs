@@ -31,7 +31,7 @@ public class Mp3ProDecoderTests
 
         Assert.True(alone.Samples < 79 * 1152, "the lost frame and its span are not written");
         Assert.Equal(alone.Samples, withCrc.Samples);
-        Assert.DoesNotContain(withCrc.Blocks, b => b.Position <= 41 * 1152 && b.Position + b.Channels[0].Length > 41 * 1152);
+        Assert.DoesNotContain(withCrc.Blocks, b => b.Position <= 11 * 1152 && b.Position + b.Channels[0].Length > 11 * 1152);
     }
 
     // The samples a decode leaves out of the measurements as "checksum failed", and the first sample the decode writes after the gap, counted from the decode and not from a golden.

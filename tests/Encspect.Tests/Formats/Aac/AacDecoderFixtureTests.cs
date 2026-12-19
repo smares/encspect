@@ -123,21 +123,22 @@ public class AacDecoderFixtureTests
         Assert.Equal(report.Streams.Sum(s => s.Verification?.DecodedSamples ?? 0), sinks.Sum(s => s.Samples));
     }
 
-    // The decoder decides implicit SBR on the blocks the report counts: the output has the samples the report states, the first block that counts deciding (a first frame
-    // that fails its CRC is no evidence).
+    // The decoder decides implicit SBR on the blocks the report counts: the stream has the samples the report states, the first block that counts deciding (a first frame that fails its CRC is
+    // no evidence). The blocks with no SBR payload of a stream decided as HE-AAC are lost and not decoded: the first block alone is written in the first, and in the second the first block is
+    // written as the core upsampled, as it comes before the first header, and so are the frames after it (left out of the measurements, no hole).
     [Theory]
-    [InlineData("aac/adts/sbr-in-first-block-only.aac", 10 * 2048)]
-    [InlineData("aac/adts/sbr-after-first-frame-failing-crc.aac", 10 * 2048)]
-    [InlineData("aac/adts/sbr-in-all-but-first-block.aac", 10 * 1024)]
-    [InlineData("aac/adts/sbr-in-frames-failing-crc.aac", 12 * 1024)]
-    public void TheDecoderDecidesOnTheBlocksTheReportCounts(string name, long samples)
+    [InlineData("aac/adts/sbr-in-first-block-only.aac", 10 * 2048, 1 * 2048)]
+    [InlineData("aac/adts/sbr-after-first-frame-failing-crc.aac", 10 * 2048, 10 * 2048)]
+    [InlineData("aac/adts/sbr-in-all-but-first-block.aac", 10 * 1024, 10 * 1024)]
+    [InlineData("aac/adts/sbr-in-frames-failing-crc.aac", 12 * 1024, 12 * 1024)]
+    public void TheDecoderDecidesOnTheBlocksTheReportCounts(string name, long samples, long decoded)
     {
         (Report report, List<PcmHashSink> sinks) = Decode(name);
 
         StreamInfo info = Assert.Single(report.Streams);
         Assert.Equal(samples, info.Samples);
-        Assert.Equal(samples, info.Verification!.DecodedSamples);
-        Assert.Equal(samples, sinks.Sum(s => s.Samples));
+        Assert.Equal(decoded, info.Verification!.DecodedSamples);
+        Assert.Equal(decoded, sinks.Sum(s => s.Samples));
     }
 
     // The inter-channel coherence streams (docs/design/spectral-analysis.md, Step 8): FAAC 1.40.0 states an intensity stereo bound, and the figures read through the analyzer's decoder.
