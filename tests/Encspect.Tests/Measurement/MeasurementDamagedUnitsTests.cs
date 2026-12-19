@@ -380,4 +380,31 @@ public class MeasurementDamagedUnitsTests
         Assert.Equal("no SBR header", WithholdReasons.Text(WithholdReason.NoSbrHeader));
         Assert.Equal("noSbrHeader", WithholdReasons.Key(WithholdReason.NoSbrHeader));
     }
+
+    [Fact]
+    public void ALeadingNoSbrHeaderSpanIsNoGap()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(0, 300, WithholdReason.NoSbrHeader);
+        Write(measurer, 0, 300);
+        Write(measurer, 300, 700);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((700L, 300L, 0), (m.Samples, m.WithheldByReason[WithholdReason.NoSbrHeader], m.Gaps));
+    }
+
+    [Fact]
+    public void ARealGapAfterALeadingNoSbrHeaderSpanIsStillOneGap()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(0, 300, WithholdReason.NoSbrHeader);
+        Write(measurer, 0, 300);
+        Write(measurer, 300, 300);
+        Write(measurer, 700, 300);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((100L, 1), (m.LostSamples, m.Gaps));
+    }
 }

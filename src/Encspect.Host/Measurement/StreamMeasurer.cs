@@ -1769,17 +1769,18 @@ internal sealed class StreamMeasurer
             trailingWithheld = trailing > 0 ? Overlap(_pending, _received, trailingTo, withheld) : 0;
         }
 
-        // The two ends of a converted stream are filter edges, which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
+        // The two ends of a converted stream are filter edges (and the start of an HE-AAC stream before its first SBR header is written), which are no gap of the stream: a gap there is output that is lost or withheld for another reason.
         long[] leadingByReason = new long[WithholdReasons.Count];
         long[] trailingByReason = new long[WithholdReasons.Count];
-        if (_conversion is not null && _hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
+        if (_hasCodedRange && _hasStarted && status is MeasurementStatus.Complete or MeasurementStatus.Incomplete)
         {
             Overlap(_leading, Math.Max(_codedStart, Math.Min(_trimStart, _firstReceived)), _firstReceived, leadingByReason);
             Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
         }
 
-        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge];
-        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge];
+        // Output before the first SBR header is written, so withholding it from the measurements is no gap either.
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader];
 
         if (leading == 0)
         {
