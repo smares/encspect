@@ -381,6 +381,18 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-cut-preroll", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-switched-cut-preroll-one", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -562,6 +574,16 @@ def description(command, name=None):
     if command[0] == "xaacenc" and name == "xaac-lpd-random-access":
         return (f"{' '.join(command)} on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so "
                 "the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.")
+    if command[0] == "xaacenc" and name == "xaac-switched-random-access":
+        return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "
+                "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax (not investigated); the encoder's output differs from run to run, so this file is committed and the two "
+                "xaac-switched-cut-preroll files derive from it.")
+    if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll":
+        return ("xaac-switched-random-access.m4a cut at its 46th access unit with the pre-roll rebuilt from its access units 44 (a linear prediction unit stating Previous Core 1), 3 (a frequency domain "
+                "unit) and 4 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.")
+    if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll-one":
+        return ("xaac-switched-random-access.m4a cut at its 46th access unit with a one-unit pre-roll, its access unit 44 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): "
+                "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld as after a gap (decode.preroll-state-unknown).")
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-lpd-random-access":
         return ("xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it "
                 "(make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first "

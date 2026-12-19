@@ -326,8 +326,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             long at = _firstPreTaintOffset;
             _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", _preTaintUnits == 1
-                ? $"The access unit at 0x{at:X} follows audio pre-roll units whose last linear prediction frame started from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
-                : $"{_preTaintUnits} access units follow audio pre-roll units whose last linear prediction frame started from a filter that is not in the stream, first the one at 0x{at:X}: their samples are withheld (after a gap).", null, _preTaintUnits);
+                ? $"The access unit at 0x{at:X} follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+                : $"{_preTaintUnits} access units follow audio pre-roll units whose linear prediction frames start from a filter that is not in the stream, first the one at 0x{at:X}: their samples are withheld (after a gap).", null, _preTaintUnits);
         }
 
         return [];
@@ -750,7 +750,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
             if (unit != 0)
             {
-                _preTaint[ch] = _isLpd[ch] ? _preTaint[ch] | isTainted : isTainted;
+                _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
                 continue;
             }
 
@@ -949,6 +949,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
     // Whether the samples it delivers depend on a filter that was not known.
+    // The taint a pre-roll frame hands to the first unit: a frame of the frequency domain core ends it, however tainted the lagged samples it took were, since they are in its own discarded output.
+    internal static bool NextPreTaint(bool isLpd, bool kept, bool isTainted) => isLpd && (kept | isTainted);
+
     private bool DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);

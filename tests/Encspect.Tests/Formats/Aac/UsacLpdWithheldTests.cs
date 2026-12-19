@@ -108,6 +108,33 @@ public class UsacLpdWithheldTests
         Assert.Contains(report.Findings, f => f.Code == "decode.preroll-state-unknown");
     }
 
+    // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: the first
+    // unit is written. xaac-switched-cut-preroll-one.m4a ends with the first linear prediction unit alone, so the first unit depends on state before the pre-roll and is withheld, with a finding.
+    [Theory]
+    [InlineData("xaac-switched-cut-preroll.m4a", 0, false)]
+    [InlineData("xaac-switched-cut-preroll-one.m4a", 2048, true)]
+    public void TheFirstUnitAfterAPrerollOfSeveralUnitsIsWithheldWhereItsLastFrameIsTainted(string name, long withheld, bool hasFinding)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        using var stream = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze(name, stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
+        Assert.Equal(hasFinding, report.Findings.Any(f => f.Code == "decode.preroll-state-unknown"));
+        Assert.Equal(withheld, Withheld(data, name));
+    }
+
+    // A pre-roll frame of the frequency domain core hands nothing on: the lagged samples a tainted linear prediction frame leaves it are in its own discarded output (the 32 kbit/s file of the pack:
+    // a linear prediction frame with a carry beyond half a frame, then a frequency domain frame, and a first unit that is written).
+    [Theory]
+    [InlineData(true, false, false, false)]
+    [InlineData(true, false, true, true)]
+    [InlineData(true, true, false, true)]
+    [InlineData(false, true, true, false)]
+    [InlineData(false, false, true, false)]
+    public void AFrequencyDomainPrerollFrameEndsThePrerollTaint(bool isLpd, bool kept, bool isTainted, bool expected)
+    {
+        Assert.Equal(expected, UsacFrameDecoder.NextPreTaint(isLpd, kept, isTainted));
+    }
+
     // usac-preroll-dependent.m4a: an audio pre-roll element whose first unit has usacIndependencyFlag 0 (7.18.2 asks for 1).
     [Fact]
     public void ADependentFirstPrerollUnitIsReported()

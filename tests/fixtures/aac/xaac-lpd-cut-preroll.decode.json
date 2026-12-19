@@ -16,7 +16,7 @@
       "code": "decode.preroll-state-unknown",
       "severity": "Info",
       "count": 1,
-      "message": "The access unit at 0x2C8 follows audio pre-roll units whose last linear prediction frame started from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+      "message": "The access unit at 0x2C8 follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
     }
   ]
 }
