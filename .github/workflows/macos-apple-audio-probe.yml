@@ -49,6 +49,16 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fixtures/macos/apple_audio_probe.py decode out tests/fixtures/aac
 
+      - name: Core Audio decode through the harness of official-decode.yml
+        shell: bash
+        continue-on-error: true
+        run: |
+          mkdir -p build out/apple-decode
+          clang -O2 -Wall scripts/fixtures/macos/audiotoolbox_probe.c -framework AudioToolbox -framework CoreFoundation -o build/audiotoolbox_probe
+          for f in apple-he-m4a-cbr-st44 apple-hev2-m4a-cbr-st44 apple-he-m4a-cbr-mono44 fdkaac-he fdkaac-he-implicit apple-lc-m4a-cbr-st44; do
+            build/audiotoolbox_probe pcm tests/fixtures/aac/$f.m4a out/apple-decode/$f.coreaudio.f32 | tee out/apple-decode/$f.coreaudio.json
+          done
+
       - name: Encspect decode of the same files
         shell: bash
         continue-on-error: true

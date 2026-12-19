@@ -100,26 +100,34 @@ def main():
     for manifest in sorted(dump.glob("*.pcm.json")):
         name = manifest.name.split("-", 1)[1][:-len(".pcm.json")]
         stem = Path(name).stem
+        sources = []
         f = apple_dir / f"{stem}.f32.wav"
-        if not f.exists():
-            continue
-        fmt, apple = read_wav_f32(f)
-        for s, ours in read_dump(manifest):
-            e = {"file": name, "apple_rate": fmt[2], "apple_channels": fmt[1], "apple_frames": int(len(apple)), "ours_rate": s["sampleRate"], "ours_channels": s["channels"], "ours_samples": s["samples"], "ours_runs": s["runs"][:6], "ours_stream_codec": s.get("streamCodec"), "ours_noSbrHeaderSamples": s.get("noSbrHeaderSamples")}
-            if s["runs"] and s["runs"][0][0] != 0:
-                e["note"] = "first run starts at position %d" % s["runs"][0][0]
-            if fmt[2] != s["sampleRate"] or fmt[1] != s["channels"]:
-                e["note"] = (e.get("note", "") + " rate or channel count differs; not aligned").strip()
-            else:
-                lag = align(ours, apple, s["runs"][0][0] if s["runs"] else 0)
-                e["lag_frames"] = lag
-                if lag is not None:
-                    e["lag_meaning"] = "Apple[i] ~ Encspect[i + lag]"
-                    e.update(residual(ours, apple, lag, 0))
-            results.append(e)
+        if f.exists():
+            fmt, apple = read_wav_f32(f)
+            sources.append(("afconvert", fmt[2], fmt[1], apple))
+        # The Core Audio harness (audiotoolbox_probe pcm): raw interleaved floats and the JSON line it printed.
+        raw, line = apple_dir / f"{stem}.coreaudio.f32", apple_dir / f"{stem}.coreaudio.json"
+        if raw.exists() and line.exists():
+            info = json.loads(line.read_text().strip().splitlines()[-1])
+            if info.get("status") == 0:
+                sources.append(("coreaudio", int(info["rate"]), info["channels"], np.fromfile(raw, dtype="<f4").reshape(-1, info["channels"])))
+        for tool, rate, channels, apple in sources:
+            for s, ours in read_dump(manifest):
+                e = {"file": name, "apple_tool": tool, "apple_rate": rate, "apple_channels": channels, "apple_frames": int(len(apple)), "ours_rate": s["sampleRate"], "ours_channels": s["channels"], "ours_samples": s["samples"], "ours_runs": s["runs"][:6], "ours_stream_codec": s.get("streamCodec"), "ours_noSbrHeaderSamples": s.get("noSbrHeaderSamples")}
+                if s["runs"] and s["runs"][0][0] != 0:
+                    e["note"] = "first run starts at position %d" % s["runs"][0][0]
+                if rate != s["sampleRate"] or channels != s["channels"]:
+                    e["note"] = (e.get("note", "") + " rate or channel count differs; not aligned").strip()
+                else:
+                    lag = align(ours, apple, s["runs"][0][0] if s["runs"] else 0)
+                    e["lag_frames"] = lag
+                    if lag is not None:
+                        e["lag_meaning"] = "Apple[i] ~ Encspect[i + lag]"
+                        e.update(residual(ours, apple, lag, 0))
+                results.append(e)
     Path(out).write_text(json.dumps(results, indent=1))
     for e in results:
-        print(e["file"], e.get("lag_frames"), e.get("residual_db_after_gain"), e.get("note", ""))
+        print(e["file"], e["apple_tool"], e.get("lag_frames"), e.get("residual_db_after_gain"), e.get("note", ""))
 
 
 if __name__ == "__main__":
