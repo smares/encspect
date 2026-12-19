@@ -107,7 +107,7 @@ def read_chunks(data, at, end, big, ds64=None, top=False, rf64=False, depth=0, i
             chunk["list_type"] = kind.decode("latin1")
             chunk["children"], _ = read_chunks(data, body + 4, body_end, big, depth=depth + 1, in_list=chunk["list_type"])
         # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
-        if not beyond or key in ("fmt ", "data"):
+        if not beyond or key in ("fmt ", "data", "fact") or (cid == "LIST" and data[body:body + 4] == b"wavl"):
             chunks.append(chunk)
         listed += 1
         stop = nxt
@@ -168,7 +168,7 @@ def read_w64(data):
         guid = data[at:at + 16]
         key = w64_key(guid)
         # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
-        if listed < 2048 or key in ("fmt ", "data"):
+        if listed < 2048 or key in ("fmt ", "data", "fact"):
             chunks.append({"id": w64_guid(guid), "key": key, "offset": at, "end": nxt, "size": stated - 24, "length": length, "placeholder": False, "stated": stated})
         listed += 1
         stop = nxt

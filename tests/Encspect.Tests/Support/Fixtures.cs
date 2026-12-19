@@ -134,7 +134,7 @@ internal static class Fixtures
     public static Report AnalyzeDecoding(string name)
     {
         using FileStream file = File.OpenRead(Path.Combine(FixtureDirectory, name));
-        return Analyzer.CreateDefault().Analyze(Path.GetFileName(name), file, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 28, Output = _ => new DecoderWorkTests.NullSink() } });
+        return Analyzer.CreateDefault().Analyze(Path.GetFileName(name), file, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 28, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink() } });
     }
 
     public static Report Analyze(string name)
