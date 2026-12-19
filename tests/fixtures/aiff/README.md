@@ -100,7 +100,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-aifc-in24-reversed.expected.json), [report](built-aifc-in24-reversed.report.json).
 - [`built-aifc-in24-sample-size-16.aifc`](built-aifc-in24-sample-size-16.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.
-  - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json).
+  - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json), [report](built-aifc-in24-sample-size-16.report.json), [decode golden](built-aifc-in24-sample-size-16.decode.json).
 - [`built-aifc-in24-sample-size-20.aifc`](built-aifc-in24-sample-size-20.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.
   - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json), [report](built-aifc-in24-sample-size-20.report.json), [decode golden](built-aifc-in24-sample-size-20.decode.json).
