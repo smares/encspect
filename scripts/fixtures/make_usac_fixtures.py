@@ -179,6 +179,31 @@ PVC_MODE_3 = {
 }
 
 
+# The file whose first access unit's audio pre-roll holds two dependent units of the stream instead of the encoder's own two (an independent one and one that follows it): name -> (the
+# committed file, the first of the two units taken, the samples of its access units' timing frame, its channels). The encoder's pre-roll starts with an independent unit, whose first frame
+# of the linear prediction domain core carries its own filter; a pre-roll that starts mid-stream, as other encoders write it, starts with a unit whose first frame states that its core was
+# linear prediction before it (Previous Core 1), so the filter it starts from is not in the file and the decoder cannot know it (docs/design/usac.md, "As built: LPD b"). The units are
+# 512 bytes in this file, as the two they replace, so their bits are written over the old ones at the offsets the analyzer's walk shows (the first unit's data at bit 215 of the access unit, the second's at bit 4,327).
+PREROLL_DEPENDENT = {
+    "xaac-lpd-preroll-dependent": ("xaac-lpd", 20, 1024, 1),
+}
+
+
+def read_units(path):
+    """The AudioSpecificConfig and the access units of a file this script wrote."""
+    data = path.read_bytes()
+    stsz = data.index(b"stsz") + 8
+    count = struct.unpack(">I", data[stsz + 4:stsz + 8])[0]
+    sizes = struct.unpack(f">{count}I", data[stsz + 8:stsz + 8 + 4 * count])
+    at = data.index(b"mdat") + 4
+    units = []
+    for size in sizes:
+        units.append(data[at:at + size])
+        at += size
+    descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
+    return data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]], units
+
+
 def patch_tools(units, preprocessing_bits, temp_shape_bits):
     """The units with bs_sbr_preprocessing set and inter-TES inserted at the bits above."""
     patched = []
@@ -287,6 +312,17 @@ def derive(out):
         config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
         (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
         print(f"{name}: {count} access units")
+    for name, (source, first, frame, channels) in PREROLL_DEPENDENT.items():
+        config, units = read_units(out / f"{source}.m4a")
+        assert len(units[first]) == len(units[first + 1]) == 512 and len(units[1]) == 512
+        bits = "".join(f"{byte:08b}" for byte in units[0])
+        # The access unit's own audio pre-roll element must be the two units of 512 bytes this overwrites: the length fields before them state 512.
+        assert bits[199:215] == bits[4311:4327] == f"{512:016b}"
+        for at, unit in ((215, units[first]), (4327, units[first + 1])):
+            bits = bits[:at] + "".join(f"{byte:08b}" for byte in unit) + bits[at + 4096:]
+        units[0] = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+        (out / f"{name}.m4a").write_bytes(mp4(config, units, 48000, frame, channels))
+        print(f"{name}: {len(units)} access units")
     for name, (source, number, at, channels) in PVC_MODE_3.items():
         data = (out / f"{source}.m4a").read_bytes()
         stsz = data.index(b"stsz") + 8
