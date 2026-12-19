@@ -87,7 +87,7 @@
   "faad": null,
   "skip": {
    "ffprobe": "observed with ffmpeg 8.0.1: ffprobe refuses to open the file (\"Invalid data found when processing input\").",
-   "faad": "observed with faad2: faad -i counts the frames before the first run of zero bytes only."
+   "faad": "observed with faad2 2.11.2: faad -i counts the frames before the first run of zero bytes only."
   }
  }
 }

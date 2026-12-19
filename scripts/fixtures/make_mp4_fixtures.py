@@ -1577,7 +1577,7 @@ def adts_fixtures():
         return laid_data, laid_rows, zeros
 
     zero_note = "observed with ffmpeg 8.0.1: ffprobe refuses to open the file (\"Invalid data found when processing input\")."
-    faad_note = "observed with faad2: faad -i counts the frames before the first run of zero bytes only."
+    faad_note = "observed with faad2 2.11.2: faad -i counts the frames before the first run of zero bytes only."
     zero_skip = {"ffprobe": zero_note, "faad": faad_note}
     data, rows, zeros = laid([p for i, fr in enumerate(frames[:8]) for p in ((fr, 1) if i < 7 else (fr,))])
     add("zero-bytes-after-every-frame", "Eight ADTS frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one "

@@ -216,7 +216,7 @@ NOT_LIBA52 = {
 # unlisted file of several, fails the run.
 MULTIPLE_STREAMS = {
     "stream-changes.ac3": "two 2/0 frames, two mono frames and two 2/0 frames: the configuration changes twice and each run is its own stream",
-    "zero-bytes-before-stream-change.ac3": "48 kHz frames, then two zero bytes, then 44.1 kHz frames: the sample rate changes once and each run is its own stream",
+    "zero-bytes-before-stream-change.ac3": "48 kHz frames, then one zero byte, then 44.1 kHz frames: the sample rate changes once and each run is its own stream",
 }
 
 # The files FFmpeg's float decoder writes nothing for (the strict or the dithered pass), each with the reason; the liba52 comparison still holds. A listed file FFmpeg decodes, and an unlisted
@@ -227,8 +227,9 @@ FFMPEG_NOTHING = {
 
 
 # The E-AC-3 files compared with FFmpeg's decoder by the energy of bands (see above).
-# zero-bytes-eac3.eac3 is not listed: observed with ffmpeg 8.0.1, its decode is outside the strict bound (RMS 2.1e-4) and, by bands, one of 10 bands differs by 0.78 dB; the cause is not established.
-# The analyzer's PCM for it equals that of the same frames without the zero bytes (ZeroBytesDecodingTests).
+# zero-bytes-eac3.eac3 is not listed, as the other hand-built E-AC-3 files with zero bit allocation are not: the comparison below strips the zero bytes (repeated() lays the manifest's frames
+# one after another), so they never reach either decoder, and the frames carry no coded audio, so both decoders output only dither noise from their own generators (observed: peak 5.9e-4 and
+# 6.1e-4, RMS 1.5e-4 in both, one band of ten 0.78 dB apart). FFmpeg 8.0.1 decodes the file and the file without the zero bytes to the same PCM, and ZeroBytesDecodingTests holds the analyzer's to the same.
 EAC3_FILES = ["external-ffmpeg-eac3-mono-48k.eac3", "external-ffmpeg-eac3-stereo-96k.eac3", "external-ffmpeg-eac3-5.1-256k.eac3", "eac3-signal-aht.eac3", "eac3-signal-spx.eac3", "eac3-signal-transient-off.eac3"]
 
 # Hand-built files without noise, compared sample by sample as the AC-3 files are (the dither flags are 0 in them).

@@ -272,6 +272,11 @@ FF_ER_TOOLS = ("FFmpeg refuses to open the decoder for this error resilient trac
 FF_ER_LTP = "FFmpeg refuses to open the decoder for this error resilient track with long-term prediction (\"Function not implemented\", ER AAC LTP, object type 19)"
 FF_ELD_SBR = ("FFmpeg refuses to open the decoder for this enhanced low delay track (\"Not yet implemented in FFmpeg\"): the track's syntax uses a tool FFmpeg's decoder has none of; "
               "the track carries low-delay SBR, and eld.m4a and eld-mono-plain.m4a, which have none, decode")
+# The files FFmpeg decodes only the first part of, each with what was observed: the positions it leaves out (the analyzer's own) are printed with the reason.
+FFMPEG_STOPS_EARLY = {
+    "zero-bytes-after-every-frame.aac": "observed with ffmpeg 8.0.1: it decodes the first four of the eight frames and stops, where it decodes all eight of the file without the zero bytes, so the last four have no reference here",
+}
+
 FFMPEG_NOTHING = {
     **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
@@ -839,7 +844,7 @@ def main(argv=None):
             if found:
                 problems.append(f"ffmpeg: {found}")
             elif outcome is not None and path.name not in NOISE and outcome["notComparedOnlyInAnalyzer"] + outcome["notComparedOnlyInReference"] and start == 0 and not outcome["notComparedOnlyInReference"]:
-                note = (note + "; " if note else "") + f"positions only the analyzer has: {outcome['notComparedOnlyInAnalyzer']}"
+                note = (note + "; " if note else "") + f"positions only the analyzer has: {outcome['notComparedOnlyInAnalyzer']}" + (f" ({FFMPEG_STOPS_EARLY[path.name]})" if path.name in FFMPEG_STOPS_EARLY else "")
             owned = path.name in DIFFERENCES and DIFFERENCES[path.name][0] == "samples"
             if xaac is not None and (not problems or owned) and max(abs(v) for v in mine) >= 1.0:
                 note = (note + "; " if note else "") + "libxaac not compared: the file has samples over full scale, which its 16-bit output does not saturate"
