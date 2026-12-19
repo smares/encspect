@@ -13,6 +13,7 @@ namespace Encspect.PcmDump;
 internal static class Program
 {
     private static bool s_coreOnly;
+    private static bool s_measure;
     private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true };
 
     private static int Main(string[] args)
@@ -20,7 +21,7 @@ internal static class Program
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump [--core] <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] [--measure] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
         }
 
@@ -28,6 +29,13 @@ internal static class Program
         if (args[0] == "--core")
         {
             s_coreOnly = true;
+            args = args[1..];
+        }
+
+        // --measure: the measurements run too, for the figures the cross-checks read from the report (the samples left out as "no SBR header").
+        if (args[0] == "--measure")
+        {
+            s_measure = true;
             args = args[1..];
         }
 
@@ -91,7 +99,7 @@ internal static class Program
 
         public void Dispose() => _file.Dispose();
 
-        public void WriteJson(Utf8JsonWriter writer, int reportIndex, string streamCodec, long noSbrHeader)
+        public void WriteJson(Utf8JsonWriter writer, int reportIndex, string streamCodec, long noSbrHeader, bool noSbrHeaderLeads)
         {
             writer.WriteStartObject();
             writer.WriteNumber("index", reportIndex);
@@ -115,8 +123,9 @@ internal static class Program
             writer.WriteString("pcm", Path.GetFileName(pcmPath));
             writer.WriteNumber("samples", _runs.Sum(r => r[1]));
 
-            // The samples the measurements leave out because no SBR header was accepted yet (HE-AAC): written, the first of the stream's positions that are written, and not part of what a cross-check holds to a bound.
+            // The samples the measurements leave out because no SBR header was accepted yet (HE-AAC), with whether they are the first written samples (noSbrHeaderLeads: all of the leading withheld ones, nothing trimmed before them): written, and not part of what a cross-check holds to a bound.
             writer.WriteNumber("noSbrHeaderSamples", noSbrHeader);
+            writer.WriteBoolean("noSbrHeaderLeads", noSbrHeaderLeads);
             writer.WriteStartArray("runs");
             foreach (long[] run in _runs)
             {
@@ -183,7 +192,7 @@ internal static class Program
             {
                 Decoding = new DecodeOptions
                 {
-                    Measure = new MeasureOptions(),
+                    Measure = s_measure ? new MeasureOptions() : null,
                     Output = stream =>
                     {
                         var sink = new DumpSink(Path.Combine(folder, $"{stem}.s{sinks.Count}.pcm"), stream.Format, sinks.Count, stream.CodecId, stream.Stream);
@@ -209,7 +218,8 @@ internal static class Program
                 foreach (DumpSink sink in sinks)
                 {
                     int reportIndex = report.Streams.ToList().FindIndex(s => s.Nodes.Contains(sink.Node));
-                    sink.WriteJson(writer, reportIndex, reportIndex >= 0 ? report.Streams[reportIndex].Codec : "", reportIndex >= 0 ? report.Streams[reportIndex].Measurements?.WithheldByReason.NoSbrHeader ?? 0 : 0);
+                    sink.WriteJson(writer, reportIndex, reportIndex >= 0 ? report.Streams[reportIndex].Codec : "", reportIndex >= 0 ? report.Streams[reportIndex].Measurements?.WithheldByReason.NoSbrHeader ?? 0 : 0,
+                        reportIndex >= 0 && report.Streams[reportIndex].Measurements is { } m && m.LeadingWithheldSamples == m.WithheldByReason.NoSbrHeader && m.LeadingTrimmedSamples == 0);
                 }
 
                 writer.WriteEndArray();

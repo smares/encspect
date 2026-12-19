@@ -613,6 +613,19 @@ def main(argv=None):
         if result.returncode not in (0, 1):
             print(f"PcmDump exits {result.returncode}: {result.stderr.decode('utf-8', 'replace')[-300:]}")
             return 2
+        # The measurements run only for the files whose samples left out as "no SBR header" the comparison needs (they cost minutes over the whole set).
+        measured = {}
+        he960_files = [f for f in files if f.name in HE960]
+        if args.libxaac and he960_files:
+            measure_dump = base / "dump-measured"
+            done = subprocess.run(shlex.split(args.pcmdump) + ["--measure", str(measure_dump)] + [str(f) for f in he960_files], capture_output=True)
+            if done.returncode not in (0, 1):
+                print(f"PcmDump --measure exits {done.returncode}: {done.stderr.decode('utf-8', 'replace')[-300:]}")
+                return 2
+            for position, f in enumerate(he960_files):
+                listing = measure_dump / f"{position:04d}-{f.name}.pcm.json"
+                if listing.exists() and (found := json.loads(listing.read_text())["streams"]):
+                    measured[f.name] = (found[0].get("noSbrHeaderSamples", 0), found[0].get("noSbrHeaderLeads", False))
         for number, path in enumerate(files):
             manifest = dump / f"{number:04d}-{path.name}.pcm.json"
             streams = json.loads(manifest.read_text())["streams"] if manifest.exists() else []
@@ -639,9 +652,13 @@ def main(argv=None):
                     continue
                 # The conformance streams' output starts together (the coded stage), where a short or periodic file's search would find another alignment.
                 lag = 0 if path.name.startswith("al960_") else find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (0, 220))
-                # Each run the analyzer writes is compared at its own position (after a gap it withholds frames that libxaac writes). The first noSbrHeaderSamples of what it writes are the core upsampled before the
+                # Each run the analyzer writes is compared at its own position (after a gap it withholds frames that libxaac writes). The first noSbrHeaderSamples of what it writes (checked by noSbrHeaderLeads of PcmDump --measure) are the core upsampled before the
                 # stream's first SBR header, which the measurements leave out: they are held to the default bounds apart, and the rest to the entry's, so that the half of a file with SBR is not diluted by the half without.
-                left = stream.get("noSbrHeaderSamples", 0)
+                left, leads = measured.get(path.name, (0, True))
+                if left and not leads:
+                    failed += 1
+                    print(f"FAIL {path.name}: the samples left out as \"no SBR header\" are not the first written ones (a failed checksum or a trim comes before them), so the core part cannot be placed")
+                    continue
                 parts = {"core": [0.0, 0, 0, 0], "sbr": [0.0, 0, 0, 0]}
                 offset = 0
                 for position, length in stream.get("runs") or [[0, len(mine) // channels]]:
