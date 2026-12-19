@@ -253,7 +253,12 @@
  "fields": {
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "29 (PS)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.sbr-signaled-without-payload",
+   "holds an SBR payload"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "mp4box": true,

@@ -3,6 +3,10 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 24576,
+      "withheldSamples": 14336,
+      "withheldReasons": {
+        "noSbrHeader": 14336
+      },
       "pcmSha256": "7d20d259b1a38b0952c3403350b23bb3a1e8063647da44364ee9308664710e79"
     }
   ],

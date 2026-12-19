@@ -330,4 +330,81 @@ public class MeasurementDamagedUnitsTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => context.Withhold(0, 10, WithholdReason.ChecksumFailed));
     }
+
+    [Fact]
+    public void SpansOfDifferentReasonsThatTouchAreNotMerged()
+    {
+        StreamMeasurer measurer = Measurer();
+        Write(measurer, 0, 1000);
+        measurer.WithholdWritten(1000, 200, WithholdReason.NoSbrHeader);
+        measurer.WithholdWritten(1200, 300);
+        Write(measurer, 1000, 500);
+        Write(measurer, 1500, 500);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal(200L, m.WithheldByReason[WithholdReason.NoSbrHeader]);
+        Assert.Equal(300L, m.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.Equal(1, m.Gaps);
+    }
+
+    [Fact]
+    public void ASpanAtAPositionAnEarlierSpanTookKeepsTheEarlierReason()
+    {
+        StreamMeasurer measurer = Measurer();
+        Write(measurer, 0, 1000);
+        measurer.WithholdWritten(1000, 200);
+        measurer.WithholdWritten(1000, 200, WithholdReason.NoSbrHeader);
+        Write(measurer, 1000, 200);
+        Write(measurer, 1200, 800);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal(200L, m.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.Equal(0L, m.WithheldByReason[WithholdReason.NoSbrHeader]);
+    }
+
+    [Fact]
+    public void WithholdFromMeasurementsTakesOnlyTheReasonsOfWrittenOutput()
+    {
+        var context = new DecodeContext(new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 1, BitsPerSample = 16 }, CancellationToken.None, (_, _, _, _, _) => { }, _ => throw new InvalidOperationException(), _ => { });
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.Withhold(0, 10, WithholdReason.NoSbrHeader));
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.WithholdFromMeasurements(0, 10, WithholdReason.AfterGap));
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.WithholdFromMeasurements(0, 10, WithholdReason.FilterEdge));
+        context.WithholdFromMeasurements(0, 10, WithholdReason.NoSbrHeader);
+        context.WithholdFromMeasurements(0, 10);
+    }
+
+    [Fact]
+    public void TheNoSbrHeaderReasonHasItsTextAndKey()
+    {
+        Assert.Equal("no SBR header", WithholdReasons.Text(WithholdReason.NoSbrHeader));
+        Assert.Equal("noSbrHeader", WithholdReasons.Key(WithholdReason.NoSbrHeader));
+    }
+
+    [Fact]
+    public void ALeadingNoSbrHeaderSpanIsNoGap()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(0, 300, WithholdReason.NoSbrHeader);
+        Write(measurer, 0, 300);
+        Write(measurer, 300, 700);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((700L, 300L, 0), (m.Samples, m.WithheldByReason[WithholdReason.NoSbrHeader], m.Gaps));
+    }
+
+    [Fact]
+    public void ARealGapAfterALeadingNoSbrHeaderSpanIsStillOneGap()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(0, 300, WithholdReason.NoSbrHeader);
+        Write(measurer, 0, 300);
+        Write(measurer, 300, 300);
+        Write(measurer, 700, 300);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((100L, 1), (m.LostSamples, m.Gaps));
+    }
 }

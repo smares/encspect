@@ -279,7 +279,7 @@ internal sealed class Eac3FrameDecoder : IFrameDecoder
 
     private PreNoise? _pre;
 
-    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, _context.WithholdFromMeasurements);
+    private PreNoise NewPreNoise() => new(_channels, Output, _context.AddWork, (first, samples) => _context.WithholdFromMeasurements(first, samples));
 
     private void Output(long first, float[] planar, int length)
     {

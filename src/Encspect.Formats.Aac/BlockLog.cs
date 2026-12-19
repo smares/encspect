@@ -129,6 +129,13 @@ internal sealed class BlockLog
 
     public CodingTally Tally { get; } = new();
 
+    // The samples of the blocks whose SBR payload the decoder loses, for a stream it decodes with SBR (DecodeFeed.HasLostSbr; implicit SBR over ER AAC is refused there). They count as lost
+    // in the report as the blocks the reading refuses do, because the parser's finding decides them.
+    public long SbrLostSamples(AacConfig config) =>
+        Tally.SbrLostBlocks > 0 && config.HasSbr && !config.IsUsac && Refusal(config) is null && !(config.IsSbrImplicit && config.ObjectType is 17 or 19 or 23)
+            ? Tally.SbrLostBlocks * (IsDownsampled(config) ? 1L : 2L) * config.CoreFrameLength
+            : 0;
+
     public UnitStore Store { get; } = new();
 
     // The coding series of the stream, recorded as the tally is counted.
@@ -277,6 +284,8 @@ internal sealed class BlockLog
     private static Severity SeverityOf(string code) => code switch
     {
         "aac.sbr-before-header" => Severity.Info,
+        // Reference decoders upsample such a block from the core, so the finding states what Encspect's decoder does (as aac.sbr-before-header does), as information.
+        "aac.sbr-payload-missing" => Severity.Info,
         "aac.layout-changed" => Severity.Info,
         "aac.sbr-patches-over-limit" => Severity.Info,
 
@@ -339,6 +348,12 @@ internal sealed class BlockLog
 
         if (tally.SbrBlocks == 0)
         {
+            if (config.Sbr == true && !config.IsUsac && !AacTables.IsErrorResilient(config.ObjectType) && tally.Elements[0] + tally.Elements[1] > 0)
+            {
+                findings.AddNow(Severity.Info, "aac.sbr-signaled-without-payload",
+                    $"{where} signals SBR, but none of the {tally.Blocks} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.", node);
+            }
+
             return;
         }
 

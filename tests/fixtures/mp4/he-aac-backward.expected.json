@@ -254,7 +254,12 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Sync Extension": "SBR present",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Sync Extension/Extension Sample Rate": "44100 Hz"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.sbr-signaled-without-payload",
+   "holds an SBR payload"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "mp4box": true,

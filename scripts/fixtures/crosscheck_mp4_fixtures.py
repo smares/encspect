@@ -643,6 +643,7 @@ FIRST_ENTRY = "MediaInfo reads the first sample entry of the track (File_Mpeg4_E
 ALAC_TRACK = "MediaInfo lists the audio track from its sample entry; the analyzer reports a stream only for a coding it analyzes (mp4.codec-not-analyzed)"
 LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfig (File_Aac_GeneralAudio.cpp, ELDSpecificConfig: Skip_SB(\"ldSbrSamplingRate\")) "
                     "and reports the core rate; with dual-rate low-delay SBR the output is twice that rate (ISO/IEC 14496-3, 4.6.19), which the analyzer reports")
+SBR_UNREADABLE = "observed with MediaInfo 26.01: it leaves out of its access unit count the frames whose SBR data breaks a rule or runs past its fill element (one fewer for each such frame in these files); it counts the frames of a bad SBR header"
 MEDIAINFO_READS_OTHERWISE = {
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
@@ -691,6 +692,13 @@ MEDIAINFO_READS_OTHERWISE = {
     "adts/sbr-in-one-block": dict.fromkeys(["format", "sample rate", "SBR signaling"], SBR_ANYWHERE),
     "adts/sbr-in-frames-failing-crc": dict.fromkeys(["format", "sample rate", "SBR signaling"], SBR_ANYWHERE),
     "adts/sbr-in-all-but-first-block": dict.fromkeys(["format", "sample rate", "SBR signaling"], SBR_ANYWHERE),
+    "adts/sbr-data-invalid": {"access units": SBR_UNREADABLE + " (15 of 16 counted: the sixth, whose grid breaks a rule)"},
+    "adts/sbr-past-fill": {"access units": SBR_UNREADABLE + " (15 of 16 counted: the sixth, whose data runs past its fill element)"},
+    "adts/sbr-first-and-last-invalid": {"access units": SBR_UNREADABLE + " (8 of 10 counted: the first and the last)"},
+    "adts/sbr-ps-cut-before-header": {"access units": SBR_UNREADABLE + " (21 of 22 counted: the fifteenth)"},
+    "adts/sbr-lost-then-broken-element": {"access units": SBR_UNREADABLE + " (11 of 12 counted: the sixth)"},
+    "adts/sbr-two-elements": {"access units": SBR_UNREADABLE + " (13 of 14 counted: the tenth)"},
+    "adts/sbr-lc-decided-broken-grid": {**dict.fromkeys(["format", "sample rate", "SBR signaling"], SBR_ANYWHERE), **{"access units": SBR_UNREADABLE + " (9 of 10 counted: the sixth)"}},
     "adts/sbr-in-truncated-frame": {"streams": "MediaInfo 26.01 synchronizes an ADTS file on three consecutive frame headers or on frames that end exactly at the end of the file (File_Aac.cpp, Synchronize_ADTS); two frames and a cut third are neither, so it finds no audio stream"},
     "adts/ps-in-multichannel-sce": dict.fromkeys(["format", "channels", "channel layout", "PS signaling"], PS_ONE_CHANNEL),
     "adts/ps-in-pce-multichannel": {**dict.fromkeys(["format", "channels", "channel layout", "PS signaling"], PS_ONE_CHANNEL),

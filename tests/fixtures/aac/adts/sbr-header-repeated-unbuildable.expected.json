@@ -1,0 +1,102 @@
+{
+ "description": "ADTS at 11025 Hz of fourteen channel pairs followed by SBR payloads, the third to the sixth each with a header whose tables cannot be built (crossover band 2 beyond the two bands of the master table) and the first and the ninth with a header that can: each of the four frames with the bad header is lost, and the frames after them up to the ninth are withheld.",
+ "length": 1277,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 22050,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 28672,
+   "is_vbr": true,
+   "ffprobe_profile": "LC",
+   "lost_samples": 8192
+  }
+ ],
+ "units": [
+  [
+   0,
+   92
+  ],
+  [
+   92,
+   90
+  ],
+  [
+   182,
+   93
+  ],
+  [
+   275,
+   93
+  ],
+  [
+   368,
+   93
+  ],
+  [
+   461,
+   93
+  ],
+  [
+   554,
+   90
+  ],
+  [
+   644,
+   90
+  ],
+  [
+   734,
+   92
+  ],
+  [
+   826,
+   90
+  ],
+  [
+   916,
+   90
+  ],
+  [
+   1006,
+   90
+  ],
+  [
+   1096,
+   90
+  ],
+  [
+   1186,
+   91
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR": "14 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.sbr-header-invalid",
+   "bs_xover_band 2 lies beyond the 2 bands of the master frequency table"
+  ],
+  [
+   "aac.implicit-sbr",
+   "14 of 14 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold.",
+   "decode": "ffmpeg prints \"Invalid bitstream, crossover band index beyond array bounds: 2\" and \"SBR reset failed. Switching SBR to pure upsampling mode.\" for the headers, the condition the fixture tests."
+  }
+ }
+}

@@ -251,7 +251,12 @@
   ]
  ],
  "fields": {},
- "findings": [],
+ "findings": [
+  [
+   "aac.sbr-signaled-without-payload",
+   "holds an SBR payload"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "mp4box": true,

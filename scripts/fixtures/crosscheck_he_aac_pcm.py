@@ -60,6 +60,7 @@ def conformance_files():
 # Files that FFmpeg reads otherwise than the analyzer, each with the reason: the comparison runs and must fail (an entry that no longer differs fails the run, the stale-entry rule of
 # docs/development.md).
 DIFFERENCES = {
+    "sbr-in-first-block-only.aac": "the analyzer decides the stream HE-AAC from the first block and loses the nine blocks with no SBR payload, so it writes the first block alone, too short to compare (FFmpeg upsamples the other nine from the core)",
     "ps-phase-then-none.aac": "six blocks with phase differences, then six whose ps_data has enable_ext 0: 8.4.2 sets enable_ipdopd to 0 without the extension, so the analyzer's phases stop with block 6, where FFmpeg 6.1.1 keeps "
                               "them (from block 6 the difference is 6 to 18 %, 76 % in the right channel of block 6; docs/formats/aac.md, Decoding)",
     "sbr-after-first-frame-failing-crc.aac": "the first frame fails its CRC and holds no SBR data: the analyzer takes no evidence from it and decodes the stream as HE-AAC at twice the core rate, "
@@ -206,6 +207,50 @@ def ratios(a, b, shift, skip=0):
     return out
 
 
+# Files with frames the analyzer loses or withholds (SBR data that cannot be used), whose written samples fall in runs apart. Each run is compared at the stream's own shift (the analyzer's position against
+# FFmpeg's, 0 for ADTS), never at a searched one: the first AGREE runs are held to the bound, and the runs after them, which lie after a lost frame, must differ, with the reason. A run too short to compare fails.
+# Observed on `sbr-data-invalid.aac` against FFmpeg 6.1.1: FFmpeg writes all 16 frames and conceals the frames from the lost one to its next SBR header; it restarts its SBR state there (the noise index and the
+# smoothing), where the analyzer restarts at the gap, so the two states never line up again (the analyzer's frame 9 equals its own decode of the undamaged stream 6 frames earlier, FFmpeg's equals its own 8 frames
+# earlier) and the output differs by the noise's phase after the loss, at every position.
+RESTART = ("FFmpeg conceals the lost frame and the frames to its next SBR header and restarts its SBR state (noise index and smoothing) there, where the analyzer restarts it at the gap, so the noise's phase differs "
+           "at every position after the loss")
+START_UP_RUN = 2048
+LOSSY = {
+    "sbr-data-invalid.aac": (1, RESTART),
+    "sbr-past-fill.aac": (1, "the same ratios as `sbr-data-invalid.aac`, so the same difference: " + RESTART),
+    # The good header after the lost frame restarts both decoders at the same frame: the runs on both sides of the loss agree (the first run's first 2,048 samples are FFmpeg's start-up, as START_UP says for the short
+    # parametric stereo files).
+    "sbr-header-recovered.aac": (2, ""),
+    "sbr-lost-then-broken-element.aac": (1, "the same difference as `sbr-data-invalid.aac` (ratios 1.41 against 1.45): " + RESTART),
+    "sbr-payload-missing.aac": (1, "FFmpeg upsamples the block with no payload from the core (its RMS 0.0024 against 0.0062 around it), writes silence for the next frame, and restarts its SBR state at the header in the ninth block, where the analyzer loses the block and restarts at the gap, so the noise's phase differs at every position after it (ratios 1.41)"),
+    "sbr-header-repeated-unbuildable.aac": (2, ""),
+    # Both causes confirmed with undamaged twins (the same blocks with the broken grid replaced by a usable one, decoded by the analyzer and FFmpeg 6.1.1): the twins agree with each other (relative RMS of the
+    # difference 1e-4 for the first, 2e-4 to 4e-4 for the second), so the difference below comes from the loss, not from the stream.
+    "sbr-ps-cut-before-header.aac": (1, "FFmpeg conceals from the lost frame to its next SBR header and the stream has none after it (the headers are in the fifth and thirteenth blocks), so its output after the loss is about 13 times "
+                                        "quieter (RMS 0.0012 against 0.0154); the analyzer's frames after the loss keep the undamaged twin's level and differ from it by the noise's phase (0.59 of the twin's RMS)"),
+    "sbr-two-elements.aac": (1, "FFmpeg loses only the payload of the channel pair element and restarts the pair at its next header (the thirteenth block), keeping the single channel element's state, where the analyzer loses "
+                                "the whole block and restarts both elements at the gap; the frame after the loss differs from FFmpeg's in every sample (0.8 to 0.9 of its RMS) though the undamaged twin agrees with it to 4e-4"),
+}
+
+
+def run_ratios(a, b, runs, shift):
+    """The ratios of each of the analyzer's runs of written samples (`runs` of the PCM description: where a run starts and how long it is) against FFmpeg's, at the stream's own shift, per run and channel; the edges of
+    a run (a part of it) are left out as ratios() does. A run that cannot be compared is None."""
+    out = []
+    offset = 0
+    for position, length in runs:
+        stream_shift = shift + position - offset
+        start = offset
+        stop = min(offset + length, len(b) - stream_shift)
+        trim = min(TRIM, (stop - start) // 8)
+        start += max(trim, START_UP_RUN if offset == 0 else 0)
+        start = max(start, -stream_shift)
+        stop -= trim
+        out.append(None if stop - start < 1024 else window_ratio(a, b, stream_shift, start, stop))
+        offset += length
+    return out
+
+
 # Fraunhofer's FDK AAC 2.0.2 (commit 801f67f, built by hand: the cross-check's third opinion on the hand-built parametric stereo files, never part of a CI gate, since its build is not in the job): fdk_pcm.c
 # feeds the access units of unit_list.py to its decoder and writes the 16-bit PCM it returns. FDK is a black box here (its headers and its output only). It is compared where --fdk-pcm is given, for the files of
 # FDK_FILES (MP4 only), and its figures are printed beside the other two, never counted as failures.
@@ -320,14 +365,16 @@ NOT_COMPARED = {
     "sbr-after-coupling-channel.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-after-coupling-element.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",
-    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built and the analyzer reads no payload",
+    "sbr-header-unbuildable.aac": "observed: FFmpeg's output is silent (RMS under 1e-4); the SBR tables of the stream cannot be built, so the analyzer loses the header's frame, withholds the rest and writes no samples",
     "ssr-gain-control.aac": "the analyzer decodes no stream of it: SSR gain control is not decoded",
+    "sbr-first-and-last-invalid.aac": "observed with FFmpeg 6.1.1: its output is silent (RMS 1.7e-6) for the whole stream after the first frame, whose SBR header comes with data it cannot read (\"too many SBR envelopes in FIXFIX type SBR frame: 8\"), "
+                                      "while the analyzer decodes the frames between the lost first and last under the header the first carries; there is nothing to compare",
 }
 
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 180
+FILES_NOT_HE_AAC = 181
 
 
 def main():
@@ -385,7 +432,54 @@ def main():
         if args.fdk_pcm and path.name in FDK_FILES:
             report_third_opinion(args, path, samples, reference)
         skip = START_UP_SAMPLES if path.name in START_UP else 0
-        found = best_shift(samples, reference, skip) if path.name not in FIXED_SHIFT else (FIXED_SHIFT[path.name], ratios(samples, reference, FIXED_SHIFT[path.name]))
+        runs = fmt.get("runs") or []
+        if path.name in FIXED_SHIFT:
+            # The first run starts where the decoder first writes: the frames before it are withheld.
+            shift = FIXED_SHIFT[path.name] + (runs[0][0] if runs else 0)
+            found = (shift, ratios(samples, reference, shift))
+            if len(runs) > 1:
+                # The frames before the first header are written (the core upsampled) and the frames after it that wait on it are not: each run is compared at its own position.
+                per_run = run_ratios(samples, reference, runs, FIXED_SHIFT[path.name])
+                if any(r is None for r in per_run):
+                    print(f"{path.name}: a run of the analyzer's output is too short to compare  FAILS")
+                    failures += 1
+                    continue
+                found = (FIXED_SHIFT[path.name], [max(r[ch] for r in per_run) for ch in range(samples.shape[1])])
+        elif path.name in LOSSY:
+            agree, reason = LOSSY[path.name]
+            per_run = run_ratios(samples, reference, runs, 0)
+            compared += 1
+            problems = []
+            for index, ratio in enumerate(per_run):
+                if ratio is None:
+                    problems.append(f"run {index} is too short to compare")
+                elif index < agree and max(ratio) > args.max_ratio:
+                    problems.append(f"run {index} differs from FFmpeg's (ratios {[round(r, 4) for r in ratio]})")
+                elif index >= agree and max(ratio) <= args.max_ratio:
+                    problems.append(f"run {index} agrees with FFmpeg's (ratios {[round(r, 4) for r in ratio]}), but LOSSY says it differs: remove the entry")
+            offsets = np.cumsum([0] + [length for _, length in runs])
+            level = ", ".join(f"{float(np.sqrt(np.mean(samples[o:o + n, 0] ** 2))):.4f}/{float(np.sqrt(np.mean(reference[p:p + n, 0] ** 2))):.4f}" for o, (p, n) in zip(offsets, runs))
+            shown = ", ".join("short" if r is None else str([round(x, 4) for x in r]) for r in per_run) + f" (RMS of the first channel, analyzer/FFmpeg: {level})"
+            print(f"{path.name}: runs at the stream's own shift, ratios {shown}{'; the runs after the first ' + str(agree) + ' differ as listed: ' + reason if reason else ''}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
+            failures += 1 if problems else 0
+            continue
+        elif len(runs) > 1:
+            # The analyzer wrote the frames before the first SBR header (the core upsampled) and withholds the frames after it that wait on the header, so its samples fall in runs apart. The shift is
+            # searched on the longest run and applied by position, so that each run is compared with FFmpeg's samples at its own place; the figures are the worst of the runs that are long enough.
+            longest = max(range(len(runs)), key=lambda i: runs[i][1])
+            first = sum(length for _, length in runs[:longest])
+            head = best_shift(samples[first:first + runs[longest][1]], reference, skip)
+            found = None
+            if head is not None:
+                stream_shift = head[0] - runs[longest][0]
+                per_run = run_ratios(samples, reference, runs, stream_shift)
+                if any(r is None for r in per_run):
+                    print(f"{path.name}: a run of the analyzer's output is too short to compare  FAILS")
+                    failures += 1
+                    continue
+                found = (stream_shift, [max(r[ch] for r in per_run) for ch in range(samples.shape[1])])
+        else:
+            found = best_shift(samples, reference, skip)
         if found is None and path.name in DIFFERENCES:
             listed.add(path.name)
             compared += 1
