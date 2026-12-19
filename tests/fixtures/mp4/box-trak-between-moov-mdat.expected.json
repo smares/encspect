@@ -1,0 +1,227 @@
+{
+ "description": "A trak box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.",
+ "length": 1801,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   651
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   535
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   503,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   527,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   555,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   655,
+   24
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   1218,
+   6
+  ],
+  [
+   1224,
+   45
+  ],
+  [
+   1269,
+   42
+  ],
+  [
+   1311,
+   39
+  ],
+  [
+   1350,
+   36
+  ],
+  [
+   1386,
+   33
+  ],
+  [
+   1419,
+   30
+  ],
+  [
+   1449,
+   27
+  ],
+  [
+   1476,
+   24
+  ],
+  [
+   1500,
+   20
+  ],
+  [
+   1520,
+   17
+  ],
+  [
+   1537,
+   14
+  ],
+  [
+   1551,
+   11
+  ],
+  [
+   1562,
+   8
+  ],
+  [
+   1570,
+   46
+  ],
+  [
+   1616,
+   43
+  ],
+  [
+   1659,
+   40
+  ],
+  [
+   1699,
+   37
+  ],
+  [
+   1736,
+   34
+  ],
+  [
+   1770,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.sample-outside-mdat",
+   "lie outside every mdat box"
+  ],
+  [
+   "mp4.trailing-data",
+   "after the last box"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

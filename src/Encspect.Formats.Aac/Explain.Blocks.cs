@@ -135,6 +135,7 @@ internal static partial class Explain
     public const string StatSbr = "Access units with SBR data in a fill element, with their share.";
     public const string StatPs = "Access units whose SBR data carries the parametric stereo extension.";
     public const string StatSbrFrameClasses = "The frame class of the SBR data of each channel, which says how the envelope borders are sent (ISO/IEC 14496-3, 4.4.2.8).";
+    public const string StatSbrDecisions = "What a decoder that applies SBR does with each SBR payload (the parser decides it for every stream that has the payloads): applies it, loses the frame (the payload's data is broken or its header's tables cannot be built), or withholds the frame (the payload comes before the first header, where the decoder writes the core upsampled, or after a header whose tables cannot be built, where it writes nothing).";
     public const string StatSbrEnvelopes = "The number of envelopes in the SBR data of each channel.";
     public const string StatPsEnvelopes = "The number of envelopes in the parametric stereo data of each raw data block that has some.";
     public const string StatPsBands = "The number of parameter bands of the parametric stereo data of each raw data block that has some.";

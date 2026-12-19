@@ -238,7 +238,7 @@ public class WmaLosslessDecoderTests
             var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 16, Shared = parameters };
             var sink = new Marking(this);
             var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(Record, [], 1, Record.Length),
-                (first, length, _) => Withheld.Add((first, length)), (first, length) => LeftOut.Add((first, length)));
+                (first, length, _) => Withheld.Add((first, length)), (first, length, _) => LeftOut.Add((first, length)));
             Decoder = new WmaLosslessDecoder().Open(context);
         }
 

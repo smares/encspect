@@ -139,20 +139,20 @@ def he_aac_configs():
         plain("he-aac-hierarchical", "HE-AAC signaled hierarchically: audio object type 5, the output rate, then the AAC LC core at half the rate.",
               asc(2, 22050, 2, sbr=True, signaling="hierarchical", extension_rate=44100), "stereo", "HE-AAC", 22050, 2, "Stereo", output_rate=44100,
               frame=2048, fields={ASC + "/Audio Object Type": "5 (SBR)", ASC + "/Extension Sample Rate": "44100 Hz", ASC + "/Core Audio Object Type": "2 (AAC LC)"},
-              faad="LC AAC"),
+              findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="LC AAC"),
         plain("he-aac-backward", "HE-AAC signaled backward compatibly: an AAC LC configuration followed by the sync extension 0x2B7 with SBR present.",
               asc(2, 22050, 2, sbr=True, signaling="backward", extension_rate=44100), "stereo", "HE-AAC", 22050, 2, "Stereo", output_rate=44100, frame=2048,
-              fields={ASC + "/Sync Extension": "SBR present", ASC + "/Sync Extension/Extension Sample Rate": "44100 Hz"}, faad="HE AAC"),
+              fields={ASC + "/Sync Extension": "SBR present", ASC + "/Sync Extension/Extension Sample Rate": "44100 Hz"}, findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="HE AAC"),
         plain("he-aac-v2-hierarchical", "HE-AAC v2 signaled hierarchically: audio object type 29 over a mono AAC LC core.",
               asc(2, 22050, 1, sbr=True, ps=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC v2", 22050, 1, "Parametric stereo",
-              output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Audio Object Type": "29 (PS)"}, faad="LC AAC"),
+              output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Audio Object Type": "29 (PS)"}, findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="LC AAC"),
         plain("he-aac-v2-backward", "HE-AAC v2 signaled backward compatibly: the sync extensions 0x2B7 (SBR) and 0x548 (PS) after a mono AAC LC configuration.",
               asc(2, 22050, 1, sbr=True, ps=True, signaling="backward", extension_rate=44100), "mono", "HE-AAC v2", 22050, 1, "Parametric stereo",
               output_rate=44100, output_channels=2, frame=2048, fields={ASC + "/Sync Extension": "SBR and PS present", ASC + "/Sync Extension/HasPs": "true"},
-              faad="HE AAC"),
+              findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="HE AAC"),
         plain("he-aac-mono", "HE-AAC over a mono core, signaled hierarchically with object type 5: PS stays possible.",
               asc(2, 22050, 1, sbr=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC", 22050, 1, "Mono",
-              output_rate=44100, frame=2048, faad="LC AAC", ffprobe_channels=2, faad_channels=2),
+              output_rate=44100, frame=2048, findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="LC AAC", ffprobe_channels=2, faad_channels=2),
         plain("pce-5-1", "AAC LC 5.1 at 48000 Hz whose channel configuration 0 leaves the layout to a program config element in the configuration.",
               asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "6 channels", samples=units("5.1", 20),
               fields={ASC + "/Channel Configuration": "0 (defined in a program config element)", ASC + "/Program Config Element": "6 channels",
@@ -1016,12 +1016,12 @@ def chapters():
     })]
 
 
-def fragmented():
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
     stbl = box("stbl", b"", stsd(entry), stts([]), stsc([]), stsz([]), stco([]))
-    trak = box("trak", b"", tkhd(1, 0), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
+    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
     mvex = box("mvex", b"", fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100)), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
     moov = box("moov", b"", mvhd(1000, 0), trak, mvex)
     head = [ftyp(b"iso6", 0, (b"iso6", b"dash", b"mp41")), moov]
@@ -1029,9 +1029,10 @@ def fragmented():
 
     def fragment(sequence, chunk, decode_time, offset):
         def build(data_offset):
-            sizes = b"".join(u32(len(s)) for s in chunk)
-            trun = fullbox("trun", 0, 0x201, u32(len(chunk)) + struct.pack(">i", data_offset) + sizes)
-            traf = box("traf", b"", fullbox("tfhd", 0, 0x20000, u32(1)), fullbox("tfdt", 1, 0, u64(decode_time)), trun)
+            sizes = b"".join((u32(run_durations) if run_durations else b"") + u32(len(s)) for s in chunk)
+            trun = fullbox("trun", 0, 0x201 | (0x100 if run_durations else 0), u32(len(chunk)) + struct.pack(">i", data_offset) + sizes)
+            tfhd = fullbox("tfhd", 0, 0x20000 | (0x8 if tfhd_duration else 0), u32(1) + (u32(tfhd_duration) if tfhd_duration else b""))
+            traf = box("traf", b"", tfhd, fullbox("tfdt", 1, 0, u64(decode_time)), trun)
             return box("moof", b"", fullbox("mfhd", 0, 0, u32(sequence)), traf)
 
         moof_bytes, _ = write([build(0)], offset)
@@ -1040,7 +1041,7 @@ def fragmented():
 
     boxes = list(head)
     unit_rows = []
-    decode = 0
+    decode = decode_start
     for sequence, start in enumerate(range(0, 30, 10)):
         offset = len(write(boxes)[0])
         chunk = samples[start:start + 10]
@@ -1051,27 +1052,112 @@ def fragmented():
         for sample in chunk:
             unit_rows.append([position, len(sample)])
             position += len(sample)
-        decode += len(chunk) * 1024
+        decode += len(chunk) * (run_durations or tfhd_duration or 1024)
     mfra_body = fullbox("tfra", 1, 0, u32(1) + u32(0) + u32(1) + u64(0) + u64(len(write(head)[0])) + u8(1) + u8(1) + u8(1))
     tail = box("mfra", b"", mfra_body, fullbox("mfro", 0, 0, u32(0)))
     data, records = write(boxes + [tail])
     # mfro states the size of mfra.
     mfra_size = len(write([tail])[0])
     data = data[:-4] + u32(mfra_size)
-    return [("fragmented", data, {
-        "description": "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
+    return [(name, data, {
+        "description": description or "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
                        "and the data offset from the moof (default-base-is-moof), and an mfra with a tfra and mfro.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
         "units": unit_rows,
-        "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1"},
-        "findings": [], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
+        "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1", **(fields or {})},
+        "findings": [list(f) for f in findings], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
                                        "skip": {"faad": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty.",
                                                 "faad_trace": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty."}},
     })]
 
 
 SKIP_ALL = {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged or oddly built file, which tools read in their own ways"}}
+
+
+def mp4_pack_gaps():
+    """The fixtures of the gaps the AAC decoder test pack showed: an unknown top-level box, an empty edit at the start, and edit lists of fragmented files."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    out = []
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    crosscheck = {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100)}
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
+    data, records, offsets = movie([track], before=[box("abcd", bytes(7))])
+    out.append(hand_built(
+        "box-unknown-before-moov", "A 15-byte top-level box of the unknown type abcd between ftyp and moov: ISO/IEC 14496-12 4.2 has a reader skip a box of a type it does not know by its size, so the movie after it is read and decoded.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+
+    # Several unknown boxes in a row before moov, and one between moov and mdat.
+    data, records, offsets = movie([track], before=[box("abcd", bytes(7)), box("efgh", bytes(20))], between=[box("ijkl", bytes(100))])
+    out.append(hand_built(
+        "box-unknown-run", "Three top-level boxes of unknown types: abcd (15 bytes) and efgh (28 bytes) before moov, and ijkl between moov and mdat: all are skipped by their sizes.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+    data, records, offsets = movie([track], before=[box("efgh", bytes(20), large=True)])
+    out.append(hand_built(
+        "box-unknown-64-bit", "A top-level box of the unknown type efgh with a 64-bit size before moov: it is skipped by its size.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10),
+        [], crosscheck={"ffprobe": True, "mp4box": True, "faad": None, "skip": {"faad": "faad2's MP4 reader stops at a box with a 64-bit size (invalid atom size 1).", "faad_trace": "faad2's MP4 reader stops at a box with a 64-bit size (invalid atom size 1)."}}))
+    data, records, offsets = movie([track], after=[box("abcd", bytes(7))])
+    out.append(hand_built(
+        "box-unknown-at-end", "A 15-byte top-level box of the unknown type abcd after mdat, ending exactly at the end of the file: it is skipped by its size, not reported as trailing data.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=crosscheck))
+    data, records, offsets = movie([track], after=[box("abcd", bytes(7))], trailer=b"TAG" + bytes(125))
+    out.append(hand_built(
+        "box-unknown-before-id3v1", "A 15-byte box of the unknown type abcd after mdat, then an ID3v1 tag at the end of the file: the box is skipped by its size and the tag is read as a tag.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [], crosscheck=SKIP_ALL))
+    # A box of a known type that does not belong at the top level ends the run of boxes, as an unreadable one does.
+    data, records, offsets = movie([track], between=[track.trak([0], 1000)])
+    out.append(hand_built(
+        "box-trak-between-moov-mdat", "A trak box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.",
+        data, [r for r in records if r[0] == "ftyp" or r[0].startswith("moov")], stream_row, unit_list(offsets[0], samples, 10),
+        [["mp4.sample-outside-mdat", "lie outside every mdat box"], ["mp4.trailing-data", "after the last box"]]))
+    data, records, offsets = movie([track], between=[box("ilst", b"", text_item(b"\xa9nam", "Out of place"))])
+    out.append(hand_built(
+        "box-ilst-between-moov-mdat", "An ilst box at the top level between moov and mdat: a known type out of place is not skipped, so the reading of boxes ends before it and the mdat box after it is trailing data, which leaves the track's samples outside every mdat box.",
+        data, [r for r in records if r[0] == "ftyp" or r[0].startswith("moov")], stream_row, unit_list(offsets[0], samples, 10),
+        [["mp4.sample-outside-mdat", "lie outside every mdat box"], ["mp4.trailing-data", "after the last box"]]))
+
+    # Empty edits: two at the start add up (0.25 s), one after the media does not count.
+    track_empty = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(100, -1), (150, -1), (464, 0)])
+    data, records, offsets = movie([track_empty])
+    out.append(hand_built(
+        "edit-list-leading-empty-two", "An edit list of two empty edits (0.1 s and 0.15 s) and then the media: the Start Offset is their sum, 11,025 samples.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Start Offset": "11025 samples"}, crosscheck=crosscheck))
+    track_empty = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(464, 0), (250, -1)])
+    data, records, offsets = movie([track_empty])
+    out.append(hand_built(
+        "edit-list-empty-after-media", "An edit list that plays the media and then an empty edit of 0.25 s: the empty edit is not at the start, so there is no Start Offset.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"}, crosscheck=crosscheck))
+
+    # 0.25 s of empty edit, then the whole media (20,480 samples, 0.464 s; the movie's timescale is 1,000).
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(250, -1), (464, 0)])
+    data, records, offsets = movie([track])
+    out.append(hand_built(
+        "edit-list-leading-empty", "An edit list whose first edit is empty (media time -1) for 0.25 s and whose second plays the media from its start: the Gapless node states the leading empty time as its Start Offset, next to the edit list's other figures, and the decode holds the media's samples only.",
+        data, records, stream_row, unit_list(offsets[0], samples, 10), [["mp4.edit-list-empty-edit", "empty edit"]],
+        fields={"MP4/moov/trak/Gapless/Start Offset": "11025 samples", "MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "0 samples"},
+        crosscheck=crosscheck))
+
+    # The media of a fragmented file is 30 samples of 1,024 (0.696 s); mdhd holds 0.
+    out += fragmented("fragmented-edit-list", [(650, 1024)],
+                      "A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.",
+                      fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples"})
+    out += fragmented("fragmented-edit-tfhd-duration", [(1300, 1024)],
+                      "A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
+                      tfhd_duration=2048)
+    out += fragmented("fragmented-edit-run-durations", [(1300, 1024)],
+                      "A fragmented MP4 whose track runs give each sample a duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
+                      run_durations=2048)
+    out += fragmented("fragmented-edit-decode-time", [(650, 441000 + 1024)],
+                      "A fragmented MP4 whose track fragments start at a base media decode time of 441,000 (10 s) and whose edit list plays 0.65 s from 441,000 + 1,024: the media lasts to 471,720, so nothing is reported.",
+                      decode_start=441000)
+    out += fragmented("fragmented-edit-beyond-media", [(800, 1024)],
+                      "A fragmented MP4 whose edit list plays 0.8 s of media from sample 1,024, past the 0.696 s the track runs of its fragments add up to: the finding names the media's duration from the fragments, 30,720 units.",
+                      findings=[["mp4.edit-beyond-media", "past the media's 30720"]])
+    return out
 
 
 def hand_built(name, description, data, records, streams, units_rows, findings, fields=None, crosscheck=None):
@@ -1560,7 +1646,7 @@ def adts_fixtures():
 
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
@@ -1571,7 +1657,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + structure() + mp3_gap() + corrupt() + trailing_tags()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

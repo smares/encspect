@@ -112,6 +112,14 @@ internal static class CodingCategories
 
     public static readonly Category[] SbrEnvelopes = EnvelopeCategories(1, 5, Explain.SbrEnvelopeCount, Topics.Sbr);
 
+    // The decoder's decision for each SBR payload (SbrRecord.Decision), under the name and the order of mp3PRO's counterpart.
+    public static readonly Category[] SbrDecisions =
+    [
+        new("Applied", Explain.SbrDecisionApplied) { Topic = Topics.Sbr },
+        new("Lost", Explain.SbrDecisionLost) { Topic = Topics.Sbr },
+        new("Withheld", Explain.SbrDecisionWithheld) { Topic = Topics.Sbr },
+    ];
+
     // The first category is no envelopes: the parameters of the block before are kept.
     public static readonly Category[] PsEnvelopes = [new("No envelopes", Explain.PsEnvelopeCount) { Topic = Topics.ParametricStereo }, .. EnvelopeCategories(1, 4, Explain.PsEnvelopeCount, Topics.ParametricStereo)];
 
@@ -275,6 +283,8 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
 
     public Node? SbrEnvelopes { get; init; }
 
+    public Node? SbrDecisions { get; init; }
+
     public Node? PsEnvelopes { get; init; }
 
     public Node? PsBands { get; init; }
@@ -377,6 +387,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private CategorySeriesBuilder? _sbrSeries;
     private readonly LazySeries _sbrFrameClasses = new("SBR Frame Classes", setup.ObjectType == 39 ? CodingCategories.SbrFrameClassesLowDelay : setup.IsUsac ? CodingCategories.SbrFrameClassesUsac : CodingCategories.SbrFrameClasses, "SBR channel");
     private readonly LazySeries _sbrEnvelopes = new("SBR Envelopes", setup.IsUsac ? CodingCategories.SbrEnvelopesUsac : CodingCategories.SbrEnvelopes, "SBR channel");
+    private readonly LazySeries _sbrDecisions = new("SBR Decisions", CodingCategories.SbrDecisions, "SBR payload");
     private readonly LazySeries _psEnvelopes = new("Parametric Stereo Envelopes", CodingCategories.PsEnvelopes, "raw data block");
     private readonly LazySeries _psBands = new("Parametric Stereo Bands", CodingCategories.PsBands, "raw data block");
     private readonly LazySeries _psMixing = new("Parametric Stereo Mixing", CodingCategories.PsMixing, "raw data block");
@@ -620,6 +631,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
     }
 
+    // The decision for one SBR payload: 0 applied, 1 lost, 2 withheld.
+    public void SbrDecision(int category) => _sbrDecisions.Values.Add((byte)category);
+
     // An SBR payload read to its end, with the figures Sbr.ReadData states of it: the frame class and the envelope count of each channel, and the parametric stereo data's envelopes and modes.
     public void SbrPayload(ReadOnlySpan<int> figures)
     {
@@ -786,6 +800,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddSbr();
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
+        _sbrDecisions.End(Count);
         _psEnvelopes.End(Count);
         _psBands.End(Count);
         _psMixing.End(Count);
@@ -931,6 +946,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_noiseSeries, nodes.Noise, Explain.NoiseSeries, Topics.Pns);
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
         Add(_sbrEnvelopes.Builder, nodes.SbrEnvelopes, Explain.SbrEnvelopesSeries, Topics.Sbr);
+        Add(_sbrDecisions.Builder, nodes.SbrDecisions, Explain.SbrDecisionsSeries, Topics.Sbr);
         Add(_psEnvelopes.Builder, nodes.PsEnvelopes, Explain.PsEnvelopesSeries, Topics.ParametricStereo);
         Add(_psBands.Builder, nodes.PsBands, Explain.PsBandsSeries, Topics.ParametricStereo);
         Add(_psMixing.Builder, nodes.PsMixing, Explain.PsMixingSeries, Topics.ParametricStereo);
