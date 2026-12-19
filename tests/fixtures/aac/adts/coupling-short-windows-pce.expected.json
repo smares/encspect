@@ -1,0 +1,57 @@
+{
+ "description": "Eight short windows in groups of 2, 2 and 4 windows with a coupling channel element, dependently switched with one gain element for each band of each group and independently switched.",
+ "length": 1887,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   316
+  ],
+  [
+   316,
+   312
+  ],
+  [
+   628,
+   317
+  ],
+  [
+   945,
+   311
+  ],
+  [
+   1256,
+   319
+  ],
+  [
+   1575,
+   312
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element."
+  }
+ }
+}

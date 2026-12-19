@@ -35,6 +35,9 @@ internal static class BlockRecord
     // Slot 0 only: how many slots of SBR payloads (SbrRecord) follow the channel streams' slots.
     public const int SbrSlots = 23;
 
+    // Slot 0 only: how many slots of coupling channel elements (a CCE slot, then a slot per gain element list) follow the SBR and MPEG Surround slots.
+    public const int CouplingSlots = 31;
+
     // Per band of a group, group g and band sfb at g * 64 + sfb.
     public const int Codebooks = 32;
     public const int ScaleFactors = Codebooks + 512;
@@ -131,6 +134,25 @@ internal static class BlockRecord
     // The values of an MPEG Surround 2-1-2 frame (MpsRecord), after the SBR payloads.
     public const int KindMps = 6;
 
+    // A coupling channel element (ISO/IEC 14496-3 4.4.2), after the MPEG Surround frames: its channel stream with the header in the place of the linear prediction domain's (CceIndependent and
+    // on), and then one KindCouplingGain slot for each gain element list after the first, in the order the lists follow the channel stream.
+    public const int KindCoupling = 7;
+
+    // The gain element list of a coupling channel element: Flags 1 where one common_gain_element serves the list (GlobalGain), else the values per group g and band sfb at g * 64 + sfb in the place of the scalefactors.
+    public const int KindCouplingGain = 8;
+    public const int CceIndependent = LpdHeader;
+    public const int CceDomain = LpdHeader + 1;
+    public const int CceSign = LpdHeader + 2;
+    public const int CceScale = LpdHeader + 3;
+    public const int CceTargets = LpdHeader + 4;
+    public const int CceLists = LpdHeader + 5;
+
+    // Per target, four ints: is_cpe, the tag, cc_l, cc_r.
+    public const int CceTarget = LpdHeader + 8;
+    public const int CceTargetInts = 4;
+    public const int MaxCouplingSlots = 32;
+    public const int GainCommon = 1;
+
     public const int FlagPulse = 1;
     public const int FlagTns = 2;
     public const int FlagCommonWindow = 4;
@@ -159,6 +181,12 @@ internal sealed class RecordStore
 
     private int[] _sbr = [];
     private int[] _mps = [];
+    private int[] _cce = [];
+
+    // The slot numbers of a coupling channel element's slots start here, so that the walk reaches them as it does a channel stream's; Seal puts them after the other slots.
+    public const int CouplingBase = 1000;
+
+    public int CouplingCount { get; private set; }
 
     // How many SBR payloads the block holds; their slots follow the channel streams' in what Seal returns.
     public int SbrCount { get; private set; }
@@ -189,9 +217,10 @@ internal sealed class RecordStore
         first[BlockRecord.BlockFlags] = Flags;
         first[BlockRecord.SbrSlots] = SbrCount;
         first[BlockRecord.MpsSlots] = MpsCount;
+        first[BlockRecord.CouplingSlots] = CouplingCount;
         int channelSlots = Math.Max(1, Slots);
-        int total = channelSlots + SbrCount + MpsCount;
-        if (SbrCount + MpsCount > 0 && _data.Length < total * BlockRecord.Stride)
+        int total = channelSlots + SbrCount + MpsCount + CouplingCount;
+        if (SbrCount + MpsCount + CouplingCount > 0 && _data.Length < total * BlockRecord.Stride)
         {
             Array.Resize(ref _data, total * BlockRecord.Stride);
         }
@@ -206,6 +235,11 @@ internal sealed class RecordStore
             _mps.AsSpan(0, MpsCount * BlockRecord.Stride).CopyTo(_data.AsSpan((channelSlots + SbrCount) * BlockRecord.Stride));
         }
 
+        if (CouplingCount > 0)
+        {
+            _cce.AsSpan(0, CouplingCount * BlockRecord.Stride).CopyTo(_data.AsSpan((channelSlots + SbrCount + MpsCount) * BlockRecord.Stride));
+        }
+
         return _data.AsSpan(0, total * BlockRecord.Stride);
     }
 
@@ -217,6 +251,7 @@ internal sealed class RecordStore
         Slots = 0;
         SbrCount = 0;
         MpsCount = 0;
+        CouplingCount = 0;
         IsOverflow = false;
         Flags = 0;
     }
@@ -291,5 +326,28 @@ internal sealed class RecordStore
         return span;
     }
 
-    public Span<int> At(int slot) => _data.AsSpan(slot * BlockRecord.Stride, BlockRecord.Stride);
+    // The next slot of a coupling channel element, cleared like a channel stream's; its number starts at CouplingBase, -1 where the block holds too many.
+    public int BeginCoupling(int kind, int tag)
+    {
+        if (CouplingCount >= BlockRecord.MaxCouplingSlots)
+        {
+            IsOverflow = true;
+            return -1;
+        }
+
+        if (_cce.Length < (CouplingCount + 1) * BlockRecord.Stride)
+        {
+            Array.Resize(ref _cce, Math.Min(BlockRecord.MaxCouplingSlots, Math.Max(CouplingCount + 1, _cce.Length / BlockRecord.Stride * 2)) * BlockRecord.Stride);
+        }
+
+        Span<int> span = _cce.AsSpan(CouplingCount * BlockRecord.Stride, BlockRecord.Stride);
+        span.Clear();
+        span[BlockRecord.Kind] = kind;
+        span[BlockRecord.Tag] = tag;
+        return CouplingBase + CouplingCount++;
+    }
+
+    public Span<int> At(int slot) => slot >= CouplingBase
+        ? _cce.AsSpan((slot - CouplingBase) * BlockRecord.Stride, BlockRecord.Stride)
+        : _data.AsSpan(slot * BlockRecord.Stride, BlockRecord.Stride);
 }

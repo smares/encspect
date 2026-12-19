@@ -2342,6 +2342,106 @@ def sbr_unusable_edges():
     return out
 
 
+def coupling_decoding():
+    """Streams of channel configuration 0 with a program config element that lists a coupling channel element, for its decoder (docs/formats/aac.md, "Coupling channel
+    elements"): the patterns are not audio but loud enough for ffmpeg's decoder, the black box of the PCM cross-check, to show the gain elements' sign and exponent, the coupling
+    domain with the element's own TNS and the target's, both kinds of switching, the lists of the targets and short windows with groups."""
+    def program(independent, front, cce_tag=0):
+        def write(w):
+            w.put(0, 4).put(1, 2).put(rate_index(RATE), 4)
+            w.put(len(front), 4).put(0, 4).put(0, 4).put(0, 2).put(0, 3).put(1, 4)
+            w.put(0, 1).put(0, 1).put(0, 1)
+            for is_pair, tag in front:
+                w.put(is_pair, 1).put(tag, 4)
+            w.put(independent, 1).put(cce_tag, 4)
+            w.align()
+            w.put(0, 8)
+        return write
+
+    levels = 150
+    long_tns = [[(49, 2, 0, 0, 1, [3, 2])]]
+    sections = [[(11, 4), (3, 4)]]
+    short_sections = [[(11, 2), (3, 2)], [(11, 2), (3, 2)], [(11, 2), (3, 2)]]
+
+    def make(count, front, targets, cce, independent=lambda n: 0, sequence=lambda n: (M.ONLY_LONG, (1,)), target_tns=None, cce_tns=None, gains=None, tag=0, silent=False, cce_sequence=None):
+        blocks, pairs = [], 0
+        for n in range(count):
+            kind, groups = sequence(n)
+            book = short_sections if kind == M.EIGHT_SHORT else sections
+            if silent:
+                book = [[(0, 49)]]
+            elements = []
+            for is_pair, element_tag in front:
+                tns = {"tns": target_tns} if target_tns and kind == M.ONLY_LONG else {}
+                if is_pair:
+                    pair = (channel(kind, 0, book, groups=groups, gain=levels, seed=n + 5, **tns), channel(kind, 0, book, groups=groups, gain=levels, seed=n + 7, **tns))
+                    elements.append(M.Element(M.CPE, tag=element_tag, ics=pair, mask=0, common=True))
+                else:
+                    elements.append(M.Element(M.SCE, tag=element_tag, ics=channel(kind, 0, book, groups=groups, gain=levels, seed=n, **tns)))
+            ccekind, ccegroups = cce_sequence(n) if cce_sequence else (kind, groups)
+            cce_book = short_sections if ccekind == M.EIGHT_SHORT else sections
+            tns = {"tns": cce_tns} if cce_tns and ccekind == M.ONLY_LONG else {}
+            fields = cce(n)
+            element = M.Element(M.CCE, tag=tag, independent=independent(n), targets=targets, ics=channel(ccekind, 0, cce_book, groups=ccegroups, gain=levels - 2, seed=n + 2, **tns), **fields)
+            blocks.append(M.raw_data_block([M.Element(M.PCE, write=program(independent(n), front, tag)), *elements, element]))
+        return blocks
+
+    diffs = [3, -2, 5, 1, -4, 2, 2, -1]
+    odd = [-1, -3, -2, 4, 3, -5, 1, 2]
+    out = []
+
+    def add(name, blocks, description, channels, layout, mode, fields=None, skip=None, count=None):
+        data, rows = concat(adts_frames(blocks, channels=0))
+        out.append((name, data, manifest(description, data, rows, [stream("AAC LC", RATE, channels, mode, len(blocks) * 1024, layout=layout)], fields or {}, [], skip={"faad": "faad2 is built without coupling and stops at the element.", "faad_trace": "faad2 is built without coupling and stops at the element.", **(skip or {})})))
+
+    pair_only = ((1, 0),)
+    pair_target = [(1, 0, 1, 1)]
+    stereo = ["front left", "front right"]
+    add("coupling-dependent-before-tns-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 0, "sign": 1, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
+        "Channel configuration 0 with a program config element of a channel pair and a dependently switched coupling channel element coupled before TNS to both channels, with a gain element "
+        "list of the right channel whose differences carry the sign in their lowest bit; the element and the pair have TNS filters over every band, the four gain scales in turn.", 2, stereo, "2 channels")
+    add("coupling-dependent-after-tns-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 1, "sign": 1, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
+        "The same with the coupling after the TNS of the pair: the element's own TNS is applied before it is added in either domain.", 2, stereo, "2 channels")
+    add("coupling-unsigned-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
+        "The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; "
+        "the file FFmpeg's decoder equals where the files with the sign flag differ.", 2, stereo, "2 channels")
+    add("coupling-gain-elements-pce.aac", make(8, pair_only, pair_target,
+        lambda n: [{"domain": 0, "sign": 0, "scale": 1, "gains": [diffs]}, {"domain": 1, "sign": 1, "scale": 2, "gains": [7]}, {"domain": 0, "sign": 1, "scale": 3, "gains": [odd]}, {"domain": 1, "sign": 0, "scale": 0, "gains": [-9]}][n % 4]),
+        "A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with "
+        "the sign (a sum with odd and negative values) and a negative common gain element without it.", 2, stereo, "2 channels")
+    add("coupling-independent-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 0, "sign": n % 2, "scale": n % 4, "gains": [3 - 2 * n]}, independent=lambda n: 1, cce_tns=long_tns),
+        "An independently switched coupling channel element with a TNS filter, whose common gain element is coupled to the right channel in the time domain; the sign flag does not change it.",
+        2, stereo, "2 channels")
+    targets = [(0, 0, 0, 0), (1, 0, 1, 1)]
+    front = ((0, 0), (1, 0))
+    layout = ["front center", "front left", "front right"]
+    add("coupling-targets-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": 1, "scale": 2, "gains": [diffs, odd]} if n % 3 != 2 else {"domain": 0, "sign": 0, "scale": 2, "gains": [4, -3]},
+        independent=lambda n: 1 if n % 3 == 2 else 0),
+        "A single channel element and a channel pair that one coupling channel element couples to: the first target has no gain elements, the second has a list for each of its channels. "
+        "The element is dependently switched before and after TNS and, in every third block, independently switched.", 3, layout, "3 channels")
+    add("coupling-shared-list-pce.aac", make(4, front, [(0, 0, 0, 0), (1, 0, 0, 0)], lambda n: {"domain": 0, "sign": 1, "scale": 1, "gains": [diffs]}),
+        "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.", 3, layout, "3 channels")
+    add("coupling-short-windows-pce.aac", make(6, pair_only, pair_target,
+        lambda n: {"domain": 0, "sign": 1, "scale": 2, "gains": [[1, 3, -1, 2, 5, 1, -2, 1, 1, 2, -3, 1]]} if n % 2 == 0 else {"domain": 0, "sign": 0, "scale": 2, "gains": [3]},
+        independent=lambda n: n % 2, sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
+        "Eight short windows in groups of 2, 2 and 4 windows with a coupling channel element, dependently switched with one gain element for each band of each group and independently switched.",
+        2, stereo, "2 channels")
+    add("coupling-silent-target-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": n % 2, "scale": n % 4, "gains": [diffs, odd]}, silent=True, cce_tns=long_tns),
+        "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
+        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
+    add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
+        "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, "
+        "which the decoder holds to a finite value.", 2, stereo, "2 channels",
+        skip={"decode": "the gain is beyond any decoder's float range: ffmpeg's output overflows."})
+    add("coupling-window-mismatch-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [3]}, cce_sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
+        "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
+        2, stereo, "2 channels", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
+    add("coupling-element-tags-pce.aac", make(4, ((0, 1), (1, 1)), [(0, 1, 0, 0), (1, 1, 1, 1)], lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [diffs, odd]}, tag=3),
+        "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3 channels",
+        skip={"decode": "ffmpeg's decoder couples to the elements with tag 0 only: its output has no coupling in the elements of tag 1."})
+    return out
+
+
 def lfe_restrictions():
     """A single channel element and an LFE element from a program config element, the LFE channel stream first within the restrictions of 4.5.2.1.3.1 and then with a Kaiser-Bessel
     derived window, coefficients above the lowest 12 and TNS."""
@@ -2390,7 +2490,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

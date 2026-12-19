@@ -8,7 +8,7 @@ namespace Encspect.Formats.Aac.Decoding;
 // (C) The Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md) where the specification leaves details to the decoder: the order of the tools, noise
 // substitution's generator and its correlation with mid/side stereo, and the TNS filter ranges. It computes in single precision, where libxaac computes in fixed point.
 // The stream stores no checksum over its audio, so the decoder runs only where a front end asks for the samples. HE-AAC (SBR) is decoded on top of the
-// core (SbrElement) and HE-AAC v2 (parametric stereo) on top of that (PsDecoder); downsampled SBR, AAC SSR, ER AAC SSR and the other ER types and USAC are not (docs/formats/aac.md).
+// core (SbrElement) and HE-AAC v2 (parametric stereo) on top of that (PsDecoder); AAC SSR, ER AAC SSR and the other ER types and USAC are not (docs/formats/aac.md).
 public sealed class AacDecoder : IDecoder
 {
     public string Id => DecodeFeed.CodecId;
@@ -44,11 +44,6 @@ public sealed class AacDecoder : IDecoder
         if (config.ObjectType is 17 or 19 or 23 && config.IsSbrSignaled)
         {
             throw new InvalidDataException("SBR over ER AAC is not decoded");
-        }
-
-        if (config.IsDownsampled && config.ObjectType != 39)
-        {
-            throw new InvalidDataException("Downsampled SBR (the extension rate equals the core's) is not decoded");
         }
 
         if (config.SampleRate <= 0)
