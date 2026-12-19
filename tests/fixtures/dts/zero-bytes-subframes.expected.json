@@ -1,0 +1,65 @@
+{
+ "description": "The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).",
+ "length": 4099,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1332
+  ],
+  [
+   1333,
+   1340
+  ],
+  [
+   2675,
+   1424
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   1332,
+   1
+  ],
+  [
+   2673,
+   2
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Coded Bandwidth/Lowest": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Most Common": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Highest": "24000 Hz",
+  "DTS/Statistics/Subframes Read": "6 subframes",
+  "DTS/Statistics/Subframes With Block Switching": "3 subframes"
+ },
+ "findings": [
+  [
+   "dts.zero-bytes-between-frames",
+   "2 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ }
+}

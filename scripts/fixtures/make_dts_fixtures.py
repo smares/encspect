@@ -465,6 +465,15 @@ def build_coded():
     coded("subframes-reconstruct-stereo", "Three stereo core frames that decoders reconstruct without Annex D.10's vectors: sum/difference front channels, Huffman bit allocation and quantization indexes, "
           "transient modes and ADJ, subframes of 3 and 1 subsubframes.", 3, subs=[30, 30], vqsub=[31, 31], sumf=1, bhuff=[1, 0], shuff=[2, 3], thuff=[0, 1], sel=sel_a, adj=adj, ssc=[3, 1], nblks=31,
           scale_range=(5, 30))
+    # The same frames with one and two zero bytes between them: one stream, and the decoded samples are those of the file without them.
+    clean, manifest = FIXTURES["subframes-reconstruct-stereo.dts"]
+    first, second, third = (clean[offset:offset + length] for offset, length in manifest["frames"])
+    data = first + bytes(1) + second + bytes(2) + third
+    fixture("zero-bytes-subframes", ".dts", "The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the "
+            "zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).", data,
+            [[0, len(first)], [len(first) + 1, len(second)], [len(first) + len(second) + 3, len(third)]], [stream("DTS", 48000, STEREO, "2/0", 3 * 512, vbr=True)],
+            [("dts.zero-bytes-between-frames", "2 places")], fields=manifest["fields"], zero_bytes=[[len(first), 1], [len(first) + 1 + len(second), 2]],
+            crosscheck=cc(ffprobe=False, skip={"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."}))
     coded("subframes-reconstruct-five-one", "Three 3/2 core frames with an LFE channel of the 128 times interpolation, sum/difference front and surround channels, joint intensity coding (the surround "
           "channels copy the front ones above their own bandwidth), a sync word after every subsubframe and subframes of 2, 1, 3 and 2 subsubframes, without prediction or vector quantization.", 3,
           check=cc(libdca=False, skip={"libdca": JOINT_INTENSITY_LIBDCA}), layout=SURROUND_5_1, mode="3/2", amode=9, lff=1, aspf=1, sumf=1, sums=1, joinx=[0, 0, 0, 2, 3], subs=[30, 30, 30, 18, 18], vqsub=[31, 31, 31, 19, 19],

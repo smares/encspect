@@ -460,6 +460,8 @@ COMPLETE_FRAMES = "MediaInfo counts the complete frames as the file size over th
 LEADING_JUNK = "MediaInfo derives the duration from the file size, junk included (File_Ac3.cpp, Streams_Finish), and the samples and stream size from it, where the analyzer counts the frames"
 DEPENDENT_FIRST = "MediaInfo adds the channels and bitrate of the dependent frame the stream starts with, which A/52 Annex E 2.3.1.2 places after an independent frame and the analyzer reports without it, and derives the samples, duration and stream size from that bitrate"
 
+ZERO_BYTES = "observed with MediaInfo 26.01: it takes the duration from the file size, the zero bytes between the frames included, and the samples and stream size from it, where the analyzer counts the frames"
+
 VARYING_BLOCKS = ("MediaInfo's bitrate is the sum of the first frame sizes of the substreams over the number of blocks of the last frame it parsed (File_Ac3.cpp, Streams_Fill: "
                   "frmsiz_Total * SamplingRate / 32 / numblks, numblkscod set by every frame), where the analyzer's averages over frames whose number of blocks varies; "
                   "it derives the duration, samples and stream size from that bitrate and the file size")
@@ -478,6 +480,9 @@ AUXILIARY_FIELD = "MediaInfo searches the frame for the container but parses it 
 MEDIAINFO_READS_OTHERWISE = {
     "bsid-10": {"format": "MediaInfo knows the frame size of bsid 0 to 9 and 11 to 16 only (File_Ac3.cpp, FrameSynchPoint_Test), so it never syncs on bsid 10, which A/52 does not define (Annex E 2.3.1.6 has decoders mute bsid 9 and 10, as the analyzer's ac3 finding cites)"},
     "bsid-9": {"duration": "MediaInfo gives bsid 9 frames 16 ms (File_Ac3.cpp, Streams_Finish, \"Unofficial hack for low sample rate\"), which disagrees with its own 6144 samples at 24000 Hz, 0.256 s"},
+    "zero-bytes-eac3": dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES),
+    "zero-bytes-before-stream-change": {"sample rate": "observed with MediaInfo 26.01: it reports one sample rate for the file, 44100, where the analyzer reports two streams, at 48000 Hz and at 44100 Hz",
+                                        **dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES)},
     "cut-frame": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "truncated": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "junk-adts-in-frames": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),

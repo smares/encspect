@@ -21,6 +21,7 @@ public class DtsDecoderFixtureTests
         "dts/external-ffmpeg-5.1-48k-768k.dts",
         "dts/subframes-reconstruct-stereo.dts",
         "dts/subframes-reconstruct-five-one.dts",
+        "dts/zero-bytes-subframes.dts",
         "dts/subframes-huffman.dts",
         "dts/subframes-prediction-vector-quantized.dts",
         "dts/subframes-linear.dts",

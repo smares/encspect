@@ -1576,7 +1576,9 @@ def adts_fixtures():
                 laid_data += piece
         return laid_data, laid_rows, zeros
 
-    zero_skip = {"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.", "faad": "faad2 stops at the first zero bytes."}
+    zero_note = "observed with ffmpeg 8.0.1: ffprobe refuses to open the file (\"Invalid data found when processing input\")."
+    faad_note = "observed with faad2: faad -i counts the frames before the first run of zero bytes only."
+    zero_skip = {"ffprobe": zero_note, "faad": faad_note}
     data, rows, zeros = laid([p for i, fr in enumerate(frames[:8]) for p in ((fr, 1) if i < 7 else (fr,))])
     add("zero-bytes-after-every-frame", "Eight ADTS frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one "
         "stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).", data, rows,
@@ -1597,7 +1599,7 @@ def adts_fixtures():
         "between two streams: they are a gap, not a place inside a stream.", data, rows,
         [stream("AAC LC", 44100, 2, "Stereo", 5 * 1024, vbr=True), stream("AAC LC", 48000, 2, "Stereo", 5 * 1024, vbr=True)],
         [["aac.sync-lost", "ADTS sync is lost for 1 byte"], ["aac.stream-changed", "48000 Hz"]],
-        skip={"ffprobe": "ffmpeg keeps one stream across the change of sample rate.", "faad": "faad2 stops at the first zero bytes."})
+        skip=zero_skip)
 
     data, rows = concat(frames[:15] + [adts_frame([u], rate=48000) for u in stereo[:15]])
     add("stream-change", "15 frames at 44100 Hz, then 15 at 48000 Hz, as when two files are joined: two streams.", data, rows,
