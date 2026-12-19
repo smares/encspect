@@ -500,6 +500,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("main-prediction-every-band", "adts/main-prediction-reset-cycle.aac"),
             ("ltp-both-channels", "adts/ltp-lags.aac"),
             ("ltp-tns-noise", "adts/ltp-tns-noise.aac"),
+            ("coupling-dependent", "adts/coupling-dependent-before-tns-pce.aac"),
+            ("coupling-independent", "adts/coupling-independent-pce.aac"),
+            ("coupling-targets", "adts/coupling-targets-pce.aac"),
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));

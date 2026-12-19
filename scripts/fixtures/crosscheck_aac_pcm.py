@@ -312,6 +312,7 @@ LIBXAAC_NOTHING = {
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
 # in what the specification leaves to the decoder and the hand-built files exercise.
 DIFFERENCES = {
+    "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
                                "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),
     "elements-order-changes.aac": ("samples", "the only block both decoders output is the first: every later one changes the order of the elements and is withheld (aac.layout-changed); the first block's left half takes its own Kaiser-Bessel derived shape (4.6.11.3.2), where FFmpeg starts with the sine window, as in FIRST_BLOCK_KBD, so it differs in that block alone"),

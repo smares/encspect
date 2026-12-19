@@ -7,7 +7,7 @@ namespace Encspect.Formats.Aac.Decoding;
 // Android Open Source Project; the notice is in THIRD-PARTY-NOTICES.md): the noise generator and its seed, intensity stereo over the second channel's own layout, the ranges of
 // the TNS filters, and the structure of long-term prediction (its window, forward transform and TNS analysis filter), with the history of unrounded output of the standard's arithmetic instead of libxaac's 16 bits. The order of the tools is the standard's (Figure 4.2, 4.1.1.2): mid/side stereo, noise substitution, intensity stereo, temporal noise shaping, the filter bank.
 // The decoding state of one AAC LC stream: per channel the second half of the previous window's output (the overlap) and its window shape, and the noise generator's state.
-internal sealed class FrameDecoder : IFrameDecoder
+internal sealed partial class FrameDecoder : IFrameDecoder
 {
     private const int MaxLines = 1024;
     private const int MaxShortLines = 128;
@@ -213,8 +213,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         _shortOffsets = _lines == 960 ? BandTables.Short120[index] : BandTables.Short[index];
         _longBands = _longOffsets.Length - 1;
         _shortBands = _lines == 960 ? BandTables.NumShort120[index] : BandTables.NumShort[index];
-        _spectrum = new float[_channels][];
-        _overlap = new float[_channels][];
+        _spectrum = new float[_channels + MaxCoupling][];
+        _overlap = new float[_channels + MaxCoupling][];
         for (int ch = 0; ch < _channels; ch++)
         {
             _spectrum[ch] = new float[_lines];
@@ -223,10 +223,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _layout = new int[_channels];
         Array.Fill(_layout, -1);
-        _previousShape = new int[_channels];
+        _previousShape = new int[_channels + MaxCoupling];
         Array.Fill(_previousShape, FirstShape);
-        _isSilent = new bool[_channels];
-        _planar = new float[_channels * _lines];
+        _isSilent = new bool[_channels + MaxCoupling];
+        _planar = new float[(_channels + MaxCoupling) * _lines];
         _maxTnsOrder = config.ObjectType == 1 ? MainTnsOrder : OtherTnsOrder;
         _usedGroups = new uint[_channels];
         _ltpLag = new int[_channels];
@@ -288,11 +288,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         ReadOnlySpan<int> record = lent.Narrow;
         Validate(record);
-        if ((record[BlockRecord.BlockFlags] & BlockRecord.BlockHasCoupling) != 0)
-        {
-            _context.AddFinding(Severity.Warning, "decode.coupling-not-applied",
-                $"The block at 0x{frame.Bytes.FileStart:X} holds a coupling channel element, whose channels are read and not applied, so the decoded audio lacks what they add to the channels they couple.");
-        }
+        FindCoupling(record);
 
         // A block whose channel elements differ from the last block's (another kind in a slot) is a loss as a change of the slot count is: the per-slot state (the core's overlap and window shape, which belong to one element in a block and to another in the next, and the SBR state of the elements) no longer fits it.
         bool layoutChanged = false;
@@ -341,10 +337,14 @@ internal sealed class FrameDecoder : IFrameDecoder
             failDepends |= _fail.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
         }
 
+        // An independently switched element's filter bank state is lost with the targets' after a gap, and its half of the first block's output is wrong.
+        gapDepends |= follows && _hasIndependentCoupling;
         for (int ch = 0; ch < _channels; ch++)
         {
             Dequantize(ch, record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride));
         }
+
+        DequantizeCoupling(record);
 
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -395,6 +395,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
+        CoupleDependent(record, false);
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride);
@@ -404,10 +405,16 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
+        CoupleDependent(record, true);
         for (int ch = 0; ch < _channels; ch++)
         {
             Synthesize(ch, record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride));
-            if (_ltpHistory is not null)
+        }
+
+        CoupleIndependent(record);
+        if (_ltpHistory is not null)
+        {
+            for (int ch = 0; ch < _channels; ch++)
             {
                 float[] history = _ltpHistory[ch];
                 Array.Copy(history, _lines, history, 0, _ltpHistoryLength - _lines);
@@ -647,6 +654,8 @@ internal sealed class FrameDecoder : IFrameDecoder
             _ps?.Reset();
         }
 
+        ResetCoupling();
+
         _seed = 0;
         if (_predictors is not null)
         {
@@ -797,6 +806,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
         }
 
+        units += CouplingWork(record);
         _context.AddWork(units);
     }
 

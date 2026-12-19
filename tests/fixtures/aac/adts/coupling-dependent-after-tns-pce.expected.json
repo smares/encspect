@@ -1,0 +1,56 @@
+{
+ "description": "The same with the coupling after the TNS of the pair: the element's own TNS is applied before it is added in either domain.",
+ "length": 730,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   122
+  ],
+  [
+   122,
+   123
+  ],
+  [
+   245,
+   122
+  ],
+  [
+   367,
+   120
+  ],
+  [
+   487,
+   123
+  ],
+  [
+   610,
+   120
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}

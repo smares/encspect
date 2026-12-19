@@ -1,0 +1,56 @@
+{
+ "description": "An independently switched coupling channel element with a TNS filter, whose common gain element is coupled to the right channel in the time domain; the sign flag does not change it.",
+ "length": 669,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   111
+  ],
+  [
+   111,
+   112
+  ],
+  [
+   223,
+   112
+  ],
+  [
+   335,
+   110
+  ],
+  [
+   445,
+   113
+  ],
+  [
+   558,
+   111
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}
