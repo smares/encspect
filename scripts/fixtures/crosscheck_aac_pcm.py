@@ -258,7 +258,7 @@ HE960 = {
     **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
     **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
     # These files agree within the default bounds on their SBR part. Their core part (the blocks before the first SBR header and the frames until the first ps_data that codes across frequency, which the
-    # analyzer writes as the core and the measurements leave out) differs from libxaac's in bursts of one or two blocks (RMS 1.1 to 1.7 over the part, largest 54 to 112: HE960_PS_CORE_MAX_LSB); the cause is unverified.
+    # analyzer writes as the core and the measurements leave out) differs from libxaac's in bursts of one or two blocks (RMS 1.1 to 1.7 over the part, largest 54 to 112: HE960_PS_CORE_MAX_LSB); FDK AAC 2.0.2 agrees with the analyzer to 0.32 LSB RMS there on ps_00 (docs/development.md), so libxaac is the outlier.
     **{f"al960_sbr_ps_0{n}.mp4": None for n in (0, 1, 2, 4, 5)},
     **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 13, 100) for rate in (32, 44, 48) for n in (1, 2)},
     "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 13, 120),
