@@ -35,7 +35,17 @@ internal sealed record AifcType(string Id, string Codec, bool IsLinear = false, 
 
     private static readonly Dictionary<string, AifcType> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);
 
-    public static AifcType? Of(string id) => ById.GetValueOrDefault(id);
+    // The types some writers spell in another case: "FL32", "ALAW" and "ULAW" (the codes of the SGI Audio File Library's AIFF-C extension and of
+    // libsndfile's AIFF reader, and the types FFmpeg's AIFF demuxer reads, each checked by decoding a crafted file with FFmpeg 8 and sox) and "none"
+    // (the same). They are read as the type they spell in lower case, with a finding that names the variant.
+    private static readonly Dictionary<string, string> Variants = new(StringComparer.Ordinal) { ["FL32"] = "fl32", ["ALAW"] = "alaw", ["ULAW"] = "ulaw", ["none"] = "NONE" };
+
+    public static AifcType? Of(string id) => ById.GetValueOrDefault(id) ?? VariantOf(id);
+
+    public static AifcType? VariantOf(string id) => Variants.TryGetValue(id, out string? listed) ? ById[listed] : null;
+
+    // "42ni" is "in24" with its four bytes reversed, as a writer that stored the type in little-endian order would write it; it stays unknown, since no document read defines it.
+    public static string? ReversedNameOf(string id) => id == "42ni" ? "in24" : null;
 
     // The bytes of one sample frame of a coding that stores samples one after another, or null for a coding that packs them in blocks.
     public int? FrameBytes(int channels, int sampleSize) => BytesPerSample is { } bytes ? bytes * channels : IsLinear ? ((sampleSize + 7) / 8) * channels : null;

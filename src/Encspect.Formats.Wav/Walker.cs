@@ -73,12 +73,17 @@ internal static class Walker
         return IsFourCc(s.Reader.ReadBytesAt(position, 4));
     }
 
+    // Past the chunks listed, the walk reads only what the stream depends on: the fmt, fact and data chunks and a wavl list (whose own chunks are read as usual).
+    private static bool ReadsPastLimit(State s, string id, long bodyStart, long length) =>
+        id is "fmt " or "data" or "fact" or "slnt" || (id == "LIST" && length >= 4 && s.Reader.ReadBytesAt(bodyStart, 4).AsSpan().SequenceEqual("wavl"u8));
+
     // Reads the chunks in [position, end) and adds a node for each to parent. Returns the offset where the chunks end.
     public static long Chunks(State s, Node parent, long position, long end, string? listType, int depth)
     {
         ByteReader reader = s.Reader;
         bool isTop = depth == 0;
         int listed = 0;
+        bool isPastLimit = false;
         while (position + 8 <= end)
         {
             if (s.Nodes >= MaxNodes)
@@ -92,12 +97,14 @@ internal static class Walker
                 return end;
             }
 
-            if (listed >= MaxListed)
+            if (listed >= MaxListed && !isPastLimit)
             {
+                // The limit caps the chunks listed, not the search for the fmt and data chunks: the walk goes on past it, and the two chunks it finds there are listed under this node.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.RiffChunks });
-                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not read: the report lists at most {MaxListed} chunks at one level.");
+                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data chunks, wavl lists and silence) are still read.");
                 s.IsWalkCut = true;
-                return end;
+                parent = more;
+                isPastLimit = true;
             }
 
             byte[] header = reader.ReadBytesAt(position, 8);
@@ -111,7 +118,8 @@ internal static class Walker
                 return end;
             }
 
-            string id = Encoding.Latin1.GetString(header, 0, 4);
+            string stated4 = Encoding.Latin1.GetString(header, 0, 4);
+            string id = ChunkSpec.CaseVariantOf(stated4, listType) ?? stated4;
             uint size32 = Fields.Dword(header.AsSpan(4), s.IsBigEndian);
             long bodyStart = position + 8;
             long remaining = end - bodyStart;
@@ -171,11 +179,27 @@ internal static class Walker
                 {
                     isPadMissing = true;
                 }
+                else if (IsChunkHeaderAt(s, bodyEnd, end) && IsChunkHeaderAt(s, bodyEnd + 1, end) && ChunkSpec.IsKnownId(reader.ReadBytesAt(bodyEnd, 4)) && !ChunkSpec.IsKnownId(reader.ReadBytesAt(bodyEnd + 1, 4)))
+                {
+                    // Both places hold what looks like an ID, the data's size byte after "ata" being a printable character: the one that is a chunk the format lists is the next.
+                    isPadMissing = true;
+                }
                 else
                 {
                     hasPad = true;
                     next = bodyEnd + 1;
                 }
+            }
+
+            if (isPastLimit && !ReadsPastLimit(s, id, bodyStart, length))
+            {
+                if (isPastEnd || isPlaceholder || isUnresolved)
+                {
+                    return end;
+                }
+
+                position = next;
+                continue;
             }
 
             ChunkSpec spec = ChunkSpec.Of(id, listType);
@@ -201,7 +225,13 @@ internal static class Walker
             parent.Add(chunk);
             listed++;
             s.Nodes += 3;
-            chunk.Add("Chunk ID", position, 4, id, Explain.ChunkId, Topics.RiffChunks);
+            Node idNode = chunk.Add("Chunk ID", position, 4, stated4, Explain.ChunkId, Topics.RiffChunks);
+            if (id != stated4)
+            {
+                s.Findings.Add(Severity.Warning, "wav.chunk-id-case", idNode, _ =>
+                    $"The chunk ID '{stated4}' is written in another case than '{id}', the ID of the chunk it stands for; chunk IDs are case-sensitive, and the chunk is read as '{id}'.");
+            }
+
             chunk.Add("Chunk Size", position + 4, 4, NodeValue.Integer(size32, "bytes", "byte"), isTop && s.IsBw64 ? Explain.ChunkSizeBw64 : isTop && s.IsRf64 ? Explain.ChunkSizeRf64 : Explain.ChunkSize, Topics.RiffChunks);
 
             if (isUnresolved)
@@ -278,6 +308,6 @@ internal static class Walker
             position = next;
         }
 
-        return position;
+        return isPastLimit ? end : position;
     }
 }

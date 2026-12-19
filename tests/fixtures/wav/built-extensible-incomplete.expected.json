@@ -1,4 +1,5 @@
 {
+ "description": "An extensible format chunk of 18 bytes whose cbSize is 0, too short for the valid bits, the channel mask and the sub-format. It tests that the samples are read as integer PCM of the stated channels and sample size, with wav.extensible-incomplete naming the damage.",
  "length": 246,
  "container": {
   "id": "RIFF",
@@ -22,27 +23,27 @@
   }
  ],
  "stream": {
-  "codec": "Other",
+  "codec": "PCM",
   "sample_rate": 44100,
   "channels": 2,
-  "bits": null,
-  "samples": 0,
-  "duration": 0.0,
+  "bits": 16,
+  "samples": 50,
+  "duration": 0.0011337868480725624,
   "layout": [
    "front left",
    "front right"
   ],
-  "average_bitrate": 1411.2
+  "average_bitrate": 1411.2,
+  "pcm": {
+   "samples": 50,
+   "md5": "254940fbc6031eb537e4204652581f99",
+   "bits": 16,
+   "format": "integer"
+  }
  },
  "findings": [
   {
    "code": "wav.extensible-incomplete"
-  },
-  {
-   "code": "wav.fact-missing"
-  },
-  {
-   "code": "wav.coding-unknown"
   }
  ]
 }

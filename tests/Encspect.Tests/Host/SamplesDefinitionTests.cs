@@ -485,6 +485,7 @@ public class SamplesDefinitionTests
         "aac/apple/apple-win-lc-m4a-q127-cbr128-tones.decode.json",
         "aac/apple/apple-win-lc-m4a-q127-cbr64-clicks.decode.json",
         "aac/apple/apple-win-lc-m4a-q127-cbr64-pluck.decode.json",
+        "ac3/damaged-units/external-ffmpeg-eac3-stereo-96k-crc-changed.decode.json",
         "ac3/damaged-units/external-ffmpeg-stereo-192k-crc1-crc2-changed.decode.json",
         "matroska/damaged-units/external-ffmpeg-ac3-51-small-clusters-cluster-crc-changed.decode.json",
         "matroska/damaged-units/external-ffmpeg-eac3-51-small-clusters-cluster-crc-changed.decode.json",

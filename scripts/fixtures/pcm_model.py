@@ -40,8 +40,16 @@ def decode(kind, width, channels, big, body):
     frames = len(body) // frame
     body = bytes(body[:frames * frame])
     if kind in ("signed", "unsigned"):
-        if width > 4:
-            return {"not_possible": f"integer samples stored in {width * 8} bits are wider than 32 bits"}
+        if width > 4 and width != 8:
+            return {"not_possible": f"integer samples stored in {width * 8} bits are not a width of 8, 16, 24, 32 or 64 bits"}
+        if width == 8:
+            # A 64-bit sample is output as its top 32 bits.
+            out = bytearray()
+            for at in range(0, len(body), 8):
+                out += body[at + 4:at + 8] if not big else bytes(reversed(body[at:at + 4]))
+            if kind == "unsigned":
+                out[3::4] = bytes(b ^ 0x80 for b in out[3::4])
+            return {"samples": frames, "md5": hashlib.md5(out).hexdigest(), "bits": 32, "format": "integer"}
         out = bytearray(len(body))
         for k in range(width):
             out[k::width] = body[width - 1 - k::width] if big else body[k::width]

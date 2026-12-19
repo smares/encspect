@@ -1,0 +1,49 @@
+{
+ "description": "An extensible format chunk whose cbSize is 10, under the 22 the extension needs. It tests that the samples are read as integer PCM of the stated 24 bits, with wav.extensible-incomplete.",
+ "length": 236,
+ "container": {
+  "id": "RIFF",
+  "size": 228,
+  "end": 236
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 48,
+   "size": 28,
+   "length": 28
+  },
+  {
+   "id": "data",
+   "offset": 48,
+   "end": 236,
+   "size": 180,
+   "length": 180
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bits": 24,
+  "samples": 30,
+  "duration": 0.000625,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 2304.0,
+  "pcm": {
+   "samples": 30,
+   "md5": "1044bbe2f86703f6226937491278812d",
+   "bits": 24,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.extensible-incomplete"
+  }
+ ]
+}

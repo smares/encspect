@@ -1,4 +1,5 @@
 {
+ "description": "16-bit stereo PCM whose block alignment states 3 bytes, where a sample frame takes 4, over 99 sample frames. It tests that the samples are read by the channels and the sample size (99 sample frames, decoded), with wav.block-align-mismatch naming the damage.",
  "length": 440,
  "container": {
   "id": "RIFF",
@@ -26,13 +27,19 @@
   "sample_rate": 44100,
   "channels": 2,
   "bits": 16,
-  "samples": 132,
-  "duration": 0.002993197278911565,
+  "samples": 99,
+  "duration": 0.0022448979591836735,
   "layout": [
    "front left",
    "front right"
   ],
-  "average_bitrate": 1058.4
+  "average_bitrate": 1411.2,
+  "pcm": {
+   "samples": 99,
+   "md5": "f0b9fbf3a09d801e24e2cf5739f581c1",
+   "bits": 16,
+   "format": "integer"
+  }
  },
  "findings": [
   {

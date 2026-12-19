@@ -54,42 +54,62 @@ def is_id(raw):
     return len(raw) == 4 and raw[0] != 0x20 and all(0x20 <= b <= 0x7E for b in raw)
 
 
-def read_chunks(data, at, end, big, ds64=None, top=False, rf64=False, depth=0):
+# The IDs of the top-level chunks the analyzer lists, and in any case fmt , fact and data (the chunks it reads under another case).
+KNOWN_IDS = ("fmt ", "fact", "data", "ds64", "bext", "cue ", "plst", "LIST", "smpl", "inst", "chna", "axml", "bxml", "sxml", "iXML", "id3 ", "ID3 ", "JUNK", "PAD ", "levl", "link", "dbmd", "qlty", "r64m", "CSET")
+
+
+def is_known(raw):
+    text = raw.decode("latin1")
+    return text in KNOWN_IDS or text.lower() in ("fmt ", "fact", "data")
+
+
+def read_chunks(data, at, end, big, ds64=None, top=False, rf64=False, depth=0, in_list=None):
     """The chunks in [at, end): each {"id", "offset", "size" (as stated, resolved through ds64), "length" (the bytes the file holds), "pad", "children"?}.
     Reading stops at a chunk that runs past the end, a chunk without a plausible ID, and a data chunk whose size is a placeholder."""
     chunks = []
     stop = at
-    while at + 8 <= end and len(chunks) < 2048:
+    listed = 0
+    while at + 8 <= end:
         raw = data[at:at + 4]
         if not is_id(raw):
             break
         stated = u32(data, at + 4, big)
         cid = raw.decode("latin1")
+        # Chunk IDs in another case than fmt , fact and data (at the top level, and data in a wavl list) are those chunks.
+        key = cid
+        if cid.lower() in ("fmt ", "fact", "data") and cid != cid.lower() and (not in_list or (in_list == "wavl" and cid.lower() == "data")):
+            key = cid.lower()
+        beyond = listed >= 2048
         body = at + 8
         resolved = stated
         if rf64 and top and stated == 0xFFFFFFFF and ds64 is not None:
             resolved = ds64["data_size"] if cid == "data" else ds64["table"].get(cid, stated)
         remaining = end - body
-        placeholder = cid == "data" and ((stated == 0xFFFFFFFF and resolved == stated) or (stated == 0 and remaining > 0 and not (body + 8 <= end and is_id(data[body:body + 4]))))
+        placeholder = key == "data" and ((stated == 0xFFFFFFFF and resolved == stated) or (stated == 0 and remaining > 0 and not (body + 8 <= end and is_id(data[body:body + 4]))))
         if placeholder:
             length = remaining
         else:
             length = min(resolved, remaining)
-        chunk = {"id": cid, "offset": at, "size": resolved, "length": length, "stated": stated, "placeholder": placeholder, "pad": False}
+        chunk = {"id": cid, "key": key, "offset": at, "size": resolved, "length": length, "stated": stated, "placeholder": placeholder, "pad": False}
         body_end = body + length
         nxt = body_end
         if length % 2 == 1 and resolved <= remaining and not placeholder:
             padded = body_end + 1 + 8 <= end and is_id(data[body_end + 1:body_end + 5])
             unpadded = body_end + 8 <= end and is_id(data[body_end:body_end + 4])
-            if body_end < end and not (not padded and unpadded):
+            # Where both places look like an ID, the one that is a chunk the format lists is the next chunk.
+            both_known = padded and unpadded and is_known(data[body_end:body_end + 4]) and not is_known(data[body_end + 1:body_end + 5])
+            if body_end < end and not (not padded and unpadded) and not both_known:
                 chunk["pad"] = True
                 nxt = body_end + 1
         chunk["end"] = nxt
         if cid == "LIST" and length >= 4 and depth < 8:
             kind = data[body:body + 4]
             chunk["list_type"] = kind.decode("latin1")
-            chunk["children"], _ = read_chunks(data, body + 4, body_end, big, depth=depth + 1)
-        chunks.append(chunk)
+            chunk["children"], _ = read_chunks(data, body + 4, body_end, big, depth=depth + 1, in_list=chunk["list_type"])
+        # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
+        if not beyond or key in ("fmt ", "data", "fact", "slnt") or (cid == "LIST" and data[body:body + 4] == b"wavl"):
+            chunks.append(chunk)
+        listed += 1
         stop = nxt
         if resolved > remaining or placeholder:
             break
@@ -137,7 +157,8 @@ def read_w64(data):
     chunks = []
     at = 40
     stop = at
-    while at + 24 <= end and len(chunks) < 2048:
+    listed = 0
+    while at + 24 <= end:
         stated = u64(data, at + 16)
         if stated < 24:
             break
@@ -145,7 +166,11 @@ def read_w64(data):
         length = end - at - 24 if past else stated - 24
         nxt = end if past else min(at + ((stated + 7) & ~7), end)
         guid = data[at:at + 16]
-        chunks.append({"id": w64_guid(guid), "key": w64_key(guid), "offset": at, "end": nxt, "size": stated - 24, "length": length, "placeholder": False, "stated": stated})
+        key = w64_key(guid)
+        # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
+        if listed < 2048 or key in ("fmt ", "data", "fact"):
+            chunks.append({"id": w64_guid(guid), "key": key, "offset": at, "end": nxt, "size": stated - 24, "length": length, "placeholder": False, "stated": stated})
+        listed += 1
         stop = nxt
         if past:
             break
@@ -197,14 +222,14 @@ def read(data):
     chunks, stop = read_chunks(data, 12, end, big, ds64, True, magic in ("RF64", "BW64"))
     result = {"magic": magic, "size": size, "form": "WAVE", "big": big, "end": end, "placeholder": placeholder, "declared_end": None if total is None else 8 + total, "chunks": chunks, "ds64": ds64, "stop": stop}
     for chunk in chunks:
-        if chunk["id"] == "fmt " and "fmt" not in result:
+        if chunk["key"] == "fmt " and "fmt" not in result:
             result["fmt"] = parse_fmt(data, chunk, big)
-        elif chunk["id"] == "fact" and "fact" not in result and chunk["length"] >= 4 and not (
+        elif chunk["key"] == "fact" and "fact" not in result and chunk["length"] >= 4 and not (
                 "data" not in result and data[chunk["offset"] + 8:chunk["offset"] + 17] == b"lossyWAV "):
             # lossyWAV's text, which states no sample length.
             samples = u32(data, chunk["offset"] + 8, big)
             result["fact"] = ds64["sample_count"] if magic == "RF64" and samples == 0xFFFFFFFF and ds64 else samples
-        elif chunk["id"] == "data" and "data" not in result:
+        elif chunk["key"] == "data" and "data" not in result:
             result["data"] = chunk
     return result
 
@@ -230,6 +255,9 @@ def parse_fmt(data, chunk, big):
                 fmt["coding"] = struct.unpack("<I", guid[:4])[0]
             else:
                 fmt["named"] = NAMED_GUIDS.get(guid)
+    if fmt["tag"] == 0xFFFE and fmt["valid"] is None and fmt["mask"] is None:
+        # An extension too short for the sub-format: the samples are read as integer PCM.
+        fmt["coding"] = 1
     return fmt
 
 
@@ -264,12 +292,34 @@ def data_info(riff):
                     c["in_wavl"] = in_wavl
                 elif in_wavl and first[1]:
                     extra += c["length"]
-            elif c["id"] == "slnt" and in_wavl and c["length"] >= 4:
+            elif c.get("key", c["id"]) == "slnt" and in_wavl and c["length"] >= 4:
                 silent += u32(riff["_data"], c["offset"] + 8)
             elif c["id"] == "LIST" and c.get("list_type") == "wavl":
                 walk(c["children"], True)
     walk(riff["chunks"], False)
     return (first[0] if first else None), extra, silent
+
+
+def wavl_pieces(riff):
+    """The pieces of the audio in a wavl list, in file order: ("data", start, length) and ("silence", frames), each with the list that holds it, or None where the first data chunk
+    is not in a wavl list. A silence chunk of another list than the first data chunk's belongs to no piece the decoder joins."""
+    pieces = []
+    first_list = []
+
+    def walk(chunks, current):
+        for c in chunks:
+            key = c.get("key", c["id"])
+            if key == "data" and current is not None:
+                if not first_list:
+                    first_list.append(current)
+                if current is first_list[0]:
+                    pieces.append((current, "data", c["offset"] + 8, c["length"]))
+            elif key == "slnt" and current is not None and c["length"] >= 4:
+                pieces.append((current, "silence", u32(riff["_data"], c["offset"] + 8), 0))
+            elif c["id"] == "LIST" and c.get("list_type") == "wavl":
+                walk(c["children"], c)
+    walk(riff["chunks"], None)
+    return pieces, (first_list[0] if first_list else None)
 
 
 # IEC 61937 (S/PDIF passthrough) bursts in 16-bit stereo samples, from the freely available previews of IEC 61937-1:2021 (the burst-preamble, 6.1.6 to
@@ -480,7 +530,9 @@ def manifest(data, extra_codec=None, base=0, carried=None):
         return result
     pcm = None
     if coding in LINEAR:
-        align = fmt["align"] or fmt["channels"] * ((fmt["bits"] + 7) // 8)
+        # The sample frame of a linear coding is the channels times the container's sample width, whatever block alignment is stated.
+        # One whose alignment states a wider slot for each channel (24-bit samples in slots of 4 bytes) is the frame as the file states it, and its samples are not decoded.
+        align = fmt["align"] if is_wide_slot(fmt) else fmt["channels"] * ((fmt["bits"] + 7) // 8) or fmt["align"]
         samples = (chunk["length"] + wavl_bytes) // align + silent
         bits = (fmt["valid"] if fmt["tag"] == 0xFFFE and fmt["valid"] and fmt["valid"] <= fmt["bits"] else fmt["bits"]) or None
         codec = CODECS[coding]
@@ -509,6 +561,13 @@ def manifest(data, extra_codec=None, base=0, carried=None):
     return result
 
 
+def is_wide_slot(fmt):
+    width = (fmt["bits"] + 7) // 8
+    channels = fmt["channels"]
+    return (fmt["coding"] in LINEAR and channels > 0 and width > 0 and fmt["align"] > 0 and fmt["align"] % channels == 0
+            and fmt["align"] // channels in (2, 3, 4, 8) and fmt["align"] // channels > width)
+
+
 def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     """What the decoder "pcm" outputs for the first data chunk (pcm_model.decode), or None where no session is started: samples spread over a wavl list, a
     container that is not a whole number of bytes per sample frame (the block alignment must be the channels times the sample width), a float of other than
@@ -516,7 +575,12 @@ def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     coding = fmt["coding"]
     width = (fmt["bits"] + 7) // 8
     channels = fmt["channels"]
-    if chunk.get("in_wavl") or wavl_bytes or silent or width < 1 or channels < 1 or (fmt["align"] and fmt["align"] != channels * width):
+    if width < 1 or channels < 1 or is_wide_slot(fmt):
+        return None
+    pieces, first_list = wavl_pieces(riff)
+    if first_list is None and silent:
+        return None
+    if first_list is not None and (any(p[0] is not first_list for p in pieces) or sum(p[2] for p in pieces if p[1] == "silence") != silent):
         return None
     if coding == 1:
         kind = "unsigned" if width == 1 else "signed"
@@ -526,6 +590,19 @@ def pcm_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
         kind = "alaw" if coding == 6 else "mulaw"
     else:
         return None
+    if first_list is not None:
+        if kind in ("alaw", "mulaw") and silent:
+            return None
+        frame = width * channels
+        body = b""
+        for _, what, a, b in pieces:
+            if what == "data":
+                if b % frame:
+                    return None
+                body += data[base + a:base + a + b]
+            else:
+                body += (b"\x80" if kind == "unsigned" else b"\0") * (a * frame)
+        return pcm_model.decode(kind, width, channels, riff["big"], body)
     start = base + chunk["offset"] + (24 if riff["magic"] == "Wave64" else 8)
     return pcm_model.decode(kind, width, channels, riff["big"], data[start:start + chunk["length"]])
 
@@ -540,8 +617,11 @@ def block_decoding(riff, fmt, chunk, data, base, wavl_bytes, silent):
     # A session the decoder refuses with its reason: ADPCM or GSM 6.10 under the extensible format tag, and IMA ADPCM of a width other than 4 bits.
     if tag == 0xFFFE and fmt["coding"] in (2, 0x11, 0x31):
         return {"not_possible": "the coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take"}
-    if tag == 0x11 and extra is not None and len(extra) >= 2 and bits != 4:
+    if tag == 0x11 and bits != 4:
         return {"not_possible": f"the coding is IMA ADPCM of {bits} bits a sample, where the decoder takes 4"}
+    if tag == 0x11 and (extra is None or len(extra) < 2):
+        # IMA ADPCM's blocks are laid out by the block alignment alone, so a fmt chunk without wSamplesPerBlock still describes them.
+        extra = b"\0\0"
     if extra is None or len(extra) < 2 or fmt["coding"] != tag:
         return None
     coefficients = ()

@@ -1,0 +1,56 @@
+{
+ "description": "A chunk of 3 bytes without its pad byte, followed by a data chunk of 100 bytes, whose size byte 'd' after the letters \"ata\" also looks like an ID. It tests that the chunk the format lists (data) is taken as the next one: wav.pad-byte-missing, and the audio is decoded.",
+ "length": 155,
+ "container": {
+  "id": "RIFF",
+  "size": 147,
+  "end": 155
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "junk",
+   "offset": 36,
+   "end": 47,
+   "size": 3,
+   "length": 3
+  },
+  {
+   "id": "data",
+   "offset": 47,
+   "end": 155,
+   "size": 100,
+   "length": 100
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "samples": 25,
+  "duration": 0.0005668934240362812,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 1411.2,
+  "pcm": {
+   "samples": 25,
+   "md5": "b8b121459f0faaddcf83a66f2add8fde",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.pad-byte-missing"
+  }
+ ]
+}

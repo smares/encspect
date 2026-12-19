@@ -84,6 +84,12 @@ internal static class PcmUnpack
             case (32, false):
                 Unpack<Little32>(bytes, output, count, channels, flip);
                 break;
+            case (64, false):
+                Unpack<Little64>(bytes, output, count, channels, flip);
+                break;
+            case (64, true):
+                Unpack<Big64>(bytes, output, count, channels, flip);
+                break;
             default:
                 Unpack<Big32>(bytes, output, count, channels, flip);
                 break;
@@ -94,7 +100,7 @@ internal static class PcmUnpack
     private static void Unpack<TReader>(ReadOnlySpan<byte> bytes, Span<int> output, int count, int channels, uint flip)
         where TReader : struct, IReader
     {
-        int shift = 32 - (8 * TReader.Width);
+        int shift = 32 - (8 * Math.Min(TReader.Width, 4));
         int frameBytes = TReader.Width * channels;
         for (int i = 0; i < count; i++)
         {
@@ -197,6 +203,21 @@ internal static class PcmUnpack
         public static int Width => 4;
 
         public static uint Read(ReadOnlySpan<byte> sample) => BinaryPrimitives.ReadUInt32LittleEndian(sample);
+    }
+
+    // A 64-bit sample is output as its top 32 bits: the sample shifted right by 32, which rounds toward minus infinity.
+    private readonly struct Little64 : IReader
+    {
+        public static int Width => 8;
+
+        public static uint Read(ReadOnlySpan<byte> sample) => BinaryPrimitives.ReadUInt32LittleEndian(sample[4..]);
+    }
+
+    private readonly struct Big64 : IReader
+    {
+        public static int Width => 8;
+
+        public static uint Read(ReadOnlySpan<byte> sample) => BinaryPrimitives.ReadUInt32BigEndian(sample);
     }
 
     private readonly struct Big32 : IReader

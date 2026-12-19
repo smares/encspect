@@ -32,6 +32,7 @@ internal static class Wave64Walker
     {
         ByteReader reader = s.Reader;
         int listed = 0;
+        bool isPastLimit = false;
         while (position + Wave64.ChunkHeaderLength <= end)
         {
             if (s.Nodes >= Walker.MaxNodes)
@@ -45,12 +46,14 @@ internal static class Wave64Walker
                 return end;
             }
 
-            if (listed >= Walker.MaxListed)
+            if (listed >= Walker.MaxListed && !isPastLimit)
             {
+                // As in a RIFF file, the limit caps the chunks listed, not the search for the fmt and data chunks.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.Wave64 });
-                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not read: the report lists at most {Walker.MaxListed} chunks at one level.");
+                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {Walker.MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data chunks) are still read.");
                 s.IsWalkCut = true;
-                return end;
+                parent = more;
+                isPastLimit = true;
             }
 
             byte[] header = reader.ReadBytesAt(position, Wave64.ChunkHeaderLength);
@@ -78,6 +81,17 @@ internal static class Wave64Walker
 
             ChunkSpec spec = SpecOf(guid);
             string? id = Wave64.TextId(guid);
+            if (isPastLimit && id is not ("fmt " or "data" or "fact"))
+            {
+                if (isPastEnd)
+                {
+                    return end;
+                }
+
+                position = next;
+                continue;
+            }
+
             string name = spec.Name ?? $"Chunk {new Guid(guid)}";
             bool isData = id == "data";
             bool isFirstData = isData && s.FirstDataNode is null && s.Format is not null;
@@ -158,6 +172,6 @@ internal static class Wave64Walker
             position = next;
         }
 
-        return position;
+        return isPastLimit ? end : position;
     }
 }

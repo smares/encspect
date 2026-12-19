@@ -1,0 +1,58 @@
+{
+ "description": "An AIFF-C file whose compression type is written FL32 (upper case) over 32-bit floating-point samples: read as fl32 with aiff.compression-type-variant.",
+ "length": 332,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 324,
+  "end": 332
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 76,
+   "size": 44,
+   "length": 44
+  },
+  {
+   "id": "SSND",
+   "offset": 76,
+   "end": 332,
+   "size": 248,
+   "length": 248
+  }
+ ],
+ "stream": {
+  "codec": "PCM (floating-point)",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 32,
+  "samples": 30,
+  "duration": 0.0006802721088435374,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 2822.4,
+  "type": "fl32",
+  "pcm": {
+   "samples": 30,
+   "md5": "edb9cff2ec78529d67bfd52a4e3c4202",
+   "bits": 32,
+   "format": "float"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.compression-type-variant"
+  }
+ ]
+}

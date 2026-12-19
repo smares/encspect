@@ -95,8 +95,8 @@ public class DecoderSessionInvariantTests
 
     // Streams of these fixtures are reported as PCM and have no session, although no finding says a container did not hand them over: the
     // parser starts the `pcm` session only where `PcmCoding` can describe the stream (docs/design/spectral-analysis.md, "Data that is not PCM
-    // stays out"), and these files declare a format or data it cannot: a block alignment that does not fit the format, a float of 16 bits,
-    // a 14-byte format chunk, a list of wave data, a sample size of 0, a data chunk or sound chunk that is missing or has no frames, A-law with a sample size other than 8 bits or none.
+    // stays out"), and these files declare a format or data it cannot: a float of 16 bits,
+    // a 14-byte format chunk, a sample size of 0, a sample size that contradicts the type's width, a data chunk or sound chunk that is missing or has no frames, A-law with a sample size other than 8 bits or none.
     private const string NotDescribable = "PcmCoding cannot describe the stream";
     private const string CompandedWidth = "PcmCoding cannot describe the stream: A-law and mu-law have 8 bits, and the file states another width (wav.companded-bits) or none (a 14-byte format chunk)";
 
@@ -119,11 +119,11 @@ public class DecoderSessionInvariantTests
         ["asf/voice-config-table.asf"] = VoiceRefused,
         ["wav/built-alaw-16-bits.wav"] = CompandedWidth,
         ["wav/built-format-14-bytes-alaw.wav"] = CompandedWidth,
-        ["wav/built-block-align-mismatch.wav"] = NotDescribable,
         ["wav/built-float-16-bits.wav"] = NotDescribable,
         ["wav/built-format-14-bytes-pcm.wav"] = NotDescribable,
-        ["wav/built-wavl-list-without-fact.wav"] = NotDescribable,
-        ["wav/built-wavl-list.wav"] = NotDescribable,
+        ["aiff/built-sample-size-mismatch.aifc"] = "a float type with another sample size (aiff.sample-size-mismatch), so the bytes have no reading and no session starts",
+        ["wav/built-pcm-24-bit-wide-slots.wav"] = "a block alignment that states a wider slot for each channel than the sample, where no specification read says where the sample sits (wav.block-align-mismatch), so no session starts",
+        ["wav/built-wavl-list-odd-pieces.wav"] = "the pieces of a wavl list that are not whole sample frames (wav.partial-sample-frame), so the list is not decoded and no session starts",
         ["aiff/built-aifc-gsm.aifc"] = "GSM 6.10 of two channels, which the coding does not have (the decoder takes one), so no session starts",
         ["wav/built-zero-bits.wav"] = NotDescribable,
         ["matroska/acm-pcm-layout.mka"] = NotDescribable,
@@ -176,7 +176,6 @@ public class DecoderSessionInvariantTests
         ["dts/exss-only-static-first-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/exss-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["aiff/built-chunk-id-invalid.aiff"] = NotDescribable,
-        ["aiff/built-chunk-limit.aiff"] = NotDescribable,
         ["aiff/built-no-frames.aiff"] = NotDescribable,
         ["aiff/built-no-sound-data.aiff"] = NotDescribable,
         ["aiff/built-sample-size-zero.aiff"] = NotDescribable,

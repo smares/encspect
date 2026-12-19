@@ -23,10 +23,13 @@ internal static class BlockRoute
             return Refused(format.CodingTag, channels, rate, align, "The coding is ADPCM or GSM 6.10 under the extensible format tag, whose blocks the decoders do not take");
         }
 
-        if (format.Block is not { } extra || format.IsExtensible)
+        if (format.IsExtensible || (format.Block is null && format.Tag != FormatTags.ImaAdpcm))
         {
             return null;
         }
+
+        // IMA ADPCM's blocks are laid out by the block alignment alone (the decoder takes no field of the extra data), so a fmt chunk without wSamplesPerBlock still describes them.
+        BlockExtra extra = format.Block ?? new BlockExtra(0, [], 0);
 
         if (format.Tag == FormatTags.ImaAdpcm && format.Bits != 4)
         {
