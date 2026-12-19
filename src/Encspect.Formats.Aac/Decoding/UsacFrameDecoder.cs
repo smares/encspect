@@ -698,7 +698,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             if (_isLpd[ch])
             {
-                DecodeLpdChannel(ch, slot);
+                DecodeLpdChannel(ch, slot, unit == 0);
                 _lastSequence[ch] = 2;
                 _previousShape[ch] = 0;
                 _prevLpd[ch] = true;
@@ -706,6 +706,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             Synthesize(ch, slot);
+            _lpd[ch]?.Skip(_lines);
             _lastSequence[ch] = _sequence[ch];
             _previousShape[ch] = slot[BlockRecord.WindowShape] & 1;
             _prevLpd[ch] = false;
@@ -894,13 +895,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
-    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
-    private void DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
+    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale. A pre-roll unit's output is discarded, so
+    // what its filters taint is not the unit's; the taint that reaches the unit continues in the carry of the next frame.
+    private void DecodeLpdChannel(int ch, ReadOnlySpan<int> slot, bool isOutput)
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
-        _isLpdTainted |= lpd.IsTainted;
+        _isLpdTainted |= isOutput && lpd.IsTainted;
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;

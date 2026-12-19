@@ -172,6 +172,9 @@ internal sealed class UsacLpd
         _carry = 0;
     }
 
+    // A frame of the frequency domain core went by: the samples a filter that was not known tainted lie behind it, and the next linear prediction domain frame starts from its own filter or the previous one's.
+    public void Skip(int lines) => _carry = Math.Max(_carry - lines, 0);
+
     // Whether the frame is a unit of TCX frames only.
     public static bool IsTcxOnly(ReadOnlySpan<int> slot)
     {
