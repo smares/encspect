@@ -1,0 +1,73 @@
+name: Apple audio tools probe
+
+# A black-box probe of Apple's afconvert and afinfo (never a check; nothing is released or committed from it): AIFF-C as Apple writes it, how Apple reads the
+# libsndfile AIFF-C codes, and Apple's HE-AAC decode against Encspect's (scripts/fixtures/macos/apple_audio_probe.py, apple_align.py).
+# Dispatch, or a push of the trigger file on the branch ci/apple-audio-probe; the artifact holds the records for seven days.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/apple-audio-probe]
+    paths: [scripts/fixtures/macos/apple-probe-round.txt]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  probe:
+    name: probe on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Tool versions
+        shell: bash
+        run: |
+          mkdir -p out
+          { sw_vers; uname -a; echo "image: $ImageOS $ImageVersion"; command -v afconvert afinfo; python3 --version; } 2>&1 | tee out/versions.txt
+          for f in /System/Library/Frameworks/AudioToolbox.framework/Versions/A/Resources/Info.plist /System/Library/Frameworks/AudioToolbox.framework/Resources/Info.plist; do [ -f "$f" ] && plutil -p "$f" | grep -i -E "CFBundleShortVersionString|CFBundleVersion" | tee -a out/versions.txt; done || true
+
+      - name: AIFF-C probes
+        shell: bash
+        continue-on-error: true
+        run: python3 scripts/fixtures/macos/apple_audio_probe.py aiff out
+
+      - name: Apple decode of the AAC fixtures
+        shell: bash
+        continue-on-error: true
+        run: python3 scripts/fixtures/macos/apple_audio_probe.py decode out tests/fixtures/aac
+
+      - name: Encspect decode of the same files
+        shell: bash
+        continue-on-error: true
+        run: |
+          mkdir -p out/dump
+          cd tests/fixtures/aac
+          dotnet run --project ../../Encspect.PcmDump -c Release -- ../../../out/dump apple-he-m4a-cbr-st44.m4a apple-hev2-m4a-cbr-st44.m4a apple-he-m4a-cbr-mono44.m4a fdkaac-he.m4a fdkaac-he-implicit.m4a apple-lc-m4a-cbr-st44.m4a
+
+      - name: Alignment
+        shell: bash
+        continue-on-error: true
+        run: |
+          python3 -m pip install numpy || python3 -m pip install --break-system-packages numpy
+          python3 scripts/fixtures/macos/apple_align.py out/dump out/apple-decode out/align.json
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: apple-audio-probe-${{ matrix.runner }}
+          path: out
+          retention-days: 7
+          if-no-files-found: error
