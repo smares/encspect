@@ -272,7 +272,8 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         coding = stream_stats.read_frame(data, offset, length)
         bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
         infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding, truncated=cut_last and index == len(frames) - 1))
-    statistics = stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos))
+    audio = [f for f in infos if not f.truncated]
+    statistics = stream_stats.coding_fields(infos, audio, sum(f.ticks for f in audio))
     encoder = {
         "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
         "info_frame": False,
