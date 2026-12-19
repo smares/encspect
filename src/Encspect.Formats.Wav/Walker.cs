@@ -75,7 +75,7 @@ internal static class Walker
 
     // Past the chunks listed, the walk reads only what the stream depends on: the fmt, fact and data chunks and a wavl list (whose own chunks are read as usual).
     private static bool ReadsPastLimit(State s, string id, long bodyStart, long length) =>
-        id is "fmt " or "data" or "fact" || (id == "LIST" && length >= 4 && s.Reader.ReadBytesAt(bodyStart, 4).AsSpan().SequenceEqual("wavl"u8));
+        id is "fmt " or "data" or "fact" or "slnt" || (id == "LIST" && length >= 4 && s.Reader.ReadBytesAt(bodyStart, 4).AsSpan().SequenceEqual("wavl"u8));
 
     // Reads the chunks in [position, end) and adds a node for each to parent. Returns the offset where the chunks end.
     public static long Chunks(State s, Node parent, long position, long end, string? listType, int depth)
@@ -101,7 +101,7 @@ internal static class Walker
             {
                 // The limit caps the chunks listed, not the search for the fmt and data chunks: the walk goes on past it, and the two chunks it finds there are listed under this node.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.RiffChunks });
-                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data) are still read.");
+                s.Findings.Add(Severity.Info, "wav.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks at one level; the chunks the stream depends on (fmt, fact and data chunks, wavl lists and silence) are still read.");
                 s.IsWalkCut = true;
                 parent = more;
                 isPastLimit = true;

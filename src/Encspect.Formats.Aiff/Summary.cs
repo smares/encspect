@@ -285,10 +285,10 @@ internal static class Summary
             return null;
         }
 
-        // A float type with another sample size, or a size that gives another container width than the type fixes (aiff.sample-size-mismatch), leaves the bytes
-        // without a reading: the type says one width and the field another, and nothing says which the writer meant, so no samples are output. A size that
-        // gives the same container width (in24 with 20 bits) reads as the type says.
-        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits && (type.IsFloat || (common.SampleSize + 7) / 8 != fixedBits / 8))
+        // A float type with another sample size (aiff.sample-size-mismatch) leaves the bytes without a reading: float against integer, and nothing says which the
+        // writer meant, so no samples are output. An integer type fixes the bytes of a sample, so a size that disagrees only changes the valid bits, and the samples are
+        // read at the type's width.
+        if (type.FixedBits is { } fixedBits && common.SampleSize != fixedBits && type.IsFloat)
         {
             return null;
         }

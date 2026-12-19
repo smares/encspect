@@ -192,7 +192,7 @@ internal static class Chunks
         if (type is { IsLinear: true, FixedBits: null } && common.SampleSize is < 1 or > 32)
         {
             int bits = common.SampleSize;
-            s.Findings.Add(Severity.Warning, "aiff.sample-size-invalid", At("Sample Size"), _ => $"The sample size is {Counts.Of(bits, "bit", "bits")}, but linear samples take 1 to 32 bits.");
+            s.Findings.Add(Severity.Warning, "aiff.sample-size-invalid", At("Sample Size"), _ => $"The sample size is {Counts.Of(bits, "bit", "bits")}, but linear samples take 1 to 32 bits (AIFF 1.3, Common Chunk).");
         }
 
         if (type is { FixedBits: { } fixedBits } && common.SampleSize != fixedBits)

@@ -317,9 +317,9 @@ def pcm_decoding(comm, kind, frame, frames, ssnd, data):
     linear type has. The samples are the bytes as stored, whatever the sample size says."""
     if kind is None or ssnd is None or not frame:
         return None
-    if kind[3] is not None and comm["size"] != kind[3] and (name_is_float(comm["type"]) or (comm["size"] + 7) // 8 != kind[3] // 8):
-        # A float type with another sample size, or a size that gives another container width than the type fixes, leaves the bytes without a reading
-        # (aiff.sample-size-mismatch); a size that gives the same width (in24 with 20 bits) reads as the type says.
+    if kind[3] is not None and comm["size"] != kind[3] and name_is_float(comm["type"]):
+        # A float type with another sample size leaves the bytes without a reading (aiff.sample-size-mismatch); an integer type fixes the bytes of a sample,
+        # so a size that disagrees (in24 with 20 or 16 bits) reads as the type says.
         return None
     channels = comm["channels"]
     width = frame // channels

@@ -89,7 +89,7 @@ internal static class Walker
                 // The limit caps the chunks listed, not the search for the Common Chunk and the Sound Data Chunk: the walk goes on past it, and the two
                 // chunks it finds there are listed under this node.
                 Node more = parent.Add(new Node("Further Chunks", position, end - position, NodeValue.Integer(end - position, "bytes", "byte")) { Description = Explain.FurtherChunks, Topic = Topics.Container });
-                s.Findings.Add(Severity.Info, "aiff.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks; the Common Chunk and the Sound Data Chunk are still looked for.");
+                s.Findings.Add(Severity.Info, "aiff.chunk-limit", more, _ => $"The chunks from 0x{more.Offset:X} on are not listed: the report lists at most {MaxListed} chunks; the Common Chunk, the Sound Data Chunk, the Format Version Chunk and the Channel Layout Chunk are still looked for.");
                 parent = more;
                 isPastLimit = true;
             }

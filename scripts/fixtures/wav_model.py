@@ -107,7 +107,7 @@ def read_chunks(data, at, end, big, ds64=None, top=False, rf64=False, depth=0, i
             chunk["list_type"] = kind.decode("latin1")
             chunk["children"], _ = read_chunks(data, body + 4, body_end, big, depth=depth + 1, in_list=chunk["list_type"])
         # Past the 2,048 chunks the report lists, the walk goes on for the fmt and data chunks only.
-        if not beyond or key in ("fmt ", "data", "fact") or (cid == "LIST" and data[body:body + 4] == b"wavl"):
+        if not beyond or key in ("fmt ", "data", "fact", "slnt") or (cid == "LIST" and data[body:body + 4] == b"wavl"):
             chunks.append(chunk)
         listed += 1
         stop = nxt

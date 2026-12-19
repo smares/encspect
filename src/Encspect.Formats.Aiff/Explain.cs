@@ -8,7 +8,7 @@ internal static class Explain
     public const string AfterEmbeddedTag = "Bytes after an ID3v2 tag that lies inside the FORM chunk, which breaks the chain of chunks; the analyzer does not read them as chunks.";
     public const string TrailingData = "Bytes after the end of the FORM chunk that no tag parser recognized.";
     public const string UnreadData = "Bytes where a chunk should start but no chunk header does: its ID is not four printable characters. The analyzer does not read them.";
-    public const string FurtherChunks = "More chunks, which the report does not list: it lists at most 2,048 chunks, and looks past them only for the Common Chunk and the Sound Data Chunk.";
+    public const string FurtherChunks = "More chunks, which the report does not list: it lists at most 2,048 chunks, and looks past them only for the Common Chunk, the Sound Data Chunk, the Format Version Chunk and the Channel Layout Chunk.";
     public const string ExtraData = "Bytes after the fields of the chunk, which the specification does not use.";
 
     public const string FormAiff = "The FORM chunk that holds the whole file, of the form type AIFF: uncompressed audio (AIFF 1.3, \"File Structure\").";

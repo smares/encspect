@@ -367,10 +367,12 @@ public class AiffFixtureTests
         Assert.Null(Assert.Single(report.Streams).Verification);
     }
 
-    [Fact]
-    public void ASampleSizeThatGivesTheWidthOfTheTypeIsReadAsTheTypeSays()
+    [Theory]
+    [InlineData("aiff/built-aifc-in24-sample-size-20.aifc")]
+    [InlineData("aiff/built-aifc-in24-sample-size-16.aifc")]
+    public void ASampleSizeThatDisagreesWithAnIntegerTypeIsReadAtTheWidthOfTheType(string name)
     {
-        Report report = Fixtures.AnalyzeDecoding("aiff/built-aifc-in24-sample-size-20.aifc");
+        Report report = Fixtures.AnalyzeDecoding(name);
         Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
