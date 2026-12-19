@@ -70,10 +70,44 @@ public class UsacLpdWithheldTests
         Assert.Equal(2048, Withheld(data));
     }
 
-    private static long Withheld(byte[] data)
+    // A frame of the frequency domain core goes by between the tainted frame and a unit with its own lpc0: the taint ends with the frame (23003-3 7.16: the first frame of such a unit
+    // starts from its own filter, and the overlap it takes from the frequency domain core is not the linear prediction domain's), so the unit is not withheld for it (the pack's xHE-AAC files
+    // that held a stretch of 2,048 samples at 63,488 positions after a frame of the other core).
+    [Fact]
+    public void AFrameOfTheOtherCoreEndsTheTaintOfTheFrameBeforeIt()
+    {
+        var lpd = new UsacLpd(Lines, 48000);
+        uint seed = 0x3039;
+        var output = new float[Lines];
+        var tail = new float[Lines];
+        int[] own = Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: true);
+        int[] without = Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: false);
+
+        lpd.Decode(without, ref seed, false, tail, false, output);
+        Assert.True(lpd.IsTainted);
+        lpd.Decode(own, ref seed, false, tail, false, output);
+        Assert.True(lpd.IsTainted);
+
+        lpd.Reset();
+        lpd.Decode(without, ref seed, false, tail, false, output);
+        lpd.Skip(Lines);
+        lpd.Decode(own, ref seed, false, tail, false, output);
+        Assert.False(lpd.IsTainted);
+    }
+
+    // xaac-lpd-preroll-dependent.m4a: the first access unit's audio pre-roll holds two dependent units, the first of which starts from a filter that is not in the file. The pre-roll units' samples
+    // are discarded, so what depends on that filter is not the first unit's: nothing is withheld (libxaac's test decoder writes the same samples, crosscheck_usac_pcm.py).
+    [Fact]
+    public void ThePrerollUnitsThatStartFromAnUnknownFilterWithholdNothingOfTheFirstUnit()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-preroll-dependent.m4a"));
+        Assert.Equal(0, Withheld(data, "xaac-lpd-preroll-dependent.m4a"));
+    }
+
+    private static long Withheld(byte[] data, string name = "usac-lpd-tcx.m4a")
     {
         using var stream = new MemoryStream(data);
-        Report report = Analyzer.CreateDefault().Analyze("usac-lpd-tcx.m4a", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
+        Report report = Analyzer.CreateDefault().Analyze(name, stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
         StreamInfo info = report.Streams.Single();
         Assert.Equal(info.Measurements!.WithheldSamples, info.Measurements.WithheldByReason.AfterGap);
         return info.Measurements.WithheldSamples;
