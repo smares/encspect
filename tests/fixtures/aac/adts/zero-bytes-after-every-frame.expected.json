@@ -1,0 +1,99 @@
+{
+ "description": "Eight ADTS frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).",
+ "length": 321,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   13
+  ],
+  [
+   14,
+   52
+  ],
+  [
+   67,
+   49
+  ],
+  [
+   117,
+   46
+  ],
+  [
+   164,
+   43
+  ],
+  [
+   208,
+   40
+  ],
+  [
+   249,
+   37
+  ],
+  [
+   287,
+   34
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.zero-bytes-between-frames",
+   "7 places"
+  ]
+ ],
+ "zero_bytes": [
+  [
+   13,
+   1
+  ],
+  [
+   66,
+   1
+  ],
+  [
+   116,
+   1
+  ],
+  [
+   163,
+   1
+  ],
+  [
+   207,
+   1
+  ],
+  [
+   248,
+   1
+  ],
+  [
+   286,
+   1
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.",
+   "faad": "faad2 stops at the first zero bytes."
+  }
+ }
+}

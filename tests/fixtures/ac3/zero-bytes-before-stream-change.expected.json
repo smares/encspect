@@ -1,0 +1,181 @@
+{
+ "description": "Five 2/0 frames at 48000 Hz, one zero byte, then five 2/0 frames at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.",
+ "length": 8011,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   768
+  ],
+  [
+   768,
+   768
+  ],
+  [
+   1536,
+   768
+  ],
+  [
+   2304,
+   768
+  ],
+  [
+   3072,
+   768
+  ],
+  [
+   3841,
+   834
+  ],
+  [
+   4675,
+   834
+  ],
+  [
+   5509,
+   834
+  ],
+  [
+   6343,
+   834
+  ],
+  [
+   7177,
+   834
+  ]
+ ],
+ "gaps": [
+  [
+   3840,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 7680,
+   "is_vbr": false
+  },
+  {
+   "codec": "AC-3",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 7680,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.sync-lost",
+   "Sync is lost for 1 byte"
+  ],
+  [
+   "ac-3.stream-changed",
+   "44100 Hz"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "liba52": true,
+  "skip": {
+   "ffprobe": "ffprobe reports the first stream's parameters only.",
+   "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."
+  }
+ },
+ "block_ends": {
+  "0": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "768": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "1536": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "2304": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3072": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3841": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "4675": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "5509": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "6343": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "7177": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ]
+ }
+}

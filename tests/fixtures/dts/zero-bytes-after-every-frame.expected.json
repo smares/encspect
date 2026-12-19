@@ -1,0 +1,99 @@
+{
+ "description": "Eight stereo core frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).",
+ "length": 4103,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   513,
+   512
+  ],
+  [
+   1026,
+   512
+  ],
+  [
+   1539,
+   512
+  ],
+  [
+   2052,
+   512
+  ],
+  [
+   2565,
+   512
+  ],
+  [
+   3078,
+   512
+  ],
+  [
+   3591,
+   512
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   512,
+   1
+  ],
+  [
+   1025,
+   1
+  ],
+  [
+   1538,
+   1
+  ],
+  [
+   2051,
+   1
+  ],
+  [
+   2564,
+   1
+  ],
+  [
+   3077,
+   1
+  ],
+  [
+   3590,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.zero-bytes-between-frames",
+   "7 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ }
+}

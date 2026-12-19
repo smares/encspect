@@ -145,7 +145,7 @@ def block_ends(data, rows, complete=True):
     return ends
 
 
-def fixture(name, extension, description, data, frames, streams, findings, fields=None, gaps=(), crosscheck=None, fmt=None, boxes=None, read=True, coding=None):
+def fixture(name, extension, description, data, frames, streams, findings, fields=None, gaps=(), crosscheck=None, fmt=None, boxes=None, read=True, coding=None, zero_bytes=()):
     ends = block_ends(data, frames) if read else {}
     FIXTURES[name + extension] = (data, {
         "description": description,
@@ -153,6 +153,7 @@ def fixture(name, extension, description, data, frames, streams, findings, field
         "format": fmt or ("AC-3"),
         "frames": frames,
         "gaps": [list(g) for g in gaps],
+        **({"zero_bytes": [list(z) for z in zero_bytes]} if zero_bytes else {}),
         "streams": streams,
         "fields": fields or {},
         "findings": [list(f) for f in findings],
@@ -228,6 +229,52 @@ def build():
             gaps=[(0, 30), (30 + 3 * 768, 50), (len(data) - 20, 20)],
             crosscheck={"ffprobe": False, "decode": True, "liba52": True,
                         "skip": {"ffprobe": "ffmpeg's parser counts the junk into the packets around it."}})
+
+    # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.
+    def laid(pieces):
+        """The data of frames and runs of zero bytes laid one after another: the frames' and the zero runs' (offset, length)."""
+        data, rows, zeros = b"", [], []
+        for piece in pieces:
+            if isinstance(piece, int):
+                zeros.append([len(data), piece])
+                data += bytes(piece)
+            else:
+                rows.append([len(data), len(piece)])
+                data += piece
+        return data, rows, zeros
+
+    zero_cross = {"ffprobe": False, "decode": True, "liba52": True,
+                  "skip": {"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."}}
+    frame = ac3()
+    data, rows, zeros = laid([p for i in range(8) for p in ((frame, 1) if i < 7 else (frame,))])
+    fixture("zero-bytes-after-every-frame", ".ac3", "Eight 2/0 frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream "
+            "and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).", data, rows, [stream("AC-3", 48000, 2, 0, 8 * 1536)],
+            [("ac-3.zero-bytes-between-frames", "7 places")], zero_bytes=zeros, crosscheck=zero_cross)
+    data, rows, zeros = laid([p for i in range(12) for p in ((frame, i % 3) if i < 11 else (frame,)) if p != 0])
+    fixture("zero-bytes-between-frames", ".ac3", "Twelve 2/0 frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap in the "
+            "decoded output.", data, rows, [stream("AC-3", 48000, 2, 0, 12 * 1536)],
+            [("ac-3.zero-bytes-between-frames", "7 places")], zero_bytes=zeros, crosscheck=zero_cross)
+    pieces = [frame] * 4 + [3] + [frame] * 4 + [4] + [frame] * 4
+    data, rows, zeros = laid(pieces)
+    fixture("zero-bytes-between-chains", ".ac3", "Twelve 2/0 frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four "
+            "between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.", data, rows,
+            [stream("AC-3", 48000, 2, 0, 12 * 1536)],
+            [("ac-3.sync-lost", "Sync is lost for 3 bytes"), ("ac-3.sync-lost", "Sync is lost for 4 bytes")], gaps=[tuple(z) for z in zeros],
+            crosscheck={"ffprobe": False, "decode": True, "liba52": True, "skip": {"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."}})
+    data, rows, zeros = laid([frame] * 5 + [1] + [ac3(fscod=1)] * 5)
+    fixture("zero-bytes-before-stream-change", ".ac3", "Five 2/0 frames at 48000 Hz, one zero byte, then five 2/0 frames at 44100 Hz. Zero bytes between frames of one stream do not break "
+            "it, but these lie between two streams: they are a gap, not a place inside a stream.", data, rows,
+            [stream("AC-3", 48000, 2, 0, 5 * 1536), stream("AC-3", 44100, 2, 0, 5 * 1536)],
+            [("ac-3.sync-lost", "Sync is lost for 1 byte"), ("ac-3.stream-changed", "44100 Hz")], gaps=[tuple(z) for z in zeros],
+            crosscheck={"ffprobe": False, "decode": False, "liba52": True,
+                        "skip": {"ffprobe": "ffprobe reports the first stream's parameters only.",
+                                 "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."}})
+    frame = eac3(acmod=2, words=256)
+    data, rows, zeros = laid([p for i in range(8) for p in ((frame, 2) if i < 7 else (frame,))])
+    fixture("zero-bytes-eac3", ".eac3", "Eight 2/0 E-AC-3 frames of 512 bytes, each but the last followed by two zero bytes: one stream, the zero bytes reported.", data, rows,
+            [stream("E-AC-3", 48000, 2, 0, 8 * 1536)], [("ac-3.zero-bytes-between-frames", "7 places")], zero_bytes=zeros,
+            crosscheck={"ffprobe": False, "decode": True, "liba52": False,
+                        "skip": {"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.", "liba52": "liba52 does not decode E-AC-3."}})
 
     # Leading junk, then E-AC-3 frames whose unused tail holds what looks like an ADTS header of the
     # frame's own length: the headers chain from frame to frame, as the bytes of a real E-AC-3 header

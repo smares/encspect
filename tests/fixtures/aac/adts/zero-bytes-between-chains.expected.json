@@ -1,0 +1,89 @@
+{
+ "description": "Twelve ADTS frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.",
+ "length": 424,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   13
+  ],
+  [
+   13,
+   52
+  ],
+  [
+   65,
+   49
+  ],
+  [
+   114,
+   46
+  ],
+  [
+   163,
+   43
+  ],
+  [
+   206,
+   40
+  ],
+  [
+   246,
+   37
+  ],
+  [
+   283,
+   34
+  ],
+  [
+   321,
+   31
+  ],
+  [
+   352,
+   27
+  ],
+  [
+   379,
+   24
+  ],
+  [
+   403,
+   21
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.sync-lost",
+   "ADTS sync is lost for 3 bytes"
+  ],
+  [
+   "aac.sync-lost",
+   "ADTS sync is lost for 4 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.",
+   "faad": "faad2 stops at the first zero bytes."
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "description": "Five stereo core frames at 48000 Hz, one zero byte, then five at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.",
+ "length": 5121,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ],
+  [
+   2048,
+   512
+  ],
+  [
+   2561,
+   512
+  ],
+  [
+   3073,
+   512
+  ],
+  [
+   3585,
+   512
+  ],
+  [
+   4097,
+   512
+  ],
+  [
+   4609,
+   512
+  ]
+ ],
+ "gaps": [
+  [
+   2560,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2560,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2560,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.sync-lost",
+   "Sync is lost for 1 byte"
+  ],
+  [
+   "dts.stream-changed",
+   "44100 Hz"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffprobe reports the first stream's parameters only.",
+   "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."
+  }
+ }
+}

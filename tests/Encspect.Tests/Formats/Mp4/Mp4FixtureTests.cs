@@ -75,6 +75,9 @@ public class Mp4FixtureTests
         Assert.Equal(
             expectedUnits.Select(u => $"{(u[0].ValueKind == JsonValueKind.Null ? "?" : u[0].GetInt64())}+{u[1].GetInt64()}"),
             actualUnits.Zip(expectedUnits, (a, u) => $"{(u[0].ValueKind == JsonValueKind.Null ? "?" : a.Offset)}+{a.Length}"));
+        Assert.Equal(
+            manifest.TryGetProperty("zero_bytes", out JsonElement zeroBytes) ? zeroBytes.EnumerateArray().Select(f => $"{f[0].GetInt64()}+{f[1].GetInt64()}") : [],
+            report.Streams.SelectMany(s => s.Nodes).Distinct().SelectMany(n => n.Children.Where(c => c.Name == "Zero Bytes")).Select(g => $"{g.Offset}+{g.Length}"));
 
         foreach (JsonProperty field in manifest.GetProperty("fields").EnumerateObject())
         {

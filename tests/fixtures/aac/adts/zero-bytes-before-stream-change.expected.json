@@ -1,0 +1,93 @@
+{
+ "description": "Five ADTS frames at 44100 Hz, one zero byte, then five at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.",
+ "length": 407,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 5120,
+   "is_vbr": true
+  },
+  {
+   "codec": "AAC LC",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 5120,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   13
+  ],
+  [
+   13,
+   52
+  ],
+  [
+   65,
+   49
+  ],
+  [
+   114,
+   46
+  ],
+  [
+   160,
+   43
+  ],
+  [
+   204,
+   13
+  ],
+  [
+   217,
+   52
+  ],
+  [
+   269,
+   49
+  ],
+  [
+   318,
+   46
+  ],
+  [
+   364,
+   43
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.sync-lost",
+   "ADTS sync is lost for 1 byte"
+  ],
+  [
+   "aac.stream-changed",
+   "48000 Hz"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg keeps one stream across the change of sample rate.",
+   "faad": "faad2 stops at the first zero bytes."
+  }
+ }
+}

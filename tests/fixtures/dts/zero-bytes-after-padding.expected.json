@@ -1,0 +1,67 @@
+{
+ "description": "Four stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits (7.5.1), and between them one, two and one zero bytes more: the null bytes belong to the frames, the zero bytes are reported as between them.",
+ "length": 4020,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1004
+  ],
+  [
+   1005,
+   1004
+  ],
+  [
+   2011,
+   1004
+  ],
+  [
+   3016,
+   1004
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   1004,
+   1
+  ],
+  [
+   2009,
+   2
+  ],
+  [
+   3015,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.zero-bytes-between-frames",
+   "3 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ }
+}
