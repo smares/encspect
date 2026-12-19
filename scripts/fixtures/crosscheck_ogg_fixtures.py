@@ -452,8 +452,11 @@ def check_opus(name, manifest, problems, skips):
             out = pathlib.Path(work) / "out.wav"
             run(["opusdec", "--quiet", "--rate", "48000", str(path), str(out)])
             samples = wav_samples(out, info["channels"])
-        if samples != info["samples"]:
-            problems.append(f"opusdec writes {samples} samples, the manifest expects {info['samples']}")
+        # A pinned difference: the samples opusdec writes fewer than the analyzer, with its reason (the manifest's crosscheck "pins"), which must hold exactly.
+        pin = manifest["crosscheck"].get("pins", {}).get("opusdec")
+        expected = info["samples"] - (pin["fewer"] if pin else 0)
+        if samples != expected:
+            problems.append(f"opusdec writes {samples} samples, the manifest expects {expected}")
 
 
 def check(name, manifest):

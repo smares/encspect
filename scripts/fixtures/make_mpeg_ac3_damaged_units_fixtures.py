@@ -5,7 +5,9 @@ frame changed, so that frame fails its per-unit check but its data is intact and
 - layer1-crc-changed.mp1: mpeg1-layer1-crc.mp1 with the CRC-16 of its third frame changed (Layer I frames are 384 samples, so the span after the frame covers two);
 - external-twolame-crc-stereo-crc-changed.mp2: external-twolame-crc-stereo.mp2 (Layer II) with the CRC-16 of its tenth frame changed;
 - external-lame-crc-crc-changed.mp3: external-lame-crc.mp3 (Layer III) with the CRC-16 of its tenth audio frame changed;
-- external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3: external-ffmpeg-stereo-192k.ac3 with the CRC1 of its fourth syncframe and the CRC2 of its tenth changed.
+- external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3: external-ffmpeg-stereo-192k.ac3 with the CRC1 of its fourth syncframe and the CRC2 of its tenth changed;
+- external-ffmpeg-eac3-stereo-96k-crc-changed.eac3: external-ffmpeg-eac3-stereo-96k.eac3 (E-AC-3) with the CRC of its seventh syncframe changed: the decoder writes silence for the
+  frame's blocks (ATSC A/52 Annex E 3.2), whatever its data holds.
 """
 
 import json
@@ -72,11 +74,23 @@ def ac3_change(source, out, crc1_frame, crc2_frame):
     (target / out).write_bytes(data)
 
 
+def eac3_change(source, out, frame):
+    data = bytearray((FIXTURES / "ac3" / source).read_bytes())
+    frames = json.loads((FIXTURES / "ac3" / (pathlib.Path(source).stem + ".expected.json")).read_text())["frames"]
+    start, size = frames[frame]
+    assert data[start:start + 2] == b"\x0b\x77"
+    data[start + size - 1] ^= 0x55
+    target = FIXTURES / "ac3" / "damaged-units"
+    target.mkdir(exist_ok=True)
+    (target / out).write_bytes(data)
+
+
 def main():
     mpeg_change("mpeg1-layer1-crc.mp1", "layer1-crc-changed.mp1", 2)
     mpeg_change("external-twolame-crc-stereo.mp2", "external-twolame-crc-stereo-crc-changed.mp2", 9)
     mpeg_change("external-lame-crc.mp3", "external-lame-crc-crc-changed.mp3", 9)
     ac3_change("external-ffmpeg-stereo-192k.ac3", "external-ffmpeg-stereo-192k-crc1-crc2-changed.ac3", 3, 9)
+    eac3_change("external-ffmpeg-eac3-stereo-96k.eac3", "external-ffmpeg-eac3-stereo-96k-crc-changed.eac3", 6)
 
 
 if __name__ == "__main__":

@@ -546,21 +546,68 @@ internal sealed class StreamMeasurer
         }
 
         long end = firstPosition > long.MaxValue - samples ? long.MaxValue : firstPosition + samples;
-        long floor = _damaged.Count > 0 ? _damaged[^1].End : long.MinValue;
-        long first = Math.Max(firstPosition, floor);
-        if (first >= end)
+        // Spans come in stream order, except that a decoder may report the earlier output a failed unit's data would have changed after the unit's own span (E-AC-3's
+        // transient pre-noise, docs/design/damaged-units.md); such a span fills only the positions no span holds yet, which keep their reason, in order.
+        long cursor = firstPosition;
+        int at = 0;
+        while (cursor < end)
         {
-            return;
+            while (at < _damaged.Count && _damaged[at].End <= cursor)
+            {
+                at++;
+            }
+
+            if (at < _damaged.Count && _damaged[at].First <= cursor)
+            {
+                cursor = _damaged[at].End;
+                at++;
+                continue;
+            }
+
+            long pieceEnd = at < _damaged.Count ? Math.Min(end, _damaged[at].First) : end;
+            int held = InsertDamaged(at, cursor, pieceEnd, reason);
+            if (held < 0)
+            {
+                return;
+            }
+
+            cursor = _damaged[held].End;
+            at = held + 1;
+        }
+    }
+
+    // Puts [first, end) before the span at index at, joined to a neighbor it touches with the same reason; returns the index of the span that holds
+    // it, or -1 where MaxPendingSpans are kept already.
+    private int InsertDamaged(int at, long first, long end, WithholdReason reason)
+    {
+        bool joinsBefore = at > 0 && _damaged[at - 1].End == first && _damaged[at - 1].Reason == reason;
+        bool joinsAfter = at < _damaged.Count && _damaged[at].First == end && _damaged[at].Reason == reason;
+        if (joinsBefore && joinsAfter)
+        {
+            _damaged[at - 1] = (_damaged[at - 1].First, _damaged[at].End, reason);
+            _damaged.RemoveAt(at);
+            return at - 1;
         }
 
-        if (_damaged.Count > 0 && _damaged[^1].End == first && _damaged[^1].Reason == reason)
+        if (joinsBefore)
         {
-            _damaged[^1] = (_damaged[^1].First, end, reason);
+            _damaged[at - 1] = (_damaged[at - 1].First, end, reason);
+            return at - 1;
         }
-        else if (_damaged.Count < MaxPendingSpans)
+
+        if (joinsAfter)
         {
-            _damaged.Add((first, end, reason));
+            _damaged[at] = (first, _damaged[at].End, reason);
+            return at;
         }
+
+        if (_damaged.Count >= MaxPendingSpans)
+        {
+            return -1;
+        }
+
+        _damaged.Insert(at, (first, end, reason));
+        return at;
     }
 
     // The sink's side: a range inside the stream that its syntax trims (IDecodeSession.TrimInner). Kept until the blocks it lies in arrive; the part
