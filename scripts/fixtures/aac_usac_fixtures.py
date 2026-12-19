@@ -214,6 +214,9 @@ def cases():
     out["usac-preroll-unit-invalid"] = ("xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.", pre,
                                         [preroll_unit(inner, [(None, bytes([0x80]))]) for _ in range(3)],
                                         ("aac.usac-preroll-unit-invalid", "whose access unit breaks the syntax"), 1, 1024)
+    out["usac-preroll-dependent"] = ("xHE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.", pre,
+                                     [preroll_unit(inner, [(None, bytes(9)), (None, silent)]) for _ in range(3)],
+                                     ("aac.usac-preroll-dependent", "whose first access unit is not independent"), 1, 1024)
     tw = config([("SCE", {"tw": True})])
     out["usac-time-warped-mdct"] = ("xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.", tw,
                                     [bits_unit([(1, 1), (0, 1), (0, 8), (0, 9), (1, 1), (0x2A5A5A5A5A5A, 48)], TW_ZEROS)] * 3, [], 1, 1024)

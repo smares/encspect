@@ -1,13 +1,13 @@
 {
- "description": "xaac-lpd.m4a whose first access unit's audio pre-roll holds the 21st and 22nd access units of the stream (dependent units, the first of which states Previous Core 1: its first frame starts from a filter that is not in the file) in place of the encoder's own two, by make_usac_fixtures.py --derive: the decoder decodes the pre-roll units and discards their output, so the taint of the first one does not reach the first access unit, whose samples are written, and libxaac's test decoder gives the same samples.",
+ "description": "xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld (decode.preroll-state-unknown).",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",
    "--derive",
-   "xaac-lpd"
+   "xaac-lpd-random-access"
   ]
  },
- "length": 24890,
+ "length": 14053,
  "format": "MP4",
  "boxes": [
   [
@@ -18,7 +18,7 @@
   [
    "moov",
    null,
-   764
+   680
   ],
   [
    "moov/mvhd",
@@ -28,7 +28,7 @@
   [
    "moov/trak",
    null,
-   648
+   564
   ],
   [
    "moov/trak/tkhd",
@@ -38,7 +38,7 @@
   [
    "moov/trak/mdia",
    null,
-   548
+   464
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -53,7 +53,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   463
+   379
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -78,7 +78,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   403
+   319
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -108,7 +108,7 @@
   [
    "moov/trak/mdia/minf/stbl/stsz",
    null,
-   200
+   116
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
@@ -118,7 +118,7 @@
   [
    "mdat",
    null,
-   24102
+   13349
   ]
  ],
  "streams": [
@@ -131,97 +131,13 @@
     "front center"
    ],
    "is_vbr": true,
-   "samples": 92160
+   "samples": 49152
   }
  ],
  "units": [
   [
    null,
-   1566
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
-  ],
-  [
-   null,
-   512
+   1565
   ],
   [
    null,
@@ -318,11 +234,11 @@
  ],
  "fields": {
   "MP4/moov/mvhd/Timescale": "48000 units per second",
-  "MP4/moov/mvhd/Duration": "46080 (0.960 s)",
+  "MP4/moov/mvhd/Duration": "24576 (0.512 s)",
   "MP4/moov/trak/tkhd/Track ID": "1",
-  "MP4/moov/trak/tkhd/Duration": "46080 (0.960 s)",
+  "MP4/moov/trak/tkhd/Duration": "24576 (0.512 s)",
   "MP4/moov/trak/mdia/mdhd/Timescale": "48000 units per second",
-  "MP4/moov/trak/mdia/mdhd/Duration": "46080 (0.960 s)",
+  "MP4/moov/trak/mdia/mdhd/Duration": "24576 (0.512 s)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "1",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "42 (USAC)"

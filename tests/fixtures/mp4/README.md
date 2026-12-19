@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 343.
-- With a manifest: 343, of which without a description: 0.
+- Fixtures: 344.
+- With a manifest: 344, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (309)
+## Origin not recorded (310)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -965,6 +965,9 @@ Back to the [index of the folders](../README.md).
 - [`usac-preroll-config-unreadable.m4a`](usac-preroll-config-unreadable.m4a): MP4; origin not recorded.
   - xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.
   - Alongside: [manifest](usac-preroll-config-unreadable.expected.json), [report](usac-preroll-config-unreadable.report.json), [decode golden](usac-preroll-config-unreadable.decode.json).
+- [`usac-preroll-dependent.m4a`](usac-preroll-dependent.m4a): MP4; origin not recorded.
+  - xHE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.
+  - Alongside: [manifest](usac-preroll-dependent.expected.json), [report](usac-preroll-dependent.report.json), [decode golden](usac-preroll-dependent.decode.json).
 - [`usac-preroll-invalid.m4a`](usac-preroll-invalid.m4a): MP4; origin not recorded.
   - xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.
   - Alongside: [manifest](usac-preroll-invalid.expected.json), [report](usac-preroll-invalid.report.json), [decode golden](usac-preroll-invalid.decode.json).

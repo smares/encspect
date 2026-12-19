@@ -70,9 +70,8 @@ public class UsacLpdWithheldTests
         Assert.Equal(2048, Withheld(data));
     }
 
-    // A frame of the frequency domain core goes by between the tainted frame and a unit with its own lpc0: the taint ends with the frame (23003-3 7.16: the first frame of such a unit
-    // starts from its own filter, and the overlap it takes from the frequency domain core is not the linear prediction domain's), so the unit is not withheld for it (the pack's xHE-AAC files
-    // that held a stretch of 2,048 samples at 63,488 positions after a frame of the other core).
+    // A frame of the frequency domain core goes by between the tainted frame and a unit with its own lpc0: the taint ends with the frame (23003-3 6.2.10.2 and 7.13.3: lpc0 is
+    // transmitted when first_lpd_flag is 1, otherwise it equals the last filter of the frame before), so the unit is not withheld for it (it was, in the pack's `08_xhe_aac-stereo_32k`).
     [Fact]
     public void AFrameOfTheOtherCoreEndsTheTaintOfTheFrameBeforeIt()
     {
@@ -88,20 +87,35 @@ public class UsacLpdWithheldTests
         lpd.Decode(own, ref seed, false, tail, false, output);
         Assert.True(lpd.IsTainted);
 
+        // The frame of the other core that follows takes the lagged samples of a tainted frame as its first, so it is tainted; the taint ends there.
         lpd.Reset();
         lpd.Decode(without, ref seed, false, tail, false, output);
-        lpd.Skip(Lines);
+        Assert.True(lpd.Skip(Lines));
         lpd.Decode(own, ref seed, false, tail, false, output);
         Assert.False(lpd.IsTainted);
+        Assert.False(lpd.Skip(Lines));
     }
 
-    // xaac-lpd-preroll-dependent.m4a: the first access unit's audio pre-roll holds two dependent units, the first of which starts from a filter that is not in the file. The pre-roll units' samples
-    // are discarded, so what depends on that filter is not the first unit's: nothing is withheld (libxaac's test decoder writes the same samples, crosscheck_usac_pcm.py).
+    // xaac-lpd-cut-preroll.m4a: the first access unit's audio pre-roll holds copies of the two units before it, the first stating Previous Core 1, and ends with a linear prediction frame: the first unit
+    // depends on state before the pre-roll (7.13.3), so it is withheld as after a gap, and the report says why.
     [Fact]
-    public void ThePrerollUnitsThatStartFromAnUnknownFilterWithholdNothingOfTheFirstUnit()
+    public void TheFirstUnitAfterAPrerollThatStartsFromAnUnknownFilterIsWithheldWithAFinding()
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-preroll-dependent.m4a"));
-        Assert.Equal(0, Withheld(data, "xaac-lpd-preroll-dependent.m4a"));
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-cut-preroll.m4a"));
+        using var stream = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze("xaac-lpd-cut-preroll.m4a", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
+        Assert.Equal(2048, Withheld(data, "xaac-lpd-cut-preroll.m4a"));
+        Assert.Contains(report.Findings, f => f.Code == "decode.preroll-state-unknown");
+    }
+
+    // usac-preroll-dependent.m4a: an audio pre-roll element whose first unit has usacIndependencyFlag 0 (7.18.2 asks for 1).
+    [Fact]
+    public void ADependentFirstPrerollUnitIsReported()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "usac-preroll-dependent.m4a"));
+        using var stream = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze("usac-preroll-dependent.m4a", stream, new AnalysisOptions());
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-dependent");
     }
 
     private static long Withheld(byte[] data, string name = "usac-lpd-tcx.m4a")

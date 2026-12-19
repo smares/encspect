@@ -33,6 +33,8 @@ CASES = {
     "xaac-esbr-4-1": (["-usac:1", "-ccfl_idx:4", "-br:32000", "-nf:1", "-harmonic_sbr:1"], 2),
     "xaac-lpd": (["-usac:2", "-ccfl_idx:1", "-br:24000"], 1),
     "xaac-lpd-768": (["-usac:2", "-ccfl_idx:0", "-br:24000"], 1),
+    # Random access points every second: the 46th access unit is independent and carries pre-roll units; xaac-lpd-cut-preroll is cut from it.
+    "xaac-lpd-random-access": (["-usac:2", "-ccfl_idx:1", "-br:24000", "-rap:1000"], 1),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
@@ -43,6 +45,9 @@ CASES = {
     # The sample file as it is, with its gain sets and instructions for 8 channels, on a stereo signal: many DRC sets, channel groups and downmix cases that the cut files do not have.
     "xaac-drc-sets": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"], 2),
 }
+
+# The cases whose signal is longer than two seconds: name -> seconds.
+SECONDS = {"xaac-lpd-random-access": 3}
 
 # The cases whose DRC configuration is libxaac's sample file as it stands.
 DRC_UNCUT = {"xaac-drc-sets"}
@@ -179,14 +184,26 @@ PVC_MODE_3 = {
 }
 
 
-# The file whose first access unit's audio pre-roll holds two dependent units of the stream instead of the encoder's own two (an independent one and one that follows it): name -> (the
-# committed file, the first of the two units taken, the samples of its access units' timing frame, its channels). The encoder's pre-roll starts with an independent unit, whose first frame
-# of the linear prediction domain core carries its own filter; a pre-roll that starts mid-stream, as other encoders write it, starts with a unit whose first frame states that its core was
-# linear prediction before it (Previous Core 1), so the filter it starts from is not in the file and the decoder cannot know it (docs/design/usac.md, "As built: LPD b"). The units are
-# 512 bytes in this file, as the two they replace, so their bits are written over the old ones at the offsets the analyzer's walk shows (the first unit's data at bit 215 of the access unit, the second's at bit 4,327).
-PREROLL_DEPENDENT = {
-    "xaac-lpd-preroll-dependent": ("xaac-lpd", 20, 1024, 1),
+# The cut file: name -> (the committed file, its independent access unit that carries pre-roll units, the samples of its access units' timing frame, its channels). The pre-roll units of
+# that unit are replaced by copies of the two units before it (as the pre-roll of the pack's xHE-AAC files is: bit for bit the units before the point), and the file starts there. The
+# decode of the whole stream with that pre-roll is the reference of what the cut decode gets from the state before the pre-roll (docs/design/usac.md, "Withheld after a gap, per tool"). The
+# units are 512 bytes in this file, as the two they replace, so their bits are written over the old ones at the offsets the analyzer's walk shows (the first unit's data at bit 215 of the
+# access unit, the second's at bit 4,327). The first of the two is a dependent unit, which the pre-roll of ISO/IEC 23003-3 7.18.2 may not start with: `aac.usac-preroll-dependent`.
+CUT_PREROLL = {
+    "xaac-lpd-cut-preroll": ("xaac-lpd-random-access", 45, 1024, 1),
 }
+
+
+def preroll_copies(units, at):
+    """The access units with the pre-roll units of unit `at` replaced by copies of units at - 2 and at - 1."""
+    bits = "".join(f"{byte:08b}" for byte in units[at])
+    assert len(units[at - 2]) == len(units[at - 1]) == 512
+    assert bits[199:215] == bits[4311:4327] == f"{512:016b}"
+    for position, unit in ((215, units[at - 2]), (4327, units[at - 1])):
+        bits = bits[:position] + "".join(f"{byte:08b}" for byte in unit) + bits[position + 4096:]
+    units = list(units)
+    units[at] = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+    return units
 
 
 def read_units(path):
@@ -299,30 +316,13 @@ def encode(encoder, wav, options, directory, channels=2, cut=True):
 def derive(out):
     """Writes the files of DERIVED from the committed ones in out."""
     for name, (source, preprocessing_bits, temp_shape_bits, channels) in DERIVED.items():
-        data = (out / f"{source}.m4a").read_bytes()
-        stsz = data.index(b"stsz") + 8
-        count = struct.unpack(">I", data[stsz + 4:stsz + 8])[0]
-        sizes = struct.unpack(f">{count}I", data[stsz + 8:stsz + 8 + 4 * count])
-        at = data.index(b"mdat") + 4
-        units = []
-        for size in sizes:
-            units.append(data[at:at + size])
-            at += size
-        descriptor_at = data.index(b"\x05\x80\x80\x80") + 4
-        config = data[descriptor_at + 1:descriptor_at + 1 + data[descriptor_at]]
-        (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
-        print(f"{name}: {count} access units")
-    for name, (source, first, frame, channels) in PREROLL_DEPENDENT.items():
         config, units = read_units(out / f"{source}.m4a")
-        assert len(units[first]) == len(units[first + 1]) == 512 and len(units[1]) == 512
-        bits = "".join(f"{byte:08b}" for byte in units[0])
-        # The access unit's own audio pre-roll element must be the two units of 512 bytes this overwrites: the length fields before them state 512.
-        assert bits[199:215] == bits[4311:4327] == f"{512:016b}"
-        for at, unit in ((215, units[first]), (4327, units[first + 1])):
-            bits = bits[:at] + "".join(f"{byte:08b}" for byte in unit) + bits[at + 4096:]
-        units[0] = bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
-        (out / f"{name}.m4a").write_bytes(mp4(config, units, 48000, frame, channels))
+        (out / f"{name}.m4a").write_bytes(mp4(config, patch_tools(units, preprocessing_bits, temp_shape_bits), 48000, 2048, channels))
         print(f"{name}: {len(units)} access units")
+    for name, (source, at, frame, channels) in CUT_PREROLL.items():
+        config, units = read_units(out / f"{source}.m4a")
+        (out / f"{name}.m4a").write_bytes(mp4(config, preroll_copies(units, at)[at:], 48000, frame, channels))
+        print(f"{name}: {len(units) - at} access units")
     for name, (source, number, at, channels) in PVC_MODE_3.items():
         data = (out / f"{source}.m4a").read_bytes()
         stsz = data.index(b"stsz") + 8
@@ -345,7 +345,7 @@ def derive(out):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--derive", action="store_true", help="write the files derived from committed ones (xaac-esbr-tools) instead of encoding")
+    parser.add_argument("--derive", action="store_true", help="write the files derived from committed ones (xaac-esbr-tools, xaac-lpd-cut-preroll, ...) instead of encoding")
     parser.add_argument("--out", default=str(HERE.parents[1] / "tests/fixtures/aac"))
     parser.add_argument("--encoder")
     parser.add_argument("only", nargs="*")
@@ -361,9 +361,10 @@ def main():
         for name, (options, channels) in CASES.items():
             if args.only and name not in args.only:
                 continue
-            wav = directory / f"{channels}.wav"
+            seconds = SECONDS.get(name, 2)
+            wav = directory / f"{channels}-{seconds}.wav"
             if not wav.exists():
-                signal(wav, channels)
+                signal(wav, channels, seconds)
             config, units = encode(pathlib.Path(args.encoder).resolve(), wav, options, directory, channels, name not in DRC_UNCUT)
             index = (config[1] >> 4) if False else None
             rate = 48000

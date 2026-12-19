@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 99.
-- With a manifest: 99, of which without a description: 0.
+- Fixtures: 100.
+- With a manifest: 100, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (99)
+## Written by an encoder (100)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -301,9 +301,12 @@ Back to the [index of the folders](../README.md).
 - [`xaac-lpd-768.m4a`](xaac-lpd-768.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:0 -br:24000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:0 -br:24000 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-lpd-768.expected.json), [report](xaac-lpd-768.report.json), [decode golden](xaac-lpd-768.decode.json).
-- [`xaac-lpd-preroll-dependent.m4a`](xaac-lpd-preroll-dependent.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-lpd`.
-  - xaac-lpd.m4a whose first access unit's audio pre-roll holds the 21st and 22nd access units of the stream (dependent units, the first of which states Previous Core 1: its first frame starts from a filter that is not in the file) in place of the encoder's own two, by make_usac_fixtures.py --derive: the decoder decodes the pre-roll units and discards their output, so the taint of the first one does not reach the first access unit, whose samples are written, and libxaac's test decoder gives the same samples.
-  - Alongside: [manifest](xaac-lpd-preroll-dependent.expected.json).
+- [`xaac-lpd-cut-preroll.m4a`](xaac-lpd-cut-preroll.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-lpd-random-access`.
+  - xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld (decode.preroll-state-unknown).
+  - Alongside: [manifest](xaac-lpd-cut-preroll.expected.json), [report](xaac-lpd-cut-preroll.report.json), [decode golden](xaac-lpd-cut-preroll.decode.json).
+- [`xaac-lpd-random-access.m4a`](xaac-lpd-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000`.
+  - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000 on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.
+  - Alongside: [manifest](xaac-lpd-random-access.expected.json), [report](xaac-lpd-random-access.report.json), [decode golden](xaac-lpd-random-access.decode.json).
 - [`xaac-mps212.m4a`](xaac-mps212.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json), [decode golden](xaac-mps212.decode.json).

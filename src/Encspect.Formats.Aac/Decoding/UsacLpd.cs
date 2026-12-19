@@ -172,8 +172,14 @@ internal sealed class UsacLpd
         _carry = 0;
     }
 
-    // A frame of the frequency domain core went by: the samples a filter that was not known tainted lie behind it, and the next linear prediction domain frame starts from its own filter or the previous one's.
-    public void Skip(int lines) => _carry = Math.Max(_carry - lines, 0);
+    // A frame of the frequency domain core went by after the last frame of this core. Returns whether the tainted samples that lag out of the last frame (the carry beyond half a frame) are the start of that frame's output: it takes its first samples
+    // from this core's tail (7.13.3, 7.16). The taint ends after that frame; the next unit with its own lpc0 starts from its own filter.
+    public bool Skip(int lines)
+    {
+        bool reaches = _carry > _lines / 2;
+        _carry = Math.Max(_carry - lines, 0);
+        return reaches;
+    }
 
     // Whether the frame is a unit of TCX frames only.
     public static bool IsTcxOnly(ReadOnlySpan<int> slot)
