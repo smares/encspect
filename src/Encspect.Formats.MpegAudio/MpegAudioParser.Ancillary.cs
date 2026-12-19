@@ -33,6 +33,10 @@ public sealed partial class MpegAudioParser
             {
                 scan.Add(entry, i);
             }
+            else if (!entry.IsZeroBytes)
+            {
+                scan.Resync();
+            }
         }
 
         scan.Close();
@@ -78,6 +82,11 @@ public sealed partial class MpegAudioParser
         if (name is not null)
         {
             Node node = new("Enhancement", start, length, name) { Description = Explain.Enhancement, Topic = name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            if (region.Enhancement is null)
+            {
+                region.EnhancementLeftOut = stream.LeftOut;
+            }
+
             node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
             if (region.Enhancement is null)
@@ -135,6 +144,9 @@ public sealed partial class MpegAudioParser
 
         public int Segments { get; set; }
 
+        // The frames whose segments the signature leaves out because the analyzer knows them damaged (R2).
+        public int LeftOut { get; set; }
+
         public long Bytes { get; set; }
 
         // The signature of R2 and R3.
@@ -184,6 +196,8 @@ public sealed partial class MpegAudioParser
         private bool _hasPrevious;
         private bool _previousIsFirst;
         private bool _previousIsTruncated;
+        private bool _previousIsDamaged;
+        private bool _afterResync;
 
         public List<StreamAncillary> Streams { get; } = [];
 
@@ -202,6 +216,9 @@ public sealed partial class MpegAudioParser
         public long SmallestSegment { get; private set; }
 
         public long LargestSegment { get; private set; }
+
+        // Bytes that are not a frame (and no zero fill) lie between the last frame and the next.
+        public void Resync() => _afterResync = true;
 
         public void Add(in Entry entry, int index)
         {
@@ -255,6 +272,15 @@ public sealed partial class MpegAudioParser
             stream.First ??= entry;
             long begin = start - entry.MainDataBegin;
             long end = begin + entry.MainDataLength;
+            // Damage the analyzer knows (R2): a failed CRC, a cut frame, a frame after a resync, and main data that begin before the stream or run into the previous
+            // frame's ancillary data.
+            bool isDamaged = entry.FailsCrc || entry.IsTruncated || _afterResync
+                || (_hasPrevious && (begin < 0 || (_previousEnd is { } before && before > begin)));
+            _afterResync = false;
+            if (isDamaged)
+            {
+                stream.LeftOut++;
+            }
             if (stream.Pro is { } pro)
             {
                 MarkOverlap(pro, begin);
@@ -269,10 +295,11 @@ public sealed partial class MpegAudioParser
             // after it.
             if (_hasPrevious && _previousEnd is { } previousEnd && begin >= 0 && previousEnd <= begin)
             {
-                Segment(previousEnd, begin, !_previousIsTruncated);
+                Segment(previousEnd, begin, !_previousIsTruncated, _previousIsDamaged || isDamaged);
             }
 
             _hasPrevious = true;
+            _previousIsDamaged = isDamaged;
             _previousIsFirst = entry.Offset == stream.First.Value.Offset;
             _previousIsTruncated = entry.IsTruncated;
             _previousEnd = begin >= 0 && end <= _position ? end : null;
@@ -290,8 +317,10 @@ public sealed partial class MpegAudioParser
 
             if (_hasPrevious && _previousEnd is { } previousEnd)
             {
-                Segment(previousEnd, _position, !_previousIsTruncated);
+                Segment(previousEnd, _position, !_previousIsTruncated, _previousIsDamaged);
             }
+
+            _afterResync = false;
 
             _areas.Clear();
             _stream = null;
@@ -303,7 +332,8 @@ public sealed partial class MpegAudioParser
         // One segment of the reservoir: the signature (R2), the Original File Length block of the
         // first frame's segment (R3) and the counts (R1, R5); isCounted is false for the segment
         // of a truncated frame, which R5 leaves out of the statistics.
-        private void Segment(long from, long to, bool isCounted)
+        // A segment next to a damaged frame is counted in the bytes but not in the signature (R2).
+        private void Segment(long from, long to, bool isCounted, bool isLeftOut)
         {
             if (to < from || _stream is not { } stream)
             {
@@ -311,7 +341,6 @@ public sealed partial class MpegAudioParser
             }
 
             int length = (int)(to - from);
-            stream.Segments++;
             stream.Bytes += length;
             Bytes += length;
             LastSegmentBytes = length;
@@ -325,6 +354,12 @@ public sealed partial class MpegAudioParser
                 }
             }
 
+            if (isLeftOut)
+            {
+                return;
+            }
+
+            stream.Segments++;
             byte[] signature = stream.Signature;
             if (length == 0)
             {

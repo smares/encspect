@@ -549,7 +549,7 @@ public sealed partial class MpegAudioParser
                 "mp3PRO" => "mp3PRO encoder",
                 _ => "Fraunhofer",
             };
-            return Encoder(name, "Medium", [.. context.AncillaryEvidence]);
+            return Encoder(name, context.Region.EnhancementLeftOut > 0 ? "Low" : "Medium", [.. context.AncillaryEvidence]);
         }
 
         return context.Signature is { } signature ? Encoder(SignatureName(signature), "Low", context.Ancillary!) : TraitEncoder(context.Region);
@@ -639,7 +639,9 @@ public sealed partial class MpegAudioParser
                 : null;
             if (region.Enhancement is { } enhanced)
             {
-                AncillaryEvidence.Add(Evidence(enhanced, $"{enhanced.Value} signature in the ancillary data of every frame"));
+                AncillaryEvidence.Add(Evidence(enhanced, region.EnhancementLeftOut == 0
+                    ? $"{enhanced.Value} signature in the ancillary data of every frame"
+                    : $"{enhanced.Value} signature in the ancillary data of every frame but the {Counts.Of(region.EnhancementLeftOut, "frame", "frames")} left out as damaged"));
             }
 
             if (region.Ofl is { } ofl)
