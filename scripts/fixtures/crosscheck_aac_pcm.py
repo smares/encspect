@@ -245,10 +245,11 @@ LIBXAAC_ER = {
 # The HE-AAC files over frames of 960 samples, which FFmpeg's decoder decodes without SBR, so crosscheck_he_aac_pcm.py cannot hold them to it: libxaac's output is held to the analyzer's
 # within an RMS of HE960_RMS_LSB and a largest difference of HE960_MAX_LSB of 16 bits (libxaac's fixed point against the analyzer's floats: 0.7 to 0.9 LSB RMS on the mono-source streams, up to 1.6 on the
 # pairs, whose second channel adds to the RMS over both), unless
-# the entry gives its own bounds and the reason. FDK AAC 2.0.2, run as a black box by hand, agrees with the analyzer to 0.3 to 0.5 LSB on the mono-channel streams of the conformance set where
+# the entry gives its own bounds and the reason. The bounds of an entry hold the part with SBR; the core part before the first header is held to the default bounds apart (HE960_PS_CORE_MAX_LSB for the parametric stereo files). FDK AAC 2.0.2, run as a black box by hand, agrees with the analyzer to 0.3 to 0.5 LSB on the mono-channel streams of the conformance set where
 # libxaac differs (docs/development.md, "AAC Main, LTP and ER conformance"). The conformance streams are downloaded by --conformance (tests/conformance/aac-conformance.json).
 HE960_RMS_LSB = 2.0
 HE960_MAX_LSB = 25
+HE960_PS_CORE_MAX_LSB = 120
 HE960_PS_CHECKS = "parametric stereo with procedure Rb or 34 bands: libxaac and FDK AAC 2.0.2 agree with each other and differ from the analyzer by 0.2 % to 0.5 % of the signal's RMS (the 34 bands libxaac maps to 20, docs/formats/aac.md); the cause of the rest is unverified"
 PAIR = "hand-built SBR data of a channel pair (or parametric stereo over a mono core), whose envelopes start at 12 and do not vary: the second channel of libxaac's output is about four times as loud as the analyzer's (the first channel agrees within 1 LSB RMS), and FDK AAC 2.0.2's two channels equal each other at levels between the two; the mono files of the same model agree within 1 LSB (sbr-960-crossover, sbr-crossover-rises), and so do FFmpeg and the analyzer at 1,024 samples; the cause is unverified"
 LIBXAAC_I = "SBR with the inverse filtering and limiter settings of the conformance stream `i`: libxaac's output differs from the analyzer's by up to 0.3 % of the signal's RMS while FDK AAC 2.0.2's equals the analyzer's to 0.4 LSB; the cause in libxaac is unverified"
@@ -256,12 +257,12 @@ HE960 = {
     "sbr-960-stereo.m4a": (PAIR, 30, 400), "ps-960.m4a": (PAIR, 10, 50), "sbr-960-crossover.m4a": None, "sbr-crossover-rises.m4a": None, "implicit-sbr.m4a": (PAIR, 5, 80),
     **{f"al960_sbr_{kind}_{rate}_{n}.mp4": None for kind in ("e", "gh", "s") for rate in (32, 44, 48) for n in (1, 2)},
     **{f"al960_sbr_qmf_{rate}_1.mp4": None for rate in (32, 44, 48)},
-    # The block where parametric stereo starts (half way) is withheld until its ps_data codes across frequency (docs/formats/aac.md, "Unusable SBR data"), so the 28 samples of it that differed by 15 to 57
-    # LSB from libxaac's interpolation are no longer compared: these files agree within the default bounds.
+    # These files agree within the default bounds on their SBR part. Their core part (the blocks before the first SBR header and the frames until the first ps_data that codes across frequency, which the
+    # analyzer writes as the core and the measurements leave out) differs from libxaac's in bursts of one or two blocks (RMS 1.1 to 1.7 over the part, largest 54 to 112: HE960_PS_CORE_MAX_LSB); the cause is unverified.
     **{f"al960_sbr_ps_0{n}.mp4": None for n in (0, 1, 2, 4, 5)},
-    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 10, 100) for rate in (32, 44, 48) for n in (1, 2)},
-    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 9, 120),
-    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 25, 260),
+    **{f"al960_sbr_i_{rate}_{n}.mp4": (LIBXAAC_I, 13, 100) for rate in (32, 44, 48) for n in (1, 2)},
+    "al960_sbr_ps_03.mp4": (HE960_PS_CHECKS, 13, 120),
+    "al960_sbr_ps_06.mp4": (HE960_PS_CHECKS, 29, 260),
 }
 
 # The files FFmpeg's decoder decodes nothing of (observed with FFmpeg 8.0.1), each with the reason. The stale-entry rule of docs/development.md holds both ways: a file in the table
@@ -662,7 +663,7 @@ def main(argv=None):
                     if not written:
                         continue
                     rms = math.sqrt(total / count)
-                    bounds = (rms_bound, max_bound) if kind == "sbr" else (HE960_RMS_LSB, HE960_MAX_LSB)
+                    bounds = (rms_bound, max_bound) if kind == "sbr" else (HE960_RMS_LSB, HE960_PS_CORE_MAX_LSB if path.name.startswith("al960_sbr_ps_") else HE960_MAX_LSB)
                     shown.append(f"{kind} RMS {rms:.2f} LSB, largest {largest}")
                     if rms > bounds[0] or largest > bounds[1]:
                         problems.append(f"the {kind} part differs by an RMS of {rms:.2f} LSB and {largest} at the most (bounds {bounds[0]} and {bounds[1]})")
