@@ -107,7 +107,7 @@ public class MpegAncillaryStreamTests
         Assert.Equal("Fraunhofer mp3PRO encoder", stream.Encoder);
         Assert.Equal(Confidence.High, stream.EncoderConfidence);
         Node encoder = Descendants(report.Root).Single(c => c.Name == "Encoder");
-        Assert.Contains(encoder.Children, c => c.Name == "Evidence" && c.Value!.ToString()!.Contains("signature in the ancillary data of every frame", StringComparison.Ordinal));
+        Assert.Contains(encoder.Children, c => c.Name == "Evidence" && c.Value!.ToString() == "mp3PRO signature in the ancillary data of every frame");
         Assert.DoesNotContain(encoder.Children, c => c.Name == "Evidence" && c.Value!.ToString()!.Contains("left out", StringComparison.Ordinal));
     }
 
