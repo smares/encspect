@@ -576,7 +576,7 @@ def description(command, name=None):
                 "the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.")
     if command[0] == "xaacenc" and name == "xaac-switched-random-access":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "
-                "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax (not investigated); the encoder's output differs from run to run, so this file is committed and the two "
+                "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax because the encoder cuts it off: its length field states the size of the frame it re-encodes, and the independently coded unit needs more (ISO/IEC 23003-3 Table 71 and 7.18.2, where AccessUnit() is the whole access unit of auLen bytes); the encoder's output differs from run to run, so this file is committed and the two "
                 "xaac-switched-cut-preroll files derive from it.")
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll":
         return ("xaac-switched-random-access.m4a cut at its 46th access unit with the pre-roll rebuilt from its access units 44 (a linear prediction unit stating Previous Core 1), 3 (a frequency domain "
