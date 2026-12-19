@@ -1,12 +1,12 @@
 {
- "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame 79) cut after 100 of its 209 bytes, and the first two bytes of the ancillary data of frame 78 (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame 79) cut after 100 of its 209 bytes, and the first two bytes of its ancillary data (the mp3PRO signature and the start of its element, which lie in the frame before it) set to zero: the analyzer leaves the cut frame's segment out of the signature, finds mp3PRO in the others and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the first 80 frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed.",
+  "note": "Not an encoder's output: the first 80 frames of the source file with the last frame cut short and the signature bytes of its ancillary data zeroed.",
   "changes": [
-   "frame 78 (counting from 0): the first two bytes of its ancillary data set to zero",
+   "frame 79 (counting from 0): the first two bytes of its ancillary data, at 0x442e and 0x442f in the file, set to zero",
    "frame 79: cut after its first 100 bytes, the end of the file"
   ]
  },

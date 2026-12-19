@@ -412,22 +412,24 @@ def main():
         description = (f"The first {count} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {core_frame} stored and wrong "
                        "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). " + tail)
         write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder, confidence="Low"))
-    # The last frame cut short and the signature bytes of the frame before it zeroed: the analyzer leaves the cut frame out and the segment before it, which its main data begin bounds,
-    # and finds the signature in the others, where mp3guessenc, which ANDs every segment into its signature, finds none.
+    # The last frame cut short and the first two bytes of its ancillary data zeroed: they lie before the cut, in the frame before it (the frame's main data begin 79 bytes back), and the analyzer
+    # leaves the cut frame's segment out of the signature (its side information is intact, so the segment before it stays in) and finds the signature in the others, where mp3guessenc,
+    # which ANDs every segment into its signature, finds none.
     source = truncated(SOURCE)
     source_frames = pro.frames_of(source)
     data = bytearray(source)
-    positions = pro.segments_of(source, source_frames)[CUT_FRAME - 1]["positions"]
+    positions = pro.segments_of(source, source_frames)[CUT_FRAME]["positions"]
+    assert max(positions[:2]) < source_frames[CUT_FRAME][0] + CUT_BYTES
     data[positions[0]] = 0
     data[positions[1]] = 0
     data = bytes(data[: source_frames[CUT_FRAME][0] + CUT_BYTES])
     frames = source_frames[:CUT_FRAME + 1]
-    change = [f"frame {CUT_FRAME - 1} (counting from 0): the first two bytes of its ancillary data set to zero", f"frame {CUT_FRAME}: cut after its first {CUT_BYTES} bytes, the end of the file"]
+    change = [f"frame {CUT_FRAME} (counting from 0): the first two bytes of its ancillary data, at {positions[0]:#x} and {positions[1]:#x} in the file, set to zero", f"frame {CUT_FRAME}: cut after its first {CUT_BYTES} bytes, the end of the file"]
     description = (f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame {CUT_FRAME}) cut after {CUT_BYTES} of its {source_frames[CUT_FRAME][1]} bytes, "
-                   f"and the first two bytes of the ancillary data of frame {CUT_FRAME - 1} (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, "
-                   "finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
+                   f"and the first two bytes of its ancillary data (the mp3PRO signature and the start of its element, which lie in the frame before it) set to zero: the analyzer leaves the cut frame's segment out of the signature, "
+                   "finds mp3PRO in the others and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
     write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", ["mpeg-audio.frame-truncated"], True, confidence="Low", cut_last=True,
-                                                          note=f"Not an encoder's output: the first {FRAMES} frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed."))
+                                                          note=f"Not an encoder's output: the first {FRAMES} frames of the source file with the last frame cut short and the signature bytes of its ancillary data zeroed."))
     # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
     # available, in the middle of a stream), and the decoder opens the span of a gap.
     source = truncated(SOURCE, DROPPED_FRAMES + 1)

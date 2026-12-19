@@ -1187,7 +1187,7 @@ ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM code
 UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
 # Fixtures whose mp3PRO signature the analyzer finds and mp3guessenc misses on purpose: the analyzer leaves out the frames it knows are damaged (docs/formats/mpeg-audio.md, R2), mp3guessenc ANDs every segment.
 MP3GUESSENC_MISSES_SIGNATURE = {
-    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the segment of the frame before it, which the cut frame's main data begin bound, has its signature bytes zeroed",
+    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the first two bytes of its ancillary data, which the analyzer leaves out of the signature as the cut frame's segment, are zeroed",
 }
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
 ENCSPOT_ENCODER_DIFFERENCES = {

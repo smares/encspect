@@ -885,7 +885,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "mp3PRO signature in the ancillary data of every frame but the 1 frame left out as damaged",
+                  "value": "mp3PRO signature in the ancillary data of every frame but the one left out as damaged",
                   "offset": 1024,
                   "length": 16509
                 }
@@ -915,10 +915,10 @@
             },
             {
               "name": "SBR Elements",
-              "value": 78,
+              "value": 79,
               "unit": "elements",
               "offset": 1048,
-              "length": 16023,
+              "length": 16241,
               "children": [
                 {
                   "name": "SBR Element",
@@ -14971,6 +14971,174 @@
                       "length": 9
                     }
                   ]
+                },
+                {
+                  "name": "SBR Element",
+                  "value": 9,
+                  "unit": "bytes",
+                  "offset": 17280,
+                  "length": 9,
+                  "children": [
+                    {
+                      "name": "HasSbrHeader",
+                      "value": false,
+                      "offset": 17280,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsMonoElement",
+                      "value": false,
+                      "offset": 17280,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 9,
+                      "unit": "bytes",
+                      "offset": 17280,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "SBR CRC",
+                      "value": 70,
+                      "offset": 17281,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "SBR Data",
+                      "value": 52,
+                      "unit": "bits",
+                      "offset": 17282,
+                      "length": 7,
+                      "bitOffset": 4,
+                      "bitLength": 52,
+                      "children": [
+                        {
+                          "name": "Continuity Bit",
+                          "value": true,
+                          "offset": 17282,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsCoupled",
+                          "value": true,
+                          "offset": 17282,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "SBR Grid 1",
+                          "value": "FIXFIX, 1 envelope, borders 0 18 (QMF slots), pointer 0",
+                          "offset": 17282,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Delta Coding Directions",
+                          "value": 4,
+                          "unit": "bits",
+                          "offset": 17283,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Inverse Filtering",
+                          "value": "Inverse filtering mode 2",
+                          "offset": 17283,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Frame Field",
+                          "value": 2,
+                          "offset": 17284,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Envelope Data 1",
+                          "value": 20,
+                          "unit": "bits",
+                          "offset": 17284,
+                          "length": 3,
+                          "bitOffset": 3,
+                          "bitLength": 20
+                        },
+                        {
+                          "name": "Noise Floor Data 1",
+                          "value": 2,
+                          "unit": "bits",
+                          "offset": 17286,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Envelope Data 2",
+                          "value": 10,
+                          "unit": "bits",
+                          "offset": 17287,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 10
+                        },
+                        {
+                          "name": "Noise Floor Data 2",
+                          "value": 2,
+                          "unit": "bits",
+                          "offset": 17288,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Slot-Coded Block 1",
+                          "value": "absent",
+                          "offset": 17288,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Slot-Coded Block 2",
+                          "value": "absent",
+                          "offset": 17288,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Extended Data 1",
+                          "value": "absent",
+                          "offset": 17288,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SBR Decision",
+                      "value": "Decoded",
+                      "offset": 17280,
+                      "length": 9
+                    }
+                  ]
                 }
               ]
             },
@@ -15381,13 +15549,13 @@
                 },
                 {
                   "name": "SBR",
-                  "value": "78 frames",
+                  "value": "79 frames",
                   "offset": 1024,
                   "length": 16609,
                   "children": [
                     {
                       "name": "SBR Frames",
-                      "value": 78,
+                      "value": 79,
                       "unit": "frames",
                       "offset": 1024,
                       "length": 16609
@@ -15401,21 +15569,14 @@
                     },
                     {
                       "name": "Verified SBR Checksums",
-                      "value": 78,
+                      "value": 79,
                       "unit": "elements",
                       "offset": 1024,
                       "length": 16609
                     },
                     {
-                      "name": "Flush Frames",
-                      "value": 1,
-                      "unit": "frames",
-                      "offset": 1024,
-                      "length": 16609
-                    },
-                    {
                       "name": "SBR Data Rate",
-                      "value": "2562 bit/s (4.0% of the stream's bits)",
+                      "value": "2597 bit/s (4.1% of the stream's bits)",
                       "offset": 1024,
                       "length": 16609
                     },
@@ -15519,14 +15680,14 @@
                     },
                     {
                       "name": "SBR Frame Classes",
-                      "value": 156,
+                      "value": 158,
                       "unit": "SBR channel",
                       "offset": 1024,
                       "length": 16609,
                       "children": [
                         {
                           "name": "FIXFIX",
-                          "value": "156 (100.0%)",
+                          "value": "158 (100.0%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -15534,14 +15695,14 @@
                     },
                     {
                       "name": "SBR Envelopes",
-                      "value": 156,
+                      "value": 158,
                       "unit": "SBR channel",
                       "offset": 1024,
                       "length": 16609,
                       "children": [
                         {
                           "name": "1 envelope",
-                          "value": "156 (100.0%)",
+                          "value": "158 (100.0%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -15549,14 +15710,14 @@
                     },
                     {
                       "name": "SBR Inverse Filtering",
-                      "value": 156,
+                      "value": 158,
                       "unit": "SBR channel",
                       "offset": 1024,
                       "length": 16609,
                       "children": [
                         {
                           "name": "Inverse filtering mode 0",
-                          "value": "46 (29.5%)",
+                          "value": "46 (29.1%)",
                           "offset": 1024,
                           "length": 16609
                         },
@@ -15568,7 +15729,7 @@
                         },
                         {
                           "name": "Inverse filtering mode 2",
-                          "value": "108 (69.2%)",
+                          "value": "110 (69.6%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -15576,14 +15737,14 @@
                     },
                     {
                       "name": "Slot-Coded Blocks",
-                      "value": 156,
+                      "value": 158,
                       "unit": "SBR channel",
                       "offset": 1024,
                       "length": 16609,
                       "children": [
                         {
                           "name": "Without slot-coded block",
-                          "value": "156 (100.0%)",
+                          "value": "158 (100.0%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -15591,14 +15752,14 @@
                     },
                     {
                       "name": "SBR Coupling",
-                      "value": 78,
+                      "value": 79,
                       "unit": "SBR frame",
                       "offset": 1024,
                       "length": 16609,
                       "children": [
                         {
                           "name": "Coupled",
-                          "value": "78 (100.0%)",
+                          "value": "79 (100.0%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -15606,7 +15767,7 @@
                     },
                     {
                       "name": "SBR Delta Coding",
-                      "value": "144 of 156 envelopes (92.3%)",
+                      "value": "145 of 158 envelopes (91.8%)",
                       "offset": 1024,
                       "length": 16609
                     },
@@ -15618,13 +15779,7 @@
                       "children": [
                         {
                           "name": "Decoded",
-                          "value": "78 frames (98.7%)",
-                          "offset": 1024,
-                          "length": 16609
-                        },
-                        {
-                          "name": "Off",
-                          "value": "1 frame (1.3%)",
+                          "value": "79 frames (100.0%)",
                           "offset": 1024,
                           "length": 16609
                         }
@@ -44202,8 +44357,8 @@
               "name": "SBR CRC-7",
               "covers": "codedData",
               "coversAllAudio": false,
-              "stored": 78,
-              "checked": 78,
+              "stored": 79,
+              "checked": 79,
               "failed": 0
             }
           ]
@@ -45218,7 +45373,8 @@
               16488,
               16697,
               16906,
-              17115
+              17115,
+              17324
             ],
             "values": [
               13,
@@ -45298,6 +45454,7 @@
               8,
               8,
               13,
+              9,
               9
             ]
           },
@@ -45402,9 +45559,11 @@
               16488,
               16697,
               16906,
-              17115
+              17115,
+              17324
             ],
             "values": [
+              8613,
               8613,
               8613,
               8613,
@@ -45569,9 +45728,11 @@
               16488,
               16697,
               16906,
-              17115
+              17115,
+              17324
             ],
             "values": [
+              16192,
               16192,
               16192,
               16192,
@@ -45739,7 +45900,8 @@
               16488,
               16697,
               16906,
-              17115
+              17115,
+              17324
             ],
             "values": [
               0,
@@ -45819,6 +45981,7 @@
               100,
               100,
               0,
+              50,
               50
             ]
           },
@@ -46438,7 +46601,7 @@
             "categories": [
               {
                 "name": "Decoded",
-                "count": 78
+                "count": 79
               },
               {
                 "name": "Re-bordered",
@@ -46446,7 +46609,7 @@
               },
               {
                 "name": "Off",
-                "count": 1
+                "count": 0
               },
               {
                 "name": "Lost",
@@ -46458,11 +46621,7 @@
             "runs": [
               [
                 0,
-                78
-              ],
-              [
-                2,
-                1
+                79
               ]
             ],
             "seconds": [
@@ -46477,7 +46636,7 @@
             "categories": [
               {
                 "name": "FIXFIX",
-                "count": 156
+                "count": 158
               },
               {
                 "name": "FIXVAR",
@@ -46492,22 +46651,18 @@
                 "count": 0
               }
             ],
-            "total": 156,
+            "total": 158,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 2,
-                78
-              ],
-              [
-                0,
-                1
+                79
               ]
             ],
             "runs": [
               [
                 0,
-                156
+                158
               ]
             ],
             "seconds": [
@@ -46522,7 +46677,7 @@
             "categories": [
               {
                 "name": "1 envelope",
-                "count": 156
+                "count": 158
               },
               {
                 "name": "2 envelopes",
@@ -46537,22 +46692,18 @@
                 "count": 0
               }
             ],
-            "total": 156,
+            "total": 158,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 2,
-                78
-              ],
-              [
-                0,
-                1
+                79
               ]
             ],
             "runs": [
               [
                 0,
-                156
+                158
               ]
             ],
             "seconds": [
@@ -46575,23 +46726,19 @@
               },
               {
                 "name": "Inverse filtering mode 2",
-                "count": 108
+                "count": 110
               },
               {
                 "name": "Inverse filtering mode 3",
                 "count": 0
               }
             ],
-            "total": 156,
+            "total": 158,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 2,
-                78
-              ],
-              [
-                0,
-                1
+                79
               ]
             ],
             "runs": [
@@ -46605,7 +46752,7 @@
               ],
               [
                 2,
-                108
+                110
               ]
             ],
             "seconds": [
@@ -46624,25 +46771,21 @@
               },
               {
                 "name": "Without slot-coded block",
-                "count": 156
+                "count": 158
               }
             ],
-            "total": 156,
+            "total": 158,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 2,
-                78
-              ],
-              [
-                0,
-                1
+                79
               ]
             ],
             "runs": [
               [
                 1,
-                156
+                158
               ]
             ],
             "seconds": [
@@ -46657,23 +46800,19 @@
             "categories": [
               {
                 "name": "Coupled",
-                "count": 78
+                "count": 79
               },
               {
                 "name": "Uncoupled",
                 "count": 0
               }
             ],
-            "total": 78,
+            "total": 79,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                78
-              ],
-              [
-                null,
-                1
+                79
               ]
             ],
             "seconds": [
