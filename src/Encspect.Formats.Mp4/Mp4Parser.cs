@@ -12,13 +12,53 @@ namespace Encspect.Formats.Mp4;
 // codec reads its samples.
 public sealed partial class Mp4Parser : IFormatParser
 {
-    // Boxes ISO/IEC 14496-12 and QuickTime place at the top level, and the only ones a run of
-    // top-level boxes is followed through: anything else ends it, so a trailing tag is never taken
-    // for a box.
+    // Boxes ISO/IEC 14496-12 and QuickTime place at the top level: a run of top-level boxes is followed through these and, by IsTopLevelBox, through boxes of a
+    // type the parser does not know at all. Any other box ends it, so a trailing tag is never taken for a box and a known box out of place is not read as one.
     private static readonly HashSet<string> TopLevel =
     [
         "ftyp", "styp", "moov", "mdat", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
     ];
+
+    // A top-level box of a type the parser does not know at all (Explain.Box has no description of it) is skipped by its size, as ISO/IEC 14496-12 4.2 has a reader do. It counts
+    // as a box of the run when its type is four printable characters, its size is not 0 and fits the data, and it ends exactly at the end of the data or
+    // a box of a top-level type follows it (or another such box, then one; at most 64 in a row). A known type out of place is no such box, and neither is
+    // a tag, whose first four bytes read as a size past the data.
+    private static bool IsTopLevelBox(ByteReader reader, BoxHeader header)
+    {
+        if (TopLevel.Contains(header.Type))
+        {
+            return true;
+        }
+
+        long position = header.Offset;
+        for (int hops = 0; hops < 64; hops++)
+        {
+            if (ReadHeader(reader, position, reader.End) is not { IsToEnd: false } box || box.End > reader.End || Explain.Box(box.Type) != Explain.UnknownBox
+                || !box.Type.All(c => c is >= ' ' and <= '~'))
+            {
+                return false;
+            }
+
+            if (box.End == reader.End)
+            {
+                return true;
+            }
+
+            if (ReadHeader(reader, box.End, reader.End) is not { } next)
+            {
+                return false;
+            }
+
+            if (TopLevel.Contains(next.Type))
+            {
+                return true;
+            }
+
+            position = box.End;
+        }
+
+        return false;
+    }
 
     // Boxes nest at most this deep below the file's MP4 node, so the tree stays within Node.MaxDepth
     // with the fields and the codec's nodes under the deepest box.
@@ -52,7 +92,7 @@ public sealed partial class Mp4Parser : IFormatParser
         int boxes = 0;
         for (int count = 0; count < 8 && position + 8 <= reader.End; count++)
         {
-            if (ReadHeader(reader, position, reader.End) is not { } header || !TopLevel.Contains(header.Type))
+            if (ReadHeader(reader, position, reader.End) is not { } header || !(TopLevel.Contains(header.Type) || (count > 0 && IsTopLevelBox(reader, header))))
             {
                 return sawMedia ? new SniffResult(95, reader.Start, boxes, End: position) : SniffResult.None;
             }
@@ -85,7 +125,7 @@ public sealed partial class Mp4Parser : IFormatParser
         while (position + 8 <= reader.End)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            if (ReadHeader(reader, position, long.MaxValue) is not { } header || !TopLevel.Contains(header.Type))
+            if (ReadHeader(reader, position, long.MaxValue) is not { } header || !(TopLevel.Contains(header.Type) || (position > reader.Start && IsTopLevelBox(reader, header))))
             {
                 break;
             }
@@ -264,7 +304,7 @@ public sealed partial class Mp4Parser : IFormatParser
             }
 
             BoxHeader? read = ReadHeader(reader, position, end);
-            if (read is not { } header || (topLevel && !TopLevel.Contains(header.Type) && position > start))
+            if (read is not { } header || (topLevel && position > start && !IsTopLevelBox(reader, header)))
             {
                 if (topLevel)
                 {

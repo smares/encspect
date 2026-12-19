@@ -1,0 +1,241 @@
+{
+ "description": "An edit list of two empty edits (0.1 s and 0.15 s) and then the media: the Start Offset is their sum, 11,025 samples.",
+ "length": 1330,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   711
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   595
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/edts",
+   244,
+   60
+  ],
+  [
+   "moov/trak/edts/elst",
+   252,
+   52
+  ],
+  [
+   "moov/trak/mdia",
+   304,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   312,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   344,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   389,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   397,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   413,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   421,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   437,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   449,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   457,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   473,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   509,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   563,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   587,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   615,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   715,
+   24
+  ],
+  [
+   "mdat",
+   739,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   747,
+   6
+  ],
+  [
+   753,
+   45
+  ],
+  [
+   798,
+   42
+  ],
+  [
+   840,
+   39
+  ],
+  [
+   879,
+   36
+  ],
+  [
+   915,
+   33
+  ],
+  [
+   948,
+   30
+  ],
+  [
+   978,
+   27
+  ],
+  [
+   1005,
+   24
+  ],
+  [
+   1029,
+   20
+  ],
+  [
+   1049,
+   17
+  ],
+  [
+   1066,
+   14
+  ],
+  [
+   1080,
+   11
+  ],
+  [
+   1091,
+   8
+  ],
+  [
+   1099,
+   46
+  ],
+  [
+   1145,
+   43
+  ],
+  [
+   1188,
+   40
+  ],
+  [
+   1228,
+   37
+  ],
+  [
+   1265,
+   34
+  ],
+  [
+   1299,
+   31
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/Gapless/Start Offset": "11025 samples"
+ },
+ "findings": [
+  [
+   "mp4.edit-list-empty-edit",
+   "empty edit"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ }
+}
