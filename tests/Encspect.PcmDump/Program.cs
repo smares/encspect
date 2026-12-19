@@ -219,7 +219,7 @@ internal static class Program
                 {
                     int reportIndex = report.Streams.ToList().FindIndex(s => s.Nodes.Contains(sink.Node));
                     sink.WriteJson(writer, reportIndex, reportIndex >= 0 ? report.Streams[reportIndex].Codec : "", reportIndex >= 0 ? report.Streams[reportIndex].Measurements?.WithheldByReason.NoSbrHeader ?? 0 : 0,
-                        reportIndex >= 0 && report.Streams[reportIndex].Measurements is { } m && m.LeadingWithheldSamples == m.WithheldByReason.NoSbrHeader && m.LeadingTrimmedSamples == 0);
+                        reportIndex >= 0 && report.Streams[reportIndex].Measurements is { } m && (m.Samples == 0 || m.LeadingWithheldSamples == m.WithheldByReason.NoSbrHeader) && m.LeadingTrimmedSamples == 0);
                 }
 
                 writer.WriteEndArray();
