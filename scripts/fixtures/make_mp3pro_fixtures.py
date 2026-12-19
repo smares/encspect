@@ -264,7 +264,7 @@ def joined_to_stereo(count):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None, confidence="Medium"):
     infos = []
     for offset, length in frames:
         coding = stream_stats.read_frame(data, offset, length)
@@ -303,7 +303,7 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), *([code] if code else []), *also}),
         "statistics": statistics,
     }
-    result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": "Medium"} if is_detected else None
+    result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": confidence} if is_detected else None
     if is_detected:
         result["enhancement"] = "mp3PRO"
     return result
@@ -406,7 +406,21 @@ def main():
         change = f"frame {core_frame} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end"
         description = (f"The first {count} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {core_frame} stored and wrong "
                        "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). " + tail)
-        write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder))
+        write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder, confidence="Low"))
+    # The signature in the segment of the frame before the one whose CRC fails (frame 78's own segment is empty: it gave up its bytes) is overwritten: the analyzer leaves the damaged frame out and still finds the signature in the others, where mp3guessenc,
+    # which ANDs every frame's segment into its signature, finds none.
+    data, frames = core_crc_fails(CORE_CRC_FRAME, CORE_CRC_FRAMES)
+    data = bytearray(data)
+    positions = pro.segments_of(bytes(data), frames)[CORE_CRC_FRAME - 1]["positions"]
+    data[positions[0]] = 0
+    data[positions[1]] = 0
+    change = [f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end",
+              f"frame {CORE_CRC_FRAME - 1}: the first two bytes of its ancillary data set to zero"]
+    description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
+                   "and the first two bytes of the ancillary data of the frame before it (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the damaged frame out of the signature, "
+                   "with the segment before it, finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
+    write(PREFIX + "damaged-frame-signature", bytes(data), manifest(bytes(data), frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro", "mpeg-audio.mp3pro-element-missing"], True,
+                                                          note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected, its CRC-16 wrong and its signature bytes zeroed.", encoder_extra={"protected_frames": [CORE_CRC_FRAME]}, confidence="Low"))
     # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
     # available, in the middle of a stream), and the decoder opens the span of a gap.
     source = truncated(SOURCE, DROPPED_FRAMES + 1)
@@ -419,7 +433,7 @@ def main():
     description = (f"The first {DROPPED_FRAMES + 1} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the whole of frame {DROPPED_FRAME} removed, and the main-data pointer of the next frame (now frame {DROPPED_FRAME}) set to 10 bytes, "
                    f"so that it decodes the last 10 bytes of the frame before it and bits that are not its own, and its mp3PRO element is missing (the frame is lost); the frame after it (now frame {DROPPED_FRAME + 1}) points back further than the reservoir holds, so its "
                    f"main data are not available, in the middle of a stream, and the span of a gap follows. {DROPPED_FRAMES} frames remain. Observed as a black box: Musicmatch 10 decodes the file to {DROPPED_FRAMES * 1152:,} samples per channel, one frame of output for every frame of the file, where the analyzer writes none for the lost frame and the frames of its span.")
-    write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed."))
+    write(PREFIX + "frame-dropped", data, manifest(data, frames, description, [f"frame {DROPPED_FRAME} (counting from 0): the whole frame removed", f"frame {DROPPED_FRAME + 1}, now frame {DROPPED_FRAME}: the main-data pointer set to 10 bytes"], DROPPED_CODES[0], list(DROPPED_CODES[1:]), True, note="Not an encoder's output: a frame of the source file removed.", confidence="Low"))
     data, frames = joined_to_stereo(24)
     change = "frames 24 on (counting from 0): the audio of Nero's mp3PRO 64 kbps file (external-nero-rom-mp3pro-cbr64.mp3) after the mono file's 24 frames"
     description = "The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count."
@@ -444,7 +458,7 @@ def main():
     description = (f"Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) cut from its frame {cut} (counting from 0) for {FRAMES} frames, as a stream cut mid-way: the first frame's main data begin before the cut and its element lies before the cut too, "
                    "so it cannot be located and gets no band replication; the first-frame gate judges the first element inside the stream, which it passes (Musicmatch 10 decodes the same where it opens such a file).")
     note = f"Not an encoder's output: {FRAMES} frames of the source file from its frame {cut} on, with no tag and no change to a frame."
-    write(PREFIX + "cut-mid-stream", data, manifest(data, pro.frames_of(data), description, f"frames 0 to {cut - 1} and from {cut + FRAMES} on removed", "mpeg-audio.mp3pro", ["mpeg-audio.main-data-before-stream"], True, False, False, note))
+    write(PREFIX + "cut-mid-stream", data, manifest(data, pro.frames_of(data), description, f"frames 0 to {cut - 1} and from {cut + FRAMES} on removed", "mpeg-audio.mp3pro", ["mpeg-audio.main-data-before-stream"], True, False, False, note, confidence="Low"))
 
 
 if __name__ == "__main__":
