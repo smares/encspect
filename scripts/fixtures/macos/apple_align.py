@@ -74,6 +74,21 @@ def align(ours, apple, first):
     return lag, [(lo - q, round(v, 3)) for q, v in peaks]
 
 
+def scan(ours, apple):
+    ch = min(ours.shape[1], apple.shape[1])
+    a = apple[8192:8192 + 4096, :ch].astype(np.float64)
+    best, bl = None, 0
+    for lag in range(-MAXLAG, MAXLAG + 1):
+        lo = 8192 + lag
+        if lo < 0 or lo + 4096 > len(ours):
+            continue
+        d = a - ours[lo:lo + 4096, :ch]
+        v = float(np.sum(d * d))
+        if best is None or v < best:
+            best, bl = v, lag
+    return bl
+
+
 def residual(ours, apple, lag, first):
     ch = min(ours.shape[1], apple.shape[1])
     # apple[i] ~ ours[i + lag]
@@ -135,10 +150,9 @@ def main():
                     lag = r[0] if r else None
                     if r:
                         e["peaks"] = r[1]
-                        # A tonal signal correlates at many lags: the residual of each candidate decides.
-                        scored = [(residual(ours, apple, c, 0)["residual_db_after_gain"], c) for c, _ in r[1]]
-                        lag = min(scored)[1]
-                        e["candidate_residuals_db"] = [[c, round(v, 2)] for v, c in scored]
+                        # A tonal signal correlates at many lags, so every lag in the range is scored by the residual over a window of 4096 frames.
+                        lag = scan(ours, apple)
+                        e["candidate_residuals_db"] = [[c, round(residual(ours, apple, c, 0)["residual_db_after_gain"], 2)] for c in sorted({lag, *[c for c, _ in r[1]]})]
                     e["lag_frames"] = lag
                     if lag is not None:
                         e["lag_meaning"] = "Apple[i] ~ Encspect[i + lag]"
