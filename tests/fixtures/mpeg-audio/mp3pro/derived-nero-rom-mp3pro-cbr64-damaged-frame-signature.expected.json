@@ -1,13 +1,13 @@
 {
- "description": "The first 84 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame 78 stored and wrong and the first two bytes of the ancillary data of the frame before it (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the damaged frame out of the signature, with the segment before it, finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.",
+ "description": "The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame 79) cut after 100 of its 209 bytes, and the first two bytes of the ancillary data of frame 78 (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the first 84 frames of the source file with one frame protected, its CRC-16 wrong and its signature bytes zeroed.",
+  "note": "Not an encoder's output: the first 80 frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed.",
   "changes": [
-   "frame 78 (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end",
-   "frame 77: the first two bytes of its ancillary data set to zero"
+   "frame 78 (counting from 0): the first two bytes of its ancillary data set to zero",
+   "frame 79: cut after its first 100 bytes, the end of the file"
   ]
  },
  "encoder": {
@@ -20,10 +20,7 @@
   "bitrate": 64,
   "protected": false,
   "copyright": false,
-  "emphasis": "None",
-  "protected_frames": [
-   78
-  ]
+  "emphasis": "None"
  },
  "ffprobe_packets": [
   [
@@ -344,67 +341,49 @@
   ],
   [
    17533,
-   209
-  ],
-  [
-   17742,
-   209
-  ],
-  [
-   17951,
-   209
-  ],
-  [
-   18160,
-   209
-  ],
-  [
-   18369,
-   209
+   100
   ]
  ],
  "findings": [
   "id3v2.frame-empty",
-  "mpeg-audio.crc-mismatch",
-  "mpeg-audio.mp3pro",
-  "mpeg-audio.mp3pro-element-missing"
+  "mpeg-audio.mp3pro"
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
-  "Statistics/Channel Modes/Joint stereo": "84 frames (100.0%)",
-  "Statistics/Stereo Coding": "84 frames",
-  "Statistics/Stereo Coding/Left/right stereo": "3 frames (3.6%)",
-  "Statistics/Stereo Coding/Intensity stereo": "81 frames (96.4%)",
-  "Statistics/Joint Stereo Modes": "84 frames",
-  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.6%)",
-  "Statistics/Joint Stereo Modes/Intensity stereo": "81 frames (96.4%)",
+  "Statistics/Channel Modes/Joint stereo": "80 frames (100.0%)",
+  "Statistics/Stereo Coding": "80 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "3 frames (3.8%)",
+  "Statistics/Stereo Coding/Intensity stereo": "77 frames (96.2%)",
+  "Statistics/Joint Stereo Modes": "80 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.8%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "77 frames (96.2%)",
   "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "82 frames of 209 bytes",
-  "Statistics/Block Usage": "168 granules",
-  "Statistics/Block Usage/Long": "162 granules (96.4%)",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "1 frame of 100 bytes, 77 frames of 209 bytes",
+  "Statistics/Block Usage": "160 granules",
+  "Statistics/Block Usage/Long": "154 granules (96.2%)",
   "Statistics/Block Usage/Start": "2 granules (1.2%)",
   "Statistics/Block Usage/Short": "2 granules (1.2%)",
   "Statistics/Block Usage/Stop": "2 granules (1.2%)",
-  "Statistics/Block Sizes": "168 granules",
-  "Statistics/Block Sizes/Long, start and stop": "166 granules (98.8%)",
+  "Statistics/Block Sizes": "160 granules",
+  "Statistics/Block Sizes/Long, start and stop": "158 granules (98.8%)",
   "Statistics/Block Sizes/Short": "2 granules (1.2%)",
   "Statistics/Global Gain/Channel 0/Minimum": "144",
   "Statistics/Global Gain/Channel 0/Maximum": "170",
   "Statistics/Global Gain/Channel 1/Minimum": "144",
   "Statistics/Global Gain/Channel 1/Maximum": "170",
   "Statistics/Channel Bit Share/Lowest": "0.0 %",
-  "Statistics/Channel Bit Share/Overall": "65.4 %",
+  "Statistics/Channel Bit Share/Overall": "65.2 %",
   "Statistics/Channel Bit Share/Highest": "98.5 %",
-  "Statistics/Ancillary Data": "974 bytes",
-  "Statistics/Ancillary Data/Share": "5.5 %",
-  "Statistics/Ancillary Data/Data Rate": "3.6 kbps",
+  "Statistics/Ancillary Data": "828 bytes",
+  "Statistics/Ancillary Data/Share": "5.0 %",
+  "Statistics/Ancillary Data/Data Rate": "3.2 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
-  "Statistics/Ancillary Data/Largest Amount": "230 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "158 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
-  "Statistics/Scalefactor Scaling": "10.1 %",
-  "Statistics/Average Main Data Begin": "186.4 bytes",
+  "Statistics/Scalefactor Scaling": "10.6 %",
+  "Statistics/Average Main Data Begin": "196.9 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
  "detected_encoder": {

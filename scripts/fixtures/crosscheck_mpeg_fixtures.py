@@ -1185,6 +1185,10 @@ M3E_VBR_NAMED = ("Lame (old) or m3e", "EncSpot's guess for M3E's frames is old L
 ACM_NAMED = ("FhG (ACM or producer pro)", "EncSpot names the Fraunhofer ACM codec's frames, which the analyzer's Fraunhofer rule leaves unnamed for MPEG-2, where "
              "scfsi, the habit its rule excludes, does not exist")
 UZURA_GUESS = ("EncSpot guesses from the habits of the frames of Uzura3 0.4b; none of the analyzer's habit rules matches this file (it uses no scalefactor scaling), so it names none")
+# Fixtures whose mp3PRO signature the analyzer finds and mp3guessenc misses on purpose: the analyzer leaves out the frames it knows are damaged (docs/formats/mpeg-audio.md, R2), mp3guessenc ANDs every segment.
+MP3GUESSENC_MISSES_SIGNATURE = {
+    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the segment of the frame before it, which the cut frame's main data begin bound, has its signature bytes zeroed",
+}
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
 ENCSPOT_ENCODER_DIFFERENCES = {
     "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
@@ -1206,6 +1210,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-length-escape": ("FhG (l3enc or fastenc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
+    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": ("FhG (l3enc, fastenc or mp3enc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-core-crc-fails": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-extended-data": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-header-extra-2": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
@@ -1448,6 +1453,11 @@ def check(path, manifest, tools):
         actual = guessenc_summary(path)
         if actual != expected:
             problems.append(f"mp3guessenc reports {json.dumps(actual)}, the manifest {json.dumps(expected)}")
+    if path.stem in MP3GUESSENC_MISSES_SIGNATURE:
+        if (manifest.get("detected_encoder") or {}).get("name") != "mp3PRO encoder":
+            problems.append("the manifest does not name the mp3PRO encoder the analyzer finds, which MP3GUESSENC_MISSES_SIGNATURE lists")
+        if guessenc_guess(path) == "Fraunhofer IIS mp3PRO encoder":
+            problems.append("mp3guessenc finds the mp3PRO signature now; drop the fixture from MP3GUESSENC_MISSES_SIGNATURE")
     if "mp3guessenc_guess" in manifest and guessenc_guess(path) != manifest["mp3guessenc_guess"]:
         problems.append(f"mp3guessenc guesses {guessenc_guess(path)!r}, the manifest recorded {manifest['mp3guessenc_guess']!r}")
     if guessenc_ofl(path) != manifest.get("mp3guessenc_ofl"):

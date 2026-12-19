@@ -280,6 +280,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **Start value:** the two signature bytes start as 0xFF, 0xFF.
 - **An empty segment** sets both to 0x00.
 - **Any other segment** ANDs its byte 0 into signature byte 0 and, if it has at least two bytes, its byte 1 into signature byte 1. R3 gives the exceptions for the first frame's segment.
+- **Frames known damaged are left out** (Encspect's rule; mp3guessenc has none, and the cross-check lists the difference): a frame with a failed CRC, a cut frame, a frame after bytes that are no frame (a resync) and a frame whose main data begin before the stream or inside the previous frame's data. The frame's segment and the segment before it, which its main data begin bound, add nothing to the signature and are not counted among the 8 segments R4 needs; their bytes still count in the statistics. The stream's frames left out are counted.
 
 ### R3. Original File Length block, each stream's first frame's segment only
 
@@ -301,6 +302,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 
 - **The test applies to each stream, and only when** the stream has at least 8 segments and their bytes total more than zero.
 - **mp3PRO:** the stream is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
+  - **Evidence and confidence:** where frames were left out (R2), the evidence reads "signature in the ancillary data of every frame but the N frames left out as damaged" and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame". Of Encspect's test files, the one real mp3PRO encode that loses a confidence step is `external-musicmatch10-mp3pro-48k-vbr-q50.mp3`, whose frame at 0x6690 has a main_data_begin that reaches past the free bytes (`mpeg-audio.main-data-overlap`); the other encodes leave out none.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); MP3 Surround's is not read.
@@ -375,7 +377,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 - **LAME before 3.90 has no LAME tag.** Its VBR modes (`-v`, `--r3mix` from 3.88) write a Xing header with the version ("LAME3.20", "LAME3.88 (beta)") in the nine or more bytes after the header's fields, which names the encoder with medium confidence (checked on 3.20 to 3.89b). 3.80 and later also drain the version into the padding (low confidence alone). CBR streams before 3.80 (checked on 3.20, 3.34, 3.57 and 3.70) carry nothing that names the encoder, and the analyzer names none; mp3guessenc says only "dist10 encoder or other encoder". Those builds also leave a truncated last frame (`mpeg-audio.frame-truncated`).
 - **Helix:** the maintained Helix encoder (hmp3 5.2.4) writes a LAME tag whose encoder string is `LAMEH5.24`; it names Helix, not LAME, with the tag's confidence.
   - A fork of it with a lossless re-coding step (A1, below) writes the same tag and string, since it identifies itself as 5.2.4; the analyzer names its files "Helix MP3 Encoder 5.24" like the original's, and cannot tell the two apart from the tag.
-- **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data").
+- **mp3PRO and MP3 Surround** name the encoder with medium confidence (low where the signature leaves damaged frames out, R4): Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data").
 - **The Original File Length block** names Fraunhofer with medium confidence; a VBRI header still decides the encoder, with high confidence.
 
 ### Signatures in the padding

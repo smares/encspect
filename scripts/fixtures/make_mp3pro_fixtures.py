@@ -211,6 +211,8 @@ def derive(fixture):
 CORE_CRC_FRAME = 78
 CORE_CRC_FRAMES = 84
 DROPPED_FRAME = 40
+CUT_FRAME = FRAMES - 1
+CUT_BYTES = 100
 DROPPED_FRAMES = 120
 DROPPED_CODES = ("mpeg-audio.mp3pro-element-missing", "mpeg-audio.main-data-overlap", "mpeg-audio.mp3pro")
 CORE_CRC_FAR_FRAME = 40
@@ -407,20 +409,22 @@ def main():
         description = (f"The first {count} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {core_frame} stored and wrong "
                        "(the source's frames are unprotected; the bit reservoir is moved on by the bytes the frame gives up, so that every frame reads the same main data as before). " + tail)
         write(PREFIX + name, data, manifest(data, frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro"], True, note=f"Not an encoder's output: the first {count} frames of the source file with one frame protected and its CRC-16 wrong.", encoder_extra=core_crc_encoder, confidence="Low"))
-    # The signature in the segment of the frame before the one whose CRC fails (frame 78's own segment is empty: it gave up its bytes) is overwritten: the analyzer leaves the damaged frame out and still finds the signature in the others, where mp3guessenc,
-    # which ANDs every frame's segment into its signature, finds none.
-    data, frames = core_crc_fails(CORE_CRC_FRAME, CORE_CRC_FRAMES)
-    data = bytearray(data)
-    positions = pro.segments_of(bytes(data), frames)[CORE_CRC_FRAME - 1]["positions"]
+    # The last frame cut short and the signature bytes of the frame before it zeroed: the analyzer leaves the cut frame out and the segment before it, which its main data begin bounds,
+    # and finds the signature in the others, where mp3guessenc, which ANDs every segment into its signature, finds none.
+    source = truncated(SOURCE)
+    source_frames = pro.frames_of(source)
+    data = bytearray(source)
+    positions = pro.segments_of(source, source_frames)[CUT_FRAME - 1]["positions"]
     data[positions[0]] = 0
     data[positions[1]] = 0
-    change = [f"frame {CORE_CRC_FRAME} (counting from 0): the protection bit set and a wrong CRC-16 stored after the header, the two bytes taken from the frame's end",
-              f"frame {CORE_CRC_FRAME - 1}: the first two bytes of its ancillary data set to zero"]
-    description = (f"The first {CORE_CRC_FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the CRC-16 of the core's frame {CORE_CRC_FRAME} stored and wrong "
-                   "and the first two bytes of the ancillary data of the frame before it (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the damaged frame out of the signature, "
-                   "with the segment before it, finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
-    write(PREFIX + "damaged-frame-signature", bytes(data), manifest(bytes(data), frames, description, change, "mpeg-audio.crc-mismatch", ["mpeg-audio.mp3pro", "mpeg-audio.mp3pro-element-missing"], True,
-                                                          note=f"Not an encoder's output: the first {CORE_CRC_FRAMES} frames of the source file with one frame protected, its CRC-16 wrong and its signature bytes zeroed.", encoder_extra={"protected_frames": [CORE_CRC_FRAME]}, confidence="Low"))
+    data = bytes(data[: source_frames[CUT_FRAME][0] + CUT_BYTES])
+    frames = source_frames[:CUT_FRAME] + [(source_frames[CUT_FRAME][0], CUT_BYTES)]
+    change = [f"frame {CUT_FRAME - 1} (counting from 0): the first two bytes of its ancillary data set to zero", f"frame {CUT_FRAME}: cut after its first {CUT_BYTES} bytes, the end of the file"]
+    description = (f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame {CUT_FRAME}) cut after {CUT_BYTES} of its {source_frames[CUT_FRAME][1]} bytes, "
+                   f"and the first two bytes of the ancillary data of frame {CUT_FRAME - 1} (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, "
+                   "finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
+    write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", [], True, confidence="Low",
+                                                          note=f"Not an encoder's output: the first {FRAMES} frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed."))
     # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
     # available, in the middle of a stream), and the decoder opens the span of a gap.
     source = truncated(SOURCE, DROPPED_FRAMES + 1)
