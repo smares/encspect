@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 116.
-- With a manifest: 116, of which without a description: 0.
+- Fixtures: 117.
+- With a manifest: 117, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (116)
+## Origin not recorded (117)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -64,6 +64,9 @@ Back to the [index of the folders](../../README.md).
 - [`coupling-targets-pce.aac`](coupling-targets-pce.aac): AAC; origin not recorded.
   - A single channel element and a channel pair that one coupling channel element couples to: the first target has no gain elements, the second has a list for each of its channels. The element is dependently switched before and after TNS and, in every third block, independently switched.
   - Alongside: [manifest](coupling-targets-pce.expected.json), [report](coupling-targets-pce.report.json), [decode golden](coupling-targets-pce.decode.json).
+- [`coupling-unsigned-pce.aac`](coupling-unsigned-pce.aac): AAC; origin not recorded.
+  - The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; the file FFmpeg's decoder equals where the files with the sign flag differ.
+  - Alongside: [manifest](coupling-unsigned-pce.expected.json).
 - [`crc-blocks.aac`](crc-blocks.aac): AAC; origin not recorded.
   - Protected frames of four raw data blocks each: the header's CRC covers the header and the block positions, and each block ends in a CRC over its single channel element's first 192 bits.
   - Alongside: [manifest](crc-blocks.expected.json), [report](crc-blocks.report.json), [decode golden](crc-blocks.decode.json).

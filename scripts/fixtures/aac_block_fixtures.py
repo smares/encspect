@@ -2399,6 +2399,9 @@ def coupling_decoding():
         "list of the right channel whose differences carry the sign in their lowest bit; the element and the pair have TNS filters over every band, the four gain scales in turn.", 2, stereo, "2 channels")
     add("coupling-dependent-after-tns-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": 1, "sign": 1, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
         "The same with the coupling after the TNS of the pair: the element's own TNS is applied before it is added in either domain.", 2, stereo, "2 channels")
+    add("coupling-unsigned-pce.aac", make(6, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": n % 4, "gains": [diffs if n % 2 else odd]}, target_tns=long_tns, cce_tns=long_tns),
+        "The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; "
+        "the file FFmpeg's decoder equals where the files with the sign flag differ.", 2, stereo, "2 channels")
     add("coupling-gain-elements-pce.aac", make(8, pair_only, pair_target,
         lambda n: [{"domain": 0, "sign": 0, "scale": 1, "gains": [diffs]}, {"domain": 1, "sign": 1, "scale": 2, "gains": [7]}, {"domain": 0, "sign": 1, "scale": 3, "gains": [odd]}, {"domain": 1, "sign": 0, "scale": 0, "gains": [-9]}][n % 4]),
         "A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with "

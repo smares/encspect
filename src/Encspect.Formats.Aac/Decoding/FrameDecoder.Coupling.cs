@@ -302,8 +302,8 @@ internal sealed partial class FrameDecoder
                 int difference = gain[BlockRecord.ScaleFactors + at];
                 if (hasSign)
                 {
-                    sum = Math.Clamp(sum + difference, -CouplingExponentLimit, CouplingExponentLimit);
-                    gains[at] = CouplingGain(1 - (2 * (sum & 1)), sum >> 1, eighths);
+                    sum = Math.Clamp(sum + (difference >> 1), -CouplingExponentLimit, CouplingExponentLimit);
+                    gains[at] = CouplingGain(1 - (2 * (sum & 1)), sum, eighths);
                 }
                 else
                 {

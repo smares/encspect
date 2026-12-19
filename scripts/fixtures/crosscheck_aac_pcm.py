@@ -314,7 +314,10 @@ LIBXAAC_NOTHING = {
 # differ too, since FFmpeg reads such a block its own way.
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
 # in what the specification leaves to the decoder and the hand-built files exercise.
+CCE_SIGN = ("gain elements with the sign flag set in some of its blocks: FFmpeg reads the exponent as the running sum shifted right by one; the analyzer follows Cor.1:2009 12.3.3 as printed (the exponent is the running sum of the differences shifted right by one, the sign the parity of that sum), so the two differ by 0.011 to 0.032 of full scale in RMS (0.5 of the output's RMS on the pack's four files); the files without the sign flag (coupling-unsigned-pce.aac, coupling-independent-pce.aac) equal FFmpeg's within the bound")
+
 DIFFERENCES = {
+    **{name: ("samples", CCE_SIGN) for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-shared-list-pce.aac", "coupling-short-windows-pce.aac", "coupling-targets-pce.aac")},
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
                                "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),

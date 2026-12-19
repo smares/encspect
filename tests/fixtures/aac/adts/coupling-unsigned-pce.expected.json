@@ -1,0 +1,56 @@
+{
+ "description": "The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; the file FFmpeg's decoder equals where the files with the sign flag differ.",
+ "length": 730,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   122
+  ],
+  [
+   122,
+   123
+  ],
+  [
+   245,
+   122
+  ],
+  [
+   367,
+   120
+  ],
+  [
+   487,
+   123
+  ],
+  [
+   610,
+   120
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}
