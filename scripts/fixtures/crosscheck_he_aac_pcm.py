@@ -441,7 +441,11 @@ def main():
             found = (shift, ratios(samples, reference, shift))
             if len(runs) > 1:
                 # The frames before the first header are written (the core upsampled) and the frames after it that wait on it are not: each run is compared at its own position.
-                per_run = [r for r in run_ratios(samples, reference, runs, FIXED_SHIFT[path.name]) if r is not None]
+                per_run = run_ratios(samples, reference, runs, FIXED_SHIFT[path.name])
+                if any(r is None for r in per_run):
+                    print(f"{path.name}: a run of the analyzer's output is too short to compare  FAILS")
+                    failures += 1
+                    continue
                 found = (FIXED_SHIFT[path.name], [max(r[ch] for r in per_run) for ch in range(samples.shape[1])])
         elif path.name in LOSSY:
             agree, reason = LOSSY[path.name]
@@ -470,8 +474,12 @@ def main():
             found = None
             if head is not None:
                 stream_shift = head[0] - runs[longest][0]
-                per_run = [r for r in run_ratios(samples, reference, runs, stream_shift) if r is not None]
-                found = (stream_shift, [max(r[ch] for r in per_run) for ch in range(samples.shape[1])]) if per_run else None
+                per_run = run_ratios(samples, reference, runs, stream_shift)
+                if any(r is None for r in per_run):
+                    print(f"{path.name}: a run of the analyzer's output is too short to compare  FAILS")
+                    failures += 1
+                    continue
+                found = (stream_shift, [max(r[ch] for r in per_run) for ch in range(samples.shape[1])])
         else:
             found = best_shift(samples, reference, skip)
         if found is None and path.name in DIFFERENCES:

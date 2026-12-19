@@ -2,15 +2,15 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 16384,
+      "decodedSamples": 20480,
       "lostSamples": 2048,
       "withheldSamples": 18432,
       "withheldReasons": {
-        "afterGap": 10240,
-        "noSbrHeader": 8192
+        "afterGap": 6144,
+        "noSbrHeader": 12288
       },
       "gaps": 2,
-      "pcmSha256": "31de840d4d95a027d313c7d57f2308a6c674febd72da961985ad1389fbf82ebf"
+      "pcmSha256": "763ad5d7d30e92a8dad9a81a2407bfe2cd6ca7081cf623a2550a3698902c7144"
     }
   ],
   "findings": []

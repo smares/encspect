@@ -135,8 +135,8 @@ public class AacUnusableSbrTests
         Assert.Empty(Written("sbr-header-unbuildable.aac"));
     }
 
-    // Five payloads before the first header: the frames are the core upsampled (4.5.2.8.2), written and left out of the measurements ("no SBR header"); the frame of the header and the one after it
-    // are withheld as after a gap.
+    // Five payloads before the first header: the frames are the core upsampled (4.5.2.8.2), written and left out of the measurements ("no SBR header"); the frame of the header and the one after it,
+    // whose filter-bank history comes from that stretch, are written and left out the same way. There is no hole and no gap.
     [Fact]
     public void FramesBeforeTheFirstHeaderAreWrittenButNotMeasuredAsTheCoreAlone()
     {
@@ -144,11 +144,11 @@ public class AacUnusableSbrTests
 
         Assert.Equal(0, m.LostSamples);
         Assert.Equal(7 * Frame, m.WithheldSamples);
-        Assert.Equal(2 * Frame, m.WithheldByReason.AfterGap);
-        Assert.Equal(5 * Frame, m.WithheldByReason.NoSbrHeader);
+        Assert.Equal(0, m.WithheldByReason.AfterGap);
+        Assert.Equal(7 * Frame, m.WithheldByReason.NoSbrHeader);
         Assert.Equal(5 * Frame, m.Samples);
         Assert.Equal([7, 0, 5], Decisions("sbr-cut-before-header.aac"));
-        Assert.Equal([(0, 5), (7, 12)], Written("sbr-cut-before-header.aac"));
+        Assert.Equal([(0, 12)], Written("sbr-cut-before-header.aac"));
     }
 
     // A failed SBR CRC leaves the frame decoded as read, and its output is withheld as "checksum failed" and not as a gap.
@@ -210,7 +210,7 @@ public class AacUnusableSbrTests
         Assert.Equal([(0, 2), (10, 14)], Written(name));
     }
 
-    // A parametric stereo stream cut before its first header: its frames before the header are written as the core upsampled, and the frames until the first ps_data that codes across frequency; the broken
+    // A parametric stereo stream cut before its first header: its frames before the header and the frames until the first ps_data that codes across frequency are written, with no hole; the broken
     // payload loses its frame.
     [Fact]
     public void AParametricStereoStreamCutBeforeItsHeaderWaitsForItsParameters()
@@ -219,7 +219,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(0, 4), (11, 14), (18, 22)], Written(name));
+        Assert.Equal([(0, 14), (18, 22)], Written(name));
     }
 
     // A block of a single channel element and a channel pair element is the core upsampled whole where one payload comes before its header, and lost whole where one cannot be read.
@@ -230,7 +230,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(0, 4), (6, 9), (13, 14)], Written(name));
+        Assert.Equal([(0, 9), (13, 14)], Written(name));
     }
 
     // Low-delay SBR: a block that ends inside its SBR data is lost as well.

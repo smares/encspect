@@ -16,7 +16,6 @@
   "tests/fixtures/aac/adts/ps-in-pce-multichannel.report.json",
   "tests/fixtures/aac/adts/ps-phase-then-none.report.json",
   "tests/fixtures/aac/adts/ps-phase.report.json",
-  "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.decode.json",
   "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.report.json",
   "tests/fixtures/aac/adts/sbr-crc-checked.report.json",
   "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
@@ -556,7 +555,6 @@
     "pcmSha256"
    ],
    "goldens": [
-    "tests/fixtures/aac/adts/sbr-after-first-frame-failing-crc.decode.json",
     "tests/fixtures/aac/adts/sbr-cut-before-header.decode.json",
     "tests/fixtures/aac/adts/sbr-header-unbuildable.decode.json",
     "tests/fixtures/aac/adts/sbr-in-first-block-only.decode.json",

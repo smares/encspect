@@ -91,7 +91,7 @@ internal static class Program
 
         public void Dispose() => _file.Dispose();
 
-        public void WriteJson(Utf8JsonWriter writer, int reportIndex, string streamCodec)
+        public void WriteJson(Utf8JsonWriter writer, int reportIndex, string streamCodec, long noSbrHeader)
         {
             writer.WriteStartObject();
             writer.WriteNumber("index", reportIndex);
@@ -114,6 +114,9 @@ internal static class Program
 
             writer.WriteString("pcm", Path.GetFileName(pcmPath));
             writer.WriteNumber("samples", _runs.Sum(r => r[1]));
+
+            // The samples the measurements leave out because no SBR header was accepted yet (HE-AAC): written, the first of the stream's positions that are written, and not part of what a cross-check holds to a bound.
+            writer.WriteNumber("noSbrHeaderSamples", noSbrHeader);
             writer.WriteStartArray("runs");
             foreach (long[] run in _runs)
             {
@@ -180,6 +183,7 @@ internal static class Program
             {
                 Decoding = new DecodeOptions
                 {
+                    Measure = new MeasureOptions(),
                     Output = stream =>
                     {
                         var sink = new DumpSink(Path.Combine(folder, $"{stem}.s{sinks.Count}.pcm"), stream.Format, sinks.Count, stream.CodecId, stream.Stream);
@@ -205,7 +209,7 @@ internal static class Program
                 foreach (DumpSink sink in sinks)
                 {
                     int reportIndex = report.Streams.ToList().FindIndex(s => s.Nodes.Contains(sink.Node));
-                    sink.WriteJson(writer, reportIndex, reportIndex >= 0 ? report.Streams[reportIndex].Codec : "");
+                    sink.WriteJson(writer, reportIndex, reportIndex >= 0 ? report.Streams[reportIndex].Codec : "", reportIndex >= 0 ? report.Streams[reportIndex].Measurements?.WithheldByReason.NoSbrHeader ?? 0 : 0);
                 }
 
                 writer.WriteEndArray();
