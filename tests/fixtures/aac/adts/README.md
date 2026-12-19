@@ -66,7 +66,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](coupling-targets-pce.expected.json), [report](coupling-targets-pce.report.json), [decode golden](coupling-targets-pce.decode.json).
 - [`coupling-unsigned-pce.aac`](coupling-unsigned-pce.aac): AAC; origin not recorded.
   - The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; the file FFmpeg's decoder equals where the files with the sign flag differ.
-  - Alongside: [manifest](coupling-unsigned-pce.expected.json).
+  - Alongside: [manifest](coupling-unsigned-pce.expected.json), [report](coupling-unsigned-pce.report.json), [decode golden](coupling-unsigned-pce.decode.json).
 - [`crc-blocks.aac`](crc-blocks.aac): AAC; origin not recorded.
   - Protected frames of four raw data blocks each: the header's CRC covers the header and the block positions, and each block ends in a CRC over its single channel element's first 192 bits.
   - Alongside: [manifest](crc-blocks.expected.json), [report](crc-blocks.report.json), [decode golden](crc-blocks.decode.json).
