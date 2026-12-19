@@ -109,7 +109,7 @@ internal static class AacTables
 
     // The speakers of a channel configuration in the order of its elements (Table 1.23), which is
     // the decoder's output order: the center first. The surround pair is at the back, and at the
-    // sides where a rear pair follows (12 and 13); 7's first pair is the one beside the center and
+    // sides where a rear pair or the rear center follows (11 to 13); 7's first pair is the one beside the center and
     // its second the outside front pair. Null for 0 (a program config element says) and the reserved
     // values. Specification data: 1 to 7 are Table 1.23; 11 to 14 follow ISO/IEC 23091-3 as MediaInfo's
     // Aac_ChannelLayout (File_Aac_Main.cpp, BSD) lists them (docs/development.md, "Tables").
@@ -123,7 +123,7 @@ internal static class AacTables
         6 => [Speaker.FrontCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.BackLeft, Speaker.BackRight, Speaker.LowFrequency],
         7 => [Speaker.FrontCenter, Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.BackLeft,
             Speaker.BackRight, Speaker.LowFrequency],
-        11 => [Speaker.FrontCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.BackLeft, Speaker.BackRight, Speaker.BackCenter, Speaker.LowFrequency],
+        11 => [Speaker.FrontCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.SideLeft, Speaker.SideRight, Speaker.BackCenter, Speaker.LowFrequency],
         12 => [Speaker.FrontCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.SideLeft, Speaker.SideRight, Speaker.BackLeft, Speaker.BackRight,
             Speaker.LowFrequency],
         13 => [Speaker.FrontCenter, Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.SideLeft,
@@ -147,11 +147,11 @@ internal static class AacTables
 
     // USAC's bsOutputChannelPos, an ISO/IEC 23091-3 speaker position (ISO/IEC 23003-3 5.2); the indexes are
     // checked against MediaInfo's Aac_OutputChannelPosition (docs/development.md, "Tables"). The surround pair (4 and
-    // 5) is at the back, and at the sides where the rear pair (8 and 9) is also present; positions
+    // 5) is at the back, and at the sides where the rear pair (8 and 9) or the rear center (10) is also present; positions
     // the speakers of the report have no name for are discrete.
     public static IReadOnlyList<Speaker> UsacPositions(IReadOnlyList<int> positions)
     {
-        bool hasRear = positions.Contains(8) || positions.Contains(9);
+        bool hasRear = positions.Contains(8) || positions.Contains(9) || positions.Contains(10);
         return [.. positions.Select(p => p switch
         {
             0 => Speaker.FrontLeft,

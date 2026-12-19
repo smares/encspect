@@ -58,13 +58,21 @@ public class ChannelLayoutTests
     [InlineData(5, new[] { C, L, R, Bl, Br })]
     [InlineData(6, new[] { C, L, R, Bl, Br, Lfe })]
     [InlineData(7, new[] { C, Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, L, R, Bl, Br, Lfe })]
-    [InlineData(11, new[] { C, L, R, Bl, Br, Bc, Lfe })]
+    [InlineData(11, new[] { C, L, R, Sl, Sr, Bc, Lfe })]
     [InlineData(12, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe })]
     [InlineData(14, new[] { C, L, R, Bl, Br, Lfe, Speaker.TopFrontLeft, Speaker.TopFrontRight })]
     public void AacChannelConfigurations(int configuration, Speaker[] expected)
     {
         Assert.Equal(expected, AacTables.Layout(configuration));
         Assert.Equal(AacTables.Channels(configuration), expected.Length);
+    }
+
+    // The 110-degree pair is the side pair beside the rear center, as in configuration 12.
+    [Fact]
+    public void UsacPositionsNameTheSurroundPairBesideTheRearCenterSide()
+    {
+        Assert.Equal(AacTables.Layout(11), AacTables.UsacPositions([2, 0, 1, 4, 5, 10, 3]));
+        Assert.Equal(AacTables.Layout(5), AacTables.UsacPositions([2, 0, 1, 4, 5]));
     }
 
     [Fact]
