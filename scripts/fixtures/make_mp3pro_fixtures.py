@@ -266,12 +266,12 @@ def joined_to_stereo(count):
     return data, pro.frames_of(data)
 
 
-def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None, confidence="Medium"):
+def manifest(data, frames, description, change, code, also=(), is_detected=True, joined_mono=False, has_tag=True, note=None, first_mono=False, encoder_extra=None, confidence="Medium", cut_last=False):
     infos = []
-    for offset, length in frames:
+    for index, (offset, length) in enumerate(frames):
         coding = stream_stats.read_frame(data, offset, length)
         bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
-        infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
+        infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding, truncated=cut_last and index == len(frames) - 1))
     statistics = stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos))
     encoder = {
         "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
@@ -305,6 +305,8 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
         "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), *([code] if code else []), *also}),
         "statistics": statistics,
     }
+    if cut_last:
+        result["guessenc_reads_otherwise"] = True
     result["detected_encoder"] = {"name": "mp3PRO encoder", "confidence": confidence} if is_detected else None
     if is_detected:
         result["enhancement"] = "mp3PRO"
@@ -418,12 +420,12 @@ def main():
     data[positions[0]] = 0
     data[positions[1]] = 0
     data = bytes(data[: source_frames[CUT_FRAME][0] + CUT_BYTES])
-    frames = source_frames[:CUT_FRAME] + [(source_frames[CUT_FRAME][0], CUT_BYTES)]
+    frames = source_frames[:CUT_FRAME + 1]
     change = [f"frame {CUT_FRAME - 1} (counting from 0): the first two bytes of its ancillary data set to zero", f"frame {CUT_FRAME}: cut after its first {CUT_BYTES} bytes, the end of the file"]
     description = (f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame {CUT_FRAME}) cut after {CUT_BYTES} of its {source_frames[CUT_FRAME][1]} bytes, "
                    f"and the first two bytes of the ancillary data of frame {CUT_FRAME - 1} (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, "
                    "finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
-    write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", [], True, confidence="Low",
+    write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", ["mpeg-audio.mp3pro-element-missing", "mpeg-audio.frame-truncated"], True, confidence="Low", cut_last=True,
                                                           note=f"Not an encoder's output: the first {FRAMES} frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed."))
     # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
     # available, in the middle of a stream), and the decoder opens the span of a gap.

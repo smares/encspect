@@ -341,12 +341,14 @@
   ],
   [
    17533,
-   100
+   209
   ]
  ],
  "findings": [
   "id3v2.frame-empty",
-  "mpeg-audio.mp3pro"
+  "mpeg-audio.frame-truncated",
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.mp3pro-element-missing"
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
@@ -358,7 +360,7 @@
   "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (3.8%)",
   "Statistics/Joint Stereo Modes/Intensity stereo": "77 frames (96.2%)",
   "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "1 frame of 100 bytes, 77 frames of 209 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
   "Statistics/Block Usage": "160 granules",
   "Statistics/Block Usage/Long": "154 granules (96.2%)",
   "Statistics/Block Usage/Start": "2 granules (1.2%)",
@@ -374,11 +376,11 @@
   "Statistics/Channel Bit Share/Lowest": "0.0 %",
   "Statistics/Channel Bit Share/Overall": "65.2 %",
   "Statistics/Channel Bit Share/Highest": "98.5 %",
-  "Statistics/Ancillary Data": "828 bytes",
-  "Statistics/Ancillary Data/Share": "5.0 %",
-  "Statistics/Ancillary Data/Data Rate": "3.2 kbps",
+  "Statistics/Ancillary Data": "670 bytes",
+  "Statistics/Ancillary Data/Share": "4.0 %",
+  "Statistics/Ancillary Data/Data Rate": "2.6 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
-  "Statistics/Ancillary Data/Largest Amount": "158 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "13 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
@@ -386,6 +388,7 @@
   "Statistics/Average Main Data Begin": "196.9 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
+ "guessenc_reads_otherwise": true,
  "detected_encoder": {
   "name": "mp3PRO encoder",
   "confidence": "Low"

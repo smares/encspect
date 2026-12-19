@@ -1210,7 +1210,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-crc-in-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-gap-span": ("FhG (l3enc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
     "derived-nero-rom-mp3pro-cbr64-length-escape": ("FhG (l3enc or fastenc)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from the mp3PRO signature, which this fixture's damage leaves out or the stream is decoded without"),
-    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": ("FhG (l3enc, fastenc or mp3enc)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": ("FhG (fastenc, low quality mode)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-core-crc-fails": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-extended-data": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-header-extra-2": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
