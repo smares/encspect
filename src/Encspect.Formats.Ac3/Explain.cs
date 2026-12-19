@@ -30,6 +30,8 @@ internal static partial class Explain
     public const string Stream = "AC-3 or E-AC-3 data: syncframes one after another, each with its own sync word, header and audio blocks (A/52 5.1, Annex E 2.2).";
     public const string Ac3Frame = "An AC-3 syncframe: sync information, bit stream information, six audio blocks of 256 samples per channel, auxiliary data and a CRC (A/52 5.1).";
     public const string Eac3Frame = "An E-AC-3 syncframe of one substream: bit stream information, audio frame fields, one, two, three or six audio blocks, auxiliary data and a CRC (A/52 Annex E 2.2).";
+    public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+
     public const string Gap = "Bytes between frames that are no frame: data before the first frame, after the last, or where sync was lost.";
 
     public const string SyncInfo = "The synchronization information: the sync word and, in AC-3, crc1, the sample rate code and the frame size code (A/52 5.3.1; Annex E 2.2.1).";

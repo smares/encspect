@@ -152,12 +152,38 @@ internal static class Framing
         }
 
         Span<byte> bytes = stackalloc byte[3];
-        if (source.Read(at, bytes[..pad]) < pad || bytes[..pad].IndexOfAnyExcept((byte)0) >= 0 || (at + pad < end && ItemAt(source, at + pad, end, false) is null))
+        if (source.Read(at, bytes[..pad]) < pad || bytes[..pad].IndexOfAnyExcept((byte)0) >= 0
+            || (at + pad < end && ItemAt(source, at + pad, end, false) is null && ZeroBytesBefore(source, at + pad, end) == 0))
         {
             return unit;
         }
 
         return unit.WithLength(unit.Length + pad);
+    }
+
+    // The most zero bytes that can lie between two units of a chain without breaking it, as in MPEG audio (the lead, 2026-12-15); more are junk
+    // like any other bytes. The null bytes that align a unit's end to 32 bits (7.5.1) are no such zero bytes: they belong to the unit (Padded).
+    public const int MaxZeroBytesBetweenFrames = 2;
+
+    // How many zero bytes (at most MaxZeroBytesBetweenFrames) lie at position where an item follows them, else 0. No sync word starts with a zero byte.
+    public static int ZeroBytesBefore(ISource source, long position, long end)
+    {
+        Span<byte> bytes = stackalloc byte[MaxZeroBytesBetweenFrames];
+        int read = source.Read(position, bytes[..(int)Math.Min(MaxZeroBytesBetweenFrames, Math.Max(0, end - position))]);
+        for (int zeros = 1; zeros <= MaxZeroBytesBetweenFrames; zeros++)
+        {
+            if (zeros > read || bytes[zeros - 1] != 0)
+            {
+                return 0;
+            }
+
+            if (ItemAt(source, position + zeros, end, false) is not null)
+            {
+                return zeros;
+            }
+        }
+
+        return 0;
     }
 
     // A chain of units from position: each one at the end of the one before, in the same stream.
@@ -177,6 +203,7 @@ internal static class Framing
                 return false;
             }
 
+            next += ZeroBytesBefore(source, next, end);
             if (UnitAt(source, next, end, true, budget) is not { } following || !following.First.Continues(previous.First))
             {
                 return false;

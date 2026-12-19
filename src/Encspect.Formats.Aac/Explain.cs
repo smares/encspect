@@ -199,6 +199,8 @@ internal static partial class Explain
 
     public const string CountedBlocks = "Raw data blocks past the analyzer's limit of 2,097,152 block records, read only for their length and counted in the stream's blocks, samples, duration and bitrates; they have no node of their own.";
 
+    public const string ZeroBytes = "One or two zero bytes between two ADTS frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+
     public const string Gap = "Bytes between ADTS frames that are not a frame: data before the first frame, where sync was lost, or after the last frame.";
     public const string AdtsFrame = "One ADTS frame: a 7-byte header, a CRC where it is protected, then one to four raw data blocks of 1024 samples per channel each (ISO/IEC 14496-3 1.A.3.2).";
     public const string SyncWord = "syncword: 12 set bits that start every ADTS header (ISO/IEC 14496-3 1.A.3.2.1).";

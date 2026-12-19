@@ -68,6 +68,7 @@ public sealed class DtsParser : IFormatParser
         int units = 0;
         int verified = 0;
         UnitInfo? previous = null;
+        long chainEnd = position;
         while (units < SniffResult.MaxFrames && Framing.UnitAt(cache, position, end, true) is { } unit && position + unit.Length <= end
             && (previous is not { } before || unit.First.Continues(before.First)))
         {
@@ -79,9 +80,11 @@ public sealed class DtsParser : IFormatParser
 
             previous = unit;
             position += unit.Length;
+            chainEnd = position;
+            position += Framing.ZeroBytesBefore(cache, position, end);
         }
 
-        return (units, verified, position);
+        return (units, verified, chainEnd);
     }
 
     public void Parse(ParseContext context)
@@ -117,6 +120,9 @@ public sealed class DtsParser : IFormatParser
         long position = start;
         UnitInfo? stream = null;
         int frames = 0;
+
+        // Whether the entry before position is a whole unit, which zero bytes may follow without breaking the chain.
+        bool followsUnit = false;
         // One allowance of CRC work for the whole segment, not one per search, so that chains broken by extension substream headers that
         // fail their CRC-16 cost a fixed amount of work per byte of the file.
         var budget = new CrcBudget();
@@ -127,11 +133,22 @@ public sealed class DtsParser : IFormatParser
                 analysis.Cancellation.ThrowIfCancellationRequested();
             }
 
+            if (followsUnit && stream is { } running && Framing.ZeroBytesBefore(cache, position, end) is var zeros and > 0
+                && Framing.UnitAt(cache, position + zeros, end, true) is { } afterZeros && afterZeros.First.Continues(running.First))
+            {
+                analysis.AddZeroBytes(position, position + zeros);
+                position += zeros;
+                followsUnit = false;
+                continue;
+            }
+
+            followsUnit = false;
             if (stream is { } current && Framing.UnitAt(cache, position, end, true) is { } unit && unit.First.Continues(current.First))
             {
                 long unitEnd = position + unit.Length;
                 long cutAt = unitEnd;
-                if (unitEnd < end && (Framing.UnitAt(cache, unitEnd, end, true) is not { } next || !next.First.Continues(unit.First)))
+                long afterUnit = unitEnd < end ? unitEnd + Framing.ZeroBytesBefore(cache, unitEnd, end) : unitEnd;
+                if (unitEnd < end && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next || !next.First.Continues(unit.First)))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(unitEnd, end), end, budget);
                     if (restart > position)
@@ -145,6 +162,7 @@ public sealed class DtsParser : IFormatParser
                 position = stop;
                 stream = unit;
                 frames++;
+                followsUnit = cutAt == unitEnd && stop == unitEnd;
                 continue;
             }
 
