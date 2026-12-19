@@ -1,0 +1,57 @@
+{
+ "description": "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS that couples to both: what the element adds is the whole of their output.",
+ "length": 458,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 3,
+   "channel_mode": "3 channels",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   76
+  ],
+  [
+   76,
+   77
+  ],
+  [
+   153,
+   77
+  ],
+  [
+   230,
+   76
+  ],
+  [
+   306,
+   77
+  ],
+  [
+   383,
+   75
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}

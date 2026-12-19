@@ -3,7 +3,9 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// Coupling channel elements (ISO/IEC 14496-3 4.6.8.3; the gain element's sign and exponent as ISO/IEC 13818-7:2006/Cor.1:2009 12.3.3 gives them). A dependently switched element is
+// Coupling channel elements (ISO/IEC 14496-3 4.6.8.3). The gain element's sign and exponent follow 4.6.8.3.3 of the 2019 edition (the sign the parity of the running sum of the
+// differences, the exponent the sum shifted right by one, which FFmpeg's decoder gives too); ISO/IEC 13818-7:2006/Cor.1:2009 12.3.3 prints another reading for the sign flag, and no ISO
+// conformance stream sets it. A dependently switched element is
 // decoded to a spectrum and added to its targets' spectra before or after their TNS (its coupling domain); an independently switched one is decoded all the way to samples, with a
 // filter bank state of its own, and added to its targets' samples.
 internal sealed partial class FrameDecoder
@@ -15,8 +17,10 @@ internal sealed partial class FrameDecoder
     // cc_scale_table (Table 4.172) as eighths of an octave: 2^(1/8), 2^(1/4), 2^(1/2) and 2.
     private static readonly int[] CouplingScaleEighths = [1, 2, 4, 8];
 
-    // The running sum of a gain element list, held to this: the gain is 2 to a multiple of it at most.
-    private const int CouplingExponentLimit = 120;
+    // The specification states no bound for a gain. The running sum of a list adds scalefactor codewords of -60 to 60 (Table 4.A.1's range) over at most 128 bands (eight groups of
+    // 16), so it stays within this; the gain, 2 to a multiple of it, is held to a value at which a spectrum of SpectrumLimit times it is still a finite float.
+    private const int CouplingExponentLimit = 60 * 128;
+    private const float CouplingGainLimit = 1e8f;
 
     private readonly int[] _cceHeader = new int[MaxCoupling];
     private readonly int[] _cceLists = new int[MaxCoupling];
@@ -25,6 +29,7 @@ internal sealed partial class FrameDecoder
     private readonly int[] _targetLists = new int[16];
     private int _cceCount;
     private bool _hasIndependentCoupling;
+    private bool _warnedWindowState;
 
     private void FindCoupling(ReadOnlySpan<int> record)
     {
@@ -85,6 +90,43 @@ internal sealed partial class FrameDecoder
             }
 
             _previousShape[v] = FirstShape;
+        }
+    }
+
+    // A dependently switched element that codes something adds to its targets whatever they code (14496-3 4.6.8.3.3), so a target with no spectral data is decoded after all, as is
+    // the other channel of its pair.
+    private void WakeCoupledTargets(ReadOnlySpan<int> record)
+    {
+        for (int i = 0; i < _cceCount; i++)
+        {
+            ReadOnlySpan<int> slot = record.Slice(_cceHeader[i] * BlockRecord.Stride, BlockRecord.Stride);
+            if (slot[BlockRecord.CceIndependent] != 0 || _isSilent[_channels + i])
+            {
+                continue;
+            }
+
+            int count = Targets(record, i, _targetChannels, _targetLists);
+            for (int t = 0; t < count; t++)
+            {
+                int ch = _targetChannels[t];
+                if (!_warnedWindowState && (slot[BlockRecord.WindowSequence] == 2) != (record[(ch * BlockRecord.Stride) + BlockRecord.WindowSequence] == 2))
+                {
+                    _warnedWindowState = true;
+                    _context.AddFinding(Severity.Warning, "decode.coupling-window-mismatch",
+                        "A dependently switched coupling channel element has another window state (eight short windows or not) than a channel it couples to, which 14496-3 4.6.8.3.3 does not allow; its spectrum is added as it is.");
+                }
+
+                _isSilent[ch] = false;
+                int kind = record[(ch * BlockRecord.Stride) + BlockRecord.Kind];
+                if (kind == BlockRecord.KindPairFirst && ch + 1 < _channels)
+                {
+                    _isSilent[ch + 1] = false;
+                }
+                else if (kind == BlockRecord.KindPairSecond && ch > 0)
+                {
+                    _isSilent[ch - 1] = false;
+                }
+            }
         }
     }
 
@@ -290,11 +332,11 @@ internal sealed partial class FrameDecoder
         int sum = 0;
         for (int g = 0; g < groups && g < 8; g++)
         {
-            for (int sfb = 0; sfb <= maxSfb && sfb < 64; sfb++)
+            for (int sfb = 0; sfb < maxSfb && sfb < 64; sfb++)
             {
                 int at = (g * 64) + sfb;
                 gains[at] = 1f;
-                if (sfb >= maxSfb || slot[BlockRecord.Codebooks + at] == 0)
+                if (slot[BlockRecord.Codebooks + at] == 0)
                 {
                     continue;
                 }
@@ -302,8 +344,8 @@ internal sealed partial class FrameDecoder
                 int difference = gain[BlockRecord.ScaleFactors + at];
                 if (hasSign)
                 {
-                    sum = Math.Clamp(sum + (difference >> 1), -CouplingExponentLimit, CouplingExponentLimit);
-                    gains[at] = CouplingGain(1 - (2 * (sum & 1)), sum, eighths);
+                    sum = Math.Clamp(sum + difference, -CouplingExponentLimit, CouplingExponentLimit);
+                    gains[at] = CouplingGain(1 - (2 * (sum & 1)), sum >> 1, eighths);
                 }
                 else
                 {
@@ -314,14 +356,18 @@ internal sealed partial class FrameDecoder
         }
     }
 
-    private static float CouplingGain(int sign, int exponent, int eighths) => sign * (float)DetMath.Pow(2.0, -exponent * eighths / 8.0);
+    private static float CouplingGain(int sign, int exponent, int eighths)
+    {
+        double octaves = Math.Clamp(-exponent * eighths / 8.0, -64.0, 64.0);
+        return sign * Math.Min((float)DetMath.Pow(2.0, octaves), CouplingGainLimit);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void AddScaled(Span<float> dest, ReadOnlySpan<float> source, float gain)
     {
         for (int n = 0; n < dest.Length; n++)
         {
-            dest[n] += gain * source[n];
+            dest[n] = Math.Clamp(dest[n] + (gain * source[n]), -SpectrumLimit, SpectrumLimit);
         }
     }
 
@@ -343,7 +389,7 @@ internal sealed partial class FrameDecoder
                 float gain = gains[sfb];
                 for (int k = _longOffsets[sfb]; k < _longOffsets[sfb + 1]; k++)
                 {
-                    dest[k] += gain * source[k];
+                    dest[k] = Math.Clamp(dest[k] + (gain * source[k]), -SpectrumLimit, SpectrumLimit);
                 }
             }
 
@@ -369,7 +415,7 @@ internal sealed partial class FrameDecoder
                     int at = ((window + w) * _shortLines) + _shortOffsets[sfb];
                     for (int k = 0; k < _shortOffsets[sfb + 1] - _shortOffsets[sfb]; k++)
                     {
-                        dest[at + k] += gain * source[at + k];
+                        dest[at + k] = Math.Clamp(dest[at + k] + (gain * source[at + k]), -SpectrumLimit, SpectrumLimit);
                     }
                 }
             }

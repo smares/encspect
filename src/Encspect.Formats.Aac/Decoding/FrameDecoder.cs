@@ -751,6 +751,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
         }
 
+        WakeCoupledTargets(record);
+
         for (int ch = 0; ch < _channels; ch++)
         {
             ReadOnlySpan<int> slot = record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride);

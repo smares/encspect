@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 117.
-- With a manifest: 117, of which without a description: 0.
+- Fixtures: 120.
+- With a manifest: 120, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (117)
+## Origin not recorded (120)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -49,6 +49,9 @@ Back to the [index of the folders](../../README.md).
 - [`coupling-element-tags-pce.aac`](coupling-element-tags-pce.aac): AAC; origin not recorded.
   - Targets with element instance tag 1 and a coupling channel element with tag 3.
   - Alongside: [manifest](coupling-element-tags-pce.expected.json), [report](coupling-element-tags-pce.report.json), [decode golden](coupling-element-tags-pce.decode.json).
+- [`coupling-extreme-gain-pce.aac`](coupling-extreme-gain-pce.aac): AAC; origin not recorded.
+  - A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum reaches 2^-480 as an exponent, a gain beyond what a float holds, which the decoder holds to a finite value.
+  - Alongside: [manifest](coupling-extreme-gain-pce.expected.json).
 - [`coupling-gain-elements-pce.aac`](coupling-gain-elements-pce.aac): AAC; origin not recorded.
   - A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with the sign (a sum with odd and negative values) and a negative common gain element without it.
   - Alongside: [manifest](coupling-gain-elements-pce.expected.json), [report](coupling-gain-elements-pce.report.json), [decode golden](coupling-gain-elements-pce.decode.json).
@@ -61,12 +64,18 @@ Back to the [index of the folders](../../README.md).
 - [`coupling-short-windows-pce.aac`](coupling-short-windows-pce.aac): AAC; origin not recorded.
   - Eight short windows in groups of 2, 2 and 4 windows with a coupling channel element, dependently switched with one gain element for each band of each group and independently switched.
   - Alongside: [manifest](coupling-short-windows-pce.expected.json), [report](coupling-short-windows-pce.report.json), [decode golden](coupling-short-windows-pce.decode.json).
+- [`coupling-silent-target-pce.aac`](coupling-silent-target-pce.aac): AAC; origin not recorded.
+  - A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS that couples to both: what the element adds is the whole of their output.
+  - Alongside: [manifest](coupling-silent-target-pce.expected.json).
 - [`coupling-targets-pce.aac`](coupling-targets-pce.aac): AAC; origin not recorded.
   - A single channel element and a channel pair that one coupling channel element couples to: the first target has no gain elements, the second has a list for each of its channels. The element is dependently switched before and after TNS and, in every third block, independently switched.
   - Alongside: [manifest](coupling-targets-pce.expected.json), [report](coupling-targets-pce.report.json), [decode golden](coupling-targets-pce.decode.json).
 - [`coupling-unsigned-pce.aac`](coupling-unsigned-pce.aac): AAC; origin not recorded.
   - The two dependent files without the sign flag: the gain elements' differences are summed as they are (the exponent is the running sum, the sign positive), in both coupling domains and the four gain scales; the file FFmpeg's decoder equals where the files with the sign flag differ.
   - Alongside: [manifest](coupling-unsigned-pce.expected.json), [report](coupling-unsigned-pce.report.json), [decode golden](coupling-unsigned-pce.decode.json).
+- [`coupling-window-mismatch-pce.aac`](coupling-window-mismatch-pce.aac): AAC; origin not recorded.
+  - A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.
+  - Alongside: [manifest](coupling-window-mismatch-pce.expected.json).
 - [`crc-blocks.aac`](crc-blocks.aac): AAC; origin not recorded.
   - Protected frames of four raw data blocks each: the header's CRC covers the header and the block positions, and each block ends in a CRC over its single channel element's first 192 bits.
   - Alongside: [manifest](crc-blocks.expected.json), [report](crc-blocks.report.json), [decode golden](crc-blocks.decode.json).

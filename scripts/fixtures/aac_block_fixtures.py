@@ -2363,11 +2363,13 @@ def coupling_decoding():
     sections = [[(11, 4), (3, 4)]]
     short_sections = [[(11, 2), (3, 2)], [(11, 2), (3, 2)], [(11, 2), (3, 2)]]
 
-    def make(count, front, targets, cce, independent=lambda n: 0, sequence=lambda n: (M.ONLY_LONG, (1,)), target_tns=None, cce_tns=None, gains=None, tag=0):
+    def make(count, front, targets, cce, independent=lambda n: 0, sequence=lambda n: (M.ONLY_LONG, (1,)), target_tns=None, cce_tns=None, gains=None, tag=0, silent=False, cce_sequence=None):
         blocks, pairs = [], 0
         for n in range(count):
             kind, groups = sequence(n)
             book = short_sections if kind == M.EIGHT_SHORT else sections
+            if silent:
+                book = [[(0, 49)]]
             elements = []
             for is_pair, element_tag in front:
                 tns = {"tns": target_tns} if target_tns and kind == M.ONLY_LONG else {}
@@ -2376,10 +2378,11 @@ def coupling_decoding():
                     elements.append(M.Element(M.CPE, tag=element_tag, ics=pair, mask=0, common=True))
                 else:
                     elements.append(M.Element(M.SCE, tag=element_tag, ics=channel(kind, 0, book, groups=groups, gain=levels, seed=n, **tns)))
-            ccekind, ccegroups = (kind, groups)
+            ccekind, ccegroups = cce_sequence(n) if cce_sequence else (kind, groups)
+            cce_book = short_sections if ccekind == M.EIGHT_SHORT else sections
             tns = {"tns": cce_tns} if cce_tns and ccekind == M.ONLY_LONG else {}
             fields = cce(n)
-            element = M.Element(M.CCE, tag=tag, independent=independent(n), targets=targets, ics=channel(ccekind, 0, book, groups=ccegroups, gain=levels - 2, seed=n + 2, **tns), **fields)
+            element = M.Element(M.CCE, tag=tag, independent=independent(n), targets=targets, ics=channel(ccekind, 0, cce_book, groups=ccegroups, gain=levels - 2, seed=n + 2, **tns), **fields)
             blocks.append(M.raw_data_block([M.Element(M.PCE, write=program(independent(n), front, tag)), *elements, element]))
         return blocks
 
@@ -2423,6 +2426,16 @@ def coupling_decoding():
         independent=lambda n: n % 2, sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
         "Eight short windows in groups of 2, 2 and 4 windows with a coupling channel element, dependently switched with one gain element for each band of each group and independently switched.",
         2, stereo, "2 channels")
+    add("coupling-silent-target-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": n % 2, "scale": n % 4, "gains": [diffs, odd]}, silent=True, cce_tns=long_tns),
+        "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
+        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
+    add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
+        "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum reaches 2^-480 as an exponent, a gain beyond what a float holds, "
+        "which the decoder holds to a finite value.", 2, stereo, "2 channels",
+        skip={"decode": "the gain is beyond any decoder's float range: ffmpeg's output overflows."})
+    add("coupling-window-mismatch-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [3]}, cce_sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
+        "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
+        2, stereo, "2 channels", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
     add("coupling-element-tags-pce.aac", make(4, ((0, 1), (1, 1)), [(0, 1, 0, 0), (1, 1, 1, 1)], lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [diffs, odd]}, tag=3),
         "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3 channels",
         skip={"decode": "ffmpeg's decoder couples to the elements with tag 0 only: its output has no coupling in the elements of tag 1."})

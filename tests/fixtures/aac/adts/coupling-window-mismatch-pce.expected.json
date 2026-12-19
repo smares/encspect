@@ -1,0 +1,51 @@
+{
+ "description": "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
+ "length": 703,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   177
+  ],
+  [
+   177,
+   177
+  ],
+  [
+   354,
+   175
+  ],
+  [
+   529,
+   174
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "faad": {
+   "seconds": "0.093",
+   "rate": 44100
+  },
+  "skip": {
+   "decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."
+  }
+ }
+}

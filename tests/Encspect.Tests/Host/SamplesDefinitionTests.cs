@@ -438,7 +438,7 @@ public class SamplesDefinitionTests
         ["ogg/external-libopus-mono-silk-dtx.decode.json"] = Reasons.opusEndTrimDtx,
     };
 
-    // The decode findings that say a unit was not written (the others, such as decode.coupling-not-applied, say it was written with a tool left out).
+    // The decode findings that say a unit was not written (the others, such as decode.coupling-window-mismatch, say it was written).
     private static readonly HashSet<string> UnitNotWritten = new(StringComparer.Ordinal) { "decode.frame-invalid", "decode.frame-too-large" };
 
     // What each listed file shows today, per stream: "stream:difference/excess", the difference of the samples written, withheld and lost from the coded stage and the samples the measurer
