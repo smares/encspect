@@ -1,5 +1,5 @@
 {
- "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) ER AAC LD (er_ad) and ER AAC ELD (er_eld, and er_eld_sbr with low-delay SBR), and of AAC LC with SBR and parametric stereo over frames of 960 samples (al960_sbr), with their reference waveforms (the er_eld_sbr and al960_sbr streams have none in the public set: they are decoded, and cross-checked with libxaac and FDK AAC by hand) (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, read and not applied) is decoded without a comparison, am07_44 (its channel elements change their order in every block) is outside it, al14_44, al16_44 and am05_44 are in for their dynamic_range_info (the DRC pull request), and and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
+ "description": "The ISO/IEC 14496-26 conformance streams of AAC Main (am), AAC LTP (ap), ER AAC LC (er_al), ER AAC LTP (er_ap) ER AAC LD (er_ad) and ER AAC ELD (er_eld, and er_eld_sbr with low-delay SBR), and of AAC LC with SBR and parametric stereo over frames of 960 samples (al960_sbr), with their reference waveforms (the er_eld_sbr and al960_sbr streams have none in the public set: they are decoded, and cross-checked with libxaac and FDK AAC by hand) (24-bit WAV, ISO's publicly available standards site, DVD1 compressedMp4 and DVD2 or DVD3 referencesWav; ISO's license permits electronic copies in their original format without modification for the purposes it states, docs/design/lossy-decoders.md, \"Conformance material per format\"). A subset of item 3's design (decision 7): epConfig 0 streams of the types the decoder takes, one rate each (22 of the error resilient ones: every combination of the three tools that the 7 LC, 3 LTP and 24 LD setups hold, mono and stereo, 512 and 480 lines), whose output equals the reference waveform within the float bound of docs/design/lossy-decoders.md (the RMS of the difference at most 2^-15 / sqrt(12) of full scale, its largest magnitude at most 2^-14), the references read at 24 bits. Downloaded and checked against their SHA-256, never committed. am05_44 (a coupling channel element, applied) is compared like the others (RMS 3.6e-8 to 8.3e-7, largest 3.7e-5 of full scale; the references are six files in the order of the stream's channels: front center, front left, front right, back left, back right, LFE), am07_44 (its channel elements change their order in every block) is outside it, al14_44 and al16_44 are in for their dynamic_range_info (the DRC pull request), and and so are er_ad1020np_22 and er_ad2160np_22 (RVLC with noise substitution and no long-term prediction), whose reference waveforms differ from the analyzer's output and from libxaac's in the noise substitution bands alone (docs/development.md, \"AAC Main, LTP and ER conformance\"). Per stream: the MP4 file and the reference waveforms (one file per channel where the reference is several).",
  "source": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/",
  "samples": [
   {
@@ -142,10 +142,47 @@
    "file": "am05_44.mp4",
    "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD1/mpeg4audio-conformance/compressedMp4/am05_44.mp4",
    "sha256": "c2c82c447661b4e8fc1da278fffb19fc822e0fd8e0db912bfe4f7bfa2af280ae",
-   "description": "AAC Main, six channels with a program config element and a coupling channel element, which the analyzer reads and does not apply: decoded without a comparison, for its dynamic_range_info in every block",
+   "description": "AAC Main, six channels with a program config element and a dependently switched coupling channel element (after TNS, four gain element lists, no sign flag), applied by the analyzer: compared with ISO's reference waveforms, and decoded for its dynamic_range_info in every block",
    "channels": 6,
    "private": "mirrors/samples/aac-conformance/am05_44.mp4",
-   "references": []
+   "references": [
+    {
+     "file": "am05_44_f00.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_f00.wav",
+     "sha256": "fb29b1275815dda029678176ac932d1db2f3d0c77a6aea82d4443a65851e7136",
+     "private": "mirrors/samples/aac-conformance/am05_44_f00.wav"
+    },
+    {
+     "file": "am05_44_f01.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_f01.wav",
+     "sha256": "41f91f494a4bfaecb9901f90713b6dd88aa1138f3cdbce0579b64a5ac0f04f92",
+     "private": "mirrors/samples/aac-conformance/am05_44_f01.wav"
+    },
+    {
+     "file": "am05_44_f02.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_f02.wav",
+     "sha256": "da5b4eb48490605eabf75d354592604886122ff61e09d9755457016a77a59051",
+     "private": "mirrors/samples/aac-conformance/am05_44_f02.wav"
+    },
+    {
+     "file": "am05_44_b00.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_b00.wav",
+     "sha256": "d2e02e991d5746582f6bba4d5bf17888d9ba6500503ab7d90e72f828c7abf721",
+     "private": "mirrors/samples/aac-conformance/am05_44_b00.wav"
+    },
+    {
+     "file": "am05_44_b01.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_b01.wav",
+     "sha256": "e18446403e21951ed30e3ea1a9780eaa32e648c9c3e1fb6b676cc67539d30865",
+     "private": "mirrors/samples/aac-conformance/am05_44_b01.wav"
+    },
+    {
+     "file": "am05_44_l00.wav",
+     "url": "https://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_IEC_14496-26_2010_Bitstreams/DVD2/mpeg4audio-conformance/referencesWav/am05_44_l00.wav",
+     "sha256": "9f25c7da1cb3bc84e816cc620318d420de986db413bc83af7526e7fe3a893154",
+     "private": "mirrors/samples/aac-conformance/am05_44_l00.wav"
+    }
+   ]
   },
   {
    "file": "ap01_48.mp4",
