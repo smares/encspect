@@ -186,6 +186,20 @@ internal static class Framing
         return 0;
     }
 
+    // Whether next follows previous after zero bytes in one stream, which asks for more than a chain does without them: the report splits streams on the
+    // configuration, so a run between units of different configurations is a gap, and a core frame is never separated from its extension substreams.
+    public static bool ContinuesAfterZeros(UnitInfo next, UnitInfo previous)
+    {
+        if (!next.First.Continues(previous.First) || next.First.IsCore != previous.First.IsCore || next.Count != previous.Count)
+        {
+            return false;
+        }
+
+        return !next.First.IsCore
+            || (next.First.Core.Amode == previous.First.Core.Amode && (next.First.Core.Lff is 1 or 2) == (previous.First.Core.Lff is 1 or 2)
+                && next.First.Core.ExtensionAudioId == previous.First.Core.ExtensionAudioId);
+    }
+
     // A chain of units from position: each one at the end of the one before, in the same stream.
     public static bool Chains(ISource source, long position, UnitInfo first, long end, CrcBudget? budget = null)
     {
@@ -203,8 +217,9 @@ internal static class Framing
                 return false;
             }
 
-            next += ZeroBytesBefore(source, next, end);
-            if (UnitAt(source, next, end, true, budget) is not { } following || !following.First.Continues(previous.First))
+            int zeros = ZeroBytesBefore(source, next, end);
+            next += zeros;
+            if (UnitAt(source, next, end, true, budget) is not { } following || !(zeros == 0 ? following.First.Continues(previous.First) : ContinuesAfterZeros(following, previous)))
             {
                 return false;
             }

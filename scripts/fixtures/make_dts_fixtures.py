@@ -295,6 +295,20 @@ def build_damage():
             [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "44100 Hz")], gaps=[tuple(z) for z in zeros],
             crosscheck=cc(ffprobe=False, decode=False, libdca=True, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
                                                                        "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."}))
+    # A core frame and its extension substream are one unit: a zero byte between them leaves the substream without its core, so it is a gap, as a run between two streams is.
+    def pair(**asset):
+        return m.core_frame(size=512), m.exss([dict(asset)])
+
+    plain = b"".join(pair(mode=2, channels=2, mask=0x02))
+    core_only, substream = pair(mode=2, channels=2, mask=0x02)
+    data, parts, zeros = laid([plain, plain, plain, core_only, 1, substream, plain, plain, plain])
+    fixture("zero-bytes-before-extension-substream", ".dts", "Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, "
+            "then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.", data, parts,
+            [stream("DTS Express", 48000, STEREO, "2/0", 3 * 512), stream("DTS", 48000, STEREO, "2/0", 512), stream("DTS Express", 48000, STEREO, None, 512),
+             stream("DTS Express", 48000, STEREO, "2/0", 3 * 512)],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "3 times")], gaps=[tuple(z) for z in zeros],
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.", "decode": "not established.",
+                                                                          "libdca": "libdca decodes the core frames only."}))
     # The null bytes of 7.5.1 belong to the unit, whatever follows them: one or two zero bytes after them are the run between two frames.
     padded = m.core_frame(size=1001) + bytes(3)
     data, parts, zeros = laid([padded, 1, padded, 2, padded, 1, padded])

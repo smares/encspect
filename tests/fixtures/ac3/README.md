@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 117.
-- With a manifest: 117, of which without a description: 0.
+- Fixtures: 118.
+- With a manifest: 118, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (98)
+## Origin not recorded (99)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -361,6 +361,9 @@ Back to the [index of the folders](../README.md).
 - [`zero-bytes-after-every-frame.ac3`](zero-bytes-after-every-frame.ac3): AC-3; origin not recorded.
   - Eight 2/0 frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
+- [`zero-bytes-before-configuration-change.ac3`](zero-bytes-before-configuration-change.ac3): AC-3; origin not recorded.
+  - Five 2/0 frames, one zero byte, then five mono frames at the same sample rate. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the channel mode as well as on the sample rate.
+  - Alongside: [manifest](zero-bytes-before-configuration-change.expected.json).
 - [`zero-bytes-before-stream-change.ac3`](zero-bytes-before-stream-change.ac3): AC-3; origin not recorded.
   - Five 2/0 frames at 48000 Hz, one zero byte, then five 2/0 frames at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
   - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json), [decode golden](zero-bytes-before-stream-change.decode.json).

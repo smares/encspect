@@ -137,6 +137,12 @@ internal readonly struct SyncFrame(ulong raw)
     // core with its E-AC-3 dependent substreams (Annex E 2.3.1.2).
     public bool Continues(SyncFrame previous) => IsValid && previous.IsValid && SampleRate == previous.SampleRate;
 
+    // After zero bytes the frames must also be in one configuration, which the report splits streams on: an independent frame has the codec, the
+    // substream, the channel mode and the low-frequency effects channel of the last independent frame, and a dependent frame follows whatever it follows.
+    public bool ContinuesAfterZeros(SyncFrame previous, SyncFrame? lastIndependent) => Continues(previous)
+        && (IsDependent || lastIndependent is not { } last
+            || (IsEac3 == last.IsEac3 && (IsEac3 ? SubstreamId == last.SubstreamId : true) && Acmod == last.Acmod && Lfeon == last.Lfeon));
+
     public string Codec => IsEac3 ? "E-AC-3" : "AC-3";
 
     // A frame's line in the tree, such as "AC-3, 448 kbps, 3/2 + LFE".

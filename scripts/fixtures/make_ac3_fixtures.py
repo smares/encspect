@@ -269,6 +269,14 @@ def build():
             crosscheck={"ffprobe": False, "decode": False, "liba52": True,
                         "skip": {"ffprobe": "ffprobe reports the first stream's parameters only.",
                                  "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."}})
+    data, rows, zeros = laid([frame] * 5 + [1] + [ac3(acmod=1)] * 5)
+    fixture("zero-bytes-before-configuration-change", ".ac3", "Five 2/0 frames, one zero byte, then five mono frames at the same sample rate. The frames on both sides are not one stream, "
+            "so the zero byte is a gap, not a place inside a stream: the report splits streams on the channel mode as well as on the sample rate.", data, rows,
+            [stream("AC-3", 48000, 2, 0, 5 * 1536), stream("AC-3", 48000, 1, 0, 5 * 1536)],
+            [("ac-3.sync-lost", "Sync is lost for 1 byte"), ("ac-3.stream-changed", "from AC-3, 48000 Hz, 2/0 to AC-3, 48000 Hz, 1/0")], gaps=[tuple(z) for z in zeros],
+            crosscheck={"ffprobe": False, "decode": False, "liba52": True,
+                        "skip": {"ffprobe": "ffprobe reports the first stream's parameters only.",
+                                 "decode": "ffmpeg's decoder takes the first frame's channel layout and drops the frames that differ."}})
     frame = eac3(acmod=2, words=256)
     data, rows, zeros = laid([p for i in range(8) for p in ((frame, 2) if i < 7 else (frame,))])
     fixture("zero-bytes-eac3", ".eac3", "Eight 2/0 E-AC-3 frames of 512 bytes, each but the last followed by two zero bytes: one stream, the zero bytes reported.", data, rows,
