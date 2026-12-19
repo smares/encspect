@@ -135,7 +135,9 @@ LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensit
                  "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too; OxideAV's follows libxaac); block 0 differs by the first block's window shape (4.6.11.3.2)")
 LIBXAAC_SBR_SPARSE = ("SBR data in blocks after the first of an AAC LC stream, as for FFmpeg's decoder (DIFFERENCES): the analyzer stays at the core rate (the first block decides, aac.sbr-data-sparse) and writes "
                       "10,240 samples a channel, where libxaac writes {} and its samples differ from the analyzer's after the first blocks; the cause is not established")
+LX_COUPLING = "a coupling channel element, which libxaac's test decoder does not take as the standard gives it: it writes no sample for the dependently switched files (FFmpeg's decoder and the analyzer agree to 2e-7) and 1,270 LSB RMS different for the independently switched one"
 LIBXAAC_DIFFERENCES = {
+    "coupling-independent-pce.aac": (LX_COUPLING, [1, 2, 3, 4, 5], 7500),
     "faac-1.31.1-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.31.1.m4a": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.40-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
@@ -296,6 +298,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
                                   "ffmpeg-main-no-noise.aac", "ffmpeg-main.aac")},
