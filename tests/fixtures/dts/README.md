@@ -694,7 +694,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json).
 - [`zero-bytes-subframes.dts`](zero-bytes-subframes.dts): DTS; origin not recorded.
   - The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).
-  - Alongside: [manifest](zero-bytes-subframes.expected.json).
+  - Alongside: [manifest](zero-bytes-subframes.expected.json), [report](zero-bytes-subframes.report.json), [decode golden](zero-bytes-subframes.decode.json).
 
 ## Other files
 
