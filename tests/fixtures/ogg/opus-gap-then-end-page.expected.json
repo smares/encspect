@@ -1,0 +1,270 @@
+{
+ "description": "A mono Opus stream of 12 packets of 20 ms on four audio pages, the third of which is missing, so that the end-of-stream page, which holds one packet and states a granule position 300 samples below the packets, follows a gap. The page's end trimming is measured against the page before it, which is lost, so it is not applied: the packet is kept whole.",
+ "length": 588,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 588
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 252641350,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 82,
+   "serial": 252641350,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 129,
+   "length": 195,
+   "serial": 252641350,
+   "sequence": 2,
+   "granule": 3840,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 324,
+   "length": 195,
+   "serial": 252641350,
+   "sequence": 3,
+   "granule": 7680,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 519,
+   "length": 69,
+   "serial": 252641350,
+   "sequence": 5,
+   "granule": 11220,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0046",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 5,
+   "packets": 11,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "TITLE=Opus fixture"
+     ]
+    },
+    "packets": [
+     [
+      160,
+      41
+     ],
+     [
+      201,
+      41
+     ],
+     [
+      242,
+      41
+     ],
+     [
+      283,
+      41
+     ],
+     [
+      355,
+      41
+     ],
+     [
+      396,
+      41
+     ],
+     [
+      437,
+      41
+     ],
+     [
+      478,
+      41
+     ],
+     [
+      547,
+      41
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       19,
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "9",
+     "Frames": "9",
+     "Coded Samples": "8640 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "8328 samples",
+     "Duration": "0.173 s",
+     "Average Bitrate": "16.4 kbps",
+     "Minimum Bitrate": "16.4 kbps",
+     "Maximum Bitrate": "16.4 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "9 packets (100.0%)",
+     "Packet Sizes": "all 41 bytes, as CBR encoding writes them",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "9 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Narrowband (4 kHz)": "9 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "4000 Hz",
+     "Coded Bandwidth/Most Common": "4000 Hz",
+     "Coded Bandwidth/Highest": "4000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "9 frames (100.0%)",
+     "Channel Coding": "0 stereo packets",
+     "Channel Coding/Stereo": "0 packets (0.0%)",
+     "Channel Coding/Mono": "9 packets (100.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "9 packets (100.0%)"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 1,
+   "samples": 8328,
+   "lost_samples": 0,
+   "duration": 0.1735,
+   "average_bitrate": 16.4,
+   "is_vbr": false,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "ogg.sequence-gap",
+   "contains": "jumps from 3 to 5"
+  }
+ ],
+ "crosscheck": {
+  "valid": true,
+  "skip": {
+   "opusinfo": "opusinfo takes the playback length from the granule positions, which count the lost page's samples (0.227 s), where the analyzer counts what it has"
+  },
+  "pins": {
+   "opusdec": {
+    "fewer": 960,
+    "reason": "libopusfile drops an end-of-stream page that follows a gap, since it cannot trim it, and so writes the 960 samples of the page's packet fewer than the analyzer, which keeps the packet whole (docs/formats/opus.md)"
+   }
+  }
+ }
+}

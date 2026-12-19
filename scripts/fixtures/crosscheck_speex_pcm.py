@@ -67,7 +67,7 @@ NO_HEADER = {
 
 # The number of files without a Speex stream (Vorbis, Opus and other Ogg fixtures), which the run counts and leaves out. The count is pinned: a file added or removed changes it, and the run fails
 # until the number is checked and changed here.
-FILES_WITHOUT_SPEEX = 60
+FILES_WITHOUT_SPEEX = 61
 
 
 def reference_runs(prefix, index, header):

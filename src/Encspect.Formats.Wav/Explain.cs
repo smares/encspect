@@ -8,7 +8,7 @@ internal static class Explain
     public const string AfterEmbeddedTag = "Bytes after an ID3v2 tag that lies inside the RIFF chunk, which breaks the chain of chunks; the analyzer does not read them as chunks.";
     public const string TrailingData = "Bytes after the end of the RIFF chunk that no tag parser recognized.";
     public const string UnreadData = "Bytes where a chunk should start but no chunk header does: its ID is not four printable characters. The analyzer does not read them.";
-    public const string FurtherChunks = "More chunks, which the report reads no further: it lists at most 2,048 chunks at one level.";
+    public const string FurtherChunks = "More chunks, which the report does not list: it lists at most 2,048 chunks at one level, and looks past them only for the chunks the stream depends on (fmt, fact, data, a wavl list and its silence).";
     public const string ChunksNotShown = "More chunks, which the report reads no further: its tree holds at most 250,000 nodes.";
     public const string ExtraData = "Bytes after the fields of the chunk, which the specification does not use.";
 

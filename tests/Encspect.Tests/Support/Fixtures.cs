@@ -130,6 +130,13 @@ internal static class Fixtures
 
     public static string PathOf(string name, string extension) => Path.Combine(TagDirectory, name + extension);
 
+    // The report of a fixture of the Wav, Aiff or any format with the decoders on, their output discarded.
+    public static Report AnalyzeDecoding(string name)
+    {
+        using FileStream file = File.OpenRead(Path.Combine(FixtureDirectory, name));
+        return Analyzer.CreateDefault().Analyze(Path.GetFileName(name), file, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = 1 << 28, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink() } });
+    }
+
     public static Report Analyze(string name)
     {
         using FileStream stream = File.OpenRead(PathOf(name, ".mp3"));

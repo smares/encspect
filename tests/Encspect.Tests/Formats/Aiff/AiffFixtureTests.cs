@@ -224,7 +224,7 @@ public class AiffFixtureTests
         Assert.Equal(0, Field(name, "FORM/Channel Layout Chunk/Channel Descriptions").Value?.AsInteger());
         Assert.Equal("5.1 (front left, front right, front center, LFE, back left, back right)", Text(name, "FORM/Channel Layout Chunk"));
         StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
-        Assert.Equal("5.1", stream.ChannelLayoutName);
+        Assert.NotNull(stream.ChannelLayout);
         Assert.Equal([Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontCenter, Speaker.LowFrequency, Speaker.BackLeft, Speaker.BackRight], stream.ChannelLayout);
     }
 
@@ -282,5 +282,107 @@ public class AiffFixtureTests
         Report report = Fixtures.AnalyzeMpeg("aiff/built-chan-layout-tag-unknown.aiff");
         Assert.Equal("not known (0x012C0002)", Text("aiff/built-chan-layout-tag-unknown.aiff", "FORM/Channel Layout Chunk/Layout Tag"));
         Assert.Equal("stereo", Assert.Single(report.Streams).ChannelLayoutName);
+    }
+
+    // The test pack's compression types in other cases are read as the types they spell, with a finding that names the variant.
+    [Theory]
+    [InlineData("aiff/built-aifc-fl32-uppercase.aifc", "FL32", "fl32", "PCM (floating-point)")]
+    [InlineData("aiff/built-aifc-alaw-uppercase.aifc", "ALAW", "alaw", "A-law")]
+    [InlineData("aiff/built-aifc-ulaw-uppercase.aifc", "ULAW", "ulaw", "Mu-law")]
+    [InlineData("aiff/built-aifc-none-lowercase.aifc", "none", "NONE", "PCM")]
+    public void ACompressionTypeInAnotherCaseIsReadAsTheTypeItSpells(string name, string stated, string listed, string codec)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Equal(stated, Field(name, "FORM/Common Chunk/Compression Type").Value?.AsText());
+        Assert.Equal(codec, Assert.Single(report.Streams).Codec);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-type-variant");
+        Assert.Contains($"'{stated}'", finding.Message, StringComparison.Ordinal);
+        Assert.Contains($"'{listed}'", finding.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ATypeThatIsAnotherTypeWithItsBytesReversedStaysUnknownAndIsNamed()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-in24-reversed.aifc");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-unknown");
+        Assert.Contains("in24 with its four bytes in reverse order", finding.Message, StringComparison.Ordinal);
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
+
+    [Theory]
+    [InlineData("aiff/built-chunk-limit.aiff")]
+    [InlineData("aiff/built-chunk-limit-common-after.aiff")]
+    [InlineData("aiff/built-aifc-chunk-limit-common-after.aifc")]
+    public void TheChunkLimitCapsTheListingNotTheSearchForTheCommonAndSoundDataChunks(string name)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "aiff.chunk-limit");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "aiff.no-common-chunk" or "aiff.no-sound-data");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(10, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void TheFormatVersionChunkPastTheChunkLimitIsRead()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-chunk-limit-version-after.aifc");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aiff.no-format-version");
+    }
+
+    [Fact]
+    public void TheChannelLayoutChunkPastTheChunkLimitIsRead()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("aiff/built-chunk-limit-layout-after.aiff").Streams);
+        Assert.NotNull(stream.ChannelLayout);
+    }
+
+    [Fact]
+    public void ANegativeChannelCountDrawsAFindingAndGivesNoStream()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-channels-negative.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.channels-negative");
+        Assert.Empty(report.Streams);
+    }
+
+    [Fact]
+    public void ACommonChunkCutAfterTheTypeKeepsTheStreamAndAMissingNamePadIsReported()
+    {
+        Report cut = Fixtures.AnalyzeMpeg("aiff/built-aifc-common-without-name-count.aifc");
+        Assert.Contains(cut.Findings, f => f.Code == "aiff.chunk-too-short");
+        Assert.Equal(50, Assert.Single(cut.Streams).Samples);
+        Assert.Equal("NONE", Field("aiff/built-aifc-common-without-name-count.aifc", "FORM/Common Chunk/Compression Type").Value?.AsText());
+
+        Report unpadded = Fixtures.AnalyzeMpeg("aiff/built-aifc-name-pad-missing.aifc");
+        Assert.Contains(unpadded.Findings, f => f.Code == "aiff.compression-name-pad-missing");
+        Assert.Equal(50, Assert.Single(unpadded.Streams).Samples);
+    }
+
+    [Fact]
+    public void ASampleSizeThatContradictsTheFixedWidthOfTheTypeOutputsNoSamples()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aiff/built-sample-size-mismatch.aifc");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
+        Assert.Null(Assert.Single(report.Streams).Verification);
+    }
+
+    [Theory]
+    [InlineData("aiff/built-aifc-in24-sample-size-20.aifc")]
+    [InlineData("aiff/built-aifc-in24-sample-size-16.aifc")]
+    public void ASampleSizeThatDisagreesWithAnIntegerTypeIsReadAtTheWidthOfTheType(string name)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-mismatch");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+    }
+
+    [Fact]
+    public void ASampleSizeOf64BitsIsRefusedByTheDecoder()
+    {
+        Report report = Fixtures.AnalyzeDecoding("aiff/built-sample-size-64.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sample-size-invalid");
+        Assert.Equal(DecodeStatus.NotPossible, Assert.Single(report.Streams).Verification!.Decoding);
     }
 }

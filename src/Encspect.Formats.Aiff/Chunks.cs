@@ -84,9 +84,23 @@ internal static class Chunks
             if (f.Remaining >= 4)
             {
                 type = f.FourCc("Compression Type", Explain.CommType, Topics.Compression);
-                int count = f.Byte("Compression Name Length", Explain.CommNameLength, null, Topics.Compression);
+                int count = 0;
+                bool hasCount = f.Remaining > 0;
+                if (hasCount)
+                {
+                    count = f.Byte("Compression Name Length", Explain.CommNameLength, null, Topics.Compression);
+                }
+                else
+                {
+                    // The chunk ends after the type, without the name's count byte: the type is kept and the name is taken to be empty.
+                    long chunkStart = chunk.Offset;
+                    s.Findings.Add(Severity.Warning, "aiff.chunk-too-short", chunk, _ =>
+                        $"The Common Chunk at 0x{chunkStart:X} ends after the compression type, before the compression name's count byte; the name is taken to be empty.");
+                }
+
                 long textAt = f.Position;
-                if (count > f.Remaining)
+                bool isNameCut = count > f.Remaining;
+                if (isNameCut)
                 {
                     // The name is cut by the end of the chunk: what is there is read and the stream is kept.
                     long stated = count;
@@ -98,11 +112,22 @@ internal static class Chunks
                 }
 
                 name = Fields.Clean(Encoding.Latin1.GetString(f.Reader.ReadBytes(count)));
-                f.Node.Add("Compression Name", textAt, count, name, Explain.CommName, Topics.Compression);
-                if (count % 2 == 0 && f.Remaining > 0)
+                if (hasCount)
+                {
+                    f.Node.Add("Compression Name", textAt, count, name, Explain.CommName, Topics.Compression);
+                }
+
+                // The count byte and the text of a Pascal string take an even number of bytes, so a name of even length has a pad byte.
+                if (hasCount && count % 2 == 0 && f.Remaining > 0)
                 {
                     long padAt = f.Position;
                     f.Node.Add("Pad Byte", padAt, 1, NodeValue.Hex(f.Reader.ReadByte(), 2), Explain.StringPad);
+                }
+                else if (hasCount && !isNameCut && count % 2 == 0)
+                {
+                    long chunkStart = chunk.Offset;
+                    s.Findings.Add(Severity.Info, "aiff.compression-name-pad-missing", chunk, _ =>
+                        $"The compression name in the Common Chunk at 0x{chunkStart:X} has an even length and no pad byte after it, so its count byte and text take an odd number of bytes; the chunk ends there.");
                 }
             }
             else
@@ -144,6 +169,20 @@ internal static class Chunks
             s.Findings.Add(Severity.Warning, "aiff.channels-zero", At("Channels"), _ => "The Common Chunk states 0 channels.");
         }
 
+        if (common.Channels > short.MaxValue)
+        {
+            int stated = common.Channels;
+            s.Findings.Add(Severity.Warning, "aiff.channels-negative", At("Channels"), _ =>
+                $"The Common Chunk's channel count is a signed 16-bit field, and the value 0x{stated:X4} is negative ({stated - 65536}); the stream has no valid channel count.");
+        }
+
+        if (AifcType.VariantOf(common.Type) is { } variant)
+        {
+            string stated = common.Type;
+            s.Findings.Add(Severity.Info, "aiff.compression-type-variant", At("Compression Type"), _ =>
+                $"The compression type '{stated}' is written in another case than the type the analyzer lists ('{variant.Id}'); it is read as '{variant.Id}'.");
+        }
+
         if (!common.IsRateValid)
         {
             s.Findings.Add(Severity.Warning, "aiff.sample-rate-invalid", rateNode, _ => "The sample rate in the Common Chunk is not a finite number from 1 to 2,147,483,647 (a rate under one sample frame a second makes durations that overflow); the rate is taken to be 0.");
@@ -153,7 +192,7 @@ internal static class Chunks
         if (type is { IsLinear: true, FixedBits: null } && common.SampleSize is < 1 or > 32)
         {
             int bits = common.SampleSize;
-            s.Findings.Add(Severity.Warning, "aiff.sample-size-invalid", At("Sample Size"), _ => $"The sample size is {Counts.Of(bits, "bit", "bits")}, but linear samples take 1 to 32 bits.");
+            s.Findings.Add(Severity.Warning, "aiff.sample-size-invalid", At("Sample Size"), _ => $"The sample size is {Counts.Of(bits, "bit", "bits")}, but linear samples take 1 to 32 bits (AIFF 1.3, Common Chunk).");
         }
 
         if (type is { FixedBits: { } fixedBits } && common.SampleSize != fixedBits)

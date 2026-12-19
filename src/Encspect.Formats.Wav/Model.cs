@@ -25,7 +25,9 @@ internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long B
     public bool IsExtensible => Tag == FormatTags.Extensible;
 
     // The coding: the tag, or, for the extensible form, the format tag in its sub-format GUID.
-    public int CodingTag => IsExtensible && SubFormat is { } guid && FormatTags.TagOfSubFormat(guid) is { } sub ? sub : Tag;
+    // An extensible format whose extension is too short to hold a sub-format (wav.extensible-incomplete) is read as integer PCM, the coding whose sub-format
+    // the structure is defined for first (ksmedia.h's KSDATAFORMAT_SUBTYPE_PCM); the samples are laid out by the channels and the container size the chunk states.
+    public int CodingTag => IsExtensible ? SubFormat is { } guid ? FormatTags.TagOfSubFormat(guid) ?? Tag : FormatTags.Pcm : Tag;
 
     // The sub-format GUID when it is no format tag but one Microsoft's headers name (E-AC-3, and AC-3 and MPEG-2 audio under their DirectShow subtypes).
     public (string Name, string CodecId)? NamedSubFormat => IsExtensible && SubFormat is { } guid ? FormatTags.NamedSubFormat(guid) : null;
@@ -46,6 +48,9 @@ internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long B
 // The ds64 chunk of an RF64 file (EBU Tech 3306-2009 section 3.4): the three sizes whose 32-bit fields hold 0xFFFFFFFF, and the sizes of other
 // chunks that need more than 32 bits.
 internal sealed record Ds64(ulong RiffSize, ulong DataSize, ulong SampleCount, Dictionary<string, ulong> Table);
+
+// One piece of the audio of a wavl list: the bytes of a data chunk (Start and Length in the file), or SilentFrames sample frames of silence (a slnt chunk).
+internal sealed record WavlPiece(Node List, long Start, long Length, long SilentFrames, Node? Chunk = null);
 
 // The data chunk the stream is taken from: where its bytes are, how many the file holds, and what the header states.
 internal sealed record DataChunk(Node Node, long Start, long Available, ulong Stated, bool IsSizeUnknown);

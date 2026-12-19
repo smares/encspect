@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 282.
-- With a manifest: 282, of which without a description: 257.
+- Fixtures: 299.
+- With a manifest: 299, of which without a description: 253.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (224)
+## Hand-built (241)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -57,8 +57,8 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-bext-version-unknown.expected.json), [report](built-bext-version-unknown.report.json), [decode golden](built-bext-version-unknown.decode.json).
 - [`built-block-align-mismatch.wav`](built-block-align-mismatch.wav): WAV; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-block-align-mismatch.expected.json), [report](built-block-align-mismatch.report.json).
+  - 16-bit stereo PCM whose block alignment states 3 bytes, where a sample frame takes 4, over 99 sample frames. It tests that the samples are read by the channels and the sample size (99 sample frames, decoded), with wav.block-align-mismatch naming the damage.
+  - Alongside: [manifest](built-block-align-mismatch.expected.json), [report](built-block-align-mismatch.report.json), [decode golden](built-block-align-mismatch.decode.json).
 - [`built-bw64.wav`](built-bw64.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-bw64.expected.json), [report](built-bw64.report.json), [decode golden](built-bw64.decode.json).
@@ -110,12 +110,24 @@ Back to the [index of the folders](../README.md).
 - [`built-chna-unused-entry-not-zero.wav`](built-chna-unused-entry-not-zero.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chna-unused-entry-not-zero.expected.json), [report](built-chna-unused-entry-not-zero.report.json), [decode golden](built-chna-unused-entry-not-zero.decode.json).
+- [`built-chunk-id-case.wav`](built-chunk-id-case.wav): WAV; hand-built.
+  - The chunk IDs FMT and DATA in upper case. It tests that they are read as fmt and data, with wav.chunk-id-case naming each.
+  - Alongside: [manifest](built-chunk-id-case.expected.json), [report](built-chunk-id-case.report.json), [decode golden](built-chunk-id-case.decode.json).
 - [`built-chunk-id-invalid.wav`](built-chunk-id-invalid.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-chunk-id-invalid.expected.json), [report](built-chunk-id-invalid.report.json).
 - [`built-chunk-limit.wav`](built-chunk-limit.wav): WAV; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json).
+  - 2,100 JUNK chunks between the fmt chunk and the data chunk: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).
+  - Alongside: [manifest](built-chunk-limit.expected.json), [report](built-chunk-limit.report.json), [decode golden](built-chunk-limit.decode.json).
+- [`built-chunk-limit-fact-after.wav`](built-chunk-limit-fact-after.wav): WAV; hand-built.
+  - The fact chunk stands after 2,100 empty JUNK chunks: the walk reads it past the chunk limit (it lists no more chunks), so its sample count is compared with the data (wav.fact-samples-mismatch) and wav.fact-missing is not raised.
+  - Alongside: [manifest](built-chunk-limit-fact-after.expected.json), [report](built-chunk-limit-fact-after.report.json), [decode golden](built-chunk-limit-fact-after.decode.json).
+- [`built-chunk-limit-format-after.wav`](built-chunk-limit-format-after.wav): WAV; hand-built.
+  - 2,100 empty JUNK chunks before the fmt chunk: the report lists 2,048 chunks, and the walk goes on past them for the fmt chunk and the data chunk, which are listed under "Further Chunks".
+  - Alongside: [manifest](built-chunk-limit-format-after.expected.json), [report](built-chunk-limit-format-after.report.json), [decode golden](built-chunk-limit-format-after.decode.json).
+- [`built-chunk-limit-wavl-after.wav`](built-chunk-limit-wavl-after.wav): WAV; hand-built.
+  - A wavl list of two data chunks and a silence chunk, and the fact chunk, after 2,100 empty JUNK chunks: the walk reads them past the chunk limit, so the stream has its 70 samples and wav.no-data-chunk is not raised.
+  - Alongside: [manifest](built-chunk-limit-wavl-after.expected.json), [report](built-chunk-limit-wavl-after.report.json), [decode golden](built-chunk-limit-wavl-after.decode.json).
 - [`built-cset.wav`](built-cset.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-cset.expected.json), [report](built-cset.report.json), [decode golden](built-cset.decode.json).
@@ -167,6 +179,9 @@ Back to the [index of the folders](../README.md).
 - [`built-extensible-ac3-core-dependent.wav`](built-extensible-ac3-core-dependent.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-ac3-core-dependent.expected.json), [report](built-extensible-ac3-core-dependent.report.json), [decode golden](built-extensible-ac3-core-dependent.decode.json).
+- [`built-extensible-cbsize-small.wav`](built-extensible-cbsize-small.wav): WAV; hand-built.
+  - An extensible format chunk whose cbSize is 10, under the 22 the extension needs. It tests that the samples are read as integer PCM of the stated 24 bits, with wav.extensible-incomplete.
+  - Alongside: [manifest](built-extensible-cbsize-small.expected.json), [report](built-extensible-cbsize-small.report.json), [decode golden](built-extensible-cbsize-small.decode.json).
 - [`built-extensible-container-bits.wav`](built-extensible-container-bits.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-container-bits.expected.json), [report](built-extensible-container-bits.report.json), [decode golden](built-extensible-container-bits.decode.json).
@@ -183,8 +198,8 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-extensible-float.expected.json), [report](built-extensible-float.report.json), [decode golden](built-extensible-float.decode.json).
 - [`built-extensible-incomplete.wav`](built-extensible-incomplete.wav): WAV; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-extensible-incomplete.expected.json), [report](built-extensible-incomplete.report.json).
+  - An extensible format chunk of 18 bytes whose cbSize is 0, too short for the valid bits, the channel mask and the sub-format. It tests that the samples are read as integer PCM of the stated channels and sample size, with wav.extensible-incomplete naming the damage.
+  - Alongside: [manifest](built-extensible-incomplete.expected.json), [report](built-extensible-incomplete.report.json), [decode golden](built-extensible-incomplete.decode.json).
 - [`built-extensible-mask-fewer.wav`](built-extensible-mask-fewer.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-mask-fewer.expected.json), [report](built-extensible-mask-fewer.report.json), [decode golden](built-extensible-mask-fewer.decode.json).
@@ -197,6 +212,9 @@ Back to the [index of the folders](../README.md).
 - [`built-extensible-mpeg2-audio.wav`](built-extensible-mpeg2-audio.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-mpeg2-audio.expected.json), [report](built-extensible-mpeg2-audio.report.json).
+- [`built-extensible-no-cbsize.wav`](built-extensible-no-cbsize.wav): WAV; hand-built.
+  - An extensible format chunk of 16 bytes that holds no cbSize. It tests that the samples are read as integer PCM, with wav.extensible-incomplete.
+  - Alongside: [manifest](built-extensible-no-cbsize.expected.json), [report](built-extensible-no-cbsize.report.json), [decode golden](built-extensible-no-cbsize.decode.json).
 - [`built-extensible-samples-per-block.wav`](built-extensible-samples-per-block.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-extensible-samples-per-block.expected.json), [report](built-extensible-samples-per-block.report.json), [decode golden](built-extensible-samples-per-block.decode.json).
@@ -377,9 +395,15 @@ Back to the [index of the folders](../README.md).
 - [`built-ima-adpcm.wav`](built-ima-adpcm.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-ima-adpcm.expected.json), [report](built-ima-adpcm.report.json), [decode golden](built-ima-adpcm.decode.json).
+- [`built-ima-adpcm-cbsize-zero.wav`](built-ima-adpcm-cbsize-zero.wav): WAV; hand-built.
+  - IMA ADPCM, stereo, two blocks of 512 bytes, whose format chunk states a cbSize of 0, so no wSamplesPerBlock. It tests the same reading as the chunk of 16 bytes.
+  - Alongside: [manifest](built-ima-adpcm-cbsize-zero.expected.json), [report](built-ima-adpcm-cbsize-zero.report.json), [decode golden](built-ima-adpcm-cbsize-zero.decode.json).
 - [`built-ima-adpcm-fact-past-blocks.wav`](built-ima-adpcm-fact-past-blocks.wav): WAV; hand-built.
   - IMA ADPCM in WAVE, mono, two blocks of 256 bytes (1,010 samples) with a fact chunk that states 5,000. It tests that a count past what the blocks hold is reported (wav.fact-samples-mismatch) and trims nothing.
   - Alongside: [manifest](built-ima-adpcm-fact-past-blocks.expected.json), [report](built-ima-adpcm-fact-past-blocks.report.json), [decode golden](built-ima-adpcm-fact-past-blocks.decode.json).
+- [`built-ima-adpcm-no-samples-per-block.wav`](built-ima-adpcm-no-samples-per-block.wav): WAV; hand-built.
+  - IMA ADPCM, mono, two blocks of 256 bytes, in a format chunk of 16 bytes: no cbSize and no wSamplesPerBlock. It tests that the blocks are decoded by the block alignment, with wav.ima-samples-per-block-missing.
+  - Alongside: [manifest](built-ima-adpcm-no-samples-per-block.expected.json), [report](built-ima-adpcm-no-samples-per-block.report.json), [decode golden](built-ima-adpcm-no-samples-per-block.decode.json).
 - [`built-ima-adpcm-random-mono-cut-block.wav`](built-ima-adpcm-random-mono-cut-block.wav): WAV; hand-built.
   - IMA ADPCM in WAVE, mono, three blocks of 256 bytes of seeded random codes, the data cut 70 bytes short of the last block. It tests that a cut last block decodes its header and its whole groups of codes.
   - Alongside: [manifest](built-ima-adpcm-random-mono-cut-block.expected.json), [report](built-ima-adpcm-random-mono-cut-block.report.json), [decode golden](built-ima-adpcm-random-mono-cut-block.decode.json).
@@ -458,6 +482,9 @@ Back to the [index of the folders](../README.md).
 - [`built-odd-chunk-padded.wav`](built-odd-chunk-padded.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-odd-chunk-padded.expected.json), [report](built-odd-chunk-padded.report.json), [decode golden](built-odd-chunk-padded.decode.json).
+- [`built-pad-byte-missing-before-data.wav`](built-pad-byte-missing-before-data.wav): WAV; hand-built.
+  - A chunk of 3 bytes without its pad byte, followed by a data chunk of 100 bytes, whose size byte 'd' after the letters "ata" also looks like an ID. It tests that the chunk the format lists (data) is taken as the next one: wav.pad-byte-missing, and the audio is decoded.
+  - Alongside: [manifest](built-pad-byte-missing-before-data.expected.json), [report](built-pad-byte-missing-before-data.report.json), [decode golden](built-pad-byte-missing-before-data.decode.json).
 - [`built-pad-byte-missing-end.wav`](built-pad-byte-missing-end.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pad-byte-missing-end.expected.json), [report](built-pad-byte-missing-end.report.json), [decode golden](built-pad-byte-missing-end.decode.json).
@@ -479,12 +506,21 @@ Back to the [index of the folders](../README.md).
 - [`built-pcm-24-bit-extensible-in-32.wav`](built-pcm-24-bit-extensible-in-32.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-24-bit-extensible-in-32.expected.json), [report](built-pcm-24-bit-extensible-in-32.report.json), [decode golden](built-pcm-24-bit-extensible-in-32.decode.json).
+- [`built-pcm-24-bit-wide-slots.wav`](built-pcm-24-bit-wide-slots.wav): WAV; hand-built.
+  - 24-bit stereo PCM whose block alignment (8 bytes) and byte rate state a slot of 4 bytes for each channel, over 50 frames: the frames are counted by the alignment, but no specification read says where a 24-bit sample sits in the wider slot, so no samples are decoded.
+  - Alongside: [manifest](built-pcm-24-bit-wide-slots.expected.json), [report](built-pcm-24-bit-wide-slots.report.json).
 - [`built-pcm-4-bit.wav`](built-pcm-4-bit.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-4-bit.expected.json), [report](built-pcm-4-bit.report.json), [decode golden](built-pcm-4-bit.decode.json).
 - [`built-pcm-40-bit.wav`](built-pcm-40-bit.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-40-bit.expected.json), [report](built-pcm-40-bit.report.json), [decode golden](built-pcm-40-bit.decode.json).
+- [`built-pcm-64-bit.wav`](built-pcm-64-bit.wav): WAV; hand-built.
+  - 64-bit integer PCM, stereo at 48,000 Hz, 40 sample frames of a sine. It tests that the decoder outputs the top 32 bits of each sample (the output of integers holds 32 bits at most).
+  - Alongside: [manifest](built-pcm-64-bit.expected.json), [report](built-pcm-64-bit.report.json), [decode golden](built-pcm-64-bit.decode.json).
+- [`built-pcm-64-bit-big-endian.wav`](built-pcm-64-bit-big-endian.wav): WAV; hand-built.
+  - 64-bit integer PCM in a RIFX (big-endian) file. It tests the top 32 bits of big-endian 64-bit samples.
+  - Alongside: [manifest](built-pcm-64-bit-big-endian.expected.json), [report](built-pcm-64-bit-big-endian.report.json), [decode golden](built-pcm-64-bit-big-endian.decode.json).
 - [`built-pcm-8-bit-mono.wav`](built-pcm-8-bit-mono.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-8-bit-mono.expected.json), [report](built-pcm-8-bit-mono.report.json), [decode golden](built-pcm-8-bit-mono.decode.json).
@@ -570,8 +606,14 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-w64-ac3.expected.json), [report](built-w64-ac3.report.json), [decode golden](built-w64-ac3.decode.json).
 - [`built-w64-chunk-limit.w64`](built-w64-chunk-limit.w64): Wave64; hand-built.
-  - No description yet.
-  - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json).
+  - 2,100 junk chunks between the fmt chunk and the data chunk of a Wave64 file: the report lists 2,048 chunks and still finds the data chunk past them (wav.chunk-limit).
+  - Alongside: [manifest](built-w64-chunk-limit.expected.json), [report](built-w64-chunk-limit.report.json), [decode golden](built-w64-chunk-limit.decode.json).
+- [`built-w64-chunk-limit-fact-after.w64`](built-w64-chunk-limit-fact-after.w64): Wave64; hand-built.
+  - The fact chunk of a Wave64 file stands after 2,100 junk chunks: the walk reads it past the chunk limit, so its sample count is compared with the data (wav.fact-samples-mismatch).
+  - Alongside: [manifest](built-w64-chunk-limit-fact-after.expected.json), [report](built-w64-chunk-limit-fact-after.report.json), [decode golden](built-w64-chunk-limit-fact-after.decode.json).
+- [`built-w64-chunk-limit-format-after.w64`](built-w64-chunk-limit-format-after.w64): Wave64; hand-built.
+  - 2,100 junk chunks before the fmt chunk of a Wave64 file: the walk goes on past the 2,048 chunks listed and finds the fmt chunk and the data chunk, which are listed under "Further Chunks".
+  - Alongside: [manifest](built-w64-chunk-limit-format-after.expected.json), [report](built-w64-chunk-limit-format-after.report.json), [decode golden](built-w64-chunk-limit-format-after.decode.json).
 - [`built-w64-chunk-size-invalid.w64`](built-w64-chunk-size-invalid.w64): Wave64; hand-built.
   - No description yet.
   - Alongside: [manifest](built-w64-chunk-size-invalid.expected.json), [report](built-w64-chunk-size-invalid.report.json).
@@ -667,10 +709,19 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-w64-unknown-chunks.expected.json), [report](built-w64-unknown-chunks.report.json), [decode golden](built-w64-unknown-chunks.decode.json).
 - [`built-wavl-list.wav`](built-wavl-list.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-wavl-list.expected.json), [report](built-wavl-list.report.json).
+  - Alongside: [manifest](built-wavl-list.expected.json), [report](built-wavl-list.report.json), [decode golden](built-wavl-list.decode.json).
+- [`built-wavl-list-8-bit.wav`](built-wavl-list-8-bit.wav): WAV; hand-built.
+  - 8-bit mono PCM in a wavl list: silence of 10 samples, 20 samples, silence of 30, 10 samples. It tests that the pieces join in order and that the silence of unsigned 8-bit samples is the value 128.
+  - Alongside: [manifest](built-wavl-list-8-bit.expected.json), [report](built-wavl-list-8-bit.report.json), [decode golden](built-wavl-list-8-bit.decode.json).
+- [`built-wavl-list-a-law.wav`](built-wavl-list-a-law.wav): WAV; hand-built.
+  - A-law mono in a wavl list of two data chunks and no silence chunk: the pieces join and are decoded, where a list with silence of A-law would not be.
+  - Alongside: [manifest](built-wavl-list-a-law.expected.json), [report](built-wavl-list-a-law.report.json), [decode golden](built-wavl-list-a-law.decode.json).
+- [`built-wavl-list-odd-pieces.wav`](built-wavl-list-odd-pieces.wav): WAV; hand-built.
+  - 16-bit mono PCM in a wavl list of two data chunks of 19 and 21 bytes, which are not whole sample frames though their total is: wav.partial-sample-frame on each piece, and the list is not decoded.
+  - Alongside: [manifest](built-wavl-list-odd-pieces.expected.json), [report](built-wavl-list-odd-pieces.report.json).
 - [`built-wavl-list-without-fact.wav`](built-wavl-list-without-fact.wav): WAV; hand-built.
   - No description yet.
-  - Alongside: [manifest](built-wavl-list-without-fact.expected.json), [report](built-wavl-list-without-fact.report.json).
+  - Alongside: [manifest](built-wavl-list-without-fact.expected.json), [report](built-wavl-list-without-fact.report.json), [decode golden](built-wavl-list-without-fact.decode.json).
 - [`built-xml-chunk-repeated.wav`](built-xml-chunk-repeated.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-xml-chunk-repeated.expected.json), [report](built-xml-chunk-repeated.report.json), [decode golden](built-xml-chunk-repeated.decode.json).
