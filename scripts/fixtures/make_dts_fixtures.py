@@ -471,7 +471,7 @@ def build_coded():
     data = first + bytes(1) + second + bytes(2) + third
     fixture("zero-bytes-subframes", ".dts", "The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the "
             "zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).", data,
-            [[0, len(first)], [len(first) + 1, len(second)], [len(first) + len(second) + 3, len(third)]], [stream("DTS", 48000, STEREO, "2/0", 3 * 512, vbr=True)],
+            [[0, len(first)], [len(first) + 1, len(second)], [len(first) + len(second) + 3, len(third)]], manifest["streams"],
             [("dts.zero-bytes-between-frames", "2 places")], fields=manifest["fields"], zero_bytes=[[len(first), 1], [len(first) + 1 + len(second), 2]],
             crosscheck=cc(ffprobe=False, skip={"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."}))
     coded("subframes-reconstruct-five-one", "Three 3/2 core frames with an LFE channel of the 128 times interpolation, sum/difference front and surround channels, joint intensity coding (the surround "
