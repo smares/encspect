@@ -50,7 +50,7 @@ Back to the [index of the folders](../../README.md).
   - Targets with element instance tag 1 and a coupling channel element with tag 3.
   - Alongside: [manifest](coupling-element-tags-pce.expected.json), [report](coupling-element-tags-pce.report.json), [decode golden](coupling-element-tags-pce.decode.json).
 - [`coupling-extreme-gain-pce.aac`](coupling-extreme-gain-pce.aac): AAC; origin not recorded.
-  - A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum reaches 2^-480 as an exponent, a gain beyond what a float holds, which the decoder holds to a finite value.
+  - A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, which the decoder holds to a finite value.
   - Alongside: [manifest](coupling-extreme-gain-pce.expected.json), [report](coupling-extreme-gain-pce.report.json), [decode golden](coupling-extreme-gain-pce.decode.json).
 - [`coupling-gain-elements-pce.aac`](coupling-gain-elements-pce.aac): AAC; origin not recorded.
   - A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with the sign (a sum with odd and negative values) and a negative common gain element without it.

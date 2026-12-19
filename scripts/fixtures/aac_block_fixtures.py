@@ -2392,7 +2392,7 @@ def coupling_decoding():
 
     def add(name, blocks, description, channels, layout, mode, fields=None, skip=None, count=None):
         data, rows = concat(adts_frames(blocks, channels=0))
-        out.append((name, data, manifest(description, data, rows, [stream("AAC LC", RATE, channels, mode, len(blocks) * 1024, layout=layout)], fields or {}, [], skip=skip)))
+        out.append((name, data, manifest(description, data, rows, [stream("AAC LC", RATE, channels, mode, len(blocks) * 1024, layout=layout)], fields or {}, [], skip={"faad": "faad2 is built without coupling and stops at the element.", "faad_trace": "faad2 is built without coupling and stops at the element.", **(skip or {})})))
 
     pair_only = ((1, 0),)
     pair_target = [(1, 0, 1, 1)]
@@ -2430,7 +2430,7 @@ def coupling_decoding():
         "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
         "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
     add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
-        "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum reaches 2^-480 as an exponent, a gain beyond what a float holds, "
+        "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, "
         "which the decoder holds to a finite value.", 2, stereo, "2 channels",
         skip={"decode": "the gain is beyond any decoder's float range: ffmpeg's output overflows."})
     add("coupling-window-mismatch-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [3]}, cce_sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),

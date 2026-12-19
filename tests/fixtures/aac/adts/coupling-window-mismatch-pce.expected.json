@@ -40,11 +40,10 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": false,
-  "faad": {
-   "seconds": "0.093",
-   "rate": 44100
-  },
+  "faad": null,
   "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element.",
    "decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."
   }
  }

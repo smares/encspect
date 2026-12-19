@@ -41,9 +41,10 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": true,
-  "faad": {
-   "seconds": "0.093",
-   "rate": 44100
+  "faad": null,
+  "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element."
   }
  }
 }

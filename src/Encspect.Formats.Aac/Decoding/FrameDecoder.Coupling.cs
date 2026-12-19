@@ -5,7 +5,7 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // Coupling channel elements (ISO/IEC 14496-3 4.6.8.3). The gain element's sign and exponent follow 4.6.8.3.3 of the 2019 edition (the sign the parity of the running sum of the
 // differences, the exponent the sum shifted right by one, which FFmpeg's decoder gives too); ISO/IEC 13818-7:2006/Cor.1:2009 12.3.3 prints another reading for the sign flag, and no ISO
-// conformance stream sets it. A dependently switched element is
+// conformance stream sets it. Two rules follow Cor.1:2009 12.3.3 where 4.6.8.3.3 as printed differs: the exponent is negated and a common gain element takes no sign (FFmpeg agrees; am05's references back the negation). A dependently switched element is
 // decoded to a spectrum and added to its targets' spectra before or after their TNS (its coupling domain); an independently switched one is decoded all the way to samples, with a
 // filter bank state of its own, and added to its targets' samples.
 internal sealed partial class FrameDecoder

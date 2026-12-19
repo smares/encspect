@@ -1,5 +1,5 @@
 {
- "description": "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum reaches 2^-480 as an exponent, a gain beyond what a float holds, which the decoder holds to a finite value.",
+ "description": "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, which the decoder holds to a finite value.",
  "length": 505,
  "format": "AAC",
  "boxes": [],
@@ -40,11 +40,10 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": false,
-  "faad": {
-   "seconds": "0.093",
-   "rate": 44100
-  },
+  "faad": null,
   "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element.",
    "decode": "the gain is beyond any decoder's float range: ffmpeg's output overflows."
   }
  }
