@@ -297,7 +297,7 @@ public sealed class RawAacParser : IFormatParser
             $"Zero bytes lie between ADTS frames in {Counts.Of(count, "place", "places")}, the first at 0x{start:X}; they are not audio, and the frames on both sides read as one stream.");
     }
 
-    private static Node ZeroBytesNode(long offset, long length) => new("Zero Bytes", offset, length, NodeValue.Integer(length, "bytes")) { Description = Explain.ZeroBytes };
+    private static Node ZeroBytesNode(long offset, long length) => new("Zero Bytes", offset, length, NodeValue.Integer(length, "bytes")) { Description = Explain.ZeroBytes, Topic = Topics.ZeroBytesBetweenFrames };
 
     private static void AddGap(State state, long start, long end, bool leading, bool trailing)
     {

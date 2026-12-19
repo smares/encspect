@@ -3,6 +3,7 @@ namespace Encspect.Formats.Ac3;
 // The background articles the AC-3 nodes point to, by the IDs the host's topic library serves.
 internal static class Topics
 {
+    public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string FramesAndBsi = "ac3-frames-and-bsi";
     public const string AudioBlocks = "ac3-audio-blocks";
     public const string Coupling = "ac3-coupling";

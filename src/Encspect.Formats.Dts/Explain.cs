@@ -3,6 +3,7 @@ namespace Encspect.Formats.Dts;
 // The background articles the DTS nodes point to, by the IDs the host's topic library serves.
 internal static class Topics
 {
+    public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string CoreFrames = "dts-core-frames";
     public const string CoreCodingHeader = "dts-audio-coding-header";
     public const string CoreBitstreamForms = "dts-bitstream-forms";

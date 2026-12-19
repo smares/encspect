@@ -15,7 +15,7 @@ internal sealed class DtsRecords(ChunkedList<DtsAnalysis.Frame> frames, ByteStor
         DtsAnalysis.Frame frame = frames[index];
         if (frame.IsZeroBytes)
         {
-            return pieces.Place(new Node("Zero Bytes", frame.Offset, frame.Store, NodeValue.Integer(frame.Store, "bytes")) { Description = Explain.ZeroBytes });
+            return pieces.Place(new Node("Zero Bytes", frame.Offset, frame.Store, NodeValue.Integer(frame.Store, "bytes")) { Description = Explain.ZeroBytes, Topic = Topics.ZeroBytesBetweenFrames });
         }
 
         if (frame.IsGap)

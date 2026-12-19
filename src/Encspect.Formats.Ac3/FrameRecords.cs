@@ -19,7 +19,7 @@ internal sealed class FrameRecords(ChunkedList<Ac3Analysis.Frame> frames, ByteSt
         bool isInPieces = pieces.TryGet(frame.Offset, out List<ByteRange> where);
         if (frame.IsZeroBytes)
         {
-            return new Node("Zero Bytes", frame.Offset, frame.Store, NodeValue.Integer(frame.Store, "bytes")) { Description = Explain.ZeroBytes };
+            return new Node("Zero Bytes", frame.Offset, frame.Store, NodeValue.Integer(frame.Store, "bytes")) { Description = Explain.ZeroBytes, Topic = Topics.ZeroBytesBetweenFrames };
         }
 
         if (frame.IsGap)
