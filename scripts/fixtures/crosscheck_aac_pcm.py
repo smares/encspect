@@ -638,25 +638,41 @@ def main(argv=None):
                     continue
                 # The conformance streams' output starts together (the coded stage), where a short or periodic file's search would find another alignment.
                 lag = 0 if path.name.startswith("al960_") else find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (0, 220))
-                # Where the analyzer withholds frames (before the first SBR header, after a gap) libxaac writes the core's upsampled output: each run the analyzer writes is compared at its own position.
-                total, count, largest = 0.0, 0, 0
+                # Each run the analyzer writes is compared at its own position (after a gap it withholds frames that libxaac writes). The first noSbrHeaderSamples of what it writes are the core upsampled before the
+                # stream's first SBR header, which the measurements leave out: they are held to the default bounds apart, and the rest to the entry's, so that the half of a file with SBR is not diluted by the half without.
+                left = stream.get("noSbrHeaderSamples", 0)
+                parts = {"core": [0.0, 0, 0, 0], "sbr": [0.0, 0, 0, 0]}
                 offset = 0
                 for position, length in stream.get("runs") or [[0, len(mine) // channels]]:
-                    part = mine[offset * channels:(offset + length) * channels]
-                    run_total, run_count, run_largest = libxaac_sums(part, values, channels, lag - position)
-                    total, count, largest = total + run_total, count + run_count, max(largest, run_largest)
+                    for kind, begin, end in (("core", 0, min(length, left)), ("sbr", min(length, left), length)):
+                        if end > begin:
+                            sums = libxaac_sums(mine[(offset + begin) * channels:(offset + end) * channels], values, channels, lag - position - begin)
+                            parts[kind][:3] = [parts[kind][0] + sums[0], parts[kind][1] + sums[1], max(parts[kind][2], sums[2])]
+                            parts[kind][3] += end - begin
+                    left -= min(length, left)
                     offset += length
-                rms = math.sqrt(total / count) if count else 0.0
                 reason, rms_bound, max_bound = HE960[path.name] or (None, HE960_RMS_LSB, HE960_MAX_LSB)
                 compared += 1
-                if rms > rms_bound or largest > max_bound:
+                problems = []
+                shown = []
+                for kind, (total, count, largest, written) in parts.items():
+                    if written and not count:
+                        problems.append(f"the {kind} part ({written} samples) is too short to compare")
+                        continue
+                    if not written:
+                        continue
+                    rms = math.sqrt(total / count)
+                    bounds = (rms_bound, max_bound) if kind == "sbr" else (HE960_RMS_LSB, HE960_MAX_LSB)
+                    shown.append(f"{kind} RMS {rms:.2f} LSB, largest {largest}")
+                    if rms > bounds[0] or largest > bounds[1]:
+                        problems.append(f"the {kind} part differs by an RMS of {rms:.2f} LSB and {largest} at the most (bounds {bounds[0]} and {bounds[1]})")
+                    elif kind == "sbr" and reason is not None and rms <= HE960_RMS_LSB and largest <= HE960_MAX_LSB:
+                        problems.append("listed in HE960 with a reason, but libxaac agrees within the default bounds")
+                if problems:
                     failed += 1
-                    print(f"FAIL {path.name}: libxaac differs by an RMS of {rms:.2f} LSB and {largest} at the most (bounds {rms_bound} and {max_bound})")
-                elif reason is not None and rms <= HE960_RMS_LSB and largest <= HE960_MAX_LSB:
-                    failed += 1
-                    print(f"FAIL {path.name}: listed in HE960 with a reason, but libxaac agrees within the default bounds")
+                    print(f"FAIL {path.name}: libxaac: " + "; ".join(problems))
                 else:
-                    print(f"ok   {path.name} (libxaac, from sample {lag}: RMS {rms:.2f} LSB, largest {largest}" + (f"; {reason})" if reason else ")"))
+                    print(f"ok   {path.name} (libxaac, from sample {lag}: {'; '.join(shown)}" + (f"; {reason})" if reason else ")"))
                 continue
             if stream.get("streamCodec", "").startswith("xHE-AAC"):
                 # The analyzer decodes the frequency domain core of this xHE-AAC stream: crosscheck_usac_pcm.py compares it with ISO's reference waveforms and libxaac.
