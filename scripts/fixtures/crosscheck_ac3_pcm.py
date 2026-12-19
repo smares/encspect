@@ -216,6 +216,7 @@ NOT_LIBA52 = {
 # unlisted file of several, fails the run.
 MULTIPLE_STREAMS = {
     "stream-changes.ac3": "two 2/0 frames, two mono frames and two 2/0 frames: the configuration changes twice and each run is its own stream",
+    "zero-bytes-before-stream-change.ac3": "48 kHz frames, then two zero bytes, then 44.1 kHz frames: the sample rate changes once and each run is its own stream",
 }
 
 # The files FFmpeg's float decoder writes nothing for (the strict or the dithered pass), each with the reason; the liba52 comparison still holds. A listed file FFmpeg decodes, and an unlisted
@@ -226,10 +227,10 @@ FFMPEG_NOTHING = {
 
 
 # The E-AC-3 files compared with FFmpeg's decoder by the energy of bands (see above).
-EAC3_FILES = ["external-ffmpeg-eac3-mono-48k.eac3", "external-ffmpeg-eac3-stereo-96k.eac3", "external-ffmpeg-eac3-5.1-256k.eac3", "eac3-signal-aht.eac3", "eac3-signal-spx.eac3", "eac3-signal-transient-off.eac3"]
+EAC3_FILES = ["external-ffmpeg-eac3-mono-48k.eac3", "external-ffmpeg-eac3-stereo-96k.eac3", "external-ffmpeg-eac3-5.1-256k.eac3", "eac3-signal-aht.eac3", "eac3-signal-spx.eac3", "eac3-signal-transient-off.eac3", "zero-bytes-eac3.eac3"]
 
 # Hand-built files without noise, compared sample by sample as the AC-3 files are (the dither flags are 0 in them).
-EAC3_STRICT = {"eac3-signal-spx.eac3"}
+EAC3_STRICT = {"eac3-signal-spx.eac3", "zero-bytes-eac3.eac3"}
 
 
 # The samples a file is repeated to for the comparison of dithered bands: the energy of a band is compared as a mean over frames, and the estimate of noise needs many.
