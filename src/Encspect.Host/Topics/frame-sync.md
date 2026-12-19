@@ -11,6 +11,6 @@ references: ISO/IEC 11172-3 2.4.1.3, 2.4.2.3, 2.4.3.1
 
 **How the analyzer decides.** A header only counts when a chain of consistent frames follows it: two more frames of the same version, layer and sample rate where the lengths predict, or, for a very short file, frames whose content checks out to the end of the data. Once in sync, frames are followed by their lengths, not searched for. The one exception is a Xing, Info or VBRI header frame at the very start of the audio, which counts on its own structure when audio frames of the same version, layer and sample rate follow it, so that bytes between it and the first audio frame are reported as junk after the header frame.
 
-**Zero bytes.** One or two zero bytes between frames of one stream do not break the chain: they are shown as Zero Bytes with a warning. Three or more are a gap.
+**Zero bytes.** One or two zero bytes between frames of one stream do not break the chain: they are shown as Zero Bytes with a warning. Three or more are a gap. ADTS, AC-3 and DTS streams follow the same rule.
 
 **Gaps.** Everything else between frames that is not a frame is shown as a Gap: data before the first frame, bytes where sync was lost and found again, or data after the last frame. Tags sit between the audio and are shown as tags, not gaps; the audio on each side of a tag is a separate region. A gap in the middle of the audio usually means damage, or files that were cut or joined. Decoders skip gaps, but a Layer III frame right after one may miss main data it expected in the [bit reservoir](bit-reservoir).
