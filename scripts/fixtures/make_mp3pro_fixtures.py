@@ -301,7 +301,7 @@ def manifest(data, frames, description, change, code, also=(), is_detected=True,
             "changes": change if isinstance(change, list) else [change],
         },
         "encoder": encoder,
-        "ffprobe_packets": [[o, n] for o, n in frames],
+        "ffprobe_packets": [[o, CUT_BYTES if cut_last and k == len(frames) - 1 else n] for k, (o, n) in enumerate(frames)],
         "findings": sorted({*(["id3v2.frame-empty"] if has_tag else []), *([code] if code else []), *also}),
         "statistics": statistics,
     }
@@ -425,7 +425,7 @@ def main():
     description = (f"The first {FRAMES} frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame {CUT_FRAME}) cut after {CUT_BYTES} of its {source_frames[CUT_FRAME][1]} bytes, "
                    f"and the first two bytes of the ancillary data of frame {CUT_FRAME - 1} (the mp3PRO signature and the start of its element) set to zero: the analyzer leaves the cut frame and the segment before it out of the signature, "
                    "finds mp3PRO in the other frames and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.")
-    write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", ["mpeg-audio.mp3pro-element-missing", "mpeg-audio.frame-truncated"], True, confidence="Low", cut_last=True,
+    write(PREFIX + "damaged-frame-signature", data, manifest(data, frames, description, change, "mpeg-audio.mp3pro", ["mpeg-audio.frame-truncated"], True, confidence="Low", cut_last=True,
                                                           note=f"Not an encoder's output: the first {FRAMES} frames of the source file with the last frame cut short and the signature bytes of the frame before it zeroed."))
     # A whole frame of the stream removed: the next frame's main data begin in it, so the core cannot decode the frames that need them (a core frame whose main data are not
     # available, in the middle of a stream), and the decoder opens the span of a gap.

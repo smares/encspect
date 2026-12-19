@@ -286,7 +286,11 @@ public sealed partial class MpegAudioParser
                 MarkOverlap(pro, begin);
                 // An element is located where it starts inside the stream, also where the frame's main data begin before it.
                 long located = end >= 0 && end <= _position ? end : -1;
-                ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
+                // A cut frame is no complete audio frame (the statistics and series leave it out), so it has no element decision either.
+                if (!entry.IsTruncated)
+                {
+                    ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
+                }
             }
 
             // R1: the segment between the previous frame and this one is skipped where this
