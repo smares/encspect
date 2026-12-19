@@ -195,7 +195,7 @@ CUT_PREROLL = {
     "xaac-lpd-cut-preroll": ("xaac-lpd-random-access", 45, 1024, 1),
 }
 
-# Cuts of xaac-switched-random-access at its independent unit 45 (a linear prediction unit), with the audio pre-roll rebuilt from the access units of the numbers given: unit 43 is an
+# Cuts of xaac-switched-random-access (the units are numbered from 0, as in the manifests' descriptions) at its independent unit 45 (a linear prediction unit), with the audio pre-roll rebuilt from the access units of the numbers given: unit 43 is an
 # independent linear prediction unit that states Previous Core 1, unit 2 a frequency domain unit, unit 3 a linear prediction unit after it (it states Previous Core 0).
 # name -> (the committed file, unit, the pre-roll units, frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
 # starts from its own filter: nothing is withheld. The second has the first unit only, so unit 0 depends on state before the pre-roll: it is withheld. (The carry of unit 43 is

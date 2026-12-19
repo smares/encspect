@@ -1,5 +1,5 @@
 {
- "description": "xaac-switched-random-access.m4a cut at its 46th access unit with the pre-roll rebuilt from its access units 44 (a linear prediction unit stating Previous Core 1), 3 (a frequency domain unit) and 4 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.",
+ "description": "xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with the pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1), 2 (a frequency domain unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",
