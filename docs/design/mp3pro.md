@@ -98,7 +98,7 @@ Observed in Encspect's test files (the black-box comparison with Musicmatch 10 a
 - **Where:** `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (Musicmatch Jukebox 10's mp3PRO plug-in, quality 50, variable bit rate with a VBRI header frame) at 0x6690 and `sample-kit/external-nero-rom-mp3pro-vbr-low.mp3` (Nero Burning ROM 2026, mp3PRO output, variable bit rate with a VBRI header frame) at 0xD134. Each is the second-to-last frame of its file.
 - **What:** the frame's header byte 3 and the high bits of its main_data_begin are all ones (`FF F3 54 FF` and `FF F3 20 FF`; main_data_begin 255 and 253 against 15 and 14 free bytes), while its side information is laid out as in the stereo frames around it. The parser reports `mpeg-audio.main-data-overlap` for it.
 - **Where it does not occur:** the other mp3PRO encodes of Encspect's test files, the constant bit rate encodes and Musicmatch's quality 25 encode.
-- **What the analyzer does:** it leaves such a frame out of the signature check, as any frame whose main data begin inside the previous frame's, and does not count it as damaged where it is among the stream's last four frames: no "left out" evidence, no step of confidence. It uses the observation for that rule only, no other.
+- **What the analyzer does:** it leaves such a frame out of the signature check, as any frame whose main data begin before the stream or inside the previous frame's main data, and does not count it as damaged where it is among the stream's last four frames: no "left out" evidence, no step of confidence. It uses the observation for that rule only, no other.
 
 ### Rate and samples in the report
 

@@ -285,7 +285,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - The segment before the frame, which its main_data_begin bounds, is left out too where that value cannot be trusted (a failed CRC, a resync, main data that begin before the stream or inside the previous frame's); a cut frame's side information is intact, so the segment before it stays in.
   - Bytes after a VBR header frame (`mpeg-audio.junk-after-vbr-header-frame`) are no resync: no audio frame before them has a reservoir to break.
   - Frames after a run of zero bytes (a zero-fill gap) are not checked: the zeros stand for audio of unknown length, so the analyzer cannot tell whether such a frame's main_data_begin points into them, and it leaves the frame in.
-  - The stream's frames left out are counted, except a frame whose main data begin inside the previous frame's among the stream's last four frames: it is left out of the signature all the same but is no damage (R4).
+  - The stream's frames left out are counted, except a frame whose main data begin before the stream or inside the previous frame's main data, among the stream's last four frames: it is left out of the signature all the same but is no damage (R4).
 
 ### R3. Original File Length block, each stream's first frame's segment only
 
@@ -308,7 +308,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **The test applies to each stream, and only when** the stream has at least 8 segments and their bytes total more than zero.
 - **mp3PRO:** the stream is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
   - **Evidence and confidence:** where frames were left out as damaged (R2), the evidence reads "signature in the ancillary data of every frame but the one left out as damaged" (or "but the N left out as damaged") and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame".
-  - **Encoder-written frames:** a frame whose main data begin inside the previous frame's, among the stream's last four frames, stays out of the signature but is not counted as damage, so it changes neither the evidence nor the confidence. Encspect's test files show two encoders writing one ([the observation](../design/mp3pro.md#frames-encoders-write-near-the-end)); the analyzer uses it only for this rule.
+  - **Encoder-written frames:** a frame whose main data begin before the stream or inside the previous frame's main data, among the stream's last four frames, stays out of the signature but is not counted as damage, so it changes neither the evidence nor the confidence. Encspect's test files show two encoders writing one ([the observation](../design/mp3pro.md#frames-encoders-write-near-the-end)); the analyzer uses it only for this rule.
   - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
   - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
