@@ -224,12 +224,6 @@ internal sealed class Mp3ProChannel
             _isWide = false;
             _noiseIndex = 0;
             _hasPreviousGain = false;
-            Array.Clear(_previousA0Re);
-            Array.Clear(_previousA0Im);
-            Array.Clear(_previousA1Re);
-            Array.Clear(_previousA1Im);
-            Array.Clear(_coreRe, 0, 2 * 32);
-            Array.Clear(_coreIm, 0, 2 * 32);
             if (_kx != 0)
             {
                 int low = Math.Min(_kx, kx);
