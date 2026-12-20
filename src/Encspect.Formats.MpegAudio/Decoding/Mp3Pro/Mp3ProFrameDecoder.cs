@@ -195,7 +195,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _coreSpan = CoreDependentFrames;
         }
 
-        if ((record.Flags & SbrFlags.CrcFailed) != 0)
+        // Before the first header the element is off and nothing after the frame depends on it: only the frame itself is withheld (failsCrc).
+        if ((record.Flags & SbrFlags.CrcFailed) != 0 && !isNoHeader)
         {
             _crc.Begin(0);
         }
