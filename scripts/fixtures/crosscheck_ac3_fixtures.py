@@ -481,6 +481,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "bsid-10": {"format": "MediaInfo knows the frame size of bsid 0 to 9 and 11 to 16 only (File_Ac3.cpp, FrameSynchPoint_Test), so it never syncs on bsid 10, which A/52 does not define (Annex E 2.3.1.6 has decoders mute bsid 9 and 10, as the analyzer's ac3 finding cites)"},
     "bsid-9": {"duration": "MediaInfo gives bsid 9 frames 16 ms (File_Ac3.cpp, Streams_Finish, \"Unofficial hack for low sample rate\"), which disagrees with its own 6144 samples at 24000 Hz, 0.256 s"},
     "zero-bytes-eac3": dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES),
+    "zero-bytes-between-substreams": dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES),
     "zero-bytes-before-stream-change": {"sample rate": "observed with MediaInfo 26.01: it reports one sample rate for the file, 44100, where the analyzer reports two streams, at 48000 Hz and at 44100 Hz",
                                         **dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES)},
     "zero-bytes-before-configuration-change": dict.fromkeys(["samples", "duration"], "observed with MediaInfo 26.01: it describes the whole file as one stream and counts all ten frames (15360 samples), where the analyzer's first stream is the first five 2/0 frames"),
