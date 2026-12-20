@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 345.
-- With a manifest: 345, of which without a description: 0.
+- Fixtures: 348.
+- With a manifest: 348, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (311)
+## Origin not recorded (314)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -362,6 +362,9 @@ Back to the [index of the folders](../README.md).
 - [`chan-7-1-rear.m4a`](chan-7-1-rear.m4a): MP4; origin not recorded.
   - AAC LC 7.1 (channel configuration 12: C L R Ls Rs Lsr Rsr LFE) with a chan atom whose layout tag is MPEG_7_1_C (L R C LFE Ls Rs Rls Rrs): with a rear pair, both put the surround pair at the sides, so they agree.
   - Alongside: [manifest](chan-7-1-rear.expected.json), [report](chan-7-1-rear.report.json), [decode golden](chan-7-1-rear.decode.json).
+- [`chan-aac-6-1.m4a`](chan-aac-6-1.m4a): MP4; origin not recorded.
+  - AAC LC 6.1 (channel configuration 11: C L R Ls Rs Cs LFE) with a chan atom whose layout tag is AAC_6_1 (C L R Ls Rs Cs LFE), Core Audio's tag for the configuration: both name the surround pair beside the back center side left and side right, so they agree (the lead's decision of 2026-12-19).
+  - Alongside: [manifest](chan-aac-6-1.expected.json), [report](chan-aac-6-1.report.json), [decode golden](chan-aac-6-1.decode.json).
 - [`chan-bitmap.m4a`](chan-bitmap.m4a): MP4; origin not recorded.
   - AAC LC stereo with a chan atom that names its channels by the bitmap: left and right (bits 0 and 1).
   - Alongside: [manifest](chan-bitmap.expected.json), [report](chan-bitmap.report.json), [decode golden](chan-bitmap.decode.json).
@@ -386,12 +389,18 @@ Back to the [index of the folders](../README.md).
 - [`chnl-defined.m4a`](chnl-defined.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits no channel.
   - Alongside: [manifest](chnl-defined.expected.json), [report](chnl-defined.report.json), [decode golden](chnl-defined.decode.json).
+- [`chnl-defined-6-1.m4a`](chnl-defined-6-1.m4a): MP4; origin not recorded.
+  - AAC LC 6.1 (channel configuration 11) with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 11 (C L R Ls Rs Cs LFE): the surround pair beside the back center is the side pair in both, so no finding (the lead's decision of 2026-12-19).
+  - Alongside: [manifest](chnl-defined-6-1.expected.json), [report](chnl-defined-6-1.report.json), [decode golden](chnl-defined-6-1.decode.json).
 - [`chnl-omitted.m4a`](chnl-omitted.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box that gives ChannelConfiguration 6 but omits its sixth channel, the LFE: 5.0 against the configuration's 5.1, a warning.
   - Alongside: [manifest](chnl-omitted.expected.json), [report](chnl-omitted.report.json), [decode golden](chnl-omitted.decode.json).
 - [`chnl-positions.m4a`](chnl-positions.m4a): MP4; origin not recorded.
   - AAC LC stereo with a chnl box that lists a speaker position per channel (0, left front, and 1, right front) and an object count of 0.
   - Alongside: [manifest](chnl-positions.expected.json), [report](chnl-positions.report.json), [decode golden](chnl-positions.decode.json).
+- [`chnl-positions-6-1.m4a`](chnl-positions-6-1.m4a): MP4; origin not recorded.
+  - AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.
+  - Alongside: [manifest](chnl-positions-6-1.expected.json), [report](chnl-positions-6-1.report.json), [decode golden](chnl-positions-6-1.decode.json).
 - [`chunk-outside-file.m4a`](chunk-outside-file.m4a): MP4; origin not recorded.
   - A chunk offset beyond the end of the file: its 10 samples are reported and left out.
   - Alongside: [manifest](chunk-outside-file.expected.json), [report](chunk-outside-file.report.json), [decode golden](chunk-outside-file.decode.json).
