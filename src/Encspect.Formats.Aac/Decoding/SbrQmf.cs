@@ -82,6 +82,8 @@ internal sealed class SbrQmf
     private readonly float[] _v = new float[128];
     private static readonly float[] LdDownCos = new float[32 * 64];
     private static readonly float[] LdDownSin = new float[32 * 64];
+    private static readonly float[] StdDownCos = new float[32 * 64];
+    private static readonly float[] StdDownSin = new float[32 * 64];
     private readonly float[] _downSynthesis = new float[640];
     private int _downAt;
 
@@ -122,6 +124,16 @@ internal sealed class SbrQmf
                 DetMath.SinCos((((2 * k) + 1) * ((2 * n) - 31)) & 255, 256, out double sin, out double cos);
                 LdDownCos[(k * 64) + n] = (float)cos;
                 LdDownSin[(k * 64) + n] = (float)sin;
+            }
+        }
+
+        for (int k = 0; k < 32; k++)
+        {
+            for (int n = 0; n < 64; n++)
+            {
+                DetMath.SinCos((int)((((2L * k) + 1) * ((4L * n) - 255) % 512 + 512) % 512), 512, out double sin, out double cos);
+                StdDownCos[(k * 64) + n] = (float)cos;
+                StdDownSin[(k * 64) + n] = (float)sin;
             }
         }
 
@@ -248,6 +260,37 @@ internal sealed class SbrQmf
             {
                 int block = ((_downAt / 64) + j) % 10;
                 total += _downSynthesis[(block * 64) + ((j & 1) * 32) + k] * LdAnalysisWindow[(32 * j) + k];
+            }
+
+            output[k] = total;
+        }
+    }
+
+    // The downsampled synthesis of the other object types (4.6.18.4.3, Figure 4.44): the real part of 32 subbands' modulation exp(i pi / 64 (k + 1/2)(2n - 127.5)) into 64 values of a
+    // ring of ten blocks, the window's every other coefficient over the 320 values it picks (the 1/64 is in the output scale).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void SynthesizeDownsampledStandard(ReadOnlySpan<float> re, ReadOnlySpan<float> im, Span<float> output)
+    {
+        _downAt = (_downAt + 640 - 64) % 640;
+        for (int n = 0; n < 64; n++)
+        {
+            float sum = 0;
+            for (int k = 0; k < 32; k++)
+            {
+                sum += (re[k] * StdDownCos[(k * 64) + n]) - (im[k] * StdDownSin[(k * 64) + n]);
+            }
+
+            _downSynthesis[(_downAt + n) % 640] = sum;
+        }
+
+        float[] window = SbrTableData.Qmf;
+        for (int k = 0; k < 32; k++)
+        {
+            float total = 0;
+            for (int n = 0; n < 10; n++)
+            {
+                int index = (128 * (n / 2)) + ((n & 1) * 96) + k;
+                total += _downSynthesis[(_downAt + index) % 640] * window[(64 * n) + (2 * k)];
             }
 
             output[k] = total;

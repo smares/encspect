@@ -369,7 +369,15 @@ internal sealed class SbrElement
         {
             for (int l = 0; l < _slots; l++)
             {
-                qmf.SynthesizeDownsampled(re.Slice(l * 64, 32), im.Slice(l * 64, 32), block);
+                if (_lowDelay)
+                {
+                    qmf.SynthesizeDownsampled(re.Slice(l * 64, 32), im.Slice(l * 64, 32), block);
+                }
+                else
+                {
+                    qmf.SynthesizeDownsampledStandard(re.Slice(l * 64, 32), im.Slice(l * 64, 32), block);
+                }
+
                 for (int k = 0; k < 32; k++)
                 {
                     output[(l * 32) + k] = block[k] * OutputScale;

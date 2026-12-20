@@ -30,18 +30,13 @@ internal sealed class BlockLog
     // The decoding of the stream, or null where its coding is not decoded: the walk then stores values for the blocks it is given the feed for.
     public DecodeFeed? Feed { get; set; }
 
-    // Whether a stream of this configuration is decoded: AAC Main with frames of 1,024 samples, LC and LTP with 1,024 or 960, with SBR and PS where the stream has them (not downsampled SBR), and the error
+    // Whether a stream of this configuration is decoded: AAC Main with frames of 1,024 samples, LC and LTP with 1,024 or 960, with SBR and PS where the stream has them (downsampled SBR included), and the error
     // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits").
     public static bool CanDecode(AacConfig config) => Refusal(config) is null;
 
     // Why a stream is not decoded, or null where it is.
     public static string? Refusal(AacConfig config)
     {
-        if (config.ObjectType != 39 && IsDownsampled(config))
-        {
-            return "Downsampled SBR (the extension rate equals the core's) is not decoded";
-        }
-
         switch (config.ObjectType)
         {
             case 1:
@@ -109,7 +104,7 @@ internal sealed class BlockLog
         return null;
     }
 
-    // SBR that works at the core's rate (the extension rate equals the core's, so SBR fills the band up to half of it): not decoded.
+    // SBR that works at the core's rate (the extension rate equals the core's, so SBR fills the band up to half of it).
     private static bool IsDownsampled(AacConfig config) => config.Sbr == true && config.ExtensionSampleRate is { } extension && extension <= config.CoreSampleRate;
 
     // The decoding of a stream: every AAC stream has a session, where a decoder is registered, and the decoder takes the configurations CanDecode names and refuses the others.

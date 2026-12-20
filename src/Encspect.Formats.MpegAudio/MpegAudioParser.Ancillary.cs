@@ -33,6 +33,10 @@ public sealed partial class MpegAudioParser
             {
                 scan.Add(entry, i);
             }
+            else if (!entry.IsZeroBytes)
+            {
+                scan.Resync();
+            }
         }
 
         scan.Close();
@@ -78,6 +82,11 @@ public sealed partial class MpegAudioParser
         if (name is not null)
         {
             Node node = new("Enhancement", start, length, name) { Description = Explain.Enhancement, Topic = name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            if (region.Enhancement is null)
+            {
+                region.EnhancementLeftOut = stream.DamagedFrames;
+            }
+
             node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
             if (region.Enhancement is null)
@@ -135,6 +144,30 @@ public sealed partial class MpegAudioParser
 
         public int Segments { get; set; }
 
+        // The frames with side information.
+        public int Frames { get; set; }
+
+        // The frames whose segments the signature leaves out because the analyzer knows them
+        // damaged (R2), except the overlap frames, which AddOverlap keeps apart.
+        public int LeftOut { get; set; }
+
+        private readonly List<int> _recentOverlaps = [];
+        private int _earlyOverlaps;
+
+        public void AddOverlap()
+        {
+            // Entries four frames back can no longer be among the last four.
+            _earlyOverlaps += _recentOverlaps.RemoveAll(o => o <= Frames - LastFrames);
+            _recentOverlaps.Add(Frames);
+        }
+
+        // The frames left out as damaged: an overlap frame among the stream's last four is none
+        // (Encspect's test files show encoders writing one there, docs/design/mp3pro.md); it
+        // stays out of the signature all the same.
+        public int DamagedFrames => LeftOut + _earlyOverlaps + _recentOverlaps.Count(o => o <= Frames - LastFrames);
+
+        private const int LastFrames = 4;
+
         public long Bytes { get; set; }
 
         // The signature of R2 and R3.
@@ -184,6 +217,8 @@ public sealed partial class MpegAudioParser
         private bool _hasPrevious;
         private bool _previousIsFirst;
         private bool _previousIsTruncated;
+        private bool _previousIsDamaged;
+        private bool _afterResync;
 
         public List<StreamAncillary> Streams { get; } = [];
 
@@ -202,6 +237,16 @@ public sealed partial class MpegAudioParser
         public long SmallestSegment { get; private set; }
 
         public long LargestSegment { get; private set; }
+
+        // Bytes that are not a frame (and no zero fill) lie between the last frame and the next.
+        // The bytes after a VBR header frame are no resync: no audio frame before them has a reservoir to break.
+        public void Resync()
+        {
+            if (_hasPrevious)
+            {
+                _afterResync = true;
+            }
+        }
 
         public void Add(in Entry entry, int index)
         {
@@ -255,12 +300,36 @@ public sealed partial class MpegAudioParser
             stream.First ??= entry;
             long begin = start - entry.MainDataBegin;
             long end = begin + entry.MainDataLength;
+            // Damage the analyzer knows (R2). A failed CRC, a frame after a resync and main data
+            // that begin before the stream or inside the previous frame's main data make this
+            // frame's main_data_begin untrustworthy; a cut frame's side information is intact.
+            bool overlaps = _hasPrevious && (begin < 0 || (_previousEnd is { } before && before > begin));
+            bool afterResync = _afterResync;
+            bool isBeginUnreliable = entry.FailsCrc || afterResync || overlaps;
+            bool isDamaged = isBeginUnreliable || entry.IsTruncated;
+            _afterResync = false;
+            stream.Frames++;
+            if (isDamaged)
+            {
+                if (overlaps && !entry.FailsCrc && !entry.IsTruncated && !afterResync)
+                {
+                    stream.AddOverlap();
+                }
+                else
+                {
+                    stream.LeftOut++;
+                }
+            }
             if (stream.Pro is { } pro)
             {
                 MarkOverlap(pro, begin);
                 // An element is located where it starts inside the stream, also where the frame's main data begin before it.
                 long located = end >= 0 && end <= _position ? end : -1;
-                ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
+                // A cut frame is no complete audio frame (the statistics and series leave it out), so it has no element decision either.
+                if (!entry.IsTruncated)
+                {
+                    ProcessElement(pro, entry, index, false, located, begin < 0 && located < 0);
+                }
             }
 
             // R1: the segment between the previous frame and this one is skipped where this
@@ -269,10 +338,11 @@ public sealed partial class MpegAudioParser
             // after it.
             if (_hasPrevious && _previousEnd is { } previousEnd && begin >= 0 && previousEnd <= begin)
             {
-                Segment(previousEnd, begin, !_previousIsTruncated);
+                Segment(previousEnd, begin, !_previousIsTruncated, _previousIsDamaged || isBeginUnreliable);
             }
 
             _hasPrevious = true;
+            _previousIsDamaged = isDamaged;
             _previousIsFirst = entry.Offset == stream.First.Value.Offset;
             _previousIsTruncated = entry.IsTruncated;
             _previousEnd = begin >= 0 && end <= _position ? end : null;
@@ -290,8 +360,10 @@ public sealed partial class MpegAudioParser
 
             if (_hasPrevious && _previousEnd is { } previousEnd)
             {
-                Segment(previousEnd, _position, !_previousIsTruncated);
+                Segment(previousEnd, _position, !_previousIsTruncated, _previousIsDamaged);
             }
+
+            _afterResync = false;
 
             _areas.Clear();
             _stream = null;
@@ -303,7 +375,8 @@ public sealed partial class MpegAudioParser
         // One segment of the reservoir: the signature (R2), the Original File Length block of the
         // first frame's segment (R3) and the counts (R1, R5); isCounted is false for the segment
         // of a truncated frame, which R5 leaves out of the statistics.
-        private void Segment(long from, long to, bool isCounted)
+        // A segment next to a damaged frame is counted in the bytes but not in the signature (R2).
+        private void Segment(long from, long to, bool isCounted, bool isLeftOut)
         {
             if (to < from || _stream is not { } stream)
             {
@@ -311,7 +384,6 @@ public sealed partial class MpegAudioParser
             }
 
             int length = (int)(to - from);
-            stream.Segments++;
             stream.Bytes += length;
             Bytes += length;
             LastSegmentBytes = length;
@@ -325,6 +397,12 @@ public sealed partial class MpegAudioParser
                 }
             }
 
+            if (isLeftOut)
+            {
+                return;
+            }
+
+            stream.Segments++;
             byte[] signature = stream.Signature;
             if (length == 0)
             {

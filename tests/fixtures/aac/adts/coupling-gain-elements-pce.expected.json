@@ -1,0 +1,65 @@
+{
+ "description": "A dependently switched coupling channel element in the four ways its gain elements are coded: differences without the sign, a common gain element with the sign flag set, differences with the sign (a sum with odd and negative values) and a negative common gain element without it.",
+ "length": 887,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "2 channels",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   112
+  ],
+  [
+   112,
+   110
+  ],
+  [
+   222,
+   113
+  ],
+  [
+   335,
+   108
+  ],
+  [
+   443,
+   113
+  ],
+  [
+   556,
+   108
+  ],
+  [
+   664,
+   113
+  ],
+  [
+   777,
+   110
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element."
+  }
+ }
+}

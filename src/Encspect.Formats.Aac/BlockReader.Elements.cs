@@ -35,6 +35,7 @@ internal sealed partial class BlockReader
             int coupled = (int)bits.Read(3) + 1;
             Field(n, "Coupled Elements", at + 1, at + 4, NodeValue.Integer(coupled), Explain.CceCoupledElements);
             int lists = 0;
+            int[] targets = new int[coupled * BlockRecord.CceTargetInts];
             for (int c = 0; c < coupled; c++)
             {
                 int targetStart = bits.Original;
@@ -42,14 +43,22 @@ internal sealed partial class BlockReader
                 bool pair = bits.ReadBit();
                 int targetTag = (int)bits.Read(4);
                 string channels = string.Empty;
+                int leftFlag = 0;
+                int rightFlag = 0;
                 if (pair)
                 {
                     bool left = bits.ReadBit();
                     bool right = bits.ReadBit();
+                    leftFlag = left ? 1 : 0;
+                    rightFlag = right ? 1 : 0;
                     lists += left && right ? 1 : 0;
                     channels = left && right ? ", both channels" : left ? ", left channel" : right ? ", right channel" : ", no channel";
                 }
 
+                targets[(c * BlockRecord.CceTargetInts)] = pair ? 1 : 0;
+                targets[(c * BlockRecord.CceTargetInts) + 1] = targetTag;
+                targets[(c * BlockRecord.CceTargetInts) + 2] = leftFlag;
+                targets[(c * BlockRecord.CceTargetInts) + 3] = rightFlag;
                 Field(n, "Target", targetStart, bits.Original, n is null ? null : $"{(pair ? "CPE" : "SCE")} {targetTag}{channels}", Explain.CceTarget);
             }
 
@@ -64,8 +73,20 @@ internal sealed partial class BlockReader
             _lastChannelTag = tag;
             NoteAudioElement(tag);
             Ics ics = _ics[0];
-            ics.Slot = -1;
+            ics.Slot = _store?.BeginCoupling(BlockRecord.KindCoupling, tag) ?? -1;
             _hasCoupling = true;
+            if (_store is not null && ics.Slot >= 0)
+            {
+                Span<int> header = _store.At(ics.Slot);
+                header[BlockRecord.CceIndependent] = independent ? 1 : 0;
+                header[BlockRecord.CceDomain] = domain;
+                header[BlockRecord.CceSign] = sign;
+                header[BlockRecord.CceScale] = scale;
+                header[BlockRecord.CceTargets] = coupled;
+                header[BlockRecord.CceLists] = lists;
+                targets.CopyTo(header.Slice(BlockRecord.CceTarget, targets.Length));
+            }
+
             ChannelStream(ref bits, n, ics, false, 0, "Channel", bits.Original);
             int gainsStart = bits.Original;
             int length;
@@ -78,9 +99,17 @@ internal sealed partial class BlockReader
                 for (int c = 1; c < lists; c++)
                 {
                     bool common = independent || bits.ReadBit();
+                    int slot = _store is not null && ics.Slot >= 0 ? _store.BeginCoupling(BlockRecord.KindCouplingGain, c) : -1;
+                    Span<int> gain = slot >= 0 ? _store!.At(slot) : default;
                     if (common)
                     {
-                        Codebooks.Scalefactor.Decode(ref bits);
+                        int value = Codebooks.Scalefactor.Decode(ref bits) - 60;
+                        if (slot >= 0)
+                        {
+                            gain[BlockRecord.Flags] = BlockRecord.GainCommon;
+                            gain[BlockRecord.GlobalGain] = value;
+                        }
+
                         continue;
                     }
 
@@ -90,7 +119,11 @@ internal sealed partial class BlockReader
                         {
                             if (ics.Codebooks[(g * MaxBands) + sfb] != 0)
                             {
-                                Codebooks.Scalefactor.Decode(ref bits);
+                                int value = Codebooks.Scalefactor.Decode(ref bits) - 60;
+                                if (slot >= 0)
+                                {
+                                    gain[BlockRecord.ScaleFactors + (g * MaxBands) + sfb] = value;
+                                }
                             }
                         }
                     }

@@ -879,13 +879,13 @@
               "children": [
                 {
                   "name": "Confidence",
-                  "value": "Medium",
+                  "value": "Low",
                   "offset": 1024,
                   "length": 25078
                 },
                 {
                   "name": "Evidence",
-                  "value": "mp3PRO signature in the ancillary data of every frame",
+                  "value": "mp3PRO signature in the ancillary data of every frame but the one left out as damaged",
                   "offset": 1024,
                   "length": 25078
                 }
@@ -66676,7 +66676,7 @@
           ]
         },
         "encoder": "mp3PRO encoder",
-        "encoderConfidence": "Medium",
+        "encoderConfidence": "Low",
         "series": [
           {
             "name": "Bitrate",

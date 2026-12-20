@@ -460,6 +460,8 @@ ONLY_IN_MINIMP3 = {
     "external-nero-rom-mp3pro-vbr-low.mp3": [[221184, 222336]],
     "derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3": [[0, 2208]],
     "derived-nero-rom-mp3pro-cbr64-frame-dropped.mp3": [[23616, 25248]],
+    # The last frame (79, 576 samples) is cut after 100 of its 209 bytes: the analyzer does not decode a cut frame, minimp3 does.
+    "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.mp3": [[45504, 46080]],
     "external-musicmatch10-mp3pro-48k-vbr-q50.mp3": [[120960, 122112]],
     "external-blade080-stereo.mp3": [[69120, 73632], [87552, 88704]],
     "external-blade082-stereo.mp3": [[87552, 88704]],
