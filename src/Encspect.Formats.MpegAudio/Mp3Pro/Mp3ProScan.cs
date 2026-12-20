@@ -85,6 +85,9 @@ internal struct SbrRecord
     // Per frame figures, packed by SbrFigures.
     public uint Figures;
 
+    // For a frame lost to a level out of range: the slots each channel's grid covers (8 bits each), by which the decoder moves the noise table's place on.
+    public uint NoiseSlots;
+
     public readonly bool HasElement => DataLength > 0;
 }
 
@@ -730,6 +733,12 @@ internal sealed class Mp3ProScan(int coreRate)
                         {
                             Lost(ref record, c == 1 ? SbrReason.SecondChannelFailed : SbrReason.Range);
                             record.Fault = SbrFault.None;
+                            for (int other = 0; other < channels; other++)
+                            {
+                                SbrGrid grid = data.Channels[other].Grid;
+                                record.NoiseSlots |= (uint)Math.Clamp(2 * (grid.Borders[grid.Envelopes] - leadings[other]), 0, 255) << (8 * other);
+                            }
+
                             return false;
                         }
                     }

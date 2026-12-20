@@ -129,11 +129,24 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
         bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
         // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
-        if (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive))
+        bool isRangeLost = record.Decision == SbrDecision.Lost && record.Reason is SbrReason.Range or SbrReason.SecondChannelFailed;
+        if (!isRangeLost && (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive)))
         {
             Restart();
             BeginSpan();
             return 0;
+        }
+
+        if (isRangeLost)
+        {
+            // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
+            // frames after the span equal to the undamaged decode, with the noise table's place advanced by the slots the element's grid covers.
+            BeginSpan();
+            Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
+            for (int c = 0; c < coreChannels; c++)
+            {
+                _bands[c].AdvanceNoise(((int)(record.NoiseSlots >> (8 * Math.Min(c, 1))) & 0xFF) * (lostTables.K2 - lostTables.Kx));
+            }
         }
 
         // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
@@ -172,6 +185,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
 
             _bands[c].Synthesize(_synth[c]);
+        }
+
+        if (isRangeLost)
+        {
+            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            return 0;
         }
 
         bool isGapSpan = Span(ref _gap, record, isActive);

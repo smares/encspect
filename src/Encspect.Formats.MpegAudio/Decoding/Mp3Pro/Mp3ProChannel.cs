@@ -203,6 +203,8 @@ internal sealed class Mp3ProChannel
         _kx = 32;
     }
 
+    public void AdvanceNoise(int by) => _noiseIndex = (_noiseIndex + by) & 511;
+
     // A frame with band replication.
     public void Active(SbrCapture capture, SbrChannelCapture data, Mp3ProBands tables, bool rebuilt, double[][] originalEnergies, double[][] originalNoise)
     {
