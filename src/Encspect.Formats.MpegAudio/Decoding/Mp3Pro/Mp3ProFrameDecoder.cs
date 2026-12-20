@@ -136,10 +136,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no span, and
-        // the measurements leave it out. Within a span a gap opened it stays unwritten.
-        bool isBeforeHeader = !isActive && !_gap.Active && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
-        if (!isActive && !isBeforeHeader && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
+        // span, and the measurements leave it out. A span a gap opened before the header ends after its minimum of frames, and the frames after it are written like any other before the header.
+        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
+        bool isBeforeHeader = isNoHeader && (!_gap.Active || _gap.Count >= _gap.Minimum);
+        if (isBeforeHeader)
+        {
+            _gap.Active = false;
+        }
+        else if (!isActive && !isNoHeader && record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedTables)
         {
             BeginSpan();
             _gap.Minimum = 0;
