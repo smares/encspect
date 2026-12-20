@@ -606,6 +606,7 @@ def main(argv=None):
     failed = compared = decoded = hand_over = 0
     seen = set()
     seen_ffmpeg_nothing = set()
+    seen_stops_early = set()
     seen_er = set()
     seen_libxaac_nothing = set()
     with tempfile.TemporaryDirectory() as temporary:
@@ -845,6 +846,8 @@ def main(argv=None):
                 problems.append(f"ffmpeg: {found}")
             elif outcome is not None and path.name not in NOISE and outcome["notComparedOnlyInAnalyzer"] + outcome["notComparedOnlyInReference"] and start == 0 and not outcome["notComparedOnlyInReference"]:
                 note = (note + "; " if note else "") + f"positions only the analyzer has: {outcome['notComparedOnlyInAnalyzer']}" + (f" ({FFMPEG_STOPS_EARLY[path.name]})" if path.name in FFMPEG_STOPS_EARLY else "")
+                if path.name in FFMPEG_STOPS_EARLY:
+                    seen_stops_early.add(path.name)
             owned = path.name in DIFFERENCES and DIFFERENCES[path.name][0] == "samples"
             if xaac is not None and (not problems or owned) and max(abs(v) for v in mine) >= 1.0:
                 note = (note + "; " if note else "") + "libxaac not compared: the file has samples over full scale, which its 16-bit output does not saturate"
@@ -932,6 +935,10 @@ def main(argv=None):
             if key not in seen_ffmpeg_nothing:
                 failed += 1
                 print(f"FAIL {key}: listed in FFMPEG_NOTHING, but the analyzer decodes no such file or ffmpeg decodes it")
+        for key in FFMPEG_STOPS_EARLY:
+            if key not in seen_stops_early:
+                failed += 1
+                print(f"FAIL {key}: listed in FFMPEG_STOPS_EARLY, but ffmpeg decodes no fewer positions than the analyzer (or the file is not decoded): remove it")
         if xaac is not None:
             for key in sorted((set(LIBXAAC_ER) | set(LIBXAAC_ER_DIFFERENCES)) - seen_er):
                 failed += 1
