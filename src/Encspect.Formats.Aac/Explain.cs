@@ -3,6 +3,7 @@ namespace Encspect.Formats.Aac;
 // The background articles the AAC nodes point to, by the IDs the host's topic library serves.
 internal static class Topics
 {
+    public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string ObjectTypes = "aac-object-types";
     public const string AudioSpecificConfig = "audio-specific-config";
@@ -198,6 +199,8 @@ internal static partial class Explain
     public const string UnreadBlocks = "The bytes after the raw data blocks the analyzer counted past its limit of 2,097,152 block records, which cannot be read to the end of a block and are not analyzed.";
 
     public const string CountedBlocks = "Raw data blocks past the analyzer's limit of 2,097,152 block records, read only for their length and counted in the stream's blocks, samples, duration and bitrates; they have no node of their own.";
+
+    public const string ZeroBytes = "One or two zero bytes between two ADTS frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
 
     public const string Gap = "Bytes between ADTS frames that are not a frame: data before the first frame, where sync was lost, or after the last frame.";
     public const string AdtsFrame = "One ADTS frame: a 7-byte header, a CRC where it is protected, then one to four raw data blocks of 1024 samples per channel each (ISO/IEC 14496-3 1.A.3.2).";

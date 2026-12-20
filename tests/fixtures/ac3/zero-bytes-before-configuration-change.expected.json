@@ -1,0 +1,180 @@
+{
+ "description": "Five 2/0 frames, one zero byte, then five mono frames at the same sample rate. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the channel mode as well as on the sample rate.",
+ "length": 7681,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   768
+  ],
+  [
+   768,
+   768
+  ],
+  [
+   1536,
+   768
+  ],
+  [
+   2304,
+   768
+  ],
+  [
+   3072,
+   768
+  ],
+  [
+   3841,
+   768
+  ],
+  [
+   4609,
+   768
+  ],
+  [
+   5377,
+   768
+  ],
+  [
+   6145,
+   768
+  ],
+  [
+   6913,
+   768
+  ]
+ ],
+ "gaps": [
+  [
+   3840,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 7680,
+   "is_vbr": false
+  },
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "1/0",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 7680,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.sync-lost",
+   "Sync is lost for 1 byte"
+  ],
+  [
+   "ac-3.stream-changed",
+   "from AC-3, 48000 Hz, 2/0 to AC-3, 48000 Hz, 1/0"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "liba52": true,
+  "skip": {
+   "ffprobe": "ffprobe reports the first stream's parameters only.",
+   "decode": "ffmpeg's decoder takes the first frame's channel layout and drops the frames that differ."
+  }
+ },
+ "block_ends": {
+  "0": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "768": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "1536": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "2304": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3072": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3841": [
+   154,
+   164,
+   174,
+   184,
+   194,
+   204
+  ],
+  "4609": [
+   154,
+   164,
+   174,
+   184,
+   194,
+   204
+  ],
+  "5377": [
+   154,
+   164,
+   174,
+   184,
+   194,
+   204
+  ],
+  "6145": [
+   154,
+   164,
+   174,
+   184,
+   194,
+   204
+  ],
+  "6913": [
+   154,
+   164,
+   174,
+   184,
+   194,
+   204
+  ]
+ }
+}

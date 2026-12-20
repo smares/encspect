@@ -3,6 +3,7 @@ namespace Encspect.Formats.Dts;
 // The background articles the DTS nodes point to, by the IDs the host's topic library serves.
 internal static class Topics
 {
+    public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string CoreFrames = "dts-core-frames";
     public const string CoreCodingHeader = "dts-audio-coding-header";
     public const string CoreBitstreamForms = "dts-bitstream-forms";
@@ -32,6 +33,8 @@ internal static class Explain
 {
     public const string Stream = "DTS data: frames one after another, each a core frame that may carry core extensions and be followed by extension substreams (ETSI TS 102 114 5.2, 7.2).";
     public const string Frame = "One unit of a DTS stream: a core frame and the extension substreams that follow it, or an extension substream alone (7.2, 7.5.1).";
+    public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+
     public const string Gap = "Bytes between frames that are no frame: data before the first frame, after the last, or where sync was lost.";
 
     public const string CoreSubstream = "The core substream: a DTS Coherent Acoustics frame of up to 5.1 channels with its header, subframes and optional core extension (5.2).";

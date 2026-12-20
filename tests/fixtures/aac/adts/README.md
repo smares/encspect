@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 120.
-- With a manifest: 120, of which without a description: 0.
+- Fixtures: 124.
+- With a manifest: 124, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (120)
+## Origin not recorded (124)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -376,6 +376,18 @@ Back to the [index of the folders](../../README.md).
 - [`windows.aac`](windows.aac): AAC; origin not recorded.
   - Mono frames of every window sequence (only long, long start, eight short with groups of 3, 2, 2 and 1 windows, long stop) and both window shapes; the first codes bands with every Huffman codebook from 1 to 11, escapes up to 8191, noise substitution, two TNS filters and two pulses; the short one TNS in three windows; the last codes no band.
   - Alongside: [manifest](windows.expected.json), [report](windows.report.json), [decode golden](windows.decode.json).
+- [`zero-bytes-after-every-frame.aac`](zero-bytes-after-every-frame.aac): AAC; origin not recorded.
+  - Eight ADTS frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
+  - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
+- [`zero-bytes-before-stream-change.aac`](zero-bytes-before-stream-change.aac): AAC; origin not recorded.
+  - Five ADTS frames at 44100 Hz, one zero byte, then five at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
+  - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json), [decode golden](zero-bytes-before-stream-change.decode.json).
+- [`zero-bytes-between-chains.aac`](zero-bytes-between-chains.aac): AAC; origin not recorded.
+  - Twelve ADTS frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.
+  - Alongside: [manifest](zero-bytes-between-chains.expected.json), [report](zero-bytes-between-chains.report.json), [decode golden](zero-bytes-between-chains.decode.json).
+- [`zero-bytes-between-frames.aac`](zero-bytes-between-frames.aac): AAC; origin not recorded.
+  - Twelve ADTS frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap in the decoded output.
+  - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json), [decode golden](zero-bytes-between-frames.decode.json).
 
 ## Other files
 

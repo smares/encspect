@@ -1,0 +1,166 @@
+{
+ "description": "Eight 2/0 E-AC-3 frames of 512 bytes, each but the last followed by two zero bytes: one stream, the zero bytes reported.",
+ "length": 4110,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   514,
+   512
+  ],
+  [
+   1028,
+   512
+  ],
+  [
+   1542,
+   512
+  ],
+  [
+   2056,
+   512
+  ],
+  [
+   2570,
+   512
+  ],
+  [
+   3084,
+   512
+  ],
+  [
+   3598,
+   512
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   512,
+   2
+  ],
+  [
+   1026,
+   2
+  ],
+  [
+   1540,
+   2
+  ],
+  [
+   2054,
+   2
+  ],
+  [
+   2568,
+   2
+  ],
+  [
+   3082,
+   2
+  ],
+  [
+   3596,
+   2
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.zero-bytes-between-frames",
+   "7 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "liba52": false,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.",
+   "liba52": "liba52 does not decode E-AC-3."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "514": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1028": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1542": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "2056": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "2570": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "3084": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "3598": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ]
+ }
+}

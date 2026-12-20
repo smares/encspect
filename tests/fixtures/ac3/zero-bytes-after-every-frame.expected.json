@@ -1,0 +1,165 @@
+{
+ "description": "Eight 2/0 frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).",
+ "length": 6151,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   768
+  ],
+  [
+   769,
+   768
+  ],
+  [
+   1538,
+   768
+  ],
+  [
+   2307,
+   768
+  ],
+  [
+   3076,
+   768
+  ],
+  [
+   3845,
+   768
+  ],
+  [
+   4614,
+   768
+  ],
+  [
+   5383,
+   768
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   768,
+   1
+  ],
+  [
+   1537,
+   1
+  ],
+  [
+   2306,
+   1
+  ],
+  [
+   3075,
+   1
+  ],
+  [
+   3844,
+   1
+  ],
+  [
+   4613,
+   1
+  ],
+  [
+   5382,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.zero-bytes-between-frames",
+   "7 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "liba52": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "769": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "1538": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "2307": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3076": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3845": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "4614": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "5383": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ]
+ }
+}

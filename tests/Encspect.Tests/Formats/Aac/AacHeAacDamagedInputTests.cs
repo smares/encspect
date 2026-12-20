@@ -1,6 +1,7 @@
 using Encspect.Core;
 using Encspect.Host;
 using Encspect.Tests.Decoding;
+using Encspect.Tests.Support;
 
 namespace Encspect.Tests.Formats.Aac;
 
@@ -122,5 +123,37 @@ public class AacHeAacDamagedInputTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
         Assert.Contains(report.Findings, f => f.Code == "aac.layout-changed");
         Assert.Equal(5 * 1024, stream.Measurements!.WithheldSamples);
+    }
+
+    // The fuzzer's input of seed 447696420 (iteration 117641, not cut down): a mono stream with SBR at an extension rate below the core's, which decodes to two channels (1.6.6.3) through the parametric
+    // stereo path, whose right channel's slice started at 2 x 1,024 in a buffer of 2 x 1,024 (an ArgumentOutOfRangeException, decode.failed). Every mono stream with downsampled SBR and no PS signaled absent took that path.
+    // The output the fix writes is pinned by mp4/ps-downsampled.m4a.
+    [Fact]
+    public void ParametricStereoOverDownsampledSbrIsDecodedWithoutFailing()
+    {
+        _ = Measured("aac-ps-over-downsampled-sbr.bin", "fuzz", out Report report);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
+    }
+
+    // The fixture's parametric stereo parameters make the channels differ; a decoder that copied the left channel into the right would not.
+    [Fact]
+    public void ParametricStereoOverDownsampledSbrWritesTwoChannelsAtTheCoreRate()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "ps-downsampled.m4a"));
+        var sink = new VorbisStreams.RecordingSink();
+        Report report = Analyzer.CreateDefault().Analyze("ps-downsampled.m4a", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Equal(12 * 1024, sink.Samples);
+        float[][] channels = [.. sink.Blocks.Select(b => b.Channels).Aggregate(new float[][] { [], [] }, (all, c) => [[.. all[0], .. c[0]], [.. all[1], .. c[1]]])];
+        Assert.Equal(2, sink.Blocks[0].Channels.Length);
+        double difference = 0;
+        for (int i = 0; i < channels[0].Length; i++)
+        {
+            difference += Math.Abs(channels[0][i] - channels[1][i]);
+        }
+
+        Assert.True(difference > 1, $"the channels differ by {difference}");
     }
 }

@@ -43,13 +43,14 @@ def stream(codec, rate, layout, mode, samples, vbr=False, lost=0):
     return {"codec": codec, "sample_rate": rate, "channels": len(layout), "channel_mode": mode, "channel_layout": layout, "samples": samples, "is_vbr": vbr, **({"lost_samples": lost} if lost else {})}
 
 
-def fixture(name, extension, description, data, frames, streams, findings, fields=None, gaps=(), crosscheck=None, fmt="DTS", boxes=None, regions=None, golden_hides=None):
+def fixture(name, extension, description, data, frames, streams, findings, fields=None, gaps=(), crosscheck=None, fmt="DTS", boxes=None, regions=None, golden_hides=None, zero_bytes=()):
     FIXTURES[name + extension] = (data, {
         "description": description,
         "length": len(data),
         "format": fmt,
         "frames": frames,
         "gaps": [list(g) for g in gaps],
+        **({"zero_bytes": [list(z) for z in zero_bytes]} if zero_bytes else {}),
         "streams": streams,
         "fields": fields or {},
         "findings": [list(f) for f in findings],
@@ -258,6 +259,74 @@ def build_damage():
             gaps=[(0, 30), (30 + 1536, 50), (len(data) - 20, 20)],
             crosscheck={"ffprobe": False, "decode": True, "libdca": True, "skip": {"ffprobe": "ffmpeg's parser counts the junk into the packets around it."}})
 
+    # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.
+    def laid(pieces):
+        """The data of frames and runs of zero bytes laid one after another: the frames' and the zero runs' (offset, length)."""
+        data, frame_rows, zeros = b"", [], []
+        for piece in pieces:
+            if isinstance(piece, int):
+                zeros.append([len(data), piece])
+                data += bytes(piece)
+            else:
+                frame_rows.append([len(data), len(piece)])
+                data += piece
+        return data, frame_rows, zeros
+
+    zero_note = "ffmpeg's parser counts the zero bytes into the packets around them."
+    zero_cross = cc(ffprobe=False, decode=True, libdca=True, skip={"ffprobe": zero_note})
+    data, parts, zeros = laid([p for i in range(8) for p in ((frame, 1) if i < 7 else (frame,))])
+    fixture("zero-bytes-after-every-frame", ".dts", "Eight stereo core frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: "
+            "the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).", data, parts,
+            [stream("DTS", 48000, STEREO, "2/0", 8 * 512)], [("dts.zero-bytes-between-frames", "7 places")], zero_bytes=zeros, crosscheck=zero_cross)
+    data, parts, zeros = laid([p for i in range(12) for p in ((frame, i % 3) if i < 11 else (frame,)) if p != 0])
+    fixture("zero-bytes-between-frames", ".dts", "Twelve stereo core frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap "
+            "in the decoded output.", data, parts, [stream("DTS", 48000, STEREO, "2/0", 12 * 512)], [("dts.zero-bytes-between-frames", "7 places")],
+            zero_bytes=zeros, crosscheck=zero_cross)
+    data, parts, zeros = laid([frame] * 4 + [3] + [frame] * 4 + [4] + [frame] * 4)
+    fixture("zero-bytes-between-chains", ".dts", "Twelve stereo core frames in three groups of four that follow each other directly, with three zero bytes between the first two groups "
+            "and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.", data, parts,
+            [stream("DTS", 48000, STEREO, "2/0", 12 * 512)],
+            [("dts.sync-lost", "Sync is lost for 3 bytes"), ("dts.sync-lost", "Sync is lost for 4 bytes")], gaps=[tuple(z) for z in zeros], crosscheck=zero_cross)
+    other = core("16be", 512, sfreq=8)
+    data, parts, zeros = laid([frame] * 5 + [1] + [other] * 5)
+    fixture("zero-bytes-before-stream-change", ".dts", "Five stereo core frames at 48000 Hz, one zero byte, then five at 44100 Hz. Zero bytes between frames of one stream do not break "
+            "it, but these lie between two streams: they are a gap, not a place inside a stream.", data, parts,
+            [stream("DTS", 48000, STEREO, "2/0", 5 * 512), stream("DTS", 44100, STEREO, "2/0", 5 * 512)],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "44100 Hz")], gaps=[tuple(z) for z in zeros],
+            crosscheck=cc(ffprobe=False, decode=False, libdca=True, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
+                                                                       "decode": "ffmpeg's decoder takes the first frame's sample rate and drops the frames that differ."}))
+    # A core frame and its extension substream are one unit: a zero byte between them leaves the substream without its core, so it is a gap, as a run between two streams is.
+    def pair(**asset):
+        return m.core_frame(size=512), m.exss([dict(asset)])
+
+    plain = b"".join(pair(mode=2, channels=2, mask=0x02))
+    core_only, substream = pair(mode=2, channels=2, mask=0x02)
+    data, parts, zeros = laid([plain, plain, plain, core_only, 1, substream, plain, plain, plain])
+    fixture("zero-bytes-before-extension-substream", ".dts", "Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, "
+            "then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.", data, parts,
+            [stream("DTS Express", 48000, STEREO, "2/0", 3 * 512), stream("DTS", 48000, STEREO, "2/0", 512), stream("DTS Express", 48000, STEREO, None, 512),
+             stream("DTS Express", 48000, STEREO, "2/0", 3 * 512)],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "3 times")], gaps=[tuple(z) for z in zeros],
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.", "decode": "ffmpeg decodes the core frames only (3,584 samples, 7 frames), where the analyzer has four streams.",
+                                                                          "libdca": "libdca decodes the core frames only."}))
+    # The extension flag is part of the stream's configuration: a core frame with an XCh extension and one without are two streams, whatever lies between them.
+    kw = dict(size=1024, amode=9, nch=5, subs=[30] * 5, vqsub=[31] * 5, joinx=[0] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)])
+    with_xch = m.to_form(m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], **kw), "16be")
+    without_xch = m.to_form(m.core_frame(**kw), "16be")
+    data, parts, zeros = laid([with_xch] * 4 + [1] + [without_xch] * 4)
+    fixture("zero-bytes-before-extension-change", ".dts", "Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so "
+            "the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.", data, parts,
+            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512), stream("DTS", 48000, SURROUND_5_1[:5], "3/2", 4 * 512)],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "XCH")], gaps=[tuple(z) for z in zeros],
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
+                                                                          "decode": "ffmpeg decodes the XCh stub's frames, where the analyzer has two streams.", "libdca": "the file has two streams."}))
+    # The null bytes of 7.5.1 belong to the unit, whatever follows them: one or two zero bytes after them are the run between two frames.
+    padded = m.core_frame(size=1001) + bytes(3)
+    data, parts, zeros = laid([padded, 1, padded, 2, padded, 1, padded])
+    fixture("zero-bytes-after-padding", ".dts", "Four stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits (7.5.1), and "
+            "between them one, two and one zero bytes more: the null bytes belong to the frames, the zero bytes are reported as between them.", data, parts,
+            [stream("DTS", 48000, STEREO, "2/0", 4 * 512)], [("dts.zero-bytes-between-frames", "3 places")], zero_bytes=zeros, crosscheck=zero_cross)
+
     # A frame whose second half is missing: the next frame's sync word starts inside it.
     data = frame * 2 + frame[:300] + frame * 3
     parts = [[0, 512], [512, 512], [1024, 300], [1324, 512], [1836, 512], [2348, 512]]
@@ -421,6 +490,15 @@ def build_coded():
     coded("subframes-reconstruct-stereo", "Three stereo core frames that decoders reconstruct without Annex D.10's vectors: sum/difference front channels, Huffman bit allocation and quantization indexes, "
           "transient modes and ADJ, subframes of 3 and 1 subsubframes.", 3, subs=[30, 30], vqsub=[31, 31], sumf=1, bhuff=[1, 0], shuff=[2, 3], thuff=[0, 1], sel=sel_a, adj=adj, ssc=[3, 1], nblks=31,
           scale_range=(5, 30))
+    # The same frames with one and two zero bytes between them: one stream, and the decoded samples are those of the file without them.
+    clean, manifest = FIXTURES["subframes-reconstruct-stereo.dts"]
+    first, second, third = (clean[offset:offset + length] for offset, length in manifest["frames"])
+    data = first + bytes(1) + second + bytes(2) + third
+    fixture("zero-bytes-subframes", ".dts", "The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the "
+            "zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).", data,
+            [[0, len(first)], [len(first) + 1, len(second)], [len(first) + len(second) + 3, len(third)]], manifest["streams"],
+            [("dts.zero-bytes-between-frames", "2 places")], fields=manifest["fields"], zero_bytes=[[len(first), 1], [len(first) + 1 + len(second), 2]],
+            crosscheck=cc(ffprobe=False, skip={"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."}))
     coded("subframes-reconstruct-five-one", "Three 3/2 core frames with an LFE channel of the 128 times interpolation, sum/difference front and surround channels, joint intensity coding (the surround "
           "channels copy the front ones above their own bandwidth), a sync word after every subsubframe and subframes of 2, 1, 3 and 2 subsubframes, without prediction or vector quantization.", 3,
           check=cc(libdca=False, skip={"libdca": JOINT_INTENSITY_LIBDCA}), layout=SURROUND_5_1, mode="3/2", amode=9, lff=1, aspf=1, sumf=1, sums=1, joinx=[0, 0, 0, 2, 3], subs=[30, 30, 30, 18, 18], vqsub=[31, 31, 31, 19, 19],

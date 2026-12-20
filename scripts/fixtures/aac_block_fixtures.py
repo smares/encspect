@@ -853,6 +853,17 @@ def mp4_fixtures():
                                                                                                   extension_rate=22050), 22050, 2,
         units, "HE-AAC", 22050, 2, "Stereo", {k.replace("ADTS", "MP4/mdat/Track 1 Samples/AAC"): v for k, v in sbr_fields("ADTS", 12, 3, False).items()}, [],
         {"label": "LC AAC", "channels": 2, "rate": 22050}, ffprobe_profile="HE-AAC"))
+    units = [b for b, _ in sbr_units(12, "mono", ps=("phase", 1, 4, 2), gain=135)]
+    out.append(mp4_fixture(
+        "ps-downsampled", "HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's "
+        "(downsampled SBR), whose access units carry the parametric stereo extension of ps-phase-20-bands.m4a (intensity differences and coherences in 20 bands, mixing procedure Rb, phase differences): "
+        "both output channels have the core's rate (4.6.18.4.3), with 1,024 samples a block, and differ.",
+        asc(2, 22050, 1, sbr=True, ps=True, signaling="hierarchical", extension_rate=22050), 22050, 1, units, "HE-AAC v2", 22050, 2, "Parametric stereo",
+        {stats + "/SBR/Parametric Stereo": share(12, 12, "access unit"),
+         stats + "/SBR/Parametric Stereo/Parametric Stereo Mixing/Procedure Rb": share(12, 12, "raw data block"),
+         stats + "/SBR/Parametric Stereo/Parametric Stereo Phase/Phase differences": share(12, 12, "raw data block"),
+         "MP4/mdat/Track 1 Samples/AAC/Access Unit/FIL/Extension Payload/SBR Data/Parametric Stereo Extension": "2 (EXT_ID_PS)"},
+        [], {"label": "LC AAC", "channels": 2, "rate": 22050}, ffprobe_profile="HE-AACv2"))
     units = [b for b, _ in sbr_units(12, "mono", ps=True)]
     name, data, man = mp4_fixture(
         "ps-signaled-absent", "HE-AAC over a mono core whose sync extensions signal SBR present and PS absent, over access units that carry the "

@@ -5,6 +5,7 @@ internal static class Topics
 {
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string FrameSync = "frame-sync";
+    public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string FrameHeader = "frame-header";
     public const string GranulesAndFrames = "granules-and-frames";
     public const string MpegVersions = "mpeg-versions";

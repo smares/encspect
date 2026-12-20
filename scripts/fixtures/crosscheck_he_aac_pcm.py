@@ -3,7 +3,7 @@
 
     crosscheck_he_aac_pcm.py [--pcmdump CMD] [--ffmpeg PATH] [--max-ratio R] [FILE ...]
 
-With no FILE the script takes every ADTS and M4A file of tests/fixtures/aac and the hand-built mp4/ps-34-bands.m4a and mp4/ps-mixed-bands.m4a (intensity differences in 34 bands, coherences in 20) and mp4/ps-phase-10-bands.m4a, ps-phase-20-bands.m4a and ps-phase-34-bands.m4a (inter-channel and overall phase differences and mixing procedure Rb) and mp4/sbr-downsampled.m4a (downsampled SBR of AAC LC: the analyzer's output equals FFmpeg's to 2e-4 of its RMS, and so on matroska/aac-legacy-sbr-core-rate.mka) and mp4/sbr-crossover-rises.m4a (a start frequency that rises and falls every second block: FFmpeg's output equals the analyzer's to 0.0 with the clearing of the low band columns where the crossover rises, to 0.7 % without) and, downloaded and pinned, the two MPEG-4 conformance streams al_sbr_ps_04_new.mp4 (parametric stereo that starts in the second half, with inter-channel phase differences in 53 of its 106 blocks) and al_sbr_ps_06_new.mp4 (parametric stereo in 34 bands, which no encoder's file uses; it agrees with FFmpeg to under 5e-5) whose first decoded stream the analyzer reports as HE-AAC (version 1 or 2, SBR or parametric stereo, signaled or implicit: PcmDump's "streamCodec"). A stream it reports as AAC LC, SBR data in some blocks included, is
+With no FILE the script takes every ADTS and M4A file of tests/fixtures/aac and the hand-built mp4/ps-34-bands.m4a and mp4/ps-mixed-bands.m4a (intensity differences in 34 bands, coherences in 20) and mp4/ps-phase-10-bands.m4a, ps-phase-20-bands.m4a and ps-phase-34-bands.m4a (inter-channel and overall phase differences and mixing procedure Rb) and mp4/sbr-downsampled.m4a (downsampled SBR of AAC LC: the analyzer's output equals FFmpeg's to 2e-4 of its RMS, and so on matroska/aac-legacy-sbr-core-rate.mka) and mp4/ps-downsampled.m4a (parametric stereo over downsampled SBR: two channels at the core's rate) and mp4/sbr-crossover-rises.m4a (a start frequency that rises and falls every second block: FFmpeg's output equals the analyzer's to 0.0 with the clearing of the low band columns where the crossover rises, to 0.7 % without) and, downloaded and pinned, the two MPEG-4 conformance streams al_sbr_ps_04_new.mp4 (parametric stereo that starts in the second half, with inter-channel phase differences in 53 of its 106 blocks) and al_sbr_ps_06_new.mp4 (parametric stereo in 34 bands, which no encoder's file uses; it agrees with FFmpeg to under 5e-5) whose first decoded stream the analyzer reports as HE-AAC (version 1 or 2, SBR or parametric stereo, signaled or implicit: PcmDump's "streamCodec"). A stream it reports as AAC LC, SBR data in some blocks included, is
 crosscheck_aac_pcm.py's, which compares its core and lists what FFmpeg decodes otherwise. FFmpeg (a black box, as in the other cross-checks; its source is not read) decodes to 32-bit floats with the edit list ignored.
 
 The two decoders cut their output differently (priming, and parametric stereo's delay of 6 QMF slots), so the script finds the shift between them by the cross-correlation of the
@@ -69,7 +69,7 @@ DIFFERENCES = {
 
 # The short hand-built parametric stereo files (24,576 samples), whose first 6,144 samples (the first three output blocks) are left out: FFmpeg differs there from the standard in the start of the matrices (8.6.4.6.4 a: they
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
-START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac"]
+START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac", "ps-downsampled.m4a"]
 START_UP_SAMPLES = 6144
 # The files of DIFFERENCES that agree with FFmpeg up to this many output samples (block 6 of 2,048 is where the entry's difference starts): the comparison of the samples before it must
 # hold the bound, so a difference there fails; the file as a whole must still differ.
@@ -81,7 +81,7 @@ AGREES_UNTIL = {"ps-phase-then-none.aac": 12288}
 # approached by both from above 130 Hz (docs/formats/aac.md, Decoding). Removing the conjugate of Table 8.48 does not make the two agree, so the cause is not identified. The bound is raised to
 # LOW_BAND_RATIO (steady state, from block 3: 1.3 % at most) and a file that agrees better than LOW_BAND_STALE fails (the stale-entry rule); ps-phase-high-core.m4a, whose core lies above 690 Hz,
 # is held to HIGH_CORE_RATIO. Both are far under the 4 to 12 % that the same files give where the phases are left out.
-LOW_BAND = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a"]
+LOW_BAND = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-downsampled.m4a"]
 LOW_BAND_RATIO = 0.02
 LOW_BAND_STALE = 0.003
 HIGH_CORE = ["ps-phase-high-core.m4a"]
@@ -374,7 +374,7 @@ NOT_COMPARED = {
 
 # The number of files of the default set whose stream the analyzer does not read as HE-AAC (AAC LC, Main, LTP, ER AAC, xHE-AAC and others), which are counted and left out. Pinned: a change fails
 # the run until the number is checked and changed here.
-FILES_NOT_HE_AAC = 198
+FILES_NOT_HE_AAC = 202
 
 
 def main():
@@ -387,7 +387,7 @@ def main():
     parser.add_argument("--fdk-version", default="2.0.2 (801f67f)")
     parser.add_argument("files", nargs="*")
     args = parser.parse_args()
-    files = [pathlib.Path(f) for f in args.files] or sorted(p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS) + [FIXTURES / "mp4" / "ps-34-bands.m4a", FIXTURES / "mp4" / "ps-mixed-bands.m4a"] + [FIXTURES / "mp4" / f"ps-phase-{n}-bands.m4a" for n in (10, 20, 34)] + [FIXTURES / "mp4" / "ps-phase-high-core.m4a", FIXTURES / "mp4" / "ps-phase-tones.m4a", FIXTURES / "mp4" / "sbr-crossover-rises.m4a", FIXTURES / "mp4" / "sbr-downsampled.m4a", FIXTURES / "matroska" / "aac-legacy-sbr-core-rate.mka"] + conformance_files()
+    files = [pathlib.Path(f) for f in args.files] or sorted(p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS) + [FIXTURES / "mp4" / "ps-34-bands.m4a", FIXTURES / "mp4" / "ps-mixed-bands.m4a"] + [FIXTURES / "mp4" / f"ps-phase-{n}-bands.m4a" for n in (10, 20, 34)] + [FIXTURES / "mp4" / "ps-phase-high-core.m4a", FIXTURES / "mp4" / "ps-phase-tones.m4a", FIXTURES / "mp4" / "sbr-crossover-rises.m4a", FIXTURES / "mp4" / "sbr-downsampled.m4a", FIXTURES / "mp4" / "ps-downsampled.m4a", FIXTURES / "matroska" / "aac-legacy-sbr-core-rate.mka"] + conformance_files()
     failures = 0
     compared = 0
     listed = set()
