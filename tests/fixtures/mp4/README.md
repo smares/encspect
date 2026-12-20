@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 344.
-- With a manifest: 344, of which without a description: 0.
+- Fixtures: 345.
+- With a manifest: 345, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (310)
+## Origin not recorded (311)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -380,6 +380,9 @@ Back to the [index of the folders](../README.md).
 - [`chan-mono-core.m4a`](chan-mono-core.m4a): MP4; origin not recorded.
   - AAC LC mono with a chan atom that says stereo: its access units carry no parametric stereo, so they stay mono, with a warning.
   - Alongside: [manifest](chan-mono-core.expected.json), [report](chan-mono-core.report.json), [decode golden](chan-mono-core.decode.json).
+- [`channel-configuration-11.m4a`](channel-configuration-11.m4a): MP4; origin not recorded.
+  - AAC LC at 44100 Hz in an MP4 file whose AudioSpecificConfig states channel configuration 11 (6.1, ISO/IEC 14496-3 Table 1.23 as amended): a single channel element (center), two channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 degrees is named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19); FFmpeg and MediaInfo name it back.
+  - Alongside: [manifest](channel-configuration-11.expected.json), [report](channel-configuration-11.report.json), [decode golden](channel-configuration-11.decode.json).
 - [`chnl-defined.m4a`](chnl-defined.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits no channel.
   - Alongside: [manifest](chnl-defined.expected.json), [report](chnl-defined.report.json), [decode golden](chnl-defined.decode.json).

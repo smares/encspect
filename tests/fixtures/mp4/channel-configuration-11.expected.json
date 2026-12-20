@@ -130,7 +130,16 @@
     "LFE"
    ],
    "samples": 6144,
-   "is_vbr": true
+   "is_vbr": true,
+   "ffprobe_channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center",
+    "LFE"
+   ]
   }
  ],
  "units": [
@@ -165,10 +174,10 @@
   "ffprobe": true,
   "mp4box": true,
   "decode": true,
-  "faad": {
-   "label": "LC AAC",
-   "channels": 7,
-   "rate": 44100
+  "faad": null,
+  "skip": {
+   "faad": "faad2 -i prints nothing for a 7-channel configuration 11 file and reads none of its raw data blocks.",
+   "faad_trace": "faad2 reads 0 raw data blocks of the file."
   }
  }
 }

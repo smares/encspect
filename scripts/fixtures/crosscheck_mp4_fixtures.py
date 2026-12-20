@@ -974,8 +974,8 @@ def main():
                     rate = expected.get("ffprobe_sample_rate", expected["sample_rate"])
                     if int(actual.get("sample_rate", 0)) != rate or int(actual.get("channels", 0)) != channels:
                         problems.append(f"ffprobe: {actual.get('sample_rate')} Hz, {actual.get('channels')} channels; expected {rate} Hz, {channels}")
-                    if "ffprobe_channels" not in expected and channel_layouts.same_speakers(actual.get("channel_layout"), expected["channel_layout"]) is not True:
-                        problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected['channel_layout']}")
+                    if "ffprobe_channels" not in expected and channel_layouts.same_speakers(actual.get("channel_layout"), expected.get("ffprobe_channel_layout", expected["channel_layout"])) is not True:
+                        problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected.get('ffprobe_channel_layout', expected['channel_layout'])}")
                     if "ffprobe_profile" in expected and actual.get("profile") != expected["ffprobe_profile"]:
                         problems.append(f"ffprobe's profile {actual.get('profile')}, expected {expected['ffprobe_profile']}")
             if (encryption := check.get("encryption", {})).get("ffprobe") is not None:

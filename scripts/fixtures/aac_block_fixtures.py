@@ -749,6 +749,12 @@ def channel_configuration_11():
         "(center), two channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 "
         "degrees is named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19); FFmpeg and MediaInfo name it back.",
         asc(2, RATE, 11), RATE, 7, [b for b, _ in blocks], "AAC LC", RATE, 7, "6.1", {}, [], {"label": "LC AAC", "channels": 7, "rate": RATE}, layout=layout)
+    # FFmpeg's decoder names configuration 11's surround pair back left and back right ("6.1(back)"); the analyzer names it side left and side right, as it names
+    # configuration 12's (Table 1.23 and ISO/IEC 23091-3's positions; the lead's decision of 2026-12-19), so the manifest states what ffprobe reports.
+    man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
+    man["crosscheck"]["faad"] = None
+    man["crosscheck"]["skip"] = {"faad": "faad2 -i prints nothing for a 7-channel configuration 11 file and reads none of its raw data blocks.",
+                                 "faad_trace": "faad2 reads 0 raw data blocks of the file."}
     return name, data, man
 
 
