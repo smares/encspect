@@ -188,16 +188,19 @@ internal static class Framing
 
     // Whether next follows previous after zero bytes in one stream, which asks for more than a chain does without them: the report splits streams on the
     // configuration, so a run between units of different configurations is a gap, and a core frame is never separated from its extension substreams.
+    // A unit without a core frame is compared by the assets' structure and rate in the report, which only the substream syntax with the static fields
+    // carried over from earlier headers gives, so a run next to one is always a gap.
     public static bool ContinuesAfterZeros(UnitInfo next, UnitInfo previous)
     {
-        if (!next.First.Continues(previous.First) || next.First.IsCore != previous.First.IsCore || next.Count != previous.Count)
+        if (!next.First.Continues(previous.First) || !next.First.IsCore || !previous.First.IsCore || next.Count != previous.Count)
         {
             return false;
         }
 
-        return !next.First.IsCore
-            || (next.First.Core.Amode == previous.First.Core.Amode && (next.First.Core.Lff is 1 or 2) == (previous.First.Core.Lff is 1 or 2)
-                && next.First.Core.ExtensionAudioId == previous.First.Core.ExtensionAudioId);
+        CoreHeader a = next.First.Core;
+        CoreHeader b = previous.First.Core;
+        return a.Amode == b.Amode && (a.Lff is 1 or 2) == (b.Lff is 1 or 2) && a.HasExtendedAudio == b.HasExtendedAudio
+            && (!a.HasExtendedAudio || a.ExtensionAudioId == b.ExtensionAudioId);
     }
 
     // A chain of units from position: each one at the end of the one before, in the same stream.

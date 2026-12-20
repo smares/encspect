@@ -307,8 +307,19 @@ def build_damage():
             [stream("DTS Express", 48000, STEREO, "2/0", 3 * 512), stream("DTS", 48000, STEREO, "2/0", 512), stream("DTS Express", 48000, STEREO, None, 512),
              stream("DTS Express", 48000, STEREO, "2/0", 3 * 512)],
             [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "3 times")], gaps=[tuple(z) for z in zeros],
-            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.", "decode": "not established.",
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.", "decode": "ffmpeg decodes the core frames only (3,584 samples, 7 frames), where the analyzer has four streams.",
                                                                           "libdca": "libdca decodes the core frames only."}))
+    # The extension flag is part of the stream's configuration: a core frame with an XCh extension and one without are two streams, whatever lies between them.
+    kw = dict(size=1024, amode=9, nch=5, subs=[30] * 5, vqsub=[31] * 5, joinx=[0] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)])
+    with_xch = m.to_form(m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], **kw), "16be")
+    without_xch = m.to_form(m.core_frame(**kw), "16be")
+    data, parts, zeros = laid([with_xch] * 4 + [1] + [without_xch] * 4)
+    fixture("zero-bytes-before-extension-change", ".dts", "Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so "
+            "the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.", data, parts,
+            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512), stream("DTS", 48000, SURROUND_5_1[:5], "3/2", 4 * 512)],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "XCH")], gaps=[tuple(z) for z in zeros],
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
+                                                                          "decode": "ffmpeg decodes the XCh stub's frames, where the analyzer has two streams.", "libdca": "the file has two streams."}))
     # The null bytes of 7.5.1 belong to the unit, whatever follows them: one or two zero bytes after them are the run between two frames.
     padded = m.core_frame(size=1001) + bytes(3)
     data, parts, zeros = laid([padded, 1, padded, 2, padded, 1, padded])

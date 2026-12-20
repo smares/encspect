@@ -109,7 +109,7 @@
   "libdca": false,
   "skip": {
    "ffprobe": "ffprobe reports the first stream's parameters only.",
-   "decode": "not established.",
+   "decode": "ffmpeg decodes the core frames only (3,584 samples, 7 frames), where the analyzer has four streams.",
    "libdca": "libdca decodes the core frames only."
   }
  }

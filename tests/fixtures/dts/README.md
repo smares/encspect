@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 227.
-- With a manifest: 227, of which without a description: 0.
+- Fixtures: 228.
+- With a manifest: 228, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (220)
+## Origin not recorded (221)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -683,6 +683,9 @@ Back to the [index of the folders](../README.md).
 - [`zero-bytes-after-padding.dts`](zero-bytes-after-padding.dts): DTS; origin not recorded.
   - Four stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits (7.5.1), and between them one, two and one zero bytes more: the null bytes belong to the frames, the zero bytes are reported as between them.
   - Alongside: [manifest](zero-bytes-after-padding.expected.json), [report](zero-bytes-after-padding.report.json).
+- [`zero-bytes-before-extension-change.dts`](zero-bytes-before-extension-change.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.
+  - Alongside: [manifest](zero-bytes-before-extension-change.expected.json), [report](zero-bytes-before-extension-change.report.json).
 - [`zero-bytes-before-extension-substream.dts`](zero-bytes-before-extension-substream.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.
   - Alongside: [manifest](zero-bytes-before-extension-substream.expected.json), [report](zero-bytes-before-extension-substream.report.json).
