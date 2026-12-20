@@ -49,6 +49,9 @@ internal enum SbrFlags : ushort
 
     // The band tables were built at this frame's header.
     Rebuilt = 256,
+
+    // The element's continuity bit is 0.
+    ContinuityClear = 512,
 }
 
 // One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
@@ -581,6 +584,11 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         record.Flags |= SbrFlags.Readable;
+        if (!data.Continuity)
+        {
+            record.Flags |= SbrFlags.ContinuityClear;
+        }
+
         if (data.Continuity != _storedContinuity)
         {
             record.Flags |= SbrFlags.ContinuityMismatch;

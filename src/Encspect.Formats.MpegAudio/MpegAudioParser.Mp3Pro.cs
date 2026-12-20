@@ -474,6 +474,12 @@ public sealed partial class MpegAudioParser
                     $"{Frames(count, "has", "have")} a continuity bit that differs from the stored one, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read.");
             }
 
+            if ((r.Flags & SbrFlags.ContinuityClear) != 0 && r.FindingReason != SbrReason.FlushFrame)
+            {
+                state.Findings.Add(Severity.Info, "mpeg-audio.mp3pro-continuity-bit-clear", Node(), count =>
+                    $"{Frames(count, "has", "have")} an mp3PRO element with a continuity bit of 0 outside the last frames of the stream, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read.");
+            }
+
             switch (r.FindingReason)
             {
                 case SbrReason.HeaderField1:

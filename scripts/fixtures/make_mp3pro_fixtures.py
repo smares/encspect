@@ -128,7 +128,7 @@ FIXTURES = [
         (24, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (28, "the length of the element raised by 1 byte", lambda d, e: raise_length(d, e)),
         (30, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
-    ], codes=["continuity-mismatch", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"], keeps_signature=False),
+    ], codes=["continuity-mismatch", "continuity-bit-clear", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"], keeps_signature=False),
     dict(name="damaged-headers", edits=[
         (0, "a reserved bit of the header set, the CRC recomputed", lambda d, e: flip(d, e, 34, True)),
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),

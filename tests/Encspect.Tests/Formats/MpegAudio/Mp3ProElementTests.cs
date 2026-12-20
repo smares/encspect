@@ -116,6 +116,7 @@ public class Mp3ProElementTests
     [Theory]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-crc-mismatch")]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-continuity-mismatch")]
+    [InlineData("damaged-elements", "mpeg-audio.mp3pro-continuity-bit-clear")]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-data-invalid")]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-envelope-out-of-range")]
     [InlineData("damaged-elements", "mpeg-audio.mp3pro-element-missing")]

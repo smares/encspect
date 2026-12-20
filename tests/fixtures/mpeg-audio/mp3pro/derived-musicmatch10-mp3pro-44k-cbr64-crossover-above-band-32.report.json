@@ -92328,6 +92328,19 @@
         "count": 2
       },
       {
+        "severity": "Info",
+        "code": "mpeg-audio.mp3pro-continuity-bit-clear",
+        "message": "1 frame has an mp3PRO element with a continuity bit of 0 outside the last frames of the stream, the first at 0x1DE8; it is decoded as read.",
+        "offset": 7656,
+        "length": 9,
+        "path": [
+          0,
+          2,
+          37
+        ],
+        "count": 1
+      },
+      {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-header-invalid",
         "message": "1 frame has an mp3PRO header whose band tables cannot be built (the crossover is at band 36, above band 32), the first at 0x1EB5; the frame is lost and the frames up to the next accepted header are decoded without band replication.",

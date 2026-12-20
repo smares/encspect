@@ -47052,6 +47052,19 @@
         "count": 2
       },
       {
+        "severity": "Info",
+        "code": "mpeg-audio.mp3pro-continuity-bit-clear",
+        "message": "1 frame has an mp3PRO element with a continuity bit of 0 outside the last frames of the stream, the first at 0xD81; it is decoded as read.",
+        "offset": 3457,
+        "length": 8,
+        "path": [
+          1,
+          0,
+          12
+        ],
+        "count": 1
+      },
+      {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-envelope-out-of-range",
         "message": "1 frame has a summed envelope level outside the range of 0 to 35 steps, the first at 0x1267; the frame is lost.",
