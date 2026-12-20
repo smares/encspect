@@ -241,10 +241,10 @@ def channel_layouts():
               fields={CHNL: AAC_6_1, CHNL + "/Omitted Channels": "0x0000000000000000"},
               skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
         plain("chnl-positions-6-1", "AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, "
-              "right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.",
+              "right front, left surround, right surround, back center, LFE) and an object count of 0: positions 4 and 5 beside 10 are the side pair, as the configuration's.",
               asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(positions=(2, 0, 1, 4, 5, 10, 3), objects=0)], ffprobe_layout=FFPROBE_6_1,
               fields={CHNL: AAC_6_1},
-              skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."}),
+              skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}),
         plain("chnl-omitted", "AAC LC 5.1 with a chnl box that gives ChannelConfiguration 6 but omits its sixth channel, the LFE: 5.0 "
               "against the configuration's 5.1, a warning.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), extra=[chnl(defined=6, omitted=1 << 5)],
               findings=[[DIFFERS, "states 5.0 (front center, front left, front right, back left, back right)"]],
@@ -255,7 +255,7 @@ def channel_layouts():
               extra=[chnl(positions=(0, 1), objects=0)],
               fields={CHNL: "stereo (front left, front right)", CHNL + "/Stream Structure": "3 (channels and objects)",
                       CHNL + "/Speaker Position": "0 (left front)", CHNL + "/Object Count": "0"}, faad="LC AAC",
-              skip={"mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."}),
+              skip={"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}),
     ]
 
 

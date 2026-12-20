@@ -1,5 +1,5 @@
 {
- "description": "AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.",
+ "description": "AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE) and an object count of 0: positions 4 and 5 beside 10 are the side pair, as the configuration's.",
  "length": 1609,
  "format": "MP4",
  "boxes": [
@@ -240,7 +240,7 @@
   "skip": {
    "faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
    "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
-   "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."
+   "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."
   }
  }
 }
