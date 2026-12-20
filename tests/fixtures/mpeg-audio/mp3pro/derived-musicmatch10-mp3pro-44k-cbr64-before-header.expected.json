@@ -1,0 +1,392 @@
+{
+ "description": "The first 80 frames of Musicmatch's mp3PRO encode (stereo, 64 kbps, MPEG-2 Layer III, 22,050 Hz) with the header of frame 0 removed from the element (the first header is in frame 38). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off.",
+ "crosscheck": false,
+ "derived": {
+  "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3",
+  "sha256": "62926de816fea9fc5eca4c66d14c12a2ad18704f8cfa6c994a10a66f4b081e58",
+  "note": "Not an encoder's output: the first 80 frames of the source file with the bits of the mp3PRO elements changed.",
+  "changes": [
+   "frame 0 (counting from 0): the header of frame 0 removed from the element (the first header is in frame 38)"
+  ]
+ },
+ "encoder": {
+  "tool": "Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   209
+  ],
+  [
+   209,
+   209
+  ],
+  [
+   418,
+   209
+  ],
+  [
+   627,
+   209
+  ],
+  [
+   836,
+   209
+  ],
+  [
+   1045,
+   209
+  ],
+  [
+   1254,
+   209
+  ],
+  [
+   1463,
+   209
+  ],
+  [
+   1672,
+   209
+  ],
+  [
+   1881,
+   209
+  ],
+  [
+   2090,
+   209
+  ],
+  [
+   2299,
+   209
+  ],
+  [
+   2508,
+   209
+  ],
+  [
+   2717,
+   209
+  ],
+  [
+   2926,
+   209
+  ],
+  [
+   3135,
+   209
+  ],
+  [
+   3344,
+   209
+  ],
+  [
+   3553,
+   209
+  ],
+  [
+   3762,
+   209
+  ],
+  [
+   3971,
+   209
+  ],
+  [
+   4180,
+   209
+  ],
+  [
+   4389,
+   209
+  ],
+  [
+   4598,
+   209
+  ],
+  [
+   4807,
+   209
+  ],
+  [
+   5016,
+   208
+  ],
+  [
+   5224,
+   209
+  ],
+  [
+   5433,
+   209
+  ],
+  [
+   5642,
+   209
+  ],
+  [
+   5851,
+   209
+  ],
+  [
+   6060,
+   209
+  ],
+  [
+   6269,
+   209
+  ],
+  [
+   6478,
+   209
+  ],
+  [
+   6687,
+   209
+  ],
+  [
+   6896,
+   209
+  ],
+  [
+   7105,
+   209
+  ],
+  [
+   7314,
+   209
+  ],
+  [
+   7523,
+   209
+  ],
+  [
+   7732,
+   209
+  ],
+  [
+   7941,
+   209
+  ],
+  [
+   8150,
+   209
+  ],
+  [
+   8359,
+   209
+  ],
+  [
+   8568,
+   209
+  ],
+  [
+   8777,
+   209
+  ],
+  [
+   8986,
+   209
+  ],
+  [
+   9195,
+   209
+  ],
+  [
+   9404,
+   209
+  ],
+  [
+   9613,
+   209
+  ],
+  [
+   9822,
+   209
+  ],
+  [
+   10031,
+   209
+  ],
+  [
+   10240,
+   209
+  ],
+  [
+   10449,
+   209
+  ],
+  [
+   10658,
+   209
+  ],
+  [
+   10867,
+   209
+  ],
+  [
+   11076,
+   209
+  ],
+  [
+   11285,
+   209
+  ],
+  [
+   11494,
+   209
+  ],
+  [
+   11703,
+   209
+  ],
+  [
+   11912,
+   209
+  ],
+  [
+   12121,
+   209
+  ],
+  [
+   12330,
+   209
+  ],
+  [
+   12539,
+   209
+  ],
+  [
+   12748,
+   209
+  ],
+  [
+   12957,
+   209
+  ],
+  [
+   13166,
+   209
+  ],
+  [
+   13375,
+   209
+  ],
+  [
+   13584,
+   209
+  ],
+  [
+   13793,
+   209
+  ],
+  [
+   14002,
+   209
+  ],
+  [
+   14211,
+   209
+  ],
+  [
+   14420,
+   209
+  ],
+  [
+   14629,
+   209
+  ],
+  [
+   14838,
+   209
+  ],
+  [
+   15047,
+   209
+  ],
+  [
+   15256,
+   208
+  ],
+  [
+   15464,
+   209
+  ],
+  [
+   15673,
+   209
+  ],
+  [
+   15882,
+   209
+  ],
+  [
+   16091,
+   209
+  ],
+  [
+   16300,
+   209
+  ],
+  [
+   16509,
+   209
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.mp3pro-before-header"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "80 frames (100.0%)",
+  "Statistics/Stereo Coding": "80 frames",
+  "Statistics/Stereo Coding/Intensity stereo": "78 frames (97.5%)",
+  "Statistics/Stereo Coding/Mid/side and intensity stereo": "2 frames (2.5%)",
+  "Statistics/Joint Stereo Modes": "80 frames",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "78 frames (97.5%)",
+  "Statistics/Joint Stereo Modes/Mid/side and intensity stereo": "2 frames (2.5%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
+  "Statistics/Block Usage": "160 granules",
+  "Statistics/Block Usage/Long": "154 granules (96.2%)",
+  "Statistics/Block Usage/Start": "2 granules (1.2%)",
+  "Statistics/Block Usage/Short": "2 granules (1.2%)",
+  "Statistics/Block Usage/Stop": "2 granules (1.2%)",
+  "Statistics/Block Sizes": "160 granules",
+  "Statistics/Block Sizes/Long, start and stop": "158 granules (98.8%)",
+  "Statistics/Block Sizes/Short": "2 granules (1.2%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "149",
+  "Statistics/Global Gain/Channel 0/Maximum": "173",
+  "Statistics/Global Gain/Channel 1/Minimum": "152",
+  "Statistics/Global Gain/Channel 1/Maximum": "174",
+  "Statistics/Channel Bit Share/Lowest": "49.5 %",
+  "Statistics/Channel Bit Share/Overall": "69.4 %",
+  "Statistics/Channel Bit Share/Highest": "73.0 %",
+  "Statistics/Ancillary Data": "963 bytes",
+  "Statistics/Ancillary Data/Share": "5.8 %",
+  "Statistics/Ancillary Data/Data Rate": "3.7 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "8 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "263 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "4.4 %",
+  "Statistics/Average Main Data Begin": "246.0 bytes",
+  "Statistics/Maximum Main Data Begin": "255 bytes"
+ },
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
+}

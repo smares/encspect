@@ -1198,6 +1198,7 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "external-musicmatch10-mp3pro-44k-cbr18": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr24": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr32": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
+    "derived-musicmatch10-mp3pro-44k-cbr32-before-header": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-44k-cbr64-dual": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-48k-cbr32": ("FhG (ACM or producer pro)", MP3PRO_GUESS),
     "external-musicmatch10-mp3pro-48k-cbr64": ("FhG (ACM or producer pro)", MP3PRO_GUESS),

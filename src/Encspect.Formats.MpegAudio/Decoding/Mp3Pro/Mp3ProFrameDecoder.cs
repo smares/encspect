@@ -41,6 +41,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
     private Tracker _crc;
+    // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
+    private Tracker _head;
     private int _coreSpan;
 
     private struct Tracker
@@ -134,7 +136,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (!isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
+        // span, and the measurements leave it out. A span a gap opened before the header ends after its minimum of frames, and the frames after it are written like any other before the header.
+        bool isNoHeader = !isActive && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
+        bool isBeforeHeader = isNoHeader && (!_gap.Active || _gap.Count >= _gap.Minimum);
+        if (isBeforeHeader)
+        {
+            _gap.Active = false;
+        }
+        else if (!isActive && !isNoHeader && record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedTables)
         {
             BeginSpan();
             _gap.Minimum = 0;
@@ -166,6 +176,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool isGapSpan = Span(ref _gap, record, isActive);
         bool isCrcSpan = Span(ref _crc, record, isActive);
+        if (isBeforeHeader)
+        {
+            _head.Begin(0);
+        }
+
+        bool isHeadSpan = !isBeforeHeader && Span(ref _head, record, isActive);
         bool isCoreSpan = _coreSpan > 0;
         if (isCoreSpan)
         {
@@ -179,7 +195,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _coreSpan = CoreDependentFrames;
         }
 
-        if ((record.Flags & SbrFlags.CrcFailed) != 0)
+        // Before the first header the element is off and nothing after the frame depends on it: only the frame itself is withheld (failsCrc).
+        if ((record.Flags & SbrFlags.CrcFailed) != 0 && !isNoHeader)
         {
             _crc.Begin(0);
         }
@@ -201,9 +218,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
         if (isCrcSpan || isCoreSpan || failsCrc)
         {
             _context.WithholdFromMeasurements(frame.FirstSample, samples);
+        }
+
+        if (isBeforeHeader || isHeadSpan)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)

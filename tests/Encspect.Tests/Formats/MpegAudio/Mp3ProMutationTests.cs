@@ -419,7 +419,7 @@ public class Mp3ProMutationTests
     }
 
     [Fact]
-    public void Clearing_the_header_flag_of_the_first_element_withholds_the_frames_until_the_next_header()
+    public void Clearing_the_header_flag_of_the_first_element_writes_the_frames_until_the_next_header_as_the_core()
     {
         (byte[] data, Element[] elements) = Load(Sources[0]);
         data[elements[0].Positions[0]] &= 0xDF;
@@ -428,7 +428,80 @@ public class Mp3ProMutationTests
         (Report report, List<(long Position, int Length)> written) = Decode(data);
 
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-before-header");
-        Assert.DoesNotContain(written, w => w.Position == 0);
+        Assert.Contains(written, w => w.Position == 0);
         Assert.Contains(written, w => w.Position >= 20 * 1152);
+        StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
+        Assert.True(measurements.WithheldByReason[WithholdReason.NoSbrHeader] > 0);
+        Assert.Equal(0, measurements.WithheldByReason[WithholdReason.AfterGap]);
+    }
+
+    [Fact]
+    public void A_gap_before_the_first_header_ends_after_its_minimum_and_the_frames_after_it_are_written_as_the_core()
+    {
+        // The cut stream starts with two core frames whose main data are not available; its first header is later.
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-cut-mid-stream.mp3"));
+
+        (Report report, List<(long Position, int Length)> written) = Decode(data);
+
+        Assert.DoesNotContain(written, w => w.Position == 0);
+        Assert.DoesNotContain(written, w => w.Position == 1152);
+        Assert.Contains(written, w => w.Position == 5 * 1152);
+        StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
+        Assert.Equal(2 * 1152, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
+        Assert.Equal(3 * 1152, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.True(measurements.WithheldByReason[WithholdReason.NoSbrHeader] > 0);
+    }
+
+    [Fact]
+    public void A_failed_element_checksum_before_the_first_header_is_counted_as_checksum_failed()
+    {
+        (byte[] data, Element[] elements) = Load(Sources[0]);
+        data[elements[0].Positions[0]] &= 0xDF;
+        FixCrc(data, elements[0], false);
+        data[elements[10].Positions[6]] ^= 1;
+
+        (Report report, _) = Decode(data);
+
+        StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
+        Assert.Equal(1152, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.True(measurements.Gaps > 0);
+    }
+
+    [Fact]
+    public void A_rejected_header_gates_in_the_first_frame_with_an_element_behind_a_VBR_header_frame_and_frames_without_one()
+    {
+        (byte[] data, Element[] elements) = Load("mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.mp3");
+        data[elements[0].Positions[2]] ^= 0x08;
+        FixCrc(data, elements[0], false);
+        byte[] rejected = Segment(data, elements[0]);
+        SbrFraming rejectedFraming = Mp3ProElement.Frame(rejected.AsSpan(0, 4), rejected.Length, false);
+        byte[] shortSegment = [0xC0, 0x1E, 0xE8];
+
+        // The VBR header frame carries a short element and does not gate; the frame behind it has no element, so it does not settle the question; the next one has the rejected header.
+        var scan = new Mp3ProScan(22050);
+        scan.Process(0, true, false, Mp3ProElement.Frame(shortSegment, shortSegment.Length, false), shortSegment, -1, null, 0);
+        Assert.False(scan.IsGated);
+        scan.Process(1, false, false, Mp3ProElement.Frame([], 0, false), null, -1, null, 0);
+        Assert.False(scan.IsGated);
+        scan.Process(2, false, false, rejectedFraming, rejected, 0, null, 0);
+
+        Assert.True(scan.IsGated);
+        Assert.Equal(2, scan.JudgedFrame);
+    }
+
+    [Fact]
+    public void A_rejected_header_in_the_first_element_behind_a_VBR_header_frame_gates_the_stream()
+    {
+        const string name = "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.mp3";
+        (byte[] data, Element[] elements) = Load(name);
+        (Report plain, _) = Decode(data);
+        Assert.DoesNotContain(plain.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core");
+
+        data[elements[0].Positions[2]] ^= 0x08;
+        FixCrc(data, elements[0], false);
+        (Report report, _) = Decode(data);
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-decoded-as-core");
     }
 }

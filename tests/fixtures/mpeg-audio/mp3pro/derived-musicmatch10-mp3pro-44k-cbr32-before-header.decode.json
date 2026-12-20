@@ -1,0 +1,29 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 184320,
+      "withheldSamples": 43776,
+      "withheldReasons": {
+        "noSbrHeader": 43776
+      },
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "SBR CRC-7",
+          "stored": 160,
+          "checked": 160,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "a015167abceb884b56df7031d7ebaad8109c7ab93017dfee387df5d72d57a017"
+    }
+  ],
+  "findings": []
+}
