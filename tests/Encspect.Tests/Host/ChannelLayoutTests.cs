@@ -170,11 +170,12 @@ public class ChannelLayoutTests
     {
         Assert.Equal([L, R, Bl, Br, C, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((111U << 16) | 8, 0, null));
         Assert.Equal([L, R, C, Lfe, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((188U << 16) | 7, 0, null));
-        // A pair beside the back center is the side pair, as AAC's configuration 11 (the lead, 2026-12-19); Octagonal's stays at the back beside its side direct pair.
-        Assert.Equal([L, R, C, Lfe, Sl, Sr, Bc], Encspect.Core.CoreAudioLayouts.Of((125U << 16) | 7, 0, null));
+        // AAC_6_0, AAC_6_1 and WAVE_6_1 name the pair beside the back center side, as AAC's configuration 11 (the lead, 2026-12-19); the other tags keep it at the back.
+        Assert.Equal([L, R, C, Lfe, Bl, Br, Bc], Encspect.Core.CoreAudioLayouts.Of((125U << 16) | 7, 0, null));
+        Assert.Equal([C, L, R, Sl, Sr, Bc], Encspect.Core.CoreAudioLayouts.Of((141U << 16) | 6, 0, null));
         Assert.Equal([C, L, R, Sl, Sr, Bc, Lfe], Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
         Assert.Equal(AacTables.Layout(11), Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
-        Assert.Equal([L, R, Sl, Sr, C, Bc], Encspect.Core.CoreAudioLayouts.Of((110U << 16) | 6, 0, null));
+        Assert.Equal([L, R, Bl, Br, C, Bc], Encspect.Core.CoreAudioLayouts.Of((110U << 16) | 6, 0, null));
     }
 
     // ISO/IEC 23091-3 speaker positions, as the chnl box lists them.
