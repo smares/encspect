@@ -314,6 +314,8 @@ LIBXAAC_NOTHING = {
     "faac-3.0-drc-adts.aac": LX_SYNC,
     "faac-3.0-drc.m4a": LX_SYNC,
     "ffmpeg-mp3.mp4": "the track holds MP3, not AAC: FFmpeg cannot copy it into ADTS for libxaac's test decoder",
+    "zero-bytes-after-every-frame.aac": ("zero bytes follow the first ADTS frame, and libxaac's test decoder reports \"Audio object type is not supported\" at initialization and writes no sample "
+                                         "(where the first run lies later, as in zero-bytes-between-frames.aac, it stops there with \"ADTS syncronization is lost. Re-syncing\")"),
 }
 
 # Each entry says what differs: "positions", positions that only one of the two decodes (a block the analyzer refuses, or one FFmpeg refuses), and the samples the two share then
