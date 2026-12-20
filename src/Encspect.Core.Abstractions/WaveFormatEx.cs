@@ -43,7 +43,7 @@ public sealed record WaveFormatEx
     public bool IsExtensible => Tag == WaveFormatRoutes.Extensible && SubFormat is not null;
 
     // The coding the structure names: the format tag, or for the extensible format the tag in its sub-format GUID (a GUID that is no tag leaves 0xFFFE).
-    public int CodingTag => IsExtensible && WaveFormatRoutes.TagOfSubFormat(SubFormat!.Value) is { } sub ? sub : Tag;
+    public int CodingTag => IsExtensible && (WaveFormatRoutes.TagOfSubFormat(SubFormat!.Value) ?? WaveFormatRoutes.BFormatTagOfSubFormat(SubFormat!.Value)) is { } sub ? sub : Tag;
 
     // The codec parser of the coding, or null: the tag's, or a named sub-format GUID's.
     public string? CodecId => WaveFormatRoutes.RouteOf(CodingTag)
@@ -133,7 +133,8 @@ public sealed record WaveFormatEx
         {
             node.Add(Node.FromMapped("Valid Bits Per Sample", data, 18, 20, NodeValue.Integer(valid, "bits", "bit"), description: Descriptions.ValidBitsPerSample));
             node.Add(Node.FromMapped("Channel Mask", data, 20, 24, NodeValue.Hex(mask, 8), description: Descriptions.ChannelMask, topic: "channel-layouts"));
-            string? known = WaveFormatRoutes.TagOfSubFormat(sub) is { } tag ? WaveFormatNames.NameOf(tag) ?? "unlisted coding" : WaveFormatRoutes.NamedSubFormat(sub)?.Name;
+            string? known = WaveFormatRoutes.TagOfSubFormat(sub) is { } tag ? WaveFormatNames.NameOf(tag) ?? "unlisted coding"
+                : WaveFormatRoutes.BFormatTagOfSubFormat(sub) is { } b ? $"Ambisonic B-format {WaveFormatNames.NameOf(b)}" : WaveFormatRoutes.NamedSubFormat(sub)?.Name;
             node.Add(Node.FromMapped("Sub-Format", data, 24, 40, NodeValue.Text(known is null ? sub.ToString() : $"{sub} ({known})"), description: Descriptions.SubFormat));
         }
 
