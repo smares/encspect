@@ -395,13 +395,17 @@ def make_musicmatch():
 HEADER_FRAMES = 80
 HEADER_SOURCES = [
     dict(name="cbr64-before-header", source="external-musicmatch10-mp3pro-44k-cbr64", strips=[0], rejects=[], codes=["before-header"], kind="stereo, 64 kbps",
-         what="the header of frame 0 removed from the element (the first header is in frame 38)"),
+         what="the header of frame 0 removed from the element (the first header is in frame 38)",
+         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off."),
     dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo", frames=160,
-         what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"),
+         what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)",
+         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, to both channels alike (a mono core); the pseudo-stereo starts with the header."),
     dict(name="vbr-q25-before-header", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[1], rejects=[], codes=["before-header"], kind="stereo, variable bit rate with a VBRI header frame",
-         what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)"),
+         what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)",
+         seen="Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, after the 1,152 samples it writes for the VBRI header frame."),
     dict(name="vbr-q25-first-header-rejected", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[], rejects=[1], codes=["header-rejected", "decoded-as-core"], kind="stereo, variable bit rate with a VBRI header frame",
-         what="the first bit of the header's field 1 set in frame 1, the first frame with an element, so that its header is rejected"),
+         what="the first bit of the header's field 1 set in frame 1, the first frame with an element, so that its header is rejected",
+         seen="Musicmatch 10 plays the file as the core alone at 22,050 Hz, under a 44,100 Hz header."),
 ]
 
 
@@ -436,11 +440,11 @@ def make_before_header():
             coding = stream_stats.read_frame(bytes(data), offset, length)
             bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
             infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
-        change = f"frame {', '.join(map(str, case['strips'] or case['rejects']))} (counting from 0): " + case["what"]
+        numbers = [str(n) for n in case["strips"] or case["rejects"]]
+        change = f"frame{'s' if len(numbers) > 1 else ''} {' and '.join(numbers)} (counting from 0): " + case["what"]
         manifest = {
             "description": f"The first {count} frames of Musicmatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
-                           "Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; "
-                           "a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
+                           "Observed as a black box: " + case["seen"],
             "crosscheck": False,
             "derived": {
                 "from": f"mp3pro/{case['source']}.mp3",

@@ -1,12 +1,12 @@
 {
- "description": "The first 160 frames of Musicmatch's mp3PRO encode (mono, 32 kbps, with pseudo-stereo, MPEG-2 Layer III, 22,050 Hz) with the headers of frames 0 and 3 removed from their elements (the first header is in frame 36). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
+ "description": "The first 160 frames of Musicmatch's mp3PRO encode (mono, 32 kbps, with pseudo-stereo, MPEG-2 Layer III, 22,050 Hz) with the headers of frames 0 and 3 removed from their elements (the first header is in frame 36). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, to both channels alike (a mono core); the pseudo-stereo starts with the header.",
  "crosscheck": false,
  "derived": {
   "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr32.mp3",
   "sha256": "01ef5e00334dc9417488e4f8359d2b2ad7f866684eb99959e213edb80c8a1761",
   "note": "Not an encoder's output: the first 160 frames of the source file with the bits of the mp3PRO elements changed.",
   "changes": [
-   "frame 0, 3 (counting from 0): the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"
+   "frames 0 and 3 (counting from 0): the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"
   ]
  },
  "encoder": {

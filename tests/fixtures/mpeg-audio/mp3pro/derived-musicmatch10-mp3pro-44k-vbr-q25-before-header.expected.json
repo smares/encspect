@@ -1,5 +1,5 @@
 {
- "description": "The first 80 frames of Musicmatch's mp3PRO encode (stereo, variable bit rate with a VBRI header frame, MPEG-2 Layer III, 22,050 Hz) with the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
+ "description": "The first 80 frames of Musicmatch's mp3PRO encode (stereo, variable bit rate with a VBRI header frame, MPEG-2 Layer III, 22,050 Hz) with the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, after the 1,152 samples it writes for the VBRI header frame.",
  "crosscheck": false,
  "derived": {
   "from": "mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.mp3",
