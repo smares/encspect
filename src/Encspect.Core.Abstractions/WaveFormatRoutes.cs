@@ -39,6 +39,25 @@ public static class WaveFormatRoutes
         return bytes[4..].SequenceEqual(SubFormatBase) ? (int)BinaryPrimitives.ReadUInt32LittleEndian(bytes[..4]) : null;
     }
 
+    // The Ambisonic B-format sub-formats, whose samples are plain PCM and IEEE float: SUBTYPE_AMBISONIC_B_FORMAT_PCM and SUBTYPE_AMBISONIC_B_FORMAT_IEEE_FLOAT, from
+    // Appendix A of Richard Dobson, "Developments in Audio File Formats" (ICMC 2000), the AMB format.
+    private static readonly Guid BFormatPcm = new("00000001-0721-11d3-8644-c8c1ca000000");
+    private static readonly Guid BFormatFloat = new("00000003-0721-11d3-8644-c8c1ca000000");
+
+    // The format tag (PCM or IEEE float) whose samples an Ambisonic B-format sub-format GUID stores, or null for any other GUID.
+    public static int? BFormatTagOfSubFormat(Guid guid) => guid == BFormatPcm ? Pcm : guid == BFormatFloat ? IeeeFloat : null;
+
+    // The signals of a B-format file in the order of its channels (AMB, Appendix A): W, X, Y, Z, with the second-order U and V after them, and without Z for the
+    // horizontal-only files of three and five channels; null for a count the specification does not give.
+    public static IReadOnlyList<string>? BFormatChannelNames(int channels) => channels switch
+    {
+        3 => ["W", "X", "Y"],
+        4 => ["W", "X", "Y", "Z"],
+        5 => ["W", "X", "Y", "U", "V"],
+        6 => ["W", "X", "Y", "Z", "U", "V"],
+        _ => null,
+    };
+
     // The name and codec parser of a sub-format GUID that is no format tag but is one Microsoft's headers name, or null.
     public static (string Name, string CodecId)? NamedSubFormat(Guid guid)
     {

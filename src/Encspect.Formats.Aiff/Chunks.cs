@@ -11,6 +11,7 @@ internal sealed record ChunkSpec(string? Name, string Description, string? Topic
     {
         ["FVER"] = new("Format Version Chunk", Explain.FverChunk, Topics.Container, Chunks.FormatVersion),
         ["COMM"] = new("Common Chunk", Explain.CommChunk, Topics.Common, Chunks.Common),
+        ["wave"] = new("Wave Chunk", Explain.WaveChunk, Topics.Compression, Chunks.Wave),
         ["SSND"] = new("Sound Data Chunk", Explain.SsndChunk, Topics.SoundData, Chunks.SoundData),
         ["MARK"] = new("Marker Chunk", Explain.MarkChunk, Topics.Markers, Chunks.Markers),
         ["INST"] = new("Instrument Chunk", Explain.InstChunk, Topics.Markers, Chunks.Instrument),
@@ -180,7 +181,7 @@ internal static class Chunks
         {
             string stated = common.Type;
             s.Findings.Add(Severity.Info, "aiff.compression-type-variant", At("Compression Type"), _ =>
-                $"The compression type '{stated}' is written in another case than the type the analyzer lists ('{variant.Id}'); it is read as '{variant.Id}'.");
+                $"The compression type '{stated}' is {AifcType.VariantReason(stated, variant)}; it is read as '{variant.Id}'.");
         }
 
         if (!common.IsRateValid)
@@ -218,7 +219,83 @@ internal static class Chunks
         }
 
         s.FirstSoundNode = chunk;
-        s.Sound = new SoundChunk(chunk, f.Reader.Start, length, offset, blockSize, s.ChunkSizeIsUnknown);
+        s.Sound = new SoundChunk(chunk, f.Reader.Start, length, offset, blockSize, s.ChunkSizeIsUnknown, s.ChunkSizeIsUnknown || s.ChunkSize32 > length);
+    }
+
+    // The atoms of QuickTime's sound description extension (QuickTime File Format, "Sound Sample Description" extensions): a size, a type and the data of each, ended by a
+    // terminator atom of eight zero bytes. The format atom frma and the endian atom enda are read; others are named by their type.
+    public static void Wave(State s, Fields f, Node chunk, long length)
+    {
+        int atoms = 0;
+        while (f.Remaining >= 8 && atoms < MaxListed)
+        {
+            long at = f.Position;
+            uint size = f.ReadDword();
+            string type = Encoding.Latin1.GetString(f.Reader.ReadBytes(4));
+            if (size == 8 && type == "\0\0\0\0")
+            {
+                f.Node.Add("Terminator Atom", at, 8, NodeValue.Text("end of the atoms"), Explain.AtomTerminator, Topics.Compression);
+                break;
+            }
+
+            long remaining = f.Remaining;
+            if (size < 8 || size - 8 > remaining)
+            {
+                long atomAt = at;
+                s.Findings.Add(Severity.Warning, "aiff.wave-atom-invalid", chunk, _ =>
+                    $"The atom at 0x{atomAt:X} in the wave chunk states {Counts.Of(size, "byte", "bytes")}, which is less than its 8 header bytes or more than the chunk holds; the atoms after it are not read.");
+                f.Reader.Position = at;
+                f.Bytes("Extra Data", f.Remaining, Explain.ExtraData);
+                return;
+            }
+
+            atoms++;
+            long dataLength = size - 8;
+            string shown = Fields.Clean(type);
+            var atom = new Node($"'{shown}' Atom", at, size, NodeValue.Integer(dataLength, "bytes", "byte"))
+            {
+                Description = type switch { "frma" => Explain.AtomFrma, "enda" => Explain.AtomEnda, _ => Explain.UnknownChunk },
+                Topic = Topics.Compression,
+            };
+            f.Node.Add(atom);
+            atom.Add("Atom Size", at, 4, NodeValue.Integer(size, "bytes", "byte"), Explain.AtomSize, Topics.Compression);
+            atom.Add("Atom Type", at + 4, 4, shown, Explain.AtomType, Topics.Compression);
+            if (type == "enda" && dataLength == 2)
+            {
+                ushort value = f.ReadWord();
+                atom.Add("Little-Endian", at + 8, 2, NodeValue.Text(value == 0 ? "0 (big-endian)" : value == 1 ? "1 (little-endian)" : $"{value} (not 0 or 1; read as little-endian)"), Explain.AtomEndaValue, Topics.Compression);
+                if (!s.IsWaveRead)
+                {
+                    s.IsWaveLittleEndian = value != 0;
+                    s.IsWaveRead = true;
+                }
+            }
+            else if (type == "frma" && dataLength == 4)
+            {
+                atom.Add("Original Format", at + 8, 4, Fields.Clean(Encoding.Latin1.GetString(f.Reader.ReadBytes(4))), Explain.AtomFrma, Topics.Compression);
+            }
+            else
+            {
+                if (type == "enda")
+                {
+                    long atomAt = at;
+                    s.Findings.Add(Severity.Warning, "aiff.wave-atom-invalid", atom, _ =>
+                        $"The endian atom at 0x{atomAt:X} holds {Counts.Of(dataLength, "byte", "bytes")}, not the 2 of the 16-bit field; it is not applied.");
+                }
+
+                if (dataLength > 0)
+                {
+                    long dataAt = f.Position;
+                    f.Reader.Skip(dataLength);
+                    atom.Add("Data", dataAt, dataLength, NodeValue.Integer(dataLength, "bytes", "byte"), Explain.AtomData);
+                }
+            }
+        }
+
+        if (f.Remaining > 0)
+        {
+            f.Bytes("Extra Data", f.Remaining, Explain.ExtraData);
+        }
     }
 
     public static void Markers(State s, Fields f, Node chunk, long length)

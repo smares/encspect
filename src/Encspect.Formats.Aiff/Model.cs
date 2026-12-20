@@ -13,7 +13,8 @@ internal sealed record CommonChunk(int Channels, uint Frames, int SampleSize, do
 }
 
 // The Sound Data Chunk: where the bytes lie, how many the chunk holds after the offset, and the offset and block size it states.
-internal sealed record SoundChunk(Node Node, long Start, long Length, uint Offset, uint BlockSize, bool IsSizeUnknown);
+// IsCut: the chunk's stated size reaches past the end of the file or the FORM chunk (or is the placeholder), so the data may be cut and not contradict the Common Chunk.
+internal sealed record SoundChunk(Node Node, long Start, long Length, uint Offset, uint BlockSize, bool IsSizeUnknown, bool IsCut);
 
 // The 80-bit IEEE 754 extended number in which the Common Chunk stores the sample rate: a sign, a 15-bit exponent with bias 16383 and a 64-bit
 // mantissa whose leading bit is explicit (Apple Numerics Manual; the AIFF-C specification calls it "extended").
