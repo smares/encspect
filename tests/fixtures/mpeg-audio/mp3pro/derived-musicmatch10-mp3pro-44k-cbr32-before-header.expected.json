@@ -1,10 +1,10 @@
 {
- "description": "The first 80 frames of Musicmatch's mp3PRO encode (mono, 32 kbps, with pseudo-stereo, MPEG-2 Layer III, 22,050 Hz) with the headers of frames 0 and 3 removed from their elements (the first header is in frame 36). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
+ "description": "The first 130 frames of Musicmatch's mp3PRO encode (mono, 32 kbps, with pseudo-stereo, MPEG-2 Layer III, 22,050 Hz) with the headers of frames 0 and 3 removed from their elements (the first header is in frame 36). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
  "crosscheck": false,
  "derived": {
   "from": "mp3pro/external-musicmatch10-mp3pro-44k-cbr32.mp3",
   "sha256": "01ef5e00334dc9417488e4f8359d2b2ad7f866684eb99959e213edb80c8a1761",
-  "note": "Not an encoder's output: the first 80 frames of the source file with the bits of the mp3PRO elements changed.",
+  "note": "Not an encoder's output: the first 130 frames of the source file with the bits of the mp3PRO elements changed.",
   "changes": [
    "frame 0, 3 (counting from 0): the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"
   ]
@@ -340,6 +340,206 @@
   [
    8255,
    104
+  ],
+  [
+   8359,
+   105
+  ],
+  [
+   8464,
+   104
+  ],
+  [
+   8568,
+   105
+  ],
+  [
+   8673,
+   104
+  ],
+  [
+   8777,
+   105
+  ],
+  [
+   8882,
+   104
+  ],
+  [
+   8986,
+   105
+  ],
+  [
+   9091,
+   104
+  ],
+  [
+   9195,
+   105
+  ],
+  [
+   9300,
+   104
+  ],
+  [
+   9404,
+   105
+  ],
+  [
+   9509,
+   104
+  ],
+  [
+   9613,
+   105
+  ],
+  [
+   9718,
+   104
+  ],
+  [
+   9822,
+   105
+  ],
+  [
+   9927,
+   104
+  ],
+  [
+   10031,
+   105
+  ],
+  [
+   10136,
+   104
+  ],
+  [
+   10240,
+   104
+  ],
+  [
+   10344,
+   105
+  ],
+  [
+   10449,
+   104
+  ],
+  [
+   10553,
+   105
+  ],
+  [
+   10658,
+   104
+  ],
+  [
+   10762,
+   105
+  ],
+  [
+   10867,
+   104
+  ],
+  [
+   10971,
+   105
+  ],
+  [
+   11076,
+   104
+  ],
+  [
+   11180,
+   105
+  ],
+  [
+   11285,
+   104
+  ],
+  [
+   11389,
+   105
+  ],
+  [
+   11494,
+   104
+  ],
+  [
+   11598,
+   105
+  ],
+  [
+   11703,
+   104
+  ],
+  [
+   11807,
+   105
+  ],
+  [
+   11912,
+   104
+  ],
+  [
+   12016,
+   105
+  ],
+  [
+   12121,
+   104
+  ],
+  [
+   12225,
+   105
+  ],
+  [
+   12330,
+   104
+  ],
+  [
+   12434,
+   105
+  ],
+  [
+   12539,
+   104
+  ],
+  [
+   12643,
+   105
+  ],
+  [
+   12748,
+   104
+  ],
+  [
+   12852,
+   105
+  ],
+  [
+   12957,
+   104
+  ],
+  [
+   13061,
+   105
+  ],
+  [
+   13166,
+   104
+  ],
+  [
+   13270,
+   105
+  ],
+  [
+   13375,
+   104
+  ],
+  [
+   13479,
+   105
   ]
  ],
  "findings": [
@@ -348,27 +548,27 @@
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
-  "Statistics/Channel Modes/Mono": "80 frames (100.0%)",
-  "Statistics/Stereo Coding": "80 frames",
-  "Statistics/Stereo Coding/Mono": "80 frames (100.0%)",
-  "Statistics/Bitrate Distribution/32 kbps/Unpadded": "41 frames of 104 bytes",
-  "Statistics/Bitrate Distribution/32 kbps/Padded": "39 frames of 105 bytes",
-  "Statistics/Block Usage": "80 granules",
-  "Statistics/Block Usage/Long": "80 granules (100.0%)",
-  "Statistics/Block Sizes": "80 granules",
-  "Statistics/Block Sizes/Long, start and stop": "80 granules (100.0%)",
-  "Statistics/Global Gain/Channel 0/Minimum": "148",
+  "Statistics/Channel Modes/Mono": "130 frames (100.0%)",
+  "Statistics/Stereo Coding": "130 frames",
+  "Statistics/Stereo Coding/Mono": "130 frames (100.0%)",
+  "Statistics/Bitrate Distribution/32 kbps/Unpadded": "66 frames of 104 bytes",
+  "Statistics/Bitrate Distribution/32 kbps/Padded": "64 frames of 105 bytes",
+  "Statistics/Block Usage": "130 granules",
+  "Statistics/Block Usage/Long": "130 granules (100.0%)",
+  "Statistics/Block Sizes": "130 granules",
+  "Statistics/Block Sizes/Long, start and stop": "130 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "139",
   "Statistics/Global Gain/Channel 0/Maximum": "173",
-  "Statistics/Ancillary Data": "844 bytes",
-  "Statistics/Ancillary Data/Share": "10.1 %",
-  "Statistics/Ancillary Data/Data Rate": "3.2 kbps",
+  "Statistics/Ancillary Data": "2091 bytes",
+  "Statistics/Ancillary Data/Share": "15.4 %",
+  "Statistics/Ancillary Data/Data Rate": "4.9 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "7 bytes",
-  "Statistics/Ancillary Data/Largest Amount": "262 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "294 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
-  "Statistics/Scalefactor Scaling": "5.0 %",
-  "Statistics/Average Main Data Begin": "240.2 bytes",
+  "Statistics/Scalefactor Scaling": "5.4 %",
+  "Statistics/Average Main Data Begin": "245.9 bytes",
   "Statistics/Maximum Main Data Begin": "255 bytes"
  },
  "detected_encoder": {

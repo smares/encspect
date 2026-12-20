@@ -339,7 +339,9 @@
  ],
  "findings": [
   "mpeg-audio.mp3pro",
-  "mpeg-audio.mp3pro-before-header"
+  "mpeg-audio.mp3pro-before-header",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",

@@ -396,7 +396,7 @@ HEADER_FRAMES = 80
 HEADER_SOURCES = [
     dict(name="cbr64-before-header", source="external-musicmatch10-mp3pro-44k-cbr64", strips=[0], rejects=[], codes=["before-header"], kind="stereo, 64 kbps",
          what="the header of frame 0 removed from the element (the first header is in frame 38)"),
-    dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo",
+    dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo", frames=130,
          what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"),
     dict(name="vbr-q25-before-header", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[1], rejects=[], codes=["before-header"], kind="stereo, variable bit rate with a VBRI header frame",
          what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)"),
@@ -418,8 +418,9 @@ def make_before_header():
     for case in HEADER_SOURCES:
         path = OUT / (case["source"] + ".mp3")
         source = path.read_bytes()
-        frames = pro.frames_of(source)[:HEADER_FRAMES]
-        cut = source[: pro.frames_of(source)[HEADER_FRAMES][0]]
+        count = case.get("frames", HEADER_FRAMES)
+        frames = pro.frames_of(source)[:count]
+        cut = source[: pro.frames_of(source)[count][0]]
         data = bytearray(cut)
         for frame in case["strips"]:
             strip_header(data, frames, frame)
@@ -437,19 +438,20 @@ def make_before_header():
             infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
         change = f"frame {', '.join(map(str, case['strips'] or case['rejects']))} (counting from 0): " + case["what"]
         manifest = {
-            "description": f"The first {HEADER_FRAMES} frames of Musicmatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
+            "description": f"The first {count} frames of Musicmatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
                            "Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; "
                            "a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
             "crosscheck": False,
             "derived": {
                 "from": f"mp3pro/{case['source']}.mp3",
                 "sha256": hashlib.sha256(source).hexdigest(),
-                "note": f"Not an encoder's output: the first {HEADER_FRAMES} frames of the source file with the bits of the mp3PRO elements changed.",
+                "note": f"Not an encoder's output: the first {count} frames of the source file with the bits of the mp3PRO elements changed.",
                 "changes": [change],
             },
             "encoder": base["encoder"],
             "ffprobe_packets": [[o, n] for o, n in audio],
-            "findings": sorted({"mpeg-audio.mp3pro", *[f"mpeg-audio.mp3pro-{c}" for c in case["codes"]]}),
+            # The VBRI header frame's counts are the source's, so a cut file differs from them.
+            "findings": sorted({"mpeg-audio.mp3pro", *[f"mpeg-audio.mp3pro-{c}" for c in case["codes"]], *(["mpeg-audio.vbr-byte-count-mismatch", "mpeg-audio.vbr-frame-count-mismatch"] if has_info else [])}),
             "statistics": stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos)),
             "detected_encoder": base["detected_encoder"],
         }

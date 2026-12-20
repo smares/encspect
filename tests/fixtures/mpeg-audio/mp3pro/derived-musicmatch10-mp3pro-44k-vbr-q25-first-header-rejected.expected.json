@@ -340,7 +340,9 @@
  "findings": [
   "mpeg-audio.mp3pro",
   "mpeg-audio.mp3pro-decoded-as-core",
-  "mpeg-audio.mp3pro-header-rejected"
+  "mpeg-audio.mp3pro-header-rejected",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
