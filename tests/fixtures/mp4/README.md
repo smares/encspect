@@ -399,7 +399,7 @@ Back to the [index of the folders](../README.md).
   - AAC LC stereo with a chnl box that lists a speaker position per channel (0, left front, and 1, right front) and an object count of 0.
   - Alongside: [manifest](chnl-positions.expected.json), [report](chnl-positions.report.json), [decode golden](chnl-positions.decode.json).
 - [`chnl-positions-6-1.m4a`](chnl-positions-6-1.m4a): MP4; origin not recorded.
-  - AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.
+  - AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE) and an object count of 0: positions 4 and 5 beside 10 are the side pair, as the configuration's.
   - Alongside: [manifest](chnl-positions-6-1.expected.json), [report](chnl-positions-6-1.report.json), [decode golden](chnl-positions-6-1.decode.json).
 - [`chunk-outside-file.m4a`](chunk-outside-file.m4a): MP4; origin not recorded.
   - A chunk offset beyond the end of the file: its 10 samples are reported and left out.
