@@ -447,6 +447,15 @@ internal sealed class Mp3ProScan(int coreRate)
         record.Flags |= framing.HasHeader ? SbrFlags.HasHeader : SbrFlags.None;
         var bits = new SbrBits(segment, framing.BodyBit + 8);
         SbrHeader? header = null;
+        if (framing.HasHeader && !crcHolds)
+        {
+            // A header whose element fails its checksum is not applied, and the frames wait for the next header like those before the first one (docs/design/mp3pro.md, "A header whose checksum fails").
+            _status = SbrStatus.BeforeHeader;
+            _hasAccepted = false;
+            Off(ref record, SbrReason.BeforeHeader);
+            return;
+        }
+
         if (framing.HasHeader)
         {
             header = Mp3ProElement.ReadHeader(ref bits, framing.IsMono);
@@ -804,6 +813,15 @@ internal sealed class Mp3ProScan(int coreRate)
             if (capture is not null)
             {
                 capture.Channel[c].PatchField = _fields[c];
+            }
+        }
+
+        if ((record.Flags & SbrFlags.CrcFailed) != 0)
+        {
+            // The levels of an element that fails its checksum are used for its own frame only; the next frame's time-coded levels start from zero.
+            for (int c = 0; c < channels; c++)
+            {
+                Array.Clear(_references[c]);
             }
         }
 

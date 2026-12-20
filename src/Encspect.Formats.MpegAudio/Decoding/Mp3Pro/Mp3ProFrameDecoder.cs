@@ -41,6 +41,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
     private Tracker _crc;
+    private bool _keepsWide;
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
     private int _coreSpan;
@@ -105,6 +106,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool decoded = _core.DecodeCore(frame, out _);
         bool gap = frame.FollowsGap || !decoded;
+        int previous = _plan.Current - 1;
+        // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
+        _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
         if (gap && !_isFresh)
         {
             Restart();
@@ -168,6 +172,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Analyze(_core.Planar.AsSpan(c * FrameDecoder.PlanarStride, coreSamples));
         }
 
+        _keepsWide &= !isActive;
         for (int c = 0; c < coreChannels; c++)
         {
             if (isActive)
@@ -278,6 +283,18 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         _pseudo?.Reset();
+        SetWide();
+    }
+
+    private void SetWide()
+    {
+        if (_keepsWide)
+        {
+            foreach (Mp3ProChannel channel in _bands)
+            {
+                channel.SetWide();
+            }
+        }
     }
 
     private void BeginSpan()
