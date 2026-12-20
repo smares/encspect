@@ -123,4 +123,13 @@ public class AacHeAacDamagedInputTests
         Assert.Contains(report.Findings, f => f.Code == "aac.layout-changed");
         Assert.Equal(5 * 1024, stream.Measurements!.WithheldSamples);
     }
+
+    // Parametric stereo over downsampled SBR makes two channels of the core's own rate: the output buffer holds them at that rate, not at twice it.
+    [Fact]
+    public void ParametricStereoOverDownsampledSbrIsDecodedWithoutFailing()
+    {
+        _ = Measured("aac-ps-over-downsampled-sbr.bin", "fuzz", out Report report);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
+    }
 }

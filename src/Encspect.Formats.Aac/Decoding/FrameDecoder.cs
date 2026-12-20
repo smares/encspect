@@ -595,8 +595,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 }
 
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
-                element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, 2 * _lines));
-                element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(2 * _lines, 2 * _lines));
+                element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, _sbrLines));
+                element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(_sbrLines, _sbrLines));
                 output += 2;
                 ch += width;
                 continue;
