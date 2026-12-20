@@ -339,7 +339,7 @@ Back to the [index of the folders](../README.md).
   - Six stereo core frames in MP4 with a dtsc sample entry and a ddts box that matches them.
   - Alongside: [manifest](mp4-dtsc.expected.json), [report](mp4-dtsc.report.json).
 - [`mp4-dtsc-xch-chan.mp4`](mp4-dtsc-xch-chan.mp4): MP4; origin not recorded.
-  - Four DTS-ES frames (3/2 core with an XCh extension, 6.1) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): both name the surround pair at the back, so there is no finding.
+  - Four DTS-ES frames (3/2 core with an XCh extension for a back center, 6.0) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): both name the surround pair at the back, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).
   - Alongside: [manifest](mp4-dtsc-xch-chan.expected.json), [report](mp4-dtsc-xch-chan.report.json).
 - [`mp4-sample-not-frame.mp4`](mp4-sample-not-frame.mp4): MP4; origin not recorded.
   - Six stereo core frames in MP4, the first sample followed by eight bytes that are no frame.
