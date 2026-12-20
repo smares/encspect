@@ -271,7 +271,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **The scan closes** at a stream change or a non-Layer-III frame, and anywhere a frame's side information is missing. The frame before that point keeps the rest of the reservoir as its segment. A new stream starts empty.
 - **Skips:**
   - P has no segment if P's main data would start before position 0 or would end past the reservoir as it stands after P.
-  - The segment between P and N is skipped if N's main data would start before position 0 or before P's main data ends.
+  - The segment between P and N is skipped if N's main data would start before position 0 or before P's main data ends (N's main data start inside P's main data).
 - **An empty segment** (start equal to end) is still a segment.
 - **Gaps:** junk between two frames of one stream does not close the scan. The reservoir continues across it without the junk's bytes, so a segment can join bytes from both sides of the gap.
 
@@ -280,6 +280,12 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **Start value:** the two signature bytes start as 0xFF, 0xFF.
 - **An empty segment** sets both to 0x00.
 - **Any other segment** ANDs its byte 0 into signature byte 0 and, if it has at least two bytes, its byte 1 into signature byte 1. R3 gives the exceptions for the first frame's segment.
+- **Frames known damaged are left out** (Encspect's rule; mp3guessenc has none, and the cross-check lists the difference): a frame with a failed CRC, a cut frame, a frame after bytes that are no frame (a resync) and a frame whose main data begin before the stream or inside the previous frame's main data (the first frame of a stream, whose main data may begin before the stream, is not one).
+  - The frame's own segment adds nothing to the signature and is not counted among the 8 segments R4 needs; its bytes still count in the statistics.
+  - The segment before the frame, which its main_data_begin bounds, is left out too where that value cannot be trusted (a failed CRC, a resync, main data that begin before the stream or inside the previous frame's); a cut frame's side information is intact, so the segment before it stays in.
+  - Bytes after a VBR header frame (`mpeg-audio.junk-after-vbr-header-frame`) are no resync: no audio frame before them has a reservoir to break.
+  - Frames after a run of zero bytes (a zero-fill gap) are not checked: the zeros stand for audio of unknown length, so the analyzer cannot tell whether such a frame's main_data_begin points into them, and it leaves the frame in.
+  - The stream's frames left out are counted, except a frame whose main data begin before the stream or inside the previous frame's main data, among the stream's last four frames: it is left out of the signature all the same but is no damage (R4).
 
 ### R3. Original File Length block, each stream's first frame's segment only
 
@@ -301,6 +307,10 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 
 - **The test applies to each stream, and only when** the stream has at least 8 segments and their bytes total more than zero.
 - **mp3PRO:** the stream is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
+  - **Evidence and confidence:** where frames were left out as damaged (R2), the evidence reads "signature in the ancillary data of every frame but the one left out as damaged" (or "but the N left out as damaged") and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame".
+  - **Encoder-written frames:** a frame whose main data begin before the stream or inside the previous frame's main data, among the stream's last four frames, stays out of the signature but is not counted as damage, so it changes neither the evidence nor the confidence. Encspect's test files show two encoders writing one ([the observation](../design/mp3pro.md#frames-encoders-write-near-the-end)); the analyzer uses it only for this rule.
+  - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
+  - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); MP3 Surround's is not read.
@@ -375,7 +385,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 - **LAME before 3.90 has no LAME tag.** Its VBR modes (`-v`, `--r3mix` from 3.88) write a Xing header with the version ("LAME3.20", "LAME3.88 (beta)") in the nine or more bytes after the header's fields, which names the encoder with medium confidence (checked on 3.20 to 3.89b). 3.80 and later also drain the version into the padding (low confidence alone). CBR streams before 3.80 (checked on 3.20, 3.34, 3.57 and 3.70) carry nothing that names the encoder, and the analyzer names none; mp3guessenc says only "dist10 encoder or other encoder". Those builds also leave a truncated last frame (`mpeg-audio.frame-truncated`).
 - **Helix:** the maintained Helix encoder (hmp3 5.2.4) writes a LAME tag whose encoder string is `LAMEH5.24`; it names Helix, not LAME, with the tag's confidence.
   - A fork of it with a lossless re-coding step (A1, below) writes the same tag and string, since it identifies itself as 5.2.4; the analyzer names its files "Helix MP3 Encoder 5.24" like the original's, and cannot tell the two apart from the tag.
-- **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data").
+- **mp3PRO and MP3 Surround** name the encoder with medium confidence (low where the signature leaves damaged frames out, R4): Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data").
 - **The Original File Length block** names Fraunhofer with medium confidence; a VBRI header still decides the encoder, with high confidence.
 
 ### Signatures in the padding
@@ -425,7 +435,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 - **Fraunhofer's encoders** use scalefactor scaling and short blocks but never scfsi (MPEG-1 only, since MPEG-2 has no scfsi).
   - Observed in Encspect's test files from the private sample kit (`mpeg-audio/sample-kit`, 14 files; [development](../development.md#sample-kit-fixtures)); the analyzer applies the rules above (this habit, the VBRI header, the mp3PRO signature) and no other:
   - Nero Burning ROM 2026's MP3 plug-in: its 44.1 kHz CBR file is named "Fraunhofer" (low) by the habit; its VBR file by the VBRI header (high), a frame of zero side information in front of the stream; the 8 kHz MPEG-2.5 file is not named. Every file starts with an ID3v2.3 tag of 1,024 bytes whose frames are empty (TALB, TIT2, TPE1, TCON, TCOM, a TXXX "ALBUM ARTIST", a COMM and, at 0xA7, a PRIV, which draws `id3v2.frame-empty`) apart from a track number of 0.
-  - Nero's mp3PRO files (MPEG-2, from the plug-in's mp3PRO entries): three are named "mp3PRO encoder" (medium) from the signature; the fourth, a VBR file, carries a VBRI header in an MPEG-2 stereo frame whose side information is zero and whose bytes 21 to 23, after it, are not (`C0 1E E8`), and is named "Fraunhofer" (high) from the header; an earlier check, which wanted zeros up to byte 36, read that frame as audio.
+  - Nero's mp3PRO files (MPEG-2, from the plug-in's mp3PRO entries): three are named "mp3PRO encoder" (medium) from the signature; the fourth, a VBR file, carries a VBRI header in an MPEG-2 stereo frame whose side information is zero and whose bytes 21 to 23, after it, are not (`C0 1E E8`), and is named "Fraunhofer mp3PRO encoder" (high) from the header and the signature, which it keeps in every frame but the one whose main_data_begin reaches past the free bytes (R2; before frames known damaged were left out, one such frame hid the signature and the name was "Fraunhofer"); an earlier check, which wanted zeros up to byte 36, read that frame as audio.
   - iTunes 12.13.12.3's MP3 encoder: the 44.1 kHz files are named "Fraunhofer" (low) by the habit, the VBR one with a Xing header (no VBRI header) whose TOC decreases (`mpeg-audio.xing-toc-decreasing`); the file iTunes resampled to 22.05 kHz mono (MPEG-2) is not named. All three carry an iTunes tag.
   - Windows 10's MP3 ACM wrapper over Fraunhofer's `l3codeca.acm` 1.9: the 44.1 kHz mono file is named (low) by the habit, the 16 kHz MPEG-2 file is not; neither has a tag or a VBR header. Its MPEG-2 audio encoder's Layer II files are not named.
 - **Plugger+ 0.4, 8hz-MP3 0.2b and M3E 0.99a** are small Windows encoders of 1998 to 2000, run under Wine (`external-plugger-*`, `external-8hz-*` and `external-m3e-*` in `tests/fixtures/mpeg-audio`, [development](../development.md#encoders)). What their files show, in Encspect's test files (two seconds of the project's `music` signal unless the manifest says otherwise):
