@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 118.
-- With a manifest: 118, of which without a description: 0.
+- Fixtures: 119.
+- With a manifest: 119, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (99)
+## Origin not recorded (100)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -373,6 +373,9 @@ Back to the [index of the folders](../README.md).
 - [`zero-bytes-between-frames.ac3`](zero-bytes-between-frames.ac3): AC-3; origin not recorded.
   - Twelve 2/0 frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap in the decoded output.
   - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json), [decode golden](zero-bytes-between-frames.decode.json).
+- [`zero-bytes-between-substreams.eac3`](zero-bytes-between-substreams.eac3): E-AC-3; origin not recorded.
+  - Four access units of independent substream 0 (3/2 + LFE) with a dependent substream, and independent substream 1 (2/0), with one zero byte before the first frame of substream 1, two before a frame of substream 0 and one more before a frame of substream 1: the substreams go on, so the zero bytes are reported inside them, not a gap.
+  - Alongside: [manifest](zero-bytes-between-substreams.expected.json), [report](zero-bytes-between-substreams.report.json), [decode golden](zero-bytes-between-substreams.decode.json).
 - [`zero-bytes-eac3.eac3`](zero-bytes-eac3.eac3): E-AC-3; origin not recorded.
   - Eight 2/0 E-AC-3 frames of 512 bytes, each but the last followed by two zero bytes: one stream, the zero bytes reported.
   - Alongside: [manifest](zero-bytes-eac3.expected.json), [report](zero-bytes-eac3.report.json), [decode golden](zero-bytes-eac3.decode.json).

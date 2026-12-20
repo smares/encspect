@@ -138,10 +138,9 @@ internal readonly struct SyncFrame(ulong raw)
     public bool Continues(SyncFrame previous) => IsValid && previous.IsValid && SampleRate == previous.SampleRate;
 
     // After zero bytes the frames must also be in one configuration, which the report splits streams on: an independent frame has the codec, the
-    // substream, the channel mode and the low-frequency effects channel of the last independent frame, and a dependent frame follows whatever it follows.
-    public bool ContinuesAfterZeros(SyncFrame previous, SyncFrame? lastIndependent) => Continues(previous)
-        && (IsDependent || lastIndependent is not { } last
-            || (IsEac3 == last.IsEac3 && (IsEac3 ? SubstreamId == last.SubstreamId : true) && Acmod == last.Acmod && Lfeon == last.Lfeon));
+    // channel mode and the low-frequency effects channel of the last independent frame of its own substream (a substream not seen yet in the chain
+    // matches), and a dependent frame follows whatever it follows.
+    public bool ContinuesAfterZeros(SyncFrame previous, LastIndependents last) => Continues(previous) && (IsDependent || last.Matches(this));
 
     public string Codec => IsEac3 ? "E-AC-3" : "AC-3";
 
@@ -159,4 +158,23 @@ internal readonly struct SyncFrame(ulong raw)
     }
 
     public NodeValue SummaryValue(int length) => Summary(length);
+}
+
+// The last independent frame of each independent substream (an AC-3 stream has one), which a run of zero bytes is checked against.
+internal sealed class LastIndependents
+{
+    private readonly SyncFrame?[] _frames = new SyncFrame?[8];
+
+    public void Note(SyncFrame header)
+    {
+        if (!header.IsDependent)
+        {
+            _frames[header.IsEac3 ? header.SubstreamId : 0] = header;
+        }
+    }
+
+    public void Clear() => Array.Clear(_frames);
+
+    public bool Matches(SyncFrame header) => _frames[header.IsEac3 ? header.SubstreamId : 0] is not { } last
+        || (header.IsEac3 == last.IsEac3 && header.Acmod == last.Acmod && header.Lfeon == last.Lfeon);
 }

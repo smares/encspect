@@ -277,6 +277,20 @@ def build():
             crosscheck={"ffprobe": False, "decode": False, "liba52": True,
                         "skip": {"ffprobe": "ffprobe reports the first stream's parameters only.",
                                  "decode": "ffmpeg's decoder takes the first frame's channel layout and drops the frames that differ."}})
+    # Two independent substreams alternate, each its own stream: a run is compared with the last frame of its own substream, so the frames next to it
+    # being of another substream does not make it a gap.
+    first = eac3(acmod=7, lfeon=1, words=400, bsmod=0)
+    dependent = eac3(strmtyp=1, acmod=2, chanmap=LRS_RRS, words=160)
+    second = eac3(substream=1, acmod=2, words=200, bsmod=2)
+    data, rows, zeros = laid([first, dependent, 1, second, first, dependent, second, 2, first, dependent, second, first, dependent, 1, second])
+    seven_one = [m.FL, m.FC, m.FR, m.SL, m.SR, m.LFE, m.BL, m.BR]
+    fixture("zero-bytes-between-substreams", ".eac3", "Four access units of independent substream 0 (3/2 + LFE) with a dependent substream, and independent substream 1 (2/0), with one zero byte before "
+            "the first frame of substream 1, two before a frame of substream 0 and one more before a frame of substream 1: the substreams go on, so the zero bytes are reported inside them, not a gap.",
+            data, rows, [stream("E-AC-3", 48000, 7, 1, 4 * 1536, layout=seven_one), stream("E-AC-3", 48000, 2, 0, 4 * 1536)],
+            [("ac-3.zero-bytes-between-frames", "3 places")], zero_bytes=zeros,
+            crosscheck={"ffprobe": False, "decode": False, "liba52": False,
+                        "skip": {"ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.", "liba52": "liba52 does not decode E-AC-3.",
+                                 "decode": "ffmpeg decodes only substream 0, where the analyzer has two streams."}})
     frame = eac3(acmod=2, words=256)
     data, rows, zeros = laid([p for i in range(8) for p in ((frame, 2) if i < 7 else (frame,))])
     fixture("zero-bytes-eac3", ".eac3", "Eight 2/0 E-AC-3 frames of 512 bytes, each but the last followed by two zero bytes: one stream, the zero bytes reported.", data, rows,

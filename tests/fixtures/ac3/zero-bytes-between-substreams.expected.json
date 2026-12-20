@@ -1,0 +1,217 @@
+{
+ "description": "Four access units of independent substream 0 (3/2 + LFE) with a dependent substream, and independent substream 1 (2/0), with one zero byte before the first frame of substream 1, two before a frame of substream 0 and one more before a frame of substream 1: the substreams go on, so the zero bytes are reported inside them, not a gap.",
+ "length": 6084,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   800
+  ],
+  [
+   800,
+   320
+  ],
+  [
+   1121,
+   400
+  ],
+  [
+   1521,
+   800
+  ],
+  [
+   2321,
+   320
+  ],
+  [
+   2641,
+   400
+  ],
+  [
+   3043,
+   800
+  ],
+  [
+   3843,
+   320
+  ],
+  [
+   4163,
+   400
+  ],
+  [
+   4563,
+   800
+  ],
+  [
+   5363,
+   320
+  ],
+  [
+   5684,
+   400
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   1120,
+   1
+  ],
+  [
+   3041,
+   2
+  ],
+  [
+   5683,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front left",
+    "front center",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back left",
+    "back right"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  },
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.zero-bytes-between-frames",
+   "3 places"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "liba52": false,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them.",
+   "liba52": "liba52 does not decode E-AC-3.",
+   "decode": "ffmpeg decodes only substream 0, where the analyzer has two streams."
+  }
+ },
+ "block_ends": {
+  "0": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "800": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "1121": [
+   243,
+   247,
+   251,
+   255,
+   259,
+   263
+  ],
+  "1521": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "2321": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "2641": [
+   243,
+   247,
+   251,
+   255,
+   259,
+   263
+  ],
+  "3043": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "3843": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "4163": [
+   243,
+   247,
+   251,
+   255,
+   259,
+   263
+  ],
+  "4563": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "5363": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "5684": [
+   243,
+   247,
+   251,
+   255,
+   259,
+   263
+  ]
+ }
+}

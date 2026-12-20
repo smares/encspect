@@ -52,7 +52,7 @@ public sealed class Ac3Parser : IFormatParser
         int frames = 0;
         int verified = 0;
         SyncFrame? previous = null;
-        SyncFrame? lastIndependent = null;
+        var lastIndependent = new LastIndependents();
         long chainEnd = position;
         int zeros = 0;
         while (frames < SniffResult.MaxFrames)
@@ -85,7 +85,7 @@ public sealed class Ac3Parser : IFormatParser
             }
 
             previous = header;
-            lastIndependent = header.IsDependent ? lastIndependent : header;
+            lastIndependent.Note(header);
             position += length;
             chainEnd = position;
             zeros = ZeroBytesBefore(cache, position, end);
@@ -133,7 +133,7 @@ public sealed class Ac3Parser : IFormatParser
 
         // Whether the entry before position is a whole frame, which zero bytes may follow without breaking the chain.
         bool followsFrame = false;
-        SyncFrame? lastIndependent = null;
+        var lastIndependent = new LastIndependents();
         while (position < end)
         {
             if (frames % 4096 == 0)
@@ -155,11 +155,11 @@ public sealed class Ac3Parser : IFormatParser
             {
                 long frameEnd = position + header.FrameLength;
                 long cutAt = frameEnd;
+                lastIndependent.Note(header);
                 int zerosAfter = frameEnd < end ? ZeroBytesBefore(cache, frameEnd, end) : 0;
                 long afterFrame = frameEnd + zerosAfter;
-                SyncFrame? independentNow = header.IsDependent ? lastIndependent : header;
                 if (frameEnd < end && (HeaderAt(cache, afterFrame, end) is not { } next
-                    || !(zerosAfter == 0 ? next.Continues(header) : next.ContinuesAfterZeros(header, independentNow))))
+                    || !(zerosAfter == 0 ? next.Continues(header) : next.ContinuesAfterZeros(header, lastIndependent))))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(frameEnd, end), end);
                     if (restart > position)
@@ -173,7 +173,6 @@ public sealed class Ac3Parser : IFormatParser
                 cache.Read(position, buffer.AsSpan(0, length));
                 analysis.AddFrame(region, position, buffer.AsSpan(0, length), header, cut: cutAt < frameEnd, truncated: cutAt == frameEnd && frameEnd > end);
                 hasEac3 |= header.IsEac3;
-                lastIndependent = header.IsDependent ? lastIndependent : header;
                 position = stop;
                 frames++;
                 followsFrame = cutAt == frameEnd && stop == frameEnd;
@@ -193,7 +192,7 @@ public sealed class Ac3Parser : IFormatParser
             }
 
             stream = HeaderAt(cache, found, end);
-            lastIndependent = null;
+            lastIndependent.Clear();
             position = found;
         }
 
@@ -234,7 +233,8 @@ public sealed class Ac3Parser : IFormatParser
     {
         long next = position + header.FrameLength;
         SyncFrame previous = header;
-        SyncFrame? lastIndependent = header.IsDependent ? null : header;
+        var lastIndependent = new LastIndependents();
+        lastIndependent.Note(header);
         for (int count = 1; count < ChainLength; count++)
         {
             if (next == end)
@@ -251,7 +251,7 @@ public sealed class Ac3Parser : IFormatParser
 
             next += following.FrameLength;
             previous = following;
-            lastIndependent = following.IsDependent ? lastIndependent : following;
+            lastIndependent.Note(following);
             if (next > end)
             {
                 return count >= 2;
