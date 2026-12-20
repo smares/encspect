@@ -1,6 +1,6 @@
 {
- "description": "HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's (downsampled SBR), whose access units carry the parametric stereo extension: both output channels have the core's rate (4.6.18.4.3), with 1,024 samples a block.",
- "length": 1739,
+ "description": "HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's (downsampled SBR), whose access units carry the parametric stereo extension of ps-phase-20-bands.m4a (intensity differences and coherences in 20 bands, mixing procedure Rb, phase differences): both output channels have the core's rate (4.6.18.4.3), with 1,024 samples a block, and differ.",
+ "length": 2963,
  "format": "MP4",
  "boxes": [
   [
@@ -111,7 +111,7 @@
   [
    "mdat",
    646,
-   1093
+   2317
   ]
  ],
  "streams": [
@@ -132,55 +132,57 @@
  "units": [
   [
    654,
-   91
+   193
   ],
   [
-   745,
-   91
+   847,
+   193
   ],
   [
-   836,
-   90
+   1040,
+   192
   ],
   [
-   926,
-   91
+   1232,
+   193
   ],
   [
-   1017,
-   93
+   1425,
+   195
   ],
   [
-   1110,
-   90
+   1620,
+   192
   ],
   [
-   1200,
-   91
+   1812,
+   193
   ],
   [
-   1291,
-   89
+   2005,
+   191
   ],
   [
-   1380,
-   91
+   2196,
+   193
   ],
   [
-   1471,
-   89
+   2389,
+   191
   ],
   [
-   1560,
-   89
+   2580,
+   191
   ],
   [
-   1649,
-   90
+   2771,
+   192
   ]
  ],
  "fields": {
   "MP4/mdat/Track 1 Samples/AAC/Statistics/SBR/Parametric Stereo": "12 access units (100.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/SBR/Parametric Stereo/Parametric Stereo Mixing/Procedure Rb": "12 raw data blocks (100.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/SBR/Parametric Stereo/Parametric Stereo Phase/Phase differences": "12 raw data blocks (100.0%)",
   "MP4/mdat/Track 1 Samples/AAC/Access Unit/FIL/Extension Payload/SBR Data/Parametric Stereo Extension": "2 (EXT_ID_PS)"
  },
  "findings": [],

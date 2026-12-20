@@ -1,6 +1,7 @@
 using Encspect.Core;
 using Encspect.Host;
 using Encspect.Tests.Decoding;
+using Encspect.Tests.Support;
 
 namespace Encspect.Tests.Formats.Aac;
 
@@ -133,5 +134,26 @@ public class AacHeAacDamagedInputTests
         _ = Measured("aac-ps-over-downsampled-sbr.bin", "fuzz", out Report report);
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed" or "measure.failed");
+    }
+
+    // The fixture's parametric stereo parameters make the channels differ; a decoder that copied the left channel into the right would not.
+    [Fact]
+    public void ParametricStereoOverDownsampledSbrWritesTwoChannelsAtTheCoreRate()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "ps-downsampled.m4a"));
+        var sink = new VorbisStreams.RecordingSink();
+        Report report = Analyzer.CreateDefault().Analyze("ps-downsampled.m4a", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Assert.Equal(12 * 1024, sink.Samples);
+        float[][] channels = [.. sink.Blocks.Select(b => b.Channels).Aggregate(new float[][] { [], [] }, (all, c) => [[.. all[0], .. c[0]], [.. all[1], .. c[1]]])];
+        Assert.Equal(2, sink.Blocks[0].Channels.Length);
+        double difference = 0;
+        for (int i = 0; i < channels[0].Length; i++)
+        {
+            difference += Math.Abs(channels[0][i] - channels[1][i]);
+        }
+
+        Assert.True(difference > 1, $"the channels differ by {difference}");
     }
 }

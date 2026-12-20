@@ -765,7 +765,7 @@ Back to the [index of the folders](../README.md).
   - HE-AAC v2 with frames of 960 samples: a mono core at 22050 Hz with SBR and a parametric stereo extension in 20 bands and 2 envelopes of 30 QMF slots, with the phase differences, upmixed to stereo at 44100 Hz.
   - Alongside: [manifest](ps-960.expected.json), [report](ps-960.report.json), [decode golden](ps-960.decode.json).
 - [`ps-downsampled.m4a`](ps-downsampled.m4a): MP4; origin not recorded.
-  - HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's (downsampled SBR), whose access units carry the parametric stereo extension: both output channels have the core's rate (4.6.18.4.3), with 1,024 samples a block.
+  - HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's (downsampled SBR), whose access units carry the parametric stereo extension of ps-phase-20-bands.m4a (intensity differences and coherences in 20 bands, mixing procedure Rb, phase differences): both output channels have the core's rate (4.6.18.4.3), with 1,024 samples a block, and differ.
   - Alongside: [manifest](ps-downsampled.expected.json), [report](ps-downsampled.report.json), [decode golden](ps-downsampled.decode.json).
 - [`ps-in-channel-pair.m4a`](ps-in-channel-pair.m4a): MP4; origin not recorded.
   - AAC LC at 22050 Hz in its configuration whose channel pairs carry SBR data with the parametric stereo extension's ID, which only a single channel element can carry: HE-AAC with two channels, and a warning.
