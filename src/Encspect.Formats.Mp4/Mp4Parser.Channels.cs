@@ -226,7 +226,7 @@ public sealed partial class Mp4Parser
     // speaker for are discrete.
     internal static IReadOnlyList<Speaker> FromPositions(IReadOnlyList<int> positions)
     {
-        bool hasRear = positions.Contains(8) || positions.Contains(9) || positions.Contains(10);
+        bool hasRear = (positions.Contains(8) || positions.Contains(9) || positions.Contains(10)) && !positions.Any(p => p is >= 11 and <= 14);
         return [.. positions.Select(p => p switch
         {
             0 => Speaker.FrontLeft,

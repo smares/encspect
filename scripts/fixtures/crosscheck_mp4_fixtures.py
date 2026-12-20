@@ -18,7 +18,8 @@ For every fixture in tests/fixtures/mp4, tests/fixtures/aac/adts and tests/fixtu
   has named the stream from its SBR data, so those record "LC".
   ffprobe's channel layout must feed the speakers of the stream's "channel_layout", in any order
   (channel_layouts.py), where ffprobe's channels are the manifest's: ffmpeg's decoder gives an AAC
-  stream the layout its configuration states, whatever a chan or chnl box says.
+  stream the layout its configuration states, whatever a chan or chnl box says. Where the manifest has "ffprobe_channel_layout" (channel configuration 11,
+  whose surround pair ffmpeg names back where the analyzer names it side), ffprobe's layout is compared with that instead.
 - "ffprobe_packets": false where ffmpeg's parser does not list the samples as packets (ciphertext that an AC-3, DTS or MPEG audio parser merges until it finds
   a sync word); then only the streams are compared. Where a manifest has "samples" (the protected track's samples, as offset and size, since the analyzer
   reads no frames of them), those are the packets ffprobe must list.

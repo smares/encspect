@@ -112,7 +112,8 @@ internal static class AacTables
     // sides where a rear pair or the rear center follows (11 to 13); 7's first pair is the one beside the center and
     // its second the outside front pair. Null for 0 (a program config element says) and the reserved
     // values. Specification data: 1 to 7 are Table 1.23; 11 to 14 follow ISO/IEC 23091-3 as MediaInfo's
-    // Aac_ChannelLayout (File_Aac_Main.cpp, BSD) lists them (docs/development.md, "Tables").
+    // Aac_ChannelLayout (File_Aac_Main.cpp, BSD) lists them (docs/development.md, "Tables"), except that 11's surround pair is named side left and
+    // side right by the lead's decision of 2026-12-19, where MediaInfo and FFmpeg name it back.
     public static IReadOnlyList<Speaker>? Layout(int configuration) => configuration switch
     {
         1 => [Speaker.FrontCenter],
@@ -151,7 +152,7 @@ internal static class AacTables
     // the speakers of the report have no name for are discrete.
     public static IReadOnlyList<Speaker> UsacPositions(IReadOnlyList<int> positions)
     {
-        bool hasRear = positions.Contains(8) || positions.Contains(9) || positions.Contains(10);
+        bool hasRear = (positions.Contains(8) || positions.Contains(9) || positions.Contains(10)) && !positions.Any(p => p is >= 11 and <= 14);
         return [.. positions.Select(p => p switch
         {
             0 => Speaker.FrontLeft,

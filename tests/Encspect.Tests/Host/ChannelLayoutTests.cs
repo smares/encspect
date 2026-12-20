@@ -73,6 +73,9 @@ public class ChannelLayoutTests
     {
         Assert.Equal(AacTables.Layout(11), AacTables.UsacPositions([2, 0, 1, 4, 5, 10, 3]));
         Assert.Equal(AacTables.Layout(5), AacTables.UsacPositions([2, 0, 1, 4, 5]));
+        // Side direct speakers (11 to 14) already hold the side names: the surround pair stays at the back, so no speaker is named twice.
+        Assert.Equal([C, L, R, Bl, Br, Bc, Sl, Sr], AacTables.UsacPositions([2, 0, 1, 4, 5, 10, 11, 12]));
+        Assert.Equal([C, L, R, Bl, Br, Bc, Sl, Sr], Mp4Parser.FromPositions([2, 0, 1, 4, 5, 10, 11, 12]));
     }
 
     [Fact]
