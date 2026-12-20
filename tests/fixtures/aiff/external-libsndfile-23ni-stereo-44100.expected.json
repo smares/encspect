@@ -1,0 +1,66 @@
+{
+ "description": "A stereo AIFF-C file of little-endian 32-bit integers as libsndfile writes them, under the compression type 23ni: decoded as little-endian signed 32-bit PCM.",
+ "length": 2472,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 2464,
+  "end": 2472
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 56,
+   "size": 24,
+   "length": 24
+  },
+  {
+   "id": "SSND",
+   "offset": 56,
+   "end": 2472,
+   "size": 2408,
+   "length": 2408
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 32,
+  "samples": 300,
+  "duration": 0.006802721088435374,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 2822.4,
+  "type": "23ni",
+  "pcm": {
+   "samples": 300,
+   "md5": "253029ea21cb81f8f9a62d2d0faac073",
+   "bits": 32,
+   "format": "integer"
+  }
+ },
+ "findings": [],
+ "tool": "sndfile-convert of libsndfile 1.2.2 (sndfile-programs package of Ubuntu 24.04)",
+ "arguments": [
+  "-pcm32",
+  "-endian=little"
+ ],
+ "input": {
+  "kind": "sine",
+  "rate": 44100,
+  "channels": 2,
+  "frames": 300,
+  "bits": 32
+ }
+}

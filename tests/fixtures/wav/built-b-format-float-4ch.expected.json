@@ -1,0 +1,54 @@
+{
+ "description": "A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_IEEE_FLOAT (GUID 00000003-0721-11D3-8644-C8C1CA000000) over four channels of 32-bit floats: the samples are decoded as floating-point PCM and the channels are W, X, Y and Z.",
+ "length": 720,
+ "container": {
+  "id": "RIFF",
+  "size": 712,
+  "end": 720
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "fact",
+   "offset": 60,
+   "end": 72,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 72,
+   "end": 720,
+   "size": 640,
+   "length": 640
+  }
+ ],
+ "stream": {
+  "codec": "PCM (floating-point)",
+  "sample_rate": 48000,
+  "channels": 4,
+  "bits": 32,
+  "samples": 40,
+  "duration": 0.0008333333333333334,
+  "layout": [
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete"
+  ],
+  "average_bitrate": 6144.0,
+  "pcm": {
+   "samples": 40,
+   "md5": "a8ea41c5ea6ccfcc945365f153d3315c",
+   "bits": 32,
+   "format": "float"
+  }
+ },
+ "findings": []
+}

@@ -1,0 +1,61 @@
+{
+ "description": "An AIFF-C in32 file with a wave chunk whose enda atom is 1: the samples are decoded as little-endian 32-bit integers.",
+ "length": 364,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 356,
+  "end": 364
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 70,
+   "size": 38,
+   "length": 38
+  },
+  {
+   "id": "wave",
+   "offset": 70,
+   "end": 108,
+   "size": 30,
+   "length": 30
+  },
+  {
+   "id": "SSND",
+   "offset": 108,
+   "end": 364,
+   "size": 248,
+   "length": 248
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 32,
+  "samples": 30,
+  "duration": 0.0006802721088435374,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 2822.4,
+  "type": "in32",
+  "pcm": {
+   "samples": 30,
+   "md5": "b48e5556eb25a3adba172998a9fa9306",
+   "bits": 32,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

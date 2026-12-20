@@ -1,0 +1,16 @@
+{
+  "verification": {
+    "decoding": "NotPossible",
+    "decodedSamples": 0,
+    "isVerified": null,
+    "checksums": []
+  },
+  "findings": [
+    {
+      "code": "decode.not-possible",
+      "severity": "Info",
+      "count": 1,
+      "message": "The stream was not decoded: The Common Chunk states 101 sample frames of 4 bytes, but the whole Sound Data Chunk holds room for 50, less than half, so the two contradict each other."
+    }
+  ]
+}

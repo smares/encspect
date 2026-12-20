@@ -1,0 +1,46 @@
+{
+ "description": "Horizontal-only first-order B-format as three 16-bit channels, W, X and Y (AMB format, Appendix A).",
+ "length": 308,
+ "container": {
+  "id": "RIFF",
+  "size": 300,
+  "end": 308
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "data",
+   "offset": 60,
+   "end": 308,
+   "size": 240,
+   "length": 240
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 3,
+  "bits": 16,
+  "samples": 40,
+  "duration": 0.0009070294784580499,
+  "layout": [
+   "discrete",
+   "discrete",
+   "discrete"
+  ],
+  "average_bitrate": 2116.8,
+  "pcm": {
+   "samples": 40,
+   "md5": "e0227677f07dd1f5110f77c8d8928b68",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}
