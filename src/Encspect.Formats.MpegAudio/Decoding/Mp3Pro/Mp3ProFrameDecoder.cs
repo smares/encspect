@@ -41,6 +41,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
     private Tracker _crc;
+    // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
+    private Tracker _head;
     private int _coreSpan;
 
     private struct Tracker
@@ -134,7 +136,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (!isActive && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
+        // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no span, and
+        // the measurements leave it out. Within a span a gap opened it stays unwritten.
+        bool isBeforeHeader = !isActive && !_gap.Active && record.Decision == SbrDecision.Off && record.Reason == SbrReason.BeforeHeader;
+        if (!isActive && !isBeforeHeader && record.Decision == SbrDecision.Off && record.Reason is SbrReason.BeforeHeader or SbrReason.UnderFailedTables)
         {
             BeginSpan();
             _gap.Minimum = 0;
@@ -166,6 +171,12 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool isGapSpan = Span(ref _gap, record, isActive);
         bool isCrcSpan = Span(ref _crc, record, isActive);
+        if (isBeforeHeader)
+        {
+            _head.Begin(0);
+        }
+
+        bool isHeadSpan = !isBeforeHeader && Span(ref _head, record, isActive);
         bool isCoreSpan = _coreSpan > 0;
         if (isCoreSpan)
         {
@@ -199,6 +210,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
             return 0;
+        }
+
+        if (isBeforeHeader || isHeadSpan)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
         }
 
         if (isCrcSpan || isCoreSpan || failsCrc)
