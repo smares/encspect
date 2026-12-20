@@ -161,11 +161,17 @@ public class Mp3ProSpanTests
         int NextCoded(int from) => Enumerable.Range(from, frames - from).Cast<int?>().FirstOrDefault(j => IsCoded(j!.Value)) ?? frames;
         int SpanEnd(int from, int minimum) => Math.Max(Math.Min(from + minimum, frames - 1), Math.Min(NextCoded(from + 1) + 1, frames - 1));
 
-        // The unwritten frames: each lost frame, main-data-unavailable frame or run without a header opens a span, and spans that overlap join.
+        // The unwritten frames: each lost frame, main-data-unavailable frame or run without a header opens a span, and spans that overlap join. Before the first accepted header band replication is off, so a span a gap opens
+        // there ends after its minimum, and the frames after it are written like any other before the header.
         var unwritten = new bool[frames];
+        var noHeader = new bool[frames];
+        SbrRecord[] own = Records(data, frames);
+        int firstHeader = Enumerable.Range(0, frames).Cast<int?>().FirstOrDefault(i => (own[i!.Value].Flags & SbrFlags.HasHeader) != 0 && own[i.Value].Decision is SbrDecision.Decoded or SbrDecision.ReBordered) ?? frames;
+
         void Open(int from, int minimum)
         {
-            for (int i = from; i <= SpanEnd(from, minimum); i++)
+            int end = from < firstHeader ? Math.Min(from + minimum, frames - 1) : SpanEnd(from, minimum);
+            for (int i = from; i <= end; i++)
             {
                 unwritten[i] = true;
             }
@@ -177,18 +183,17 @@ public class Mp3ProSpanTests
         }
 
         // Each core frame whose main data are not available opens a span of its own (frame 41 of the dropped-frame file, one after its lost frame).
-        foreach (int unavailable in spec.Mdu.Where(_ => spec.Skipped == 0))
+        foreach (int unavailable in spec.Mdu)
         {
             Open(unavailable, 3);
         }
 
         if (spec.NoHeader)
         {
-            SbrRecord[] own = Records(data, frames);
-            int header = Enumerable.Range(0, frames).Cast<int?>().FirstOrDefault(i => (own[i!.Value].Flags & SbrFlags.HasHeader) != 0 && own[i.Value].Decision is SbrDecision.Decoded or SbrDecision.ReBordered) ?? frames;
-            for (int i = 0; i <= Math.Min(NextCoded(header) + 1, frames - 1); i++)
+            // The frames before the first accepted header, the header frame and the frame after the first frequency-coded one at or after it are left out of the measurements as "no SBR header", where they are written.
+            for (int i = 0; i <= Math.Min(NextCoded(firstHeader) + 1, frames - 1); i++)
             {
-                unwritten[i] = true;
+                noHeader[i] = !unwritten[i];
             }
         }
 
@@ -201,6 +206,7 @@ public class Mp3ProSpanTests
         Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
         Assert.Equal(spec.Mdu.Length * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
         Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal(noHeader.Count(n => n) * (long)Frame, measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
         // the frames that depend on it).
@@ -248,8 +254,8 @@ public class Mp3ProSpanTests
             Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} differs");
         }
 
-        int pastSpan = Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)) + 1;
-        bool hasGap = unwrittenCount > 0;
+        int pastSpan = Math.Max(Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)), Array.FindLastIndex(noHeader, n => n)) + 1;
+        bool hasGap = unwrittenCount > 0 || noHeader.Any(n => n);
         if (spec.Lost.Length + spec.Crc.Length + spec.Core.Length == 0 && !spec.NoHeader && spec.Mdu.Length == 0)
         {
             return;
@@ -445,5 +451,44 @@ public class Mp3ProSpanTests
         }
 
         return total;
+    }
+
+    [Fact]
+    public void A_mono_core_before_the_first_header_has_equal_channels_bit_for_bit()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr32-before-header.mp3"));
+        (Report report, VorbisStreams.RecordingSink sink) = Decode(data);
+        float[][] samples = ByFrame(sink, 160, out bool[] written);
+
+        // The first header is in frame 36: its pseudo-stereo starts there.
+        for (int i = 0; i < 36; i++)
+        {
+            Assert.True(written[i], $"frame {i} is not written");
+            Assert.True(samples[0].AsSpan(i * Frame, Frame).SequenceEqual(samples[1].AsSpan(i * Frame, Frame)), $"the channels of frame {i} differ");
+        }
+
+        Assert.Contains(Enumerable.Range(40, 100), i => !samples[0].AsSpan(i * Frame, Frame).SequenceEqual(samples[1].AsSpan(i * Frame, Frame)));
+    }
+
+    [Fact]
+    public void The_core_before_the_first_header_is_at_the_alignment_of_the_frames_after_it()
+    {
+        byte[] whole = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3"));
+        Report probe = Analyzer.CreateDefault().Analyze("probe.mp3", new MemoryStream(whole));
+        Node[] sourceFrames = probe.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        float[][] expected = ByFrame(Decode(whole[..(int)sourceFrames[80].Offset]).Sink, 80, out _);
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-before-header.mp3"));
+        float[][] actual = ByFrame(Decode(data).Sink, 80, out bool[] written);
+
+        // The first header is in frame 38. Below the core's cutoff the frames before it equal the undamaged decode's within round-off, which a shifted core would not.
+        for (int i = 3; i < 38; i++)
+        {
+            Assert.True(written[i], $"frame {i} is not written");
+            for (int c = 0; c < 2; c++)
+            {
+                double low = Energy(Difference(actual[c], expected[c], i * Frame, i * Frame), 0, 8000);
+                Assert.True(low < 1.0, $"frame {i} channel {c} differs below the core's cutoff by an energy of {low:F2}");
+            }
+        }
     }
 }

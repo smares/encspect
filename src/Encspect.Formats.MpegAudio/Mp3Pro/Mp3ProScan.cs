@@ -228,6 +228,8 @@ internal sealed class Mp3ProScan(int coreRate)
 
     private bool _isJudged;
 
+    private bool _isAfterVbrHeader;
+
     private int _beforeFrames;
 
     public int LastFrame { get; set; }
@@ -277,6 +279,17 @@ internal sealed class Mp3ProScan(int coreRate)
             _isJudged = true;
             JudgedFrame = frame;
             IsGated = Gate(isVbrHeader, framing, segment);
+            _isAfterVbrHeader = isVbrHeader && !IsGated;
+        }
+        else if (_isAfterVbrHeader && !isVbrHeader && !isBefore && framing.HasElement && framing.Reason != SbrNoElement.TooShort)
+        {
+            // A rejected header in the first frame with an element behind a VBR header frame gates the stream, as one in the first frame does (the black-box comparison with Musicmatch 10).
+            _isAfterVbrHeader = false;
+            if (RejectsHeader(framing, segment))
+            {
+                IsGated = true;
+                JudgedFrame = frame;
+            }
         }
 
         LastFrame = frame;
@@ -351,14 +364,21 @@ internal sealed class Mp3ProScan(int coreRate)
             return !isVbrHeader;
         }
 
-        (int stored, int computed) = Mp3ProElement.Crc(segment!, framing);
+        return RejectsHeader(framing, segment);
+    }
+
+    private static bool RejectsHeader(in SbrFraming framing, byte[]? segment)
+    {
+        if (!framing.HasElement || framing.Reason == SbrNoElement.TooShort || segment is null)
+        {
+            return false;
+        }
+
+        (int stored, int computed) = Mp3ProElement.Crc(segment, framing);
         if (stored == computed && framing.HasHeader)
         {
-            var bits = new SbrBits(segment!, framing.BodyBit + 8);
-            if (bits.Read(2) != 0)
-            {
-                return true;
-            }
+            var bits = new SbrBits(segment, framing.BodyBit + 8);
+            return bits.Read(2) != 0;
         }
 
         return false;
