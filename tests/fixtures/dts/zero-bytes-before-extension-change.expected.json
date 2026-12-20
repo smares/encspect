@@ -1,0 +1,99 @@
+{
+ "description": "Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.",
+ "length": 8193,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1024
+  ],
+  [
+   1024,
+   1024
+  ],
+  [
+   2048,
+   1024
+  ],
+  [
+   3072,
+   1024
+  ],
+  [
+   4097,
+   1024
+  ],
+  [
+   5121,
+   1024
+  ],
+  [
+   6145,
+   1024
+  ],
+  [
+   7169,
+   1024
+  ]
+ ],
+ "gaps": [
+  [
+   4096,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 5,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.sync-lost",
+   "Sync is lost for 1 byte"
+  ],
+  [
+   "dts.stream-changed",
+   "XCH"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffprobe reports the first stream's parameters only.",
+   "decode": "ffmpeg decodes the XCh stub's frames, where the analyzer has two streams.",
+   "libdca": "the file has two streams."
+  }
+ }
+}

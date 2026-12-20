@@ -56,6 +56,7 @@ public sealed class RawAacParser : IFormatParser
     private static SniffResult Chain(int sniffClass, BlockCache cache, long position, long end)
     {
         long start = position;
+        long chainEnd = position;
         AdtsHeader? first = null;
         int frames = 0;
         while (frames < SniffResult.MaxFrames && HeaderAt(cache, position, end) is { } header && (first is not { } stream || header.IsSameStream(stream))
@@ -64,9 +65,11 @@ public sealed class RawAacParser : IFormatParser
             first ??= header;
             frames++;
             position += header.FrameLength;
+            chainEnd = position;
+            position += ZeroBytesBefore(cache, position, end);
         }
 
-        return new SniffResult(sniffClass, start, frames, End: position);
+        return new SniffResult(sniffClass, start, frames, End: chainEnd);
     }
 
     public void Parse(ParseContext context) => ParseInto(context.Reader, context.Root, context, context.EncoderClaims, context.EmbeddedTags);
@@ -113,6 +116,9 @@ public sealed class RawAacParser : IFormatParser
         AdtsHeader? stream = null;
         var buffer = new byte[1 << 13];
         int frames = 0;
+
+        // Whether the entry before position is a whole frame, which zero bytes may follow without breaking the chain.
+        bool followsFrame = false;
         while (position < end)
         {
             if (frames % 4096 == 0)
@@ -126,6 +132,16 @@ public sealed class RawAacParser : IFormatParser
                 break;
             }
 
+            if (followsFrame && stream is { } running && ZeroBytesBefore(cache, position, end) is var zeros and > 0
+                && HeaderAt(cache, position + zeros, end) is { } afterZeros && afterZeros.IsSameStream(running))
+            {
+                AddZeroBytes(state, position, position + zeros);
+                position += zeros;
+                followsFrame = false;
+                continue;
+            }
+
+            followsFrame = false;
             if (stream is { } current && HeaderAt(cache, position, end) is { } header && header.IsSameStream(current))
             {
                 long frameEnd = position + header.FrameLength;
@@ -139,7 +155,8 @@ public sealed class RawAacParser : IFormatParser
 
                 // A frame is only taken on its header while a frame of the stream follows it;
                 // otherwise a stream that starts inside it cuts it short where it was damaged.
-                AdtsHeader? next = frameEnd < end ? HeaderAt(cache, frameEnd, end) : null;
+                long afterFrame = frameEnd < end ? frameEnd + ZeroBytesBefore(cache, frameEnd, end) : frameEnd;
+                AdtsHeader? next = frameEnd < end ? HeaderAt(cache, afterFrame, end) : null;
                 if (frameEnd < end && (next is null || !next.Value.IsSameStream(header)))
                 {
                     long restart = FindChain(cache, position + 1, frameEnd, end);
@@ -155,6 +172,7 @@ public sealed class RawAacParser : IFormatParser
                 AddFrame(state, region, position, frameEnd, header, buffer);
                 position = frameEnd;
                 frames++;
+                followsFrame = true;
                 continue;
             }
 
@@ -270,6 +288,16 @@ public sealed class RawAacParser : IFormatParser
     }
 
     private static string Plural(long count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
+
+    // Zero bytes between two frames of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
+    private static void AddZeroBytes(State state, long start, long end)
+    {
+        state.Frames.Add(Frame.ZeroBytes(start, end - start));
+        state.Findings.Add(Severity.Warning, "aac.zero-bytes-between-frames", ZeroBytesNode(start, end - start), count =>
+            $"Zero bytes lie between ADTS frames in {Counts.Of(count, "place", "places")}, the first at 0x{start:X}; they are not audio, and the frames on both sides read as one stream.");
+    }
+
+    private static Node ZeroBytesNode(long offset, long length) => new("Zero Bytes", offset, length, NodeValue.Integer(length, "bytes")) { Description = Explain.ZeroBytes, Topic = Topics.ZeroBytesBetweenFrames };
 
     private static void AddGap(State state, long start, long end, bool leading, bool trailing)
     {
@@ -670,6 +698,7 @@ public sealed class RawAacParser : IFormatParser
                 return true;
             }
 
+            next += ZeroBytesBefore(cache, next, end);
             if (HeaderAt(cache, next, end) is not { } following || !following.IsSameStream(header))
             {
                 return false;
@@ -700,6 +729,30 @@ public sealed class RawAacParser : IFormatParser
 
         var header = AdtsHeader.Read(bytes);
         return header.IsValid ? header : null;
+    }
+
+    // The most zero bytes that can lie between two frames of a chain without breaking it, as in MPEG audio (the lead, 2026-12-15); more are junk
+    // like any other bytes.
+    internal const int MaxZeroBytesBetweenFrames = 2;
+
+    // How many zero bytes (at most MaxZeroBytesBetweenFrames) lie at position where a valid header follows them, else 0. A header starts with
+    // 0xFF, so a position that holds one has none.
+    private static int ZeroBytesBefore(BlockCache cache, long position, long end)
+    {
+        for (int zeros = 1; zeros <= MaxZeroBytesBetweenFrames; zeros++)
+        {
+            if (position + zeros > end || cache.ByteAt(position + zeros - 1) != 0)
+            {
+                return 0;
+            }
+
+            if (HeaderAt(cache, position + zeros, end) is not null)
+            {
+                return zeros;
+            }
+        }
+
+        return 0;
     }
 
     private static long ZeroRunEnd(BlockCache cache, long start, long end)
@@ -734,6 +787,11 @@ public sealed class RawAacParser : IFormatParser
         if (frame.IsUnread)
         {
             return new Node("Unread Bytes", frame.Offset, frame.Length, NodeValue.Integer(frame.Length, "bytes", "byte")) { Description = Explain.UnreadFrames };
+        }
+
+        if (frame.IsZeroBytes)
+        {
+            return ZeroBytesNode(frame.Offset, frame.Length);
         }
 
         if (frame.IsGap)
@@ -1107,8 +1165,11 @@ public sealed class RawAacParser : IFormatParser
 
         public ulong Header => header;
 
-        // Zero (never a valid header) marks a gap, one the bytes past MaxFrames that are not analyzed, two the frames past it that are counted.
-        public bool IsGap => header <= 2;
+        // Zero (never a valid header) marks a gap, one the bytes past MaxFrames that are not analyzed, two the frames past it that are counted,
+        // three zero bytes between two frames. IsGap is every record that is no frame.
+        public bool IsGap => header <= 3;
+
+        public bool IsZeroBytes => header == 3;
 
         public bool IsUnread => header == 1;
 
@@ -1135,6 +1196,8 @@ public sealed class RawAacParser : IFormatParser
         public static Frame Gap(long offset, long length) => new(offset, (int)Math.Min(length, int.MaxValue), 0);
 
         public static Frame Unread(long offset, long length) => new(offset, (int)Math.Min(length, int.MaxValue), 1);
+
+        public static Frame ZeroBytes(long offset, long length) => new(offset, (int)length, 3);
 
         public static Frame Run(long offset, long length) => new(offset, (int)Math.Min(length, int.MaxValue), 2);
     }

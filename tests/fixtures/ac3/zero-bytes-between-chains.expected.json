@@ -1,0 +1,196 @@
+{
+ "description": "Twelve 2/0 frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.",
+ "length": 9223,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   768
+  ],
+  [
+   768,
+   768
+  ],
+  [
+   1536,
+   768
+  ],
+  [
+   2304,
+   768
+  ],
+  [
+   3075,
+   768
+  ],
+  [
+   3843,
+   768
+  ],
+  [
+   4611,
+   768
+  ],
+  [
+   5379,
+   768
+  ],
+  [
+   6151,
+   768
+  ],
+  [
+   6919,
+   768
+  ],
+  [
+   7687,
+   768
+  ],
+  [
+   8455,
+   768
+  ]
+ ],
+ "gaps": [
+  [
+   3072,
+   3
+  ],
+  [
+   6147,
+   4
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 18432,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.sync-lost",
+   "Sync is lost for 3 bytes"
+  ],
+  [
+   "ac-3.sync-lost",
+   "Sync is lost for 4 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "liba52": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "768": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "1536": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "2304": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3075": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "3843": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "4611": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "5379": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "6151": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "6919": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "7687": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ],
+  "8455": [
+   226,
+   241,
+   256,
+   271,
+   286,
+   301
+  ]
+ }
+}

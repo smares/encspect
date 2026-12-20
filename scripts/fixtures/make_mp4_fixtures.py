@@ -1463,7 +1463,7 @@ def adts_frame(blocks, rate=44100, channels=2, profile=1, mpeg2=False, protect=F
 def adts_fixtures():
     out = []
 
-    def add(name, description, data, frames, streams, findings=(), fields=None, skip=None, units_rows=None, extension=".aac", format="AAC", ffprobe_streams=True):
+    def add(name, description, data, frames, streams, findings=(), fields=None, skip=None, units_rows=None, extension=".aac", format="AAC", ffprobe_streams=True, zero_bytes=()):
         rows = units_rows if units_rows is not None else [[o, l] for o, l in frames]
         # faad prints the duration of 1024 samples per frame, whatever number of raw data blocks a frame holds.
         rate = streams[0]["sample_rate"]
@@ -1478,6 +1478,7 @@ def adts_fixtures():
         out.append((name + extension, data, {
             "description": description, "length": len(data), "format": format, "boxes": [],
             "streams": streams, "units": rows, "fields": fields or {}, "findings": [list(f) for f in findings],
+            **({"zero_bytes": [list(z) for z in zero_bytes]} if zero_bytes else {}),
             "crosscheck": check,
         }))
 
@@ -1561,6 +1562,44 @@ def adts_fixtures():
         [["aac.leading-junk", "100 bytes before the first ADTS frame"], ["aac.trailing-data", "14 bytes after the last ADTS frame"]],
         skip={"ffprobe": "ffmpeg's ADTS probe does not look past junk at the start.", "faad": "faad2 reads ADTS only from the first byte.",
               "faad_trace": "faad2 reads ADTS only from the first byte."})
+
+    # Zero bytes between frames: up to two do not break the chain (the lead, 2026-12-15), three or more are junk, and a run between two streams is a gap.
+    def laid(pieces):
+        """The data of frames and runs of zero bytes laid one after another: the frames' and the zero runs' (offset, length)."""
+        laid_data, laid_rows, zeros = b"", [], []
+        for piece in pieces:
+            if isinstance(piece, int):
+                zeros.append((len(laid_data), piece))
+                laid_data += bytes(piece)
+            else:
+                laid_rows.append((len(laid_data), len(piece)))
+                laid_data += piece
+        return laid_data, laid_rows, zeros
+
+    zero_note = "observed with ffmpeg 8.0.1: ffprobe refuses to open the file (\"Invalid data found when processing input\")."
+    faad_note = "observed with faad2 2.11.2: faad -i counts the frames before the first run of zero bytes only."
+    zero_skip = {"ffprobe": zero_note, "faad": faad_note}
+    data, rows, zeros = laid([p for i, fr in enumerate(frames[:8]) for p in ((fr, 1) if i < 7 else (fr,))])
+    add("zero-bytes-after-every-frame", "Eight ADTS frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one "
+        "stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).", data, rows,
+        [stream("AAC LC", 44100, 2, "Stereo", 8 * 1024, vbr=True)], [["aac.zero-bytes-between-frames", "7 places"]], skip=zero_skip, zero_bytes=zeros)
+
+    data, rows, zeros = laid([p for i, fr in enumerate(frames[:12]) for p in ((fr, i % 3) if i < 11 else (fr,)) if p != 0])
+    add("zero-bytes-between-frames", "Twelve ADTS frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap in the decoded output.",
+        data, rows, [stream("AAC LC", 44100, 2, "Stereo", 12 * 1024, vbr=True)], [["aac.zero-bytes-between-frames", "7 places"]], skip=zero_skip, zero_bytes=zeros)
+
+    data, rows, zeros = laid(frames[:4] + [3] + frames[4:8] + [4] + frames[8:12])
+    add("zero-bytes-between-chains", "Twelve ADTS frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between "
+        "the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.", data, rows,
+        [stream("AAC LC", 44100, 2, "Stereo", 12 * 1024, vbr=True)],
+        [["aac.sync-lost", "ADTS sync is lost for 3 bytes"], ["aac.sync-lost", "ADTS sync is lost for 4 bytes"]], skip=zero_skip)
+
+    data, rows, zeros = laid(frames[:5] + [1] + [adts_frame([u], rate=48000) for u in stereo[:5]])
+    add("zero-bytes-before-stream-change", "Five ADTS frames at 44100 Hz, one zero byte, then five at 48000 Hz. Zero bytes between frames of one stream do not break it, but these lie "
+        "between two streams: they are a gap, not a place inside a stream.", data, rows,
+        [stream("AAC LC", 44100, 2, "Stereo", 5 * 1024, vbr=True), stream("AAC LC", 48000, 2, "Stereo", 5 * 1024, vbr=True)],
+        [["aac.sync-lost", "ADTS sync is lost for 1 byte"], ["aac.stream-changed", "48000 Hz"]],
+        skip=zero_skip)
 
     data, rows = concat(frames[:15] + [adts_frame([u], rate=48000) for u in stereo[:15]])
     add("stream-change", "15 frames at 44100 Hz, then 15 at 48000 Hz, as when two files are joined: two streams.", data, rows,

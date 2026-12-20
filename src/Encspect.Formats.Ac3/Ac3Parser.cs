@@ -52,9 +52,13 @@ public sealed class Ac3Parser : IFormatParser
         int frames = 0;
         int verified = 0;
         SyncFrame? previous = null;
+        var lastIndependent = new LastIndependents();
+        long chainEnd = position;
+        int zeros = 0;
         while (frames < SniffResult.MaxFrames)
         {
-            if (HeaderAt(cache, position, end) is not { } header || (previous is { } before && !header.Continues(before)))
+            if (HeaderAt(cache, position, end) is not { } header
+                || (previous is { } before && !(zeros == 0 ? header.Continues(before) : header.ContinuesAfterZeros(before, lastIndependent))))
             {
                 break;
             }
@@ -81,10 +85,14 @@ public sealed class Ac3Parser : IFormatParser
             }
 
             previous = header;
+            lastIndependent.Note(header);
             position += length;
+            chainEnd = position;
+            zeros = ZeroBytesBefore(cache, position, end);
+            position += zeros;
         }
 
-        return (frames, verified, position);
+        return (frames, verified, chainEnd);
     }
 
     public void Parse(ParseContext context)
@@ -122,6 +130,10 @@ public sealed class Ac3Parser : IFormatParser
         var buffer = new byte[Ac3Analysis.MaxFrame];
         int frames = 0;
         bool hasEac3 = false;
+
+        // Whether the entry before position is a whole frame, which zero bytes may follow without breaking the chain.
+        bool followsFrame = false;
+        var lastIndependent = new LastIndependents();
         while (position < end)
         {
             if (frames % 4096 == 0)
@@ -129,11 +141,25 @@ public sealed class Ac3Parser : IFormatParser
                 analysis.Cancellation.ThrowIfCancellationRequested();
             }
 
+            if (followsFrame && stream is { } running && ZeroBytesBefore(cache, position, end) is var zeros and > 0
+                && HeaderAt(cache, position + zeros, end) is { } afterZeros && afterZeros.ContinuesAfterZeros(running, lastIndependent))
+            {
+                analysis.AddZeroBytes(position, position + zeros);
+                position += zeros;
+                followsFrame = false;
+                continue;
+            }
+
+            followsFrame = false;
             if (stream is { } current && HeaderAt(cache, position, end) is { } header && header.Continues(current))
             {
                 long frameEnd = position + header.FrameLength;
                 long cutAt = frameEnd;
-                if (frameEnd < end && (HeaderAt(cache, frameEnd, end) is not { } next || !next.Continues(header)))
+                lastIndependent.Note(header);
+                int zerosAfter = frameEnd < end ? ZeroBytesBefore(cache, frameEnd, end) : 0;
+                long afterFrame = frameEnd + zerosAfter;
+                if (frameEnd < end && (HeaderAt(cache, afterFrame, end) is not { } next
+                    || !(zerosAfter == 0 ? next.Continues(header) : next.ContinuesAfterZeros(header, lastIndependent))))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(frameEnd, end), end);
                     if (restart > position)
@@ -149,6 +175,7 @@ public sealed class Ac3Parser : IFormatParser
                 hasEac3 |= header.IsEac3;
                 position = stop;
                 frames++;
+                followsFrame = cutAt == frameEnd && stop == frameEnd;
                 continue;
             }
 
@@ -165,6 +192,7 @@ public sealed class Ac3Parser : IFormatParser
             }
 
             stream = HeaderAt(cache, found, end);
+            lastIndependent.Clear();
             position = found;
         }
 
@@ -205,6 +233,8 @@ public sealed class Ac3Parser : IFormatParser
     {
         long next = position + header.FrameLength;
         SyncFrame previous = header;
+        var lastIndependent = new LastIndependents();
+        lastIndependent.Note(header);
         for (int count = 1; count < ChainLength; count++)
         {
             if (next == end)
@@ -212,13 +242,16 @@ public sealed class Ac3Parser : IFormatParser
                 return true;
             }
 
-            if (HeaderAt(cache, next, end) is not { } following || !following.Continues(previous))
+            int zeros = ZeroBytesBefore(cache, next, end);
+            next += zeros;
+            if (HeaderAt(cache, next, end) is not { } following || !(zeros == 0 ? following.Continues(previous) : following.ContinuesAfterZeros(previous, lastIndependent)))
             {
                 return false;
             }
 
             next += following.FrameLength;
             previous = following;
+            lastIndependent.Note(following);
             if (next > end)
             {
                 return count >= 2;
@@ -243,6 +276,30 @@ public sealed class Ac3Parser : IFormatParser
 
         SyncFrame header = SyncFrame.Read(bytes);
         return header.IsValid ? header : null;
+    }
+
+    // The most zero bytes that can lie between two frames of a chain without breaking it, as in MPEG audio (the lead, 2026-12-15); more are junk
+    // like any other bytes.
+    internal const int MaxZeroBytesBetweenFrames = 2;
+
+    // How many zero bytes (at most MaxZeroBytesBetweenFrames) lie at position where a valid sync frame follows them, else 0. A sync frame starts
+    // with 0x0B, so a position that holds one has none.
+    private static int ZeroBytesBefore(BlockCache cache, long position, long end)
+    {
+        for (int zeros = 1; zeros <= MaxZeroBytesBetweenFrames; zeros++)
+        {
+            if (position + zeros > end || cache.ByteAt(position + zeros - 1) != 0)
+            {
+                return 0;
+            }
+
+            if (HeaderAt(cache, position + zeros, end) is not null)
+            {
+                return zeros;
+            }
+        }
+
+        return 0;
     }
 
     private static long ZeroRunEnd(BlockCache cache, long start, long end)

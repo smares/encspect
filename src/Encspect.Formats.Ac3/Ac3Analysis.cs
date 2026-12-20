@@ -338,6 +338,14 @@ internal sealed class Ac3Analysis
         return feed;
     }
 
+    // Zero bytes between two frames of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
+    public void AddZeroBytes(long start, long end)
+    {
+        Frames.Add(Frame.ZeroBytes(start, end - start));
+        Findings.Add(Severity.Warning, "ac-3.zero-bytes-between-frames", () => new Node("Zero Bytes", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.ZeroBytes }, count =>
+            $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames on both sides read as one stream.");
+    }
+
     public void AddGap(Region region, long start, long end, bool leading, bool trailing, BlockCache cache)
     {
         CommitUnit(endsAtGap: true);
@@ -793,12 +801,16 @@ internal sealed class Ac3Analysis
         public const int Cut = 32;
         public const int HeaderKept = 64;
         private const uint GapFlag = 1u << 31;
+        private const uint ZeroBytesFlag = 1u << 30;
 
         public long Offset => offset;
 
         public uint Store => store;
 
+        // Every record that is no frame, zero bytes between two frames included.
         public bool IsGap => (packed & GapFlag) != 0;
+
+        public bool IsZeroBytes => (packed & ZeroBytesFlag) != 0;
 
         public int KeptBits => (int)(packed & 0xFFFF);
 
@@ -815,6 +827,8 @@ internal sealed class Ac3Analysis
         public static Frame Of(long offset, uint store, int keptBits, int flags) => new(offset, store, (uint)keptBits | ((uint)flags << 16));
 
         public static Frame Gap(long offset, long length) => new(offset, (uint)Math.Min(length, uint.MaxValue), GapFlag);
+
+        public static Frame ZeroBytes(long offset, long length) => new(offset, (uint)Math.Min(length, uint.MaxValue), GapFlag | ZeroBytesFlag);
     }
 
     internal sealed class Region(int first)

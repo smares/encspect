@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 220.
-- With a manifest: 220, of which without a description: 0.
+- Fixtures: 228.
+- With a manifest: 228, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (213)
+## Origin not recorded (221)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -677,6 +677,30 @@ Back to the [index of the folders](../README.md).
 - [`xxch-mask-bits-5.dts`](xxch-mask-bits-5.dts): DTS; origin not recorded.
   - Four stereo core frames with an XXCH extension whose speaker mask has 5 bits, fewer than the 6 that Table 6-23 subtracts.
   - Alongside: [manifest](xxch-mask-bits-5.expected.json), [report](xxch-mask-bits-5.report.json).
+- [`zero-bytes-after-every-frame.dts`](zero-bytes-after-every-frame.dts): DTS; origin not recorded.
+  - Eight stereo core frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
+  - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json).
+- [`zero-bytes-after-padding.dts`](zero-bytes-after-padding.dts): DTS; origin not recorded.
+  - Four stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits (7.5.1), and between them one, two and one zero bytes more: the null bytes belong to the frames, the zero bytes are reported as between them.
+  - Alongside: [manifest](zero-bytes-after-padding.expected.json), [report](zero-bytes-after-padding.report.json).
+- [`zero-bytes-before-extension-change.dts`](zero-bytes-before-extension-change.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.
+  - Alongside: [manifest](zero-bytes-before-extension-change.expected.json), [report](zero-bytes-before-extension-change.report.json).
+- [`zero-bytes-before-extension-substream.dts`](zero-bytes-before-extension-substream.dts): DTS; origin not recorded.
+  - Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.
+  - Alongside: [manifest](zero-bytes-before-extension-substream.expected.json), [report](zero-bytes-before-extension-substream.report.json).
+- [`zero-bytes-before-stream-change.dts`](zero-bytes-before-stream-change.dts): DTS; origin not recorded.
+  - Five stereo core frames at 48000 Hz, one zero byte, then five at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
+  - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json).
+- [`zero-bytes-between-chains.dts`](zero-bytes-between-chains.dts): DTS; origin not recorded.
+  - Twelve stereo core frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.
+  - Alongside: [manifest](zero-bytes-between-chains.expected.json), [report](zero-bytes-between-chains.report.json).
+- [`zero-bytes-between-frames.dts`](zero-bytes-between-frames.dts): DTS; origin not recorded.
+  - Twelve stereo core frames, with none, one or two zero bytes after each in turn: one stream, with the zero bytes reported and no gap in the decoded output.
+  - Alongside: [manifest](zero-bytes-between-frames.expected.json), [report](zero-bytes-between-frames.report.json).
+- [`zero-bytes-subframes.dts`](zero-bytes-subframes.dts): DTS; origin not recorded.
+  - The three coded stereo frames of subframes-reconstruct-stereo with one zero byte after the first and two after the second: one stream, the zero bytes reported, and the decoded samples equal those of the file without them (no gap, nothing withheld).
+  - Alongside: [manifest](zero-bytes-subframes.expected.json), [report](zero-bytes-subframes.report.json), [decode golden](zero-bytes-subframes.decode.json).
 
 ## Other files
 

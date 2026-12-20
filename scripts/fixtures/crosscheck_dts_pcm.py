@@ -104,7 +104,7 @@ SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the sp
 
 HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
-    "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts")}
+    "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts", "zero-bytes-subframes.dts")}
 
 
 # The hand-built files where FFmpeg's decoder differs from the analyzer's, each as (the reason, the largest RMS per channel, the largest magnitude per channel, both in full scale): the file is held

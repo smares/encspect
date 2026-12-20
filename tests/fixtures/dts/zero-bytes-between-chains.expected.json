@@ -1,0 +1,98 @@
+{
+ "description": "Twelve stereo core frames in three groups of four that follow each other directly, with three zero bytes between the first two groups and four between the last two. More than two zero bytes are junk like any other bytes: each run is a gap of lost sync, found again at the next chain.",
+ "length": 6151,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ],
+  [
+   2051,
+   512
+  ],
+  [
+   2563,
+   512
+  ],
+  [
+   3075,
+   512
+  ],
+  [
+   3587,
+   512
+  ],
+  [
+   4103,
+   512
+  ],
+  [
+   4615,
+   512
+  ],
+  [
+   5127,
+   512
+  ],
+  [
+   5639,
+   512
+  ]
+ ],
+ "gaps": [
+  [
+   2048,
+   3
+  ],
+  [
+   4099,
+   4
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.sync-lost",
+   "Sync is lost for 3 bytes"
+  ],
+  [
+   "dts.sync-lost",
+   "Sync is lost for 4 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ }
+}

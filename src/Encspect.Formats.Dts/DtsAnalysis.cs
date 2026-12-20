@@ -150,6 +150,14 @@ internal sealed class DtsAnalysis
         OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {walk.ProblemSubframe + 1}: {walk.ProblemDetail}", false);
     }
 
+    // Zero bytes between two units of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
+    public void AddZeroBytes(long start, long end)
+    {
+        Frames.Add(Frame.ZeroBytes(start, end - start));
+        Findings.Add(Severity.Warning, "dts.zero-bytes-between-frames", () => Pieces.Place(new Node("Zero Bytes", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.ZeroBytes }), count =>
+            $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames on both sides read as one stream.");
+    }
+
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {
         _current?.Feed?.Gap();
@@ -490,11 +498,16 @@ internal sealed class DtsAnalysis
 
         public ushort Kept => kept;
 
+        // Every record that is no unit, zero bytes between two units included.
         public bool IsGap => isGap;
+
+        public bool IsZeroBytes => isGap && kept == 1;
 
         public static Frame Of(long offset, uint store, int length, int kept) => new(offset, store, length, (ushort)kept, false);
 
         public static Frame Gap(long offset, long length) => new(offset, (uint)Math.Min(length, uint.MaxValue), 0, 0, true);
+
+        public static Frame ZeroBytes(long offset, long length) => new(offset, (uint)Math.Min(length, uint.MaxValue), 0, 1, true);
     }
 
     internal sealed class Region(int first)

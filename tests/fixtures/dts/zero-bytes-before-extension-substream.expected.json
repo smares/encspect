@@ -1,0 +1,116 @@
+{
+ "description": "Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.",
+ "length": 4005,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   572
+  ],
+  [
+   572,
+   572
+  ],
+  [
+   1144,
+   572
+  ],
+  [
+   1716,
+   512
+  ],
+  [
+   2229,
+   60
+  ],
+  [
+   2289,
+   572
+  ],
+  [
+   2861,
+   572
+  ],
+  [
+   3433,
+   572
+  ]
+ ],
+ "gaps": [
+  [
+   2228,
+   1
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS Express",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 512,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS Express",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 512,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS Express",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.sync-lost",
+   "Sync is lost for 1 byte"
+  ],
+  [
+   "dts.stream-changed",
+   "3 times"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffprobe reports the first stream's parameters only.",
+   "decode": "ffmpeg decodes the core frames only (3,584 samples, 7 frames), where the analyzer has four streams.",
+   "libdca": "libdca decodes the core frames only."
+  }
+ }
+}
