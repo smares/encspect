@@ -396,7 +396,7 @@ HEADER_FRAMES = 80
 HEADER_SOURCES = [
     dict(name="cbr64-before-header", source="external-musicmatch10-mp3pro-44k-cbr64", strips=[0], rejects=[], codes=["before-header"], kind="stereo, 64 kbps",
          what="the header of frame 0 removed from the element (the first header is in frame 38)"),
-    dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo", frames=130,
+    dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo", frames=160,
          what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"),
     dict(name="vbr-q25-before-header", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[1], rejects=[], codes=["before-header"], kind="stereo, variable bit rate with a VBRI header frame",
          what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)"),

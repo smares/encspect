@@ -56016,7 +56016,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3pro-before-header",
-        "message": "36 frames have an mp3PRO element before the first accepted header, which decoders cannot apply, the first at 0x42; their output is withheld.",
+        "message": "36 frames have an mp3PRO element before the first accepted header, which decoders cannot apply, the first at 0x42; their output is the core upsampled, left out of the measurements.",
         "offset": 66,
         "length": 8,
         "path": [
