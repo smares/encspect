@@ -419,7 +419,7 @@ public class Mp3ProMutationTests
     }
 
     [Fact]
-    public void Clearing_the_header_flag_of_the_first_element_withholds_the_frames_until_the_next_header()
+    public void Clearing_the_header_flag_of_the_first_element_writes_the_frames_until_the_next_header_as_the_core()
     {
         (byte[] data, Element[] elements) = Load(Sources[0]);
         data[elements[0].Positions[0]] &= 0xDF;
@@ -428,7 +428,7 @@ public class Mp3ProMutationTests
         (Report report, List<(long Position, int Length)> written) = Decode(data);
 
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-before-header");
-        Assert.DoesNotContain(written, w => w.Position == 0);
+        Assert.Contains(written, w => w.Position == 0);
         Assert.Contains(written, w => w.Position >= 20 * 1152);
     }
 }

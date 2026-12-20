@@ -163,6 +163,7 @@ public class Mp3ProSpanTests
 
         // The unwritten frames: each lost frame, main-data-unavailable frame or run without a header opens a span, and spans that overlap join.
         var unwritten = new bool[frames];
+        var noHeader = new bool[frames];
         void Open(int from, int minimum)
         {
             for (int i = from; i <= SpanEnd(from, minimum); i++)
@@ -186,9 +187,10 @@ public class Mp3ProSpanTests
         {
             SbrRecord[] own = Records(data, frames);
             int header = Enumerable.Range(0, frames).Cast<int?>().FirstOrDefault(i => (own[i!.Value].Flags & SbrFlags.HasHeader) != 0 && own[i.Value].Decision is SbrDecision.Decoded or SbrDecision.ReBordered) ?? frames;
+            // Without a gap of its own the frames are written (the core upsampled, band replication off) and left out of the measurements as "no SBR header"; where main data are not available they stay unwritten.
             for (int i = 0; i <= Math.Min(NextCoded(header) + 1, frames - 1); i++)
             {
-                unwritten[i] = true;
+                (spec.Mdu.Length > 0 ? unwritten : noHeader)[i] = true;
             }
         }
 
@@ -201,6 +203,7 @@ public class Mp3ProSpanTests
         Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
         Assert.Equal(spec.Mdu.Length * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
         Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal(noHeader.Count(n => n) * (long)Frame, measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
         // the frames that depend on it).
@@ -248,8 +251,8 @@ public class Mp3ProSpanTests
             Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} differs");
         }
 
-        int pastSpan = Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)) + 1;
-        bool hasGap = unwrittenCount > 0;
+        int pastSpan = Math.Max(Math.Max(Array.FindLastIndex(unwritten, u => u), Array.FindLastIndex(failed, f => f)), Array.FindLastIndex(noHeader, n => n)) + 1;
+        bool hasGap = unwrittenCount > 0 || noHeader.Any(n => n);
         if (spec.Lost.Length + spec.Crc.Length + spec.Core.Length == 0 && !spec.NoHeader && spec.Mdu.Length == 0)
         {
             return;

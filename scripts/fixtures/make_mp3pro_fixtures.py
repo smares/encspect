@@ -391,8 +391,77 @@ def make_musicmatch():
         write(MUSICMATCH_PREFIX + fixture["name"], bytes(data), musicmatch_manifest(bytes(data), frames, description, changes, codes))
 
 
+# The frames before the first accepted header (docs/design/mp3pro.md, "What is withheld"): Musicmatch 10's encodes with the headers of their first frames removed, or the first header rejected.
+HEADER_FRAMES = 80
+HEADER_SOURCES = [
+    dict(name="cbr64-before-header", source="external-musicmatch10-mp3pro-44k-cbr64", strips=[0], rejects=[], codes=["before-header"], kind="stereo, 64 kbps",
+         what="the header of frame 0 removed from the element (the first header is in frame 38)"),
+    dict(name="cbr32-before-header", source="external-musicmatch10-mp3pro-44k-cbr32", strips=[0, 3], rejects=[], codes=["before-header"], kind="mono, 32 kbps, with pseudo-stereo",
+         what="the headers of frames 0 and 3 removed from their elements (the first header is in frame 36)"),
+    dict(name="vbr-q25-before-header", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[1], rejects=[], codes=["before-header"], kind="stereo, variable bit rate with a VBRI header frame",
+         what="the header of frame 1, the first frame with an element, removed from its element (the first header is in frame 39)"),
+    dict(name="vbr-q25-first-header-rejected", source="external-musicmatch10-mp3pro-44k-vbr-q25", strips=[], rejects=[1], codes=["header-rejected", "decoded-as-core"], kind="stereo, variable bit rate with a VBRI header frame",
+         what="the first bit of the header's field 1 set in frame 1, the first frame with an element, so that its header is rejected"),
+]
+
+
+def strip_header(data, frames, frame):
+    """Removes the header bits from the element of `frame` (the 19 bits, and the 7 of the second extra group where its flag is set), clears the header flag and recomputes the CRC."""
+    element = pro.element_of(data, pro.segments_of(data, frames)[frame])
+    assert element is not None and element["has_header"], frame
+    bits = pro.element_bits(data, element)
+    length = 19 + (7 if bits[38] else 0)
+    pro.store_bits(data, element, bits[:20] + bits[20 + length:], False)
+
+
+def make_before_header():
+    for case in HEADER_SOURCES:
+        path = OUT / (case["source"] + ".mp3")
+        source = path.read_bytes()
+        frames = pro.frames_of(source)[:HEADER_FRAMES]
+        cut = source[: pro.frames_of(source)[HEADER_FRAMES][0]]
+        data = bytearray(cut)
+        for frame in case["strips"]:
+            strip_header(data, frames, frame)
+        for frame in case["rejects"]:
+            element = pro.element_of(data, pro.segments_of(bytes(data), frames)[frame])
+            assert element is not None and element["has_header"], frame
+            put_field(data, element, 20, 1, 1)
+        base = json.loads(path.with_suffix(".expected.json").read_text(encoding="utf-8"))
+        has_info = base["encoder"]["info_frame"]
+        audio = frames[1:] if has_info else frames
+        infos = []
+        for offset, length in audio:
+            coding = stream_stats.read_frame(bytes(data), offset, length)
+            bitrate = stream_stats.BITRATES[("1" if coding["version"] == "MPEG-1" else "2", coding["layer"])][coding["bitrate_index"]]
+            infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
+        change = f"frame {', '.join(map(str, case['strips'] or case['rejects']))} (counting from 0): " + case["what"]
+        manifest = {
+            "description": f"The first {HEADER_FRAMES} frames of Musicmatch's mp3PRO encode ({case['kind']}, MPEG-2 Layer III, 22,050 Hz) with {case['what']}. "
+                           "Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, for a mono core to both channels alike; "
+                           "a rejected header in the first frame with an element, behind the VBRI header frame, makes it play the core alone at 22,050 Hz.",
+            "crosscheck": False,
+            "derived": {
+                "from": f"mp3pro/{case['source']}.mp3",
+                "sha256": hashlib.sha256(source).hexdigest(),
+                "note": f"Not an encoder's output: the first {HEADER_FRAMES} frames of the source file with the bits of the mp3PRO elements changed.",
+                "changes": [change],
+            },
+            "encoder": base["encoder"],
+            "ffprobe_packets": [[o, n] for o, n in audio],
+            "findings": sorted({"mpeg-audio.mp3pro", *[f"mpeg-audio.mp3pro-{c}" for c in case["codes"]]}),
+            "statistics": stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos)),
+            "detected_encoder": base["detected_encoder"],
+        }
+        if "vbr_header_fields" in base:
+            manifest["vbr_header_fields"] = base["vbr_header_fields"]
+        manifest["enhancement"] = "mp3PRO"
+        write("derived-musicmatch10-mp3pro-44k-" + case["name"], bytes(data), manifest)
+
+
 def main():
     make_musicmatch()
+    make_before_header()
     for fixture in FIXTURES:
         data, frames = derive(fixture)
         changes = [f"frame {frame} (counting from 0): {text}" for frame, text, _ in fixture["edits"]]
