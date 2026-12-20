@@ -230,8 +230,8 @@
   "mp4box": true,
   "faad": null,
   "skip": {
-   "faad": "faad2 reads no raw data block of a channel configuration 11 file.",
-   "faad_trace": "faad2 reads no raw data block of a channel configuration 11 file."
+   "faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).",
+   "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."
   }
  }
 }

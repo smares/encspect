@@ -1,0 +1,237 @@
+{
+ "description": "AAC LC 6.1 (channel configuration 11) with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 11 (C L R Ls Rs Cs LFE): the surround pair beside the back center is the side pair in both, so no finding (the lead's decision of 2026-12-19).",
+ "length": 1609,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   670
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   554
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   454
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   369
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   309
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   125
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   109
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/chnl",
+   500,
+   22
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   522,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   546,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   574,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   674,
+   24
+  ],
+  [
+   "mdat",
+   698,
+   911
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 7,
+   "channel_mode": "6.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   706,
+   22
+  ],
+  [
+   728,
+   61
+  ],
+  [
+   789,
+   58
+  ],
+  [
+   847,
+   55
+  ],
+  [
+   902,
+   52
+  ],
+  [
+   954,
+   49
+  ],
+  [
+   1003,
+   46
+  ],
+  [
+   1049,
+   43
+  ],
+  [
+   1092,
+   40
+  ],
+  [
+   1132,
+   36
+  ],
+  [
+   1168,
+   33
+  ],
+  [
+   1201,
+   30
+  ],
+  [
+   1231,
+   27
+  ],
+  [
+   1258,
+   24
+  ],
+  [
+   1282,
+   62
+  ],
+  [
+   1344,
+   59
+  ],
+  [
+   1403,
+   56
+  ],
+  [
+   1459,
+   53
+  ],
+  [
+   1512,
+   50
+  ],
+  [
+   1562,
+   47
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl": "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl/Omitted Channels": "0x0000000000000000"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).",
+   "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."
+  }
+ }
+}
