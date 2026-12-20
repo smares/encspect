@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 228.
-- With a manifest: 228, of which without a description: 0.
+- Fixtures: 229.
+- With a manifest: 229, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (221)
+## Origin not recorded (222)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -338,6 +338,9 @@ Back to the [index of the folders](../README.md).
 - [`mp4-dtsc.mp4`](mp4-dtsc.mp4): MP4; origin not recorded.
   - Six stereo core frames in MP4 with a dtsc sample entry and a ddts box that matches them.
   - Alongside: [manifest](mp4-dtsc.expected.json), [report](mp4-dtsc.report.json).
+- [`mp4-dtsc-xch-chan.mp4`](mp4-dtsc-xch-chan.mp4): MP4; origin not recorded.
+  - Four DTS-ES frames (3/2 core with an XCh extension for a back center, 6.0) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): both name the surround pair at the back, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).
+  - Alongside: [manifest](mp4-dtsc-xch-chan.expected.json), [report](mp4-dtsc-xch-chan.report.json).
 - [`mp4-sample-not-frame.mp4`](mp4-sample-not-frame.mp4): MP4; origin not recorded.
   - Six stereo core frames in MP4, the first sample followed by eight bytes that are no frame.
   - Alongside: [manifest](mp4-sample-not-frame.expected.json), [report](mp4-sample-not-frame.report.json).

@@ -643,6 +643,17 @@ def build_mp4():
             [stream("DTS", 48000, STEREO, "2/0", 6 * 512)], [], fmt="MP4", boxes=boxes,
             fields={"MP4/moov/trak/mdia/minf/stbl/stsd/dtsc/ddts/Core Size": "512 bytes"},
             crosscheck=cc(libdca=False, skip=skip))
+    # DTS-ES (a 3/2 core with an XCh extension for the back center) with a chan atom of the Core Audio tag EAC_6_0_A (L C R Ls Rs Cs): this project names the surround pair of
+    # such a tag at the back (only AAC_6_0, AAC_6_1 and WAVE_6_1 name it side), as the stream's, so the two agree and there is no finding.
+    xch_frames = [m.core_frame(size=1024, amode=9, nch=5, ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], subs=[30] * 5, vqsub=[31] * 5, joinx=[0] * 5,
+                               thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)]) for _ in range(4)]
+    entry = mp4.mp4a(6, 48000, mp4.box("ddts", m.ddts(48000, 768000, 768000, duration=0, construction=2, core_layout=9, core_size=1024, layout=0x000F)), mp4.chan((155 << 16) | 6), format=b"dtsc")
+    track = mp4.Track(1, xch_frames, 48000, 6, entry, durations=[512] * len(xch_frames))
+    data, boxes, chunks = mp4.movie([track])
+    fixture("mp4-dtsc-xch-chan", ".mp4", "Four DTS-ES frames (3/2 core with an XCh extension for a back center, 6.0) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): "
+            "both name the surround pair at the back, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).", data, sample_rows(track, chunks),
+            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512)], [], fmt="MP4", boxes=[[p_, o, s_] for p_, o, s_ in boxes],
+            crosscheck=cc(libdca=False, skip=skip))
     data, boxes, rows_ = movie(m.ddts(96000, 1000000, 500000, depth=16, duration=1, construction=5, core_lfe=1, core_layout=9, core_size=700, reserved=3))
     fixture("mp4-ddts-differs", ".mp4", "Six stereo core frames in MP4 whose ddts box gives 96 kHz, another frame duration, stream construction, LFE flag, layout and size, and sets reserved bits.",
             data, rows_, [stream("DTS", 48000, STEREO, "2/0", 6 * 512)],

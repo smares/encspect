@@ -1,0 +1,169 @@
+{
+ "description": "Four DTS-ES frames (3/2 core with an XCh extension for a back center, 6.0) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): both name the surround pair at the back, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).",
+ "length": 4713,
+ "format": "MP4",
+ "frames": [
+  [
+   617,
+   1024
+  ],
+  [
+   1641,
+   1024
+  ],
+  [
+   2665,
+   1024
+  ],
+  [
+   3689,
+   1024
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS only."
+  }
+ },
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   581
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   465
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   365
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   280
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   220
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsc",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsc/ddts",
+   449,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsc/chan",
+   477,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   589,
+   20
+  ],
+  [
+   "mdat",
+   609,
+   4104
+  ]
+ ]
+}

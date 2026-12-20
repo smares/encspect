@@ -19,8 +19,11 @@ public static class CoreAudioLayouts
 
     public const uint UnknownLayout = 0xFFFF;
 
-    // kAudioChannelLayoutTag_WAVE_6_1, "L R C LFE Cs Ls Rs": the order of the WAVE channel mask, where the pair after the back center is the side pair.
-    private const uint Wave61 = 188;
+    // The tags whose Ls and Rs are the side pair beside the back center: AAC_6_0 and AAC_6_1 (141 and 142, "C L R Ls Rs Cs" and "C L R Ls Rs Cs LFE", the layouts of AAC's channel
+    // configuration 11, whose pair AAC names side left and side right as in configuration 12, the lead's decision of 2026-12-19) and WAVE_6_1 (188, "L R C LFE Cs Ls Rs"), whose
+    // order is that of the WAVE channel mask, where the pair after the back center is the side pair. The other tags with a pair beside Cs (Hexagonal, which the CAF specification
+    // describes as "rear left, rear right", MPEG_6_1_A, the E-AC-3 and DTS ones) keep it at the back until the project names it side everywhere.
+    private static readonly HashSet<uint> SideSurroundTags = [141, 142, 188];
 
     // Core Audio's layout tags (CoreAudioBaseTypes.h, AudioChannelLayoutTag) by their upper 16 bits,
     // with the channels in Apple's abbreviations, in order. Tags whose channels are not speakers
@@ -132,7 +135,7 @@ public static class CoreAudioLayouts
         UseChannelBitmap => FromBitmap(bitmap),
         _ when (tag >> 16) is DiscreteInOrder or UnknownLayout => ChannelLayouts.Discrete((int)(tag & 0xFFFF)),
         _ when LayoutTags.TryGetValue(tag >> 16, out (string Name, string Channels) known) && known.Channels.Split(' ').Length == (tag & 0xFFFF) =>
-            FromAbbreviations(known.Channels.Split(' '), (tag >> 16) == Wave61),
+            FromAbbreviations(known.Channels.Split(' '), SideSurroundTags.Contains(tag >> 16)),
         _ => null,
     };
 
@@ -146,8 +149,7 @@ public static class CoreAudioLayouts
     };
 
     // Ls and Rs are the back pair, unless the layout also has the rear pair Rls and Rrs, which
-    // makes them the side pair, or the layout is the WAVE one that names them in the order of the WAVE mask after the back center
-    // (areSurroundsSide). Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
+    // makes them the side pair, or the layout is one of SideSurroundTags (areSurroundsSide). Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
     public static IReadOnlyList<Speaker> FromAbbreviations(string[] channels, bool areSurroundsSide = false)
     {
         bool hasRear = areSurroundsSide || channels.Contains("Rls");

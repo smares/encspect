@@ -709,12 +709,12 @@ def faac_style_fixtures():
 
 
 def mp4_fixture(name, description, config, rate, channels, units, codec, out_rate, out_channels, mode, fields, findings, faad, ffprobe_profile=None,
-                ffprobe_channels=None):
+                ffprobe_channels=None, layout=None):
     entry = mp4a(channels, rate, esds(0x40, config, 0, 0))
     track = Track(1, units, rate, channels, entry, chunk=6)
     data, records, offsets = movie([track])
     from make_mp4_fixtures import boxes_of, unit_list
-    entry = stream(codec, out_rate, out_channels, mode, len(units) * (2048 if out_rate != rate else 1024))
+    entry = stream(codec, out_rate, out_channels, mode, len(units) * (2048 if out_rate != rate else 1024), layout=layout)
     if ffprobe_profile:
         entry["ffprobe_profile"] = ffprobe_profile
     if ffprobe_channels:
@@ -729,9 +729,38 @@ def mp4_fixture(name, description, config, rate, channels, units, codec, out_rat
 FAAD_PS_ABSENT = {"label": "HE AAC", "channels": 2, "rate": 44100}
 
 
+def channel_configuration_11():
+    """AAC LC in an MP4 file whose AudioSpecificConfig states channel configuration 11 (6.1, ISO/IEC 14496-3 Table 1.23 as amended): a single channel element (center), two
+    channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 degrees is
+    named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19; FFmpeg and MediaInfo name it back)."""
+    blocks = []
+    for i in range(6):
+        elements = [M.Element(M.SCE, ics=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 10)]], gain=140, seed=i))]
+        for k in (1, 2):
+            elements.append(M.Element(M.CPE, ics=(channel(M.ONLY_LONG, 1, [[(9, 4), (3, 10)]], gain=140, seed=i + 20 * k),
+                                                  channel(M.ONLY_LONG, 1, [[(9, 4), (1, 10)]], gain=140, seed=i + 20 * k + 10)), common=True, mask=0))
+        elements.append(M.Element(M.SCE, ics=channel(M.ONLY_LONG, 0, [[(9, 4), (3, 10)]], gain=140, seed=i + 70)))
+        elements.append(M.Element(M.LFE, ics=channel(M.ONLY_LONG, 0, [[(11, 3)]], gain=140, seed=i + 80)))
+        blocks.append(M.raw_data_block(elements, rate_index=rate_index(RATE)))
+    layout = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+    name, data, man = mp4_fixture(
+        "channel-configuration-11",
+        "AAC LC at 44100 Hz in an MP4 file whose AudioSpecificConfig states channel configuration 11 (6.1, ISO/IEC 14496-3 Table 1.23 as amended): a single channel element "
+        "(center), two channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 "
+        "degrees is named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19); FFmpeg and MediaInfo name it back.",
+        asc(2, RATE, 11), RATE, 7, [b for b, _ in blocks], "AAC LC", RATE, 7, "6.1", {}, [], {"label": "LC AAC", "channels": 7, "rate": RATE}, layout=layout)
+    # FFmpeg's decoder names configuration 11's surround pair back left and back right ("6.1(back)"); the analyzer names it side left and side right, as it names
+    # configuration 12's (Table 1.23 and ISO/IEC 23091-3's positions; the lead's decision of 2026-12-19), so the manifest states what ffprobe reports.
+    man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
+    man["crosscheck"]["faad"] = None
+    man["crosscheck"]["skip"] = {"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
+                                 "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}
+    return name, data, man
+
+
 def mp4_fixtures():
     stats = "MP4/mdat/Track 1 Samples/AAC/Statistics"
-    out = []
+    out = [channel_configuration_11()]
     units = [b for b, _ in sbr_units(12, "stereo", env_start=12, alike=True)]
     out.append(mp4_fixture(
         "implicit-sbr", "AAC LC at 22050 Hz in its configuration, whose access units carry SBR data in fill elements: HE-AAC, signaled only "

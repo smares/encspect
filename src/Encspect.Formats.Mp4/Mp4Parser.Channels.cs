@@ -222,11 +222,11 @@ public sealed partial class Mp4Parser
     internal static IReadOnlyList<Speaker> FromLabels(List<uint> labels) => CoreAudioLayouts.FromLabels(labels);
 
     // ISO/IEC 23091-3 positions: the surround pair (4 and 5) is the back pair, unless the rear
-    // pair (8 and 9) is also present, which makes it the side pair; positions the report names no
+    // pair (8 and 9) or the rear center (10) is also present, which makes it the side pair; positions the report names no
     // speaker for are discrete.
     internal static IReadOnlyList<Speaker> FromPositions(IReadOnlyList<int> positions)
     {
-        bool hasRear = positions.Contains(8) || positions.Contains(9);
+        bool hasRear = (positions.Contains(8) || positions.Contains(9) || positions.Contains(10)) && !positions.Any(p => p is >= 11 and <= 14);
         return [.. positions.Select(p => p switch
         {
             0 => Speaker.FrontLeft,

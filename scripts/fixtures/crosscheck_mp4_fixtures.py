@@ -18,7 +18,8 @@ For every fixture in tests/fixtures/mp4, tests/fixtures/aac/adts and tests/fixtu
   has named the stream from its SBR data, so those record "LC".
   ffprobe's channel layout must feed the speakers of the stream's "channel_layout", in any order
   (channel_layouts.py), where ffprobe's channels are the manifest's: ffmpeg's decoder gives an AAC
-  stream the layout its configuration states, whatever a chan or chnl box says.
+  stream the layout its configuration states, whatever a chan or chnl box says. Where the manifest has "ffprobe_channel_layout" (channel configuration 11,
+  whose surround pair ffmpeg names back where the analyzer names it side), ffprobe's layout is compared with that instead.
 - "ffprobe_packets": false where ffmpeg's parser does not list the samples as packets (ciphertext that an AC-3, DTS or MPEG audio parser merges until it finds
   a sync word); then only the streams are compared. Where a manifest has "samples" (the protected track's samples, as offset and size, since the analyzer
   reads no frames of them), those are the packets ffprobe must list.
@@ -975,8 +976,8 @@ def main():
                     rate = expected.get("ffprobe_sample_rate", expected["sample_rate"])
                     if int(actual.get("sample_rate", 0)) != rate or int(actual.get("channels", 0)) != channels:
                         problems.append(f"ffprobe: {actual.get('sample_rate')} Hz, {actual.get('channels')} channels; expected {rate} Hz, {channels}")
-                    if "ffprobe_channels" not in expected and channel_layouts.same_speakers(actual.get("channel_layout"), expected["channel_layout"]) is not True:
-                        problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected['channel_layout']}")
+                    if "ffprobe_channels" not in expected and channel_layouts.same_speakers(actual.get("channel_layout"), expected.get("ffprobe_channel_layout", expected["channel_layout"])) is not True:
+                        problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected.get('ffprobe_channel_layout', expected['channel_layout'])}")
                     if "ffprobe_profile" in expected and actual.get("profile") != expected["ffprobe_profile"]:
                         problems.append(f"ffprobe's profile {actual.get('profile')}, expected {expected['ffprobe_profile']}")
             if (encryption := check.get("encryption", {})).get("ffprobe") is not None:

@@ -271,7 +271,7 @@
    "rate": 44100
   },
   "skip": {
-   "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."
+   "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."
   }
  }
 }

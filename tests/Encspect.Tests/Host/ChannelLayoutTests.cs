@@ -58,13 +58,24 @@ public class ChannelLayoutTests
     [InlineData(5, new[] { C, L, R, Bl, Br })]
     [InlineData(6, new[] { C, L, R, Bl, Br, Lfe })]
     [InlineData(7, new[] { C, Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, L, R, Bl, Br, Lfe })]
-    [InlineData(11, new[] { C, L, R, Bl, Br, Bc, Lfe })]
+    [InlineData(11, new[] { C, L, R, Sl, Sr, Bc, Lfe })]
     [InlineData(12, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe })]
     [InlineData(14, new[] { C, L, R, Bl, Br, Lfe, Speaker.TopFrontLeft, Speaker.TopFrontRight })]
     public void AacChannelConfigurations(int configuration, Speaker[] expected)
     {
         Assert.Equal(expected, AacTables.Layout(configuration));
         Assert.Equal(AacTables.Channels(configuration), expected.Length);
+    }
+
+    // The 110-degree pair is the side pair beside the rear center, as in configuration 12.
+    [Fact]
+    public void UsacPositionsNameTheSurroundPairBesideTheRearCenterSide()
+    {
+        Assert.Equal(AacTables.Layout(11), AacTables.UsacPositions([2, 0, 1, 4, 5, 10, 3]));
+        Assert.Equal(AacTables.Layout(5), AacTables.UsacPositions([2, 0, 1, 4, 5]));
+        // Side direct speakers (11 to 14) already hold the side names: the surround pair stays at the back, so no speaker is named twice.
+        Assert.Equal([C, L, R, Bl, Br, Bc, Sl, Sr], AacTables.UsacPositions([2, 0, 1, 4, 5, 10, 11, 12]));
+        Assert.Equal([C, L, R, Bl, Br, Bc, Sl, Sr], Mp4Parser.FromPositions([2, 0, 1, 4, 5, 10, 11, 12]));
     }
 
     [Fact]
@@ -159,7 +170,12 @@ public class ChannelLayoutTests
     {
         Assert.Equal([L, R, Bl, Br, C, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((111U << 16) | 8, 0, null));
         Assert.Equal([L, R, C, Lfe, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((188U << 16) | 7, 0, null));
+        // AAC_6_0, AAC_6_1 and WAVE_6_1 name the pair beside the back center side, as AAC's configuration 11 (the lead, 2026-12-19); the other tags keep it at the back.
         Assert.Equal([L, R, C, Lfe, Bl, Br, Bc], Encspect.Core.CoreAudioLayouts.Of((125U << 16) | 7, 0, null));
+        Assert.Equal([C, L, R, Sl, Sr, Bc], Encspect.Core.CoreAudioLayouts.Of((141U << 16) | 6, 0, null));
+        Assert.Equal([C, L, R, Sl, Sr, Bc, Lfe], Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
+        Assert.Equal(AacTables.Layout(11), Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
+        Assert.Equal([L, R, Bl, Br, C, Bc], Encspect.Core.CoreAudioLayouts.Of((110U << 16) | 6, 0, null));
     }
 
     // ISO/IEC 23091-3 speaker positions, as the chnl box lists them.

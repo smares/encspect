@@ -91,7 +91,7 @@ def fill(bits, count):
 
 
 def raw_data_block(layout, padding=0, zero_bands=0):
-    """layout: "mono", "stereo", "5.1" (SCE, CPE, CPE, LFE) or "7.1" (SCE, CPE, CPE, CPE, LFE). padding: fill bytes after the channels."""
+    """layout: "mono", "stereo", "5.1" (SCE, CPE, CPE, LFE), "6.1" (SCE, CPE, CPE, SCE, LFE) or "7.1" (SCE, CPE, CPE, CPE, LFE). padding: fill bytes after the channels."""
     bits = Bits()
     if layout == "mono":
         sce(bits, zero_bands=zero_bands)
@@ -101,6 +101,12 @@ def raw_data_block(layout, padding=0, zero_bands=0):
         sce(bits)
         cpe(bits, 0)
         cpe(bits, 1)
+        sce(bits, element=3)
+    elif layout == "6.1":
+        sce(bits)
+        cpe(bits, 0)
+        cpe(bits, 1)
+        sce(bits, tag=1)
         sce(bits, element=3)
     elif layout == "7.1":
         sce(bits)

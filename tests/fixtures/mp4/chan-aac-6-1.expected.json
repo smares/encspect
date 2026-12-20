@@ -1,0 +1,246 @@
+{
+ "description": "AAC LC 6.1 (channel configuration 11: C L R Ls Rs Cs LFE) with a chan atom whose layout tag is AAC_6_1 (C L R Ls Rs Cs LFE), Core Audio's tag for the configuration: both name the surround pair beside the back center side left and side right, so they agree (the lead's decision of 2026-12-19).",
+ "length": 1611,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   672
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   556
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   456
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   371
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   311
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   127
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   111
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/chan",
+   500,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   524,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   548,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   576,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   676,
+   24
+  ],
+  [
+   "mdat",
+   700,
+   911
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 7,
+   "channel_mode": "6.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 20480,
+   "is_vbr": true,
+   "ffprobe_channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center",
+    "LFE"
+   ]
+  }
+ ],
+ "units": [
+  [
+   708,
+   22
+  ],
+  [
+   730,
+   61
+  ],
+  [
+   791,
+   58
+  ],
+  [
+   849,
+   55
+  ],
+  [
+   904,
+   52
+  ],
+  [
+   956,
+   49
+  ],
+  [
+   1005,
+   46
+  ],
+  [
+   1051,
+   43
+  ],
+  [
+   1094,
+   40
+  ],
+  [
+   1134,
+   36
+  ],
+  [
+   1170,
+   33
+  ],
+  [
+   1203,
+   30
+  ],
+  [
+   1233,
+   27
+  ],
+  [
+   1260,
+   24
+  ],
+  [
+   1284,
+   62
+  ],
+  [
+   1346,
+   59
+  ],
+  [
+   1405,
+   56
+  ],
+  [
+   1461,
+   53
+  ],
+  [
+   1514,
+   50
+  ],
+  [
+   1564,
+   47
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chan": "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
+   "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."
+  }
+ }
+}
