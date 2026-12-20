@@ -100,7 +100,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).
 - [`built-aifc-in24-enda-0100.aifc`](built-aifc-in24-enda-0100.aifc): AIFF-C; hand-built.
   - An AIFF-C in24 file whose wave chunk holds an enda atom of 0x0100, neither 0 nor 1: aiff.wave-atom-invalid, and the samples are read as big-endian (only 1 is little-endian).
-  - Alongside: [manifest](built-aifc-in24-enda-0100.expected.json).
+  - Alongside: [manifest](built-aifc-in24-enda-0100.expected.json), [report](built-aifc-in24-enda-0100.report.json), [decode golden](built-aifc-in24-enda-0100.decode.json).
 - [`built-aifc-in24-enda-big.aifc`](built-aifc-in24-enda-big.aifc): AIFF-C; hand-built.
   - An AIFF-C in24 file with a wave chunk whose enda atom is 0: the samples stay big-endian.
   - Alongside: [manifest](built-aifc-in24-enda-big.expected.json), [report](built-aifc-in24-enda-big.report.json), [decode golden](built-aifc-in24-enda-big.decode.json).
