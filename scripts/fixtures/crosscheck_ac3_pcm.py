@@ -216,6 +216,7 @@ NOT_LIBA52 = {
 # unlisted file of several, fails the run.
 MULTIPLE_STREAMS = {
     "stream-changes.ac3": "two 2/0 frames, two mono frames and two 2/0 frames: the configuration changes twice and each run is its own stream",
+    "zero-bytes-before-configuration-change.ac3": "2/0 frames, then one zero byte, then mono frames at the same sample rate: the configuration changes once and each run is its own stream",
     "zero-bytes-before-stream-change.ac3": "48 kHz frames, then one zero byte, then 44.1 kHz frames: the sample rate changes once and each run is its own stream",
 }
 

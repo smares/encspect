@@ -483,6 +483,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "zero-bytes-eac3": dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES),
     "zero-bytes-before-stream-change": {"sample rate": "observed with MediaInfo 26.01: it reports one sample rate for the file, 44100, where the analyzer reports two streams, at 48000 Hz and at 44100 Hz",
                                         **dict.fromkeys(["samples", "duration", "stream size"], ZERO_BYTES)},
+    "zero-bytes-before-configuration-change": dict.fromkeys(["samples", "duration"], "observed with MediaInfo 26.01: it describes the whole file as one stream and counts all ten frames (15360 samples), where the analyzer's first stream is the first five 2/0 frames"),
     "cut-frame": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "truncated": dict.fromkeys(["frames", "samples", "duration", "stream size"], COMPLETE_FRAMES),
     "junk-adts-in-frames": dict.fromkeys(["samples", "duration", "stream size"], LEADING_JUNK),
