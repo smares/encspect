@@ -363,7 +363,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json), [decode golden](zero-bytes-after-every-frame.decode.json).
 - [`zero-bytes-before-configuration-change.ac3`](zero-bytes-before-configuration-change.ac3): AC-3; origin not recorded.
   - Five 2/0 frames, one zero byte, then five mono frames at the same sample rate. The frames on both sides are not one stream, so the zero byte is a gap, not a place inside a stream: the report splits streams on the channel mode as well as on the sample rate.
-  - Alongside: [manifest](zero-bytes-before-configuration-change.expected.json).
+  - Alongside: [manifest](zero-bytes-before-configuration-change.expected.json), [report](zero-bytes-before-configuration-change.report.json), [decode golden](zero-bytes-before-configuration-change.decode.json).
 - [`zero-bytes-before-stream-change.ac3`](zero-bytes-before-stream-change.ac3): AC-3; origin not recorded.
   - Five 2/0 frames at 48000 Hz, one zero byte, then five 2/0 frames at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
   - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json), [decode golden](zero-bytes-before-stream-change.decode.json).

@@ -685,7 +685,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](zero-bytes-after-padding.expected.json), [report](zero-bytes-after-padding.report.json).
 - [`zero-bytes-before-extension-substream.dts`](zero-bytes-before-extension-substream.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and an extension substream, a fourth whose core frame and substream have one zero byte between them, then three more units. A zero byte inside a unit is a gap, not a place inside a stream: the core frame and the substream are then two units of two streams, not one.
-  - Alongside: [manifest](zero-bytes-before-extension-substream.expected.json).
+  - Alongside: [manifest](zero-bytes-before-extension-substream.expected.json), [report](zero-bytes-before-extension-substream.report.json).
 - [`zero-bytes-before-stream-change.dts`](zero-bytes-before-stream-change.dts): DTS; origin not recorded.
   - Five stereo core frames at 48000 Hz, one zero byte, then five at 44100 Hz. Zero bytes between frames of one stream do not break it, but these lie between two streams: they are a gap, not a place inside a stream.
   - Alongside: [manifest](zero-bytes-before-stream-change.expected.json), [report](zero-bytes-before-stream-change.report.json).
