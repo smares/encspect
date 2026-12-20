@@ -493,7 +493,7 @@ public sealed partial class MpegAudioParser
                     break;
                 case SbrReason.BeforeHeader when !scan.IsGated:
                     state.Findings.Add(Severity.Info, "mpeg-audio.mp3pro-before-header", Node(), count =>
-                        $"{Frames(count, "has", "have")} an mp3PRO element before the first accepted header, which decoders cannot apply, the first at {state.Findings.At(where)}; their output is withheld.");
+                        $"{Frames(count, "has", "have")} an mp3PRO element before the first accepted header, which decoders cannot apply, the first at {state.Findings.At(where)}; their output is the core upsampled, left out of the measurements.");
                     break;
             }
 

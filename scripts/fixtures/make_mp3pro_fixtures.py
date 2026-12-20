@@ -450,13 +450,14 @@ def make_before_header():
             },
             "encoder": base["encoder"],
             "ffprobe_packets": [[o, n] for o, n in audio],
-            # The VBRI header frame's counts are the source's, so a cut file differs from them.
-            "findings": sorted({"mpeg-audio.mp3pro", *[f"mpeg-audio.mp3pro-{c}" for c in case["codes"]], *(["mpeg-audio.vbr-byte-count-mismatch", "mpeg-audio.vbr-frame-count-mismatch"] if has_info else [])}),
+            "findings": sorted({"mpeg-audio.mp3pro", *[f"mpeg-audio.mp3pro-{c}" for c in case["codes"]]}),
             "statistics": stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos)),
             "detected_encoder": base["detected_encoder"],
         }
         if "vbr_header_fields" in base:
             manifest["vbr_header_fields"] = base["vbr_header_fields"]
+            # The VBRI header frame's counts are the source's, so a cut file differs from them.
+            manifest["vbr_findings"] = [{"code": "mpeg-audio.vbr-frame-count-mismatch", "contains": "0x0"}, {"code": "mpeg-audio.vbr-byte-count-mismatch", "contains": "0x0"}]
         manifest["enhancement"] = "mp3PRO"
         write("derived-musicmatch10-mp3pro-44k-" + case["name"], bytes(data), manifest)
 

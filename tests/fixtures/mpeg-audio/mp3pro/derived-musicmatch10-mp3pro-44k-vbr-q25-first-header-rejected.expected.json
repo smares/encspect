@@ -340,9 +340,7 @@
  "findings": [
   "mpeg-audio.mp3pro",
   "mpeg-audio.mp3pro-decoded-as-core",
-  "mpeg-audio.mp3pro-header-rejected",
-  "mpeg-audio.vbr-byte-count-mismatch",
-  "mpeg-audio.vbr-frame-count-mismatch"
+  "mpeg-audio.mp3pro-header-rejected"
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
@@ -396,5 +394,15 @@
   "VBRI/TOC Entry Size": "2 bytes",
   "VBRI/Frames Per TOC Entry": "1"
  },
+ "vbr_findings": [
+  {
+   "code": "mpeg-audio.vbr-frame-count-mismatch",
+   "contains": "0x0"
+  },
+  {
+   "code": "mpeg-audio.vbr-byte-count-mismatch",
+   "contains": "0x0"
+  }
+ ],
  "enhancement": "mp3PRO"
 }
