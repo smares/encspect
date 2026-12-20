@@ -25,7 +25,9 @@ ADDRESSES = ["https://www.etsi.org/deliver/etsi_ts/102100_102199/102114/01.06.01
 
 ATSC_NAME = "atsc_a103_2014.pdf"
 ATSC_SHA256 = "a03955b05ca5131c58dd7633e3c10ad23c6510c51e517d3e1953ea353b211d80"
-ATSC_ADDRESSES = ["https://www.atsc.org/wp-content/uploads/2015/03/Non-Real-Time-Content-Delivery.pdf"]
+ATSC_URL = "https://www.atsc.org/wp-content/uploads/2015/03/Non-Real-Time-Content-Delivery.pdf"
+# atsc.org answers automated clients with a bot-block page (2026-12-20), so a Wayback copy is the second address.
+ATSC_ADDRESSES = [ATSC_URL, downloads.archived(ATSC_URL, "2016")]
 
 
 def fetch(directory):
