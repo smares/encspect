@@ -753,8 +753,8 @@ def channel_configuration_11():
     # configuration 12's (Table 1.23 and ISO/IEC 23091-3's positions; the lead's decision of 2026-12-19), so the manifest states what ffprobe reports.
     man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
     man["crosscheck"]["faad"] = None
-    man["crosscheck"]["skip"] = {"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).",
-                                 "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}
+    man["crosscheck"]["skip"] = {"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
+                                 "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}
     return name, data, man
 
 

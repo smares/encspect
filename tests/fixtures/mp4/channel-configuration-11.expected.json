@@ -176,8 +176,8 @@
   "decode": true,
   "faad": null,
   "skip": {
-   "faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).",
-   "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."
+   "faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).",
+   "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."
   }
  }
 }

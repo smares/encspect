@@ -230,7 +230,7 @@ def channel_layouts():
               extra=[chan(TAG_AAC_6_1)], ffprobe_layout=FFPROBE_6_1,
               fields={CHAN: "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
                       ASC + "/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"},
-              skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}),
+              skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
         plain("chnl-defined", "AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits "
               "no channel.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6)],
               fields={CHNL: AAC_5_1, CHNL + "/Defined Layout": "6 (" + AAC_5_1 + ")", CHNL + "/Omitted Channels": "0x0000000000000000"},
@@ -239,12 +239,12 @@ def channel_layouts():
               "the surround pair beside the back center is the side pair in both, so no finding (the lead's decision of 2026-12-19).",
               asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(defined=11)], ffprobe_layout=FFPROBE_6_1,
               fields={CHNL: AAC_6_1, CHNL + "/Omitted Channels": "0x0000000000000000"},
-              skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}),
+              skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
         plain("chnl-positions-6-1", "AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, "
               "right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.",
               asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(positions=(2, 0, 1, 4, 5, 10, 3), objects=0)], ffprobe_layout=FFPROBE_6_1,
               fields={CHNL: AAC_6_1},
-              skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."}),
+              skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."}),
         plain("chnl-omitted", "AAC LC 5.1 with a chnl box that gives ChannelConfiguration 6 but omits its sixth channel, the LFE: 5.0 "
               "against the configuration's 5.1, a warning.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), extra=[chnl(defined=6, omitted=1 << 5)],
               findings=[[DIFFERS, "states 5.0 (front center, front left, front right, back left, back right)"]],
