@@ -749,13 +749,21 @@ def raw_data_block(elements, object_type=2, rate_index=4, sbr_rate=None, short_f
                 if is_pair:
                     w.put(left, 1).put(right, 1)
                     lists += 1 if left and right else 0
-            w.put(f.get("domain", 0), 1).put(0, 1).put(0, 2)
+            w.put(f.get("domain", 0), 1).put(f.get("sign", 0), 1).put(f.get("scale", 0), 2)
             ics = f["ics"]
             individual_channel_stream(w, ics, object_type, rate_index, False, short_frame)
-            for _ in range(1, lists):
+            # gains: per list after the first, an int (common_gain_element, in scalefactor deltas around 0) or, in a dependently switched element,
+            # the list of the differences of its coded bands in order
+            gains = f.get("gains", [0] * (lists - 1))
+            for gain in gains[:lists - 1]:
+                common = isinstance(gain, int)
                 if not f.get("independent", 0):
-                    w.put(1, 1)                      # common_gain_element_present
-                w.code(T.SCALEFACTOR, 60)
+                    w.put(1 if common else 0, 1)    # common_gain_element_present
+                if common:
+                    w.code(T.SCALEFACTOR, 60 + gain)
+                else:
+                    for difference in gain:
+                        w.code(T.SCALEFACTOR, 60 + difference)
         elif element.kind == DSE:
             data = f["data"]
             w.put(DSE, 3).put(f.get("tag", 0), 4).put(1 if f.get("aligned") else 0, 1)

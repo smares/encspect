@@ -500,6 +500,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("main-prediction-every-band", "adts/main-prediction-reset-cycle.aac"),
             ("ltp-both-channels", "adts/ltp-lags.aac"),
             ("ltp-tns-noise", "adts/ltp-tns-noise.aac"),
+            ("coupling-dependent", "adts/coupling-dependent-before-tns-pce.aac"),
+            ("coupling-independent", "adts/coupling-independent-pce.aac"),
+            ("coupling-targets", "adts/coupling-targets-pce.aac"),
         })
         {
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.Repeated(file)));
@@ -538,6 +541,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("er-ltp-pair-all-tools", "er-ltp-pair-all-tools.m4a"),
             ("er-ld-512-pair-all-tools", "er-ld-512-pair-all-tools.m4a"),
             ("er-ld-480-all-tools", "er-ld-480-all-tools.m4a"),
+            ("he-downsampled", "sbr-downsampled.m4a"),
             ("eld", "eld.m4a"),
             ("eld-sbr-stereo", "eld-sbr-stereo.m4a"),
             ("eld-sbr-480", "eld-sbr-mono-480.m4a"),

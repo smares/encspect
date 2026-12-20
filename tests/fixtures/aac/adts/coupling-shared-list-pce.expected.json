@@ -1,0 +1,50 @@
+{
+ "description": "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.",
+ "length": 583,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 3,
+   "channel_mode": "3 channels",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   145
+  ],
+  [
+   145,
+   147
+  ],
+  [
+   292,
+   146
+  ],
+  [
+   438,
+   145
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 is built without coupling and stops at the element.",
+   "faad_trace": "faad2 is built without coupling and stops at the element."
+  }
+ }
+}

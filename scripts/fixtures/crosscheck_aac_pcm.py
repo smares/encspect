@@ -135,7 +135,9 @@ LIBXAAC_ORDER = ("the order of the tools: libxaac generates noise after intensit
                  "Figure 4.2 and 4.6.8.2.3 scale the noise (FFmpeg's decoder gives the second channel the noise too; OxideAV's follows libxaac); block 0 differs by the first block's window shape (4.6.11.3.2)")
 LIBXAAC_SBR_SPARSE = ("SBR data in blocks after the first of an AAC LC stream, as for FFmpeg's decoder (DIFFERENCES): the analyzer stays at the core rate (the first block decides, aac.sbr-data-sparse) and writes "
                       "10,240 samples a channel, where libxaac writes {} and its samples differ from the analyzer's after the first blocks; the cause is not established")
+LX_COUPLING = "a coupling channel element, which libxaac's test decoder does not take as the standard gives it: it writes no sample for the dependently switched files (FFmpeg's decoder and the analyzer agree to 2e-7) and 1,270 LSB RMS different for the independently switched one"
 LIBXAAC_DIFFERENCES = {
+    "coupling-independent-pce.aac": (LX_COUPLING, [1, 2, 3, 4, 5], 7500),
     "faac-1.31.1-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.31.1.m4a": (LIBXAAC_ORDER, [0, 1], 340),
     "faac-1.40-adts.aac": (LIBXAAC_ORDER, [0, 1], 340),
@@ -296,6 +298,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
                                   "ffmpeg-main-no-noise.aac", "ffmpeg-main.aac")},
@@ -311,7 +314,10 @@ LIBXAAC_NOTHING = {
 # differ too, since FFmpeg reads such a block its own way.
 # Files whose output FFmpeg's decoder differs from the analyzer's, with the reason. The analyzer follows libxaac (docs/design/lossy-decoders.md, decision 1); the differences are
 # in what the specification leaves to the decoder and the hand-built files exercise.
+
 DIFFERENCES = {
+    "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
+    "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
                                "analyzer's output is stable and follows the standard's N = 1,920 formulas (4.6.7.3)"),
     "elements-order-changes.aac": ("samples", "the only block both decoders output is the first: every later one changes the order of the elements and is withheld (aac.layout-changed); the first block's left half takes its own Kaiser-Bessel derived shape (4.6.11.3.2), where FFmpeg starts with the sine window, as in FIRST_BLOCK_KBD, so it differs in that block alone"),
@@ -402,6 +408,10 @@ def decode_ffmpeg(ffmpeg, path):
 # FFmpeg's channel order for more than two channels is the WAV one.
 WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "front left of center", "front right of center", "back center",
              "side left", "side right"]
+
+
+# The decoder's PCM carries no channel layout for a stream whose channels come from a program config element; these files' layout is the one their manifests state.
+PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac", "coupling-silent-target-pce.aac")}
 
 
 def to_ffmpeg_order(samples, layout):
@@ -762,12 +772,13 @@ def main(argv=None):
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or [""] * channels), reference, channels)
+            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name) or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
             # The manifest's samples are in the analyzer's order; compare_pcm.py takes the reference in the same order, so the reference is mapped back.
-            if channels > 2 and stream.get("channelLayout") and all(n in WAV_ORDER for n in stream["channelLayout"]):
-                order = sorted(range(channels), key=lambda c: WAV_ORDER.index(stream["channelLayout"][c]))
+            layout = stream.get("channelLayout") or PCE_LAYOUTS.get(path.name)
+            if channels > 2 and layout and all(n in WAV_ORDER for n in layout):
+                order = sorted(range(channels), key=lambda c: WAV_ORDER.index(layout[c]))
                 back = array.array("f", [0.0]) * len(reference)
                 for frame in range(len(reference) // channels):
                     for target, source in enumerate(order):

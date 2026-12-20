@@ -1,0 +1,4789 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "coupling-shared-list-pce.aac",
+    "root": {
+      "name": "File",
+      "value": "AAC",
+      "offset": 0,
+      "length": 583,
+      "children": [
+        {
+          "name": "ADTS",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 583,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 583,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Samples",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.09287981859410431,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 50.2154296875,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 145,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 147,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 49.95703125,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 50.64609375,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "32 to 63 kbps",
+                      "value": "4 frames (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Frames Signaling Variable Bitrate",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 4,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Elements",
+                  "value": 16,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "CPE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "CCE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "PCE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 12,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "12 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 12,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "12 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Window Shapes",
+                  "value": 12,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Sine",
+                      "value": "12 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Pairs",
+                  "value": 4,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Common Window",
+                      "value": "4 elements (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Mid/Side Masks",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 583,
+                      "children": [
+                        {
+                          "name": "None (0)",
+                          "value": "4 elements (100.0%)",
+                          "offset": 0,
+                          "length": 583
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Mid/Side Bands",
+                      "value": 0,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Intensity Stereo",
+                      "value": "0 elements (0.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 4,
+                  "unit": "channel pairs",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "4 channel pairs (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Noise Substitution",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Noise Bands",
+                      "value": 0,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "TNS",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "0 of 12 (0.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Pulse Data",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Codebooks",
+                  "value": 96,
+                  "unit": "bands",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Codebook 3",
+                      "value": "48 bands (50.0%)",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Codebook 11",
+                      "value": "48 bands (50.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Max SFB (Long Windows)",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "8",
+                      "value": "12 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Last Non-Zero Coefficient",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 689,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 583
+                    }
+                  ]
+                },
+                {
+                  "name": "Non-Zero Coefficients",
+                  "value": 345,
+                  "unit": "coefficients",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Escape-Coded Coefficients",
+                  "value": "59 coefficients (17.1%)",
+                  "offset": 0,
+                  "length": 583
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 0,
+                  "length": 583,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 0,
+                      "length": 583,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel 1",
+                      "offset": 0,
+                      "length": 583,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel 2",
+                      "offset": 0,
+                      "length": 583,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 583
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "145 bytes, 1 raw data block",
+              "offset": 0,
+              "length": 145,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 0,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "0 (defined in a program config element)",
+                  "offset": 2,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 145,
+                  "unit": "bytes",
+                  "offset": 3,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 5,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 6,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "PCE, SCE, CPE, CCE",
+                  "offset": 7,
+                  "length": 138,
+                  "children": [
+                    {
+                      "name": "PCE",
+                      "value": "program config element, 3 channels",
+                      "offset": 7,
+                      "length": 8,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "5 (PCE)",
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Object Type",
+                          "value": "1 (AAC LC)",
+                          "offset": 7,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 44100,
+                          "unit": "Hz",
+                          "offset": 8,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Front Channel Elements",
+                          "value": 2,
+                          "offset": 8,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Side Channel Elements",
+                          "value": 0,
+                          "offset": 9,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Back Channel Elements",
+                          "value": 0,
+                          "offset": 9,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "LFE Channel Elements",
+                          "value": 0,
+                          "offset": 10,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Associated Data Elements",
+                          "value": 0,
+                          "offset": 10,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Valid Coupling Channel Elements",
+                          "value": 1,
+                          "offset": 10,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasMonoMixdown",
+                          "value": false,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasStereoMixdown",
+                          "value": false,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasMatrixMixdown",
+                          "value": false,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "SCE 0",
+                          "offset": 11,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "CPE 0",
+                          "offset": 12,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Coupling Element",
+                          "value": "CCE 0",
+                          "offset": 12,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Comment Length",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 14,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 15,
+                      "length": 31,
+                      "bitOffset": 0,
+                      "bitLength": 244,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 15,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 15,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 15,
+                          "length": 31,
+                          "bitOffset": 7,
+                          "bitLength": 237,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 15,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 16,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 16,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 17,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 17,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 17,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 18,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 18,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 18,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 19,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 20,
+                              "length": 5,
+                              "bitOffset": 4,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 24,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 24,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 25,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 163,
+                              "unit": "bits",
+                              "offset": 25,
+                              "length": 21,
+                              "bitOffset": 1,
+                              "bitLength": 163
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CPE",
+                      "value": "channel pair element, tag 0",
+                      "offset": 45,
+                      "length": 61,
+                      "bitOffset": 4,
+                      "bitLength": 479,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "1 (CPE)",
+                          "offset": 45,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 45,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasCommonWindow",
+                          "value": true,
+                          "offset": 46,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "ICS Info",
+                          "kind": "SideInfo",
+                          "value": "only long, sine, max_sfb 8",
+                          "offset": 46,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 11,
+                          "children": [
+                            {
+                              "name": "ICS Reserved Bit",
+                              "value": 0,
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Window Sequence",
+                              "value": "0 (only long)",
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Window Shape",
+                              "value": "0 (sine)",
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Max SFB",
+                              "value": 8,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "HasPredictorData",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Mid/Side Mask Present",
+                          "value": "0 (no mid/side)",
+                          "offset": 47,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 0",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 48,
+                          "length": 30,
+                          "bitOffset": 1,
+                          "bitLength": 232,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 48,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 49,
+                              "length": 3,
+                              "bitOffset": 1,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 49,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 50,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 51,
+                              "length": 5,
+                              "bitOffset": 3,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 55,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 55,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 55,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 169,
+                              "unit": "bits",
+                              "offset": 56,
+                              "length": 22,
+                              "bitOffset": 0,
+                              "bitLength": 169
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 77,
+                          "length": 29,
+                          "bitOffset": 1,
+                          "bitLength": 226,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 77,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 78,
+                              "length": 3,
+                              "bitOffset": 1,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 78,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 79,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 80,
+                              "length": 5,
+                              "bitOffset": 3,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 84,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 84,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 84,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 163,
+                              "unit": "bits",
+                              "offset": 85,
+                              "length": 21,
+                              "bitOffset": 0,
+                              "bitLength": 163
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CCE",
+                      "value": "coupling channel element, tag 0",
+                      "offset": 105,
+                      "length": 39,
+                      "bitOffset": 3,
+                      "bitLength": 307,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "2 (CCE)",
+                          "offset": 105,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 105,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "IsIndependentlySwitched",
+                          "value": false,
+                          "offset": 106,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coupled Elements",
+                          "value": 2,
+                          "offset": 106,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Target",
+                          "value": "SCE 0",
+                          "offset": 106,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Target",
+                          "value": "CPE 0, no channel",
+                          "offset": 107,
+                          "length": 2,
+                          "bitOffset": 3,
+                          "bitLength": 7
+                        },
+                        {
+                          "name": "Coupling Domain",
+                          "value": "0 (before TNS)",
+                          "offset": 108,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Sign",
+                          "value": 1,
+                          "offset": 108,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Scale",
+                          "value": 1,
+                          "offset": 108,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 148",
+                          "offset": 108,
+                          "length": 32,
+                          "bitOffset": 6,
+                          "bitLength": 243,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 148,
+                              "offset": 108,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 109,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 109,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 109,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 110,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 110,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 111,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 111,
+                              "length": 3,
+                              "bitOffset": 1,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 111,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 112,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 113,
+                              "length": 5,
+                              "bitOffset": 3,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 117,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 117,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 117,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 169,
+                              "unit": "bits",
+                              "offset": 118,
+                              "length": 22,
+                              "bitOffset": 0,
+                              "bitLength": 169
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Gain Element Lists",
+                          "value": 1,
+                          "offset": 139,
+                          "length": 5,
+                          "bitOffset": 1,
+                          "bitLength": 37
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 143,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 143,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 7,
+                      "unit": "bits",
+                      "offset": 144,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "147 bytes, 1 raw data block",
+              "offset": 145,
+              "length": 147,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 145,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 146,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 146,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 146,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 147,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 147,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 147,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "0 (defined in a program config element)",
+                  "offset": 147,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 148,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 148,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 148,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 148,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 147,
+                  "unit": "bytes",
+                  "offset": 148,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 150,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 151,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "PCE, SCE, CPE, CCE",
+                  "offset": 152,
+                  "length": 140,
+                  "children": [
+                    {
+                      "name": "PCE",
+                      "value": "program config element, 3 channels",
+                      "offset": 152,
+                      "length": 8,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "5 (PCE)",
+                          "offset": 152,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 152,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Object Type",
+                          "value": "1 (AAC LC)",
+                          "offset": 152,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 44100,
+                          "unit": "Hz",
+                          "offset": 153,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Front Channel Elements",
+                          "value": 2,
+                          "offset": 153,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Side Channel Elements",
+                          "value": 0,
+                          "offset": 154,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Back Channel Elements",
+                          "value": 0,
+                          "offset": 154,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "LFE Channel Elements",
+                          "value": 0,
+                          "offset": 155,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Associated Data Elements",
+                          "value": 0,
+                          "offset": 155,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Valid Coupling Channel Elements",
+                          "value": 1,
+                          "offset": 155,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasMonoMixdown",
+                          "value": false,
+                          "offset": 156,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasStereoMixdown",
+                          "value": false,
+                          "offset": 156,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasMatrixMixdown",
+                          "value": false,
+                          "offset": 156,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "SCE 0",
+                          "offset": 156,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "CPE 0",
+                          "offset": 157,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Coupling Element",
+                          "value": "CCE 0",
+                          "offset": 157,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Comment Length",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 159,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 160,
+                      "length": 32,
+                      "bitOffset": 0,
+                      "bitLength": 254,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 160,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 160,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 160,
+                          "length": 32,
+                          "bitOffset": 7,
+                          "bitLength": 247,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 160,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 161,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 161,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 162,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 162,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 162,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 163,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 163,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 163,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 164,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 165,
+                              "length": 5,
+                              "bitOffset": 4,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 169,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 169,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 170,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 173,
+                              "unit": "bits",
+                              "offset": 170,
+                              "length": 22,
+                              "bitOffset": 1,
+                              "bitLength": 173
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CPE",
+                      "value": "channel pair element, tag 0",
+                      "offset": 191,
+                      "length": 62,
+                      "bitOffset": 6,
+                      "bitLength": 483,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "1 (CPE)",
+                          "offset": 191,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 192,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasCommonWindow",
+                          "value": true,
+                          "offset": 192,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "ICS Info",
+                          "kind": "SideInfo",
+                          "value": "only long, sine, max_sfb 8",
+                          "offset": 192,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 11,
+                          "children": [
+                            {
+                              "name": "ICS Reserved Bit",
+                              "value": 0,
+                              "offset": 192,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Window Sequence",
+                              "value": "0 (only long)",
+                              "offset": 192,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Window Shape",
+                              "value": "0 (sine)",
+                              "offset": 193,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Max SFB",
+                              "value": 8,
+                              "offset": 193,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "HasPredictorData",
+                              "value": false,
+                              "offset": 194,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Mid/Side Mask Present",
+                          "value": "0 (no mid/side)",
+                          "offset": 194,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 0",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 194,
+                          "length": 30,
+                          "bitOffset": 3,
+                          "bitLength": 236,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 194,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 195,
+                              "length": 3,
+                              "bitOffset": 3,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 195,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 196,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 197,
+                              "length": 5,
+                              "bitOffset": 5,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 201,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 202,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 202,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 173,
+                              "unit": "bits",
+                              "offset": 202,
+                              "length": 22,
+                              "bitOffset": 2,
+                              "bitLength": 173
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 223,
+                          "length": 30,
+                          "bitOffset": 7,
+                          "bitLength": 226,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 223,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 224,
+                              "length": 4,
+                              "bitOffset": 7,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 224,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 226,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 227,
+                              "length": 5,
+                              "bitOffset": 1,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 231,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 231,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 231,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 163,
+                              "unit": "bits",
+                              "offset": 231,
+                              "length": 22,
+                              "bitOffset": 6,
+                              "bitLength": 163
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CCE",
+                      "value": "coupling channel element, tag 0",
+                      "offset": 252,
+                      "length": 40,
+                      "bitOffset": 1,
+                      "bitLength": 312,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "2 (CCE)",
+                          "offset": 252,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 252,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "IsIndependentlySwitched",
+                          "value": false,
+                          "offset": 253,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coupled Elements",
+                          "value": 2,
+                          "offset": 253,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Target",
+                          "value": "SCE 0",
+                          "offset": 253,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Target",
+                          "value": "CPE 0, no channel",
+                          "offset": 254,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 7
+                        },
+                        {
+                          "name": "Coupling Domain",
+                          "value": "0 (before TNS)",
+                          "offset": 255,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Sign",
+                          "value": 1,
+                          "offset": 255,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Scale",
+                          "value": 1,
+                          "offset": 255,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 148",
+                          "offset": 255,
+                          "length": 32,
+                          "bitOffset": 4,
+                          "bitLength": 248,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 148,
+                              "offset": 255,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 256,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 256,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 256,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 256,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 257,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 257,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 257,
+                              "length": 4,
+                              "bitOffset": 7,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 257,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 259,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 260,
+                              "length": 5,
+                              "bitOffset": 1,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 264,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 264,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 264,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 174,
+                              "unit": "bits",
+                              "offset": 264,
+                              "length": 23,
+                              "bitOffset": 6,
+                              "bitLength": 174
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Gain Element Lists",
+                          "value": 1,
+                          "offset": 286,
+                          "length": 6,
+                          "bitOffset": 4,
+                          "bitLength": 37
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 291,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 4,
+                      "unit": "bits",
+                      "offset": 291,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "146 bytes, 1 raw data block",
+              "offset": 292,
+              "length": 146,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 292,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 293,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 293,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 293,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 294,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 294,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 294,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "0 (defined in a program config element)",
+                  "offset": 294,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 295,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 295,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 295,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 295,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 146,
+                  "unit": "bytes",
+                  "offset": 295,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 297,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 298,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "PCE, SCE, CPE, CCE",
+                  "offset": 299,
+                  "length": 139,
+                  "children": [
+                    {
+                      "name": "PCE",
+                      "value": "program config element, 3 channels",
+                      "offset": 299,
+                      "length": 8,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "5 (PCE)",
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 299,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Object Type",
+                          "value": "1 (AAC LC)",
+                          "offset": 299,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 44100,
+                          "unit": "Hz",
+                          "offset": 300,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Front Channel Elements",
+                          "value": 2,
+                          "offset": 300,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Side Channel Elements",
+                          "value": 0,
+                          "offset": 301,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Back Channel Elements",
+                          "value": 0,
+                          "offset": 301,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "LFE Channel Elements",
+                          "value": 0,
+                          "offset": 302,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Associated Data Elements",
+                          "value": 0,
+                          "offset": 302,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Valid Coupling Channel Elements",
+                          "value": 1,
+                          "offset": 302,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasMonoMixdown",
+                          "value": false,
+                          "offset": 303,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasStereoMixdown",
+                          "value": false,
+                          "offset": 303,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasMatrixMixdown",
+                          "value": false,
+                          "offset": 303,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "SCE 0",
+                          "offset": 303,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "CPE 0",
+                          "offset": 304,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Coupling Element",
+                          "value": "CCE 0",
+                          "offset": 304,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Comment Length",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 306,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 307,
+                      "length": 32,
+                      "bitOffset": 0,
+                      "bitLength": 250,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 307,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 307,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 307,
+                          "length": 32,
+                          "bitOffset": 7,
+                          "bitLength": 243,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 307,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 308,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 308,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 309,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 309,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 309,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 310,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 310,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 310,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 311,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 312,
+                              "length": 5,
+                              "bitOffset": 4,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 316,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 316,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 317,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 169,
+                              "unit": "bits",
+                              "offset": 317,
+                              "length": 22,
+                              "bitOffset": 1,
+                              "bitLength": 169
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CPE",
+                      "value": "channel pair element, tag 0",
+                      "offset": 338,
+                      "length": 60,
+                      "bitOffset": 2,
+                      "bitLength": 477,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "1 (CPE)",
+                          "offset": 338,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 338,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasCommonWindow",
+                          "value": true,
+                          "offset": 339,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "ICS Info",
+                          "kind": "SideInfo",
+                          "value": "only long, sine, max_sfb 8",
+                          "offset": 339,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 11,
+                          "children": [
+                            {
+                              "name": "ICS Reserved Bit",
+                              "value": 0,
+                              "offset": 339,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Window Sequence",
+                              "value": "0 (only long)",
+                              "offset": 339,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Window Shape",
+                              "value": "0 (sine)",
+                              "offset": 339,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Max SFB",
+                              "value": 8,
+                              "offset": 339,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "HasPredictorData",
+                              "value": false,
+                              "offset": 340,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Mid/Side Mask Present",
+                          "value": "0 (no mid/side)",
+                          "offset": 340,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 0",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 340,
+                          "length": 30,
+                          "bitOffset": 7,
+                          "bitLength": 226,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 340,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 341,
+                              "length": 4,
+                              "bitOffset": 7,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 341,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 343,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 344,
+                              "length": 5,
+                              "bitOffset": 1,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 348,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 348,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 348,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 163,
+                              "unit": "bits",
+                              "offset": 348,
+                              "length": 22,
+                              "bitOffset": 6,
+                              "bitLength": 163
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 369,
+                          "length": 29,
+                          "bitOffset": 1,
+                          "bitLength": 230,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 369,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 370,
+                              "length": 3,
+                              "bitOffset": 1,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 370,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 371,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 372,
+                              "length": 5,
+                              "bitOffset": 3,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 376,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 376,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 376,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 167,
+                              "unit": "bits",
+                              "offset": 377,
+                              "length": 21,
+                              "bitOffset": 0,
+                              "bitLength": 167
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CCE",
+                      "value": "coupling channel element, tag 0",
+                      "offset": 397,
+                      "length": 41,
+                      "bitOffset": 7,
+                      "bitLength": 316,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "2 (CCE)",
+                          "offset": 397,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 398,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "IsIndependentlySwitched",
+                          "value": false,
+                          "offset": 398,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coupled Elements",
+                          "value": 2,
+                          "offset": 398,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Target",
+                          "value": "SCE 0",
+                          "offset": 399,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Target",
+                          "value": "CPE 0, no channel",
+                          "offset": 399,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 7
+                        },
+                        {
+                          "name": "Coupling Domain",
+                          "value": "0 (before TNS)",
+                          "offset": 400,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Sign",
+                          "value": 1,
+                          "offset": 400,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Scale",
+                          "value": 1,
+                          "offset": 401,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 148",
+                          "offset": 401,
+                          "length": 32,
+                          "bitOffset": 2,
+                          "bitLength": 252,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 148,
+                              "offset": 401,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 402,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 402,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 402,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 402,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 402,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 403,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 403,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 403,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 404,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 405,
+                              "length": 6,
+                              "bitOffset": 7,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 410,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 410,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 410,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 178,
+                              "unit": "bits",
+                              "offset": 410,
+                              "length": 23,
+                              "bitOffset": 4,
+                              "bitLength": 178
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Gain Element Lists",
+                          "value": 1,
+                          "offset": 432,
+                          "length": 6,
+                          "bitOffset": 6,
+                          "bitLength": 37
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 437,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 437,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 2,
+                      "unit": "bits",
+                      "offset": 437,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "145 bytes, 1 raw data block",
+              "offset": 438,
+              "length": 145,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 438,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 439,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 439,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 439,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 440,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 440,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 440,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "0 (defined in a program config element)",
+                  "offset": 440,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 441,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 441,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 441,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 441,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 145,
+                  "unit": "bytes",
+                  "offset": 441,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 443,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 444,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "PCE, SCE, CPE, CCE",
+                  "offset": 445,
+                  "length": 138,
+                  "children": [
+                    {
+                      "name": "PCE",
+                      "value": "program config element, 3 channels",
+                      "offset": 445,
+                      "length": 8,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "5 (PCE)",
+                          "offset": 445,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 445,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Object Type",
+                          "value": "1 (AAC LC)",
+                          "offset": 445,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Sample Rate",
+                          "value": 44100,
+                          "unit": "Hz",
+                          "offset": 446,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Front Channel Elements",
+                          "value": 2,
+                          "offset": 446,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Side Channel Elements",
+                          "value": 0,
+                          "offset": 447,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Back Channel Elements",
+                          "value": 0,
+                          "offset": 447,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "LFE Channel Elements",
+                          "value": 0,
+                          "offset": 448,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Associated Data Elements",
+                          "value": 0,
+                          "offset": 448,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Valid Coupling Channel Elements",
+                          "value": 1,
+                          "offset": 448,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasMonoMixdown",
+                          "value": false,
+                          "offset": 449,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasStereoMixdown",
+                          "value": false,
+                          "offset": 449,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasMatrixMixdown",
+                          "value": false,
+                          "offset": 449,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "SCE 0",
+                          "offset": 449,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Front Element",
+                          "value": "CPE 0",
+                          "offset": 450,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Coupling Element",
+                          "value": "CCE 0",
+                          "offset": 450,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Comment Length",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 452,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 453,
+                      "length": 32,
+                      "bitOffset": 0,
+                      "bitLength": 255,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 453,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 453,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 453,
+                          "length": 32,
+                          "bitOffset": 7,
+                          "bitLength": 248,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 453,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 454,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 454,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 455,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 455,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 455,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 456,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 456,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 456,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 457,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 458,
+                              "length": 5,
+                              "bitOffset": 4,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 462,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 462,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 463,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 174,
+                              "unit": "bits",
+                              "offset": 463,
+                              "length": 22,
+                              "bitOffset": 1,
+                              "bitLength": 174
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CPE",
+                      "value": "channel pair element, tag 0",
+                      "offset": 484,
+                      "length": 60,
+                      "bitOffset": 7,
+                      "bitLength": 471,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "1 (CPE)",
+                          "offset": 484,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 485,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "HasCommonWindow",
+                          "value": true,
+                          "offset": 485,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "ICS Info",
+                          "kind": "SideInfo",
+                          "value": "only long, sine, max_sfb 8",
+                          "offset": 485,
+                          "length": 3,
+                          "bitOffset": 7,
+                          "bitLength": 11,
+                          "children": [
+                            {
+                              "name": "ICS Reserved Bit",
+                              "value": 0,
+                              "offset": 485,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Window Sequence",
+                              "value": "0 (only long)",
+                              "offset": 486,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Window Shape",
+                              "value": "0 (sine)",
+                              "offset": 486,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Max SFB",
+                              "value": 8,
+                              "offset": 486,
+                              "length": 2,
+                              "bitOffset": 3,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "HasPredictorData",
+                              "value": false,
+                              "offset": 487,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Mid/Side Mask Present",
+                          "value": "0 (no mid/side)",
+                          "offset": 487,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel 0",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 487,
+                          "length": 29,
+                          "bitOffset": 4,
+                          "bitLength": 226,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 487,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 488,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 488,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 489,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 490,
+                              "length": 5,
+                              "bitOffset": 6,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 495,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 495,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 495,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 163,
+                              "unit": "bits",
+                              "offset": 495,
+                              "length": 21,
+                              "bitOffset": 3,
+                              "bitLength": 163
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 515,
+                          "length": 29,
+                          "bitOffset": 6,
+                          "bitLength": 224,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 515,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 516,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 516,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 517,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 519,
+                              "length": 5,
+                              "bitOffset": 0,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 523,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 523,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 523,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 161,
+                              "unit": "bits",
+                              "offset": 523,
+                              "length": 21,
+                              "bitOffset": 5,
+                              "bitLength": 161
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CCE",
+                      "value": "coupling channel element, tag 0",
+                      "offset": 543,
+                      "length": 40,
+                      "bitOffset": 6,
+                      "bitLength": 307,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "2 (CCE)",
+                          "offset": 543,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 544,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "IsIndependentlySwitched",
+                          "value": false,
+                          "offset": 544,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coupled Elements",
+                          "value": 2,
+                          "offset": 544,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Target",
+                          "value": "SCE 0",
+                          "offset": 545,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Target",
+                          "value": "CPE 0, no channel",
+                          "offset": 545,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 7
+                        },
+                        {
+                          "name": "Coupling Domain",
+                          "value": "0 (before TNS)",
+                          "offset": 546,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Sign",
+                          "value": 1,
+                          "offset": 546,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Gain Element Scale",
+                          "value": 1,
+                          "offset": 546,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 148",
+                          "offset": 547,
+                          "length": 31,
+                          "bitOffset": 1,
+                          "bitLength": 243,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 148,
+                              "offset": 547,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 8",
+                              "offset": 548,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 548,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 548,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 548,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 8,
+                                  "offset": 548,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 549,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 549,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 549,
+                                  "length": 2,
+                                  "bitOffset": 4,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-7",
+                                  "offset": 550,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 34,
+                              "unit": "bits",
+                              "offset": 551,
+                              "length": 5,
+                              "bitOffset": 6,
+                              "bitLength": 34
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 556,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 556,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 556,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 169,
+                              "unit": "bits",
+                              "offset": 556,
+                              "length": 22,
+                              "bitOffset": 3,
+                              "bitLength": 169
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Gain Element Lists",
+                          "value": 1,
+                          "offset": 577,
+                          "length": 6,
+                          "bitOffset": 4,
+                          "bitLength": 37
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 582,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 582,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 4,
+                      "unit": "bits",
+                      "offset": 582,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "AAC LC",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 3,
+        "channelMode": "3 channels",
+        "channelLayout": [
+          "front center",
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "3.0",
+        "samples": 4096,
+        "duration": 0.09287981859410431,
+        "averageBitrate": 50.2154296875,
+        "isVbr": true,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              145,
+              292,
+              438
+            ],
+            "values": [
+              49.95703125,
+              50.64609375,
+              50.3015625,
+              49.95703125
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              50
+            ]
+          },
+          {
+            "name": "Mid/Side Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "stereoCoding",
+            "quantity": "Mid/Side Bands",
+            "x": [
+              0,
+              145,
+              292,
+              438
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              145,
+              292,
+              438
+            ],
+            "values": [
+              689,
+              689,
+              689,
+              689
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              689
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              145,
+              292,
+              438
+            ],
+            "values": [
+              689,
+              689,
+              689,
+              689
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0
+            ],
+            "values": [
+              689
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              0,
+              145,
+              292,
+              438
+            ],
+            "values": [
+              16.5,
+              17.2,
+              16.1,
+              18.6
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 12
+              },
+              {
+                "name": "Long Start",
+                "count": 0
+              },
+              {
+                "name": "Eight Short",
+                "count": 0
+              },
+              {
+                "name": "Long Stop",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 12
+              },
+              {
+                "name": "Short",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "channel pair",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 4
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 12
+              },
+              {
+                "name": "KBD",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 0
+              },
+              {
+                "name": "Without TNS",
+                "count": 12
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 12
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 0
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 12
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                3,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

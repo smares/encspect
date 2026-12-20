@@ -1,0 +1,17 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 4096,
+      "pcmSha256": "7cdfadaadaad0fd020e0062ad1749ab883580bb92eb3864fd7f7332f98d2b6b2"
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.coupling-window-mismatch",
+      "severity": "Warning",
+      "count": 1,
+      "message": "A dependently switched coupling channel element has another window state (eight short windows or not) than a channel it couples to, which 14496-3 4.6.8.3.3 does not allow; its spectrum is added as it is."
+    }
+  ]
+}
