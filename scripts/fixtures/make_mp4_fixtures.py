@@ -99,7 +99,7 @@ def faad_line(label, channels, rate):
 
 
 def plain(name, description, config, layout, codec, rate, channels, mode, samples=None, output_rate=None, output_channels=None, frame=1024,
-          findings=(), fields=None, faad=None, chunk=10, timescale=None, ffprobe_channels=None, faad_channels=None, extra=(), skip=None, **options):
+          findings=(), fields=None, faad=None, chunk=10, timescale=None, ffprobe_channels=None, faad_channels=None, extra=(), skip=None, ffprobe_layout=None, **options):
     samples = samples or units(layout, 30)
     output_rate = output_rate or rate
     entry = aac_entry(config, rate, channels, extra=extra)
@@ -108,6 +108,8 @@ def plain(name, description, config, layout, codec, rate, channels, mode, sample
     entry = stream(codec, output_rate, output_channels or channels, mode, len(samples) * frame, vbr=True)
     if ffprobe_channels is not None:
         entry["ffprobe_channels"] = ffprobe_channels
+    if ffprobe_layout:
+        entry["ffprobe_channel_layout"] = ffprobe_layout
     manifest = {
         "description": description,
         "length": len(data),
@@ -171,6 +173,8 @@ USE_DESCRIPTIONS = 0
 CHAN = STSD + "/chan"
 CHNL = STSD + "/chnl"
 DIFFERS = "mp4.channel-layout-differs"
+# FFmpeg's decoder names configuration 11's surround pair back left and back right ("6.1(back)"); the analyzer names it side (the lead, 2026-12-19; Table 1.23).
+FFPROBE_6_1 = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
 AAC_6_1 = "6.1 (front center, front left, front right, side left, side right, back center, LFE)"
 AAC_5_1 = "5.1 (front center, front left, front right, back left, back right, LFE)"
 
@@ -223,7 +227,7 @@ def channel_layouts():
         plain("chan-aac-6-1", "AAC LC 6.1 (channel configuration 11: C L R Ls Rs Cs LFE) with a chan atom whose layout tag is AAC_6_1 (C L R Ls Rs Cs LFE), "
               "Core Audio's tag for the configuration: both name the surround pair beside the back center side left and side right, so they agree "
               "(the lead's decision of 2026-12-19).", asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[],
-              extra=[chan(TAG_AAC_6_1)],
+              extra=[chan(TAG_AAC_6_1)], ffprobe_layout=FFPROBE_6_1,
               fields={CHAN: "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
                       ASC + "/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"},
               skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}),
@@ -233,12 +237,12 @@ def channel_layouts():
               faad="LC AAC"),
         plain("chnl-defined-6-1", "AAC LC 6.1 (channel configuration 11) with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 11 (C L R Ls Rs Cs LFE): "
               "the surround pair beside the back center is the side pair in both, so no finding (the lead's decision of 2026-12-19).",
-              asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(defined=11)],
+              asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(defined=11)], ffprobe_layout=FFPROBE_6_1,
               fields={CHNL: AAC_6_1, CHNL + "/Omitted Channels": "0x0000000000000000"},
               skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}),
         plain("chnl-positions-6-1", "AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, "
               "right front, left surround, right surround, back center, LFE): positions 4 and 5 beside 10 are the side pair, as the configuration's.",
-              asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(positions=(2, 0, 1, 4, 5, 10, 3), objects=0)],
+              asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[chnl(positions=(2, 0, 1, 4, 5, 10, 3), objects=0)], ffprobe_layout=FFPROBE_6_1,
               fields={CHNL: AAC_6_1},
               skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "mp4box": "GPAC 2.2 reads the omitted channels map in place of the speaker positions, runs past the box and drops it."}),
         plain("chnl-omitted", "AAC LC 5.1 with a chnl box that gives ChannelConfiguration 6 but omits its sixth channel, the LFE: 5.0 "
