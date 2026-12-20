@@ -158,7 +158,7 @@ Dolby Atmos in Dolby Digital Plus adds object audio to an ordinary E-AC-3 stream
 
 ## Not yet covered
 
-- A configuration change within the first two frames after the start (or after a gap), with one or two zero bytes between: no chain of three frames holds across it, so the frames up to it are junk, as before the rule (on main).
+- A configuration change within the first two frames after the start (or after a gap), with one or two zero bytes between: no chain of three frames holds across it, so the frames up to it are junk: a chain of three frames in one stream is needed first, and a run is only taken inside a stream once one holds.
 
 - A frame whose CRCs are not compared, because the data ends inside it, is not withheld for them; it is cut, so it is lost.
 - **E-AC-3 transient pre-noise processing** (Annex E 3.7) reaches across frames:

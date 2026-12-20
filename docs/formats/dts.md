@@ -142,7 +142,7 @@ A DTS core, DTS-ES, 96/24 and Express stream is lossy coding; a stream with the 
 
 ## Not covered
 
-- Zero bytes inside every unit: where a zero byte lies between each core frame and its extension substream, the rule makes each such run a gap, so no chain of three units holds and the file reads as junk with at most the first chain, as it did before the rule (on main).
+- Zero bytes inside every unit: where a zero byte lies between each core frame and its extension substream, the rule makes each such run a gap, so no chain of three units holds and the file reads as junk with at most one chain: a chain of three units in one stream is needed first, and a run is only taken inside a stream once one holds.
 - Zero bytes next to a unit without a core frame are always a gap: the report compares such units by the assets' structure and rate, which the analyzer only knows after reading the substream header with the static fields of earlier headers, and a run is not taken to be inside a stream before that.
 - Stereo coding of the extensions' channels (XCh, XXCH, XBR, XLL): the "Stereo Coding" figure reads the core's header flags only.
 - The audio data of the extensions: no entropy decoding. A damaged core frame without CRC words shows a finding only where the walk over its subframes notices (a subframe that does not end with 0xFFFF, a table index that is invalid, a block code beyond its levels); a value that is wrong and still fits is not noticed, as for FFmpeg (see [`docs/development.md`](../development.md)).
