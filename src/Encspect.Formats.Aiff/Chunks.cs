@@ -222,8 +222,9 @@ internal static class Chunks
         s.Sound = new SoundChunk(chunk, f.Reader.Start, length, offset, blockSize, s.ChunkSizeIsUnknown, s.ChunkSizeIsUnknown || s.ChunkSize32 > length);
     }
 
-    // The atoms of QuickTime's sound description extension (QuickTime File Format, "Sound Sample Description" extensions): a size, a type and the data of each, ended by a
-    // terminator atom of eight zero bytes. The format atom frma and the endian atom enda are read; others are named by their type.
+    // The atoms of QuickTime's sound description extension: a size, a type and the data of each, ended by a terminator atom of eight zero bytes (the QuickTime File Format
+    // Specification names the wave, frma and terminator atoms). The endian atom enda is in no Apple document read: its name and its two values are what Apple's afconvert
+    // does with it (the black-box probe in docs/development.md); the 2-byte size is that of the files the probe read. Only frma and enda are read; others are named by their type.
     public static void Wave(State s, Fields f, Node chunk, long length)
     {
         int atoms = 0;
@@ -263,10 +264,17 @@ internal static class Chunks
             if (type == "enda" && dataLength == 2)
             {
                 ushort value = f.ReadWord();
-                atom.Add("Little-Endian", at + 8, 2, NodeValue.Text(value == 0 ? "0 (big-endian)" : value == 1 ? "1 (little-endian)" : $"{value} (not 0 or 1; read as little-endian)"), Explain.AtomEndaValue, Topics.Compression);
+                atom.Add("Little-Endian", at + 8, 2, NodeValue.Integer(value), Explain.AtomEndaValue, Topics.Compression);
+                if (value > 1)
+                {
+                    long atomAt = at;
+                    s.Findings.Add(Severity.Warning, "aiff.wave-atom-invalid", atom, _ =>
+                        $"The endian atom at 0x{atomAt:X} states {value}, where only 0 (big-endian) and 1 (little-endian) are known; it is read as big-endian.");
+                }
+
                 if (!s.IsWaveRead)
                 {
-                    s.IsWaveLittleEndian = value != 0;
+                    s.IsWaveLittleEndian = value == 1;
                     s.IsWaveRead = true;
                 }
             }

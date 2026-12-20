@@ -16,7 +16,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`ac3`](ac3/README.md): 119 fixtures. AC-3 and E-AC-3.
 - [`ac3/damaged-units`](ac3/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ac3/sample-kit`](ac3/sample-kit/README.md): 3 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
-- [`aiff`](aiff/README.md): 162 fixtures, 120 without a description. WAV, Wave64 and AIFF.
+- [`aiff`](aiff/README.md): 163 fixtures, 120 without a description. WAV, Wave64 and AIFF.
 - [`alac`](alac/README.md): 107 fixtures, 35 without a description. ALAC.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
 - [`asf`](asf/README.md): 243 fixtures. ASF and WMA.

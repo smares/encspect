@@ -378,9 +378,10 @@ public class AiffFixtureTests
     }
 
     [Theory]
-    [InlineData("aiff/built-aifc-in24-enda-little.aifc", "little-endian", "1 (little-endian)", false)]
-    [InlineData("aiff/built-aifc-in32-enda-little.aifc", "little-endian", "1 (little-endian)", false)]
-    [InlineData("aiff/built-aifc-in24-enda-big.aifc", "big-endian", "0 (big-endian)", false)]
+    [InlineData("aiff/built-aifc-in24-enda-little.aifc", "little-endian", "1", false)]
+    [InlineData("aiff/built-aifc-in32-enda-little.aifc", "little-endian", "1", false)]
+    [InlineData("aiff/built-aifc-in24-enda-big.aifc", "big-endian", "0", false)]
+    [InlineData("aiff/built-aifc-in24-enda-0100.aifc", "big-endian", "256", true)]
     [InlineData("aiff/built-aifc-in24-wave-atom-invalid.aifc", "big-endian", null, true)]
     [InlineData("aiff/built-aifc-wave-atom-past-chunk.aifc", "big-endian", null, true)]
     public void TheWaveChunksEndaAtomSetsTheByteOrderOfInt24AndInt32(string name, string byteOrder, string? shown, bool isInvalid)

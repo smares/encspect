@@ -46,8 +46,8 @@ TYPES = {
 # "42ni" is the spelling a comment on libsndfile issue #1078 takes to be the intended one of its "42n1" (the pull request that would rename it was closed unmerged).
 VARIANTS = {"FL32": "fl32", "ALAW": "alaw", "ULAW": "ulaw", "none": "NONE", "42ni": "42n1"}
 
-# The types whose samples are little-endian ("sowt" and libsndfile's), and the types a wave chunk's enda atom of 1 makes little-endian (QuickTime File Format,
-# sound description extensions).
+# The types whose samples are little-endian ("sowt" and libsndfile's), and the types a wave chunk's enda atom of 1 makes little-endian (Apple's afconvert, see
+# docs/development.md).
 LITTLE_ENDIAN = ("sowt", "23ni", "42n1")
 ENDA_TYPES = ("in24", "in32")
 
@@ -180,7 +180,7 @@ def parse_wave(data, c):
         if size < 8 or at + size > end:
             break
         if kind == b"enda" and size == 10:
-            return u16(data, at + 8) != 0
+            return u16(data, at + 8) == 1
         at += size
     return None
 
