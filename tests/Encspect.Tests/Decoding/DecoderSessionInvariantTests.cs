@@ -101,7 +101,7 @@ public class DecoderSessionInvariantTests
     private const string CompandedWidth = "PcmCoding cannot describe the stream: A-law and mu-law have 8 bits, and the file states another width (wav.companded-bits) or none (a 14-byte format chunk)";
 
     // Excluded files with streams of both kinds: some have a session, the others have a header the decoder refuses.
-    private static readonly HashSet<string> Mixed = new(StringComparer.Ordinal) { "ogg/opus-head-invalid.opus" };
+    private static readonly HashSet<string> Mixed = new(StringComparer.Ordinal) { "ogg/opus-head-invalid.opus", "dts/zero-bytes-before-extension-substream.dts" };
 
     private const string VoiceRefused = "a configuration the Voice description refuses (as FFmpeg does), so the stream is described by the container's figures and not decoded";
 
@@ -175,6 +175,7 @@ public class DecoderSessionInvariantTests
         ["ogg/header-bad-mode.spx"] = "a header mode that decoders reject (speex.mode-invalid), so its frames are not read and the stream is parsed and not decoded",
         ["dts/exss-only-static-first-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/exss-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
+        ["dts/zero-bytes-before-extension-substream.dts"] = "a DTS Express stream: an extension substream with no core frame (the zero byte before it ends its unit), and the DTS session starts at the first core frame",
         ["aiff/built-chunk-id-invalid.aiff"] = NotDescribable,
         ["aiff/built-no-frames.aiff"] = NotDescribable,
         ["aiff/built-no-sound-data.aiff"] = NotDescribable,
