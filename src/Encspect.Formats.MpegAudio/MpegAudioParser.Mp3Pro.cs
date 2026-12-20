@@ -459,7 +459,7 @@ public sealed partial class MpegAudioParser
             if ((r.Flags & SbrFlags.CrcFailed) != 0)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3pro-crc-mismatch", Node(), count =>
-                    $"{Frames(count, "has", "have")} an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at {state.Findings.At(where)}; {(count == 1 ? "it is" : "they are")} decoded as read and left out of the measurements.");
+                    $"{Frames(count, "has", "have")} an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at {state.Findings.At(where)}; an element without a header is decoded as read and left out of the measurements, and one with a header is not applied: the frames wait for the next header.");
             }
 
             if (r.FindingReason == SbrReason.ReadFailed)

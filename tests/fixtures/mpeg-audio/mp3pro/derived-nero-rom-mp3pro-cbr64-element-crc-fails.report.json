@@ -47108,7 +47108,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-crc-mismatch",
-        "message": "1 frame has an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0x24CC; it is decoded as read and left out of the measurements.",
+        "message": "1 frame has an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0x24CC; an element without a header is decoded as read and left out of the measurements, and one with a header is not applied: the frames wait for the next header.",
         "offset": 9420,
         "length": 9,
         "path": [
