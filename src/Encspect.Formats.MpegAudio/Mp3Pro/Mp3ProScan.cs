@@ -281,7 +281,7 @@ internal sealed class Mp3ProScan(int coreRate)
             IsGated = Gate(isVbrHeader, framing, segment);
             _isAfterVbrHeader = isVbrHeader && !IsGated;
         }
-        else if (_isAfterVbrHeader && !isVbrHeader && !isBefore)
+        else if (_isAfterVbrHeader && !isVbrHeader && !isBefore && framing.HasElement && framing.Reason != SbrNoElement.TooShort)
         {
             // A rejected header in the first frame with an element behind a VBR header frame gates the stream, as one in the first frame does (the black-box comparison with Musicmatch 10).
             _isAfterVbrHeader = false;

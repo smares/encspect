@@ -217,14 +217,15 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (isBeforeHeader || isHeadSpan)
-        {
-            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
-        }
-
+        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
         if (isCrcSpan || isCoreSpan || failsCrc)
         {
             _context.WithholdFromMeasurements(frame.FirstSample, samples);
+        }
+
+        if (isBeforeHeader || isHeadSpan)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
