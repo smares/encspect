@@ -124,7 +124,9 @@ public class AacHeAacDamagedInputTests
         Assert.Equal(5 * 1024, stream.Measurements!.WithheldSamples);
     }
 
-    // Parametric stereo over downsampled SBR makes two channels of the core's own rate: the output buffer holds them at that rate, not at twice it.
+    // The fuzzer's input of seed 447696420 (iteration 117641, not cut down): a mono stream with SBR at an extension rate below the core's, which decodes to two channels (1.6.6.3) through the parametric
+    // stereo path, whose right channel's slice started at 2 x 1,024 in a buffer of 2 x 1,024 (an ArgumentOutOfRangeException, decode.failed). Every mono stream with downsampled SBR and no PS signaled absent took that path.
+    // The output the fix writes is pinned by mp4/ps-downsampled.m4a.
     [Fact]
     public void ParametricStereoOverDownsampledSbrIsDecodedWithoutFailing()
     {
