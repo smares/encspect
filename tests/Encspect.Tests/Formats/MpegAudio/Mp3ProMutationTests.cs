@@ -464,8 +464,30 @@ public class Mp3ProMutationTests
 
         StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
-        Assert.True(measurements.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+        Assert.Equal(1152, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.True(measurements.Gaps > 0);
+    }
+
+    [Fact]
+    public void A_rejected_header_gates_in_the_first_frame_with_an_element_behind_a_VBR_header_frame_and_frames_without_one()
+    {
+        (byte[] data, Element[] elements) = Load("mpeg-audio/mp3pro/external-musicmatch10-mp3pro-44k-vbr-q25.mp3");
+        data[elements[0].Positions[2]] ^= 0x08;
+        FixCrc(data, elements[0], false);
+        byte[] rejected = Segment(data, elements[0]);
+        SbrFraming rejectedFraming = Mp3ProElement.Frame(rejected.AsSpan(0, 4), rejected.Length, false);
+        byte[] shortSegment = [0xC0, 0x1E, 0xE8];
+
+        // The VBR header frame carries a short element and does not gate; the frame behind it has no element, so it does not settle the question; the next one has the rejected header.
+        var scan = new Mp3ProScan(22050);
+        scan.Process(0, true, false, Mp3ProElement.Frame(shortSegment, shortSegment.Length, false), shortSegment, -1, null, 0);
+        Assert.False(scan.IsGated);
+        scan.Process(1, false, false, Mp3ProElement.Frame([], 0, false), null, -1, null, 0);
+        Assert.False(scan.IsGated);
+        scan.Process(2, false, false, rejectedFraming, rejected, 0, null, 0);
+
+        Assert.True(scan.IsGated);
+        Assert.Equal(2, scan.JudgedFrame);
     }
 
     [Fact]

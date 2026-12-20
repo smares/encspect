@@ -452,6 +452,7 @@ public class Mp3ProSpanTests
 
         return total;
     }
+
     [Fact]
     public void A_mono_core_before_the_first_header_has_equal_channels_bit_for_bit()
     {
