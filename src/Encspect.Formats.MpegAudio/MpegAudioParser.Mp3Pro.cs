@@ -198,6 +198,7 @@ public sealed partial class MpegAudioParser
             SbrReason.HeaderField1 => "header field 1 differs",
             SbrReason.TablesNotBuilt => "tables not built",
             SbrReason.UnderFailedTables => "under tables that failed",
+            SbrReason.UnderFailedChecksum => "coded across time after a failed checksum, band replication off",
             SbrReason.Border => "border differs",
             SbrReason.Range => "level out of range",
             SbrReason.SecondChannelFailed => "second channel failed",

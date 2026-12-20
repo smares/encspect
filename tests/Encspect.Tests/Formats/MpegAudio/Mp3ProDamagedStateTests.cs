@@ -1,0 +1,149 @@
+using Encspect.Core;
+using Encspect.Formats.MpegAudio.Decoding.Mp3Pro;
+using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// What the decoder keeps and what it drops around damage (docs/design/mp3pro.md, "Damaged input"), as the black-box comparison with Musicmatch 10 shows it: a frame lost to a level out of
+// range keeps the decoder's state, a header whose element fails its checksum is not applied, the elements that code across time after a failed checksum are the core alone, and a header
+// whose tables cannot be built leaves the replicated range unbuilt for the frames after it.
+public class Mp3ProDamagedStateTests
+{
+    private const string Source = "mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3";
+    private const string Prefix = "mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-";
+    private const int Frame = 1152;
+    private const int Frames = 80;
+
+    private static byte[] Load(string path) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, path));
+
+    private static float[][] Decode(byte[] data, int frames)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        Analyzer.CreateDefault().Analyze("state.mp3", new MemoryStream(data), new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Measure = DecodeGoldenCounts.Measure, Output = _ => sink },
+        });
+        float[][] samples = [new float[frames * Frame], new float[frames * Frame]];
+        foreach ((long position, float[][] channels) in sink.Blocks)
+        {
+            for (int i = 0; i < channels[0].Length && position + i < frames * Frame; i++)
+            {
+                samples[0][position + i] = channels[0][i];
+                samples[1][position + i] = channels[1][i];
+            }
+        }
+
+        return samples;
+    }
+
+    // The largest difference in the frame, in 16-bit steps.
+    private static double Lsb(float[][] a, float[][] b, int frame) =>
+        Enumerable.Range(0, Frame).Max(i => Math.Max(Math.Abs(a[0][(frame * Frame) + i] - b[0][(frame * Frame) + i]), Math.Abs(a[1][(frame * Frame) + i] - b[1][(frame * Frame) + i]))) * 32768;
+
+    [Fact]
+    public void A_frame_lost_to_a_level_out_of_range_leaves_the_frames_after_its_span_equal_to_the_undamaged_decode()
+    {
+        float[][] damaged = Decode(Load(Prefix + "second-channel-failed.mp3"), Frames);
+        float[][] undamaged = Decode(Load(Source), Frames);
+
+        for (int i = 42; i < Frames; i++)
+        {
+            Assert.True(Lsb(damaged, undamaged, i) <= 2.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
+        }
+    }
+
+    [Fact]
+    public void A_header_whose_element_fails_its_checksum_before_the_first_header_is_not_applied()
+    {
+        byte[] file = Load(Prefix + "header-crc-fails.mp3");
+        SbrRecord[] records = Mp3ProSpanTests.Records(file, Frames);
+
+        Assert.Equal(SbrDecision.Off, records[0].Decision);
+        Assert.Equal(SbrReason.BeforeHeader, records[0].Reason);
+        Assert.NotEqual(SbrFlags.None, records[0].Flags & SbrFlags.CrcFailed);
+        for (int i = 1; i < 38; i++)
+        {
+            Assert.Equal((SbrDecision.Off, SbrReason.BeforeHeader), (records[i].Decision, records[i].Reason));
+        }
+
+        Assert.Equal(SbrDecision.Decoded, records[38].Decision);
+        Assert.NotEqual(SbrFlags.None, records[38].Flags & SbrFlags.Rebuilt);
+    }
+
+    [Fact]
+    public void A_header_whose_element_fails_its_checksum_in_the_middle_of_a_stream_makes_the_frames_wait_for_the_next_header()
+    {
+        byte[] file = Load(Prefix + "header-crc-fails-mid-stream.mp3");
+        SbrRecord[] records = Mp3ProSpanTests.Records(file, Frames);
+
+        for (int i = 1; i < 38; i++)
+        {
+            Assert.Equal(SbrDecision.Decoded, records[i].Decision);
+        }
+
+        for (int i = 38; i < 76; i++)
+        {
+            Assert.Equal((SbrDecision.Off, SbrReason.BeforeHeader), (records[i].Decision, records[i].Reason));
+        }
+
+        Assert.NotEqual(SbrFlags.None, records[38].Flags & SbrFlags.CrcFailed);
+        Assert.Equal(SbrDecision.Decoded, records[76].Decision);
+        Assert.NotEqual(SbrFlags.None, records[76].Flags & SbrFlags.Rebuilt);
+    }
+
+    [Fact]
+    public void The_elements_that_code_across_time_after_a_failed_checksum_are_the_core_alone_until_one_codes_across_frequency()
+    {
+        byte[] file = Load(Prefix + "element-crc-fails.mp3");
+        SbrRecord[] records = Mp3ProSpanTests.Records(file, Frames);
+
+        Assert.Equal((SbrDecision.Decoded, SbrReason.CrcFailed), (records[40].Decision, records[40].Reason));
+        int next = Enumerable.Range(41, Frames - 41).First(i => (records[i].Flags & SbrFlags.FrequencyCoded) != 0 || records[i].Decision != SbrDecision.Off);
+        Assert.InRange(next, 60, 79);
+        for (int i = 41; i < next; i++)
+        {
+            Assert.Equal((SbrDecision.Off, SbrReason.UnderFailedChecksum), (records[i].Decision, records[i].Reason));
+        }
+
+        Assert.Equal(SbrDecision.Decoded, records[next].Decision);
+        Assert.NotEqual(SbrFlags.None, records[next].Flags & SbrFlags.FrequencyCoded);
+    }
+
+    [Fact]
+    public void The_slot_coded_blocks_above_the_top_band_are_kept_while_the_replicated_range_is_unbuilt()
+    {
+        // A block on bands above the range's top, in a channel that has not been rebuilt (the state after a header whose tables cannot be built): the bands stay, as Musicmatch 10 writes them.
+        var header = new SbrHeader(0, 0, 0, 0, 0, 0, false, false, false, 0, 2, 1, 2, 2, 2, 1, 1, 0, 0);
+        Mp3ProBands tables = Mp3ProBands.Build(header, 44100, 0, out _)!;
+        double[] Output(bool wide)
+        {
+            var channel = new Mp3ProChannel(44100);
+            channel.Reset();
+            if (wide)
+            {
+                channel.SetWide();
+            }
+
+            var capture = new SbrCapture { Header = header, Tables = tables, Channels = 1 };
+            var grid = new SbrGrid { Class = SbrFrameClass.FixFix, Envelopes = 1, Borders = [0, 9], Resolutions = [0], Pointer = 0 };
+            double[][] energy = Enumerable.Range(0, 5).Select(_ => Enumerable.Repeat(64.0, 64).ToArray()).ToArray();
+            double[][] noise = Enumerable.Range(0, 2).Select(_ => Enumerable.Repeat(0.01, 64).ToArray()).ToArray();
+            SbrChannelCapture data = capture.Channel[0];
+            data.Grid = grid;
+            data.LeadingBorder = 0;
+            data.Levels = [new double[tables.LowBands]];
+            data.Noise = [new int[tables.NoiseBands]];
+            data.Block = [new SbrBlockComponent(tables.K2 + 4, 2, 0, false) { Widths = [4, 4], Scales = [10, 10], Values = [Enumerable.Repeat(7, 9).ToArray(), Enumerable.Repeat(-7, 9).ToArray()] }];
+            channel.Analyze(new float[576]);
+            channel.Active(capture, data, tables, false, energy, noise);
+            var synth = new double[1152];
+            channel.Synthesize(synth);
+            return synth;
+        }
+
+        double wide = Output(true).Sum(v => v * v);
+        double narrow = Output(false).Sum(v => v * v);
+        Assert.True(wide > 100 * Math.Max(narrow, 1e-9), $"wide {wide}, narrow {narrow}");
+    }
+}

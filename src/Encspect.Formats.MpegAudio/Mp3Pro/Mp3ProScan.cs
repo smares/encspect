@@ -24,6 +24,7 @@ internal enum SbrReason : byte
     HeaderField1,
     TablesNotBuilt,
     UnderFailedTables,
+    UnderFailedChecksum,
     Border,
     Range,
     SecondChannelFailed,
@@ -183,6 +184,8 @@ internal sealed class Mp3ProScan(int coreRate)
     private SbrHeader? _stored;
     private Mp3ProBands? _tables;
     private bool _hasAccepted;
+    // Set by an element that fails its checksum, cleared by the next one that codes across frequency: the elements between code across time against levels no one holds.
+    private bool _waitsForFrequencyCoded;
     private SbrStatus _status = SbrStatus.BeforeHeader;
     private bool _storedMono;
     private bool _hasType;
@@ -664,6 +667,26 @@ internal sealed class Mp3ProScan(int coreRate)
     private bool Envelopes(ref SbrRecord record, SbrData data, SbrHeader header)
     {
         int channels = data.Channels.Length;
+        bool isFrequencyCodedFirst = true;
+        for (int c = 0; c < channels; c++)
+        {
+            isFrequencyCodedFirst &= data.Channels[c].EnvelopeDirections[0] == 0 && data.Channels[c].NoiseDirections[0] == 0;
+        }
+
+        if (_waitsForFrequencyCoded && !isFrequencyCodedFirst)
+        {
+            // The black-box comparison with Musicmatch 10: the elements that code across time after one whose checksum failed are decoded as the core alone (docs/design/mp3pro.md, "An element whose checksum fails").
+            Off(ref record, SbrReason.UnderFailedChecksum);
+            for (int c = 0; c < channels; c++)
+            {
+                SbrGrid grid = data.Channels[c].Grid;
+                record.NoiseSlots |= (uint)Math.Clamp(2 * (grid.Borders[grid.Envelopes] - grid.Borders[0]), 0, 255) << (8 * c);
+                _lastBorder[c] = grid.Borders[grid.Envelopes] - 9;
+            }
+
+            return false;
+        }
+
         bool highAmplitude = header.AmplitudeResolution == 1;
         int step = highAmplitude ? 1 : 2;
         int limit = highAmplitude ? 35 : 70;
@@ -816,20 +839,8 @@ internal sealed class Mp3ProScan(int coreRate)
             }
         }
 
-        if ((record.Flags & SbrFlags.CrcFailed) != 0)
-        {
-            // The levels of an element that fails its checksum are used for its own frame only; the next frame's time-coded levels start from zero.
-            for (int c = 0; c < channels; c++)
-            {
-                Array.Clear(_references[c]);
-            }
-        }
-
-        bool isFrequencyCoded = true;
-        for (int c = 0; c < channels; c++)
-        {
-            isFrequencyCoded &= data.Channels[c].EnvelopeDirections[0] == 0 && data.Channels[c].NoiseDirections[0] == 0;
-        }
+        bool isFrequencyCoded = isFrequencyCodedFirst;
+        _waitsForFrequencyCoded = (record.Flags & SbrFlags.CrcFailed) != 0 || (_waitsForFrequencyCoded && !isFrequencyCoded);
 
         if (isFrequencyCoded)
         {

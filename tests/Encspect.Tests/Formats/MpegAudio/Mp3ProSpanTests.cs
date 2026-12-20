@@ -47,7 +47,7 @@ public class Mp3ProSpanTests
         ["before-header"] = new(80, 0, None, None, None, None, true, 0, 0),
         ["cut-mid-stream"] = new(80, 43, None, None, None, [0, 1], true, 0, 0),
         ["damaged-headers"] = new(80, 0, [38], None, None, None, false, 0, 38),
-        ["damaged-elements"] = new(80, 0, [18, 20, 24, 28], [14], None, None, false, 0, 12),
+        ["damaged-elements"] = new(80, 0, [18, 20, 24, 28], [30], None, None, false, 0, 12),
         ["frame-dropped"] = new(120, 0, [40], None, None, [41], false, 1, 40),
     };
 
@@ -267,6 +267,14 @@ public class Mp3ProSpanTests
             Assert.True(frames - pastSpan >= 2, $"{name}: only {frames - pastSpan} frames past the span");
             for (int i = pastSpan; i < frames; i++)
             {
+                // The frames after a failed element's time-coded frames, which are the core alone with the state kept, differ in the two frames after the span by up to 2 LSB (the smoothing of the inverse filtering is not
+                // fed by them); the black-box comparison with Musicmatch 10 finds its own output equal to the undamaged decode there within the same figure.
+                if (spec.Crc.Length > 0 && i < pastSpan + 2)
+                {
+                    Assert.True(MaxDifference(actual, expected, i, spec.Skipped) * 32768 <= 2.5, $"{name}: frame {i} past the span differs by more than 2 LSB");
+                    continue;
+                }
+
                 Assert.True(Equal(actual, expected, i, spec.Skipped), $"{name}: frame {i} past the span differs");
             }
 
