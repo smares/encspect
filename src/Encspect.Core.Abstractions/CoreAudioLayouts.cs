@@ -19,9 +19,6 @@ public static class CoreAudioLayouts
 
     public const uint UnknownLayout = 0xFFFF;
 
-    // kAudioChannelLayoutTag_WAVE_6_1, "L R C LFE Cs Ls Rs": the order of the WAVE channel mask, where the pair after the back center is the side pair.
-    private const uint Wave61 = 188;
-
     // Core Audio's layout tags (CoreAudioBaseTypes.h, AudioChannelLayoutTag) by their upper 16 bits,
     // with the channels in Apple's abbreviations, in order. Tags whose channels are not speakers
     // (Ambisonic B-format, mid/side) have discrete channels.
@@ -132,7 +129,7 @@ public static class CoreAudioLayouts
         UseChannelBitmap => FromBitmap(bitmap),
         _ when (tag >> 16) is DiscreteInOrder or UnknownLayout => ChannelLayouts.Discrete((int)(tag & 0xFFFF)),
         _ when LayoutTags.TryGetValue(tag >> 16, out (string Name, string Channels) known) && known.Channels.Split(' ').Length == (tag & 0xFFFF) =>
-            FromAbbreviations(known.Channels.Split(' '), (tag >> 16) == Wave61),
+            FromAbbreviations(known.Channels.Split(' ')),
         _ => null,
     };
 
@@ -145,12 +142,13 @@ public static class CoreAudioLayouts
         _ => tag & 0xFFFF,
     };
 
-    // Ls and Rs are the back pair, unless the layout also has the rear pair Rls and Rrs, which
-    // makes them the side pair, or the layout is the WAVE one that names them in the order of the WAVE mask after the back center
-    // (areSurroundsSide). Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
-    public static IReadOnlyList<Speaker> FromAbbreviations(string[] channels, bool areSurroundsSide = false)
+    // Ls and Rs are the back pair, unless the layout also has the rear pair Rls and Rrs, or the back center Cs without a pair of side direct speakers (Lsd and Rsd),
+    // which makes them the side pair: the surround pair of AAC_6_1 (configuration 11, whose pair AAC names side left and side right as in configuration 12, the lead's
+    // decision of 2026-12-19) and of WAVE_6_1, whose order is that of the WAVE channel mask with the pair after the back center. Octagonal's Ls and Rs stay the back pair beside
+    // its Lsd and Rsd. Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
+    public static IReadOnlyList<Speaker> FromAbbreviations(string[] channels)
     {
-        bool hasRear = areSurroundsSide || channels.Contains("Rls");
+        bool hasRear = channels.Contains("Rls") || (channels.Contains("Cs") && !channels.Contains("Lsd") && !channels.Contains("Rsd"));
         return [.. channels.Select(c => c switch
         {
             "L" or "Lt" => Speaker.FrontLeft,

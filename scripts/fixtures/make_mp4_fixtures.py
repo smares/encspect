@@ -50,10 +50,11 @@ ASC = ESDS + "/DecoderSpecificInfo/AudioSpecificConfig"
 MOOV_AFTER = ["mp4.moov-after-mdat", "not optimized for streaming"]
 
 
-# The speakers of AAC's channel configurations 1, 2, 6 and 12 in their order (ISO/IEC 14496-3 Table
+# The speakers of AAC's channel configurations 1, 2, 6, 11 and 12 in their order (ISO/IEC 14496-3 Table
 # 1.19); the 5.1 program config elements here list the same elements in the same order.
 SPEAKERS = {1: ["front center"], 2: ["front left", "front right"],
             6: ["front center", "front left", "front right", "back left", "back right", "LFE"],
+            7: ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"],
             8: ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]}
 
 
@@ -164,6 +165,7 @@ def he_aac_configs():
 TAG_STEREO = (101 << 16) | 2
 TAG_AAC_5_1 = (124 << 16) | 6
 TAG_MPEG_7_1_C = (128 << 16) | 8
+TAG_AAC_6_1 = (142 << 16) | 7
 USE_BITMAP = 1 << 16
 USE_DESCRIPTIONS = 0
 CHAN = STSD + "/chan"
@@ -217,6 +219,13 @@ def channel_layouts():
               fields={CHAN: "7.1 (front left, front right, front center, LFE, side left, side right, back left, back right)",
                       ASC + "/Channel Configuration": "12 (7.1: center, left/right, left/right surround, left/right rear, LFE)"},
               skip={"faad": "faad2 2.11 does not read channel configuration 12.", "faad_trace": "faad2 2.11 does not read channel configuration 12."}),
+        plain("chan-aac-6-1", "AAC LC 6.1 (channel configuration 11: C L R Ls Rs Cs LFE) with a chan atom whose layout tag is AAC_6_1 (C L R Ls Rs Cs LFE), "
+              "Core Audio's tag for the configuration: both name the surround pair beside the back center side left and side right, so they agree "
+              "(the lead's decision of 2026-12-19).", asc(2, 44100, 11), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[],
+              extra=[chan(TAG_AAC_6_1)],
+              fields={CHAN: "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
+                      ASC + "/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"},
+              skip={"faad": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7).", "faad_trace": "faad2's AudioSpecificConfig reader rejects channel configurations above 7 (mp4.c, AudioSpecificConfigFromBitfile: channelsConfiguration > 7)."}),
         plain("chnl-defined", "AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits "
               "no channel.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6)],
               fields={CHNL: AAC_5_1, CHNL + "/Defined Layout": "6 (" + AAC_5_1 + ")", CHNL + "/Omitted Channels": "0x0000000000000000"},
