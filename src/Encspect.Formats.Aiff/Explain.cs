@@ -36,7 +36,7 @@ internal static class Explain
     public const string CommNameLength = "The length of the compression name, the count byte of its Pascal-style string.";
     public const string CommName = "The compression name, compressionName: text for people, where the type is for programs (AIFF-C, section 4.0).";
 
-    public const string WaveChunk = "The wave chunk: the extension atoms of QuickTime's sound description (Apple, QuickTime Atoms and Resources Reference, 2006, chapter 2: the audio atom list of 'wave'). It holds a list of atoms that ends in a terminator.";
+    public const string WaveChunk = "The wave chunk: the extension atoms of QuickTime's sound description (Apple, QuickTime Atoms and Resources Reference, 2006, chapter 2: the audio atom list of 'wave'). It holds a list of atoms that ends in a terminator; the AIFF-C specification does not define it.";
     public const string AtomSize = "The size of the atom in bytes, counting this field, the type and the data.";
     public const string AtomType = "The type of the atom, four characters.";
     public const string AtomData = "The data of an atom the analyzer does not read.";
