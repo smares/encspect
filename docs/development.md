@@ -1025,6 +1025,7 @@ The band replication layer is checked against Musicmatch 10's decoder plug-in (u
     - A first header whose tables cannot be built (crossover band 6), or a later one after header-less frames, is a lost frame in Encspect, and the frames up to the next accepted header are not written; Musicmatch 10 writes the core upsampled through them.
     - A header rejected by its field 1 after header-less frames (frame 0 without a header, the header of frame 38 with its field 1 set, a valid one in frame 76): Musicmatch 10's output is the core upsampled before it, and from that frame different from the undamaged decode by up to 20,000 LSB, with silence and noise bursts, and ends after 116.5 of the file's 195 frames; Encspect keeps its rule (the frame is lost, the span after it withheld).
     - A rejected first header (field 1 not 0) in the first frame, or in the first frame with an element behind a VBRI header frame, makes Musicmatch 10 play the file as the core alone at 22,050 Hz (in the second case under a 44,100 Hz header); Encspect's gate decides the same since 2026-12-20.
+    - A span a gap opens before the first header (a cut stream) ends after its minimum of 3 frames in Encspect, and the frames after it are written as the core; what Musicmatch 10 writes in the frames of such a span was not compared.
     - The Thomson XMMS plug-in was not run on these inputs.
 - **Rerun:** build `tests/Encspect.PcmDump`, dump the file, run Musicmatch 10's decoder on a copy and compare per frame as above; the comparison scripts are private.
 
