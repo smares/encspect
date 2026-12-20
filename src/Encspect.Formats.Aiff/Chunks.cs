@@ -222,9 +222,8 @@ internal static class Chunks
         s.Sound = new SoundChunk(chunk, f.Reader.Start, length, offset, blockSize, s.ChunkSizeIsUnknown, s.ChunkSizeIsUnknown || s.ChunkSize32 > length);
     }
 
-    // The atoms of QuickTime's sound description extension: a size, a type and the data of each, ended by a terminator atom of eight zero bytes (Apple's online QuickTime File Format Specification, Sound Sample
-    // Description, names the wave, frma and terminator atoms). The endian atom enda is in no Apple document read: its name and its two values are what Apple's afconvert
-    // does with it (the black-box probe in docs/development.md); the 2-byte size is that of the files the probe read. Only frma and enda are read; others are named by their type.
+    // The atoms of QuickTime's sound description extension: a size, a type and the data of each, ended by a terminator atom of eight zero bytes (Apple Computer, "QuickTime Atoms and Resources Reference" (2006-05-23), chapter 2: AudioFormatAtom 'frma', AudioEndianAtom
+    // 'enda' with its 16-bit littleEndian field, TRUE or FALSE, and AudioTerminatorAtom). Apple's afconvert applies enda as described (the probe in docs/development.md). Only frma and enda are read; others are named by their type.
     public static void Wave(State s, Fields f, Node chunk, long length)
     {
         int atoms = 0;
