@@ -104,9 +104,9 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-in24-enda-big.aifc`](built-aifc-in24-enda-big.aifc): AIFF-C; hand-built.
   - An AIFF-C in24 file with a wave chunk whose enda atom is 0: the samples stay big-endian.
   - Alongside: [manifest](built-aifc-in24-enda-big.expected.json), [report](built-aifc-in24-enda-big.report.json), [decode golden](built-aifc-in24-enda-big.decode.json).
-- [`built-aifc-in24-enda-little.aifc`](built-aifc-in24-enda-little.aifc): AIFF-C; hand-built.
+- [`built-aifc-in24-enda-little.aifc`](built-aifc-in24-enda-little.aifc): AIFF-C; hand-built (afconvert (/usr/bin/afconvert, which prints no version)).
   - An AIFF-C in24 file with a wave chunk whose frma atom names in24 and whose enda atom is 1: the chunk and its atoms are reported and the samples are decoded as little-endian 24-bit integers.
-  - Alongside: [manifest](built-aifc-in24-enda-little.expected.json), [report](built-aifc-in24-enda-little.report.json), [decode golden](built-aifc-in24-enda-little.decode.json).
+  - Alongside: [manifest](built-aifc-in24-enda-little.expected.json), [report](built-aifc-in24-enda-little.report.json), [decode golden](built-aifc-in24-enda-little.decode.json), [provenance](built-aifc-in24-enda-little.provenance.json).
 - [`built-aifc-in24-sample-size-16.aifc`](built-aifc-in24-sample-size-16.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.
   - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json), [report](built-aifc-in24-sample-size-16.report.json), [decode golden](built-aifc-in24-sample-size-16.decode.json).
