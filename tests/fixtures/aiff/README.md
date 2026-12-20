@@ -27,7 +27,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-8-bit-mono.expected.json), [report](built-8-bit-mono.report.json), [decode golden](built-8-bit-mono.decode.json).
 - [`built-aifc-42ni.aifc`](built-aifc-42ni.aifc): AIFF-C; hand-built.
-  - An AIFF-C file whose compression type is 42ni, the spelling libsndfile issue #1078 gives as the likely intended one of its 42n1: read as little-endian signed 24-bit integers and decoded, with aiff.compression-type-variant naming the spelling.
+  - An AIFF-C file whose compression type is 42ni, the spelling a comment on libsndfile issue #1078 takes to be the intended one of its 42n1 (libsndfile still writes 42n1): read as little-endian signed 24-bit integers and decoded, with aiff.compression-type-variant naming the spelling.
   - Alongside: [manifest](built-aifc-42ni.expected.json), [report](built-aifc-42ni.report.json), [decode golden](built-aifc-42ni.decode.json).
 - [`built-aifc-ace2.aifc`](built-aifc-ace2.aifc): AIFF-C; hand-built.
   - No description yet.

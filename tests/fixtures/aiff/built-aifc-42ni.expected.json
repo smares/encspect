@@ -1,5 +1,5 @@
 {
- "description": "An AIFF-C file whose compression type is 42ni, the spelling libsndfile issue #1078 gives as the likely intended one of its 42n1: read as little-endian signed 24-bit integers and decoded, with aiff.compression-type-variant naming the spelling.",
+ "description": "An AIFF-C file whose compression type is 42ni, the spelling a comment on libsndfile issue #1078 takes to be the intended one of its 42n1 (libsndfile still writes 42n1): read as little-endian signed 24-bit integers and decoded, with aiff.compression-type-variant naming the spelling.",
  "length": 252,
  "container": {
   "id": "FORM",

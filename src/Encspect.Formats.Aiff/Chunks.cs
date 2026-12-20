@@ -254,7 +254,7 @@ internal static class Chunks
             string shown = Fields.Clean(type);
             var atom = new Node($"'{shown}' Atom", at, size, NodeValue.Integer(dataLength, "bytes", "byte"))
             {
-                Description = type switch { "frma" => Explain.AtomFrma, "enda" => Explain.AtomEnda, _ => Explain.UnknownChunk },
+                Description = type switch { "frma" => Explain.AtomFrma, "enda" => Explain.AtomEnda, _ => Explain.AtomUnknown },
                 Topic = Topics.Compression,
             };
             f.Node.Add(atom);
@@ -272,7 +272,7 @@ internal static class Chunks
             }
             else if (type == "frma" && dataLength == 4)
             {
-                atom.Add("Original Format", at + 8, 4, Fields.Clean(Encoding.Latin1.GetString(f.Reader.ReadBytes(4))), Explain.AtomFrma, Topics.Compression);
+                atom.Add("Original Format", at + 8, 4, Fields.Clean(Encoding.Latin1.GetString(f.Reader.ReadBytes(4))), Explain.AtomFrmaValue, Topics.Compression);
             }
             else
             {

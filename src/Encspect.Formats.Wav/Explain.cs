@@ -99,7 +99,7 @@ internal static class Explain
     public const string StatDuration = "The length of the audio: the samples divided by the sample rate.";
     public const string StatRate = "The sample rate in Hz, from the fmt chunk.";
     public const string StatChannels = "The number of channels, from the fmt chunk.";
-    public const string StatChannelNames = "The signals the channels carry, in the order of the channels in the data, for an Ambisonic B-format file: W, X, Y and Z, followed by the second-order signals U and V where the file has five or six channels (AMB format, Appendix A).";
+    public const string StatChannelNames = "The signals the channels carry, in the order of the channels in the data, for an Ambisonic B-format file: W, X and Y, with Z for full-sphere files, then U and V for second order (AMB format, Appendix A).";
     public const string StatLayout = "The speaker each channel feeds, in the order of the channels in the data; from the channel mask, or, without one, front left and right for two channels and the front center for one.";
     public const string StatBits = "The bits of each sample that hold audio.";
     public const string StatContainerBits = "The bits a sample takes in the data chunk, a whole number of bytes; larger than the bits of audio when the format states fewer valid bits.";

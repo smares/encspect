@@ -28,8 +28,6 @@ BASE_GUID = bytes.fromhex("00001000" "800000aa00389b71")  # the twelve bytes aft
 
 LINEAR = (0x0001, 0x0003, 0x0006, 0x0007)
 ROUTED = {0x0050: "mpeg-audio", 0x0055: "mpeg-audio", 0x0008: "dts", 0x2000: "ac-3", 0x2001: "dts", 0x0160: "wma", 0x0161: "wma", 0x0162: "wma-pro", 0x0163: "wma-lossless", 0x000A: "wma-voice"}
-# Sub-format GUIDs that are no format tag but are named in Microsoft's headers (as stored in the file: the first three groups little-endian):
-# MEDIASUBTYPE_DOLBY_AC3 and MEDIASUBTYPE_MPEG2_AUDIO (ksuuids.h), MFAudioFormat_Dolby_DDPlus (mfapi.h).
 # The sub-format GUIDs of Ambisonic B-format (Richard Dobson, "Developments in Audio File Formats", ICMC 2000, Appendix A, {00000001-0721-11d3-8644-C8C1CA000000}
 # and {00000003-0721-11d3-8644-C8C1CA000000}) with the format tag whose samples they store.
 B_FORMAT_GUIDS = {
@@ -37,6 +35,8 @@ B_FORMAT_GUIDS = {
     uuid.UUID("00000003-0721-11d3-8644-c8c1ca000000").bytes_le: 3,
 }
 
+# Sub-format GUIDs that are no format tag but are named in Microsoft's headers (as stored in the file: the first three groups little-endian):
+# MEDIASUBTYPE_DOLBY_AC3 and MEDIASUBTYPE_MPEG2_AUDIO (ksuuids.h), MFAudioFormat_Dolby_DDPlus (mfapi.h).
 NAMED_GUIDS = {
     uuid.UUID("e06d802c-db46-11cf-b4d1-00805f6cbbea").bytes_le: "ac-3",
     uuid.UUID("a7fb87af-2d02-42fb-a4d4-05cd93843bdd").bytes_le: "e-ac-3",

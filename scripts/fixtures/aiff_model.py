@@ -43,7 +43,7 @@ TYPES = {
 # compression type: (bytes of one compressed sample frame of one channel, samples of one channel it holds), for the codings that count compressed
 # sample frames in the Common Chunk (AIFF-C draft, section 4.0 and appendix C; Core Audio Format Specification for ima4).
 # The types some writers spell in another case, read as the type they spell in lower case.
-# "42ni" is the spelling libsndfile issue #1078 gives as the likely intended one of its "42n1".
+# "42ni" is the spelling a comment on libsndfile issue #1078 takes to be the intended one of its "42n1" (the pull request that would rename it was closed unmerged).
 VARIANTS = {"FL32": "fl32", "ALAW": "alaw", "ULAW": "ulaw", "none": "NONE", "42ni": "42n1"}
 
 # The types whose samples are little-endian ("sowt" and libsndfile's), and the types a wave chunk's enda atom of 1 makes little-endian (QuickTime File Format,

@@ -323,7 +323,7 @@
       {
         "severity": "Info",
         "code": "aiff.compression-type-variant",
-        "message": "The compression type '42ni' is the spelling that libsndfile issue #1078 gives as the likely intended one of its type '42n1' (little-endian signed 24-bit integers, \"in24\" with its bytes reversed); it is read as '42n1'.",
+        "message": "The compression type '42ni' is the spelling that a comment on libsndfile issue #1078 takes to be the intended one of its type '42n1', which libsndfile writes (little-endian signed 24-bit integers, \"in24\" with its bytes reversed); it is read as '42n1'.",
         "offset": 50,
         "length": 4,
         "path": [

@@ -36,11 +36,13 @@ internal static class Explain
     public const string CommNameLength = "The length of the compression name, the count byte of its Pascal-style string.";
     public const string CommName = "The compression name, compressionName: text for people, where the type is for programs (AIFF-C, section 4.0).";
 
-    public const string WaveChunk = "The wave chunk: the extension atoms of QuickTime's sound description (QuickTime File Format, \"Sound Sample Description\" extensions), which QuickTime writes into an AIFF-C file. It holds a list of atoms that ends in a terminator.";
+    public const string WaveChunk = "The wave chunk: the extension atoms of QuickTime's sound description (QuickTime File Format, \"Sound Sample Description\" extensions). It holds a list of atoms that ends in a terminator.";
     public const string AtomSize = "The size of the atom in bytes, counting this field, the type and the data.";
     public const string AtomType = "The type of the atom, four characters.";
     public const string AtomData = "The data of an atom the analyzer does not read.";
     public const string AtomFrma = "The format atom, frma: the sound sample description code of the sound data before it was wrapped (QuickTime File Format, sound description extensions).";
+    public const string AtomUnknown = "An atom of the wave chunk that the analyzer does not read: its size, its type and its data.";
+    public const string AtomFrmaValue = "The four characters of the sound sample description code that the sound data had before it was wrapped.";
     public const string AtomEnda = "The endian atom, enda: 1 if the samples of the sound data are little-endian, 0 if they are big-endian (QuickTime File Format, sound description extensions). The analyzer applies it to in24 and in32.";
     public const string AtomEndaValue = "The byte order the endian atom states: 0 for big-endian, 1 for little-endian.";
     public const string AtomTerminator = "The terminator atom: eight bytes of zero that end the list of atoms.";
