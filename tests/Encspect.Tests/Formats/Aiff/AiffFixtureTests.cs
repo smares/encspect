@@ -334,7 +334,6 @@ public class AiffFixtureTests
     [Theory]
     [InlineData("aiff/built-sound-data-short-65-channels.aiff", 50)]
     [InlineData("aiff/built-sound-data-short-below-half.aiff", 101)]
-    [InlineData("aiff/built-sound-offset-past-end.aiff", 50)]
     public void AWholeSoundDataChunkWithLessThanHalfTheStatedFramesContradictsTheCommonChunkAndIsNotDecoded(string name, int stated)
     {
         Report report = Fixtures.AnalyzeDecoding(name);
@@ -352,6 +351,9 @@ public class AiffFixtureTests
     [InlineData("aiff/built-sound-data-short.aiff", 50)]
     [InlineData("aiff/built-sound-data-few-missing.aiff", 50)]
     [InlineData("aiff/built-truncated.aiff", 40)]
+    [InlineData("aiff/built-sound-data-exactly-half.aiff", 50)]
+    [InlineData("aiff/built-truncated-10-of-50.aiff", 10)]
+    [InlineData("aiff/built-ssnd-size-ffffffff-10-of-50.aiff", 10)]
     public void FramesMerelyMissingAtTheEndAreCountedAndDecoded(string name, int held)
     {
         Report report = Fixtures.AnalyzeDecoding(name);
@@ -360,6 +362,19 @@ public class AiffFixtureTests
         Assert.Equal(held, stream.Samples);
         Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
         Assert.Equal(held, stream.Verification.DecodedSamples);
+    }
+
+    [Fact]
+    public void AnOffsetPastTheEndOfTheChunkIsOneFindingAndRefusesTheStream()
+    {
+        Report report = Fixtures.AnalyzeDecoding("aiff/built-sound-offset-past-end.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sound-offset-past-end");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aiff.sound-data-short");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.Equal(DecodeStatus.NotPossible, stream.Verification!.Decoding);
+        Finding refusal = Assert.Single(report.Findings, f => f.Code == "decode.not-possible");
+        Assert.Contains("offset points past", refusal.Message, StringComparison.Ordinal);
     }
 
     [Theory]

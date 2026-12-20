@@ -221,6 +221,7 @@ public class MeasurementPcmTests
     // A data chunk without a whole sample frame holds nothing to measure; it is not a stop.
     [Theory]
     [InlineData("wav/built-empty-data.wav")]
+    [InlineData("aiff/built-sound-data-empty.aiff")]
     public void AStreamWithNoSampleFrameSaysSo(string fixture)
     {
         using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, fixture));

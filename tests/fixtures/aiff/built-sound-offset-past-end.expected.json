@@ -36,15 +36,12 @@
   "average_bitrate": 1411.2,
   "type": "NONE",
   "pcm": {
-   "not_possible": "the Common Chunk states 50 sample frames of 4 bytes, but the whole Sound Data Chunk holds room for 0, less than half"
+   "not_possible": "the Common Chunk states 50 sample frames, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
   }
  },
  "findings": [
   {
    "code": "aiff.sound-offset-past-end"
-  },
-  {
-   "code": "aiff.sound-data-short"
   }
  ]
 }

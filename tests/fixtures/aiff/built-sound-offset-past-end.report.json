@@ -274,18 +274,6 @@
           4
         ],
         "count": 1
-      },
-      {
-        "severity": "Warning",
-        "code": "aiff.sound-data-short",
-        "message": "The Common Chunk states 50 sample frames of 4 bytes, but the Sound Data Chunk is whole and holds room for 0, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded.",
-        "offset": 38,
-        "length": 216,
-        "path": [
-          0,
-          4
-        ],
-        "count": 1
       }
     ]
   }

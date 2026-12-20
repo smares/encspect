@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 158.
-- With a manifest: 158, of which without a description: 120.
+- Fixtures: 162.
+- With a manifest: 162, of which without a description: 120.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (133)
+## Hand-built (137)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -374,6 +374,12 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-size-zero.aiff`](built-sample-size-zero.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sample-size-zero.expected.json), [report](built-sample-size-zero.report.json).
+- [`built-sound-data-empty.aiff`](built-sound-data-empty.aiff): AIFF; hand-built.
+  - A Common Chunk of 0 sample frames and a Sound Data Chunk with no sound data: a stream without a sample frame, which the decoder and the measurements read as holding no samples.
+  - Alongside: [manifest](built-sound-data-empty.expected.json), [report](built-sound-data-empty.report.json), [decode golden](built-sound-data-empty.decode.json).
+- [`built-sound-data-exactly-half.aiff`](built-sound-data-exactly-half.aiff): AIFF; hand-built.
+  - A Common Chunk of 100 sample frames over a whole Sound Data Chunk of 50: exactly half, which is not less than half, so the 50 frames are counted and decoded.
+  - Alongside: [manifest](built-sound-data-exactly-half.expected.json), [report](built-sound-data-exactly-half.report.json), [decode golden](built-sound-data-exactly-half.decode.json).
 - [`built-sound-data-extra.aiff`](built-sound-data-extra.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-data-extra.expected.json), [report](built-sound-data-extra.report.json), [decode golden](built-sound-data-extra.decode.json).
@@ -398,6 +404,9 @@ Back to the [index of the folders](../README.md).
 - [`built-ssnd-size-ffffffff.aiff`](built-ssnd-size-ffffffff.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-ssnd-size-ffffffff.expected.json), [report](built-ssnd-size-ffffffff.report.json), [decode golden](built-ssnd-size-ffffffff.decode.json).
+- [`built-ssnd-size-ffffffff-10-of-50.aiff`](built-ssnd-size-ffffffff-10-of-50.aiff): AIFF; hand-built.
+  - A Sound Data Chunk of the placeholder size 0xFFFFFFFF that holds 10 of the 50 stated frames: a placeholder size is exempt from the contradiction rule, so the 10 frames are counted and decoded.
+  - Alongside: [manifest](built-ssnd-size-ffffffff-10-of-50.expected.json), [report](built-ssnd-size-ffffffff-10-of-50.report.json), [decode golden](built-ssnd-size-ffffffff-10-of-50.decode.json).
 - [`built-text-chunks.aiff`](built-text-chunks.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-text-chunks.expected.json), [report](built-text-chunks.report.json), [decode golden](built-text-chunks.decode.json).
@@ -407,6 +416,9 @@ Back to the [index of the folders](../README.md).
 - [`built-truncated.aiff`](built-truncated.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-truncated.expected.json), [report](built-truncated.report.json), [decode golden](built-truncated.decode.json).
+- [`built-truncated-10-of-50.aiff`](built-truncated-10-of-50.aiff): AIFF; hand-built.
+  - The 50-frame file cut after 10 frames: a Sound Data Chunk that the end of the file cuts is exempt from the contradiction rule however few frames it holds, so the 10 frames are counted and decoded.
+  - Alongside: [manifest](built-truncated-10-of-50.expected.json), [report](built-truncated-10-of-50.report.json), [decode golden](built-truncated-10-of-50.decode.json).
 - [`built-unknown-chunks.aiff`](built-unknown-chunks.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-unknown-chunks.expected.json), [report](built-unknown-chunks.report.json), [decode golden](built-unknown-chunks.decode.json).

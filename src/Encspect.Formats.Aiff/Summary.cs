@@ -72,7 +72,8 @@ internal static class Summary
         if (s.Sound is { } sound)
         {
             dataBytes = sound.Length - 8 - sound.Offset;
-            if (dataBytes < 0)
+            bool isOffsetPastEnd = dataBytes < 0;
+            if (isOffsetPastEnd)
             {
                 dataBytes = 0;
                 s.Findings.Add(Severity.Warning, "aiff.sound-offset-past-end", sound.Node, _ =>
@@ -97,16 +98,22 @@ internal static class Summary
                     bool isContradiction = !sound.IsCut && held * 2 < stated;
                     if (isContradiction)
                     {
-                        refusal = $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the whole Sound Data Chunk holds room for {held}, less than half, so the two contradict each other";
+                        refusal = isOffsetPastEnd
+                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")}, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
+                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the whole Sound Data Chunk holds room for {held}, less than half, so the two contradict each other";
                     }
                     else
                     {
                         frames = held;
                     }
 
-                    s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ => isContradiction
-                        ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {held}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
-                        : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                    // The offset that points past the end has its own finding, which names the cause; the frames it leaves out are not a second one.
+                    if (!isOffsetPastEnd)
+                    {
+                        s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ => isContradiction
+                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {held}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
+                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                    }
                 }
                 else if (!sound.IsSizeUnknown && sound.BlockSize == 0 && dataBytes - needed >= frameBytes.Value)
                 {
