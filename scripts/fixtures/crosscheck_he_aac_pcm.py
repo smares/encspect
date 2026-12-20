@@ -69,7 +69,7 @@ DIFFERENCES = {
 
 # The short hand-built parametric stereo files (24,576 samples), whose first 6,144 samples (the first three output blocks) are left out: FFmpeg differs there from the standard in the start of the matrices (8.6.4.6.4 a: they
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
-START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac"]
+START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac", "ps-downsampled.m4a"]
 START_UP_SAMPLES = 6144
 # The files of DIFFERENCES that agree with FFmpeg up to this many output samples (block 6 of 2,048 is where the entry's difference starts): the comparison of the samples before it must
 # hold the bound, so a difference there fails; the file as a whole must still differ.
@@ -81,7 +81,7 @@ AGREES_UNTIL = {"ps-phase-then-none.aac": 12288}
 # approached by both from above 130 Hz (docs/formats/aac.md, Decoding). Removing the conjugate of Table 8.48 does not make the two agree, so the cause is not identified. The bound is raised to
 # LOW_BAND_RATIO (steady state, from block 3: 1.3 % at most) and a file that agrees better than LOW_BAND_STALE fails (the stale-entry rule); ps-phase-high-core.m4a, whose core lies above 690 Hz,
 # is held to HIGH_CORE_RATIO. Both are far under the 4 to 12 % that the same files give where the phases are left out.
-LOW_BAND = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a"]
+LOW_BAND = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-downsampled.m4a"]
 LOW_BAND_RATIO = 0.02
 LOW_BAND_STALE = 0.003
 HIGH_CORE = ["ps-phase-high-core.m4a"]
