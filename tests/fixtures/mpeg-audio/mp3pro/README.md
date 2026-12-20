@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
 
-- Fixtures: 39.
-- With a manifest: 39, of which without a description: 0.
+- Fixtures: 40.
+- With a manifest: 40, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (quality 50 (variable bit rate, with a VBRI header frame)) of a passage of the sample kit's music-48k-stereo.wav: variable bit rate whose last frames are the plug-in's end of stream quirk: a stereo frame, a mono frame and an element that runs into main data. MPEG-2 Layer III at 24000 Hz, joint stereo, 212 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-48k-vbr-q50.expected.json), [report](external-musicmatch10-mp3pro-48k-vbr-q50.report.json), [decode golden](external-musicmatch10-mp3pro-48k-vbr-q50.decode.json), [provenance](external-musicmatch10-mp3pro-48k-vbr-q50.provenance.json).
 
-## Derived from other files (22)
+## Derived from other files (23)
 
 - [`derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3`](derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.mp3): MPEG audio; derived from `mp3pro/external-musicmatch10-mp3pro-44k-cbr64.mp3`. Not an encoder's output: the first 168 frames of the source file with the bits of one mp3PRO element changed.
   - The first 168 frames of Musicmatch's mp3PRO 64 kbps encode (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed: frame 3, the leading border of the first envelope, coded across time (class VARFIX), raised by 1 slot, the CRC recomputed; frame 165, the leading border of the first envelope, coded across frequency (class VARVAR), set to 0 where the frame before ended at 1, the CRC recomputed.
@@ -100,6 +100,9 @@ Back to the [index of the folders](../../README.md).
 - [`derived-nero-rom-mp3pro-cbr64-damaged-elements.mp3`](derived-nero-rom-mp3pro-cbr64-damaged-elements.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 12, the continuity bit flipped, the CRC recomputed; frame 14, one bit the CRC covers flipped, the CRC left as it was; frame 18, a bit of the envelope data flipped, the CRC recomputed; frame 20, a bit of the grid flipped, the CRC recomputed; frame 24, the first byte of the element set to 0; frame 28, the length of the element raised by 1 byte.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-damaged-elements.expected.json), [report](derived-nero-rom-mp3pro-cbr64-damaged-elements.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-damaged-elements.decode.json).
+- [`derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.mp3`](derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the last frame cut short and the signature bytes of its ancillary data zeroed.
+  - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo), the last one (frame 79) cut after 100 of its 209 bytes, and the first two bytes of its ancillary data (the mp3PRO signature and the start of its element, which lie in the frame before it) set to zero: the analyzer leaves the cut frame's segment out of the signature, finds mp3PRO in the others and says so with a lower confidence; mp3guessenc ANDs the zero bytes into the signature and finds none.
+  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.expected.json), [report](derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-damaged-frame-signature.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-damaged-headers.mp3`](derived-nero-rom-mp3pro-cbr64-damaged-headers.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the first 80 frames of the source file with the bits of one mp3PRO element changed.
   - The first 80 frames of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) with the mp3PRO element of these frames changed, each in its own way: frame 0, a reserved bit of the header set, the CRC recomputed; frame 38, the first bit of the header's field 1 flipped, the CRC recomputed.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-damaged-headers.expected.json), [report](derived-nero-rom-mp3pro-cbr64-damaged-headers.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-damaged-headers.decode.json).
