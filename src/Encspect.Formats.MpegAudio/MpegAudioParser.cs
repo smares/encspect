@@ -809,7 +809,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return gap.IsZeroBytes
-            ? new("Zero Bytes", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.ZeroBytes, Topic = Topics.FrameSync }
+            ? new("Zero Bytes", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.ZeroBytes, Topic = Topics.ZeroBytesBetweenFrames }
             : new("Gap", start, end - start, Bytes(gap.Length)) { Ranges = ranges, Description = Explain.Gap, Topic = Topics.FrameSync };
     }
 
