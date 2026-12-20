@@ -1,0 +1,31 @@
+name: Apple enda probe
+
+# A black-box probe of the SDK headers and of afconvert for the 'enda' atom of a wave chunk (never a check; nothing is released or committed from it).
+# A push of the trigger file on the branch ci/apple-audio-probe; the artifact holds the records for seven days.
+on:
+  push:
+    branches: [ci/apple-audio-probe]
+    paths: [scripts/fixtures/macos/enda-probe-round.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tool versions
+        run: |
+          mkdir -p out
+          { sw_vers; command -v afconvert afinfo; xcrun --show-sdk-version; } 2>&1 | tee out/versions.txt
+      - name: The enda probe
+        run: python3 scripts/fixtures/macos/apple_enda_probe.py out
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: apple-enda-probe
+          path: out
+          retention-days: 7
+          if-no-files-found: error
