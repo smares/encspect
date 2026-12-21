@@ -4,15 +4,15 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 WAV, Wave64 and AIFF.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 148.
-- With a manifest: 148, of which without a description: 120.
+- Fixtures: 163.
+- With a manifest: 163, of which without a description: 120.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (125)
+## Hand-built (138)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -26,6 +26,9 @@ Back to the [index of the folders](../README.md).
 - [`built-8-bit-mono.aiff`](built-8-bit-mono.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-8-bit-mono.expected.json), [report](built-8-bit-mono.report.json), [decode golden](built-8-bit-mono.decode.json).
+- [`built-aifc-42ni.aifc`](built-aifc-42ni.aifc): AIFF-C; hand-built.
+  - An AIFF-C file whose compression type is 42ni, the spelling a comment on libsndfile issue #1078 takes to be the intended one of its 42n1 (libsndfile still writes 42n1): read as little-endian signed 24-bit integers and decoded, with aiff.compression-type-variant naming the spelling.
+  - Alongside: [manifest](built-aifc-42ni.expected.json), [report](built-aifc-42ni.report.json), [decode golden](built-aifc-42ni.decode.json).
 - [`built-aifc-ace2.aifc`](built-aifc-ace2.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-ace2.expected.json), [report](built-aifc-ace2.report.json).
@@ -95,18 +98,30 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-in24.aifc`](built-aifc-in24.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in24.expected.json), [report](built-aifc-in24.report.json), [decode golden](built-aifc-in24.decode.json).
-- [`built-aifc-in24-reversed.aifc`](built-aifc-in24-reversed.aifc): AIFF-C; hand-built.
-  - An AIFF-C file whose compression type is 42ni, in24 with its four bytes reversed: the type stays unknown (aiff.compression-unknown), whose message names the reversal.
-  - Alongside: [manifest](built-aifc-in24-reversed.expected.json), [report](built-aifc-in24-reversed.report.json).
+- [`built-aifc-in24-enda-0100.aifc`](built-aifc-in24-enda-0100.aifc): AIFF-C; hand-built.
+  - An AIFF-C in24 file whose wave chunk holds an enda atom of 0x0100, neither 0 nor 1: aiff.wave-atom-invalid, and the samples are read as big-endian (only 1 is little-endian).
+  - Alongside: [manifest](built-aifc-in24-enda-0100.expected.json), [report](built-aifc-in24-enda-0100.report.json), [decode golden](built-aifc-in24-enda-0100.decode.json).
+- [`built-aifc-in24-enda-big.aifc`](built-aifc-in24-enda-big.aifc): AIFF-C; hand-built.
+  - An AIFF-C in24 file with a wave chunk whose enda atom is 0: the samples stay big-endian.
+  - Alongside: [manifest](built-aifc-in24-enda-big.expected.json), [report](built-aifc-in24-enda-big.report.json), [decode golden](built-aifc-in24-enda-big.decode.json).
+- [`built-aifc-in24-enda-little.aifc`](built-aifc-in24-enda-little.aifc): AIFF-C; hand-built (afconvert (/usr/bin/afconvert, which prints no version)).
+  - An AIFF-C in24 file with a wave chunk whose frma atom names in24 and whose enda atom is 1: the chunk and its atoms are reported and the samples are decoded as little-endian 24-bit integers.
+  - Alongside: [manifest](built-aifc-in24-enda-little.expected.json), [report](built-aifc-in24-enda-little.report.json), [decode golden](built-aifc-in24-enda-little.decode.json), [provenance](built-aifc-in24-enda-little.provenance.json).
 - [`built-aifc-in24-sample-size-16.aifc`](built-aifc-in24-sample-size-16.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 16: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes.
   - Alongside: [manifest](built-aifc-in24-sample-size-16.expected.json), [report](built-aifc-in24-sample-size-16.report.json), [decode golden](built-aifc-in24-sample-size-16.decode.json).
 - [`built-aifc-in24-sample-size-20.aifc`](built-aifc-in24-sample-size-20.aifc): AIFF-C; hand-built.
   - An in24 AIFC file whose sample size is 20: aiff.sample-size-mismatch, and the samples are still read from their 3 bytes, the width the type fixes and the size's container width too.
   - Alongside: [manifest](built-aifc-in24-sample-size-20.expected.json), [report](built-aifc-in24-sample-size-20.report.json), [decode golden](built-aifc-in24-sample-size-20.decode.json).
+- [`built-aifc-in24-wave-atom-invalid.aifc`](built-aifc-in24-wave-atom-invalid.aifc): AIFF-C; hand-built.
+  - An AIFF-C in24 file whose enda atom holds 4 bytes instead of the 2 of the 16-bit field: aiff.wave-atom-invalid, the atom is not applied and the samples stay big-endian.
+  - Alongside: [manifest](built-aifc-in24-wave-atom-invalid.expected.json), [report](built-aifc-in24-wave-atom-invalid.report.json), [decode golden](built-aifc-in24-wave-atom-invalid.decode.json).
 - [`built-aifc-in32.aifc`](built-aifc-in32.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-in32.expected.json), [report](built-aifc-in32.report.json), [decode golden](built-aifc-in32.decode.json).
+- [`built-aifc-in32-enda-little.aifc`](built-aifc-in32-enda-little.aifc): AIFF-C; hand-built.
+  - An AIFF-C in32 file with a wave chunk whose enda atom is 1: the samples are decoded as little-endian 32-bit integers.
+  - Alongside: [manifest](built-aifc-in32-enda-little.expected.json), [report](built-aifc-in32-enda-little.report.json), [decode golden](built-aifc-in32-enda-little.decode.json).
 - [`built-aifc-mac3.aifc`](built-aifc-mac3.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-mac3.expected.json), [report](built-aifc-mac3.report.json).
@@ -152,6 +167,9 @@ Back to the [index of the folders](../README.md).
 - [`built-aifc-version-unknown.aifc`](built-aifc-version-unknown.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-version-unknown.expected.json), [report](built-aifc-version-unknown.report.json), [decode golden](built-aifc-version-unknown.decode.json).
+- [`built-aifc-wave-atom-past-chunk.aifc`](built-aifc-wave-atom-past-chunk.aifc): AIFF-C; hand-built.
+  - An AIFF-C in24 file whose wave chunk holds an atom that states 200 bytes where the chunk has 2 bytes left: aiff.wave-atom-invalid, the atom and the bytes after it are not read, the samples stay big-endian.
+  - Alongside: [manifest](built-aifc-wave-atom-past-chunk.expected.json), [report](built-aifc-wave-atom-past-chunk.report.json), [decode golden](built-aifc-wave-atom-past-chunk.decode.json).
 - [`built-aifc-without-version.aifc`](built-aifc-without-version.aifc): AIFF-C; hand-built.
   - No description yet.
   - Alongside: [manifest](built-aifc-without-version.expected.json), [report](built-aifc-without-version.report.json), [decode golden](built-aifc-without-version.decode.json).
@@ -359,12 +377,27 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-size-zero.aiff`](built-sample-size-zero.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sample-size-zero.expected.json), [report](built-sample-size-zero.report.json).
+- [`built-sound-data-empty.aiff`](built-sound-data-empty.aiff): AIFF; hand-built.
+  - A Common Chunk of 0 sample frames and a Sound Data Chunk with no sound data: a stream without a sample frame, which the decoder and the measurements read as holding no samples.
+  - Alongside: [manifest](built-sound-data-empty.expected.json), [report](built-sound-data-empty.report.json), [decode golden](built-sound-data-empty.decode.json).
+- [`built-sound-data-exactly-half.aiff`](built-sound-data-exactly-half.aiff): AIFF; hand-built.
+  - A Common Chunk of 100 sample frames over a whole Sound Data Chunk of 50: exactly half, which is not less than half, so the 50 frames are counted and decoded.
+  - Alongside: [manifest](built-sound-data-exactly-half.expected.json), [report](built-sound-data-exactly-half.report.json), [decode golden](built-sound-data-exactly-half.decode.json).
 - [`built-sound-data-extra.aiff`](built-sound-data-extra.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-data-extra.expected.json), [report](built-sound-data-extra.report.json), [decode golden](built-sound-data-extra.decode.json).
+- [`built-sound-data-few-missing.aiff`](built-sound-data-few-missing.aiff): AIFF; hand-built.
+  - A Common Chunk of 56 sample frames over a whole Sound Data Chunk of 50: frames merely missing at the end, so the 50 frames are counted and decoded.
+  - Alongside: [manifest](built-sound-data-few-missing.expected.json), [report](built-sound-data-few-missing.report.json), [decode golden](built-sound-data-few-missing.decode.json).
 - [`built-sound-data-short.aiff`](built-sound-data-short.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-data-short.expected.json), [report](built-sound-data-short.report.json), [decode golden](built-sound-data-short.decode.json).
+- [`built-sound-data-short-65-channels.aiff`](built-sound-data-short-65-channels.aiff): AIFF; hand-built.
+  - A Common Chunk of 65 channels and 50 sample frames over the sound data of a 2-channel file (200 bytes): the whole Sound Data Chunk holds room for one frame, less than half, so aiff.sound-data-short, the stream is reported at the stated 50 frames and the decoder refuses it (decode.not-possible).
+  - Alongside: [manifest](built-sound-data-short-65-channels.expected.json), [report](built-sound-data-short-65-channels.report.json), [decode golden](built-sound-data-short-65-channels.decode.json).
+- [`built-sound-data-short-below-half.aiff`](built-sound-data-short-below-half.aiff): AIFF; hand-built.
+  - A Common Chunk of 101 sample frames over a whole Sound Data Chunk of 50: fewer than half, so the stream stays at 101 frames and is not decoded (decode.not-possible).
+  - Alongside: [manifest](built-sound-data-short-below-half.expected.json), [report](built-sound-data-short-below-half.report.json), [decode golden](built-sound-data-short-below-half.decode.json).
 - [`built-sound-offset.aiff`](built-sound-offset.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-offset.expected.json), [report](built-sound-offset.report.json), [decode golden](built-sound-offset.decode.json).
@@ -374,6 +407,9 @@ Back to the [index of the folders](../README.md).
 - [`built-ssnd-size-ffffffff.aiff`](built-ssnd-size-ffffffff.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-ssnd-size-ffffffff.expected.json), [report](built-ssnd-size-ffffffff.report.json), [decode golden](built-ssnd-size-ffffffff.decode.json).
+- [`built-ssnd-size-ffffffff-10-of-50.aiff`](built-ssnd-size-ffffffff-10-of-50.aiff): AIFF; hand-built.
+  - A Sound Data Chunk of the placeholder size 0xFFFFFFFF that holds 10 of the 50 stated frames: a placeholder size is exempt from the contradiction rule, so the 10 frames are counted and decoded.
+  - Alongside: [manifest](built-ssnd-size-ffffffff-10-of-50.expected.json), [report](built-ssnd-size-ffffffff-10-of-50.report.json), [decode golden](built-ssnd-size-ffffffff-10-of-50.decode.json).
 - [`built-text-chunks.aiff`](built-text-chunks.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-text-chunks.expected.json), [report](built-text-chunks.report.json), [decode golden](built-text-chunks.decode.json).
@@ -383,6 +419,9 @@ Back to the [index of the folders](../README.md).
 - [`built-truncated.aiff`](built-truncated.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-truncated.expected.json), [report](built-truncated.report.json), [decode golden](built-truncated.decode.json).
+- [`built-truncated-10-of-50.aiff`](built-truncated-10-of-50.aiff): AIFF; hand-built.
+  - The 50-frame file cut after 10 frames: a Sound Data Chunk that the end of the file cuts is exempt from the contradiction rule however few frames it holds, so the 10 frames are counted and decoded.
+  - Alongside: [manifest](built-truncated-10-of-50.expected.json), [report](built-truncated-10-of-50.report.json), [decode golden](built-truncated-10-of-50.decode.json).
 - [`built-unknown-chunks.aiff`](built-unknown-chunks.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-unknown-chunks.expected.json), [report](built-unknown-chunks.report.json), [decode golden](built-unknown-chunks.decode.json).
@@ -390,7 +429,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](built-zero-channels.expected.json), [report](built-zero-channels.report.json).
 
-## Written by an encoder (23)
+## Written by an encoder (25)
 
 - [`external-alaw-mono-8000.aifc`](external-alaw-mono-8000.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
@@ -410,6 +449,12 @@ Back to the [index of the folders](../README.md).
 - [`external-ima4-stereo-44100.aifc`](external-ima4-stereo-44100.aifc): AIFF-C; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ima4-stereo-44100.expected.json), [report](external-ima4-stereo-44100.report.json), [decode golden](external-ima4-stereo-44100.decode.json).
+- [`external-libsndfile-23ni-stereo-44100.aifc`](external-libsndfile-23ni-stereo-44100.aifc): AIFF-C; encoder: sndfile-convert of libsndfile 1.2.2 (sndfile-programs package of Ubuntu 24.04).
+  - A stereo AIFF-C file of little-endian 32-bit integers as libsndfile writes them, under the compression type 23ni: decoded as little-endian signed 32-bit PCM.
+  - Alongside: [manifest](external-libsndfile-23ni-stereo-44100.expected.json), [report](external-libsndfile-23ni-stereo-44100.report.json), [decode golden](external-libsndfile-23ni-stereo-44100.decode.json).
+- [`external-libsndfile-42n1-stereo-44100.aifc`](external-libsndfile-42n1-stereo-44100.aifc): AIFF-C; encoder: sndfile-convert of libsndfile 1.2.2 (sndfile-programs package of Ubuntu 24.04).
+  - A stereo AIFF-C file of little-endian 24-bit integers as libsndfile writes them, under the compression type 42n1: decoded as little-endian signed 24-bit PCM.
+  - Alongside: [manifest](external-libsndfile-42n1-stereo-44100.expected.json), [report](external-libsndfile-42n1-stereo-44100.report.json), [decode golden](external-libsndfile-42n1-stereo-44100.decode.json).
 - [`external-pcm-s16-3ch-48000.aiff`](external-pcm-s16-3ch-48000.aiff): AIFF; encoder: ffmpeg version 6.1.1-3ubuntu5 (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-pcm-s16-3ch-48000.expected.json), [report](external-pcm-s16-3ch-48000.report.json), [decode golden](external-pcm-s16-3ch-48000.decode.json).

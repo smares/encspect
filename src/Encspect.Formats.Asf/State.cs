@@ -61,7 +61,9 @@ internal sealed record WaveFormat(
 {
     // The format tag the coding is known by: an extensible format's real tag is the first 32 bits of
     // its sub-format when that is the base GUID of the WAVE formats (mmreg.h).
-    public int EffectiveTag => Tag == 0xFFFE && SubFormat is { } sub && IsWaveBase(sub) ? (int)BitConverter.ToUInt32(sub.ToByteArray(), 0) : Tag;
+    public int EffectiveTag => Tag == 0xFFFE && SubFormat is { } sub
+        ? IsWaveBase(sub) ? (int)BitConverter.ToUInt32(sub.ToByteArray(), 0) : WaveFormatRoutes.BFormatTagOfSubFormat(sub) ?? Tag
+        : Tag;
 
     public static bool IsWaveBase(Guid sub)
     {

@@ -302,12 +302,101 @@ public class AiffFixtureTests
     }
 
     [Fact]
-    public void ATypeThatIsAnotherTypeWithItsBytesReversedStaysUnknownAndIsNamed()
+    public void The42niSpellingIsReadAsLibsndfilesLittleEndian24BitTypeAndNamed()
     {
-        Report report = Fixtures.AnalyzeMpeg("aiff/built-aifc-in24-reversed.aifc");
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-unknown");
-        Assert.Contains("in24 with its four bytes in reverse order", finding.Message, StringComparison.Ordinal);
-        Assert.Null(Assert.Single(report.Streams).Verification);
+        Report report = Fixtures.AnalyzeDecoding("aiff/built-aifc-42ni.aifc");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.compression-type-variant");
+        Assert.Contains("'42ni'", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("'42n1'", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("#1078", finding.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aiff.compression-unknown");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(24, stream.BitsPerSample);
+        Assert.Equal("little-endian", Text("aiff/built-aifc-42ni.aifc", "FORM/Sound Data Chunk/Statistics/Byte Order"));
+    }
+
+    [Theory]
+    [InlineData("aiff/external-libsndfile-42n1-stereo-44100.aifc", "42n1", 24)]
+    [InlineData("aiff/external-libsndfile-23ni-stereo-44100.aifc", "23ni", 32)]
+    public void LibsndfilesLittleEndianTypesAreDecodedWithoutAFinding(string name, string type, int bits)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Equal(type, Field(name, "FORM/Common Chunk/Compression Type").Value?.AsText());
+        Assert.Empty(report.Findings);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(bits, stream.BitsPerSample);
+        Assert.Equal(300, stream.Verification.DecodedSamples);
+        Assert.Equal("little-endian", Text(name, "FORM/Sound Data Chunk/Statistics/Byte Order"));
+    }
+
+    [Theory]
+    [InlineData("aiff/built-sound-data-short-65-channels.aiff", 50)]
+    [InlineData("aiff/built-sound-data-short-below-half.aiff", 101)]
+    public void AWholeSoundDataChunkWithLessThanHalfTheStatedFramesContradictsTheCommonChunkAndIsNotDecoded(string name, int stated)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.sound-data-short");
+        Assert.Contains("contradict", finding.Message, StringComparison.Ordinal);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(stated, stream.Samples);
+        Assert.Equal(DecodeStatus.NotPossible, stream.Verification!.Decoding);
+        Assert.Equal(0, stream.Verification.DecodedSamples);
+        Finding refusal = Assert.Single(report.Findings, f => f.Code == "decode.not-possible");
+        Assert.Contains("contradict", refusal.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("aiff/built-sound-data-short.aiff", 50)]
+    [InlineData("aiff/built-sound-data-few-missing.aiff", 50)]
+    [InlineData("aiff/built-truncated.aiff", 40)]
+    [InlineData("aiff/built-sound-data-exactly-half.aiff", 50)]
+    [InlineData("aiff/built-truncated-10-of-50.aiff", 10)]
+    [InlineData("aiff/built-ssnd-size-ffffffff-10-of-50.aiff", 10)]
+    public void FramesMerelyMissingAtTheEndAreCountedAndDecoded(string name, int held)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sound-data-short");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(held, stream.Samples);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(held, stream.Verification.DecodedSamples);
+    }
+
+    [Fact]
+    public void AnOffsetPastTheEndOfTheChunkIsOneFindingAndRefusesTheStream()
+    {
+        Report report = Fixtures.AnalyzeDecoding("aiff/built-sound-offset-past-end.aiff");
+        Assert.Contains(report.Findings, f => f.Code == "aiff.sound-offset-past-end");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "aiff.sound-data-short");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(50, stream.Samples);
+        Assert.Equal(DecodeStatus.NotPossible, stream.Verification!.Decoding);
+        Finding refusal = Assert.Single(report.Findings, f => f.Code == "decode.not-possible");
+        Assert.Contains("offset points past", refusal.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("aiff/built-aifc-in24-enda-little.aifc", "little-endian", "1", false)]
+    [InlineData("aiff/built-aifc-in32-enda-little.aifc", "little-endian", "1", false)]
+    [InlineData("aiff/built-aifc-in24-enda-big.aifc", "big-endian", "0", false)]
+    [InlineData("aiff/built-aifc-in24-enda-0100.aifc", "big-endian", "256", true)]
+    [InlineData("aiff/built-aifc-in24-wave-atom-invalid.aifc", "big-endian", null, true)]
+    [InlineData("aiff/built-aifc-wave-atom-past-chunk.aifc", "big-endian", null, true)]
+    public void TheWaveChunksEndaAtomSetsTheByteOrderOfInt24AndInt32(string name, string byteOrder, string? shown, bool isInvalid)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Node wave = Field(name, "FORM/Wave Chunk");
+        Assert.Equal(byteOrder, Text(name, "FORM/Sound Data Chunk/Statistics/Byte Order"));
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
+        Assert.Equal(isInvalid, report.Findings.Any(f => f.Code == "aiff.wave-atom-invalid"));
+        Assert.False(string.IsNullOrEmpty(wave.Description));
+        if (shown is not null)
+        {
+            Assert.Equal(shown, Text(name, "FORM/Wave Chunk/'enda' Atom/Little-Endian"));
+            Assert.Equal("in24" == Field(name, "FORM/Common Chunk/Compression Type").Value?.AsText() ? "in24" : "in32", Text(name, "FORM/Wave Chunk/'frma' Atom/Original Format"));
+        }
     }
 
     [Theory]

@@ -27,7 +27,10 @@ internal sealed record WaveFormat(int Tag, int Channels, long SampleRate, long B
     // The coding: the tag, or, for the extensible form, the format tag in its sub-format GUID.
     // An extensible format whose extension is too short to hold a sub-format (wav.extensible-incomplete) is read as integer PCM, the coding whose sub-format
     // the structure is defined for first (ksmedia.h's KSDATAFORMAT_SUBTYPE_PCM); the samples are laid out by the channels and the container size the chunk states.
-    public int CodingTag => IsExtensible ? SubFormat is { } guid ? FormatTags.TagOfSubFormat(guid) ?? Tag : FormatTags.Pcm : Tag;
+    public int CodingTag => IsExtensible ? SubFormat is { } guid ? FormatTags.TagOfSubFormat(guid) ?? WaveFormatRoutes.BFormatTagOfSubFormat(guid) ?? Tag : FormatTags.Pcm : Tag;
+
+    // Whether the sub-format is one of the Ambisonic B-format ones, whose samples are PCM or IEEE float and whose channels are W, X, Y and Z.
+    public bool IsBFormat => IsExtensible && SubFormat is { } guid && WaveFormatRoutes.BFormatTagOfSubFormat(guid) is not null;
 
     // The sub-format GUID when it is no format tag but one Microsoft's headers name (E-AC-3, and AC-3 and MPEG-2 audio under their DirectShow subtypes).
     public (string Name, string CodecId)? NamedSubFormat => IsExtensible && SubFormat is { } guid ? FormatTags.NamedSubFormat(guid) : null;

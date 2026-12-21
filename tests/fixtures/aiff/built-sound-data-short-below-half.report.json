@@ -5,18 +5,18 @@
       "name": "encspect",
       "version": "(build)"
     },
-    "source": "built-aifc-in24-reversed.aifc",
+    "source": "built-sound-data-short-below-half.aiff",
     "root": {
       "name": "File",
       "value": "AIFF",
       "offset": 0,
-      "length": 252,
+      "length": 254,
       "children": [
         {
           "name": "FORM",
-          "value": "AIFC",
+          "value": "AIFF",
           "offset": 0,
-          "length": 252,
+          "length": 254,
           "children": [
             {
               "name": "Chunk ID",
@@ -26,224 +26,207 @@
             },
             {
               "name": "Chunk Size",
-              "value": 244,
+              "value": 246,
               "unit": "bytes",
               "offset": 4,
               "length": 4
             },
             {
               "name": "Form Type",
-              "value": "AIFC",
+              "value": "AIFF",
               "offset": 8,
               "length": 4
             },
             {
-              "name": "Format Version Chunk",
-              "value": "AIFF-C version 1",
+              "name": "Common Chunk",
+              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
               "offset": 12,
-              "length": 12,
+              "length": 26,
               "children": [
                 {
                   "name": "Chunk ID",
-                  "value": "FVER",
+                  "value": "COMM",
                   "offset": 12,
                   "length": 4
                 },
                 {
                   "name": "Chunk Size",
-                  "value": 4,
+                  "value": 18,
                   "unit": "bytes",
                   "offset": 16,
-                  "length": 4
-                },
-                {
-                  "name": "Timestamp",
-                  "value": "2726318400 (version 1 of AIFF-C)",
-                  "offset": 20,
-                  "length": 4
-                }
-              ]
-            },
-            {
-              "name": "Common Chunk",
-              "value": "coding '42ni', 2 channels, 44100 Hz, 24 bits",
-              "offset": 24,
-              "length": 32,
-              "children": [
-                {
-                  "name": "Chunk ID",
-                  "value": "COMM",
-                  "offset": 24,
-                  "length": 4
-                },
-                {
-                  "name": "Chunk Size",
-                  "value": 24,
-                  "unit": "bytes",
-                  "offset": 28,
                   "length": 4
                 },
                 {
                   "name": "Channels",
                   "value": 2,
                   "unit": "channels",
-                  "offset": 32,
+                  "offset": 20,
                   "length": 2
                 },
                 {
                   "name": "Sample Frames",
-                  "value": 30,
+                  "value": 101,
                   "unit": "sample frames",
-                  "offset": 34,
+                  "offset": 22,
                   "length": 4
                 },
                 {
                   "name": "Sample Size",
-                  "value": 24,
+                  "value": 16,
                   "unit": "bits",
-                  "offset": 38,
+                  "offset": 26,
                   "length": 2
                 },
                 {
                   "name": "Sample Rate",
                   "value": 44100,
                   "unit": "Hz",
-                  "offset": 40,
+                  "offset": 28,
                   "length": 10,
                   "children": [
                     {
                       "name": "Sign and Exponent",
                       "value": 16398,
-                      "offset": 40,
+                      "offset": 28,
                       "length": 2
                     },
                     {
                       "name": "Mantissa",
                       "value": 12413046472939929600,
-                      "offset": 42,
+                      "offset": 30,
                       "length": 8
                     }
                   ]
-                },
-                {
-                  "name": "Compression Type",
-                  "value": "42ni",
-                  "offset": 50,
-                  "length": 4
-                },
-                {
-                  "name": "Compression Name Length",
-                  "value": 0,
-                  "offset": 54,
-                  "length": 1
-                },
-                {
-                  "name": "Compression Name",
-                  "value": "",
-                  "offset": 55,
-                  "length": 0
-                },
-                {
-                  "name": "Pad Byte",
-                  "value": 0,
-                  "offset": 55,
-                  "length": 1
                 }
               ]
             },
             {
               "name": "Sound Data Chunk",
               "kind": "Stream",
-              "value": 188,
+              "value": 208,
               "unit": "bytes",
-              "offset": 56,
-              "length": 196,
+              "offset": 38,
+              "length": 216,
               "children": [
                 {
                   "name": "Chunk ID",
                   "value": "SSND",
-                  "offset": 56,
+                  "offset": 38,
                   "length": 4
                 },
                 {
                   "name": "Chunk Size",
-                  "value": 188,
+                  "value": 208,
                   "unit": "bytes",
-                  "offset": 60,
+                  "offset": 42,
                   "length": 4
                 },
                 {
                   "name": "Offset",
                   "value": 0,
                   "unit": "bytes",
-                  "offset": 64,
+                  "offset": 46,
                   "length": 4
                 },
                 {
                   "name": "Block Size",
                   "value": 0,
                   "unit": "bytes",
-                  "offset": 68,
+                  "offset": 50,
                   "length": 4
                 },
                 {
                   "name": "Sound Data",
-                  "value": 180,
+                  "value": 200,
                   "unit": "bytes",
-                  "offset": 72,
-                  "length": 180
+                  "offset": 54,
+                  "length": 200
                 },
                 {
                   "name": "Statistics",
                   "kind": "Statistics",
-                  "offset": 56,
-                  "length": 196,
+                  "offset": 38,
+                  "length": 216,
                   "children": [
                     {
                       "name": "Codec",
-                      "value": "Other",
-                      "offset": 56,
-                      "length": 196
-                    },
-                    {
-                      "name": "Compression Type",
-                      "value": "42ni",
-                      "offset": 56,
-                      "length": 196
+                      "value": "PCM",
+                      "offset": 38,
+                      "length": 216
                     },
                     {
                       "name": "Sample Frames",
-                      "value": 0,
+                      "value": 101,
                       "unit": "sample frames",
-                      "offset": 56,
-                      "length": 196
+                      "offset": 38,
+                      "length": 216
                     },
                     {
                       "name": "Duration",
-                      "value": 0,
+                      "value": 0.002290249433106576,
                       "unit": "s",
-                      "offset": 56,
-                      "length": 196
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Container Duration",
+                      "value": 0.002290249433106576,
+                      "unit": "s",
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Container Samples",
+                      "value": 101,
+                      "unit": "samples",
+                      "offset": 38,
+                      "length": 216
                     },
                     {
                       "name": "Sample Rate",
                       "value": 44100,
                       "unit": "Hz",
-                      "offset": 56,
-                      "length": 196
+                      "offset": 38,
+                      "length": 216
                     },
                     {
                       "name": "Channels",
                       "value": 2,
                       "unit": "channels",
-                      "offset": 56,
-                      "length": 196
+                      "offset": 38,
+                      "length": 216
                     },
                     {
                       "name": "Channel Layout",
                       "value": "stereo (front left, front right)",
-                      "offset": 56,
-                      "length": 196
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Bits Per Sample",
+                      "value": 16,
+                      "unit": "bits",
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Sample Format",
+                      "value": "signed integer",
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Byte Order",
+                      "value": "big-endian",
+                      "offset": 38,
+                      "length": 216
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 1411.2,
+                      "unit": "kbps",
+                      "offset": 38,
+                      "length": 216
                     }
                   ]
                 }
@@ -258,10 +241,11 @@
         "nodes": [
           [
             0,
-            5
+            4
           ]
         ],
-        "codec": "Other",
+        "codec": "PCM",
+        "codingClass": "lossless",
         "sampleRate": 44100,
         "channels": 2,
         "channelMode": "Stereo",
@@ -270,19 +254,21 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 0,
-        "duration": 0,
+        "bitsPerSample": 16,
+        "samples": 101,
+        "duration": 0.002290249433106576,
+        "averageBitrate": 1411.2,
         "isVbr": false,
         "series": []
       }
     ],
     "findings": [
       {
-        "severity": "Info",
-        "code": "aiff.compression-unknown",
-        "message": "The compression type 42ni is the type in24 with its four bytes in reverse order, which no document read defines, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.",
-        "offset": 24,
-        "length": 32,
+        "severity": "Warning",
+        "code": "aiff.sound-data-short",
+        "message": "The Common Chunk states 101 sample frames of 4 bytes, but the Sound Data Chunk is whole and holds room for 50, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded.",
+        "offset": 38,
+        "length": 216,
         "path": [
           0,
           4

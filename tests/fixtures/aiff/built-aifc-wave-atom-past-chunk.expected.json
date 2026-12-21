@@ -1,0 +1,65 @@
+{
+ "description": "An AIFF-C in24 file whose wave chunk holds an atom that states 200 bytes where the chunk has 2 bytes left: aiff.wave-atom-invalid, the atom and the bytes after it are not read, the samples stay big-endian.",
+ "length": 296,
+ "container": {
+  "id": "FORM",
+  "form": "AIFC",
+  "size": 288,
+  "end": 296
+ },
+ "chunks": [
+  {
+   "id": "FVER",
+   "offset": 12,
+   "end": 24,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "COMM",
+   "offset": 24,
+   "end": 70,
+   "size": 38,
+   "length": 38
+  },
+  {
+   "id": "wave",
+   "offset": 70,
+   "end": 100,
+   "size": 22,
+   "length": 22
+  },
+  {
+   "id": "SSND",
+   "offset": 100,
+   "end": 296,
+   "size": 188,
+   "length": 188
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 24,
+  "samples": 30,
+  "duration": 0.0006802721088435374,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 2116.8,
+  "type": "in24",
+  "pcm": {
+   "samples": 30,
+   "md5": "2081327f38cdf06b93fdf2da8d3ffe88",
+   "bits": 24,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.wave-atom-invalid"
+  }
+ ]
+}

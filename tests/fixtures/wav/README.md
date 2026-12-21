@@ -4,15 +4,15 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 WAV, Wave64 and AIFF.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 299.
-- With a manifest: 299, of which without a description: 253.
+- Fixtures: 304.
+- With a manifest: 304, of which without a description: 253.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (241)
+## Hand-built (246)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -32,6 +32,21 @@ Back to the [index of the folders](../README.md).
 - [`built-axml-without-adm.wav`](built-axml-without-adm.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-axml-without-adm.expected.json), [report](built-axml-without-adm.report.json), [decode golden](built-axml-without-adm.decode.json).
+- [`built-b-format-float-4ch.wav`](built-b-format-float-4ch.wav): WAV; hand-built.
+  - A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_IEEE_FLOAT (GUID 00000003-0721-11D3-8644-C8C1CA000000) over four channels of 32-bit floats: the samples are decoded as floating-point PCM and the channels are W, X, Y and Z.
+  - Alongside: [manifest](built-b-format-float-4ch.expected.json), [report](built-b-format-float-4ch.report.json), [decode golden](built-b-format-float-4ch.decode.json).
+- [`built-b-format-pcm-3ch-horizontal.wav`](built-b-format-pcm-3ch-horizontal.wav): WAV; hand-built.
+  - Horizontal-only first-order B-format as three 16-bit channels, W, X and Y (AMB format, Appendix A).
+  - Alongside: [manifest](built-b-format-pcm-3ch-horizontal.expected.json), [report](built-b-format-pcm-3ch-horizontal.report.json), [decode golden](built-b-format-pcm-3ch-horizontal.decode.json).
+- [`built-b-format-pcm-4ch.wav`](built-b-format-pcm-4ch.wav): WAV; hand-built.
+  - A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_PCM (GUID 00000001-0721-11D3-8644-C8C1CA000000) over four channels of 24-bit integers and a channel mask of 0: the samples are decoded as PCM and the channels are the discrete signals W, X, Y and Z.
+  - Alongside: [manifest](built-b-format-pcm-4ch.expected.json), [report](built-b-format-pcm-4ch.report.json), [decode golden](built-b-format-pcm-4ch.decode.json).
+- [`built-b-format-pcm-6ch-second-order.wav`](built-b-format-pcm-6ch-second-order.wav): WAV; hand-built.
+  - Second-order B-format as six 16-bit channels in the order W, X, Y, Z, U and V (AMB format, Appendix A).
+  - Alongside: [manifest](built-b-format-pcm-6ch-second-order.expected.json), [report](built-b-format-pcm-6ch-second-order.report.json), [decode golden](built-b-format-pcm-6ch-second-order.decode.json).
+- [`built-b-format-pcm-7ch.wav`](built-b-format-pcm-7ch.wav): WAV; hand-built.
+  - A B-format file of seven channels, a count the AMB format does not give: the samples are decoded, the channels are discrete and unnamed, and wav.b-format-channels says so.
+  - Alongside: [manifest](built-b-format-pcm-7ch.expected.json), [report](built-b-format-pcm-7ch.report.json), [decode golden](built-b-format-pcm-7ch.decode.json).
 - [`built-bext-reserved-not-zero.wav`](built-bext-reserved-not-zero.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-bext-reserved-not-zero.expected.json), [report](built-bext-reserved-not-zero.report.json), [decode golden](built-bext-reserved-not-zero.decode.json).

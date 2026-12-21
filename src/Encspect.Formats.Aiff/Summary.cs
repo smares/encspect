@@ -57,10 +57,8 @@ internal static class Summary
         if (type is null)
         {
             string unknown = common.Type;
-            string? reversed = AifcType.ReversedNameOf(common.Type);
-            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ => reversed is null
-                ? $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states."
-                : $"The compression type {unknown} is the type {reversed} with its four bytes in reverse order, which no document read defines, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
+            s.Findings.Add(Severity.Info, "aiff.compression-unknown", common.Node, _ =>
+                $"The compression type {unknown} is not one the analyzer lists, so the sound data is not interpreted; the audio is reported by the figures the Common Chunk states.");
         }
 
         int? frameBytes = type?.FrameBytes(common.Channels, common.SampleSize);
@@ -69,11 +67,13 @@ internal static class Summary
         long? statedSamples = frameBytes is > 0 ? frames : type is { PacketSamples: > 0 } counted ? frames * counted.PacketSamples : null;
         long dataBytes = 0;
         long? codedSamples = null;
+        string? refusal = null;
         bool isLengthKnown = true;
         if (s.Sound is { } sound)
         {
             dataBytes = sound.Length - 8 - sound.Offset;
-            if (dataBytes < 0)
+            bool isOffsetPastEnd = dataBytes < 0;
+            if (isOffsetPastEnd)
             {
                 dataBytes = 0;
                 s.Findings.Add(Severity.Warning, "aiff.sound-offset-past-end", sound.Node, _ =>
@@ -93,9 +93,27 @@ internal static class Summary
                 else if (held < frames)
                 {
                     long stated = frames;
-                    frames = held;
-                    s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ =>
-                        $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                    // A Sound Data Chunk that is whole and holds less than half the frames the Common Chunk states contradicts it (two whole fields disagree, as 65 channels over
+                    // the data of a 2-channel file do), so the stream keeps the stated count and is not decoded; a cut chunk, or one that lacks only some frames, is counted at what it holds.
+                    bool isContradiction = !sound.IsCut && held * 2 < stated;
+                    if (isContradiction)
+                    {
+                        refusal = isOffsetPastEnd
+                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")}, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
+                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the whole Sound Data Chunk holds room for {held}, less than half, so the two contradict each other";
+                    }
+                    else
+                    {
+                        frames = held;
+                    }
+
+                    // The offset that points past the end has its own finding, which names the cause; the frames it leaves out are not a second one.
+                    if (!isOffsetPastEnd)
+                    {
+                        s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ => isContradiction
+                            ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {held}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
+                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                    }
                 }
                 else if (!sound.IsSizeUnknown && sound.BlockSize == 0 && dataBytes - needed >= frameBytes.Value)
                 {
@@ -232,7 +250,7 @@ internal static class Summary
         if (type is { IsLinear: true })
         {
             statistics.Add(Cover("Sample Format", type.IsFloat ? "IEEE 754 floating point" : type.IsUnsigned ? "unsigned integer" : "signed integer", Explain.StatSampleFormat, Topics.PcmSamples));
-            statistics.Add(Cover("Byte Order", type.IsLittleEndian ? "little-endian" : "big-endian", Explain.StatByteOrder, Topics.PcmSamples));
+            statistics.Add(Cover("Byte Order", IsLittleEndian(s, type) ? "little-endian" : "big-endian", Explain.StatByteOrder, Topics.PcmSamples));
         }
 
         if (bitrate is not null)
@@ -255,7 +273,7 @@ internal static class Summary
         }
 
         node.Add(statistics);
-        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout) ?? DecodeBlocks(s, common, type);
+        StreamVerification? verification = DecodePcm(s, common, type, frames, frameBytes, layout, refusal) ?? DecodeBlocks(s, common, type);
         node.Kind = NodeKind.Stream;
         context.AddStream(new StreamInfo
         {
@@ -276,9 +294,12 @@ internal static class Summary
         });
     }
 
+    // The little-endian types, and in24 and in32 where the wave chunk's enda atom says so.
+    private static bool IsLittleEndian(State s, AifcType type) => type.IsLittleEndian || (s.IsWaveLittleEndian && type.Id is "in24" or "in32");
+
     // The samples as they are stored go to the decoder "pcm" (docs/design/spectral-analysis.md, "WAV, Wave64 and AIFF: a PCM decoder"): the linear types, whose
     // sample points are output as stored in their bytes, and A-law and mu-law. The packed codings, an unlisted type and a sample size of 0 are not; a sample size over 32 bits (the AIFF specification allows 1 to 32) starts a session the decoder refuses.
-    private static StreamVerification? DecodePcm(State s, CommonChunk common, AifcType? type, long frames, int? frameBytes, IReadOnlyList<Speaker>? layout)
+    private static StreamVerification? DecodePcm(State s, CommonChunk common, AifcType? type, long frames, int? frameBytes, IReadOnlyList<Speaker>? layout, string? refusal)
     {
         if (type is null || s.Sound is not { } sound || frameBytes is not > 0)
         {
@@ -312,7 +333,7 @@ internal static class Summary
         var coding = new PcmCoding
         {
             Encoding = encoding.Value,
-            IsBigEndian = !type.IsLittleEndian,
+            IsBigEndian = !IsLittleEndian(s, type),
             ContainerBits = bytes * 8,
             MaxIntegerBits = 32,
             SampleRate = common.IsRateValid ? (int)Math.Min(Math.Round(common.SampleRate), int.MaxValue) : 0,
@@ -325,6 +346,7 @@ internal static class Summary
             BitsPerSample = coding.OutputBits,
             Samples = frames,
             Pcm = coding,
+            Refusal = refusal,
         });
         if (session.IsDecoding)
         {

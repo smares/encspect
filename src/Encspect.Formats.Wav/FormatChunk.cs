@@ -92,7 +92,8 @@ internal static class FormatChunk
                         chunk.Children[^1].Add("Speakers", maskAt, 4, speakers, Explain.MaskSpeakers, Topics.ChannelLayouts);
                     }
 
-                    sub = f.Guid("Sub-Format", Explain.SubFormat, g => FormatTags.TagOfSubFormat(g) is { } t ? FormatTags.NameOf(t) ?? "unlisted coding" : FormatTags.NamedSubFormat(g)?.Name);
+                    sub = f.Guid("Sub-Format", Explain.SubFormat, g => FormatTags.TagOfSubFormat(g) is { } t ? FormatTags.NameOf(t) ?? "unlisted coding"
+                        : WaveFormatRoutes.BFormatTagOfSubFormat(g) is { } b ? $"Ambisonic B-format {FormatTags.NameOf(b)}" : FormatTags.NamedSubFormat(g)?.Name);
                     if (extra > 22)
                     {
                         data = f.Bytes("Codec Specific Data", extra - 22, Explain.CodecSpecificData, Topics.WaveCompressed);
@@ -318,6 +319,13 @@ internal static class FormatChunk
             int extra = format.ExtraSize;
             s.Findings.Add(Severity.Warning, "wav.bw64-format-extra-data", At("Codec Specific Data Size"), _ =>
                 $"The fmt chunk of a BW64 file states {Counts.Of(extra, "byte", "bytes")} of format-specific data, but ITU-R BS.2088 section 2.6.2 sets cbSize to zero (or leaves it out) outside the extensible form.");
+        }
+
+        if (format.IsBFormat && WaveFormatRoutes.BFormatChannelNames(format.Channels) is null)
+        {
+            int channels = format.Channels;
+            s.Findings.Add(Severity.Info, "wav.b-format-channels", At("Channels"), _ =>
+                $"The sub-format is Ambisonic B-format, whose specification gives 3 to 6 channels (W, X, Y, Z, U, V), but the file has {Counts.Of(channels, "channel", "channels")}; the samples are decoded and the channels are not named.");
         }
 
         if (format.IsExtensible && format.Bits > 0 && format.Bits % 8 != 0)

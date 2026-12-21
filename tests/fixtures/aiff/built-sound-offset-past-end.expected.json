@@ -27,27 +27,21 @@
   "sample_rate": 44100,
   "channels": 2,
   "bits": 16,
-  "samples": 0,
-  "duration": 0.0,
+  "samples": 50,
+  "duration": 0.0011337868480725624,
   "layout": [
    "front left",
    "front right"
   ],
-  "average_bitrate": null,
+  "average_bitrate": 1411.2,
   "type": "NONE",
   "pcm": {
-   "samples": 0,
-   "md5": "d41d8cd98f00b204e9800998ecf8427e",
-   "bits": 16,
-   "format": "integer"
+   "not_possible": "the Common Chunk states 50 sample frames, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
   }
  },
  "findings": [
   {
    "code": "aiff.sound-offset-past-end"
-  },
-  {
-   "code": "aiff.sound-data-short"
   }
  ]
 }

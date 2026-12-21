@@ -216,4 +216,23 @@ public class AsfRouteTests
         Assert.Equal(8000, stream.SampleRate);
         Assert.Equal(1, stream.Channels);
     }
+
+    [Theory]
+    [InlineData("00000001-0721-11d3-8644-c8c1ca000000", 0x0001)]
+    [InlineData("00000003-0721-11d3-8644-c8c1ca000000", 0x0003)]
+    [InlineData("00000001-0000-0010-8000-00aa00389b71", 0x0001)]
+    public void AnExtensibleFormatWithABFormatSubFormatTakesTheTagOfPcmOrFloat(string subFormat, int tag)
+    {
+        var format = new WaveFormat(0xFFFE, 4, 48000, 384000, 8, 16, 22, 16, 0u, new Guid(subFormat));
+
+        Assert.Equal(tag, format.EffectiveTag);
+    }
+
+    [Fact]
+    public void AnExtensibleFormatWithAnUnknownSubFormatKeepsTheExtensibleTag()
+    {
+        var format = new WaveFormat(0xFFFE, 2, 48000, 192000, 4, 16, 22, 16, 3u, new Guid("12345678-0721-11d3-8644-c8c1ca000000"));
+
+        Assert.Equal(0xFFFE, format.EffectiveTag);
+    }
 }

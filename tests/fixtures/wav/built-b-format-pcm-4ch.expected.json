@@ -1,0 +1,47 @@
+{
+ "description": "A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_PCM (GUID 00000001-0721-11D3-8644-C8C1CA000000) over four channels of 24-bit integers and a channel mask of 0: the samples are decoded as PCM and the channels are the discrete signals W, X, Y and Z.",
+ "length": 548,
+ "container": {
+  "id": "RIFF",
+  "size": 540,
+  "end": 548
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "data",
+   "offset": 60,
+   "end": 548,
+   "size": 480,
+   "length": 480
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 48000,
+  "channels": 4,
+  "bits": 24,
+  "samples": 40,
+  "duration": 0.0008333333333333334,
+  "layout": [
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete"
+  ],
+  "average_bitrate": 4608.0,
+  "pcm": {
+   "samples": 40,
+   "md5": "c0d3a580e3e3fd2e857580471aef0e4b",
+   "bits": 24,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

@@ -13,6 +13,7 @@ exactly the findings the analyzer must raise, by the fault the file was built wi
 import json
 import pathlib
 import struct
+import uuid
 
 import adpcm_descriptions
 import mp3pro_elements
@@ -49,6 +50,12 @@ def payload(relative):
 def extensible_guid(guid, channels=2, rate=48000, bits=0, align=1, average=0, mask=3):
     """A fmt body of the extensible form whose sub-format is a GUID that is no format tag."""
     return fmt_body(0xFFFE, channels, rate, bits, align, average, struct.pack("<HI", 0, mask) + guid)
+
+
+def b_format(channels=4, rate=48000, bits=24, is_float=False, mask=0):
+    """A fmt body of the extensible form whose sub-format is Ambisonic B-format PCM or IEEE float (Dobson, ICMC 2000, Appendix A: the mask is zero)."""
+    guid = uuid.UUID(("00000003" if is_float else "00000001") + "-0721-11d3-8644-c8c1ca000000").bytes_le
+    return fmt_body(0xFFFE, channels, rate, bits, channels * bits // 8, None, struct.pack("<HI", bits, mask) + guid)
 
 
 def audio(frames=50, channels=2, bits=16, rate=44100):
@@ -573,6 +580,14 @@ fixture("built-iec61937-error-flag", riff(basic_data(b"".join([*ac3_bursts(3), b
 fixture("built-iec61937-data-after-bursts", riff(basic_data(whole_ac3 + bytes(range(1, 200)) * 4, rate=48000)), ["wav.iec61937-in-pcm", "wav.iec61937-data-after-bursts"], carried=IEC_CARRIED)
 fixture("built-iec61937-rate-mismatch", riff(basic_data(whole_ac3, rate=44100)), ["wav.iec61937-in-pcm", "wav.iec61937-rate-mismatch"], carried=IEC_CARRIED)
 fixture("built-iec61937-eac3-at-the-content-rate", riff(basic_data(b"".join(burst_of(EAC3_BURSTS[i % len(EAC3_BURSTS)], EAC3_PERIOD) for i in range(4)), rate=48000)), ["wav.iec61937-in-pcm", "wav.iec61937-rate-mismatch"], carried=("e-ac-3", 48000, 2))
+
+
+# Ambisonic B-format sub-formats (Dobson, "Developments in Audio File Formats", ICMC 2000, Appendix A): PCM and IEEE float, decoded as such, the channels W, X, Y and Z.
+fixture("built-b-format-pcm-4ch", riff([chunk("fmt ", b_format(4, 48000, 24)), chunk("data", audio(40, 4, 24, 48000))]), description="A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_PCM (GUID 00000001-0721-11D3-8644-C8C1CA000000) over four channels of 24-bit integers and a channel mask of 0: the samples are decoded as PCM and the channels are the discrete signals W, X, Y and Z.")
+fixture("built-b-format-float-4ch", riff([chunk("fmt ", b_format(4, 48000, 32, True)), chunk("fact", struct.pack("<I", 40)), chunk("data", struct.pack("<160f", *[0.25 * ((i % 11) - 5) / 5 for i in range(160)]))]), description="A WAVE_FORMAT_EXTENSIBLE file whose sub-format is AMBISONIC_B_FORMAT_IEEE_FLOAT (GUID 00000003-0721-11D3-8644-C8C1CA000000) over four channels of 32-bit floats: the samples are decoded as floating-point PCM and the channels are W, X, Y and Z.")
+fixture("built-b-format-pcm-3ch-horizontal", riff([chunk("fmt ", b_format(3, 44100, 16)), chunk("data", audio(40, 3, 16, 44100))]), description="Horizontal-only first-order B-format as three 16-bit channels, W, X and Y (AMB format, Appendix A).")
+fixture("built-b-format-pcm-6ch-second-order", riff([chunk("fmt ", b_format(6, 48000, 16)), chunk("data", audio(40, 6, 16, 48000))]), description="Second-order B-format as six 16-bit channels in the order W, X, Y, Z, U and V (AMB format, Appendix A).")
+fixture("built-b-format-pcm-7ch", riff([chunk("fmt ", b_format(7, 48000, 16)), chunk("data", audio(40, 7, 16, 48000))]), ["wav.b-format-channels"], description="A B-format file of seven channels, a count the AMB format does not give: the samples are decoded, the channels are discrete and unnamed, and wav.b-format-channels says so.")
 
 
 def main():

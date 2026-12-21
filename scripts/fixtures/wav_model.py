@@ -28,6 +28,13 @@ BASE_GUID = bytes.fromhex("00001000" "800000aa00389b71")  # the twelve bytes aft
 
 LINEAR = (0x0001, 0x0003, 0x0006, 0x0007)
 ROUTED = {0x0050: "mpeg-audio", 0x0055: "mpeg-audio", 0x0008: "dts", 0x2000: "ac-3", 0x2001: "dts", 0x0160: "wma", 0x0161: "wma", 0x0162: "wma-pro", 0x0163: "wma-lossless", 0x000A: "wma-voice"}
+# The sub-format GUIDs of Ambisonic B-format (Richard Dobson, "Developments in Audio File Formats", ICMC 2000, Appendix A, {00000001-0721-11d3-8644-C8C1CA000000}
+# and {00000003-0721-11d3-8644-C8C1CA000000}) with the format tag whose samples they store.
+B_FORMAT_GUIDS = {
+    uuid.UUID("00000001-0721-11d3-8644-c8c1ca000000").bytes_le: 1,
+    uuid.UUID("00000003-0721-11d3-8644-c8c1ca000000").bytes_le: 3,
+}
+
 # Sub-format GUIDs that are no format tag but are named in Microsoft's headers (as stored in the file: the first three groups little-endian):
 # MEDIASUBTYPE_DOLBY_AC3 and MEDIASUBTYPE_MPEG2_AUDIO (ksuuids.h), MFAudioFormat_Dolby_DDPlus (mfapi.h).
 NAMED_GUIDS = {
@@ -253,6 +260,10 @@ def parse_fmt(data, chunk, big):
             guid = data[at + 24:at + 40]
             if guid[4:] == BASE_GUID:
                 fmt["coding"] = struct.unpack("<I", guid[:4])[0]
+            elif guid in B_FORMAT_GUIDS:
+                # Ambisonic B-format (Dobson, "Developments in Audio File Formats", ICMC 2000, Appendix A): plain PCM or IEEE float samples.
+                fmt["coding"] = B_FORMAT_GUIDS[guid]
+                fmt["bformat"] = True
             else:
                 fmt["named"] = NAMED_GUIDS.get(guid)
     if fmt["tag"] == 0xFFFE and fmt["valid"] is None and fmt["mask"] is None:
@@ -267,6 +278,9 @@ def layout(fmt):
     mask = fmt["mask"]
     if not 1 <= channels <= 64:
         return []
+    if fmt.get("bformat"):
+        # The signals are not speaker feeds; the AMB specification sets the channel mask to zero.
+        return ["discrete"] * channels
     if fmt["tag"] == 0xFFFE and mask:
         # Microsoft, "Multiple channel audio data and WAVE files": bits past the channels are ignored, channels past the bits have no speaker.
         names = [SPEAKERS[bit] if bit < 18 else "discrete" for bit in range(32) if mask >> bit & 1][:channels]

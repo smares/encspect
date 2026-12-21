@@ -53,6 +53,20 @@ public class WaveFormatExTests
         Assert.Equal("ac-3", WaveFormatEx.Read(Structure(0xFFFE, 2, 48000, 16, ac3))!.CodecId);
     }
 
+    [Theory]
+    [InlineData("00000001-0721-11d3-8644-c8c1ca000000", 0x0001)]
+    [InlineData("00000003-0721-11d3-8644-c8c1ca000000", 0x0003)]
+    public void ABFormatSubFormatIsRoutedAsPlainPcmOrFloat(string guid, int tag)
+    {
+        byte[] extension = new byte[22];
+        BinaryPrimitives.WriteUInt16LittleEndian(extension, 16);
+        new Guid(guid).TryWriteBytes(extension.AsSpan(6));
+        WaveFormatEx format = WaveFormatEx.Read(Structure(0xFFFE, 4, 48000, 16, extension))!;
+
+        Assert.Equal(tag, format.CodingTag);
+        Assert.Equal("pcm-samples", format.CodecId);
+    }
+
     [Fact]
     public void AnExtensibleFormatWithoutItsExtensionNamesNoCoding()
     {

@@ -1,0 +1,54 @@
+{
+ "description": "A B-format file of seven channels, a count the AMB format does not give: the samples are decoded, the channels are discrete and unnamed, and wav.b-format-channels says so.",
+ "length": 628,
+ "container": {
+  "id": "RIFF",
+  "size": 620,
+  "end": 628
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "data",
+   "offset": 60,
+   "end": 628,
+   "size": 560,
+   "length": 560
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 48000,
+  "channels": 7,
+  "bits": 16,
+  "samples": 40,
+  "duration": 0.0008333333333333334,
+  "layout": [
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete"
+  ],
+  "average_bitrate": 5376.0,
+  "pcm": {
+   "samples": 40,
+   "md5": "7257068da62a2f9224a6c119d02ebe02",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "wav.b-format-channels"
+  }
+ ]
+}

@@ -85,6 +85,37 @@ public class WavFixtureTests
         Assert.Null(stream.ChannelLayoutName);
     }
 
+    // The sub-formats of Ambisonic B-format (Dobson, ICMC 2000, Appendix A) hold plain PCM and IEEE float; the channels are the signals W, X, Y, Z, U and V.
+    [Theory]
+    [InlineData("wav/built-b-format-pcm-4ch.wav", "PCM", "Ambisonic B-format PCM", "W, X, Y, Z", 24)]
+    [InlineData("wav/built-b-format-float-4ch.wav", "PCM (floating-point)", "Ambisonic B-format PCM (floating-point)", "W, X, Y, Z", 32)]
+    [InlineData("wav/built-b-format-pcm-3ch-horizontal.wav", "PCM", "Ambisonic B-format PCM", "W, X, Y", 16)]
+    [InlineData("wav/built-b-format-pcm-6ch-second-order.wav", "PCM", "Ambisonic B-format PCM", "W, X, Y, Z, U, V", 16)]
+    public void ABFormatSubFormatIsDecodedAsPcmWithItsChannelsNamed(string name, string codec, string subFormat, string channelNames, int bits)
+    {
+        Report report = Fixtures.AnalyzeDecoding(name);
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(codec, stream.Codec);
+        Assert.Equal(bits, stream.BitsPerSample);
+        Assert.All(stream.ChannelLayout!, speaker => Assert.Equal(Speaker.Discrete, speaker));
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(40, stream.Verification.DecodedSamples);
+        Assert.EndsWith($"({subFormat})", Text(name, "RIFF/Format Chunk/Sub-Format"), StringComparison.Ordinal);
+        Assert.Equal(channelNames, Text(name, "RIFF/Data Chunk/Statistics/Channel Names"));
+        Assert.Empty(report.Findings);
+    }
+
+    [Fact]
+    public void ABFormatFileOfAnotherChannelCountIsDecodedWithItsChannelsUnnamed()
+    {
+        const string name = "wav/built-b-format-pcm-7ch.wav";
+        Report report = Fixtures.AnalyzeDecoding(name);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wav.b-format-channels");
+        Assert.Contains("7 channels", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
+        Assert.Empty(Fixtures.Resolve(report.Root, "RIFF/Data Chunk/Statistics/Channel Names"));
+    }
+
     [Fact]
     public void ARifxFileIsBigEndian()
     {

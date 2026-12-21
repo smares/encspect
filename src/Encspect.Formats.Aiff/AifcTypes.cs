@@ -9,6 +9,9 @@ namespace Encspect.Formats.Aiff;
 // - raw, twos, sowt, in24, in32, fl32, fl64, ulaw, alaw and ima4: Apple's QuickTime File Format Specification (2001-03-01), "Sound Codec Formats
 //   Supported" (Table 3-3), whose sound sample description codes AIFF-C files use; ima4's packet of 64 samples in 34 bytes for each channel:
 //   Apple's Core Audio Format Specification, "Audio Description Chunk";
+// - 23ni and 42n1 (little-endian signed 32-bit and 24-bit integers) and 42ni: the names libsndfile's AIFF reader and writer use, named as a source of
+//   facts only (no code read): libsndfile issue #1078 names 23ni for the little-endian 32-bit format and 42n1 for the little-endian 24-bit one, and
+//   a later comment calls 42n1 a typo for 42ni, and a pull request (#1113) that would change it was closed unmerged, so libsndfile still writes 42n1;
 // - GSM : no Apple document read lists it; the analyzer names it as its own choice, and the size of its blocks is not stated by a source read.
 internal sealed record AifcType(string Id, string Codec, bool IsLinear = false, int? FixedBits = null, int? BytesPerSample = null, bool IsFloat = false, bool IsLittleEndian = false, bool IsUnsigned = false,
     int PacketBytesPerChannel = 0, int PacketSamples = 0)
@@ -20,6 +23,8 @@ internal sealed record AifcType(string Id, string Codec, bool IsLinear = false, 
         new("sowt", CodecNames.Pcm, true, IsLittleEndian: true),
         new("in24", CodecNames.Pcm, true, 24, 3),
         new("in32", CodecNames.Pcm, true, 32, 4),
+        new("23ni", CodecNames.Pcm, true, 32, 4, IsLittleEndian: true),
+        new("42n1", CodecNames.Pcm, true, 24, 3, IsLittleEndian: true),
         new("raw ", CodecNames.Pcm, true, 8, 1, IsUnsigned: true),
         new("fl32", CodecNames.PcmFloat, true, 32, 4, IsFloat: true),
         new("fl64", CodecNames.PcmFloat, true, 64, 8, IsFloat: true),
@@ -35,17 +40,19 @@ internal sealed record AifcType(string Id, string Codec, bool IsLinear = false, 
 
     private static readonly Dictionary<string, AifcType> ById = All.ToDictionary(t => t.Id, StringComparer.Ordinal);
 
-    // The types some writers spell in another case: "FL32", "ALAW" and "ULAW" (the codes of the SGI Audio File Library's AIFF-C extension and of
-    // libsndfile's AIFF reader, and the types FFmpeg's AIFF demuxer reads, each checked by decoding a crafted file with FFmpeg 8 and sox) and "none"
-    // (the same). They are read as the type they spell in lower case, with a finding that names the variant.
-    private static readonly Dictionary<string, string> Variants = new(StringComparer.Ordinal) { ["FL32"] = "fl32", ["ALAW"] = "alaw", ["ULAW"] = "ulaw", ["none"] = "NONE" };
+    // The types some writers spell another way, read as the type they spell: "FL32", "ALAW" and "ULAW" (the codes of the SGI Audio File Library's AIFF-C
+    // extension and of libsndfile's AIFF reader, and the types FFmpeg's AIFF demuxer reads, each checked by decoding a crafted file with FFmpeg 8 and sox),
+    // "none" (the same), and "42ni", which a comment on libsndfile issue #1078 takes to be the intended spelling of its "42n1" (the pull request that would rename it was closed unmerged) (little-endian signed 24-bit integers).
+    private static readonly Dictionary<string, string> Variants = new(StringComparer.Ordinal) { ["FL32"] = "fl32", ["ALAW"] = "alaw", ["ULAW"] = "ulaw", ["none"] = "NONE", ["42ni"] = "42n1" };
 
     public static AifcType? Of(string id) => ById.GetValueOrDefault(id) ?? VariantOf(id);
 
     public static AifcType? VariantOf(string id) => Variants.TryGetValue(id, out string? listed) ? ById[listed] : null;
 
-    // "42ni" is "in24" with its four bytes reversed, as a writer that stored the type in little-endian order would write it; it stays unknown, since no document read defines it.
-    public static string? ReversedNameOf(string id) => id == "42ni" ? "in24" : null;
+    // Why a variant is read as the type it stands for, in the words of its finding.
+    public static string VariantReason(string id, AifcType listed) => id == "42ni"
+        ? $"the spelling that a comment on libsndfile issue #1078 takes to be the intended one of its type '{listed.Id}', which libsndfile writes (little-endian signed 24-bit integers, \"in24\" with its bytes reversed)"
+        : $"written in another case than the type the analyzer lists ('{listed.Id}')";
 
     // The bytes of one sample frame of a coding that stores samples one after another, or null for a coding that packs them in blocks.
     public int? FrameBytes(int channels, int sampleSize) => BytesPerSample is { } bytes ? bytes * channels : IsLinear ? ((sampleSize + 7) / 8) * channels : null;
