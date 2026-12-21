@@ -116,7 +116,7 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
 
-PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
+PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "derived-windows-wma92-stereo-22k-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
 
 # Files whose output follows Microsoft's decoder where ffmpeg's differs (docs/design/wma-standard-decoding.md, "What Microsoft's output showed"), and the files of the private sample kit whose
 # line spectral pair exponents sit in short blocks: ffmpeg evaluates the curve at the angles of a block as long as the frame.
@@ -134,6 +134,8 @@ DIFFERENCES = {
     **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
+    "derived-windows-wma92-stereo-22k-20-held-exponents.asf": CONVERSION_NOISE,
+    "derived-windows-wma92-stereo-22k-32-held-exponents.asf": CONVERSION,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": CONVERSION,
     "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
@@ -180,6 +182,8 @@ DIFFERENCE_FRAMES = {
     "external-msaudio-v2-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": [[0, 1], [6, 9], [10, 18], [19, 23], [28, 31], [32, 40]],
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": [[11, 13], [14, 17], [19, 21], [36, 40]],
+    "derived-windows-wma92-stereo-22k-20-held-exponents.asf": [[0, 2]],
+    "derived-windows-wma92-stereo-22k-32-held-exponents.asf": [[0, 4]],
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
     "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],

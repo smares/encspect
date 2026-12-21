@@ -656,62 +656,25 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         return largest;
     }
 
-    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent). With noise substitution, the exponents it holds of a block of another size
-    // become flat at their largest value; without it, those of a longer block are converted to the block's size, each band of the size's list taking the largest held value over the held
-    // lines it covers, and those of a shorter block are left as they are (not determined).
+    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent): the exponents it holds become flat at their largest value, at the
+    // block's size, whatever size they were held at (Microsoft's decoder; wma-standard-decoding.md, "What Microsoft's output showed", item 10).
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];
-        if (e < 0 || e == size)
-        {
-            return;
-        }
-
-        if (_p.UsesNoiseSubstitution)
-        {
-            float[] flat = _held[c];
-            float top = 0;
-            for (int i = 0, n = _frame >> e; i < n; i++)
-            {
-                top = Math.Max(top, flat[i]);
-            }
-
-            Array.Fill(flat, top, 0, length);
-            Array.Fill(_exponents[c], top, 0, length);
-            _heldSize[c] = size;
-            return;
-        }
-
-        if (e > size)
+        if (e < 0)
         {
             return;
         }
 
         float[] held = _held[c];
-        int shift = size - e;
-        int last = (_frame >> e) - 1;
-        int[] bands = _p.ExponentBands[size];
-        float[] converted = _exponents[c];
-        int line = 0;
-        for (int band = 0; line < length; band++)
+        float top = 0;
+        for (int i = 0, n = _frame >> e; i < n; i++)
         {
-            int width = band < bands.Length && bands[band] > 0 ? bands[band] : 4;
-            int to = Math.Min(line + width, length);
-            float largest = 0;
-            for (int i = Math.Min(line << shift, last); i <= Math.Min((to << shift) - 1, last); i++)
-            {
-                largest = Math.Max(largest, held[i]);
-            }
-
-            for (int i = line; i < to; i++)
-            {
-                converted[i] = largest;
-            }
-
-            line = to;
+            top = Math.Max(top, held[i]);
         }
 
-        Array.Copy(converted, held, length);
+        Array.Fill(held, top, 0, length);
+        Array.Fill(_exponents[c], top, 0, length);
         _heldSize[c] = size;
     }
 
