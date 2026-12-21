@@ -1095,6 +1095,11 @@ public sealed class RawAacParser : IFormatParser
 
         figures.AddLost(found.SbrLostSamples(config));
 
+        if (found.SbrDelay(config) is { } delay)
+        {
+            first.Leading.Add(Cover("SBR Delay", delay.Value, NodeKind.Detail, delay.Description, Topics.Sbr));
+        }
+
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, kind, description), "Frame", "Frames", out Node bitrate);
         CodingNodes nodes = CodingStatistics.Add(statistics, found, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
         first.Leading.Add(statistics);

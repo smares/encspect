@@ -574,6 +574,7 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 
 ## Not yet covered
 
+- No "SBR Delay" figure for mp3PRO: AAC states one from ISO/IEC 14496-3 Table 1.34 ([aac.md](aac.md#sbr-delay)); no specification gives the delay of an mp3PRO decoder.
 - A per-unit check for the audio data: the CRC covers the header and the side information or allocations, not the main data or the sample codes, so damage there fails no check and the frame is measured as decoded. A frame without the protection bit has none at all. A Layer III frame whose main data reach back into a frame whose CRC failed is not withheld for that: only the span after the failed frame is, as after a gap.
 - The multilingual channels of the MPEG-2 multichannel extension are read for the CRC and counted, not decoded: no stream without an extension bitstream holds any.
 - An extension bitstream, the separate file ISO/IEC 13818-3 allows for data that does not fit the base frame, is never read: a stream whose frames set `ext_bit_stream_present` decodes its two base channels only, and its measurements say in their reason that only those were measured. Layers I and III with the extension (test22 and test23 of ISO/IEC 13818-4) are not read for it either.

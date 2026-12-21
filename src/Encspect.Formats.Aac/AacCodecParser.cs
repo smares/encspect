@@ -242,6 +242,11 @@ public sealed class AacCodecParser : ICodecParser
             statistics.Add(Cover("Independent Access Units", NodeValue.Integer(log.Independent, "access units", "access unit"), Explain.IndependentUnits, topic: Topics.Usac));
         }
 
+        if (config is not null && log.Blocks?.SbrDelay(config) is { } delay)
+        {
+            leading.Add(Cover("SBR Delay", delay.Value, delay.Description, topic: Topics.Sbr));
+        }
+
         if (!encrypted)
         {
             leading.Add(statistics);

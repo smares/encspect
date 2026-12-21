@@ -126,6 +126,25 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
   - **Tables:** the arithmetic coder's context hash, models and cumulative frequencies, the scale factor and SBR Huffman books and the MPEG Surround codebooks are format data, in `UsacTableData.cs` and `UsacMpsTableData.cs`, written by `scripts/fixtures/make_usac_tables.py` and `make_mps_tables.py` from libxaac's tables ([development.md](../development.md#xhe-aac-usac-tables-trace-and-fixtures)).
   - **Checked against:** a libxaac decoder instrumented to print where each element and tool ends (`scripts/fixtures/usac_trace.py` compares it with the report). All ten encoder-written files, the two exhale files and the downloaded Fraunhofer and FATE files agree element by element, except at the mid-stream pre-roll units libxaac skips.
 
+## SBR delay
+
+A stream with SBR states **SBR Delay**: the samples by which SBR's filter banks delay the output against the core decoder's, per channel at the output rate.
+
+| Decoder operation mode | SBR Delay | Source |
+|---|---|---|
+| SBR, dual rate | 962 | ISO/IEC 14496-3 1.6.7.2, Table 1.34 |
+| SBR, downsampled | 481 | Table 1.34 |
+| SBR with the MPEG-4 SBR Enhancements (`EXTENSION_ID_ESBR` in the SBR data) | 3010 | Table 1.34 |
+| ER AAC ELD, low delay SBR, dual rate | 64.5 | measured on Encspect's filter banks |
+| ER AAC ELD, low delay SBR, downsampled | 32 | measured on Encspect's filter banks |
+
+- **The audio and the measurements keep the delay.** Nothing is trimmed: the figure is for whoever aligns the output.
+- **Presentation rule:** first remove the edit list's or priming samples (ISO/IEC 14496-14 Annex A has the edit list count only the core decode), then the SBR delay, then add the silence of the Start Offset.
+- **SBR Enhancements:** Encspect's decoder does not apply them, so for such a stream its own audio is delayed by the 962 samples of dual-rate SBR; the figure is that of a decoder that applies them. No stream of Encspect's test files carries them, and the report finds the ID only in a payload's first extension or the one after `ps_data`.
+- **Low delay SBR** has no clause. `SbrDelayTests` measures the decoder's analysis and synthesis (4.6.19.4) on a band limited signal; the same measurement gives Table 1.34's 962 and 481 for the standard banks. The half sample of the dual rate comes from the analysis window of 4.6.19.4.1, which is interpolated between the coefficients the synthesis window uses.
+- **Not stated:** USAC (ISO/IEC 23003-3 sets its timing), SBR over ER AAC LC, LTP and LD (no clause, not decoded).
+- **Apple's decoder:** the black-box check that removes the delay from Apple's decode has not been run: no decode by Apple's decoder is committed.
+
 ## Coding class
 
 AAC in every object type is lossy coding, MPEG-4 ALS and DST are lossless coding, and SLS has no class: its enhancement layer can be truncated short of lossless, so the stream alone does not say ([the class table](../cli.md#the-coding-class-of-a-stream)).
@@ -477,6 +496,8 @@ AAC Main (object type 1) with frames of 1,024 samples, AAC LC (2) and AAC LTP (4
 - **Accuracy:** the output agrees with FFmpeg 6.1.1's to 1.5 x 10^-8 of full scale (RMS) on the encoder files without noise substitution, and with libxaac's test decoder to an RMS of 0.6 LSB of 16 bits, up to 21 LSB at loud peaks, but for the four cases above ([development.md](../development.md#aac-decoding)).
 
 ## Not yet covered
+
+- The Apple decoder check of the SBR delay ([SBR delay](#sbr-delay)).
 
 - The restart of SBR's noise and sinusoid indices at a gap (`SbrChannel.cs`): in quiet passages filled by the noise floor, the samples written after a gap match the undamaged decode in level (within about 1 dB) but not in waveform, the same class as the restart of the noise substitution generator.
 - The downmix metadata of 4.5.2.14 (`dmix_a_idx`, `dmix_b_idx` and the gains of the 7-to-5 and 5-to-2 channel downmixes), which Amendment 4 (2013) adds to ISO/IEC 14496-3:2009: not read, since the 2009 text the parser follows does not contain it and the amendment is not at hand. The decoder applies no downmix in any case (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md)).
