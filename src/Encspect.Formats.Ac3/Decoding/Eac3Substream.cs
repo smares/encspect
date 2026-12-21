@@ -19,8 +19,8 @@ internal sealed class Eac3Substream : IProgramSubstream
     // table lookups (units a bin, over its six blocks), and enhanced coupling's transform, complex transform and the sines and cosines of each coupled channel's bins (a fixed part
     // for the block and units a bin of a coupled channel), measured with DecoderWorkTests.
     private const int AhtUnitsPerBin = 40;
-    private const int EnhancedBlockUnits = 13_500;
-    private const int EnhancedUnitsPerBin = 316;
+    private const int EnhancedBlockUnits = 8192;
+    private const int EnhancedUnitsPerBin = 192;
 
     // The seeds of the generators, at the start of the stream and after each gap (docs/design/lossy-decoders.md, "Random noise").
     private const uint NoiseSeed = 0x2545F491;

@@ -47,7 +47,7 @@ public sealed class Gsm610Decoder : IDecoder
         return new FrameDecoder(context, coding);
     }
 
-    // Per sample: the short-term synthesis filter of 8 taps, the long-term prediction, the de-emphasis and the saturating arithmetic of every step (set from DecoderWorkTests: 4 times the reference at 14, raised from 64 after the nightly runs on macos-15-intel).
+    // Per sample: the short-term synthesis filter of 8 taps, the long-term prediction, the de-emphasis and the saturating arithmetic of every step (set from DecoderWorkTests: 4 times the reference at 14).
     private const long WorkPerSample = 104;
 
     // libgsm's table.c: the dequantization of the log-area ratios (B scaled by two, MIC and INVA, Table 4.1 and 4.2), the gain levels (Table 4.3b) and the mantissas (Table 4.6).

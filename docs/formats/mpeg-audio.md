@@ -546,7 +546,7 @@ The decoder (`mpeg-audio`, codec ID of the parser) follows minimp3 (CC0 1.0, `th
   - **Where it differs:** minimp3 (CC0 source) checks the end of the code word only and reads the sign bits from beyond the granule. mpg123 1.32.5's output on the fixture matches a scratch build of minimp3 that keeps the values whose sign bit lies inside (here one of three); FFmpeg's output matches one that drops the quadruple.
   - **Fixture:** `layer3/derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length.mp3` is Nero's mp3PRO 64 kbps file with the part2_3_length of one channel raised by 96 bits so that its ancillary data are read as count1 quadruples (`make_layer3_derived_fixtures.py`); the cross-check lists minimp3's difference there (`MINIMP3_RANGES`). No other committed fixture has such a quadruple (a scratch build of minimp3 with the rule gives identical output on all of them).
 - **Accuracy:** the output agrees with minimp3's float output and with FFmpeg's float decoders within the bounds of [development.md](../development.md#mpeg-audio-decoding); neither is claimed bit-exact.
-- **Cost:** 4,096 work units are allowed per byte of the file. A frame charges 22 units per sample of each channel plus the stages (Layer III 41, Layers I and II 29, 8 more in a multichannel stream, and 3 more in a frame whose header names a de-emphasis curve).
+- **Cost:** 6,144 work units are allowed per byte of the file. A frame charges 22 units per sample of each channel plus the stages (Layer III 41, Layers I and II 29, 8 more in a multichannel stream, and 3 more in a frame whose header names a de-emphasis curve), and a Layer III frame 30,000 more whatever its length.
 
 ## Packets from containers
 
