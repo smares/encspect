@@ -856,10 +856,10 @@ def mp4_fixtures():
     units = [b for b, _ in sbr_units(12, "stereo")]
     out.append(mp4_fixture(
         "sbr-extension-rate-below-core", "HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the "
-        "configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is signaled absent.",
+        "configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is not used.",
         asc(2, 22050, 2, sbr=True, signaling="hierarchical", extension_rate=11025), 22050, 2,
         units, "AAC LC", 22050, 2, "Stereo", {}, [["aac.sbr-extension-rate-below-core", "extension sample rate of 11025 Hz is below the core's 22050 Hz"],
-                                                 ["aac.sbr-signaled-absent", "signals SBR absent"]],
+                                                 ["aac.sbr-data-unused", "12 of 12 raw data blocks hold SBR data, which is not used"]],
         {"label": "LC AAC", "channels": 2, "rate": 22050}, ffprobe_profile="HE-AAC"))
     below = out[-1][2]["crosscheck"]
     below["faad"] = None

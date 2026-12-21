@@ -1,5 +1,5 @@
 {
- "description": "HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is signaled absent.",
+ "description": "HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is not used.",
  "length": 2454,
  "format": "MP4",
  "boxes": [
@@ -186,8 +186,8 @@
    "extension sample rate of 11025 Hz is below the core's 22050 Hz"
   ],
   [
-   "aac.sbr-signaled-absent",
-   "signals SBR absent"
+   "aac.sbr-data-unused",
+   "12 of 12 raw data blocks hold SBR data, which is not used"
   ]
  ],
  "crosscheck": {

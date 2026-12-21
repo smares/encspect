@@ -47,6 +47,7 @@ internal static class AudioSpecificConfig
             Channels = state.Channels ?? (configuration == 0 ? null : AacTables.Channels(configuration)),
             Layout = state.Layout,
             Sbr = state.Sbr,
+            IsSbrRefused = state.SbrRefused,
             Ps = state.Ps,
             Signaling = state.Signaling,
             ExtensionSampleRate = state.ExtensionSampleRate,
@@ -149,6 +150,7 @@ internal static class AudioSpecificConfig
             state.Sbr = false;
             state.Ps = false;
             state.ExtensionSampleRate = null;
+            state.SbrRefused = true;
         }
     }
 
@@ -735,6 +737,8 @@ internal static class AudioSpecificConfig
         public string? Signaling { get; set; }
 
         public int? ExtensionSampleRate { get; set; }
+
+        public bool SbrRefused { get; set; }
 
         public int FrameLength { get; set; } = 1024;
 

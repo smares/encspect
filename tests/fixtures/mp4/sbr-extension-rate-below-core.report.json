@@ -7286,8 +7286,8 @@
       },
       {
         "severity": "Warning",
-        "code": "aac.sbr-signaled-absent",
-        "message": "The AudioSpecificConfig signals SBR absent, but 12 of 12 raw data blocks hold SBR data; ffmpeg's decoder ignores it, other decoders may apply it.",
+        "code": "aac.sbr-data-unused",
+        "message": "12 of 12 raw data blocks hold SBR data, which is not used: the configuration signals SBR with an extension rate below the core's, and the stream is read as AAC at the core rate.",
         "offset": 492,
         "length": 4,
         "path": [
