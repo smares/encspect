@@ -17,15 +17,21 @@ internal static class Adif
     // byte, so the cap bounds the memory (about 80 bytes a block) whatever the input's size.
     internal const int MaxBlocks = 1 << 21;
 
-    public static bool Plausible(ByteReader reader)
+    // A header that reads to its end with channels and a sample rate is class 91 (the signature and a header that holds together); a header that is cut or invalid
+    // is class 60, so the parser reports it with its findings where nothing stronger claims the bytes (the signature alone is four ASCII bytes any file may start with).
+    public static int Evidence(ByteReader reader)
     {
         try
         {
-            return Read(reader, new Node("ADIF", reader.Start, 1), out _) is not null;
+            return Read(reader, new Node("ADIF", reader.Start, 1), out _) is not null ? 91 : 60;
         }
         catch (EndOfStreamException)
         {
-            return false;
+            return 60;
+        }
+        catch (InvalidDataException)
+        {
+            return 60;
         }
     }
 
@@ -47,6 +53,11 @@ internal static class Adif
         catch (EndOfStreamException)
         {
             context.AddFinding(Severity.Warning, "aac.adif-header-truncated", "The ADIF header ends inside a field.", region);
+            return;
+        }
+        catch (InvalidDataException)
+        {
+            context.AddFinding(Severity.Warning, "aac.adif-header-invalid", "The ADIF header holds no program config element with channels.", region);
             return;
         }
 

@@ -1691,6 +1691,25 @@ def adts_fixtures():
         "crosscheck": {"ffprobe": False, "faad": None, "skip": {"ffprobe": "ffmpeg does not read ADIF.", "faad": "faad2 reads ADIF headers but reports no duration."}},
     }))
 
+    # ADIF headers the detector hands to the parser although they are cut or hold no channels: the parser reports them.
+    for name, description, cut, finding in (
+        ("adif-header-truncated", "ADIF whose header ends inside the program config element: the file stops after 12 bytes.", header[:12], ["aac.adif-header-truncated", "ends inside a field"]),
+        ("adif-header-invalid", "ADIF whose program config element names no channels and no sample rate of the table: the header reads to its end and holds nothing to decode.", None, ["aac.adif-header-invalid", "no program config element with channels"]),
+    ):
+        if cut is None:
+            bits = Bits()
+            bits.put(int.from_bytes(b"ADIF", "big"), 32).put(0, 1).put(0, 1).put(0, 1).put(0, 1).put(128000, 23).put(0, 4)
+            bits.put(0, 20)
+            bits.put(0, 4).put(1, 2).put(15, 4).put(0, 4).put(0, 4).put(0, 4).put(0, 2).put(0, 3).put(0, 4).put(0, 1).put(0, 1).put(0, 1)
+            bits.align()
+            bits.put(0, 8)
+            cut = bits.bytes() + b"".join(stereo[:2])
+        out.append((name + ".aac", cut, {
+            "description": description, "length": len(cut), "format": "AAC", "boxes": [], "streams": [], "units": [], "fields": {},
+            "findings": [finding],
+            "crosscheck": {"ffprobe": False, "faad": None, "skip": {"ffprobe": "ffmpeg does not read ADIF.", "faad": "faad2 reads ADIF headers but reports no duration."}},
+        }))
+
     # ADTS headers inside an MP3: three consistent ADTS frames in the gap between MPEG frames ranks below the MPEG stream.
     mpeg = b"".join(mpeg_frames(10))
     adts = b"".join(frames[:3])

@@ -37,7 +37,8 @@ public sealed class RawAacParser : IFormatParser
         ByteReader reader = context.Reader;
         if (reader.MatchesAt(reader.Start, "ADIF"u8))
         {
-            return Adif.Plausible(reader) ? new SniffResult(91, reader.Start, 1, Note: "ADIF header") : SniffResult.None;
+            int evidence = Adif.Evidence(reader);
+            return new SniffResult(evidence, reader.Start, 1, Note: evidence == 91 ? "ADIF header" : "ADIF signature with a header that is cut or invalid");
         }
 
         var cache = new BlockCache(reader);

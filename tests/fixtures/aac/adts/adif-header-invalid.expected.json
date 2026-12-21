@@ -1,0 +1,23 @@
+{
+ "description": "ADIF whose program config element names no channels and no sample rate of the table: the header reads to its end and holds nothing to decode.",
+ "length": 67,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [],
+ "units": [],
+ "fields": {},
+ "findings": [
+  [
+   "aac.adif-header-invalid",
+   "no program config element with channels"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg does not read ADIF.",
+   "faad": "faad2 reads ADIF headers but reports no duration."
+  }
+ }
+}
