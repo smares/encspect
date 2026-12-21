@@ -50,6 +50,9 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private readonly double[] _highPower = new double[16];
     private IPcmSink? _sink;
     private bool _lostBefore;
+
+    // The samples still to withhold after a gap (Emit).
+    private int _skip;
     private bool _followsFailedUnit;
     private bool _frameFails;
     private bool _hasLast;
@@ -172,7 +175,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             return Flush(frame);
         }
 
-        bool follows = frame.FollowsGap || _lostBefore;
+        bool isAfterMissingInput = (record[0] & StdRecordWriter.AfterMissingInput) != 0;
+        bool follows = frame.FollowsGap || _lostBefore || isAfterMissingInput;
         _lostBefore = false;
         _frameFails = frame.FailsChecksum;
         int count;
@@ -190,6 +194,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         if (follows)
         {
             tail = FlushBeforeGap();
+            _skip += isAfterMissingInput ? tail : 0;
             Reset();
         }
 
@@ -322,6 +327,17 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             }
 
             int length = j - i;
+            // After a gap Microsoft's decoder withholds as many samples as it wrote beyond a frame boundary before it, which are the first this one would write
+            // (docs/design/samples-definition.md, question 9 (d)).
+            if (mark != 1 && _skip > 0)
+            {
+                length = Math.Min(length, _skip);
+                _skip -= length;
+                _context.Withhold(first + i, length, WithholdReason.AfterGap);
+                i += length;
+                continue;
+            }
+
             if (mark == 1)
             {
                 _context.Withhold(first + i, length, WithholdReason.AfterGap);
@@ -378,12 +394,12 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     // Finds where each block's values lie in the record and checks that they are all there.
     private int Parse(ReadOnlySpan<int> r)
     {
-        if (r.Length < 1 || r[0] is < 1 or > 16)
+        if (r.Length < 1 || (r[0] & ~StdRecordWriter.AfterMissingInput) is < 1 or > 16)
         {
             throw new InvalidDataException("the walk stored no blocks");
         }
 
-        int count = r[0];
+        int count = r[0] & ~StdRecordWriter.AfterMissingInput;
         int at = 1;
         int filled = 0;
         for (int i = 0; i < count; i++)
