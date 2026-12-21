@@ -53,6 +53,24 @@ public class WavPackDecoderFixtureTests
     }
 
     [Theory]
+    [InlineData("wavpack/built-samples-out-of-range-16.wv", 16)]
+    [InlineData("wavpack/built-samples-out-of-range.wv", 24)]
+    public void SamplesBeyondTheBytesPerSampleAreWrittenAsTheirLowBits(string name, int bits)
+    {
+        var sink = new PcmHashingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare } });
+
+        // The block CRC is over the words before the shift and the MD5 over their low bytes, so both hold.
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wavpack.sample-out-of-range");
+        Assert.Contains($"outside the {bits} bits per sample that the bytes per sample hold; the first is at sample position ", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.DoesNotContain(report.Findings, f => f.Code.EndsWith("mismatch", StringComparison.Ordinal));
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+        Assert.Equal(Fixtures.LoadMpegManifest(name).GetProperty("decoded_pcm_md5").GetString(), sink.Hash());
+    }
+
+    [Theory]
     [MemberData(nameof(Names))]
     public void DecodedAudioAndVerificationMatchTheManifest(string name)
     {

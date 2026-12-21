@@ -12,11 +12,13 @@ The manifest of each is worked out by wavpack_model.py from the bytes, plus the 
 analyzer must report and whether libwavpack's tools read the file as valid (crosscheck).
 """
 
+import hashlib
 import json
 import pathlib
 import struct
 
 import wavpack_model as m
+import wavpack_signal as sig
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / "tests" / "fixtures" / "wavpack"
@@ -263,6 +265,8 @@ DECODES = {
     "extra-crc-changed": (24000, 1),
     "inner-block-index-md5": (24000, 0),
     "md5-digest-changed": (24000, 0),
+    "samples-out-of-range": (24000, 0),
+    "samples-out-of-range-16": (24000, 0),
     "md5-file-cut": (17512, 0),
     "md5-layout-differs": (24000, 0),
     "set-channels-missing": (24000, 3),
@@ -490,6 +494,10 @@ def build():
                           aa([mb[0], with_sub(mb[1], 0x0A, lambda d: d[:-100]), *mb[2:]]), [], False)
     b["block-crc-changed"] = ("The CRC of the audio in the second block's header changed and the block checksum worked out again: the audio is intact, the CRC it should have is not.",
                               aa([mb[0], with_crc(mb[1], struct.unpack_from("<I", mb[1], 28)[0] ^ 0x1), *mb[2:]]), [], False)
+    for bits, suffix in ((16, "-16"), (24, "")):
+        data, _ = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)
+        b[f"samples-out-of-range{suffix}"] = (f"A lossless {bits}-bit stereo file with a left shift of 2 set in every block's flags, which no encoder writes: the loud words leave {bits} bits. A decoder "
+                                              f"writes their low {bits} bits, sign-extended, which the MD5 block is of.", data, [], True)
     b["md5-digest-changed"] = ("The MD5 digest in the last block changed and the block checksum worked out again: only the MD5 of the audio differs.",
                                aa([*mb[:3], with_sub(mb[3], 0x26, lambda d: bytes([d[0] ^ 0x80]) + d[1:])]), [], False)
     b["cut-after-block"] = ("The file cut after its second block: every checksum over the coded data holds, the audio is not all there and the MD5 block is gone.",
@@ -529,6 +537,21 @@ def build():
     b["leading-block-without-set-md5"] = ("The total samples unknown in every block and the initial flag cleared in the first audio block: libwavpack reads on to the next block that starts a set, so the audio before it is missing and the MD5 is not compared.",
                                           aa(leading), [("wavpack.total-samples-unknown", "does not say how many"), ("wavpack.block-set-broken", "without the initial block flag")], False)
     return b
+
+
+def out_of_range(name, bits, shift):
+    """(the file, the MD5 of the samples a decoder writes): an encoder-written lossless file of the two-tone signal with a left shift set in every block's flags,
+    which shifts the decoded words past the bytes per sample. The block CRCs are over the words before the shift, so they stand; the stored MD5 is replaced by that
+    of the low bytes of the shifted words."""
+    data = base(name)
+    found = [patch(x, flags=flags(x) | (shift << 13)) if struct.unpack_from("<I", x, 20)[0] else x for x in blocks(data)]
+    digest = hashlib.md5()
+    for frame in sig.samples(44100, 2, 24000, 1 << (bits - 1)):
+        for value in frame:
+            digest.update(((value << shift) & ((1 << bits) - 1)).to_bytes(bits // 8, "little"))
+    at = next(i for i, x in enumerate(found) if 0x26 in [f & 0x3F for f in subs(x)[1]])
+    found[at] = with_sub(found[at], 0x26, lambda old: digest.digest())
+    return b"".join(found), digest.hexdigest()
 
 
 def regions(data, name):
@@ -715,6 +738,9 @@ def main():
                                                "findings": [{"code": c, "contains": t} for c, t in findings], "crosscheck": {"valid": valid, "decode": decode(name)}})
         for info in result["stream_infos"]:
             info["lost_samples"] = LOST.get(name, 0)
+        if name.startswith("samples-out-of-range"):
+            bits = 16 if name.endswith("-16") else 24
+            result["decoded_pcm_md5"] = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)[1]
         (DIRECTORY / f"{full}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         count += 1
     print(f"Wrote {count} hand-built fixtures to {DIRECTORY}")

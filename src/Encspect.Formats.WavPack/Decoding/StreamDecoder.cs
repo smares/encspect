@@ -33,6 +33,7 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
     internal const long WorkPerCorrectedSample = 112;
     internal const long WorkPerFloatSample = 16;
 
+    private readonly OutOfRangeSamples _outOfRange = new();
     private readonly DecodeContext _context;
     private readonly int _channels;
     private readonly long _workPerSample;
@@ -335,6 +336,13 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
         if (!_isSetOversized)
         {
             Keep(decoded, width, blockChannels, samples, header);
+
+            // The integer words of a lossless block, and of a hybrid one with its correction, can leave the bytes per sample (a lossy block is clipped to them in Fixup). The
+            // block CRC is over the words before Fixup, and the MD5 over their low bytes, so both stand.
+            if (!_isDsd && !_isFloat)
+            {
+                _outOfRange.Confine(_planes.AsSpan(_setChannels * samples, blockChannels * samples), samples, blockChannels, samples, _bytesPerSample * 8, _setPosition, frame, _setChannels);
+            }
         }
 
         _setChannels += blockChannels;
@@ -506,6 +514,7 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
         Abandon();
+        _outOfRange.Report(_context, "wavpack.sample-out-of-range", _bytesPerSample * 8, "the bytes per sample hold", "block");
         var results = new List<ChecksumResult> { new(ChecksumNames.BlockCrc, _crcChecked, _crcFailed) };
         if (_extraChecked > 0)
         {

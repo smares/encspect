@@ -86,6 +86,8 @@ def build_all():
     add("flags-hybrid-fast", "A hybrid target with the new high flag, the fast flag and the extreme flag.", hybrid, lambda d: with_flags(d, read_flags(d) | 0x8000 | 0x0002), opens=False)
     add("flags-bits-cross-channel", "A hybrid target with the cross-channel flag and the extreme flag.", hybrid, lambda d: with_flags(d, read_flags(d) | 0x8000 | 0x1000), opens=False)
     add("header-size-0", "The size field of the WavPack header is 0.", stereo, lambda d: with_header_field(d, 4, "<I", 0), opens=True)
+    add("samples-out-of-range", "A shift of 2 bits in the header of a lossless file of 16 bits, which the encoder never writes: the loud words leave 16 bits. A decoder writes their low 16 bits, "
+        "sign-extended, and the header's CRC, over the words before the shift, holds.", stereo, lambda d: with_header_field(d, 14, "<H", 2), opens=True)
     add("wav-8-bit", "The stored WAV header says 8 bits a sample.", stereo, lambda d: with_fmt_field(d, 14, "<H", 8), opens=False)
     add("wav-3-channels", "The stored WAV header says 3 channels, with the block align of 6.", stereo, lambda d: with_fmt_field(with_fmt_field(d, 2, "<H", 3), 12, "<H", 6), opens=False)
     add("wav-format-tag-float", "The stored WAV header has the format tag of IEEE float, 3.", stereo, lambda d: with_fmt_field(d, 0, "<H", 3), opens=False)

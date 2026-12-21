@@ -28,6 +28,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
     // sample of one channel, beyond the fixed work DecodeWork.ForSample charges.
     internal const long WorkPerWord = 24;
 
+    private readonly OutOfRangeSamples _outOfRange = new();
     private readonly DecodeContext _context;
     private readonly LegacyDecodeInfo _info;
     private readonly LegacyHeader _header;
@@ -187,6 +188,8 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                 {
                     ChannelLayout = ChannelLayouts.FromWaveMask(_channels == 1 ? 4u : 3u, _channels),
                 });
+                // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
+                _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: BitstreamNode());
                 _sink.Write(new PcmBlock(_done, got, _channels, BatchSamples, _output));
                 _done += got;
                 produced += got;
@@ -305,6 +308,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
+        _outOfRange.Report(_context, "wavpack.sample-out-of-range", _info.OutputBits, "the header states", "bitstream");
         long bitstreamBytes = _info.DataEnd - _info.BitstreamAt;
         if (_isEof && _done < _total)
         {

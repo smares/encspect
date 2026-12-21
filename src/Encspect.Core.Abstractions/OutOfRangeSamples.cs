@@ -11,8 +11,9 @@ public sealed class OutOfRangeSamples
     private Node? _first;
     private string _where = "";
 
-    // Confines the planar output of one unit: n samples of each channel, channel c from c * stride, the first at sample position `position`.
-    public void Confine(Span<int> planar, int stride, int channels, int n, int bits, long position, in CodedFrame frame)
+    // Confines the planar output of one unit: n samples of each channel, channel c from c * stride, the first at sample position `position`. Where a unit holds
+    // only some of the stream's channels, `firstChannel` is the stream's channel of the first; where its node is not the frame's, `unit` is that node.
+    public void Confine(Span<int> planar, int stride, int channels, int n, int bits, long position, in CodedFrame frame, int firstChannel = 0, Node? unit = null)
     {
         if (bits >= 32)
         {
@@ -40,8 +41,8 @@ public sealed class OutOfRangeSamples
                 // The channels are scanned one after the other: the first sample is the one of the earliest unit, and within it of the lowest channel.
                 if (_count++ == 0)
                 {
-                    _first = UnitNode(frame);
-                    _where = $"at sample position {position + i} of channel {c + 1}";
+                    _first = unit ?? UnitNode(frame);
+                    _where = $"at sample position {position + i} of channel {firstChannel + c + 1}";
                 }
             }
         }
