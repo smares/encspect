@@ -176,4 +176,35 @@ public class Mp3ProDamagedStateTests
         double before = HighLevel(samples, 36);
         Assert.True(above < 4 * Math.Max(before, 0.1), $"above the top band: {above:F2} in frame 44, {before:F2} before the block");
     }
+
+    // The power of the first channel's frame between 9 and 13 kHz, in dB (a Hann window over the frame's 1,152 samples).
+    private static double BandPower(float[][] samples, int frame, double low, double high)
+    {
+        double total = 0;
+        for (int k = (int)Math.Ceiling(low * Frame / 44100.0); k * 44100.0 / Frame < high; k++)
+        {
+            double re = 0, im = 0;
+            for (int i = 0; i < Frame; i++)
+            {
+                double v = samples[0][(frame * Frame) + i] * 32768.0 * (0.5 - (0.5 * Math.Cos(2 * Math.PI * i / Frame)));
+                double angle = 2 * Math.PI * k * i / Frame;
+                re += v * Math.Cos(angle);
+                im += v * Math.Sin(angle);
+            }
+
+            total += (re * re) + (im * im);
+        }
+
+        return 10 * Math.Log10(total + 1e-9);
+    }
+
+    [Fact]
+    public void The_first_frame_with_new_tables_keeps_the_old_generation_in_the_slots_ahead()
+    {
+        // Frame 38's header lowers the stop band by one step. Musicmatch 10's frame there agrees with the decoder to 1 LSB when the six slots the last frame generated ahead are kept with their old
+        // layout and only the rising half of the new prediction is added (75.9 to 76.4 dB between 9 and 13 kHz); regenerated from the new layout it is 74.5 dB.
+        float[][] samples = Decode(Load(Prefix + "stop-band-one-step-down.mp3"), 80);
+        double power = BandPower(samples, 38, 9000, 13000);
+        Assert.InRange(power, 75.7, 76.6);
+    }
 }

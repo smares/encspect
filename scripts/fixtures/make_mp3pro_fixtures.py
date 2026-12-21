@@ -478,8 +478,8 @@ def make_synthetic():
     stop band set to 15 (a range of 39 bands, which cannot be built) and frame 39 carries the source's header again. `level-out-of-range-then-blocks`: the second channel's first envelope level of frame 30 is
     below 0 and no header follows. The files are committed as the private generator wrote them (encspect-private, notes/mp3pro-spec-compare) and cannot be rebuilt by this script; only their manifests are written here."""
     common = ["remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
-              "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
-              "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47"]
+              "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)"]
+    blocks = "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47"
     cases = [
         ("unbuildable-header-then-previous", ["frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built", "frame 39: the source's header again"],
          "frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. "
@@ -490,12 +490,16 @@ def make_synthetic():
          "(no header rebuilt the range), and the decoder must not either: the lost frame leaves nothing set in its state.",
          "mpeg-audio.mp3pro-envelope-out-of-range"),
     ]
+    cases.append(("stop-band-one-step-down", ["frame 38: the header's stop band one step lower (the range one band narrower at the top); the source's header again in frame 76 (frames 0 to 79 kept)"],
+                  "frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. Musicmatch 10 and the decoder agree within 1 LSB there "
+                  "(the first frame with new tables keeps the old tables' generation in its first six slots and adds only the rising half of the new prediction).",
+                  None))
     for stem, own, text, code in cases:
         name = PREFIX + stem
         data = (OUT / f"{name}.mp3").read_bytes()
         frames = pro.frames_of(data)
-        description = ("The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: " + text)
-        result = manifest(data, frames, description, common + own, code, ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
+        description = (f"The first {len(frames)} frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: " + text)
+        result = manifest(data, frames, description, common + ([blocks] if code else []) + own, code, ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
                           note="Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.")
         result["derived"]["from"] = "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"
         write(name, data, result)

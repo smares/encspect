@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
 
-- Fixtures: 48.
-- With a manifest: 48, of which without a description: 0.
+- Fixtures: 49.
+- With a manifest: 49, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (quality 50 (variable bit rate, with a VBRI header frame)) of a passage of the sample kit's music-48k-stereo.wav: variable bit rate whose last frames are the plug-in's end of stream quirk: a stereo frame, a mono frame and an element that runs into main data. MPEG-2 Layer III at 24000 Hz, joint stereo, 212 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-48k-vbr-q50.expected.json), [report](external-musicmatch10-mp3pro-48k-vbr-q50.report.json), [decode golden](external-musicmatch10-mp3pro-48k-vbr-q50.decode.json), [provenance](external-musicmatch10-mp3pro-48k-vbr-q50.provenance.json).
 
-## Derived from other files (31)
+## Derived from other files (32)
 
 - [`derived-musicmatch10-mp3pro-44k-cbr32-before-header.mp3`](derived-musicmatch10-mp3pro-44k-cbr32-before-header.mp3): MPEG audio; derived from `mp3pro/external-musicmatch10-mp3pro-44k-cbr32.mp3`. Not an encoder's output: the first 160 frames of the source file with the bits of the mp3PRO elements changed.
   - The first 160 frames of Musicmatch's mp3PRO encode (mono, 32 kbps, with pseudo-stereo, MPEG-2 Layer III, 22,050 Hz) with the headers of frames 0 and 3 removed from their elements (the first header is in frame 36). Observed as a black box: Musicmatch 10 writes the core upsampled to 44,100 Hz before the first accepted header, with band replication off, to both channels alike (a mono core); the pseudo-stereo starts with the header.
@@ -160,6 +160,9 @@ Back to the [index of the folders](../../README.md).
 - [`derived-nero-rom-mp3pro-cbr64-stereo-after-mono.mp3`](derived-nero-rom-mp3pro-cbr64-stereo-after-mono.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: 24 frames of Nero's mono file, then 80 frames of the source file, with no change to a frame.
   - The first 24 frames of Nero's mp3PRO mono 32 kbps file, then the first 80 frames of Nero's mp3PRO 64 kbps file (joint stereo), so that the core's channel mode changes mid-stream from mono to stereo, where an mp3PRO decoder would change its channel count.
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-stereo-after-mono.expected.json), [report](derived-nero-rom-mp3pro-cbr64-stereo-after-mono.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-stereo-after-mono.decode.json).
+- [`derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.mp3`](derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt b….
+  - The first 80 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. Musicmatch 10 and the decoder agree within 1 LSB there (the first frame with new tables keeps the old tables' generation in its first six slots and adds only the rising half of the new prediction).
+  - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.expected.json), [report](derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.decode.json).
 - [`derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.mp3`](derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.mp3): MPEG audio; derived from `sample-kit/external-nero-rom-mp3pro-cbr64.mp3`. Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt b….
   - The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).
   - Alongside: [manifest](derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.expected.json), [report](derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.report.json), [decode golden](derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.decode.json).
