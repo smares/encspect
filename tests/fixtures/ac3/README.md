@@ -348,7 +348,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](substreams.expected.json), [report](substreams.report.json), [decode golden](substreams.decode.json).
 - [`substreams-back-center.eac3`](substreams-back-center.eac3): E-AC-3; origin not recorded.
   - Four access units of independent substream 0 (3/2 + LFE) with a dependent substream that adds the back center (6.1), beside which the surround pair is named side left and side right.
-  - Alongside: [manifest](substreams-back-center.expected.json).
+  - Alongside: [manifest](substreams-back-center.expected.json), [report](substreams-back-center.report.json), [decode golden](substreams-back-center.decode.json).
 - [`substreams-dependent-crc.eac3`](substreams-dependent-crc.eac3): E-AC-3; origin not recorded.
   - The access units of substreams.eac3 with one byte of the first dependent frame changed, so that frame fails its CRC.
   - Alongside: [manifest](substreams-dependent-crc.expected.json), [report](substreams-dependent-crc.report.json), [decode golden](substreams-dependent-crc.decode.json), [measurements](substreams-dependent-crc.measure.json).
