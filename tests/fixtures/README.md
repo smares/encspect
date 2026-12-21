@@ -36,7 +36,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/emphasis`](mpeg-audio/emphasis/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
 - [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 49 fixtures. MPEG audio.
-- [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 51 fixtures. MPEG audio.
+- [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 58 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 15 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.

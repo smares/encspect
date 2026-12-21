@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`, `make_vbrx_fixtures.py`.
 
-- Fixtures: 51.
-- With a manifest: 51, of which without a description: 0.
+- Fixtures: 58.
+- With a manifest: 58, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
