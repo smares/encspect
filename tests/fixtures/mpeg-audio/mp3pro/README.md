@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`, `make_vbrx_fixtures.py`.
 
-- Fixtures: 50.
-- With a manifest: 50, of which without a description: 0.
+- Fixtures: 52.
+- With a manifest: 52, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (23)
+## Written by an encoder (25)
 
 - [`external-audition3-mp3pro-44k-cbr48-lcs.mp3`](external-audition3-mp3pro-44k-cbr48-lcs.mp3): MPEG audio; encoder: Adobe Audition 3.0 (mp3PRO export).
   - A 5 s encode of Adobe Audition 3.0's mp3PRO encoder (constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on) of a passage of the sample kit's music-44k-stereo.wav: the Low Complexity Stereo setting, which writes a mono core with pseudo-stereo. MPEG-2 Layer III at 22050 Hz, mono, 195 frames.
@@ -34,12 +34,18 @@ Back to the [index of the folders](../../README.md).
 - [`external-impload-mp3pro-48k-cbr40.mp3`](external-impload-mp3pro-48k-cbr40.mp3): MPEG audio; encoder: iMPload complete MP3pro 1.0 (readme 2002-07-16).
   - A 5 s encode of iMPload complete MP3pro 1.0's Fraunhofer encoder (constant bit rate 40 kbit/s, quality Fast, mp3PRO on) of a passage of the sample kit's music-48k-stereo.wav: a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core). MPEG-2 Layer III at 22050 Hz, joint stereo, 188 frames.
   - Alongside: [manifest](external-impload-mp3pro-48k-cbr40.expected.json), [report](external-impload-mp3pro-48k-cbr40.report.json), [decode golden](external-impload-mp3pro-48k-cbr40.decode.json), [provenance](external-impload-mp3pro-48k-cbr40.provenance.json).
+- [`external-lamex-mp3-cbr128-brief.mp3`](external-lamex-mp3-cbr128-brief.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (-b128) of 34,561 samples per channel, stereo at 44.1 kHz: plain MP3 without --mp3pro: an Info header with a LAME tag whose encoder string is "LAMEX4.1" and no VBRI or VBRX header.
+  - Alongside: [manifest](external-lamex-mp3-cbr128-brief.expected.json), [report](external-lamex-mp3-cbr128-brief.report.json), [decode golden](external-lamex-mp3-cbr128-brief.decode.json).
 - [`external-lamex-mp3pro-cbr32-mono.mp3`](external-lamex-mp3pro-cbr32-mono.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
   - An encode of LAME-X 4.1.1 (--mp3pro -b32) of 88,201 samples per channel, 1 channel at 44100 Hz: mono input: the sample count is per channel. A VBRI header and a VBRX header in the first frame.
   - Alongside: [manifest](external-lamex-mp3pro-cbr32-mono.expected.json), [report](external-lamex-mp3pro-cbr32-mono.report.json), [decode golden](external-lamex-mp3pro-cbr32-mono.decode.json), [provenance](external-lamex-mp3pro-cbr32-mono.provenance.json).
 - [`external-lamex-mp3pro-cbr64-48k.mp3`](external-lamex-mp3pro-cbr64-48k.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
   - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 96,000 samples per channel, 2 channels at 48000 Hz: a 48 kHz source of an even length: the core is 24 kHz and the padding 1,055 samples. A VBRI header and a VBRX header in the first frame.
   - Alongside: [manifest](external-lamex-mp3pro-cbr64-48k.expected.json), [report](external-lamex-mp3pro-cbr64-48k.report.json), [decode golden](external-lamex-mp3pro-cbr64-48k.decode.json), [provenance](external-lamex-mp3pro-cbr64-48k.provenance.json).
+- [`external-lamex-mp3pro-cbr64-brief.mp3`](external-lamex-mp3pro-cbr64-brief.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 34,561 samples per channel, 2 channels at 44100 Hz: an odd source length (34,561) of about 30 frames: the file the crafted vbrx-* fixtures are made from, so that their goldens stay small. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-cbr64-brief.expected.json), [report](external-lamex-mp3pro-cbr64-brief.report.json), [decode golden](external-lamex-mp3pro-cbr64-brief.decode.json), [provenance](external-lamex-mp3pro-cbr64-brief.provenance.json).
 - [`external-lamex-mp3pro-cbr64-short.mp3`](external-lamex-mp3pro-cbr64-short.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
   - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 1,000 samples per channel, 2 channels at 44100 Hz: a source of 1,000 samples, shorter than two frames of the core. A VBRI header and a VBRX header in the first frame.
   - Alongside: [manifest](external-lamex-mp3pro-cbr64-short.expected.json), [report](external-lamex-mp3pro-cbr64-short.report.json), [decode golden](external-lamex-mp3pro-cbr64-short.decode.json), [provenance](external-lamex-mp3pro-cbr64-short.provenance.json).

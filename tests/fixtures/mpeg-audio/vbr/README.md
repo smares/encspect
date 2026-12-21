@@ -16,26 +16,26 @@ Back to the [index of the folders](../../README.md).
 
 ## Written by an encoder (7)
 
-- [`vbrx-crc-mismatch.mp3`](vbrx-crc-mismatch.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - The CRC-16 of the VBRX header does not match the frame's bytes before it (one bit of the quality field changed): only the VBRI header is used. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-crc-mismatch.mp3`](vbrx-crc-mismatch.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - The CRC-16 of the VBRX header does not match the frame's bytes before it (one bit of the quality field changed): only the VBRI header is used. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-crc-mismatch.expected.json), [report](vbrx-crc-mismatch.report.json), [decode golden](vbrx-crc-mismatch.decode.json).
-- [`vbrx-gapless-unusual.mp3`](vbrx-gapless-unusual.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header with a delay of 1,000 and a padding of 979 samples (the sum the frames need, but outside the delay of 1,057 its specification documents); the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-gapless-unusual.mp3`](vbrx-gapless-unusual.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header with a delay of 1,000 and a padding 57 samples more than the encode's (the sum the frames need, but outside the delay of 1,057 its specification documents); the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-gapless-unusual.expected.json), [report](vbrx-gapless-unusual.report.json), [decode golden](vbrx-gapless-unusual.decode.json).
-- [`vbrx-length-invalid.mp3`](vbrx-length-invalid.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-length-invalid.mp3`](vbrx-length-invalid.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-length-invalid.expected.json), [report](vbrx-length-invalid.report.json), [decode golden](vbrx-length-invalid.decode.json).
-- [`vbrx-sample-count-mismatch.mp3`](vbrx-sample-count-mismatch.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-sample-count-mismatch.mp3`](vbrx-sample-count-mismatch.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-sample-count-mismatch.expected.json), [report](vbrx-sample-count-mismatch.report.json), [decode golden](vbrx-sample-count-mismatch.decode.json).
-- [`vbrx-sample-count-zero.mp3`](vbrx-sample-count-zero.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header that gives a source sample count of 0; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-sample-count-zero.mp3`](vbrx-sample-count-zero.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header that gives a source sample count of 0; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-sample-count-zero.expected.json), [report](vbrx-sample-count-zero.report.json), [decode golden](vbrx-sample-count-zero.decode.json).
-- [`vbrx-truncated.mp3`](vbrx-truncated.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header that starts 64 bytes into a first frame of 104 bytes (a seek table of one entry), so the frame ends 40 bytes into it. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-truncated.mp3`](vbrx-truncated.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header that starts 64 bytes into a first frame of 104 bytes (a seek table of one entry), so the frame ends 40 bytes into it. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-truncated.expected.json), [report](vbrx-truncated.report.json), [decode golden](vbrx-truncated.decode.json).
-- [`vbrx-version-unknown.mp3`](vbrx-version-unknown.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-stereo.mp3.
-  - A VBRX header of version 2, where only version 1 is known; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.
+- [`vbrx-version-unknown.mp3`](vbrx-version-unknown.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
+  - A VBRX header of version 2, where only version 1 is known; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-version-unknown.expected.json), [report](vbrx-version-unknown.report.json), [decode golden](vbrx-version-unknown.decode.json).
 
 ## Origin not recorded (64)
