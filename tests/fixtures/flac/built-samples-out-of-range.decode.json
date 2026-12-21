@@ -29,7 +29,7 @@
       "code": "flac.sample-out-of-range",
       "severity": "Warning",
       "count": 1890,
-      "message": "1890 decoded samples outside the 24 bits per sample that STREAMINFO states; the first is at sample position 1122 of channel 1, in the frame this finding points to. The decoder writes the low 24 bits, sign-extended, which are what the MD5 covers."
+      "message": "1890 decoded samples outside the 24 bits per sample that STREAMINFO states; the first is at sample position 1122 of channel 1, in the frame this finding points to. The decoder writes their low 24 bits, sign-extended."
     }
   ]
 }
