@@ -4958,6 +4958,23 @@
                       ],
                       "children": [
                         {
+                          "name": "SBR Delay",
+                          "value": 962,
+                          "unit": "samples",
+                          "offset": 3209,
+                          "length": 40710,
+                          "ranges": [
+                            {
+                              "offset": 3209,
+                              "length": 4496
+                            },
+                            {
+                              "offset": 7733,
+                              "length": 36186
+                            }
+                          ]
+                        },
+                        {
                           "name": "Statistics",
                           "kind": "Statistics",
                           "offset": 3209,
