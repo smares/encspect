@@ -47,6 +47,7 @@ internal static class AudioSpecificConfig
             Channels = state.Channels ?? (configuration == 0 ? null : AacTables.Channels(configuration)),
             Layout = state.Layout,
             Sbr = state.Sbr,
+            IsSbrRefused = state.SbrRefused,
             Ps = state.Ps,
             Signaling = state.Signaling,
             ExtensionSampleRate = state.ExtensionSampleRate,
@@ -139,6 +140,17 @@ internal static class AudioSpecificConfig
             state.Sbr = false;
             state.Ps = false;
             state.ExtensionSampleRate = null;
+        }
+
+        // 1.6.5 defines SBR at the core's rate (downsampled) or twice it; an extension rate below the core's has no decoding, so the stream is read as plain AAC at the core's rate.
+        if (state.Sbr == true && type != 39 && state.ExtensionSampleRate is { } extensionRate && extensionRate > 0 && state.SampleRate > 0 && extensionRate < state.SampleRate)
+        {
+            report(Severity.Warning, "aac.sbr-extension-rate-below-core",
+                $"The extension sample rate of {extensionRate} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
+            state.Sbr = false;
+            state.Ps = false;
+            state.ExtensionSampleRate = null;
+            state.SbrRefused = true;
         }
     }
 
@@ -725,6 +737,8 @@ internal static class AudioSpecificConfig
         public string? Signaling { get; set; }
 
         public int? ExtensionSampleRate { get; set; }
+
+        public bool SbrRefused { get; set; }
 
         public int FrameLength { get; set; } = 1024;
 

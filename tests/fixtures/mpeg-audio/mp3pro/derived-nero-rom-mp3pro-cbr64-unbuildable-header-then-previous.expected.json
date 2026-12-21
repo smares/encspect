@@ -1,0 +1,272 @@
+{
+ "description": "The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
+ "crosscheck": false,
+ "derived": {
+  "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
+  "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
+  "note": "Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.",
+  "changes": [
+   "remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
+   "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
+   "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47",
+   "frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built",
+   "frame 39: the source's header again"
+  ]
+ },
+ "encoder": {
+  "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "bitrate": 160,
+  "protected": false,
+  "copyright": false,
+  "emphasis": "None"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   522
+  ],
+  [
+   522,
+   522
+  ],
+  [
+   1044,
+   522
+  ],
+  [
+   1566,
+   522
+  ],
+  [
+   2088,
+   522
+  ],
+  [
+   2610,
+   522
+  ],
+  [
+   3132,
+   522
+  ],
+  [
+   3654,
+   522
+  ],
+  [
+   4176,
+   522
+  ],
+  [
+   4698,
+   522
+  ],
+  [
+   5220,
+   522
+  ],
+  [
+   5742,
+   522
+  ],
+  [
+   6264,
+   522
+  ],
+  [
+   6786,
+   522
+  ],
+  [
+   7308,
+   522
+  ],
+  [
+   7830,
+   522
+  ],
+  [
+   8352,
+   522
+  ],
+  [
+   8874,
+   522
+  ],
+  [
+   9396,
+   522
+  ],
+  [
+   9918,
+   522
+  ],
+  [
+   10440,
+   522
+  ],
+  [
+   10962,
+   522
+  ],
+  [
+   11484,
+   522
+  ],
+  [
+   12006,
+   522
+  ],
+  [
+   12528,
+   522
+  ],
+  [
+   13050,
+   522
+  ],
+  [
+   13572,
+   522
+  ],
+  [
+   14094,
+   522
+  ],
+  [
+   14616,
+   522
+  ],
+  [
+   15138,
+   522
+  ],
+  [
+   15660,
+   522
+  ],
+  [
+   16182,
+   522
+  ],
+  [
+   16704,
+   522
+  ],
+  [
+   17226,
+   522
+  ],
+  [
+   17748,
+   522
+  ],
+  [
+   18270,
+   522
+  ],
+  [
+   18792,
+   522
+  ],
+  [
+   19314,
+   522
+  ],
+  [
+   19836,
+   522
+  ],
+  [
+   20358,
+   522
+  ],
+  [
+   20880,
+   522
+  ],
+  [
+   21402,
+   522
+  ],
+  [
+   21924,
+   522
+  ],
+  [
+   22446,
+   522
+  ],
+  [
+   22968,
+   522
+  ],
+  [
+   23490,
+   522
+  ],
+  [
+   24012,
+   522
+  ],
+  [
+   24534,
+   522
+  ],
+  [
+   25056,
+   522
+  ],
+  [
+   25578,
+   522
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.mp3pro-header-invalid"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "50 frames (100.0%)",
+  "Statistics/Stereo Coding": "50 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "2 frames (4.0%)",
+  "Statistics/Stereo Coding/Intensity stereo": "48 frames (96.0%)",
+  "Statistics/Joint Stereo Modes": "50 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "2 frames (4.0%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "48 frames (96.0%)",
+  "Statistics/Bitrate Distribution/160 kbps/Unpadded": "50 frames of 522 bytes",
+  "Statistics/Block Usage": "100 granules",
+  "Statistics/Block Usage/Long": "100 granules (100.0%)",
+  "Statistics/Block Sizes": "100 granules",
+  "Statistics/Block Sizes/Long, start and stop": "100 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "144",
+  "Statistics/Global Gain/Channel 0/Maximum": "169",
+  "Statistics/Global Gain/Channel 1/Minimum": "144",
+  "Statistics/Global Gain/Channel 1/Maximum": "170",
+  "Statistics/Channel Bit Share/Lowest": "0.0 %",
+  "Statistics/Channel Bit Share/Overall": "72.1 %",
+  "Statistics/Channel Bit Share/Highest": "98.5 %",
+  "Statistics/Ancillary Data": "16287 bytes",
+  "Statistics/Ancillary Data/Share": "62.4 %",
+  "Statistics/Ancillary Data/Data Rate": "99.8 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "243 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "582 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "6.0 %",
+  "Statistics/Average Main Data Begin": "249.9 bytes",
+  "Statistics/Maximum Main Data Begin": "255 bytes"
+ },
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
+}

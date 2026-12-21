@@ -1,0 +1,204 @@
+{
+ "description": "HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is not used.",
+ "length": 2454,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   618
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   502
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   402
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   317
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   257
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   105
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   89
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   53
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   502,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   526,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   554,
+   68
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   622,
+   24
+  ],
+  [
+   "mdat",
+   646,
+   1808
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 22050,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": true,
+   "ffprobe_profile": "HE-AAC"
+  }
+ ],
+ "units": [
+  [
+   654,
+   151
+  ],
+  [
+   805,
+   150
+  ],
+  [
+   955,
+   149
+  ],
+  [
+   1104,
+   150
+  ],
+  [
+   1254,
+   152
+  ],
+  [
+   1406,
+   150
+  ],
+  [
+   1556,
+   151
+  ],
+  [
+   1707,
+   149
+  ],
+  [
+   1856,
+   151
+  ],
+  [
+   2007,
+   149
+  ],
+  [
+   2156,
+   148
+  ],
+  [
+   2304,
+   150
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.sbr-extension-rate-below-core",
+   "extension sample rate of 11025 Hz is below the core's 22050 Hz"
+  ],
+  [
+   "aac.sbr-data-unused",
+   "12 of 12 raw data blocks hold SBR data, which is not used"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad 2.11.2 takes the extension rate for the stream's rate (11025 Hz) and reads one raw data block of the file (observed as a black box).",
+   "faad_trace": "faad 2.11.2 reads one raw data block of the file and traces none of its elements (observed as a black box).",
+   "mediainfo": "MediaInfo 26.01 reads the configuration as SBR at the extension rate (format AAC LC SBR, 11025 Hz); the analyzer reads a stream with no band replication."
+  }
+ }
+}

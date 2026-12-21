@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 349.
-- With a manifest: 349, of which without a description: 0.
+- Fixtures: 356.
+- With a manifest: 356, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -117,7 +117,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (315)
+## Origin not recorded (322)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -515,6 +515,18 @@ Back to the [index of the folders](../README.md).
 - [`er-lc-960-plain.m4a`](er-lc-960-plain.m4a): MP4; origin not recorded.
   - ER AAC LC with frames of 960 samples (frameLengthFlag 1) and no resilience tool: mono at 32000 Hz, twelve blocks of every window sequence with long windows of 960 lines and short ones of 120, every Huffman codebook and noise substitution, in the order of the error sensitivity categories.
   - Alongside: [manifest](er-lc-960-plain.expected.json), [report](er-lc-960-plain.report.json), [decode golden](er-lc-960-plain.decode.json).
+- [`er-lc-channel-configuration-11.m4a`](er-lc-channel-configuration-11.m4a): MP4; origin not recorded.
+  - ER AAC LC at 48000 Hz in channel configuration 11 (6.1): er_raw_data_block reads a single channel element, two channel pair elements, a single channel element and an LFE element, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-lc-channel-configuration-11.expected.json), [report](er-lc-channel-configuration-11.report.json), [decode golden](er-lc-channel-configuration-11.decode.json).
+- [`er-lc-channel-configuration-12.m4a`](er-lc-channel-configuration-12.m4a): MP4; origin not recorded.
+  - ER AAC LC at 48000 Hz in channel configuration 12 (7.1): er_raw_data_block reads a single channel element, three channel pair elements and an LFE element, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-lc-channel-configuration-12.expected.json), [report](er-lc-channel-configuration-12.report.json), [decode golden](er-lc-channel-configuration-12.decode.json).
+- [`er-lc-channel-configuration-13.m4a`](er-lc-channel-configuration-13.m4a): MP4; origin not recorded.
+  - ER AAC LC at 48000 Hz in channel configuration 13 (22.2): er_raw_data_block reads 6 single channel elements, 8 channel pair elements and two LFE elements, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-lc-channel-configuration-13.expected.json), [report](er-lc-channel-configuration-13.report.json), [decode golden](er-lc-channel-configuration-13.decode.json).
+- [`er-lc-channel-configuration-14.m4a`](er-lc-channel-configuration-14.m4a): MP4; origin not recorded.
+  - ER AAC LC at 48000 Hz in channel configuration 14 (7.1): er_raw_data_block reads a single channel element, two channel pair elements, an LFE element and a channel pair element, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-lc-channel-configuration-14.expected.json), [report](er-lc-channel-configuration-14.report.json), [decode golden](er-lc-channel-configuration-14.decode.json).
 - [`er-lc-extension-payload.m4a`](er-lc-extension-payload.m4a): MP4; origin not recorded.
   - ER AAC LC with an extension payload (EXT_FILL_DATA) after the channel element, which er_raw_data_block reads from the bytes the access unit has left (Table 4.21).
   - Alongside: [manifest](er-lc-extension-payload.expected.json), [report](er-lc-extension-payload.report.json), [decode golden](er-lc-extension-payload.decode.json).
@@ -572,6 +584,12 @@ Back to the [index of the folders](../README.md).
 - [`er-ld-512-plain.m4a`](er-ld-512-plain.m4a): MP4; origin not recorded.
   - ER AAC LD (object type 23) with no resilience tool, mono at 48000 Hz and 512 lines: no block switching, the window shapes sine and low overlap in turn, noise substitution, and long-term prediction with ltp_lag_update (a 10-bit lag, or the last one repeated).
   - Alongside: [manifest](er-ld-512-plain.expected.json), [report](er-ld-512-plain.report.json), [decode golden](er-ld-512-plain.decode.json).
+- [`er-ld-channel-configuration-11.m4a`](er-ld-channel-configuration-11.m4a): MP4; origin not recorded.
+  - ER AAC LD at 48000 Hz in channel configuration 11 (6.1): er_raw_data_block reads a single channel element, two channel pair elements, a single channel element and an LFE element, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-ld-channel-configuration-11.expected.json), [report](er-ld-channel-configuration-11.report.json), [decode golden](er-ld-channel-configuration-11.decode.json).
+- [`er-ld-channel-configuration-13.m4a`](er-ld-channel-configuration-13.m4a): MP4; origin not recorded.
+  - ER AAC LD at 48000 Hz in channel configuration 13 (22.2): er_raw_data_block reads 6 single channel elements, 8 channel pair elements and two LFE elements, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).
+  - Alongside: [manifest](er-ld-channel-configuration-13.expected.json), [report](er-ld-channel-configuration-13.report.json), [decode golden](er-ld-channel-configuration-13.decode.json).
 - [`er-ld-epconfig-1.m4a`](er-ld-epconfig-1.m4a): MP4; origin not recorded.
   - ER AAC LD with epConfig 1: the error protection tool (1.8) is not analyzed and the access units are not read.
   - Alongside: [manifest](er-ld-epconfig-1.expected.json), [report](er-ld-epconfig-1.report.json), [decode golden](er-ld-epconfig-1.decode.json).
@@ -875,6 +893,9 @@ Back to the [index of the folders](../README.md).
 - [`sbr-downsampled.m4a`](sbr-downsampled.m4a): MP4; origin not recorded.
   - HE-AAC signaled hierarchically with an extension rate equal to the core's 22050 Hz (downsampled SBR): decoders derive SBR's frequency tables at twice the core rate all the same, and output 22050 Hz.
   - Alongside: [manifest](sbr-downsampled.expected.json), [report](sbr-downsampled.report.json), [decode golden](sbr-downsampled.decode.json).
+- [`sbr-extension-rate-below-core.m4a`](sbr-extension-rate-below-core.m4a): MP4; origin not recorded.
+  - HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is not used.
+  - Alongside: [manifest](sbr-extension-rate-below-core.expected.json), [report](sbr-extension-rate-below-core.report.json), [decode golden](sbr-extension-rate-below-core.decode.json).
 - [`sbr-signaled-absent.m4a`](sbr-signaled-absent.m4a): MP4; origin not recorded.
   - A configuration whose sync extension signals SBR absent, over access units that carry SBR data anyway.
   - Alongside: [manifest](sbr-signaled-absent.expected.json), [report](sbr-signaled-absent.report.json), [decode golden](sbr-signaled-absent.decode.json).

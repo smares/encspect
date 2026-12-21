@@ -75,6 +75,9 @@ internal sealed record AacConfig
     // null where they were not read.
     public bool? SbrFound { get; init; }
 
+    // The configuration signals SBR with an extension rate below the core's, which 1.6.5 does not define: Sbr is false and the blocks' SBR data is not used.
+    public bool IsSbrRefused { get; init; }
+
     public bool? PsFound { get; init; }
 
     // SBR as decoders apply it: signaled, or found where the configuration says nothing about it.

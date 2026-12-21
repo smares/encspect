@@ -41,6 +41,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
     private Tracker _gap;
     private Tracker _crc;
+    private bool _keepsWide;
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
     private int _coreSpan;
@@ -53,7 +54,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         public int At;
         public int Minimum;
 
-        public void Begin(int minimum) => (Active, Found, Count, At, Minimum) = (true, false, 0, 0, minimum);
+        // The lost frame's own state is intact (a level out of range): a frame right after it that codes across frequency ends the span with its own first frame.
+        public bool Tight;
+
+        public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight) = (true, false, 0, 0, minimum, false);
     }
 
     public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan)
@@ -105,6 +109,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool decoded = _core.DecodeCore(frame, out _);
         bool gap = frame.FollowsGap || !decoded;
+        int previous = _plan.Current - 1;
+        // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
+        _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
         if (gap && !_isFresh)
         {
             Restart();
@@ -129,11 +136,26 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
         bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
         // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
-        if (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive))
+        bool isRangeLost = record.KeepsDecoderState;
+        if (!isRangeLost && (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive)))
         {
             Restart();
             BeginSpan();
             return 0;
+        }
+
+        if (isRangeLost)
+        {
+            // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
+            // frames after the span (to the first frame that codes across frequency, since the scan clears the references) equal to the undamaged decode, with the noise table's place advanced by the slots the element's grid covers.
+            BeginSpan();
+            // The core is not restarted, so only the lost frame's QMF tail reaches the next frame; the frame after a second channel's failure waits for the channel's values coded across frequency as after a gap.
+            (_gap.Minimum, _gap.Tight) = (1, record.Reason == SbrReason.Range);
+            Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
+            for (int c = 0; c < coreChannels; c++)
+            {
+                _bands[c].AdvanceNoise(((int)(record.NoiseSlots >> (8 * Math.Min(c, 1))) & 0xFF) * (lostTables.K2 - lostTables.Kx));
+            }
         }
 
         // A frame before the first accepted header is the core upsampled with band replication off, written as the black-box comparison with Musicmatch 10 shows (docs/design/mp3pro.md, "What is withheld"); it opens no
@@ -143,6 +165,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isBeforeHeader)
         {
             _gap.Active = false;
+            _crc.Active = false;
         }
         else if (!isActive && !isNoHeader && record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedTables)
         {
@@ -155,6 +178,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Analyze(_core.Planar.AsSpan(c * FrameDecoder.PlanarStride, coreSamples));
         }
 
+        _keepsWide &= !isActive;
         for (int c = 0; c < coreChannels; c++)
         {
             if (isActive)
@@ -168,10 +192,16 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
             else
             {
-                _bands[c].Off();
+                _bands[c].Off(isRangeLost);
             }
 
             _bands[c].Synthesize(_synth[c]);
+        }
+
+        if (isRangeLost)
+        {
+            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            return 0;
         }
 
         bool isGapSpan = Span(ref _gap, record, isActive);
@@ -259,6 +289,18 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         _pseudo?.Reset();
+        SetWide();
+    }
+
+    private void SetWide()
+    {
+        if (_keepsWide)
+        {
+            foreach (Mp3ProChannel channel in _bands)
+            {
+                channel.SetWide();
+            }
+        }
     }
 
     private void BeginSpan()
@@ -291,7 +333,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isActive && !span.Found && (record.Flags & SbrFlags.FrequencyCoded) != 0)
         {
             span.Found = true;
-            span.At = span.Count;
+            span.At = span.Tight && span.Count == 0 ? -1 : span.Count;
         }
 
         bool withheld = span.Count < span.Minimum || !span.Found || span.Count <= span.At + 1;

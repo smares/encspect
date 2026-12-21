@@ -26,6 +26,8 @@ public class TraitLookalikeTests
     {
         ["external-ffmpeg-shine.mp3"] = "Shine",
         ["external-ffmpeg-remux-blade.mp3"] = "BladeEnc or 8hz-MP3",
+        ["mp3pro/derived-nero-rom-mp3pro-cbr64-level-out-of-range-then-blocks.mp3"] = "Xing",
+        ["mp3pro/derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.mp3"] = "Xing",
     };
 
     // What the table of the docs lists, as "rule: fixture" in order.

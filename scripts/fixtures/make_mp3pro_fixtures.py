@@ -128,7 +128,7 @@ FIXTURES = [
         (20, "a bit of the grid flipped, the CRC recomputed", lambda d, e: flip(d, e, 21, True)),
         (24, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
         (28, "the length of the element raised by 1 byte", lambda d, e: raise_length(d, e)),
-    ], codes=["continuity-mismatch", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"], keeps_signature=False),
+    ], codes=["continuity-mismatch", "continuity-bit-clear", "crc-mismatch", "envelope-out-of-range", "data-invalid", "element-missing", "element-overlaps-main-data"], keeps_signature=False),
     dict(name="damaged-headers", edits=[
         (0, "a reserved bit of the header set, the CRC recomputed", lambda d, e: flip(d, e, 34, True)),
         (38, "the first bit of the header's field 1 flipped, the CRC recomputed", lambda d, e: flip(d, e, 20, True)),
@@ -136,6 +136,12 @@ FIXTURES = [
     dict(name="element-crc-fails", edits=[
         (40, "one bit the CRC covers flipped, the CRC left as it was", lambda d, e: flip(d, e, 31, False)),
     ], codes=["crc-mismatch"]),
+    dict(name="header-crc-fails", edits=[
+        (0, "the last bit of the header's CRC flipped, the rest left as it was", lambda d, e: flip(d, e, 19, False)),
+    ], codes=["crc-mismatch", "before-header"]),
+    dict(name="header-crc-fails-mid-stream", edits=[
+        (38, "the last bit of the header's CRC flipped, the rest left as it was", lambda d, e: flip(d, e, 19, False)),
+    ], codes=["crc-mismatch", "before-header"]),
     dict(name="gap-span", edits=[
         (10, "the first byte of the element set to 0", lambda d, e: d.__setitem__(e["positions"][0], 0)),
     ], codes=["element-missing"], keeps_signature=False),
@@ -171,6 +177,9 @@ FIXTURES = [
     ], codes=[]),
     dict(name="second-channel-failed", edits=[
         (22, "the first bit of the second channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 56, True)),
+    ], codes=["envelope-out-of-range"]),
+    dict(name="level-out-of-range-first-channel", edits=[
+        (18, "the first bit of the first channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 35, True)),
     ], codes=["envelope-out-of-range"]),
     dict(name="before-header", edits=[
         (0, "the header flag of the element cleared", lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
@@ -336,7 +345,7 @@ def musicmatch_edits():
         dict(name="crossover-above-band-32", edits=[
             (second - 1, "the continuity bit cleared, the CRC recomputed", lambda d, e: put_field(d, e, 20, 1, 0)),
             (second, "the header's crossover band set to 6, which puts the crossover at band 36, the CRC recomputed", lambda d, e: put_field(d, e, 31, 3, 6)),
-        ], codes=["header-invalid", "continuity-mismatch"]),
+        ], codes=["header-invalid", "continuity-mismatch", "continuity-bit-clear"]),
     ]
 
 
@@ -466,7 +475,46 @@ def make_before_header():
         write("derived-musicmatch10-mp3pro-44k-" + case["name"], bytes(data), manifest)
 
 
+def make_synthetic():
+    """The manifests of the streams that are not derived with this script's bit edits: the first 50 frames of a private generator's rewrite of Nero's file in which every element is written afresh (levels
+    of the source, no time-coded envelopes), frames 39 to 45 of which carry a slot-coded block on bands 50 to 53, above the range's top band 47. `unbuildable-header-then-previous`: frame 38's header has its
+    stop band set to 15 (a range of 39 bands, which cannot be built) and frame 39 carries the source's header again. `level-out-of-range-then-blocks`: the second channel's first envelope level of frame 30 is
+    below 0 and no header follows. The files are committed as the private generator wrote them (encspect-private, notes/mp3pro-spec-compare) and cannot be rebuilt by this script; only their manifests are written here."""
+    common = ["remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
+              "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)"]
+    WITH_BLOCKS = ("unbuildable-header-then-previous", "level-out-of-range-then-blocks")
+    blocks = "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47"
+    cases = [
+        ("unbuildable-header-then-previous", ["frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built", "frame 39: the source's header again"],
+         "frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. "
+         "Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
+         "mpeg-audio.mp3pro-header-invalid"),
+        ("level-out-of-range-then-blocks", ["frame 30: the second channel's envelope level below 0 (out of range), the CRC valid"],
+         "frame 30 has an envelope level below 0 in the second channel, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 does not write the block's bands "
+         "(no header rebuilt the range), and the decoder must not either: the lost frame leaves nothing set in its state.",
+         "mpeg-audio.mp3pro-envelope-out-of-range"),
+    ]
+    cases.append(("stop-band-one-step-down", ["frame 38: the header's stop band one step lower (the range one band narrower at the top); the source's header again in frame 76 (frames 0 to 79 kept)"],
+                  "frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. Musicmatch 10 and the decoder agree within 1 LSB there "
+                  "(the first frame with new tables keeps the old tables' generation in its first six slots and adds only the rising half of the new prediction).",
+                  None))
+    cases.append(("stop-band-down-later-leading-border", ["frame 38: the header's stop band one step lower, after a frame 37 whose last border leaves slots to the next frame, so that the frame's leading border is at slot 4; the source's header again in frame 76"],
+                  "frame 38's header has its stop band one step lower than the source's and its leading border at slot 4 (the frame before it ends after its last slot), and frame 76 carries the source's header again. "
+                  "A decoder whose first six slots from the border are the new tables' alone (the low band copy from the new layout plus the rising half of the new prediction) agrees with Musicmatch 10 within 1 LSB there.",
+                  "mpeg-audio.mp3pro-border-mismatch"))
+    for stem, own, text, code in cases:
+        name = PREFIX + stem
+        data = (OUT / f"{name}.mp3").read_bytes()
+        frames = pro.frames_of(data)
+        description = (f"The first {len(frames)} frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: " + text)
+        result = manifest(data, frames, description, common + ([blocks] if stem in WITH_BLOCKS else []) + own, code, ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
+                          note="Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.")
+        result["derived"]["from"] = "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"
+        write(name, data, result)
+
+
 def main():
+    make_synthetic()
     make_musicmatch()
     make_before_header()
     for fixture in FIXTURES:

@@ -39414,64 +39414,8 @@
                       ]
                     },
                     {
-                      "name": "Replicated Range",
-                      "value": "7875 to 10875 Hz",
-                      "offset": 25891,
-                      "length": 1,
-                      "bitOffset": 1,
-                      "bitLength": 0,
-                      "children": [
-                        {
-                          "name": "Start Band",
-                          "value": "QMF band 21, 7875 Hz",
-                          "offset": 25891,
-                          "length": 1
-                        },
-                        {
-                          "name": "Stop Band",
-                          "value": "QMF band 29, 10875 Hz",
-                          "offset": 25891,
-                          "length": 1
-                        }
-                      ]
-                    },
-                    {
-                      "name": "SBR Data",
-                      "value": 22,
-                      "unit": "bits",
-                      "offset": 25891,
-                      "length": 3,
-                      "bitOffset": 1,
-                      "bitLength": 22,
-                      "children": [
-                        {
-                          "name": "Continuity Bit",
-                          "value": false,
-                          "offset": 25891,
-                          "length": 1,
-                          "bitOffset": 1,
-                          "bitLength": 1
-                        },
-                        {
-                          "name": "HasPseudoStereo",
-                          "value": true,
-                          "offset": 25891,
-                          "length": 1,
-                          "bitOffset": 2,
-                          "bitLength": 1
-                        },
-                        {
-                          "name": "SBR Grid",
-                          "offset": 25891,
-                          "length": 3,
-                          "bitOffset": 3,
-                          "bitLength": 20
-                        }
-                      ]
-                    },
-                    {
                       "name": "SBR Decision",
-                      "value": "Lost: read failed",
+                      "value": "Off: before the first header",
                       "offset": 25886,
                       "length": 370,
                       "ranges": [
@@ -39545,7 +39489,7 @@
                     },
                     {
                       "name": "SBR Decision",
-                      "value": "Off: flush frame",
+                      "value": "Off: before the first header",
                       "offset": 26357,
                       "length": 3
                     }
@@ -39569,12 +39513,6 @@
                 {
                   "name": "Samples",
                   "value": 244224,
-                  "offset": 480,
-                  "length": 25920
-                },
-                {
-                  "name": "Lost Samples",
-                  "value": 1152,
                   "offset": 480,
                   "length": 25920
                 },
@@ -40177,15 +40115,8 @@
                     },
                     {
                       "name": "SBR Headers",
-                      "value": 7,
+                      "value": 6,
                       "unit": "headers",
-                      "offset": 480,
-                      "length": 25920
-                    },
-                    {
-                      "name": "Unread SBR Data",
-                      "value": 1,
-                      "unit": "elements",
                       "offset": 480,
                       "length": 25920
                     },
@@ -40200,13 +40131,6 @@
                       "name": "Failed SBR Checksums",
                       "value": 1,
                       "unit": "elements",
-                      "offset": 480,
-                      "length": 25920
-                    },
-                    {
-                      "name": "Flush Frames",
-                      "value": 1,
-                      "unit": "frames",
                       "offset": 480,
                       "length": 25920
                     },
@@ -40310,7 +40234,7 @@
                     },
                     {
                       "name": "HasHeaderChanges",
-                      "value": true,
+                      "value": false,
                       "offset": 480,
                       "length": 25920
                     },
@@ -40469,13 +40393,7 @@
                         },
                         {
                           "name": "Off",
-                          "value": "1 frame (0.5%)",
-                          "offset": 480,
-                          "length": 25920
-                        },
-                        {
-                          "name": "Lost",
-                          "value": "1 frame (0.5%)",
+                          "value": "2 frames (0.9%)",
                           "offset": 480,
                           "length": 25920
                         }
@@ -116240,7 +116158,6 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 244224,
-        "lostSamples": 1152,
         "duration": 5.088,
         "averageBitrate": 40.75471698113208,
         "isVbr": true,
@@ -119212,8 +119129,7 @@
               26064,
               26112,
               26160,
-              26184,
-              26256
+              26184
             ],
             "values": [
               9000,
@@ -119425,8 +119341,7 @@
               9000,
               9000,
               9000,
-              9000,
-              7875
+              9000
             ]
           },
           {
@@ -119645,8 +119560,7 @@
               26064,
               26112,
               26160,
-              26184,
-              26256
+              26184
             ],
             "values": [
               16875,
@@ -119858,8 +119772,7 @@
               16875,
               16875,
               16875,
-              16875,
-              10875
+              16875
             ]
           },
           {
@@ -120294,23 +120207,6 @@
               100,
               100,
               100
-            ]
-          },
-          {
-            "name": "Pseudo-Stereo Width",
-            "unit": "steps",
-            "axis": "frameOffset",
-            "concept": "stereoCoding",
-            "quantity": "Pseudo-Stereo Width",
-            "declaredRange": {
-              "minimum": 0,
-              "maximum": 3
-            },
-            "x": [
-              26256
-            ],
-            "values": [
-              0
             ]
           },
           {
@@ -121357,11 +121253,11 @@
               },
               {
                 "name": "Off",
-                "count": 1
+                "count": 2
               },
               {
                 "name": "Lost",
-                "count": 1
+                "count": 0
               }
             ],
             "total": 212,
@@ -121372,12 +121268,8 @@
                 210
               ],
               [
-                3,
-                1
-              ],
-              [
                 2,
-                1
+                2
               ]
             ],
             "seconds": [
@@ -122078,7 +121970,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-crc-mismatch",
-        "message": "1 frame has an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0x651E; it is decoded as read and left out of the measurements.",
+        "message": "1 frame has an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0x651E; an element without a header is decoded as read and left out of the measurements, and one with a header is not applied: the frames wait for the next header.",
         "offset": 25886,
         "length": 370,
         "path": [
@@ -122089,9 +121981,9 @@
         "count": 1
       },
       {
-        "severity": "Warning",
-        "code": "mpeg-audio.mp3pro-data-invalid",
-        "message": "1 frame has an mp3PRO element with a time grid outside its limits (borders, envelope count or pointer), the first at 0x651E; the frame is lost.",
+        "severity": "Info",
+        "code": "mpeg-audio.mp3pro-before-header",
+        "message": "2 frames have an mp3PRO element with no accepted header in force (none yet, or the last one failed its CRC), which decoders cannot apply, the first at 0x651E; their output is the core upsampled, left out of the measurements.",
         "offset": 25886,
         "length": 370,
         "path": [
@@ -122099,7 +121991,7 @@
           2,
           210
         ],
-        "count": 1
+        "count": 2
       },
       {
         "severity": "Warning",
