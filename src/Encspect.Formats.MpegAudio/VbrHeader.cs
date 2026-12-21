@@ -123,14 +123,23 @@ internal sealed class VbrHeader
 
     public uint VbrxQuality { get; private set; }
 
+    // The bytes the VBRX node covers: the 56 of a readable header, what the frame holds of a truncated one, or the 8 that name its version and length.
+    public int VbrxSpan => IsVbrxReadable ? VbrxSize : IsVbrxTruncated ? Math.Min(VbrxSize, _frame.Length - VbrxOffset) : 8;
+
     // Where the VBRI header and its seek table end, and the VBRX, if any, starts.
     public int VbriEnd { get; private set; }
 
     // The VBRX is whole and its version and length are the ones the format defines, so its fields are read as such.
     public bool IsVbrxReadable => HasVbrx && !IsVbrxTruncated && VbrxVersion == 1 && VbrxLength == VbrxSize;
 
-    // The VBRX passes the checks the header's reader can make alone: its CRC-16 and a sample count that is not 0. What the frames after it show is checked apart.
-    public bool IsVbrxValid => IsVbrxReadable && IsTagCrcValid && VbrxSamples != 0;
+    // The nine bytes where the LAME block's encoder string would be, read where the frame holds them, whatever the version and length say.
+    public string? VbrxEncoder { get; private set; }
+
+    // The LAME block of the VBRX is whole and its CRC-16 holds, so its delay, padding and settings count like a LAME tag's.
+    public bool IsVbrxBlockValid => IsVbrxReadable && IsTagCrcValid;
+
+    // The block is valid and the sample count is not 0, the checks the header's reader can make alone. What the frames after it show is checked apart.
+    public bool IsVbrxValid => IsVbrxBlockValid && VbrxSamples != 0;
 
     public int LameOffset { get; private set; } = -1;
 
@@ -504,6 +513,11 @@ internal sealed class VbrHeader
         }
 
         VbrxOffset = position;
+        if (position + VbrxLameOffset + 9 <= _frame.Length)
+        {
+            VbrxEncoder = Encoding.ASCII.GetString(_frame, position + VbrxLameOffset, 9).TrimEnd('\0');
+        }
+
         if (position + VbrxSize > _frame.Length)
         {
             IsVbrxTruncated = true;
@@ -521,7 +535,7 @@ internal sealed class VbrHeader
             return;
         }
 
-        ReadLame(position + VbrxLameOffset, Encoding.ASCII.GetString(_frame, position + VbrxLameOffset, 9).TrimEnd('\0'));
+        ReadLame(position + VbrxLameOffset, VbrxEncoder!);
     }
 
     // The frame's nodes after its header and CRC: the zero side information and any bytes after it before the header,
@@ -616,8 +630,7 @@ internal sealed class VbrHeader
     private Node VbrxNode(long frameOffset, int? musicCrc)
     {
         int p = VbrxOffset;
-        int length = Math.Min(VbrxSize, _frame.Length - p);
-        Node node = Field("VBRX", 0, IsVbrxReadable ? VbrxSize : IsVbrxTruncated ? length : 8, "VBRX", Explain.Vbrx, Topics.VbrxHeader);
+        Node node = Field("VBRX", 0, VbrxSpan, "VBRX", Explain.Vbrx, Topics.VbrxHeader);
         if (IsVbrxTruncated)
         {
             return node;
@@ -630,7 +643,7 @@ internal sealed class VbrHeader
             return node;
         }
 
-        node.Add(Field("Sample Count", 8, 8, NodeValue.Integer((long)Math.Min(VbrxSamples, long.MaxValue), "samples"), Explain.VbrxSamples));
+        node.Add(Field("Sample Count", 8, 8, VbrxSamples > long.MaxValue ? NodeValue.Hex(VbrxSamples, 16) : NodeValue.Integer((long)VbrxSamples, "samples"), Explain.VbrxSamples));
         node.Add(Field("Quality", 16, 4, NodeValue.Integer(VbrxQuality), Explain.VbrxQuality));
         node.Add(LameNode(frameOffset, musicCrc));
         return node;
@@ -675,8 +688,8 @@ internal sealed class VbrHeader
             _ => NodeValue.Integer(bitrate, "kbps"),
         }, bitrateText, Topics.BitrateModes));
 
-        node.Add(Field("Encoder Delay", 21, 2, NodeValue.Integer((b[p + 21] << 4) | (b[p + 22] >> 4), "samples"), Explain.EncoderDelay, Topics.GaplessPlayback));
-        node.Add(Field("Encoder Padding", 22, 2, NodeValue.Integer(((b[p + 22] & 15) << 8) | b[p + 23], "samples"), Explain.EncoderPadding, Topics.GaplessPlayback));
+        node.Add(Field("Encoder Delay", 21, 2, NodeValue.Integer((b[p + 21] << 4) | (b[p + 22] >> 4), "samples"), HasVbrx ? Explain.VbrxLameDelay : Explain.EncoderDelay, Topics.GaplessPlayback));
+        node.Add(Field("Encoder Padding", 22, 2, NodeValue.Integer(((b[p + 22] & 15) << 8) | b[p + 23], "samples"), HasVbrx ? Explain.VbrxLamePadding : Explain.EncoderPadding, Topics.GaplessPlayback));
 
         byte misc = b[p + 24];
         node.Add(Field("Noise Shaping", 24, 1, NodeValue.Integer(misc & 3), Explain.NoiseShaping, Topics.NoiseShaping));

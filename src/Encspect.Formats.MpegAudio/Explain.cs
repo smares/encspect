@@ -225,10 +225,18 @@ internal static class Explain
     public const string Vbrx = "Poikosoft's VBRX header (LAME-X): a private extension of VBRI, 56 bytes right after the seek table, that holds the exact source length and a LAME tag's gapless delay and padding with their own CRC-16.";
     public const string VbrxVersion = "The extension's version; only 1 is known.";
     public const string VbrxLength = "The extension's size, which is 56 bytes in version 1.";
-    public const string VbrxSamples = "The exact number of sample frames per channel the encoder was given, at the source's full sample rate, odd counts included.";
-    public const string VbrxQuality = "The value of the LAME tag's quality field, reported as stored.";
-    public const string VbrxExactSamples = "The source's length in samples per channel at full rate, as the VBRX header states it exactly, where the frames only give whole frames.";
-    public const string VbrxExactDuration = "The playing time of the exact source length at full rate, which is twice the core's sample rate in an mp3PRO stream.";
+    public const string VbrxSamples = "The exact number of sample frames per channel the encoder was given, at the source's full sample rate, odd counts included. A count above 2^63 - 1 is shown in hex.";
+    public const string VbrxQuality = "The encoder's quality value as stored, in the place where a Xing header has its quality field.";
+    public const string VbrxLameDelay = "Samples before the audio, as the VBRX header stores them: the core's samples, half the source's rate in an mp3PRO stream.";
+    public const string VbrxLamePadding = "Samples after the audio to fill the last frame, as the VBRX header stores them: the core's samples, half the source's rate in an mp3PRO stream.";
+    public const string VbrxOriginalLength = "The length of the audio the encoder was given, in samples per channel at the rate below, as the VBRX header states it exactly where the frames only give whole frames.";
+    public const string VbrxOriginalRate = "The sample rate the original length counts in: twice the core's, the rate an mp3PRO decoder outputs.";
+    public const string VbrxGaplessDelayPro = "Samples per channel before the audio at the decoder's output rate: twice the delay the VBRX header stores, which counts the core's samples. A gapless player drops these and the decoder's own delay, 2 x 529 samples.";
+    public const string VbrxGaplessPaddingPro = "Samples per channel after the audio at the decoder's output rate: twice the padding the VBRX header stores, which counts the core's samples. The decoder's own delay, 2 x 529 samples, comes out of them.";
+    public const string VbrxGaplessSamplesPro = "Samples per channel at the decoder's output rate left once the delay, the decoder's delay and the padding are dropped: the source's exact length, which a gapless player outputs.";
+    public const string VbrxGaplessDelayCore = "Samples per channel before the audio at the core's rate, as the VBRX header stores them. A gapless player drops these and the decoder's own delay, 529 samples.";
+    public const string VbrxGaplessPaddingCore = "Samples per channel after the audio at the core's rate, as the VBRX header stores them. The decoder's own delay, 529 samples, comes out of them.";
+    public const string VbrxGaplessSamplesCore = "Samples per channel at the core's rate left once the delay and padding are dropped: half the source's length, rounded up.";
     public const string VbriToc = "The seek table: the bytes each stretch of frames takes, in order.";
     public const string VbriTocEntry = "The bytes one stretch of frames takes, already multiplied by the scale.";
 

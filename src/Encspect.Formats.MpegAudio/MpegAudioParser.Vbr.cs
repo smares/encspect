@@ -55,19 +55,19 @@ public sealed partial class MpegAudioParser
         if (vbr.IsVbrxTruncated)
         {
             findings.Add(Severity.Warning, "mpeg-audio.vbrx-truncated", node, count =>
-                $"{Frames(count, "holds", "hold")} a VBRX header that does not fit the frame, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                $"{Frames(count, "holds", "hold")} a VBRX header that does not fit the frame, so its fields are not used; the first at {state.Findings.At(position)}.");
         }
         else if (vbr.HasVbrx && vbr.VbrxVersion != 1)
         {
             int vbrxVersion = vbr.VbrxVersion;
             findings.Add(Severity.Warning, "mpeg-audio.vbrx-version-unknown", node, count =>
-                $"{Frames(count, "holds", "hold")} a VBRX header of version {vbrxVersion}, where only version 1 is known, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                $"{Frames(count, "holds", "hold")} a VBRX header of version {vbrxVersion}, where only version 1 is known, so its fields are not used; the first at {state.Findings.At(position)}.");
         }
         else if (vbr.HasVbrx && vbr.VbrxLength != VbrHeader.VbrxSize)
         {
             int vbrxLength = vbr.VbrxLength;
             findings.Add(Severity.Warning, "mpeg-audio.vbrx-length-invalid", node, count =>
-                $"{Frames(count, "holds", "hold")} a VBRX header of version 1 that gives its length as {Counts.Of(vbrxLength, "byte", "bytes")}, where version 1 has {VbrHeader.VbrxSize}, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                $"{Frames(count, "holds", "hold")} a VBRX header of version 1 that gives its length as {Counts.Of(vbrxLength, "byte", "bytes")}, where version 1 has {VbrHeader.VbrxSize}, so its fields are not used; the first at {state.Findings.At(position)}.");
         }
         else if (vbr.IsVbrxReadable)
         {
@@ -76,12 +76,12 @@ public sealed partial class MpegAudioParser
                 int stored = vbr.StoredTagCrc;
                 int computed = vbr.ComputedTagCrc;
                 findings.Add(Severity.Warning, "mpeg-audio.vbrx-crc-mismatch", node, count =>
-                    $"The VBRX header of {Frames(count)} stores a CRC-16 of 0x{stored:X4}, where the frame's bytes before it give 0x{computed:X4}, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} stores a CRC-16 of 0x{stored:X4}, where the frame's bytes before it give 0x{computed:X4}, so its fields are not used; the first at {state.Findings.At(position)}.");
             }
             else if (vbr.VbrxSamples == 0)
             {
                 findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-zero", node, count =>
-                    $"The VBRX header of {Frames(count)} gives a sample count of 0, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives a sample count of 0, so its sample count is not used; the first at {state.Findings.At(position)}.");
             }
         }
 
@@ -123,7 +123,7 @@ public sealed partial class MpegAudioParser
                 $"{Frames(count)} in the middle of a stream {(count == 1 ? "holds" : "hold")} {Article(vbr.Type)} {vbr.Type} header, probably where files were joined; players that only look at the first frame play {(count == 1 ? "it" : "them")} as silence. The first at {state.Findings.At(position)}.");
         }
 
-        if (vbr.HasLameTag && (!vbr.HasVbrx || vbr.IsVbrxValid))
+        if (vbr.HasLameTag && (!vbr.HasVbrx || vbr.IsVbrxBlockValid))
         {
             state.LameTags.Add((index, vbr));
         }
@@ -433,9 +433,14 @@ public sealed partial class MpegAudioParser
     {
         VbrHeader vbr = header.Vbr;
         Node tagNode = header.TagNode;
-        if (vbr.IsVbri && vbr.IsVbrxValid && LameName(vbr.LameEncoder) is { } lameX && lameX.StartsWith("LAME-X", StringComparison.Ordinal))
+        if (vbr.IsVbri && vbr.HasVbrx)
         {
-            return Encoder(lameX, "High", [Evidence(tagNode, "VBRI header with a VBRX header whose encoder string is \"" + vbr.LameEncoder.TrimEnd('\0', ' ') + "\""), .. context.AncillaryEvidence]);
+            // A VBRX is only ever written by LAME-X, so one that fails its checks still names it, by its string where the frame holds one.
+            string lameX = VbrxName(vbr) ?? "LAME-X";
+            string text = vbr.VbrxEncoder is { Length: > 0 } ? $" whose encoder string is \"{vbr.VbrxEncoder.TrimEnd('\0', ' ')}\"" : string.Empty;
+            string confidence = vbr.IsVbrxBlockValid ? "High" : VbrxName(vbr) is null ? "Low" : "Medium";
+            string checks = vbr.IsVbrxBlockValid ? string.Empty : ", which fails its checks";
+            return Encoder(lameX, confidence, [Evidence(new Node("VBRX", header.Frame.Offset + vbr.VbrxOffset, vbr.VbrxSpan), $"VBRI header with a VBRX header{checks}{text}"), .. context.AncillaryEvidence]);
         }
 
         if (vbr.IsVbri)
@@ -598,6 +603,11 @@ public sealed partial class MpegAudioParser
     private static (string Name, string What)? TagEncoder(HeaderFrame header)
     {
         VbrHeader vbr = header.Vbr;
+        if (vbr.IsVbri && vbr.HasVbrx)
+        {
+            return (VbrxName(vbr) ?? "LAME-X", "VBRI header with a VBRX header");
+        }
+
         if (vbr.IsVbri)
         {
             return ("Fraunhofer", "VBRI header");
@@ -619,6 +629,9 @@ public sealed partial class MpegAudioParser
 
         return vbr.EncoderString is { } old && VersionStringName(old) is { } oldName ? (oldName, "Version string") : null;
     }
+
+    private static string? VbrxName(VbrHeader vbr) =>
+        vbr.VbrxEncoder is { } text && LameName(text) is { } name && name.StartsWith("LAME-X", StringComparison.Ordinal) ? name : null;
 
     private static bool IsFfmpeg(string text) => text.StartsWith("Lavc", StringComparison.Ordinal) || text.StartsWith("Lavf", StringComparison.Ordinal);
 

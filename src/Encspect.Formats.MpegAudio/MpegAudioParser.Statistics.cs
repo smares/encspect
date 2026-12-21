@@ -252,7 +252,7 @@ public sealed partial class MpegAudioParser
                 counts.Add("Counted Bytes", from, span, NodeValue.Integer(frame.Length + covered.Bytes), Explain.CountedBytes);
             }
 
-            if (header.HasLameTag && (!header.HasVbrx || VbrxConsistent(header, covered)))
+            if (header.HasLameTag && (!header.HasVbrx || header.IsVbrxBlockValid))
             {
                 Node gapless = node.Add(new Node("Gapless", from, span, scope) { Description = Explain.Gapless, Topic = Topics.GaplessPlayback });
                 if (lameGapless is null)
@@ -261,20 +261,26 @@ public sealed partial class MpegAudioParser
                     lame = (header.EncoderDelay, header.EncoderPadding);
                 }
 
-                gapless.Add("Encoder Delay", from, span, NodeValue.Integer(header.EncoderDelay, "samples"), Explain.EncoderDelay);
-                gapless.Add("Encoder Padding", from, span, NodeValue.Integer(header.EncoderPadding, "samples"), Explain.EncoderPadding);
-                long count = covered.Samples - header.EncoderDelay - header.EncoderPadding;
+                // A VBRX counts the core's samples; an mp3PRO decoder outputs twice as many, so the figures are given in the stream's own.
+                bool isVbrx = header.HasVbrx;
+                long factor = isVbrx && pro is not null ? 2 : 1;
+                (string delayText, string paddingText, string countText) = !isVbrx ? (Explain.EncoderDelay, Explain.EncoderPadding, Explain.GaplessSamples)
+                    : factor == 2 ? (Explain.VbrxGaplessDelayPro, Explain.VbrxGaplessPaddingPro, Explain.VbrxGaplessSamplesPro)
+                    : (Explain.VbrxGaplessDelayCore, Explain.VbrxGaplessPaddingCore, Explain.VbrxGaplessSamplesCore);
+                gapless.Add("Encoder Delay", from, span, NodeValue.Integer(header.EncoderDelay * factor, "samples"), delayText);
+                gapless.Add("Encoder Padding", from, span, NodeValue.Integer(header.EncoderPadding * factor, "samples"), paddingText);
+                bool isExact = isVbrx && VbrxConsistent(header, covered);
+                long count = isExact && factor == 2 ? (long)header.VbrxSamples : (covered.Samples - header.EncoderDelay - header.EncoderPadding) * factor;
                 if (count >= 0)
                 {
-                    gapless.Add("Sample Count", from, span, NodeValue.Integer(count), Explain.GaplessSamples);
-                    gapless.Add("Duration", from, span, Duration(count * (Clock / frame.Parsed.SampleRate)), Explain.GaplessDuration);
+                    gapless.Add("Sample Count", from, span, NodeValue.Integer(count), countText);
+                    gapless.Add("Duration", from, span, Duration(count * (Clock / (frame.Parsed.SampleRate * factor))), Explain.GaplessDuration);
                 }
 
-                if (header.HasVbrx)
+                if (isExact)
                 {
-                    long exact = (long)Math.Min(header.VbrxSamples, long.MaxValue);
-                    gapless.Add("Exact Sample Count", from, span, NodeValue.Integer(exact, "samples"), Explain.VbrxExactSamples);
-                    gapless.Add("Exact Duration", from, span, Duration(exact * (Clock / (frame.Parsed.SampleRate * 2L))), Explain.VbrxExactDuration);
+                    gapless.Add("Original Length", from, span, NodeValue.Integer((long)header.VbrxSamples, "samples"), Explain.VbrxOriginalLength);
+                    gapless.Add("Sample Rate", from, span, NodeValue.Integer(frame.Parsed.SampleRate * 2, "Hz"), Explain.VbrxOriginalRate);
                 }
             }
         }
@@ -318,11 +324,11 @@ public sealed partial class MpegAudioParser
         {
             if (!VbrxConsistent(header, covered))
             {
-                long stored = (long)Math.Min(header.VbrxSamples, long.MaxValue);
+                ulong stored = header.VbrxSamples;
                 int delay = header.EncoderDelay;
                 int padding = header.EncoderPadding;
                 findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-mismatch", node, count =>
-                    $"The VBRX header of {Frames(count)} gives {Number(stored)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives {stored.ToString(CultureInfo.InvariantCulture)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at {state.Findings.At(position)}.");
             }
             else if (header.EncoderDelay != 1057 || header.EncoderPadding < 529)
             {
