@@ -244,8 +244,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    // The decoded samples must lie within the stream's bit depth (RFC 9639, section 5). A stream whose subframes decode beyond it is written as the low bits of each
-    // sample, sign-extended, and the samples that differed are counted for one finding. For depths of whole bytes the stored MD5 covers those low bytes (section 8.2);
+    // The decoded samples must lie within the stream's bit depth (RFC 9639, section 5). A stream whose subframes decode beyond it (a client passed libFLAC's
+    // encoder samples that were not sign-extended, against stream_encoder.h) is written as the low bits of each sample, sign-extended, and the samples that differed are counted for one finding. For depths of whole bytes the stored MD5 covers those low bytes (section 8.2);
     // for others the specification hashes the sign-extended sample, which this output is. The scan is one OR over the output of the frame, so a stream that keeps to
     // its depth pays no more than that and its work needs no charge of its own.
     private void ConfineToDepth(int bits, int n, int channels, in CodedFrame frame)
