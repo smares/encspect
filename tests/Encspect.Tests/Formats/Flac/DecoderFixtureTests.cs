@@ -106,6 +106,7 @@ public class DecoderFixtureTests
     [Theory]
     [InlineData("flac/built-samples-out-of-range.flac", 24, 1890, 1)]
     [InlineData("flac/built-samples-out-of-range-16.flac", 16, 1022, 1)]
+    [InlineData("flac/built-samples-out-of-range-20.flac", 20, 1000, 1)]
     public void SamplesOutsideTheDepthAreWrittenAsTheirLowBitsAndReported(string name, int bits, int count, int frameIndex)
     {
         (Report report, HashingSink sink) = Decode(name);

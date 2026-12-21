@@ -377,6 +377,17 @@ def out_of_range():
     case("samples-out-of-range-16", "A 16-bit stereo file of two frames with fixed predictors: the second, coded as mid/side, has a left channel that decodes to samples up to about 5.2 million (16 bits hold 32,767) while the MD5 covers the low 16 bits only and holds.",
          of(frames, [a[0] + high, a[1] + b[1]], rate, bits), flac_test=False)
 
+    # 20 bits (not a whole number of bytes): a right/side frame whose channels have two wasted bits, the left far above 20 bits.
+    rate, bits = 44100, 20
+    a = music(rate, bits)
+    left = [(v >> 2) << 2 for v in ramp(300_000, 9_000, 20)]
+    right = [(v >> 2) << 2 for v in music(rate, bits, 2)[1]]
+    code, first, second = stereo_pair("side-right", left, right)
+    frames = [writer_frame(0, block, rate, bits, 1, a, [{"kind": "fixed", "order": 2}, {"kind": "fixed", "order": 2}]),
+              writer_frame(1, block, rate, bits, code, [first, second], [{"kind": "fixed", "order": 1, "bits": 21, "wasted": 2, "partition_order": 3}, {"kind": "fixed", "order": 1, "wasted": 2, "partition_order": 3}])]
+    case("samples-out-of-range-20", "A 20-bit stereo file of two frames with fixed predictors: the second, coded as right/side with two wasted bits in both channels, has a left channel that decodes to samples up to about 20 million "
+         "(20 bits hold 524,287); 20 bits are no whole number of bytes, so the MD5 hashes each sample sign-extended to 3 bytes, which is the confined sample.", of(frames, [a[0] + left, a[1] + right], rate, bits), flac_test=False)
+
 
 def faults():
     """Frames whose headers read and whose subframes cannot be read, each in its own way, between intact frames."""

@@ -244,10 +244,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    // The decoded samples must lie within the stream's bit depth (RFC 9639, section 9.2); an encoder that does not keep to it (libFLAC 1.2.1's fixed predictors
-    // over loud audio is one) leaves bits above the depth, which the MD5 does not cover. The low bits are the audio the encoder was given, so they are written,
-    // sign-extended, and the samples that differed are counted for one finding. The scan is one OR over the output of the frame, so a stream that keeps to its
-    // depth pays no more than that and its work needs no charge of its own.
+    // The decoded samples must lie within the stream's bit depth (RFC 9639, section 5). A stream whose subframes decode beyond it is written as the low bits of each
+    // sample, sign-extended, and the samples that differed are counted for one finding. For depths of whole bytes the stored MD5 covers those low bytes (section 8.2);
+    // for others the specification hashes the sign-extended sample, which this output is. The scan is one OR over the output of the frame, so a stream that keeps to
+    // its depth pays no more than that and its work needs no charge of its own.
     private void ConfineToDepth(int bits, int n, int channels, in CodedFrame frame)
     {
         Span<int> output = _output.AsSpan(0, channels * n);
@@ -339,7 +339,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         if (_outOfRange > 0)
         {
             _context.AddFinding(Severity.Warning, "flac.sample-out-of-range",
-                $"{Counts.Of(_outOfRange, "decoded sample", "decoded samples")} outside the {_info.BitsPerSample} bits per sample that STREAMINFO states; the first is {_firstWhere}, in the frame this finding points to. The decoder writes the low {_info.BitsPerSample} bits, sign-extended, which are what the MD5 covers.",
+                $"{Counts.Of(_outOfRange, "decoded sample", "decoded samples")} outside the {_info.BitsPerSample} bits per sample that STREAMINFO states; the first is {_firstWhere}, in the frame this finding points to. The decoder writes their low {_info.BitsPerSample} bits, sign-extended.",
                 _firstOutOfRange, (int)Math.Min(_outOfRange, int.MaxValue));
         }
 
