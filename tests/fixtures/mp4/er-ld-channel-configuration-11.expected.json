@@ -1,0 +1,198 @@
+{
+ "description": "ER AAC LD at 48000 Hz in channel configuration 11 (6.1): er_raw_data_block reads a single channel element, two channel pair elements, a single channel element and an LFE element, the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).",
+ "length": 2227,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   589
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   473
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   373
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   288
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   228
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   104
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   88
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   501,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   525,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   553,
+   44
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   597,
+   20
+  ],
+  [
+   "mdat",
+   617,
+   1610
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC LD",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "6.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": true,
+   "ffprobe_channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center",
+    "LFE"
+   ]
+  }
+ ],
+ "units": [
+  [
+   625,
+   267
+  ],
+  [
+   892,
+   267
+  ],
+  [
+   1159,
+   266
+  ],
+  [
+   1425,
+   267
+  ],
+  [
+   1692,
+   267
+  ],
+  [
+   1959,
+   268
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "23 (ER AAC LD)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Error Protection Config": "0",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Block Usage/Only Long": "42 channel streams (100.0%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Sine": "24 channel streams (57.1%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Window Shapes/Low overlap": "18 channel streams (42.9%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 0": "24 bands (4.7%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 1": "60 bands (11.8%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 2": "84 bands (16.5%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 3": "84 bands (16.5%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 5": "72 bands (14.1%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 7": "54 bands (10.6%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 9": "96 bands (18.8%)",
+  "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 11": "36 bands (7.1%)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "decode": false,
+  "faad": null,
+  "skip": {
+   "decode": "ffmpeg 6.1.1's decoder refuses the resilience tools of the file and ER AAC LTP (object type 19 is \"not implemented\"), and where it decodes long-term prediction in ER AAC LD its output differs from the analyzer's (crosscheck_aac_pcm.py, DIFFERENCES); the analyzer's output equals the ISO/IEC 14496-26 reference waveforms of the same tools.",
+   "faad": "faad2 reads ER AAC in no MP4 file here (its -i prints the label NULL and 44100 Hz); ffmpeg decodes the types without the tools.",
+   "faad_trace": "faad2 does not decode the file."
+  }
+ }
+}

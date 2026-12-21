@@ -6,19 +6,28 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 124.
-- With a manifest: 124, of which without a description: 0.
+- Fixtures: 127.
+- With a manifest: 127, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (124)
+## Origin not recorded (127)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
   - Alongside: [manifest](adif.expected.json), [report](adif.report.json), [decode golden](adif.decode.json).
+- [`adif-header-no-channels.aac`](adif-header-no-channels.aac): AAC; origin not recorded.
+  - ADIF whose program config element lists no channel elements (sampling frequency index 4, 44100 Hz), then two raw data blocks that are not read.
+  - Alongside: [manifest](adif-header-no-channels.expected.json), [report](adif-header-no-channels.report.json).
+- [`adif-header-reserved-rate.aac`](adif-header-reserved-rate.aac): AAC; origin not recorded.
+  - ADIF whose program config element lists a channel pair but has the reserved sampling frequency index 13, then two raw data blocks that are not read.
+  - Alongside: [manifest](adif-header-reserved-rate.expected.json), [report](adif-header-reserved-rate.report.json).
+- [`adif-header-truncated.aac`](adif-header-truncated.aac): AAC; origin not recorded.
+  - ADIF whose header ends inside the program config element: the file stops after 12 bytes.
+  - Alongside: [manifest](adif-header-truncated.expected.json), [report](adif-header-truncated.report.json).
 - [`adts-inside-mp3.mp3`](adts-inside-mp3.mp3): MPEG audio; origin not recorded.
   - Ten MPEG-1 Layer III frames with three consistent ADTS frames between the fifth and sixth: MPEG audio wins, the ADTS bytes are a gap.
   - Alongside: [manifest](adts-inside-mp3.expected.json), [report](adts-inside-mp3.report.json).

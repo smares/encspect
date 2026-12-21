@@ -105,7 +105,7 @@ internal sealed class BlockLog
     }
 
     // SBR that works at the core's rate (the extension rate equals the core's, so SBR fills the band up to half of it).
-    private static bool IsDownsampled(AacConfig config) => config.Sbr == true && config.ExtensionSampleRate is { } extension && extension <= config.CoreSampleRate;
+    private static bool IsDownsampled(AacConfig config) => config.Sbr == true && config.ExtensionSampleRate is { } extension && extension == config.CoreSampleRate;
 
     // The decoding of a stream: every AAC stream has a session, where a decoder is registered, and the decoder takes the configurations CanDecode names and refuses the others.
     public static DecodeFeed CreateFeed(AnalysisContext context, Node stream, AacConfig config, IReadOnlyList<Speaker>? layout = null, string? refusal = null)
@@ -349,6 +349,13 @@ internal sealed class BlockLog
                     $"{where} signals SBR, but none of the {tally.Blocks} raw data blocks holds an SBR payload, which 4.5.2.8.2.2 puts after each single channel and channel pair element; the decoder withholds every block rather than play the core alone.", node);
             }
 
+            return;
+        }
+
+        if (config.Sbr == false && config.IsSbrRefused)
+        {
+            findings.AddNow(Severity.Warning, "aac.sbr-data-unused",
+                $"{tally.SbrBlocks} of {tally.Blocks} raw data blocks hold SBR data, which is not used: the configuration signals SBR with an extension rate below the core's, and the stream is read as AAC at the core rate.", node);
             return;
         }
 

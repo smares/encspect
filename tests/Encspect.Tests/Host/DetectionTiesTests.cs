@@ -112,6 +112,30 @@ public class DetectionTiesTests
         }
     }
 
+    // An ADIF signature with a header that is cut or invalid claims a file only where no other format's chain is found (class 40, below the chains further in).
+    [Theory]
+    [InlineData("ogg/chained-same-serial.ogg", "Ogg")]
+    [InlineData("wavpack/built-ape-and-id3v1.wv", "WavPack")]
+    public void AnAdifSignatureWithAnInvalidHeaderYieldsToAChainFurtherIn(string fixture, string expected)
+    {
+        byte[] data = [.. "ADIF"u8, .. new byte[100], .. Fixture(fixture)];
+
+        Assert.Equal(40, Sniff(Parser("AAC"), data).Class);
+        Assert.Equal(expected, DetectionOrderTests.Detect(DefaultParsers.Formats, data, ".bin"));
+        foreach (int seed in Seeds)
+        {
+            IFormatParser[] shuffled = [.. DefaultParsers.Formats];
+            new Random(seed).Shuffle(shuffled);
+            Assert.Equal(expected, DetectionOrderTests.Detect(shuffled, data, ".bin"));
+        }
+    }
+
+    [Fact]
+    public void AnAdifSignatureWithAnInvalidHeaderAloneIsAac()
+    {
+        Assert.Equal("AAC", DetectionOrderTests.Detect(DefaultParsers.Formats, [.. "ADIF"u8, .. new byte[100]], ".bin"));
+    }
+
     // The stream with its start cut off: the look-alike chain starts first, the real one passes its CRCs.
     [Theory]
     [InlineData(101)]

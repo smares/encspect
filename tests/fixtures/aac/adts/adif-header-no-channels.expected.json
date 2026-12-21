@@ -1,0 +1,23 @@
+{
+ "description": "ADIF whose program config element lists no channel elements (sampling frequency index 4, 44100 Hz), then two raw data blocks that are not read.",
+ "length": 67,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [],
+ "units": [],
+ "fields": {},
+ "findings": [
+  [
+   "aac.adif-header-invalid",
+   "names no channels"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg does not read ADIF.",
+   "faad": "faad2 reads ADIF headers but reports no duration."
+  }
+ }
+}

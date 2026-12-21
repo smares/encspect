@@ -29,6 +29,9 @@ FFMPEG = {
     "7.1": [FL, FR, FC, LFE, BL, BR, SL, SR],
     "7.1(wide)": [FL, FR, FC, LFE, BL, BR, FLC, FRC],
     "7.1(wide-side)": [FL, FR, FC, LFE, FLC, FRC, SL, SR],
+    "5.1.2(back)": [FL, FR, FC, LFE, BL, BR, "top front left", "top front right"],
+    "22.2": [FL, FR, FC, LFE, BL, BR, FLC, FRC, BC, SL, SR, "top center", "top front left", "top front center", "top front right", "top back left", "top back center",
+             "top back right", "LFE 2", "top side left", "top side right", "bottom front center", "bottom front left", "bottom front right"],
 }
 
 
