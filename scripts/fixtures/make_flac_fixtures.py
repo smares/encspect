@@ -339,6 +339,45 @@ def corners():
     case("eight-channels", "One frame of eight verbatim channels of 8 bits.", data, flac_test=True)
 
 
+def out_of_range():
+    """Fixed-predictor subframes whose decoded samples leave the stream's bit depth, as an encoder that was handed samples with bits above the depth writes them: the
+    warm-up samples fit, the residuals carry the rest. STREAMINFO's MD5 covers the low bits only (RFC 9639, section 8.2), so the file's MD5 holds."""
+    block = 1024
+
+    def ramp(start, step, curve=0):
+        return [start + step * i + curve * i * i + (i * 7919) % 13 for i in range(block)]
+
+    def music(rate, bits, shift=0):
+        return signal_channels("music", rate, 2, block, bits, shift)
+
+    def of(frames, channels, rate, bits):
+        low = [[((v + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1)) for v in ch] for ch in channels]
+        return stream_of([], frames, rate, 2, bits, len(channels[0]), bytes.fromhex(md5_of(bits, low)), block, block)
+
+    # 24 bits: an intact frame, then independent channels with one far above 24 bits, then left/side with the left far above.
+    rate, bits = 48000, 24
+    a, b, c = music(rate, bits), music(rate, bits, 3), music(rate, bits, 5)
+    high = ramp(5_000_000, 30_000, 50)
+    frames = [writer_frame(0, block, rate, bits, 1, a, [{"kind": "fixed", "order": 2}, {"kind": "fixed", "order": 2}]),
+              writer_frame(1, block, rate, bits, 1, [high, b[1]], [{"kind": "fixed", "order": 2, "partition_order": 3}, {"kind": "fixed", "order": 2}])]
+    left = ramp(-6_000_000, -40_000)
+    code, first, second = stereo_pair("left-side", left, c[1])
+    frames.append(writer_frame(2, block, rate, bits, code, [first, second], [{"kind": "fixed", "order": 1, "partition_order": 3}, {"kind": "fixed", "order": 1, "bits": 25, "partition_order": 3}]))
+    channels = [a[0] + high + left, a[1] + b[1] + c[1]]
+    case("samples-out-of-range", "A 24-bit stereo file of three frames with fixed predictors: the first keeps to 24 bits; in the second the left channel decodes to samples up to about 88 million (24 bits hold 8.4 million) and in the third "
+         "the left channel of a left/side frame to samples down to about -47 million, while the MD5 covers the low 24 bits only and holds.", of(frames, channels, rate, bits), flac_test=False)
+
+    # 16 bits, with a mid/side frame.
+    rate, bits = 44100, 16
+    a, b = music(rate, bits), music(rate, bits, 4)
+    high = ramp(30_000, 2_000, 3)
+    code, first, second = stereo_pair("mid-side", high, b[1])
+    frames = [writer_frame(0, block, rate, bits, 1, a, [{"kind": "fixed", "order": 2}, {"kind": "fixed", "order": 3}]),
+              writer_frame(1, block, rate, bits, code, [first, second], [{"kind": "fixed", "order": 1, "partition_order": 3}, {"kind": "fixed", "order": 1, "bits": 17, "partition_order": 3}])]
+    case("samples-out-of-range-16", "A 16-bit stereo file of two frames with fixed predictors: the second, coded as mid/side, has a left channel that decodes to samples up to about 5.2 million (16 bits hold 32,767) while the MD5 covers the low 16 bits only and holds.",
+         of(frames, [a[0] + high, a[1] + b[1]], rate, bits), flac_test=False)
+
+
 def faults():
     """Frames whose headers read and whose subframes cannot be read, each in its own way, between intact frames."""
     rate, bits, block = 44100, 16, 256
@@ -501,6 +540,7 @@ def build():
     damage()
     corners()
     faults()
+    out_of_range()
     metadata()
     return CASES
 
