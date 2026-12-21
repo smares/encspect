@@ -93,21 +93,16 @@ public class Mp3ProDamagedStateTests
     }
 
     [Fact]
-    public void The_elements_that_code_across_time_after_a_failed_checksum_are_the_core_alone_until_one_codes_across_frequency()
+    public void The_elements_that_code_across_time_after_a_failed_checksum_are_decoded_as_read()
     {
         byte[] file = Load(Prefix + "element-crc-fails.mp3");
         SbrRecord[] records = Mp3ProSpanTests.Records(file, Frames);
 
         Assert.Equal((SbrDecision.Decoded, SbrReason.CrcFailed), (records[40].Decision, records[40].Reason));
-        int next = Enumerable.Range(41, Frames - 41).First(i => (records[i].Flags & SbrFlags.FrequencyCoded) != 0 || records[i].Decision != SbrDecision.Off);
-        Assert.InRange(next, 60, 79);
-        for (int i = 41; i < next; i++)
+        for (int i = 41; i < 76; i++)
         {
-            Assert.Equal((SbrDecision.Off, SbrReason.UnderFailedChecksum), (records[i].Decision, records[i].Reason));
+            Assert.Equal(SbrDecision.Decoded, records[i].Decision);
         }
-
-        Assert.Equal(SbrDecision.Decoded, records[next].Decision);
-        Assert.NotEqual(SbrFlags.None, records[next].Flags & SbrFlags.FrequencyCoded);
     }
 
     [Fact]

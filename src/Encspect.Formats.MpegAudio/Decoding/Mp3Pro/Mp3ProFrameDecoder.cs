@@ -141,16 +141,6 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedChecksum)
-        {
-            // Band replication is off in a frame that codes across time after a failed checksum, but the state is not lost: the noise table's place moves on with the slots the grid covers, as in a frame lost to a level out of range.
-            Mp3ProBands offTables = _plan.Scan.Tables[record.Header];
-            for (int c = 0; c < coreChannels; c++)
-            {
-                _bands[c].AdvanceNoise(((int)(record.NoiseSlots >> (8 * Math.Min(c, 1))) & 0xFF) * (offTables.K2 - offTables.Kx));
-            }
-        }
-
         if (isRangeLost)
         {
             // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
