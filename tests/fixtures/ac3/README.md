@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 119.
-- With a manifest: 119, of which without a description: 0.
+- Fixtures: 120.
+- With a manifest: 120, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (100)
+## Origin not recorded (101)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -346,6 +346,9 @@ Back to the [index of the folders](../README.md).
 - [`substreams.eac3`](substreams.eac3): E-AC-3; origin not recorded.
   - Four access units of independent substream 0 (3/2 + LFE), a dependent substream with the rear surround pair, and independent substream 1 (2/0).
   - Alongside: [manifest](substreams.expected.json), [report](substreams.report.json), [decode golden](substreams.decode.json).
+- [`substreams-back-center.eac3`](substreams-back-center.eac3): E-AC-3; origin not recorded.
+  - Four access units of independent substream 0 (3/2 + LFE) with a dependent substream that adds the back center (6.1), beside which the surround pair is named side left and side right.
+  - Alongside: [manifest](substreams-back-center.expected.json).
 - [`substreams-dependent-crc.eac3`](substreams-dependent-crc.eac3): E-AC-3; origin not recorded.
   - The access units of substreams.eac3 with one byte of the first dependent frame changed, so that frame fails its CRC.
   - Alongside: [manifest](substreams-dependent-crc.expected.json), [report](substreams-dependent-crc.report.json), [decode golden](substreams-dependent-crc.decode.json), [measurements](substreams-dependent-crc.measure.json).
