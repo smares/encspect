@@ -165,8 +165,9 @@ internal sealed class Mp3ProChannel
     // A frame without band replication: the core's bands pass, and the slots beyond band 31 are empty. Where the frame follows one with it, the first six slots keep the bands
     // from kx up that the frame's generator left.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Off()
+    public void Off(bool keepsState = false)
     {
+        (bool afterActive, bool hasHistory, bool isWide, int keptKx) = (_afterActive, _hasHistory, _isWide, _kx);
         Shift();
         bool first = _afterActive;
         int kx = _kx;
@@ -201,6 +202,10 @@ internal sealed class Mp3ProChannel
         _hasHistory = false;
         _isWide = true;
         _kx = 32;
+        if (keepsState)
+        {
+            (_afterActive, _hasHistory, _isWide, _kx) = (afterActive, hasHistory, isWide, keptKx);
+        }
     }
 
     public void SetWide() => _isWide = true;

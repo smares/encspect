@@ -361,7 +361,7 @@ public sealed partial class MpegAudioParser
                     if (plan is not null)
                     {
                         plan.Current = pro!.FindRecord(i);
-                        if (plan.Current >= 0 && pro.Records[plan.Current].Decision == SbrDecision.Lost && pro.Records[plan.Current].Reason is not (SbrReason.Range or SbrReason.SecondChannelFailed) && !feedsLostAsCore)
+                        if (plan.Current >= 0 && pro.Records[plan.Current].Decision == SbrDecision.Lost && !pro.Records[plan.Current].KeepsDecoderState && !feedsLostAsCore)
                         {
                             // The scan decided the frame is lost (docs/design/mp3pro.md, "What is withheld"): its samples are lost ones in the report, and the decoder is not called for it.
                             session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset), "Frame", firstSample, header.Samples * scale) { IsUnreadable = true });

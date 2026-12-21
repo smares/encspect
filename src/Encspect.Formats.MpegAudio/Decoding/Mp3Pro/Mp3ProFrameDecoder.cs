@@ -133,7 +133,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         bool failsCrc = frame.FailsChecksum || (record.Flags & SbrFlags.CrcFailed) != 0;
         bool isActive = record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && capture is { IsValid: true };
         // A frame the first pass decided to decode whose values the replay cannot give is treated as lost, never written as an off frame.
-        bool isRangeLost = record.Decision == SbrDecision.Lost && record.Reason is SbrReason.Range or SbrReason.SecondChannelFailed;
+        bool isRangeLost = record.KeepsDecoderState;
         if (!isRangeLost && (record.Decision == SbrDecision.Lost || (record.Decision is SbrDecision.Decoded or SbrDecision.ReBordered && !isActive)))
         {
             Restart();
@@ -146,6 +146,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
             // frames after the span equal to the undamaged decode, with the noise table's place advanced by the slots the element's grid covers.
             BeginSpan();
+            // The core is not restarted, so only the lost frame's QMF tail reaches the next frame; the frame after a second channel's failure waits for the channel's values coded across frequency as after a gap.
+            (_gap.Minimum, _gap.Found, _gap.At) = (1, record.Reason == SbrReason.Range, -1);
             Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
             for (int c = 0; c < coreChannels; c++)
             {
@@ -160,6 +162,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isBeforeHeader)
         {
             _gap.Active = false;
+            _crc.Active = false;
         }
         else if (!isActive && !isNoHeader && record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedTables)
         {
@@ -186,7 +189,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
             else
             {
-                _bands[c].Off();
+                _bands[c].Off(isRangeLost);
             }
 
             _bands[c].Synthesize(_synth[c]);

@@ -6,7 +6,7 @@ using Encspect.Host;
 namespace Encspect.Tests.Formats.MpegAudio;
 
 // What the decoder keeps and what it drops around damage (docs/design/mp3pro.md, "Damaged input"), as the black-box comparison with Musicmatch 10 shows it: a frame lost to a level out of
-// range keeps the decoder's state, a header whose element fails its checksum is not applied, the elements that code across time after a failed checksum are the core alone, and a header
+// range keeps the decoder's state, a header whose element fails its checksum is not applied, the elements that code across time after a failed checksum are decoded as read, and a header
 // whose tables cannot be built leaves the replicated range unbuilt for the frames after it.
 public class Mp3ProDamagedStateTests
 {
@@ -47,7 +47,7 @@ public class Mp3ProDamagedStateTests
         float[][] damaged = Decode(Load(Prefix + "second-channel-failed.mp3"), Frames);
         float[][] undamaged = Decode(Load(Source), Frames);
 
-        for (int i = 42; i < Frames; i++)
+        for (int i = 40; i < Frames; i++)
         {
             Assert.True(Lsb(damaged, undamaged, i) <= 2.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
         }
@@ -142,27 +142,38 @@ public class Mp3ProDamagedStateTests
         Assert.True(wide > 100 * Math.Max(narrow, 1e-9), $"wide {wide}, narrow {narrow}");
     }
 
+    // The largest level of the first channel's frame between 17.2 and 18.6 kHz, which bands 50 to 53 cover (the range's top band is 47).
+    private static double HighLevel(float[][] samples, int frame) => Enumerable.Range(0, 8).Max(k =>
+    {
+        double re = 0, im = 0;
+        for (int i = 0; i < Frame; i++)
+        {
+            double v = samples[0][(frame * Frame) + i] * 32768.0;
+            double angle = 2 * Math.PI * (17200 + (k * 200)) * i / 44100.0;
+            re += v * Math.Cos(angle);
+            im += v * Math.Sin(angle);
+        }
+
+        return Math.Sqrt((re * re) + (im * im)) / Frame;
+    });
+
     [Fact]
     public void The_blocks_above_the_top_band_are_written_after_an_unbuildable_header_followed_by_the_previous_one()
     {
-        // Frame 38's header cannot be built, frame 39 carries the previous header again and frames 39 to 45 carry a block on bands 50 to 53 (17.2 to 18.6 kHz), above the range's top band 47.
+        // Frame 38's header cannot be built, frame 39 carries the previous header again and frames 39 to 45 carry a block on bands 50 to 53, above the range's top band 47.
         float[][] samples = Decode(Load(Prefix + "unbuildable-header-then-previous.mp3"), 50);
-        double Level(int frame, double hz)
-        {
-            double re = 0, im = 0;
-            for (int i = 0; i < Frame; i++)
-            {
-                double v = samples[0][(frame * Frame) + i] * 32768.0;
-                double angle = 2 * Math.PI * hz * i / 44100.0;
-                re += v * Math.Cos(angle);
-                im += v * Math.Sin(angle);
-            }
-
-            return Math.Sqrt((re * re) + (im * im)) / Frame;
-        }
-
-        double above = Enumerable.Range(0, 8).Max(k => Level(44, 17200 + (k * 200)));
-        double before = Enumerable.Range(0, 8).Max(k => Level(36, 17200 + (k * 200)));
+        double above = HighLevel(samples, 44);
+        double before = HighLevel(samples, 36);
         Assert.True(above > 20 * Math.Max(before, 0.01), $"above the top band: {above:F2} in frame 44, {before:F2} before the damage");
+    }
+
+    [Fact]
+    public void The_blocks_above_the_top_band_are_not_written_after_a_level_out_of_range_that_no_header_follows()
+    {
+        // Frame 30's second channel has a level below 0; no header rebuilds the range afterwards, so the block of frames 39 to 45 stays unwritten as in an undamaged stream and in Musicmatch 10.
+        float[][] samples = Decode(Load(Prefix + "level-out-of-range-then-blocks.mp3"), 50);
+        double above = HighLevel(samples, 44);
+        double before = HighLevel(samples, 36);
+        Assert.True(above < 4 * Math.Max(before, 0.1), $"above the top band: {above:F2} in frame 44, {before:F2} before the block");
     }
 }

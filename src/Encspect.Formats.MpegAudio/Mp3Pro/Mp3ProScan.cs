@@ -58,6 +58,9 @@ internal struct SbrRecord
 {
     public int Frame;
 
+    // A frame lost to a level out of range or to a failure in its second channel is still given to the decoder, which keeps its state through it; every other lost frame is a gap.
+    public readonly bool KeepsDecoderState => Decision == SbrDecision.Lost && Reason is SbrReason.Range or SbrReason.SecondChannelFailed;
+
     // The segment's first byte in the stream's image, or -1 where the frame has no element.
     public long Offset;
 
