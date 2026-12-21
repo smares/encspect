@@ -14,8 +14,8 @@ public sealed class MpegDecoder : IDecoder
     public bool DeclaresChecksums => false;
 
     // Bytes per sample fall with the bitrate over the sample rate, so the cheapest frames are the lowest bitrate at the highest rate of a version: MPEG-2 Layer III at 8 kbps and
-    // 24 kHz in stereo needs about 3,000 units a byte (docs/design/lossy-decoders.md, "Per-byte allowance").
-    public long WorkPerInputByte => 4096;
+    // 24 kHz in stereo needs 4,274 units a byte with the Layer III frame charge, 4,418 with a de-emphasis curve (docs/design/lossy-decoders.md, "Per-byte allowance").
+    public long WorkPerInputByte => 6144;
 
     public IFrameDecoder Open(DecodeContext context)
     {
