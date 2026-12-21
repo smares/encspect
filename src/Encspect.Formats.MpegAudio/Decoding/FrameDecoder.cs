@@ -13,7 +13,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // Per Layer III frame whatever its length (the Huffman tables' setup, the reservoir and the granule loops): about 5 microseconds a frame, which a frame of one granule and one
     // channel (576 samples) pays over a third of its time for (docs/design/decoders.md, "As built: the MPEG audio decoder's work weights").
-    internal const long Layer3FrameUnits = 22_000;
+    internal const long Layer3FrameUnits = 30_000;
 
     // Per output sample of each channel of a multichannel stream, besides the Layer II stages: the copies, prediction, dematrixing and de-normalization.
     internal const long MultichannelStageUnits = 8;
