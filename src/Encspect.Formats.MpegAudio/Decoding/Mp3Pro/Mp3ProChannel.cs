@@ -171,7 +171,7 @@ internal sealed class Mp3ProChannel
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Off(bool keepsState = false)
     {
-        (bool afterActive, bool hasHistory, bool isWide, int keptKx) = (_afterActive, _hasHistory, _isWide, _kx);
+        (bool afterActive, bool isWide, int keptKx) = (_afterActive, _isWide, _kx);
         Shift();
         bool first = _afterActive;
         int kx = _kx;
@@ -208,7 +208,8 @@ internal sealed class Mp3ProChannel
         _kx = 32;
         if (keepsState)
         {
-            (_afterActive, _hasHistory, _isWide, _kx) = (afterActive, hasHistory, isWide, keptKx);
+            // The lost frame's analysis has taken the history already, so it stays used up. A rebuild in the next frame reads rows 18 to 23 of the generation two frames old as the one ahead; that frame is withheld.
+            (_afterActive, _isWide, _kx) = (afterActive, isWide, keptKx);
         }
     }
 
