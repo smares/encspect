@@ -700,6 +700,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "adts/sbr-lost-then-broken-element": {"access units": SBR_UNREADABLE + " (11 of 12 counted: the sixth)"},
     "adts/sbr-two-elements": {"access units": SBR_UNREADABLE + " (13 of 14 counted: the tenth)"},
     "adts/sbr-lc-decided-broken-grid": {**dict.fromkeys(["format", "sample rate", "SBR signaling"], SBR_ANYWHERE), **{"access units": SBR_UNREADABLE + " (9 of 10 counted: the sixth)"}},
+    "adts/sbr-enhancements": {"format": "MediaInfo 26.01 adds eSBR to the profile of a stream whose SBR data carries an extension of EXTENSION_ID_ESBR (\"LC SBR eSBR\"); the analyzer's codec stays HE-AAC and states the enhancements' SBR Delay"},
     "adts/sbr-in-truncated-frame": {"streams": "MediaInfo 26.01 synchronizes an ADTS file on three consecutive frame headers or on frames that end exactly at the end of the file (File_Aac.cpp, Synchronize_ADTS); two frames and a cut third are neither, so it finds no audio stream"},
     "adts/ps-in-multichannel-sce": dict.fromkeys(["format", "channels", "channel layout", "PS signaling"], PS_ONE_CHANNEL),
     "adts/ps-in-pce-multichannel": {**dict.fromkeys(["format", "channels", "channel layout", "PS signaling"], PS_ONE_CHANNEL),
