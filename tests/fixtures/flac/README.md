@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 237.
-- With a manifest: 237, of which without a description: 173.
+- Fixtures: 239.
+- With a manifest: 239, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (59)
+## Hand-built (61)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -148,6 +148,12 @@ Back to the [index of the folders](../README.md).
 - [`built-residual-bit-flipped.flac`](built-residual-bit-flipped.flac): FLAC; hand-built.
   - One bit of the second frame's residual is flipped, so the frame's walk ends elsewhere and its CRC-16 fails; the next frame is found by search.
   - Alongside: [manifest](built-residual-bit-flipped.expected.json), [report](built-residual-bit-flipped.report.json), [decode golden](built-residual-bit-flipped.decode.json), [measurements](built-residual-bit-flipped.measure.json).
+- [`built-samples-out-of-range.flac`](built-samples-out-of-range.flac): FLAC; hand-built.
+  - A 24-bit stereo file of three frames with fixed predictors: the first keeps to 24 bits; in the second the left channel decodes to samples up to about 88 million (24 bits hold 8.4 million) and in the third the left channel of a left/side frame to samples down to about -47 million, while the MD5 covers the low 24 bits only and holds.
+  - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json).
+- [`built-samples-out-of-range-16.flac`](built-samples-out-of-range-16.flac): FLAC; hand-built.
+  - A 16-bit stereo file of two frames with fixed predictors: the second, coded as mid/side, has a left channel that decodes to samples up to about 5.2 million (16 bits hold 32,767) while the MD5 covers the low 16 bits only and holds.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json).
 - [`built-seek-table-bad.flac`](built-seek-table-bad.flac): FLAC; hand-built.
   - A seek table of 40 bytes, which holds two points and 4 bytes over, whose points do not rise and one of which follows a placeholder.
   - Alongside: [manifest](built-seek-table-bad.expected.json), [report](built-seek-table-bad.report.json), [decode golden](built-seek-table-bad.decode.json).
