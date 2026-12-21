@@ -106,4 +106,24 @@ public class AacPsDecoderTests
 
         Assert.False(decoder.HasDecorrelatorState);
     }
+
+    // 8.6.6.2: the two channels stay equal until a ps_data with enable_ps_header, whose parameters are coded across frequency.
+    [Fact]
+    public void Stereo_starts_with_the_first_parameters_that_can_be_decoded_on_their_own()
+    {
+        var decoder = new PsDecoder();
+        int[] withoutHeader = Parameters(1, 1);
+        withoutHeader[SbrRecord.PsHasHeader] = 0;
+        int[] acrossTime = Parameters(1, 1);
+        acrossTime[SbrRecord.PsIidTime] = 1;
+        foreach (int[] ps in new[] { withoutHeader, acrossTime })
+        {
+            Process(decoder, Frame(32, 1), ps);
+            Assert.Equal(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        }
+
+        Process(decoder, Frame(32, 2), Parameters(1, 1));
+
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+    }
 }
