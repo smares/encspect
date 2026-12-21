@@ -207,4 +207,46 @@ public class Mp3ProDamagedStateTests
         double power = BandPower(samples, 38, 9000, 13000);
         Assert.InRange(power, 75.7, 76.6);
     }
+
+    // FNV-1a over the frames' samples at 16-bit scale, both channels interleaved: pins a frame's output exactly, as the black-box comparison with Musicmatch 10 fixes it (within 1 LSB for the rules below).
+    private static ulong Hash(float[][] samples, int first, int count)
+    {
+        ulong hash = 14695981039346656037UL;
+        for (int i = first * Frame; i < (first + count) * Frame; i++)
+        {
+            for (int c = 0; c < 2; c++)
+            {
+                short v = (short)Math.Clamp(Math.Round(samples[c][i] * 32768.0), short.MinValue, short.MaxValue);
+                hash = (hash ^ (byte)v) * 1099511628211UL;
+                hash = (hash ^ (byte)(v >> 8)) * 1099511628211UL;
+            }
+        }
+
+        return hash;
+    }
+
+    [Fact]
+    public void The_six_slots_from_a_later_leading_border_are_the_new_tables_alone()
+    {
+        // Frame 38 rebuilds the tables with its leading border at slot 4: the old generation's falling half is not added there (the other rule gives 31 to 45 LSB more).
+        float[][] samples = Decode(Load(Prefix + "stop-band-down-later-leading-border.mp3"), 80);
+        Assert.Equal(0x772d9997ae5a60bUL, Hash(samples, 38, 2));
+    }
+
+    [Fact]
+    public void The_two_oldest_low_band_slots_are_empty_in_the_first_frame_with_new_tables()
+    {
+        // The same frame as the first rule's, pinned by its samples: keeping the two oldest slots changes the prediction coefficients of the frame and the frame after it.
+        float[][] samples = Decode(Load(Prefix + "stop-band-one-step-down.mp3"), 80);
+        Assert.Equal(0x836f984d4dfa537aUL, Hash(samples, 38, 2));
+    }
+
+    [Fact]
+    public void A_header_that_builds_the_tables_in_force_after_an_off_run_is_no_rebuild()
+    {
+        // Frame 38's header fails its checksum and the frames to frame 76 wait for a header; frame 76 builds the tables that were in force before them, so the rebuild rules do not apply
+        // (applied regardless, the frame differs from Musicmatch 10's by 68 LSB instead of 25).
+        float[][] samples = Decode(Load(Prefix + "header-crc-fails-mid-stream.mp3"), 80);
+        Assert.Equal(0xa47b19bf2319edbUL, Hash(samples, 76, 2));
+    }
 }
