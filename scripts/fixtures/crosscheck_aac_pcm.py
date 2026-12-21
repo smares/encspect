@@ -222,6 +222,8 @@ LIBXAAC_ER = {
     "er-lc-channel-configuration-12.m4a": None,
     "er-lc-channel-configuration-13.m4a": None,
     "er-lc-channel-configuration-14.m4a": None,
+    "er-ld-channel-configuration-11.m4a": None,
+    "er-ld-channel-configuration-13.m4a": None,
     "eld.m4a": None,
     "eld-sbr-mono-fixfix.m4a": None,
     "eld-sbr-mono-ldtran.m4a": None,
@@ -287,7 +289,7 @@ FFMPEG_NOTHING = {
     **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "zero-bytes-between-frames.aac": "observed with ffmpeg 8.0.1: FFmpeg refuses to open the file (\"Invalid data found when processing input\"): one or two zero bytes lie between its ADTS frames",
-    **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a")},
+    **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a", "er-ld-channel-configuration-13.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
@@ -429,7 +431,7 @@ PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in (
 
 # FFmpeg names the surround pair of channel configuration 11 back left and back right ("6.1(back)"), where the analyzer names it side left and side right, and so orders it
 # before the rear center (ffprobe_channel_layout of mp4/channel-configuration-11): the channels of these files are ordered by FFmpeg's names.
-FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a"}
+FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a", "er-ld-channel-configuration-11.m4a"}
 
 
 def ffmpeg_layout(path, layout):

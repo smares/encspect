@@ -316,9 +316,10 @@ def ld_51():
                "orders without element IDs, RVLC and reordered spectral data.", config, blocks, streams)
 
 
-def lc_configuration(number, elements):
-    """ER AAC LC in a channel configuration Table 4.21 does not list (11 to 14): er_raw_data_block takes the elements Table 1.23 lists in the order received."""
-    config = E.Config(17, 48000, number, 1024, False, False, False)
+def lc_configuration(number, elements, object_type=17):
+    """ER AAC LC (or LD, with 512 lines) in a channel configuration Table 4.21 does not list (11 to 14): er_raw_data_block takes the elements Table 1.23 lists in the order received."""
+    config = E.Config(object_type, 48000, number, 1024 if object_type == 17 else 512, False, False, False)
+    kind_name = "lc" if object_type == 17 else "ld"
     streams = []
     blocks = []
     for i in range(6):
@@ -334,8 +335,8 @@ def lc_configuration(number, elements):
                 streams.append(ics)
                 block.append(M.Element(kind, ics=ics))
         blocks.append(E.raw_data_block(config, block))
-    fixture = mp4(f"er-lc-channel-configuration-{number}", f"ER AAC LC at 48000 Hz in channel configuration {number} ({MODES[number][0]}): er_raw_data_block reads {elements}, "
-                  "the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 lists configurations 1 to 7 only).", config, blocks, streams)
+    fixture = mp4(f"er-{kind_name}-channel-configuration-{number}", f"ER AAC {kind_name.upper()} at 48000 Hz in channel configuration {number} ({MODES[number][0]}): er_raw_data_block reads {elements}, "
+                  "the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 marks the configurations from 8 on reserved).", config, blocks, streams)
     if number == 11:
         # FFmpeg names configuration 11's surround pair back left and back right, as for mp4/channel-configuration-11.
         fixture[3]["streams"][0]["ffprobe_channel_layout"] = [name.replace("side", "back") for name in MODES[number][1]]
@@ -346,7 +347,9 @@ def configuration_fixtures():
     return [lc_configuration(11, "a single channel element, two channel pair elements, a single channel element and an LFE element"),
             lc_configuration(12, "a single channel element, three channel pair elements and an LFE element"),
             lc_configuration(13, "6 single channel elements, 8 channel pair elements and two LFE elements"),
-            lc_configuration(14, "a single channel element, two channel pair elements, an LFE element and a channel pair element")]
+            lc_configuration(14, "a single channel element, two channel pair elements, an LFE element and a channel pair element"),
+            lc_configuration(11, "a single channel element, two channel pair elements, a single channel element and an LFE element", 23),
+            lc_configuration(13, "6 single channel elements, 8 channel pair elements and two LFE elements", 23)]
 
 
 def lc_extension_payload():

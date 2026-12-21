@@ -79,7 +79,7 @@ internal sealed class StreamSetup
     public static bool CanRead(AacConfig config) => UsacSetup.CanRead(config) || config.CoreSampleRate > 0 && (config.ObjectType is 1 or 2 or 3 or 4
         || (config.ObjectType is 17 or 19 or 23 or 39 && config.EpConfig == 0 && ErElementOrder(config.ChannelConfiguration, config.ObjectType).Length > 0));
 
-    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21 for configurations 1 to 7, the elements Table 1.23 lists in the order received for 11 to 14) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none (er_raw_data_block_eld, Table 4.80, lists configurations 1 to 7 only).
+    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21 for configurations 1 to 7, which it marks 8 and above reserved; for 11 to 14 the elements Table 1.23 lists in the order received, as libxaac reads them) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none (er_raw_data_block_eld, Table 4.80, lists configurations 1 to 7 only).
     public static int[] ErElementOrder(int channelConfiguration, int objectType) => channelConfiguration > 7 && objectType == 39 ? [] : channelConfiguration switch
     {
         1 => [0],
