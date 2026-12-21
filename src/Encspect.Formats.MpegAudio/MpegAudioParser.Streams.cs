@@ -144,6 +144,7 @@ public sealed partial class MpegAudioParser
         long vbrxFailed = 0;
         for (int i = start; i < end; i++)
         {
+            state.CheckCancellation(i - start);
             if (frames[i].IsVbrHeader && ReadVbrHeader(state.Build, frames[i]) is { IsVbrxReadable: true } vbrx)
             {
                 vbrxStored++;
