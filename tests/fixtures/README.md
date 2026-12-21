@@ -48,10 +48,10 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`ogg/sample-kit`](ogg/sample-kit/README.md): 2 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`optimfrog`](optimfrog/README.md): 73 fixtures, 68 without a description. OptimFROG.
 - [`tags`](tags/README.md): 152 fixtures. Tags.
-- [`tak`](tak/README.md): 55 fixtures, 55 without a description. TAK.
-- [`truehd`](truehd/README.md): 70 fixtures, 39 without a description. Dolby TrueHD and MLP.
-- [`tta`](tta/README.md): 71 fixtures, 28 without a description. TTA.
+- [`tak`](tak/README.md): 57 fixtures, 55 without a description. TAK.
+- [`truehd`](truehd/README.md): 71 fixtures, 39 without a description. Dolby TrueHD and MLP.
+- [`tta`](tta/README.md): 73 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
-- [`wavpack`](wavpack/README.md): 201 fixtures, 101 without a description. WavPack.
+- [`wavpack`](wavpack/README.md): 203 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
-- [`wavpack/legacy`](wavpack/legacy/README.md): 159 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).
+- [`wavpack/legacy`](wavpack/legacy/README.md): 160 fixtures, 155 without a description. WavPack 1 to 3 (and 4.31).

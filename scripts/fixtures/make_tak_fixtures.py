@@ -178,6 +178,8 @@ def main():
         (OUT / f"{name}.tak").write_bytes(data)
         source = "nothing: written by the script" if name.startswith("built-samples") else SOURCE.name
         extra = {"built": {"from": source, "script": SCRIPT, "change": what}}
+        if name.startswith("built-samples"):
+            extra["description"] = what[0].upper() + what[1:] + "."
         (OUT / f"{name}.expected.json").write_text(json.dumps(m.manifest(data, extra), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"written by {SCRIPT}" if name.startswith("built-samples") else f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {len(built)} files into {OUT}")

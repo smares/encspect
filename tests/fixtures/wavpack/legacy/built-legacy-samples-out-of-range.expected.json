@@ -75,5 +75,6 @@
   "libwavpack_legacy": {
    "opens": true
   }
- }
+ },
+ "description": "A shift of 2 bits in the header of a lossless file of 16 bits, which the encoder never writes: the loud words leave 16 bits. A decoder writes their low 16 bits, sign-extended, and the header's CRC, over the words before the shift, holds."
 }

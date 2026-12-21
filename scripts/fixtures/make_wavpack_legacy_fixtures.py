@@ -192,7 +192,10 @@ def main():
         data = change(base(source))
         path = DIRECTORY / f"built-legacy-{name}.wv"
         path.write_bytes(data)
-        text = json.dumps(manifest(name, description, source, data, extra, opens), indent=1, ensure_ascii=False) + "\n"
+        result = manifest(name, description, source, data, extra, opens)
+        if name == "samples-out-of-range":
+            result["description"] = description
+        text = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
         path.with_name(path.name[:-3] + ".expected.json").write_text(text, encoding="utf-8")
     for name, (description, change, named) in PAIRS.items():
         data = base(PAIR_MAIN)
