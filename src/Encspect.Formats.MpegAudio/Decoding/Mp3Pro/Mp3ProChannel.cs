@@ -25,6 +25,8 @@ internal sealed class Mp3ProChannel
     private readonly double[] _samples = new double[History + 576];
     private readonly double[] _generatedRe = new double[Rows * 64];
     private readonly double[] _generatedIm = new double[Rows * 64];
+    private readonly double[] _keptRe = new double[6 * 64];
+    private readonly double[] _keptIm = new double[6 * 64];
     private readonly double[] _a0Re = new double[32];
     private readonly double[] _a0Im = new double[32];
     private readonly double[] _a1Re = new double[32];
@@ -53,6 +55,7 @@ internal sealed class Mp3ProChannel
     private bool _afterActive;
     private bool _isWide;
     private int _field;
+    private Mp3ProBands? _inForce;
 
     public Mp3ProChannel(int outputRate)
     {
@@ -105,6 +108,7 @@ internal sealed class Mp3ProChannel
         Array.Clear(_previousGain);
         Array.Clear(_previousNoise);
         _synthesis.Clear();
+        _inForce = null;
         (_hasHistory, _hasPreviousGain, _noiseIndex, _previousOverlap, _previousTransientLast, _previousBlock, _smoothedChirp, _previousMode, _kx, _afterActive, _field, _isWide) = (false, false, 0, 0, false, false, 0, 0, 0, false, 0, false);
     }
 
@@ -226,6 +230,28 @@ internal sealed class Mp3ProChannel
         int s0 = 2 * borders[0];
         int last = 2 * borders[envelopes];
         Shift();
+
+        // A header that builds tables other than the ones in force, or comes after band replication, starts the new generation (docs/development.md, "A header that rebuilds the tables"); one that
+        // builds the tables in force after a run without it is no rebuild of the generation.
+        bool isNewGeneration = rebuilt && (_afterActive || _inForce is null || !_inForce.Equivalent(tables));
+        bool keepsGeneration = isNewGeneration && s0 == 0;
+        if (keepsGeneration)
+        {
+            for (int i = 0; i < 6 * 64; i++)
+            {
+                bool keep = _afterActive && (i & 63) >= _kx;
+                _keptRe[i] = keep ? _generatedRe[(18 * 64) + i] : 0;
+                _keptIm[i] = keep ? _generatedIm[(18 * 64) + i] : 0;
+            }
+        }
+
+        if (isNewGeneration)
+        {
+            // The two oldest slots of the low band are empty in the frame, for its prediction and the first slots of its generation.
+            Array.Clear(_coreRe, 0, 2 * 32);
+            Array.Clear(_coreIm, 0, 2 * 32);
+        }
+
         if (rebuilt)
         {
             _isWide = false;
@@ -264,7 +290,7 @@ internal sealed class Mp3ProChannel
         _field = data.PatchField;
         Prediction(tables, _previousOverlap > 0 ? 4 : 2, _previousOverlap > 0 ? 22 : 24);
         Chirp(tables, data.InverseFiltering);
-        Generate(tables, borders, s0, last);
+        Generate(tables, borders, s0, last, isNewGeneration, keepsGeneration);
         Adjust(capture, tables, grid, borders, originalEnergies, originalNoise, header);
         Block(data.Block, k2);
         if (data.Block.Count > 0 && borders[envelopes] <= 9)
@@ -284,6 +310,7 @@ internal sealed class Mp3ProChannel
         Array.Copy(_a1Im, _previousA1Im, 32);
         Array.Copy(_chirp, _previousChirp, 6);
         _kx = kx;
+        _inForce = tables;
         _afterActive = true;
     }
 
@@ -385,7 +412,7 @@ internal sealed class Mp3ProChannel
     // The raw high band of all 24 slots (the core's source bands plus the prediction), the crossfade between this frame's prediction and the last one's at the leading border,
     // and the falling half beyond the trailing border (docs/design/mp3pro.md, "HF generation").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Generate(Mp3ProBands tables, int[] borders, int s0, int last)
+    private void Generate(Mp3ProBands tables, int[] borders, int s0, int last, bool isNewGeneration, bool keepsGeneration)
     {
         int kx = tables.Kx;
         int target = kx;
@@ -419,6 +446,13 @@ internal sealed class Mp3ProChannel
                         double falling = RisingWindow[5 - Math.Min(5, l - last)];
                         re = x0r + (falling * pcRe);
                         im = x0i + (falling * pcIm);
+                    }
+                    else if (isNewGeneration && l >= s0 && l < s0 + 6)
+                    {
+                        // Where the new tables start: the generation of the old ones that the last frame left ahead (none where the crossfade starts later) and only the rising half of the new prediction.
+                        double rising = RisingWindow[l - s0];
+                        re = (keepsGeneration ? _keptRe[(l * 64) + target] : x0r) + (rising * pcRe);
+                        im = (keepsGeneration ? _keptIm[(l * 64) + target] : x0i) + (rising * pcIm);
                     }
                     else if (l >= s0 && l < s0 + 6)
                     {
