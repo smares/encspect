@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 127.
-- With a manifest: 127, of which without a description: 0.
+- Fixtures: 128.
+- With a manifest: 128, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (127)
+## Origin not recorded (128)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -283,6 +283,9 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-data-invalid.aac`](sbr-data-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes where the standard allows four: its data cannot be read, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-data-invalid.expected.json), [report](sbr-data-invalid.report.json), [decode golden](sbr-data-invalid.decode.json).
+- [`sbr-enhancements.aac`](sbr-enhancements.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.
+  - Alongside: [manifest](sbr-enhancements.expected.json).
 - [`sbr-first-and-last-invalid.aac`](sbr-first-and-last-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: the first and the last frame are lost, and the frames between them are decoded with the header the first carries.
   - Alongside: [manifest](sbr-first-and-last-invalid.expected.json), [report](sbr-first-and-last-invalid.report.json), [decode golden](sbr-first-and-last-invalid.decode.json).

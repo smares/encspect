@@ -549,6 +549,9 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", env_
         # ps_data: enable_ps_header, enable_iid 0, enable_icc 0, enable_ext 0, frame_class 0, num_env_idx 0.
         w.put(1, 1).put(0, 1).put(0, 1).put(0, 1).put(0, 1).put(0, 2)
         w.put(0, 7)                                  # bs_fill_bits
+    elif extension == "enhancements":
+        w.put(1, 1).put(1, 4)                        # bs_extended_data, one byte of extensions
+        w.put(3, 2).put(0, 6)                        # bs_extension_id EXTENSION_ID_ESBR (Table 4.118), its esbr_data bits zero
     elif extension:
         w.put(1, 1).put(1, 4)                        # bs_extended_data, one byte of extensions
         w.put(0, 2).put(0, 6)                        # bs_extension_id 0, which defines nothing, and its bits

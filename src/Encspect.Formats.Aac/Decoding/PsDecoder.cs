@@ -321,7 +321,7 @@ internal sealed class PsDecoder
         _present = present;
         if (present && !_isStarted)
         {
-            // Until the first ps_data the output is the mono signal in both channels (8.6.5.1); from it the matrices start at 0.
+            // Until the first ps_data the output is the mono signal in both channels (8.6.6.2); from it the matrices start at 0 (8.6.4.6.4 a).
             _isStarted = true;
             Array.Clear(_hPrevious);
             Array.Clear(_hPreviousIm);
