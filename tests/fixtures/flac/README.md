@@ -741,10 +741,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.expected.json), [report](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.decode.json).
 - [`external-unextended-16-stereo-libflac-1.2.1.flac`](external-unextended-16-stereo-libflac-1.2.1.flac): FLAC; encoder: libFLAC 1.2.1 (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits.
   - A 16-bit 44.1 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits: the same case as the 24-bit file, at 16 bits.
-  - Alongside: [manifest](external-unextended-16-stereo-libflac-1.2.1.expected.json).
+  - Alongside: [manifest](external-unextended-16-stereo-libflac-1.2.1.expected.json), [report](external-unextended-16-stereo-libflac-1.2.1.report.json), [decode golden](external-unextended-16-stereo-libflac-1.2.1.decode.json).
 - [`external-unextended-24-stereo-libflac-1.2.1.flac`](external-unextended-24-stereo-libflac-1.2.1.flac): FLAC; encoder: libFLAC 1.2.1 (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits.
   - A 24-bit 48 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits, which stream_encoder.h says they must be, of a signal that starts at 0 and goes down: a negative sample goes in as an unsigned 24-bit value, so the fixed predictors' residuals where the signal crosses 0 are huge, the file is much larger than the flac program's encode of the same audio, the MD5 holds and the decoded samples leave the 24-bit range.
-  - Alongside: [manifest](external-unextended-24-stereo-libflac-1.2.1.expected.json).
+  - Alongside: [manifest](external-unextended-24-stereo-libflac-1.2.1.expected.json), [report](external-unextended-24-stereo-libflac-1.2.1.report.json), [decode golden](external-unextended-24-stereo-libflac-1.2.1.decode.json).
 
 ## Other files
 
