@@ -1,0 +1,193 @@
+{
+ "description": "An encode of LAME-X 4.1.1 (-b128) of 34,561 samples per channel, stereo at 44.1 kHz: plain MP3 without --mp3pro: an Info header with a LAME tag whose encoder string is \"LAMEX4.1\" and no VBRI or VBRX header.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box",
+  "info_frame": true,
+  "version": "1",
+  "layer": 3,
+  "sample_rate": 44100,
+  "channel_mode": "Joint stereo",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 128
+ },
+ "ffprobe_packets": [
+  [
+   417,
+   417
+  ],
+  [
+   834,
+   418
+  ],
+  [
+   1252,
+   418
+  ],
+  [
+   1670,
+   418
+  ],
+  [
+   2088,
+   418
+  ],
+  [
+   2506,
+   418
+  ],
+  [
+   2924,
+   418
+  ],
+  [
+   3342,
+   418
+  ],
+  [
+   3760,
+   418
+  ],
+  [
+   4178,
+   418
+  ],
+  [
+   4596,
+   418
+  ],
+  [
+   5014,
+   418
+  ],
+  [
+   5432,
+   418
+  ],
+  [
+   5850,
+   418
+  ],
+  [
+   6268,
+   418
+  ],
+  [
+   6686,
+   418
+  ],
+  [
+   7104,
+   418
+  ],
+  [
+   7522,
+   418
+  ],
+  [
+   7940,
+   418
+  ],
+  [
+   8358,
+   418
+  ],
+  [
+   8776,
+   418
+  ],
+  [
+   9194,
+   418
+  ],
+  [
+   9612,
+   418
+  ],
+  [
+   10030,
+   418
+  ],
+  [
+   10448,
+   418
+  ],
+  [
+   10866,
+   417
+  ],
+  [
+   11283,
+   418
+  ],
+  [
+   11701,
+   418
+  ],
+  [
+   12119,
+   418
+  ],
+  [
+   12537,
+   418
+  ],
+  [
+   12955,
+   418
+  ],
+  [
+   13373,
+   418
+  ]
+ ],
+ "vbr_header_fields": {
+  "Xing": "Info",
+  "LAME Tag/Encoder": "LAMEX4.1"
+ },
+ "vbr_findings": [],
+ "findings": [],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "32 frames (100.0%)",
+  "Statistics/Stereo Coding": "32 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "13 frames (40.6%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "19 frames (59.4%)",
+  "Statistics/Joint Stereo Modes": "32 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "13 frames (40.6%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "19 frames (59.4%)",
+  "Statistics/Bitrate Distribution/128 kbps/Unpadded": "2 frames of 417 bytes",
+  "Statistics/Bitrate Distribution/128 kbps/Padded": "30 frames of 418 bytes",
+  "Statistics/Block Usage": "128 granules",
+  "Statistics/Block Usage/Long": "116 granules (90.6%)",
+  "Statistics/Block Usage/Start": "4 granules (3.1%)",
+  "Statistics/Block Usage/Short": "4 granules (3.1%)",
+  "Statistics/Block Usage/Stop": "4 granules (3.1%)",
+  "Statistics/Block Sizes": "128 granules",
+  "Statistics/Block Sizes/Long, start and stop": "124 granules (96.9%)",
+  "Statistics/Block Sizes/Short": "4 granules (3.1%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "178",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Global Gain/Channel 1/Minimum": "178",
+  "Statistics/Global Gain/Channel 1/Maximum": "210",
+  "Statistics/Channel Bit Share/Lowest": "47.5 %",
+  "Statistics/Channel Bit Share/Overall": "54.2 %",
+  "Statistics/Channel Bit Share/Highest": "59.4 %",
+  "Statistics/Ancillary Data": "627 bytes",
+  "Statistics/Ancillary Data/Share": "4.7 %",
+  "Statistics/Ancillary Data/Data Rate": "6.0 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "116 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "511 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "true",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "18.0 %",
+  "Statistics/Average Main Data Begin": "341.2 bytes",
+  "Statistics/Maximum Main Data Begin": "484 bytes"
+ },
+ "detected_encoder": {
+  "name": "LAME-X 4.1",
+  "confidence": "High"
+ }
+}

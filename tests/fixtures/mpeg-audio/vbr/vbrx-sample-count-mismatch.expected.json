@@ -1,8 +1,8 @@
 {
- "description": "A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.",
+ "description": "A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.",
  "crosscheck": false,
  "encoder": {
-  "tool": "patched from external-lamex-mp3pro-cbr64-stereo.mp3",
+  "tool": "patched from external-lamex-mp3pro-cbr64-brief.mp3",
   "info_frame": true,
   "version": "2",
   "layer": 3,
@@ -144,215 +144,27 @@
   [
    6895,
    209
-  ],
-  [
-   7104,
-   209
-  ],
-  [
-   7313,
-   209
-  ],
-  [
-   7522,
-   209
-  ],
-  [
-   7731,
-   209
-  ],
-  [
-   7940,
-   209
-  ],
-  [
-   8149,
-   209
-  ],
-  [
-   8358,
-   209
-  ],
-  [
-   8567,
-   209
-  ],
-  [
-   8776,
-   209
-  ],
-  [
-   8985,
-   209
-  ],
-  [
-   9194,
-   209
-  ],
-  [
-   9403,
-   209
-  ],
-  [
-   9612,
-   209
-  ],
-  [
-   9821,
-   209
-  ],
-  [
-   10030,
-   209
-  ],
-  [
-   10239,
-   209
-  ],
-  [
-   10448,
-   208
-  ],
-  [
-   10656,
-   209
-  ],
-  [
-   10865,
-   209
-  ],
-  [
-   11074,
-   209
-  ],
-  [
-   11283,
-   209
-  ],
-  [
-   11492,
-   209
-  ],
-  [
-   11701,
-   209
-  ],
-  [
-   11910,
-   209
-  ],
-  [
-   12119,
-   209
-  ],
-  [
-   12328,
-   209
-  ],
-  [
-   12537,
-   209
-  ],
-  [
-   12746,
-   209
-  ],
-  [
-   12955,
-   209
-  ],
-  [
-   13164,
-   209
-  ],
-  [
-   13373,
-   209
-  ],
-  [
-   13582,
-   209
-  ],
-  [
-   13791,
-   209
-  ],
-  [
-   14000,
-   209
-  ],
-  [
-   14209,
-   209
-  ],
-  [
-   14418,
-   209
-  ],
-  [
-   14627,
-   209
-  ],
-  [
-   14836,
-   209
-  ],
-  [
-   15045,
-   209
-  ],
-  [
-   15254,
-   209
-  ],
-  [
-   15463,
-   209
-  ],
-  [
-   15672,
-   209
-  ],
-  [
-   15881,
-   209
-  ],
-  [
-   16090,
-   209
-  ],
-  [
-   16299,
-   209
-  ],
-  [
-   16508,
-   209
-  ],
-  [
-   16717,
-   209
   ]
  ],
  "vbr_header_fields": {
   "VBRI/Version": "1",
   "VBRI/Delay": "0",
   "VBRI/Quality": "100",
-  "VBRI/Byte Count": "16926",
-  "VBRI/Frame Count": "81",
-  "VBRI/TOC Entries": "41",
+  "VBRI/Byte Count": "7104",
+  "VBRI/Frame Count": "34",
+  "VBRI/TOC Entries": "34",
   "VBRI/TOC Scale": "1",
   "VBRI/TOC Entry Size": "2 bytes",
-  "VBRI/Frames Per TOC Entry": "2",
+  "VBRI/Frames Per TOC Entry": "1",
   "VBRX/Version": "1",
   "VBRX/Length": "56 bytes",
-  "VBRX/Sample Count": "90201 samples",
+  "VBRX/Sample Count": "36561 samples",
   "VBRX/Quality": "60",
   "VBRX": "VBRX",
   "VBRX/LAME Tag/Encoder": "LAMEX4.1",
   "VBRX/LAME Tag/Encoder Delay": "1057 samples",
-  "VBRX/LAME Tag/Encoder Padding": "922 samples",
-  "VBRX/LAME Tag/Tag CRC": "0x1302"
+  "VBRX/LAME Tag/Encoder Padding": "670 samples",
+  "VBRX/LAME Tag/Tag CRC": "0x647A"
  },
  "vbr_findings": [],
  "findings": [
@@ -361,40 +173,40 @@
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
-  "Statistics/Channel Modes/Joint stereo": "80 frames (100.0%)",
-  "Statistics/Stereo Coding": "80 frames",
-  "Statistics/Stereo Coding/Left/right stereo": "18 frames (22.5%)",
-  "Statistics/Stereo Coding/Mid/side stereo": "62 frames (77.5%)",
-  "Statistics/Joint Stereo Modes": "80 frames",
-  "Statistics/Joint Stereo Modes/Left/right stereo": "18 frames (22.5%)",
-  "Statistics/Joint Stereo Modes/Mid/side stereo": "62 frames (77.5%)",
-  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
-  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
-  "Statistics/Block Usage": "160 granules",
-  "Statistics/Block Usage/Long": "148 granules (92.5%)",
-  "Statistics/Block Usage/Start": "4 granules (2.5%)",
-  "Statistics/Block Usage/Short": "4 granules (2.5%)",
-  "Statistics/Block Usage/Stop": "4 granules (2.5%)",
-  "Statistics/Block Sizes": "160 granules",
-  "Statistics/Block Sizes/Long, start and stop": "156 granules (97.5%)",
-  "Statistics/Block Sizes/Short": "4 granules (2.5%)",
-  "Statistics/Global Gain/Channel 0/Minimum": "138",
+  "Statistics/Channel Modes/Joint stereo": "33 frames (100.0%)",
+  "Statistics/Stereo Coding": "33 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "8 frames (24.2%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "25 frames (75.8%)",
+  "Statistics/Joint Stereo Modes": "33 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "8 frames (24.2%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "25 frames (75.8%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "1 frame of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "32 frames of 209 bytes",
+  "Statistics/Block Usage": "66 granules",
+  "Statistics/Block Usage/Long": "54 granules (81.8%)",
+  "Statistics/Block Usage/Start": "4 granules (6.1%)",
+  "Statistics/Block Usage/Short": "4 granules (6.1%)",
+  "Statistics/Block Usage/Stop": "4 granules (6.1%)",
+  "Statistics/Block Sizes": "66 granules",
+  "Statistics/Block Sizes/Long, start and stop": "62 granules (93.9%)",
+  "Statistics/Block Sizes/Short": "4 granules (6.1%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "178",
   "Statistics/Global Gain/Channel 0/Maximum": "210",
-  "Statistics/Global Gain/Channel 1/Minimum": "128",
+  "Statistics/Global Gain/Channel 1/Minimum": "175",
   "Statistics/Global Gain/Channel 1/Maximum": "210",
   "Statistics/Channel Bit Share/Lowest": "46.5 %",
-  "Statistics/Channel Bit Share/Overall": "54.7 %",
+  "Statistics/Channel Bit Share/Overall": "54.9 %",
   "Statistics/Channel Bit Share/Highest": "63.7 %",
-  "Statistics/Ancillary Data": "2486 bytes",
-  "Statistics/Ancillary Data/Share": "14.9 %",
-  "Statistics/Ancillary Data/Data Rate": "9.5 kbps",
+  "Statistics/Ancillary Data": "1140 bytes",
+  "Statistics/Ancillary Data/Share": "16.5 %",
+  "Statistics/Ancillary Data/Data Rate": "10.6 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "13 bytes",
   "Statistics/Ancillary Data/Largest Amount": "188 bytes",
   "Statistics/UsesPadding": "true",
   "Statistics/UsesScfsi": "false",
   "Statistics/UsesScalefactorScaling": "true",
-  "Statistics/Scalefactor Scaling": "52.5 %",
-  "Statistics/Average Main Data Begin": "52.4 bytes",
+  "Statistics/Scalefactor Scaling": "53.0 %",
+  "Statistics/Average Main Data Begin": "47.1 bytes",
   "Statistics/Maximum Main Data Begin": "64 bytes"
  },
  "detected_encoder": {

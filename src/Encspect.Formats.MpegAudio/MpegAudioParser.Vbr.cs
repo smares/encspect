@@ -433,11 +433,9 @@ public sealed partial class MpegAudioParser
     {
         VbrHeader vbr = header.Vbr;
         Node tagNode = header.TagNode;
-        if (vbr.IsVbri && vbr.IsVbrxValid && vbr.LameEncoder.StartsWith("LAMEX", StringComparison.Ordinal))
+        if (vbr.IsVbri && vbr.IsVbrxValid && LameName(vbr.LameEncoder) is { } lameX && lameX.StartsWith("LAME-X", StringComparison.Ordinal))
         {
-            // LAME-X (Poikosoft) writes a VBRI header with a VBRX header, its own version after "LAMEX" in the nine bytes.
-            string version = vbr.LameEncoder[5..].TrimEnd('\0', ' ');
-            return Encoder(version.Length > 0 ? $"LAME-X {version}" : "LAME-X", "High", [Evidence(tagNode, "VBRI header with a VBRX header whose encoder string is \"" + vbr.LameEncoder.TrimEnd('\0', ' ') + "\""), .. context.AncillaryEvidence]);
+            return Encoder(lameX, "High", [Evidence(tagNode, "VBRI header with a VBRX header whose encoder string is \"" + vbr.LameEncoder.TrimEnd('\0', ' ') + "\""), .. context.AncillaryEvidence]);
         }
 
         if (vbr.IsVbri)
@@ -718,7 +716,13 @@ public sealed partial class MpegAudioParser
     // "LAME3.88 (beta)" as "LAME 3.88 (beta)" where the version is not one LameRelease reads.
     private static string? LameName(string text)
     {
-        text = text.TrimEnd(' ');
+        text = text.TrimEnd(' ', '\0');
+        if (text.Length > 5 && text.StartsWith("LAMEX", StringComparison.Ordinal) && char.IsAsciiDigit(text[5]))
+        {
+            // LAME-X (Poikosoft) writes its own version after "LAMEX" in the LAME tag's nine bytes.
+            return $"LAME-X {text[5..]}";
+        }
+
         if (LameRelease.Parse(text) is { } release)
         {
             return release.Name;

@@ -8,7 +8,7 @@ tests/fixtures/mpeg-audio/vbr.
 LAME-X writes a VBRX header after the VBRI seek table of every mp3PRO stream it encodes, not into plain MP3 (which gets LAME's Xing or Info
 header with the LAME tag). Each encode is of a generated source (a sum of tones and noise from a seeded generator; its SHA-256 is in the
 provenance file) whose length is odd where the VBRX header's exact sample count should show it. The patched files start from the
-committed encode external-lamex-mp3pro-cbr64-stereo.mp3 and, where a field changes, recompute the header's CRC-16 so that only the named
+committed encode external-lamex-mp3pro-cbr64-brief.mp3 (about 30 frames) and, where a field changes, recompute the header's CRC-16 so that only the named
 check fails; --crafted-only writes them without the encoder.
 
 What the encodes show (docs/formats/mpeg-audio.md, "The VBRX header"): the LAME block is a LAME tag laid out as LAME's, the header's CRC-16 is the
@@ -36,7 +36,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ENCODES_OUT = ROOT / "tests" / "fixtures" / "mpeg-audio" / "mp3pro"
 CRAFTED_OUT = ROOT / "tests" / "fixtures" / "mpeg-audio" / "vbr"
 PREFIX = "external-lamex-mp3pro-"
-BASE = "cbr64-stereo"
+PLAIN_PREFIX = "external-lamex-mp3-"
+BASE = "cbr64-brief"
 VBRI_OFFSET = 36
 VBRI_FIXED = 26
 
@@ -46,6 +47,7 @@ SOURCES = {
     "mo44": (88201, 1, 44100),
     "st48": (96000, 2, 48000),
     "st44-short": (1000, 2, 44100),
+    "st44-brief": (34561, 2, 44100),
 }
 ENCODES = {
     "cbr64-stereo": ("st44", ["-b64"], "an odd source length (88,201) at 44.1 kHz stereo, constant bit rate 64 kbit/s: the VBRX header's exact count is odd"),
@@ -53,7 +55,13 @@ ENCODES = {
     "cbr32-mono": ("mo44", ["-b32"], "mono input: the sample count is per channel"),
     "vbr-v2-mono": ("mo44", ["-V2"], "mono, variable bit rate"),
     "cbr64-48k": ("st48", ["-b64"], "a 48 kHz source of an even length: the core is 24 kHz and the padding 1,055 samples"),
+    "cbr64-brief": ("st44-brief", ["-b64"], "an odd source length (34,561) of about 30 frames: the file the crafted vbrx-* fixtures are made from, so that their goldens stay small"),
     "cbr64-short": ("st44-short", ["-b64"], "a source of 1,000 samples, shorter than two frames of the core"),
+}
+
+# Plain MP3 (no --mp3pro): LAME-X writes a Xing or Info header with the LAME tag, no VBRX header.
+PLAIN = {
+    "cbr128-brief": ("st44-brief", ["-b128"], "plain MP3 without --mp3pro: an Info header with a LAME tag whose encoder string is \"LAMEX4.1\" and no VBRI or VBRX header"),
 }
 
 # The patched files: name -> (what it breaks, the function that patches the committed encode's bytes).
@@ -91,6 +99,15 @@ def vbrx_offset(data):
     entries = struct.unpack(">H", data[VBRI_OFFSET + 18 : VBRI_OFFSET + 20])[0]
     size = struct.unpack(">H", data[VBRI_OFFSET + 22 : VBRI_OFFSET + 24])[0]
     return VBRI_OFFSET + VBRI_FIXED + entries * size
+
+
+def sample_count(data):
+    return struct.unpack(">Q", data[vbrx_offset(data) + 8 : vbrx_offset(data) + 16])[0]
+
+
+def padding_of(data):
+    block = vbrx_offset(data) + 20
+    return ((data[block + 22] & 15) << 8) | data[block + 23]
 
 
 def patched(data, **fields):
@@ -146,9 +163,9 @@ CRAFTED = {
     "vbrx-length-invalid": ("A VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56; the CRC-16 is recomputed.", lambda d: patched(d, length=60)),
     "vbrx-sample-count-zero": ("A VBRX header that gives a source sample count of 0; the CRC-16 is recomputed.", lambda d: patched(d, samples=0)),
     "vbrx-sample-count-mismatch": ("A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed.",
-                                   lambda d: patched(d, samples=88201 + 2000)),
-    "vbrx-gapless-unusual": ("A VBRX header with a delay of 1,000 and a padding of 979 samples (the sum the frames need, but outside the delay of 1,057 its specification documents); the CRC-16 is recomputed.",
-                             lambda d: patched(d, delay=1000, padding=979)),
+                                   lambda d: patched(d, samples=sample_count(d) + 2000)),
+    "vbrx-gapless-unusual": ("A VBRX header with a delay of 1,000 and a padding 57 samples more than the encode's (the sum the frames need, but outside the delay of 1,057 its specification documents); the CRC-16 is recomputed.",
+                             lambda d: patched(d, delay=1000, padding=padding_of(d) + 57)),
     "vbrx-truncated": ("A VBRX header that starts 64 bytes into a first frame of 104 bytes (a seek table of one entry), so the frame ends 40 bytes into it.", cut_by_frame_end),
 }
 
@@ -163,7 +180,7 @@ def analyzer_report(analyzer, path):
 
 def manifest_of(path, data, analyzer, description, tool):
     packets = external.ffprobe_packets(path)
-    frames = pro.frames_of(data)
+    frames = pro.frames_of(data) if data[1] & 0xFE == 0xF2 else [(0, packets[0][0])] + [tuple(p) for p in packets]
     audio = frames[1:]
     assert len(frames) == len(packets) + 1
     infos = []
@@ -173,9 +190,10 @@ def manifest_of(path, data, analyzer, description, tool):
         infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
     statistics = stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos))
     raw = int.from_bytes(data[audio[0][0] : audio[0][0] + 4], "big")
-    rate = [22050, 24000, 16000][(raw >> 10) & 3]
+    mpeg1 = (raw >> 19) & 3 == 3
+    rate = ([44100, 48000, 32000] if mpeg1 else [22050, 24000, 16000])[(raw >> 10) & 3]
     mode = ["Stereo", "Joint stereo", "Dual channel", "Mono"][(raw >> 6) & 3]
-    encoder = {"tool": tool, "info_frame": True, "version": "2", "layer": 3, "sample_rate": rate, "channel_mode": mode, "protected": not (raw >> 16) & 1,
+    encoder = {"tool": tool, "info_frame": True, "version": "1" if mpeg1 else "2", "layer": 3, "sample_rate": rate, "channel_mode": mode, "protected": not (raw >> 16) & 1,
                "emphasis": "None"}
     bitrates = {coding.bitrate for coding in infos}
     if len(bitrates) == 1:
@@ -185,6 +203,9 @@ def manifest_of(path, data, analyzer, description, tool):
     stream = report["streams"][0]
     frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
     fields = {}
+    if not any(c["name"] == "VBRI" for c in frame["children"]):
+        fields["Xing"] = next(c["value"] for c in frame["children"] if c["name"] == "Xing")
+        fields["LAME Tag/Encoder"] = next(c for c in frame["children"] if c["name"] == "LAME Tag")["value"]
     for header in ("VBRI", "VBRX"):
         node = next((c for c in frame["children"] if c["name"] == header), None)
         if node is None:
@@ -262,6 +283,18 @@ def main():
                 "reproducible": True,
             })
             print(stem, len(data), manifest["findings"])
+    if not crafted_only:
+        for name, (source, settings, why) in PLAIN.items():
+            if names and name not in names and PLAIN_PREFIX + name not in names:
+                continue
+            wav = source_wave(source, work)
+            stem = PLAIN_PREFIX + name
+            path = ENCODES_OUT / f"{stem}.mp3"
+            subprocess.run([str(binary), "-S", *settings, str(wav), str(path)], check=True, capture_output=True)
+            data = path.read_bytes()
+            description = f"An encode of LAME-X 4.1.1 ({' '.join(settings)}) of {SOURCES[source][0]:,} samples per channel, stereo at 44.1 kHz: {why}."
+            write_json(ENCODES_OUT / f"{stem}.expected.json", manifest_of(path, data, analyzer, description, "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box"))
+            print(stem, len(data))
     base = (ENCODES_OUT / f"{PREFIX}{BASE}.mp3").read_bytes()
     for name, (why, make) in CRAFTED.items():
         if names and name not in names:
