@@ -1,0 +1,399 @@
+{
+ "description": "A VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-stereo.mp3 by make_vbrx_fixtures.py.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "patched from external-lamex-mp3pro-cbr64-stereo.mp3",
+  "info_frame": true,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   209
+  ],
+  [
+   625,
+   209
+  ],
+  [
+   834,
+   209
+  ],
+  [
+   1043,
+   209
+  ],
+  [
+   1252,
+   209
+  ],
+  [
+   1461,
+   209
+  ],
+  [
+   1670,
+   209
+  ],
+  [
+   1879,
+   209
+  ],
+  [
+   2088,
+   209
+  ],
+  [
+   2297,
+   209
+  ],
+  [
+   2506,
+   209
+  ],
+  [
+   2715,
+   209
+  ],
+  [
+   2924,
+   209
+  ],
+  [
+   3133,
+   209
+  ],
+  [
+   3342,
+   209
+  ],
+  [
+   3551,
+   209
+  ],
+  [
+   3760,
+   209
+  ],
+  [
+   3969,
+   209
+  ],
+  [
+   4178,
+   209
+  ],
+  [
+   4387,
+   209
+  ],
+  [
+   4596,
+   209
+  ],
+  [
+   4805,
+   209
+  ],
+  [
+   5014,
+   209
+  ],
+  [
+   5223,
+   209
+  ],
+  [
+   5432,
+   209
+  ],
+  [
+   5641,
+   209
+  ],
+  [
+   5850,
+   209
+  ],
+  [
+   6059,
+   209
+  ],
+  [
+   6268,
+   209
+  ],
+  [
+   6477,
+   209
+  ],
+  [
+   6686,
+   209
+  ],
+  [
+   6895,
+   209
+  ],
+  [
+   7104,
+   209
+  ],
+  [
+   7313,
+   209
+  ],
+  [
+   7522,
+   209
+  ],
+  [
+   7731,
+   209
+  ],
+  [
+   7940,
+   209
+  ],
+  [
+   8149,
+   209
+  ],
+  [
+   8358,
+   209
+  ],
+  [
+   8567,
+   209
+  ],
+  [
+   8776,
+   209
+  ],
+  [
+   8985,
+   209
+  ],
+  [
+   9194,
+   209
+  ],
+  [
+   9403,
+   209
+  ],
+  [
+   9612,
+   209
+  ],
+  [
+   9821,
+   209
+  ],
+  [
+   10030,
+   209
+  ],
+  [
+   10239,
+   209
+  ],
+  [
+   10448,
+   208
+  ],
+  [
+   10656,
+   209
+  ],
+  [
+   10865,
+   209
+  ],
+  [
+   11074,
+   209
+  ],
+  [
+   11283,
+   209
+  ],
+  [
+   11492,
+   209
+  ],
+  [
+   11701,
+   209
+  ],
+  [
+   11910,
+   209
+  ],
+  [
+   12119,
+   209
+  ],
+  [
+   12328,
+   209
+  ],
+  [
+   12537,
+   209
+  ],
+  [
+   12746,
+   209
+  ],
+  [
+   12955,
+   209
+  ],
+  [
+   13164,
+   209
+  ],
+  [
+   13373,
+   209
+  ],
+  [
+   13582,
+   209
+  ],
+  [
+   13791,
+   209
+  ],
+  [
+   14000,
+   209
+  ],
+  [
+   14209,
+   209
+  ],
+  [
+   14418,
+   209
+  ],
+  [
+   14627,
+   209
+  ],
+  [
+   14836,
+   209
+  ],
+  [
+   15045,
+   209
+  ],
+  [
+   15254,
+   209
+  ],
+  [
+   15463,
+   209
+  ],
+  [
+   15672,
+   209
+  ],
+  [
+   15881,
+   209
+  ],
+  [
+   16090,
+   209
+  ],
+  [
+   16299,
+   209
+  ],
+  [
+   16508,
+   209
+  ],
+  [
+   16717,
+   209
+  ]
+ ],
+ "vbr_header_fields": {
+  "VBRI/Version": "1",
+  "VBRI/Delay": "0",
+  "VBRI/Quality": "100",
+  "VBRI/Byte Count": "16926",
+  "VBRI/Frame Count": "81",
+  "VBRI/TOC Entries": "41",
+  "VBRI/TOC Scale": "1",
+  "VBRI/TOC Entry Size": "2 bytes",
+  "VBRI/Frames Per TOC Entry": "2",
+  "VBRX/Version": "1",
+  "VBRX/Length": "60",
+  "VBRX": "VBRX"
+ },
+ "vbr_findings": [],
+ "findings": [
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.vbrx-length-invalid"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "80 frames (100.0%)",
+  "Statistics/Stereo Coding": "80 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "18 frames (22.5%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "62 frames (77.5%)",
+  "Statistics/Joint Stereo Modes": "80 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "18 frames (22.5%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "62 frames (77.5%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "2 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "78 frames of 209 bytes",
+  "Statistics/Block Usage": "160 granules",
+  "Statistics/Block Usage/Long": "148 granules (92.5%)",
+  "Statistics/Block Usage/Start": "4 granules (2.5%)",
+  "Statistics/Block Usage/Short": "4 granules (2.5%)",
+  "Statistics/Block Usage/Stop": "4 granules (2.5%)",
+  "Statistics/Block Sizes": "160 granules",
+  "Statistics/Block Sizes/Long, start and stop": "156 granules (97.5%)",
+  "Statistics/Block Sizes/Short": "4 granules (2.5%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "138",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Global Gain/Channel 1/Minimum": "128",
+  "Statistics/Global Gain/Channel 1/Maximum": "210",
+  "Statistics/Channel Bit Share/Lowest": "46.5 %",
+  "Statistics/Channel Bit Share/Overall": "54.7 %",
+  "Statistics/Channel Bit Share/Highest": "63.7 %",
+  "Statistics/Ancillary Data": "2486 bytes",
+  "Statistics/Ancillary Data/Share": "14.9 %",
+  "Statistics/Ancillary Data/Data Rate": "9.5 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "13 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "188 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "52.5 %",
+  "Statistics/Average Main Data Begin": "52.4 bytes",
+  "Statistics/Maximum Main Data Begin": "64 bytes"
+ },
+ "detected_encoder": {
+  "name": "Fraunhofer mp3PRO encoder",
+  "confidence": "High"
+ },
+ "enhancement": "mp3PRO"
+}

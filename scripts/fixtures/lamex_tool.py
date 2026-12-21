@@ -22,7 +22,7 @@ COMMIT = "c1ece112060e0c2bcf6432d5598eb3bae0d1931b"
 TREE_SHA256 = "1b8b358a1c9310fd4519a963a9c328662c31f49ad88cb6d6b76a9f3f08f333b6"
 # The binary built on Ubuntu 26.04 with gcc as it is (BINARY below); a build elsewhere may differ in bytes.
 BINARY = "frontend/lame"
-BINARY_SHA256 = ""
+BINARY_SHA256 = "c9c6e8e0254ee47272dc5cef34fbef98cb655a7a03cccc6cc0c13cff79118c46"
 
 
 def cache_directory():
@@ -59,7 +59,11 @@ def build():
         raise SystemExit(f"{REPOSITORY} tag {TAG} is commit {commit}, expected {COMMIT}")
     if tree_digest(source) != TREE_SHA256:
         raise SystemExit(f"{REPOSITORY} tag {TAG} holds a tree with digest {tree_digest(source)}, expected {TREE_SHA256}")
-    subprocess.run(["./configure", "--disable-shared", "--enable-static", "--disable-gtktest", "--disable-frontend-gtk"], cwd=source, check=True,
-                   capture_output=True)
+    # The checkout carries no executable bits; --disable-decoder because the configure script would otherwise ask for libmpg123.
+    for script in ("configure", "config.guess", "config.sub", "install-sh", "depcomp", "missing", "compile", "ltmain.sh"):
+        if (source / script).exists():
+            (source / script).chmod(0o755)
+    subprocess.run(["./configure", "--disable-shared", "--enable-static", "--disable-gtktest", "--disable-frontend-gtk", "--disable-decoder"],
+                   cwd=source, check=True, capture_output=True)
     subprocess.run(["make", "-j4"], cwd=source, check=True, capture_output=True)
     return binary

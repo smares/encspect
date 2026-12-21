@@ -1,0 +1,95 @@
+{
+ "description": "An encode of LAME-X 4.1.1 (--mp3pro -b64) of 1,000 samples per channel, 2 channels at 44100 Hz: a source of 1,000 samples, shorter than two frames of the core. A VBRI header and a VBRX header in the first frame.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box",
+  "info_frame": true,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "protected": false,
+  "emphasis": "None",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   209
+  ],
+  [
+   625,
+   209
+  ],
+  [
+   834,
+   209
+  ]
+ ],
+ "vbr_header_fields": {
+  "VBRI/Version": "1",
+  "VBRI/Delay": "0",
+  "VBRI/Quality": "100",
+  "VBRI/Byte Count": "1043",
+  "VBRI/Frame Count": "5",
+  "VBRI/TOC Entries": "5",
+  "VBRI/TOC Scale": "1",
+  "VBRI/TOC Entry Size": "2 bytes",
+  "VBRI/Frames Per TOC Entry": "1",
+  "VBRX/Version": "1",
+  "VBRX/Length": "56",
+  "VBRX/Sample Count": "1000",
+  "VBRX/Quality": "60",
+  "VBRX": "VBRX",
+  "VBRX/LAME Tag/Encoder": "LAMEX4.1",
+  "VBRX/LAME Tag/Encoder Delay": "1057",
+  "VBRX/LAME Tag/Encoder Padding": "747",
+  "VBRX/LAME Tag/Tag CRC": "18463"
+ },
+ "vbr_findings": [],
+ "findings": [],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "4 frames (100.0%)",
+  "Statistics/Stereo Coding": "4 frames",
+  "Statistics/Stereo Coding/Mid/side stereo": "4 frames (100.0%)",
+  "Statistics/Joint Stereo Modes": "4 frames",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "4 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "1 frame of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "3 frames of 209 bytes",
+  "Statistics/Block Usage": "8 granules",
+  "Statistics/Block Usage/Long": "2 granules (25.0%)",
+  "Statistics/Block Usage/Start": "2 granules (25.0%)",
+  "Statistics/Block Usage/Short": "2 granules (25.0%)",
+  "Statistics/Block Usage/Stop": "2 granules (25.0%)",
+  "Statistics/Block Sizes": "8 granules",
+  "Statistics/Block Sizes/Long, start and stop": "6 granules (75.0%)",
+  "Statistics/Block Sizes/Short": "2 granules (25.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "174",
+  "Statistics/Global Gain/Channel 0/Maximum": "210",
+  "Statistics/Global Gain/Channel 1/Minimum": "168",
+  "Statistics/Global Gain/Channel 1/Maximum": "210",
+  "Statistics/Channel Bit Share/Lowest": "51.1 %",
+  "Statistics/Channel Bit Share/Overall": "55.9 %",
+  "Statistics/Channel Bit Share/Highest": "63.7 %",
+  "Statistics/Ancillary Data": "297 bytes",
+  "Statistics/Ancillary Data/Share": "35.6 %",
+  "Statistics/Ancillary Data/Data Rate": "22.7 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "13 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "188 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "25.0 %",
+  "Statistics/Average Main Data Begin": "20.5 bytes",
+  "Statistics/Maximum Main Data Begin": "47 bytes"
+ },
+ "detected_encoder": {
+  "name": "LAME-X 4.1",
+  "confidence": "High"
+ }
+}

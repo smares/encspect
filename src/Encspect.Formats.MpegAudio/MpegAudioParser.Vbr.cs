@@ -433,6 +433,13 @@ public sealed partial class MpegAudioParser
     {
         VbrHeader vbr = header.Vbr;
         Node tagNode = header.TagNode;
+        if (vbr.IsVbri && vbr.IsVbrxValid && vbr.LameEncoder.StartsWith("LAMEX", StringComparison.Ordinal))
+        {
+            // LAME-X (Poikosoft) writes a VBRI header with a VBRX header, its own version after "LAMEX" in the nine bytes.
+            string version = vbr.LameEncoder[5..].TrimEnd('\0', ' ');
+            return Encoder(version.Length > 0 ? $"LAME-X {version}" : "LAME-X", "High", [Evidence(tagNode, "VBRI header with a VBRX header whose encoder string is \"" + vbr.LameEncoder.TrimEnd('\0', ' ') + "\""), .. context.AncillaryEvidence]);
+        }
+
         if (vbr.IsVbri)
         {
             string name = context.Enhancement switch

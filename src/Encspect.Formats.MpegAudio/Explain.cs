@@ -227,6 +227,8 @@ internal static class Explain
     public const string VbrxLength = "The extension's size, which is 56 bytes in version 1.";
     public const string VbrxSamples = "The exact number of sample frames per channel the encoder was given, at the source's full sample rate, odd counts included.";
     public const string VbrxQuality = "The value of the LAME tag's quality field, reported as stored.";
+    public const string VbrxExactSamples = "The source's length in samples per channel at full rate, as the VBRX header states it exactly, where the frames only give whole frames.";
+    public const string VbrxExactDuration = "The playing time of the exact source length at full rate, which is twice the core's sample rate in an mp3PRO stream.";
     public const string VbriToc = "The seek table: the bytes each stretch of frames takes, in order.";
     public const string VbriTocEntry = "The bytes one stretch of frames takes, already multiplied by the scale.";
 

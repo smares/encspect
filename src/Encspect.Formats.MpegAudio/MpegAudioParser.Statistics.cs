@@ -252,7 +252,7 @@ public sealed partial class MpegAudioParser
                 counts.Add("Counted Bytes", from, span, NodeValue.Integer(frame.Length + covered.Bytes), Explain.CountedBytes);
             }
 
-            if (header.HasLameTag)
+            if (header.HasLameTag && (!header.HasVbrx || VbrxConsistent(header, covered)))
             {
                 Node gapless = node.Add(new Node("Gapless", from, span, scope) { Description = Explain.Gapless, Topic = Topics.GaplessPlayback });
                 if (lameGapless is null)
@@ -268,6 +268,13 @@ public sealed partial class MpegAudioParser
                 {
                     gapless.Add("Sample Count", from, span, NodeValue.Integer(count), Explain.GaplessSamples);
                     gapless.Add("Duration", from, span, Duration(count * (Clock / frame.Parsed.SampleRate)), Explain.GaplessDuration);
+                }
+
+                if (header.HasVbrx)
+                {
+                    long exact = (long)Math.Min(header.VbrxSamples, long.MaxValue);
+                    gapless.Add("Exact Sample Count", from, span, NodeValue.Integer(exact, "samples"), Explain.VbrxExactSamples);
+                    gapless.Add("Exact Duration", from, span, Duration(exact * (Clock / (frame.Parsed.SampleRate * 2L))), Explain.VbrxExactDuration);
                 }
             }
         }
@@ -292,7 +299,7 @@ public sealed partial class MpegAudioParser
 
         // The LAME tag's delay and padding count from the frames after its own, so a count that
         // includes the header (LAME 3.94 beta 1 writes one) moves the end of the music by a frame.
-        if (header.HasLameTag && header.FrameCount is { } counted && counted == covered.Frames + 1 && covered.Frames > 0)
+        if (header.HasLameTag && !header.HasVbrx && header.FrameCount is { } counted && counted == covered.Frames + 1 && covered.Frames > 0)
         {
             int frameSamples = new MpegHeader(state.Build.Frames[covered.FirstFrame].Header).Samples;
             findings.Add(Severity.Warning, "mpeg-audio.vbr-frame-count-includes-header", node, count =>
@@ -307,12 +314,35 @@ public sealed partial class MpegAudioParser
         }
 
         long samples = covered.Samples;
-        if (header.HasLameTag && header.EncoderDelay + header.EncoderPadding > samples)
+        if (header.IsVbrxValid)
+        {
+            if (!VbrxConsistent(header, covered))
+            {
+                long stored = (long)Math.Min(header.VbrxSamples, long.MaxValue);
+                int delay = header.EncoderDelay;
+                int padding = header.EncoderPadding;
+                findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-mismatch", node, count =>
+                    $"The VBRX header of {Frames(count)} gives {Number(stored)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+            }
+            else if (header.EncoderDelay != 1057 || header.EncoderPadding < 529)
+            {
+                int delay = header.EncoderDelay;
+                int padding = header.EncoderPadding;
+                findings.Add(Severity.Info, "mpeg-audio.vbrx-gapless-unusual", node, count =>
+                    $"The VBRX header of {Frames(count)} gives a delay of {Number(delay)} and a padding of {Number(padding)}, where its specification documents a delay of 1057 and a padding of at least 529; the values are used as stored. The first at {state.Findings.At(position)}.");
+            }
+        }
+
+        if (header.HasLameTag && !header.HasVbrx && header.EncoderDelay + header.EncoderPadding > samples)
         {
             findings.Add(Severity.Warning, "mpeg-audio.gapless-exceeds-stream", node, count =>
                 $"The LAME tag of {Frames(count)} gives an encoder delay and padding of {Counts.Of(header.EncoderDelay + header.EncoderPadding, "sample", "samples")}, more than the {Number(samples)} of the stream after it; the first at {state.Findings.At(position)}.");
         }
     }
+
+    // VBRX: half the source samples, rounded up, plus delay and padding make the samples of the frames after the header (the core's, 576 per frame).
+    private static bool VbrxConsistent(VbrHeader header, Coverage covered) =>
+        header.IsVbrxValid && covered.Frames > 0 && (long)((header.VbrxSamples / 2) + (header.VbrxSamples & 1)) + header.EncoderDelay + header.EncoderPadding == covered.Samples;
 
     // Whether the stream after a VBR header holds less than the header claims: its last frame is
     // truncated, or the counts are more than the frames and bytes there.
