@@ -20,6 +20,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private int[] _output = [];
     private byte[] _bytes = [];
     private bool _isIncomplete;
+    private long _outOfRange;
+    private Node? _firstOutOfRange;
+    private string _firstWhere = "";
 
     public FrameDecoder(DecodeContext context, StreamInfoBlock info, MappedBytes configuration)
     {
@@ -122,6 +125,11 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         Combine(header, narrow, wide, stride, n);
+        if (header.BitsPerSample < 32)
+        {
+            ConfineToDepth(header.BitsPerSample, n, channels, frame);
+        }
+
         var block = new PcmBlock(frame.FirstSample, n, channels, n, _output.AsSpan(0, channels * n));
         _sink ??= _context.DeclareOutput(new PcmFormat(_info.SampleRate, channels, _info.BitsPerSample, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
         _sink.Write(block);
@@ -236,6 +244,52 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
+    // The decoded samples must lie within the stream's bit depth (RFC 9639, section 9.2); an encoder that does not keep to it (libFLAC 1.2.1's fixed predictors
+    // over loud audio is one) leaves bits above the depth, which the MD5 does not cover. The low bits are the audio the encoder was given, so they are written,
+    // sign-extended, and the samples that differed are counted for one finding. The scan is one OR over the output of the frame, so a stream that keeps to its
+    // depth pays no more than that and its work needs no charge of its own.
+    private void ConfineToDepth(int bits, int n, int channels, in CodedFrame frame)
+    {
+        Span<int> output = _output.AsSpan(0, channels * n);
+        int shift = 32 - bits;
+        if (!AnyOutsideDepth(output, shift))
+        {
+            return;
+        }
+
+        for (int c = 0; c < channels; c++)
+        {
+            Span<int> channel = output.Slice(c * n, n);
+            for (int i = 0; i < n; i++)
+            {
+                int confined = (channel[i] << shift) >> shift;
+                if (confined == channel[i])
+                {
+                    continue;
+                }
+
+                channel[i] = confined;
+                if (_outOfRange++ == 0)
+                {
+                    _firstOutOfRange = FrameNode(frame);
+                    _firstWhere = $"at sample position {frame.FirstSample + i} of channel {c + 1}";
+                }
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static bool AnyOutsideDepth(ReadOnlySpan<int> samples, int shift)
+    {
+        int differs = 0;
+        foreach (int v in samples)
+        {
+            differs |= v ^ ((v << shift) >> shift);
+        }
+
+        return differs != 0;
+    }
+
     // Undoes the channel assignment and writes the planar output (RFC 9639, section 9.2.3 for the side channel's extra bit).
     // Compiled optimized at the first call and not tiered (docs/development.md, "Hot loops and tiering").
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -282,6 +336,13 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
+        if (_outOfRange > 0)
+        {
+            _context.AddFinding(Severity.Warning, "flac.sample-out-of-range",
+                $"{Counts.Of(_outOfRange, "decoded sample", "decoded samples")} outside the {_info.BitsPerSample} bits per sample that STREAMINFO states; the first is {_firstWhere}, in the frame this finding points to. The decoder writes the low {_info.BitsPerSample} bits, sign-extended, which are what the MD5 covers.",
+                _firstOutOfRange, (int)Math.Min(_outOfRange, int.MaxValue));
+        }
+
         if (!end.IsComplete || _isIncomplete || StreamInfoBlock.IsMd5Unknown(_configuration.Span))
         {
             return [];
