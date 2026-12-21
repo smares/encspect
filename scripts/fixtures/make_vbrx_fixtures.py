@@ -62,6 +62,7 @@ ENCODES = {
 # Plain MP3 (no --mp3pro): LAME-X writes a Xing or Info header with the LAME tag, no VBRX header.
 PLAIN = {
     "cbr128-brief": ("st44-brief", ["-b128"], "plain MP3 without --mp3pro: an Info header with a LAME tag whose encoder string is \"LAMEX4.1\" and no VBRI or VBRX header"),
+    "vbr-v2-brief": ("st44-brief", ["-V2"], "plain MP3 without --mp3pro, variable bit rate: a Xing header with a LAME tag whose encoder string is \"LAMEX4.1\" and no VBRI or VBRX header"),
 }
 
 # The patched files: name -> (what it breaks, the function that patches the committed encode's bytes).
@@ -237,6 +238,26 @@ def manifest_of(path, data, analyzer, description, tool):
     return manifest
 
 
+def provenance(description, settings, source, wav, data, stem):
+    frames, channels, rate = SOURCES[source]
+    return {
+        "description": description,
+        "encoder": {
+            "tool": "LAME-X (LAME eXtended 4.1), Poikosoft's fork of LAME, LGPL, built from its Autotools sources and run as a black box (only --help was read)",
+            "repository": lamex_tool.REPOSITORY,
+            "tag": lamex_tool.TAG,
+            "commit": lamex_tool.COMMIT,
+            "source_tree_sha256": lamex_tool.TREE_SHA256,
+            "binary_sha256": lamex_tool.BINARY_SHA256,
+            "command": ["lame", "-S", *settings, "<source>.wav", f"{stem}.mp3"],
+        },
+        "input": {"name": f"{source}.wav", "frames": frames, "channels": channels, "rate": rate, "sha256": hashlib.sha256(wav.read_bytes()).hexdigest(),
+                  "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"},
+        "file": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
+        "reproducible": True,
+    }
+
+
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
@@ -268,22 +289,7 @@ def main():
                            f"at {rate} Hz: {why}. A VBRI header and a VBRX header in the first frame.")
             manifest = manifest_of(path, data, analyzer, description, "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box")
             write_json(ENCODES_OUT / f"{stem}.expected.json", manifest)
-            write_json(ENCODES_OUT / f"{stem}.provenance.json", {
-                "description": description,
-                "encoder": {
-                    "tool": "LAME-X (LAME eXtended 4.1), Poikosoft's fork of LAME, LGPL, built from its Autotools sources and run as a black box (only --help was read)",
-                    "repository": lamex_tool.REPOSITORY,
-                    "tag": lamex_tool.TAG,
-                    "commit": lamex_tool.COMMIT,
-                    "source_tree_sha256": lamex_tool.TREE_SHA256,
-                    "binary_sha256": lamex_tool.BINARY_SHA256,
-                    "command": ["lame", "-S", "--mp3pro", *settings, "<source>.wav", f"{stem}.mp3"],
-                },
-                "input": {"name": f"{source}.wav", "frames": frames, "channels": channels, "rate": rate, "sha256": hashlib.sha256(wav.read_bytes()).hexdigest(),
-                          "generator": "source_wave() in make_vbrx_fixtures.py: tones at 440 Hz (+110 Hz per channel) and 3 kHz with seeded noise"},
-                "file": {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
-                "reproducible": True,
-            })
+            write_json(ENCODES_OUT / f"{stem}.provenance.json", provenance(description, ["--mp3pro", *settings], source, wav, data, stem))
             print(stem, len(data), manifest["findings"])
     if not crafted_only:
         for name, (source, settings, why) in PLAIN.items():
@@ -291,11 +297,12 @@ def main():
                 continue
             wav = source_wave(source, work)
             stem = PLAIN_PREFIX + name
-            path = ENCODES_OUT / f"{stem}.mp3"
+            path = CRAFTED_OUT / f"{stem}.mp3"
             subprocess.run([str(binary), "-S", *settings, str(wav), str(path)], check=True, capture_output=True)
             data = path.read_bytes()
             description = f"An encode of LAME-X 4.1.1 ({' '.join(settings)}) of {SOURCES[source][0]:,} samples per channel, stereo at 44.1 kHz: {why}."
-            write_json(ENCODES_OUT / f"{stem}.expected.json", manifest_of(path, data, analyzer, description, "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box"))
+            write_json(CRAFTED_OUT / f"{stem}.expected.json", manifest_of(path, data, analyzer, description, "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box"))
+            write_json(CRAFTED_OUT / f"{stem}.provenance.json", provenance(description, settings, source, wav, data, stem))
             print(stem, len(data))
     base = (ENCODES_OUT / f"{PREFIX}{BASE}.mp3").read_bytes()
     for name, (why, make) in CRAFTED.items():
