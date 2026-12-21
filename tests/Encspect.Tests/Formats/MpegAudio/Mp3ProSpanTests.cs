@@ -44,6 +44,7 @@ public class Mp3ProSpanTests
         ["element-crc-fails"] = new(80, 0, None, [40], None, None, false, 0, 40),
         ["core-crc-fails"] = new(84, 0, None, None, [78], None, false, 0, 78),
         ["core-crc-fails-far-from-frequency-coded"] = new(80, 0, None, None, [40], None, false, 0, 40),
+        ["level-out-of-range-first-channel"] = new(80, 0, [18], None, None, None, false, 0, 18),
         ["before-header"] = new(80, 0, None, None, None, None, true, 0, 0),
         ["cut-mid-stream"] = new(80, 43, None, None, None, [0, 1], true, 0, 0),
         ["damaged-headers"] = new(80, 0, [38], None, None, None, false, 0, 38),

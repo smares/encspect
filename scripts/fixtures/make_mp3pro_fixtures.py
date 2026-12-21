@@ -178,6 +178,9 @@ FIXTURES = [
     dict(name="second-channel-failed", edits=[
         (22, "the first bit of the second channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 56, True)),
     ], codes=["envelope-out-of-range"]),
+    dict(name="level-out-of-range-first-channel", edits=[
+        (18, "the first bit of the first channel's envelope data flipped, the CRC recomputed", lambda d, e: flip(d, e, 35, True)),
+    ], codes=["envelope-out-of-range"]),
     dict(name="before-header", edits=[
         (0, "the header flag of the element cleared", lambda d, e: d.__setitem__(e["positions"][0], d[e["positions"][0]] & ~0x20)),
     ], codes=["before-header"]),
@@ -494,6 +497,10 @@ def make_synthetic():
                   "frame 38's header has its stop band one step lower than the source's and frame 76 carries the source's header again, so the replicated range changes at both frames. Musicmatch 10 and the decoder agree within 1 LSB there "
                   "(the first frame with new tables keeps the old tables' generation in its first six slots and adds only the rising half of the new prediction).",
                   None))
+    cases.append(("stop-band-down-later-leading-border", ["frame 38: the header's stop band one step lower, after a frame 37 whose last border leaves slots to the next frame, so that the frame's leading border is at slot 4; the source's header again in frame 76"],
+                  "frame 38's header has its stop band one step lower than the source's and its leading border at slot 4 (the frame before it ends after its last slot), and frame 76 carries the source's header again. "
+                  "A decoder whose first six slots from the border are the new tables' alone (the low band copy from the new layout plus the rising half of the new prediction) agrees with Musicmatch 10 within 1 LSB there.",
+                  "mpeg-audio.mp3pro-border-mismatch"))
     for stem, own, text, code in cases:
         name = PREFIX + stem
         data = (OUT / f"{name}.mp3").read_bytes()
