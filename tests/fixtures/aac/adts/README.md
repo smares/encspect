@@ -285,7 +285,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](sbr-data-invalid.expected.json), [report](sbr-data-invalid.report.json), [decode golden](sbr-data-invalid.decode.json).
 - [`sbr-enhancements.aac`](sbr-enhancements.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.
-  - Alongside: [manifest](sbr-enhancements.expected.json).
+  - Alongside: [manifest](sbr-enhancements.expected.json), [report](sbr-enhancements.report.json), [decode golden](sbr-enhancements.decode.json).
 - [`sbr-first-and-last-invalid.aac`](sbr-first-and-last-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: the first and the last frame are lost, and the frames between them are decoded with the header the first carries.
   - Alongside: [manifest](sbr-first-and-last-invalid.expected.json), [report](sbr-first-and-last-invalid.report.json), [decode golden](sbr-first-and-last-invalid.decode.json).
