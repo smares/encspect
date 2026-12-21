@@ -752,6 +752,7 @@ Every code follows the plan's severity rules: a stored checksum that differs is 
 | --- | --- | --- | --- |
 | `flac.md5-mismatch` | Warning | the STREAMINFO MD5 field | the decoded audio's MD5 differs from the stored one |
 | `flac.sample-out-of-range` | Warning | the frame of the first such sample | decoded samples leave the STREAMINFO bit depth (RFC 9639, section 5); once per stream with a count; the low bits are written, sign-extended, and nothing is withheld |
+| `alac.sample-out-of-range` | Warning | the frame of the first such sample | decoded samples leave the magic cookie's bit depth; once per stream with a count; the low bits are written, sign-extended |
 | `monkeys-audio.frame-crc-mismatch` | Warning | the frame's CRC field | the frame's decoded audio does not have its stored CRC; once per stream with a count |
 | `monkeys-audio.frame-checksum-mismatch` | Warning | the frame | the frame's decoded audio does not have its stored 30-bit checksum (a file before 3.93 without the CRC flag); once per stream with a count |
 | `monkeys-audio.md5-mismatch` | Warning | the descriptor's MD5 field | the parser's MD5 over the coded data differs (3.98 and later, where the descriptor exists); the message says that the MD5 cannot tell where the damage is, and that the frame CRCs, compared with `--verify`, can |

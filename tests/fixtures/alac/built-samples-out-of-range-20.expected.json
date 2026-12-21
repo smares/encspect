@@ -1,0 +1,262 @@
+{
+ "container": "mp4",
+ "length": 2741,
+ "description": "A 20-bit channel pair with no mixing, whose two channels each hold four samples beyond the depth.",
+ "input": {
+  "channels": 2,
+  "bits": 20,
+  "rate": 48000,
+  "samples": 2000,
+  "width": 4,
+  "left_shift": 12,
+  "decoders": [
+   "ffmpeg"
+  ],
+  "channel_md5": [
+   "6af05f310bf4098136884998ef3752ae",
+   "bdd79977865806f55eb8a395af4a91bb"
+  ]
+ },
+ "cookie": {
+  "length": 24,
+  "format_atom": null,
+  "config_atom": null,
+  "layout": null,
+  "terminator": null,
+  "extra": 0,
+  "config_at": 0,
+  "complete": true,
+  "frame_length": 4096,
+  "version": 0,
+  "bit_depth": 20,
+  "pb": 40,
+  "mb": 10,
+  "kb": 14,
+  "channels": 2,
+  "max_run": 255,
+  "max_frame_bytes": 2152,
+  "average_bitrate": 0,
+  "rate": 48000
+ },
+ "frames": [
+  {
+   "offset": 589,
+   "size": 2152,
+   "status": "ok",
+   "samples": 2000,
+   "walked": 2152,
+   "channels": 2,
+   "element_count": 2,
+   "elements": [
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 0,
+     "end": 17206,
+     "instance": 0,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 2000,
+     "mix_bits": 2,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1166,
+        -755,
+        -9,
+        37,
+        16,
+        86,
+        43,
+        25
+       ],
+       "zero_runs": 2,
+       "long_codes": 87,
+       "residual_end": 10072
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 4,
+       "coefficients": [
+        1099,
+        -651,
+        -43,
+        117
+       ],
+       "zero_runs": 30,
+       "long_codes": 67,
+       "residual_end": 17206
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 17206,
+     "end": 17209
+    }
+   ]
+  }
+ ],
+ "frame_count": 1,
+ "statistics": {
+  "frames": 1,
+  "partial_frames": 1,
+  "uncompressed_frames": 0,
+  "unreadable_frames": 0,
+  "elements": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "compressed": 1,
+  "uncompressed": 0,
+  "pairs": 1,
+  "pair_codings": [
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "channels": 2,
+  "types": [
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "orders": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "shifts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "weights": [
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0
+  ],
+  "bytes_shifted": [
+   1,
+   0,
+   0
+  ],
+  "zero_runs": 32,
+  "long_codes": 154,
+  "fill_bytes": 0,
+  "data_stream_bytes": 0
+ },
+ "findings": [],
+ "stream_infos": [
+  {
+   "codec": "Apple Lossless",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 2000,
+   "duration": 0.041666666666666664,
+   "bits_per_sample": 20,
+   "average_bitrate": 413.184,
+   "is_vbr": false,
+   "layout": [
+    "front left",
+    "front right"
+   ],
+   "units": 1,
+   "pair_codes": [
+    [
+     0
+    ]
+   ],
+   "element_codes": [
+    [
+     0
+    ]
+   ]
+  }
+ ],
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": []
+  }
+ }
+}
