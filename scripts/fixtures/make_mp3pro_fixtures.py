@@ -472,7 +472,28 @@ def make_before_header():
         write("derived-musicmatch10-mp3pro-44k-" + case["name"], bytes(data), manifest)
 
 
+def make_synthetic():
+    """The manifest of the one stream that is not derived with this script's bit edits: `unbuildable-header-then-previous`, the first 50 frames of a private generator's rewrite of Nero's file in which every
+    element is written afresh (levels of the source, no time-coded envelopes), frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band 47, frame 38's header has its stop band
+    set to 15 (a range of 39 bands, which cannot be built) and frame 39 carries the source's header again. The file is committed as it is; only its manifest is written here."""
+    name = PREFIX + "unbuildable-header-then-previous"
+    data = (OUT / f"{name}.mp3").read_bytes()
+    frames = pro.frames_of(data)
+    change = ["every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
+              "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47",
+              "frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built",
+              "frame 39: the source's header again"]
+    description = ("The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has a stop band whose range cannot be built, "
+                   "frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 writes the block's bands from the frame after the unbuildable header; "
+                   "the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).")
+    result = manifest(data, frames, description, change, "mpeg-audio.mp3pro-header-invalid", ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
+                      note="Not an encoder's output: the source's levels rewritten into new elements by a private generator.")
+    result["derived"]["from"] = "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"
+    write(name, data, result)
+
+
 def main():
+    make_synthetic()
     make_musicmatch()
     make_before_header()
     for fixture in FIXTURES:

@@ -141,4 +141,28 @@ public class Mp3ProDamagedStateTests
         double narrow = Output(false).Sum(v => v * v);
         Assert.True(wide > 100 * Math.Max(narrow, 1e-9), $"wide {wide}, narrow {narrow}");
     }
+
+    [Fact]
+    public void The_blocks_above_the_top_band_are_written_after_an_unbuildable_header_followed_by_the_previous_one()
+    {
+        // Frame 38's header cannot be built, frame 39 carries the previous header again and frames 39 to 45 carry a block on bands 50 to 53 (17.2 to 18.6 kHz), above the range's top band 47.
+        float[][] samples = Decode(Load(Prefix + "unbuildable-header-then-previous.mp3"), 50);
+        double Level(int frame, double hz)
+        {
+            double re = 0, im = 0;
+            for (int i = 0; i < Frame; i++)
+            {
+                double v = samples[0][(frame * Frame) + i] * 32768.0;
+                double angle = 2 * Math.PI * hz * i / 44100.0;
+                re += v * Math.Cos(angle);
+                im += v * Math.Sin(angle);
+            }
+
+            return Math.Sqrt((re * re) + (im * im)) / Frame;
+        }
+
+        double above = Enumerable.Range(0, 8).Max(k => Level(44, 17200 + (k * 200)));
+        double before = Enumerable.Range(0, 8).Max(k => Level(36, 17200 + (k * 200)));
+        Assert.True(above > 20 * Math.Max(before, 0.01), $"above the top band: {above:F2} in frame 44, {before:F2} before the damage");
+    }
 }
