@@ -1,11 +1,12 @@
 {
- "description": "The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
+ "description": "The first 50 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has a stop band whose range cannot be built, frame 39 carries the source's header again, and frames 39 to 45 carry a slot-coded block on bands 50 to 53, above the range's top band. Musicmatch 10 writes the block's bands from the frame after the unbuildable header; the decoder writes them too (the replicated range stays unbuilt until a header rebuilds it).",
  "crosscheck": false,
  "derived": {
   "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
   "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
-  "note": "Not an encoder's output: the source's levels rewritten into new elements by a private generator.",
+  "note": "Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.",
   "changes": [
+   "remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
    "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
    "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47",
    "frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built",
