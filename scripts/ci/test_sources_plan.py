@@ -262,7 +262,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
 
     def test_one_faac_tag_is_the_only_tag_asked_for(self):
-        tag = self.by_kind["tag"][0]
+        tag = next(item for item in self.by_kind["tag"] if item["name"].startswith("faac-"))
         repository, _, ref = tag["address"].partition(" refs/tags/")
         calls, code, _, _ = self.run_main([tag])
         self.assertEqual(calls, {"download": [], "tree": [], "tag": [(tag["name"], repository)], "member": []})

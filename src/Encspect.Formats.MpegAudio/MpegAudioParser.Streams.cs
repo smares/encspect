@@ -140,6 +140,18 @@ public sealed partial class MpegAudioParser
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(regions.Select(r => r.Writer).FirstOrDefault(w => w is not null));
         (IReadOnlyList<Speaker> layout, int multilingual) = Layout(state, start, end, header);
         (List<Series> series, List<CategorySeries> categories) = Series(state, start, end, audio, regions, hasTwoChannels, hasJointStereo);
+        long vbrxStored = 0;
+        long vbrxFailed = 0;
+        for (int i = start; i < end; i++)
+        {
+            state.CheckCancellation(i - start);
+            if (frames[i].IsVbrHeader && ReadVbrHeader(state.Build, frames[i]) is { IsVbrxReadable: true } vbrx)
+            {
+                vbrxStored++;
+                vbrxFailed += vbrx.IsTagCrcValid ? 0 : 1;
+            }
+        }
+
         bool isMp3Pro = pro is { IsMp3Pro: true };
         if (isMp3Pro)
         {
@@ -168,7 +180,7 @@ public sealed partial class MpegAudioParser
             Series = series,
             CategorySeries = categories,
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
-                ? session.Finish(Checksums(pro, crcsStored, crcsChecked, crcsFailed))
+                ? session.Finish(Checksums(pro, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed))
                 : null,
         };
     }
@@ -374,10 +386,23 @@ public sealed partial class MpegAudioParser
         return (series, categories);
     }
 
-    // The checksums the stream states: the frames' CRC-16 and, for an mp3PRO stream, the elements' 7-bit CRC.
-    private static ChecksumTally[] Checksums(Mp3ProScan? pro, long stored, long checkedCount, long failed)
+    // The checksums the stream states: the frames' CRC-16, for an mp3PRO stream the elements' 7-bit CRC and a VBRX header's CRC-16 over the bytes of its frame before it.
+    private static ChecksumTally[] Checksums(Mp3ProScan? pro, long stored, long checkedCount, long failed, long vbrxStored, long vbrxFailed)
     {
-        var frameCrc = new ChecksumTally { Name = FrameCrc, Covers = ChecksumCoverage.Header, Stored = stored, Checked = checkedCount, Failed = failed };
-        return pro is null ? [frameCrc] : [frameCrc, new ChecksumTally { Name = SbrCrc, Covers = ChecksumCoverage.CodedData, Stored = pro.Tally.CrcStored, Checked = pro.Tally.CrcStored, Failed = pro.Tally.CrcFailed }];
+        var tallies = new List<ChecksumTally>
+        {
+            new() { Name = FrameCrc, Covers = ChecksumCoverage.Header, Stored = stored, Checked = checkedCount, Failed = failed },
+        };
+        if (pro is not null)
+        {
+            tallies.Add(new ChecksumTally { Name = SbrCrc, Covers = ChecksumCoverage.CodedData, Stored = pro.Tally.CrcStored, Checked = pro.Tally.CrcStored, Failed = pro.Tally.CrcFailed });
+        }
+
+        if (vbrxStored > 0)
+        {
+            tallies.Add(new ChecksumTally { Name = VbrxCrc, Covers = ChecksumCoverage.Header, Stored = vbrxStored, Checked = vbrxStored, Failed = vbrxFailed });
+        }
+
+        return [.. tallies];
     }
 }

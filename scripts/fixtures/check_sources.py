@@ -6,7 +6,7 @@ the same file serves its pinned bytes is a warning, not a problem: the Wayback M
 it lists (BladeEnc 0.92.0, 2026-11-08), and the file is still at hand. So is any address whose server answers with an error (HTTP 5xx) while
 an address other than a Wayback Machine capture serves the pinned bytes: an outage of the original site (id3.org answered 500 for every page, 2026-11-28) is not a moved or
 changed file, as a 404 or another SHA-256 would be, and those stay problems. A file that no address serves is always a problem. FAAC's releases are pinned by
-the commits of their tags (faac_tool.py), which it asks the repositories that serve them for (both, but for 3.0, which the old one lacks), Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), and Xiph's libvorbis releases by the commits of their tags (xiph_tool.py).
+the commits of their tags (faac_tool.py), which it asks the repositories that serve them for (both, but for 3.0, which the old one lacks), Apple's ALAC source by its commit (alac_tool.py), lossyWAV for POSIX by its commit (lossywav_tool.py), r8brain-free-src by its commit (r8brain_tool.py), the Helix A1 fork by its commit (helix_tool.py), Xiph's libvorbis releases by the commits of their tags (xiph_tool.py) and LAME-X 4.1.1 by the commit of its tag (lamex_tool.py).
 
 Usage: python3 scripts/fixtures/check_sources.py [--list | --only FILE]
   --list       prints every (name, SHA-256, address, kind) as sorted JSON, without downloading; the LAME svn trees
@@ -52,6 +52,7 @@ import fhg_tool
 import flac_tool
 import gogo_tool
 import hz8_mp3_tool
+import lamex_tool
 import msaudio_tool
 import oxideav_mp3_tool
 import third_decoders_oxideav
@@ -212,6 +213,7 @@ def entries():
             yield "tag", faac_tag, f"commit:{commit}", f"{repository} refs/tags/{faac_tag}"
     for tag, commit in xiph_tool.TAGS.values():
         yield "tag", tag, f"commit:{commit}", f"{xiph_tool.REPOSITORY} refs/tags/{tag}"
+    yield "tag", lamex_tool.TAG, f"commit:{lamex_tool.COMMIT}", f"{lamex_tool.REPOSITORY} refs/tags/{lamex_tool.TAG}"
     yield "commit", alac_tool.NAME, f"commit:{alac_tool.COMMIT}", f"{alac_tool.REPOSITORY} {alac_tool.COMMIT}"
     yield "commit", libxaac_tool.NAME, f"commit:{libxaac_tool.COMMIT}", f"{libxaac_tool.REPOSITORY} {libxaac_tool.COMMIT}"
     yield "commit", helix_tool.A1_NAME, f"commit:{helix_tool.A1_COMMIT}", f"{helix_tool.A1_REPOSITORY} {helix_tool.A1_COMMIT}"
@@ -377,6 +379,13 @@ def main():
     for problem in xiph_tool.tag_problems(xiph_wanted):
         problems += 1
         print(problem)
+    # LAME-X, which writes the VBRX fixtures, is pinned by the commit of its tag the same way.
+    lamex_address = f"{lamex_tool.REPOSITORY} refs/tags/{lamex_tool.TAG}"
+    if wanted_entry(lamex_tool.TAG, f"commit:{lamex_tool.COMMIT}", lamex_address):
+        checked += 1
+        for problem in lamex_tool.tag_problems({lamex_address}):
+            problems += 1
+            print(problem)
     # Apple's ALAC source is pinned by one commit, which the repository must still serve.
     alac_address = f"{alac_tool.REPOSITORY} {alac_tool.COMMIT}"
     if wanted_entry(alac_tool.NAME, f"commit:{alac_tool.COMMIT}", alac_address):
