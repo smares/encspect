@@ -30,6 +30,12 @@
       "severity": "Warning",
       "count": 1,
       "message": "The MD5 of the decoded audio is 78e640275dc1fdd5ba58e5d6eac88e36, but STREAMINFO stores 6339e0d8d1e5dc3bc3b480ecfe393edb: the audio differs from what the encoder read."
+    },
+    {
+      "code": "flac.sample-out-of-range",
+      "severity": "Warning",
+      "count": 1799,
+      "message": "1799 decoded samples outside the 16 bits per sample that STREAMINFO states; the first is at sample position 4354 of channel 1, in the frame this finding points to. The decoder writes the low 16 bits, sign-extended, which are what the MD5 covers."
     }
   ]
 }
