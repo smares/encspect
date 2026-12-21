@@ -482,6 +482,7 @@ def make_synthetic():
     below 0 and no header follows. The files are committed as the private generator wrote them (encspect-private, notes/mp3pro-spec-compare) and cannot be rebuilt by this script; only their manifests are written here."""
     common = ["remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
               "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)"]
+    WITH_BLOCKS = ("unbuildable-header-then-previous", "level-out-of-range-then-blocks")
     blocks = "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47"
     cases = [
         ("unbuildable-header-then-previous", ["frame 38: the header's stop band set to 15, a range of 39 bands, which cannot be built", "frame 39: the source's header again"],
@@ -506,7 +507,7 @@ def make_synthetic():
         data = (OUT / f"{name}.mp3").read_bytes()
         frames = pro.frames_of(data)
         description = (f"The first {len(frames)} frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: " + text)
-        result = manifest(data, frames, description, common + ([blocks] if code else []) + own, code, ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
+        result = manifest(data, frames, description, common + ([blocks] if stem in WITH_BLOCKS else []) + own, code, ["mpeg-audio.mp3pro"], True, has_tag=False, encoder_extra={"bitrate": 160},
                           note="Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.")
         result["derived"]["from"] = "sample-kit/external-nero-rom-mp3pro-cbr64.mp3"
         write(name, data, result)

@@ -8,7 +8,6 @@
   "changes": [
    "remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
    "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
-   "frames 39 to 45: a slot-coded block on bands 50 to 53, above the replicated range's top band 47",
    "frame 38: the header's stop band one step lower, after a frame 37 whose last border leaves slots to the next frame, so that the frame's leading border is at slot 4; the source's header again in frame 76"
   ]
  },
