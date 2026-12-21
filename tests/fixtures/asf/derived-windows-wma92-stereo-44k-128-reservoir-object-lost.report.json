@@ -3473,7 +3473,7 @@
                 {
                   "name": "Windows Media Audio 2",
                   "kind": "Stream",
-                  "value": "58 frames",
+                  "value": "59 frames",
                   "offset": 1641,
                   "length": 47842,
                   "children": [
@@ -3526,7 +3526,7 @@
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "58 frames, 2.705 s",
+                      "value": "59 frames, 2.705 s",
                       "offset": 1641,
                       "length": 47842,
                       "children": [
@@ -3538,7 +3538,7 @@
                         },
                         {
                           "name": "Frames",
-                          "value": 58,
+                          "value": 59,
                           "offset": 1641,
                           "length": 47842
                         },
@@ -3638,7 +3638,7 @@
                             },
                             {
                               "name": "32 to 63 kbps",
-                              "value": "27 frames (46.6%)",
+                              "value": "28 frames (47.5%)",
                               "offset": 1641,
                               "length": 47842
                             },
@@ -3650,19 +3650,19 @@
                             },
                             {
                               "name": "96 to 127 kbps",
-                              "value": "4 frames (6.9%)",
+                              "value": "4 frames (6.8%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "128 to 159 kbps",
-                              "value": "5 frames (8.6%)",
+                              "value": "5 frames (8.5%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "160 to 191 kbps",
-                              "value": "8 frames (13.8%)",
+                              "value": "8 frames (13.6%)",
                               "offset": 1641,
                               "length": 47842
                             },
@@ -3674,7 +3674,7 @@
                             },
                             {
                               "name": "224 to 255 kbps",
-                              "value": "4 frames (6.9%)",
+                              "value": "4 frames (6.8%)",
                               "offset": 1641,
                               "length": 47842
                             },
@@ -3706,7 +3706,7 @@
                         },
                         {
                           "name": "Frames per Superframe",
-                          "value": 10,
+                          "value": 11,
                           "offset": 1641,
                           "length": 47842
                         },
@@ -3763,7 +3763,7 @@
                         },
                         {
                           "name": "Blocks",
-                          "value": 182,
+                          "value": 183,
                           "offset": 1641,
                           "length": 47842
                         },
@@ -3776,31 +3776,31 @@
                           "children": [
                             {
                               "name": "2048 samples",
-                              "value": "30 blocks (16.5%)",
+                              "value": "31 blocks (16.9%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "1024 samples",
-                              "value": "28 blocks (15.4%)",
+                              "value": "28 blocks (15.3%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "512 samples",
-                              "value": "24 blocks (13.2%)",
+                              "value": "24 blocks (13.1%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "256 samples",
-                              "value": "28 blocks (15.4%)",
+                              "value": "28 blocks (15.3%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "128 samples",
-                              "value": "72 blocks (39.6%)",
+                              "value": "72 blocks (39.3%)",
                               "offset": 1641,
                               "length": 47842
                             }
@@ -3808,26 +3808,26 @@
                         },
                         {
                           "name": "Mid/Side Blocks",
-                          "value": "23 blocks (12.6%)",
+                          "value": "24 blocks (13.1%)",
                           "offset": 1641,
                           "length": 47842
                         },
                         {
                           "name": "Stereo Coding",
-                          "value": 58,
+                          "value": 59,
                           "unit": "frames",
                           "offset": 1641,
                           "length": 47842,
                           "children": [
                             {
                               "name": "Left/right stereo",
-                              "value": "39 frames (67.2%)",
+                              "value": "39 frames (66.1%)",
                               "offset": 1641,
                               "length": 47842
                             },
                             {
                               "name": "Mid/side stereo",
-                              "value": "19 frames (32.8%)",
+                              "value": "20 frames (33.9%)",
                               "offset": 1641,
                               "length": 47842
                             }
@@ -3859,13 +3859,13 @@
                         },
                         {
                           "name": "Non-Zero Coefficients",
-                          "value": 39165,
+                          "value": 39411,
                           "offset": 1641,
                           "length": 47842
                         },
                         {
                           "name": "Escape-Coded Coefficients",
-                          "value": 1958,
+                          "value": 1985,
                           "offset": 1641,
                           "length": 47842
                         },
@@ -4103,7 +4103,7 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "10 frames",
+                          "value": "11 frames",
                           "offset": 13667,
                           "length": 5945,
                           "children": [
@@ -4212,6 +4212,14 @@
                               "length": 1075,
                               "bitOffset": 6,
                               "bitLength": 8590
+                            },
+                            {
+                              "name": "Frame Data",
+                              "value": "1 block",
+                              "offset": 19214,
+                              "length": 305,
+                              "bitOffset": 4,
+                              "bitLength": 2436
                             },
                             {
                               "name": "Bit Reservoir",
@@ -4698,7 +4706,7 @@
                     },
                     {
                       "name": "Frames",
-                      "value": "58 frames",
+                      "value": "59 frames",
                       "offset": 1641,
                       "length": 47842,
                       "children": [
@@ -11810,6 +11818,96 @@
                                   "length": 66,
                                   "bitOffset": 3,
                                   "bitLength": 521
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "kind": "Frame",
+                          "value": "1 block, 2436 bits",
+                          "offset": 19214,
+                          "length": 305,
+                          "children": [
+                            {
+                              "name": "Block",
+                              "value": "2048 samples, mid/side",
+                              "offset": 19214,
+                              "length": 305,
+                              "children": [
+                                {
+                                  "name": "Next Block Size",
+                                  "value": 2048,
+                                  "unit": "samples",
+                                  "offset": 19214,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Uses Mid/Side Stereo",
+                                  "value": true,
+                                  "offset": 19214,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Channel 1 Coded",
+                                  "value": true,
+                                  "offset": 19215,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Channel 2 Coded",
+                                  "value": true,
+                                  "offset": 19215,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Total Gain",
+                                  "value": 85,
+                                  "offset": 19215,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 7
+                                },
+                                {
+                                  "name": "Exponents (channel 1)",
+                                  "value": "scale factor codes",
+                                  "offset": 19216,
+                                  "length": 15,
+                                  "bitOffset": 1,
+                                  "bitLength": 116
+                                },
+                                {
+                                  "name": "Exponents (channel 2)",
+                                  "value": "scale factor codes",
+                                  "offset": 19230,
+                                  "length": 16,
+                                  "bitOffset": 5,
+                                  "bitLength": 116
+                                },
+                                {
+                                  "name": "Coefficients (channel 1)",
+                                  "value": "112 non-zero, last at 425",
+                                  "offset": 19245,
+                                  "length": 131,
+                                  "bitOffset": 1,
+                                  "bitLength": 1040
+                                },
+                                {
+                                  "name": "Coefficients (channel 2)",
+                                  "value": "134 non-zero, last at 268",
+                                  "offset": 19375,
+                                  "length": 144,
+                                  "bitOffset": 1,
+                                  "bitLength": 1151
                                 }
                               ]
                             }
@@ -21350,6 +21448,7 @@
               16964,
               17181,
               18140,
+              19214,
               20654,
               22539,
               22791,
@@ -21410,6 +21509,7 @@
               37.273974609375,
               165.28886718750002,
               184.97021484375,
+              52.4548828125,
               324.8068359375,
               43.389404296875,
               37.51083984375,
@@ -21459,8 +21559,8 @@
             ],
             "values": [
               120.6,
-              122.8,
-              106.8
+              122.7,
+              103.2
             ]
           },
           {
@@ -21545,6 +21645,7 @@
               18140,
               18140,
               18140,
+              19214,
               20654,
               20654,
               20654,
@@ -21725,6 +21826,7 @@
               15848,
               15762,
               6503,
+              4587,
               13867,
               12403,
               16021,
@@ -21929,6 +22031,7 @@
               18140,
               18140,
               18140,
+              19214,
               20654,
               20654,
               20654,
@@ -22110,6 +22213,7 @@
               96,
               98,
               83,
+              85,
               72,
               71,
               72,
@@ -22312,6 +22416,7 @@
               18140,
               18140,
               18140,
+              19214,
               20654,
               20654,
               20654,
@@ -22492,6 +22597,7 @@
               0.8,
               0.7,
               2,
+              11,
               1.8,
               2.9,
               33.1,
@@ -22654,10 +22760,10 @@
               },
               {
                 "name": "Mid/side stereo",
-                "count": 19
+                "count": 20
               }
             ],
-            "total": 58,
+            "total": 59,
             "xSeries": "Bitrate",
             "runs": [
               [
@@ -22690,7 +22796,15 @@
               ],
               [
                 0,
-                8
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                6
               ],
               [
                 1,
@@ -22753,7 +22867,7 @@
             "categories": [
               {
                 "name": "2048 samples",
-                "count": 30
+                "count": 31
               },
               {
                 "name": "1024 samples",
@@ -22772,7 +22886,7 @@
                 "count": 72
               }
             ],
-            "total": 182,
+            "total": 183,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -22836,6 +22950,10 @@
                 1
               ],
               [
+                1,
+                1
+              ],
+              [
                 7,
                 1
               ],
@@ -23103,6 +23221,10 @@
               ],
               [
                 2,
+                1
+              ],
+              [
+                0,
                 1
               ],
               [
@@ -23373,10 +23495,10 @@
               },
               {
                 "name": "Without reused exponents",
-                "count": 182
+                "count": 183
               }
             ],
-            "total": 182,
+            "total": 183,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -23437,6 +23559,10 @@
               ],
               [
                 8,
+                1
+              ],
+              [
+                1,
                 1
               ],
               [
@@ -23519,7 +23645,7 @@
             "runs": [
               [
                 1,
-                182
+                183
               ]
             ]
           }
@@ -23564,7 +23690,7 @@
           1,
           7,
           4,
-          48
+          49
         ],
         "count": 2
       }
