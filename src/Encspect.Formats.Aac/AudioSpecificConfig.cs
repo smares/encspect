@@ -140,6 +140,16 @@ internal static class AudioSpecificConfig
             state.Ps = false;
             state.ExtensionSampleRate = null;
         }
+
+        // 1.6.5 defines SBR at the core's rate (downsampled) or twice it; an extension rate below the core's has no decoding, so the stream is read as plain AAC at the core's rate.
+        if (state.Sbr == true && type != 39 && state.ExtensionSampleRate is { } extensionRate && extensionRate > 0 && state.SampleRate > 0 && extensionRate < state.SampleRate)
+        {
+            report(Severity.Warning, "aac.sbr-extension-rate-below-core",
+                $"The extension sample rate of {extensionRate} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
+            state.Sbr = false;
+            state.Ps = false;
+            state.ExtensionSampleRate = null;
+        }
     }
 
     private static void BackwardCompatibleSignaling(BitFields f, Node node, State state, Action<Severity, string, string, Node> report)

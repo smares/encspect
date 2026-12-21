@@ -853,6 +853,19 @@ def mp4_fixtures():
                                                                                                   extension_rate=22050), 22050, 2,
         units, "HE-AAC", 22050, 2, "Stereo", {k.replace("ADTS", "MP4/mdat/Track 1 Samples/AAC"): v for k, v in sbr_fields("ADTS", 12, 3, False).items()}, [],
         {"label": "LC AAC", "channels": 2, "rate": 22050}, ffprobe_profile="HE-AAC"))
+    units = [b for b, _ in sbr_units(12, "stereo")]
+    out.append(mp4_fixture(
+        "sbr-extension-rate-below-core", "HE-AAC signaled hierarchically over a core of 22050 Hz with an extension rate of 11025 Hz, below the core's, which 14496-3 1.6.5 does not provide for: the "
+        "configuration is reported and the stream is read as AAC LC at 22050 Hz with no band replication, so the SBR data in its fill elements is signaled absent.",
+        asc(2, 22050, 2, sbr=True, signaling="hierarchical", extension_rate=11025), 22050, 2,
+        units, "AAC LC", 22050, 2, "Stereo", {}, [["aac.sbr-extension-rate-below-core", "extension sample rate of 11025 Hz is below the core's 22050 Hz"],
+                                                 ["aac.sbr-signaled-absent", "signals SBR absent"]],
+        {"label": "LC AAC", "channels": 2, "rate": 22050}, ffprobe_profile="HE-AAC"))
+    below = out[-1][2]["crosscheck"]
+    below["faad"] = None
+    below["skip"] = {"faad": "faad 2.11.2 takes the extension rate for the stream's rate (11025 Hz) and reads one raw data block of the file (observed as a black box).",
+                     "faad_trace": "faad 2.11.2 reads one raw data block of the file and traces none of its elements (observed as a black box).",
+                     "mediainfo": "MediaInfo 26.01 reads the configuration as SBR at the extension rate (format AAC LC SBR, 11025 Hz); the analyzer reads a stream with no band replication."}
     units = [b for b, _ in sbr_units(12, "mono", ps=("phase", 1, 4, 2), gain=135)]
     out.append(mp4_fixture(
         "ps-downsampled", "HE-AAC v2 signaled hierarchically (extension audio object type 29) over a mono core of 22050 Hz with an extension rate equal to the core's "
