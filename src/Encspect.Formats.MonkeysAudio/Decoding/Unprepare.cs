@@ -12,9 +12,6 @@ internal sealed class Unprepare
         Raw,
         PairFirst,
         PairSecond,
-
-        // The center and subwoofer channels of a file of six channels or more, which are plain samples that the SDK checks for 16 bits like a pair's.
-        RawChecked,
     }
 
     private readonly Kind[] _kinds;
@@ -48,8 +45,6 @@ internal sealed class Unprepare
                 }
                 else if (channels >= 6)
                 {
-                    _kinds[2] = Kind.RawChecked;
-                    _kinds[3] = Kind.RawChecked;
                     Pair(0);
                     Pair(4);
                     if (channels >= 8)
@@ -68,8 +63,8 @@ internal sealed class Unprepare
     public int BytesPerSample => _bits / 8;
 
     // Writes block i of a chunk: the samples of the channels, as signed values into the planar samples (channel c from c * stride), and as the bytes
-    // of the WAV data into bytes. values are the predictors' values of the channels. Throws InvalidDataException where a sample of 16 bits would
-    // not fit, as the SDK's decoder does.
+    // of the WAV data into bytes. values are the predictors' values of the channels. A sample that does not fit the depth is stored as it is, for the frame
+    // decoder to confine: the SDK's decoder stops at one of a 16-bit pair or of a center or subwoofer channel, and the bytes here are its low bits.
     public void Write(ReadOnlySpan<int> values, int i, int stride, Span<int> samples, Span<byte> bytes)
     {
         int width = _bits / 8;
@@ -90,40 +85,30 @@ internal sealed class Unprepare
                     break;
             }
 
-            if (_bits == 16 && _kinds[c] != Kind.Raw && (x < short.MinValue || x > short.MaxValue))
-            {
-                throw new InvalidDataException("A sample of the pair does not fit 16 bits");
-            }
-
-            int sample;
             switch (_bits)
             {
                 case 8:
                     bytes[at] = (byte)(x + 128);
-                    sample = (byte)(x + 128) - 128;
                     break;
                 case 16:
                     bytes[at] = (byte)x;
                     bytes[at + 1] = (byte)(x >> 8);
-                    sample = (short)x;
                     break;
                 case 24:
                     uint t = !_isPlain24 && x < 0 ? (uint)((x + 0x800000) | 0x800000) : (uint)x;
                     bytes[at] = (byte)t;
                     bytes[at + 1] = (byte)(t >> 8);
                     bytes[at + 2] = (byte)(t >> 16);
-                    sample = (int)(t << 8) >> 8;
                     break;
                 default:
                     bytes[at] = (byte)x;
                     bytes[at + 1] = (byte)(x >> 8);
                     bytes[at + 2] = (byte)(x >> 16);
                     bytes[at + 3] = (byte)(x >> 24);
-                    sample = x;
                     break;
             }
 
-            samples[(c * stride) + i] = sample;
+            samples[(c * stride) + i] = x;
             at += width;
         }
     }

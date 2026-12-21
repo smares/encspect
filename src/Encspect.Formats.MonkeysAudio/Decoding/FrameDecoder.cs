@@ -64,6 +64,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private float[] _floats = [];
     private long _checked;
     private long _failed;
+    private readonly OutOfRangeSamples _outOfRange = new();
 
     public FrameDecoder(DecodeContext context, ApeHeader header, long wordStart, long maxHeldSamples = DefaultMaxHeldSamples)
     {
@@ -194,7 +195,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (isRead && normal == stored)
         {
-            Release(frame.FirstSample, blocks);
+            Release(frame, blocks);
             return normal;
         }
 
@@ -213,7 +214,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (interim == stored)
         {
-            Release(frame.FirstSample, blocks);
+            Release(frame, blocks);
             return interim;
         }
 
@@ -224,7 +225,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _context.WithholdFromMeasurements(frame.FirstSample, blocks);
-        Release(frame.FirstSample, blocks);
+        Release(frame, blocks);
         return isRead ? normal : interim;
     }
 
@@ -247,7 +248,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
         catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
         {
-            Release(frame.FirstSample, _heldDone);
+            Release(frame, _heldDone);
             throw;
         }
 
@@ -256,7 +257,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample, blocks);
         }
 
-        Release(frame.FirstSample, blocks);
+        Release(frame, blocks);
         return computed;
     }
 
@@ -344,8 +345,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     }
 
     // Gives the first `blocks` held samples of each channel to the sink.
-    private void Release(long first, int blocks)
+    private void Release(in CodedFrame frame, int blocks)
     {
+        long first = frame.FirstSample;
+        if (!_isFloat && blocks > 0)
+        {
+            _outOfRange.Confine(_held, _heldStride, _channels, blocks, _bits, first, frame);
+        }
+
         for (int done = 0; done < blocks; done += Chunk)
         {
             int n = Math.Min(Chunk, blocks - done);
@@ -427,18 +434,20 @@ internal sealed class FrameDecoder : IFrameDecoder
             }
             else if (output == Output.Sink)
             {
-                WriteChunk(frame.FirstSample + done, n);
+                WriteChunk(frame, done, n);
             }
         }
 
         return Crc32.Finish(crc) >> 1;
     }
 
-    private void WriteChunk(long position, int n)
+    private void WriteChunk(in CodedFrame frame, int done, int n)
     {
+        long position = frame.FirstSample + done;
         IPcmSink sink = Sink();
         if (!_isFloat)
         {
+            _outOfRange.Confine(_samples, Chunk, _channels, n, _bits, position, frame);
             sink.Write(new PcmBlock(position, n, _channels, Chunk, _samples.AsSpan(0, ((_channels - 1) * Chunk) + n)));
             return;
         }
@@ -541,5 +550,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private int Predict(int channel, long a, long b) =>
         _narrow is not null ? _narrow[channel].Decompress(a, b) : _wide is not null ? _wide[channel].Decompress(a, b) : _legacy![channel].Decompress(a);
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => _checked == 0 ? [] : [new ChecksumResult(ChecksumNames.FrameCrc, _checked, _failed)];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(_context, "monkeys-audio.sample-out-of-range", _bits, "the header states", "frame");
+        return _checked == 0 ? [] : [new ChecksumResult(ChecksumNames.FrameCrc, _checked, _failed)];
+    }
 }

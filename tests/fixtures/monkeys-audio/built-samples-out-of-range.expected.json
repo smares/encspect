@@ -1,0 +1,127 @@
+{
+ "length": 12928,
+ "descriptor": {
+  "version": 3980,
+  "program": 0,
+  "descriptor_bytes": 52,
+  "header_bytes": 24,
+  "seek_table_bytes": 4,
+  "header_data_bytes": 0,
+  "frame_data_bytes": 12848,
+  "terminating_bytes": 0,
+  "md5": "2333fc14bc70e9f5ae6f913282900f60",
+  "md5_computed": "2333fc14bc70e9f5ae6f913282900f60"
+ },
+ "header": {
+  "level": 2000,
+  "flags": 42,
+  "blocks_per_frame": 294912,
+  "final_frame_blocks": 3000,
+  "total_frames": 1,
+  "bits_per_sample": 24,
+  "channels": 2,
+  "sample_rate": 44100
+ },
+ "seek_entries": 1,
+ "frames": [
+  {
+   "index": 0,
+   "offset": 80,
+   "length": 12848,
+   "samples": 3000,
+   "crc": "0x02A8FC13",
+   "special": null,
+   "start": 0,
+   "end": 12848
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": [
+    "front left",
+    "front right"
+   ],
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Mid/side stereo",
+   "samples": 3000,
+   "lost_samples": 0,
+   "duration": 0.06802721088435375,
+   "bits_per_sample": 24,
+   "average_bitrate": 1510.9248,
+   "encoder": "Monkey's Audio (file version 3.98)"
+  }
+ ],
+ "decoded_samples": 3000,
+ "pcm_samples": 3000,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [
+  {
+   "code": "monkeys-audio.sample-out-of-range",
+   "count": 8
+  }
+ ],
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 12928
+  }
+ ],
+ "encoder": {
+  "tool": "monkeys_audio_model.py, from the frames of a file mac wrote"
+ },
+ "findings": [],
+ "decoded_pcm_md5": "f83d01161395db4d9683bbf6e8fca2e2",
+ "crosscheck": {
+  "mac_verify": true
+ },
+ "description": "A stereo 24-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 24 bits, sign-extended. Its frame CRC, over the bytes the SDK writes (the low bytes of the values), holds.",
+ "mac_pcm_md5": "cdffca0bd8bc7c24a969f907a2bc6891"
+}

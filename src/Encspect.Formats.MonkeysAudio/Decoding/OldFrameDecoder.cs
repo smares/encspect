@@ -50,6 +50,7 @@ internal sealed class OldFrameDecoder : IFrameDecoder
     private byte[] _stream = [];
     private long _checked;
     private long _failed;
+    private readonly OutOfRangeSamples _outOfRange = new();
 
     public OldFrameDecoder(DecodeContext context, ApeHeader header, long wordStart, byte[] seekBits)
     {
@@ -214,7 +215,7 @@ internal sealed class OldFrameDecoder : IFrameDecoder
             _context.AddWork(checked(n * perSample));
             _context.CancellationToken.ThrowIfCancellationRequested();
             Unprepare(x, y, done, n);
-            WriteChunk(frame.FirstSample + done, n);
+            WriteChunk(frame, done, n);
         }
 
         _checked++;
@@ -312,45 +313,37 @@ internal sealed class OldFrameDecoder : IFrameDecoder
 
             int yv = y[start + i];
             int first = xv - (yv / 2);
-            int second;
-            switch (_bits)
+            if (_bits == 8)
             {
-                case 16:
-                    first = (short)first;
-                    second = (short)(first + yv);
-                    break;
-                case 8:
-                    first = (byte)(first + offset);
-                    second = (byte)(first + yv);
-                    break;
-                default:
-                    second = first + yv;
-                    break;
+                first += offset;
             }
 
+            // The SDK keeps the low bits of the first sample before it adds the difference; the bytes of the second are the same either way, and its value here
+            // is not yet confined to the depth.
+            int second = first + yv;
             _samples[i] = Put(first, at);
             _samples[FrameDecoder.Chunk + i] = Put(second, at + width);
         }
     }
 
-    // Writes one sample's bytes at `at` as the SDK does and returns its value as the canonical signed integer.
+    // Writes one sample's bytes at `at` as the SDK does and returns its value as a signed integer, which WriteChunk confines to the depth.
     private int Put(int value, int at)
     {
         switch (_bits)
         {
             case 8:
                 _pcm[at] = (byte)value;
-                return (byte)value - 128;
+                return value - 128;
             case 16:
                 _pcm[at] = (byte)value;
                 _pcm[at + 1] = (byte)(value >> 8);
-                return (short)value;
+                return value;
             default:
                 uint t = value < 0 ? (uint)((value + 0x800000) | 0x800000) : (uint)value;
                 _pcm[at] = (byte)t;
                 _pcm[at + 1] = (byte)(t >> 8);
                 _pcm[at + 2] = (byte)(t >> 16);
-                return (int)(t << 8) >> 8;
+                return value;
         }
     }
 
@@ -359,9 +352,16 @@ internal sealed class OldFrameDecoder : IFrameDecoder
         ChannelLayout = Summary.Layout(_channels, _context.Setup.Format?.ChannelMask),
     });
 
-    private void WriteChunk(long position, int n) =>
+    private void WriteChunk(in CodedFrame frame, int done, int n)
+    {
+        long position = frame.FirstSample + done;
+        _outOfRange.Confine(_samples, FrameDecoder.Chunk, _channels, n, _bits, position, frame);
         Sink().Write(new PcmBlock(position, n, _channels, FrameDecoder.Chunk, _samples.AsSpan(0, ((_channels - 1) * FrameDecoder.Chunk) + n)));
+    }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) =>
-        _checked == 0 ? [] : [new ChecksumResult(_hasCrc ? ChecksumNames.FrameCrc : ChecksumNames.FrameChecksum, _checked, _failed)];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(_context, "monkeys-audio.sample-out-of-range", _bits, "the header states", "frame");
+        return _checked == 0 ? [] : [new ChecksumResult(_hasCrc ? ChecksumNames.FrameCrc : ChecksumNames.FrameChecksum, _checked, _failed)];
+    }
 }

@@ -24,6 +24,12 @@
       "severity": "Warning",
       "count": 1,
       "message": "The monkeys-audio decoder could not decode the frame at 0x6B1C: The coded data holds a value the model cannot code."
+    },
+    {
+      "code": "monkeys-audio.sample-out-of-range",
+      "severity": "Warning",
+      "count": 2485,
+      "message": "2485 decoded samples outside the 16 bits per sample that the header states; the first is at sample position 79429 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
     }
   ]
 }
