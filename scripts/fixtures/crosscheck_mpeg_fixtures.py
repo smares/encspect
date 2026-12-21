@@ -1190,15 +1190,7 @@ MP3GUESSENC_MISSES_SIGNATURE = {
     "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the first two bytes of its ancillary data, which the analyzer leaves out of the signature as the cut frame's segment, are zeroed",
 }
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
-# The patched LAME-X files whose VBRX header fails a check: EncSpot and MediaInfo take the LAME tag's string for the encoder, where the analyzer sets the header aside
-# (docs/formats/mpeg-audio.md, "VBRX") and names Fraunhofer's mp3PRO encoder from the VBRI header.
-VBRX_SET_ASIDE = ("Lame X4.1", "EncSpot takes the LAME tag's string \"LAMEX4.1\" for LAME; the analyzer sets the VBRX header, and its LAME tag, aside and names Fraunhofer's mp3PRO encoder from the VBRI header")
 ENCSPOT_ENCODER_DIFFERENCES = {
-    "vbrx-crc-mismatch": VBRX_SET_ASIDE,
-    "vbrx-length-invalid": VBRX_SET_ASIDE,
-    "vbrx-sample-count-zero": VBRX_SET_ASIDE,
-    "vbrx-truncated": VBRX_SET_ASIDE,
-    "vbrx-version-unknown": VBRX_SET_ASIDE,
     "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44k-cbr64": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44kmono-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
@@ -1561,7 +1553,9 @@ def check(path, manifest, tools):
                 problems.append(f"ffprobe sample rate {stream['sample_rate']} differs from {settings['sample_rate']}")
             if int(stream["channels"]) != CHANNELS.get(settings["channel_mode"], 2):
                 problems.append(f"ffprobe channels {stream['channels']} differ from {settings['channel_mode']}")
-            if settings.get("bitrate") and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
+            # ffprobe divides the stream's bytes, the VBRI header frame included, by its duration (63,988 bits per second for 64 kbps in the LAME-X files).
+            has_vbri = any(key.startswith("VBRI/") for key in manifest.get("vbr_header_fields", {}))
+            if settings.get("bitrate") and not has_vbri and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
                 problems.append(f"ffprobe bitrate {stream['bit_rate']} differs from {settings['bitrate']} kbps")
         # Plugger writes a CRC of 0000 with the protection bit: libmad fails every whole frame (the manifest lists mpeg-audio.crc-mismatch).
         if settings.get("protected"):
@@ -1849,9 +1843,7 @@ def check_mediainfo(path, tally):
         encoder = report["streams"][0].get("encoder") or ""
         texts = [n.get("value") for n in mi.walk(report["root"]) if n["name"] in ("TSSE", "TSS")]
         family = "LAME" if library.startswith(("LAME", "L3.9")) else "Gogo" if library.startswith("Gogo") else None
-        if family == "LAME" and encoder.startswith("Fraunhofer") and b"VBRX" in data:
-            tally.skip("encoder family", "the analyzer sets an invalid VBRX header, and the LAME tag in it, aside and names the encoder from the VBRI header")
-        elif family is not None:
+        if family is not None:
             tally.compare("encoder family", family if encoder.startswith(family) else encoder, family)
         else:
             tally.compare("encoder from TSSE", library, library if library in texts else texts)

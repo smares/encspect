@@ -200,7 +200,6 @@ def manifest_of(path, data, analyzer, description, tool):
     if len(bitrates) == 1:
         encoder["bitrate"] = bitrates.pop()
     report = analyzer_report(analyzer, path)
-    enhanced = any(f["code"] == "mpeg-audio.mp3pro" for f in report["findings"]) or data[:4] != data[:4] and False or b"VBRI" in data[:64]
     codes = sorted({f["code"] for f in report["findings"]})
     stream = report["streams"][0]
     frame = next(n for n in report["root"]["children"][0]["children"] if n["name"] == "Frame")
@@ -223,8 +222,7 @@ def manifest_of(path, data, analyzer, description, tool):
                     fields[f"VBRX/LAME Tag/{c['name']}"] = f"0x{c['value']:04X}" if c["name"] == "Tag CRC" else str(c["value"]) + (" samples" if c["name"] in ("Encoder Delay", "Encoder Padding") else "")
     manifest = {
         "description": description,
-        # An mp3PRO stream with a VBRI header: ffprobe's bit rate counts the header frame, and EncSpot and MediaInfo name a LAME tag the analyzer sets aside.
-        "crosscheck": not enhanced,
+        "crosscheck": True,
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in packets],
         "vbr_header_fields": fields,
