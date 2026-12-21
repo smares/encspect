@@ -1,0 +1,19 @@
+{
+ "description": "What Apple's afconvert does with the enda atom of the wave chunk, read once on a GitHub macOS runner; it covers built-aifc-in24-enda-little, built-aifc-in24-enda-big and built-aifc-in32-enda-little. No Apple document or SDK header lists the atom.",
+ "tool": "afconvert (/usr/bin/afconvert, which prints no version)",
+ "macos": {"product_version": "15.8.3", "build": "24H241"},
+ "xcode": "16.4",
+ "sdk_version": "15.5",
+ "sdk_headers_searched": ["AudioToolbox", "CoreAudio", "CoreAudioTypes", "CoreMedia", "AudioUnit", "CoreFoundation"],
+ "sdk_header_matches_for_enda_AudioEndian_EndianAtom": 0,
+ "reading": [
+  {"input": "built-aifc-in24-enda-little.aifc", "sha256": "e153f41a0365a4a70dcc3d8e9e84fb1b507510859e2d31c77e6206c5deffe568", "command": "afconvert IN -f WAVE -d LEI24 OUT", "byte_order_read": "little-endian", "output_equals_samples_as_stored": true},
+  {"input": "built-aifc-in24-enda-big.aifc", "sha256": "5573c390daa4eabf8b482b0e8bd83d6e32347a0ad156c9e2e8c37bf007a206f4", "command": "afconvert IN -f WAVE -d LEI24 OUT", "byte_order_read": "big-endian", "output_equals_samples_as_stored": false},
+  {"input": "built-aifc-in32-enda-little.aifc", "sha256": "32f9a5f9c9e8a35e40d44685c5ae11861c1d5a7e56ff1ab11433fcf7a56f2a1b", "command": "afconvert IN -f WAVE -d LEI32 OUT", "byte_order_read": "little-endian", "output_equals_samples_as_stored": true}
+ ],
+ "writing": [
+  {"command": "afconvert SRC -f AIFC -d LEI16|LEI24|LEI32 OUT", "outcome": "refused (ExtAudioFileCreateWithURL failed 'fmt?'); no file written"},
+  {"command": "afconvert SRC -f AIFC -d BEI16|BEI24|BEI32 OUT", "outcome": "written as twos, in24 and in32 with the chunks FVER, COMM, FLLR and SSND; no wave chunk, so no enda atom"}
+ ],
+ "not_tried": "an enda value other than 0 and 1, an atom of another size, other sample widths under enda"
+}

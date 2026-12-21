@@ -1,0 +1,54 @@
+{
+ "description": "A Sound Data Chunk of the placeholder size 0xFFFFFFFF that holds 10 of the 50 stated frames: a placeholder size is exempt from the contradiction rule, so the 10 frames are counted and decoded.",
+ "length": 94,
+ "container": {
+  "id": "FORM",
+  "form": "AIFF",
+  "size": 86,
+  "end": 94
+ },
+ "chunks": [
+  {
+   "id": "COMM",
+   "offset": 12,
+   "end": 38,
+   "size": 18,
+   "length": 18
+  },
+  {
+   "id": "SSND",
+   "offset": 38,
+   "end": 94,
+   "size": 4294967295,
+   "length": 48
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "samples": 10,
+  "duration": 0.00022675736961451248,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 1411.2,
+  "type": "NONE",
+  "pcm": {
+   "samples": 10,
+   "md5": "160ee7b57805910e530a50e8b5a6a2a7",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.sound-size-placeholder"
+  },
+  {
+   "code": "aiff.sound-data-short"
+  }
+ ]
+}

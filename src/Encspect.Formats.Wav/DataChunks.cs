@@ -327,6 +327,11 @@ internal static class DataChunks
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.ChannelLayouts));
         }
 
+        if (format.IsBFormat && WaveFormatRoutes.BFormatChannelNames(channels) is { } names)
+        {
+            statistics.Add(Cover("Channel Names", string.Join(", ", names), Explain.StatChannelNames, Topics.Extensible));
+        }
+
         if (isLinear)
         {
             if (bits is not null)
@@ -415,5 +420,6 @@ internal static class DataChunks
     // The speakers of a stream's channels: the assignment of the channel mask (a mask that names fewer speakers than there are channels leaves the
     // rest without a position, one that names more has its extra bits ignored), else, for the plain WAVEFORMATEX, front left and right for two
     // channels and the front center for one (ksmedia.h, KSAUDIO_SPEAKER_MONO).
-    public static IReadOnlyList<Speaker>? StreamLayout(WaveFormat format) => WaveFormatRoutes.StreamLayout(format.Channels, format.IsExtensible, format.ChannelMask);
+    // B-format channels are signals, not speaker feeds (the AMB specification sets the mask to zero), so they are discrete.
+    public static IReadOnlyList<Speaker>? StreamLayout(WaveFormat format) => format.IsBFormat && format.Channels is >= 1 and <= 64 ? ChannelLayouts.Discrete(format.Channels) : WaveFormatRoutes.StreamLayout(format.Channels, format.IsExtensible, format.ChannelMask);
 }

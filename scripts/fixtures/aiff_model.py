@@ -24,6 +24,9 @@ TYPES = {
     "sowt": ("PCM", None, True, None),
     "in24": ("PCM", 3, True, 24),
     "in32": ("PCM", 4, True, 32),
+    # libsndfile's names (issue #1078) of little-endian signed 32-bit and 24-bit integers.
+    "23ni": ("PCM", 4, True, 32),
+    "42n1": ("PCM", 3, True, 24),
     "raw ": ("PCM", 1, True, 8),
     "fl32": ("PCM (floating-point)", 4, True, 32),
     "fl64": ("PCM (floating-point)", 8, True, 64),
@@ -40,7 +43,12 @@ TYPES = {
 # compression type: (bytes of one compressed sample frame of one channel, samples of one channel it holds), for the codings that count compressed
 # sample frames in the Common Chunk (AIFF-C draft, section 4.0 and appendix C; Core Audio Format Specification for ima4).
 # The types some writers spell in another case, read as the type they spell in lower case.
-VARIANTS = {"FL32": "fl32", "ALAW": "alaw", "ULAW": "ulaw", "none": "NONE"}
+# "42ni" is the spelling a comment on libsndfile issue #1078 takes to be the intended one of its "42n1" (the pull request that would rename it was closed unmerged).
+VARIANTS = {"FL32": "fl32", "ALAW": "alaw", "ULAW": "ulaw", "none": "NONE", "42ni": "42n1"}
+
+# The types whose samples are little-endian ("sowt" and libsndfile's), and the types a wave chunk's enda atom of 1 makes little-endian (Apple's "QuickTime Atoms and Resources Reference", 2006, 'enda': a TRUE or FALSE field; afconvert, see docs/development.md).
+LITTLE_ENDIAN = ("sowt", "23ni", "42n1")
+ENDA_TYPES = ("in24", "in32")
 
 PACKETS = {"ima4": (34, 64), "ACE2": (1, 2), "ACE8": (3, 8), "MAC3": (2, 6), "MAC6": (1, 6)}
 
@@ -136,6 +144,8 @@ def read(data):
             result["comm"] = parse_comm(data, c, result["form"] == "AIFC")
         elif c["id"] == "CHAN" and "chan" not in result:
             result["chan"] = parse_chan(data, c)
+        elif c["id"] == "wave" and "wave" not in result:
+            result["wave"] = parse_wave(data, c)
         elif c["id"] == "SSND" and "ssnd" not in result and c["length"] >= 8:
             result["ssnd"] = {"chunk": c, "offset": u32(data, c["offset"] + 8), "block": u32(data, c["offset"] + 12)}
     return result
@@ -154,6 +164,24 @@ def parse_comm(data, c, aifc):
     elif aifc:
         comm["type"] = "NONE"
     return comm
+
+
+def parse_wave(data, c):
+    """The wave chunk: QuickTime's sound description extension atoms (size, type, data) up to the terminator; the result is the first valid enda atom's value
+    (whether the samples are little-endian), or None. An atom that does not fit ends the walk."""
+    at = c["offset"] + 8
+    end = at + c["length"]
+    while at + 8 <= end:
+        size = u32(data, at)
+        kind = data[at + 4:at + 8]
+        if size == 8 and kind == b"\0\0\0\0":
+            break
+        if size < 8 or at + size > end:
+            break
+        if kind == b"enda" and size == 10:
+            return u16(data, at + 8) == 1
+        at += size
+    return None
 
 
 def parse_chan(data, c):
@@ -233,6 +261,7 @@ def manifest(data, base=0):
         elif kind[2]:
             frame = ((comm["size"] + 7) // 8) * comm["channels"]
     frames = comm["frames"]
+    contradiction = None
     ssnd = aiff.get("ssnd")
     data_bytes = 0
     if ssnd is not None:
@@ -242,7 +271,14 @@ def manifest(data, base=0):
             if frames == 0 and held > 0:
                 frames = held
             elif held < frames:
-                frames = held
+                # A whole Sound Data Chunk that holds less than half the stated frames contradicts the Common Chunk: the stated count stands and nothing is decoded.
+                whole = ssnd["chunk"]["size"] == ssnd["chunk"]["length"] and not ssnd["chunk"]["placeholder"]
+                if whole and held * 2 < frames:
+                    contradiction = (f"the Common Chunk states {frames} sample frames, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
+                                     if ssnd["chunk"]["length"] - 8 - ssnd["offset"] < 0
+                                     else f"the Common Chunk states {frames} sample frames of {frame} bytes, but the whole Sound Data Chunk holds room for {held}, less than half")
+                else:
+                    frames = held
     length_known = True
     if frame is None:
         if comm["type"] in PACKETS:
@@ -281,7 +317,7 @@ def manifest(data, base=0):
         "average_bitrate": bitrate,
         "type": comm["type"],
     }
-    pcm = pcm_decoding(comm, kind, frame, frames, ssnd, data[base:]) or block_decoding(comm, ssnd, data[base:])
+    pcm = pcm_decoding(comm, kind, frame, frames, ssnd, data[base:], aiff.get("wave"), contradiction) or block_decoding(comm, ssnd, data[base:])
     if pcm is not None:
         result["stream"]["pcm"] = pcm
     return result
@@ -312,7 +348,7 @@ def name_is_float(name):
     return name in ("fl32", "fl64")
 
 
-def pcm_decoding(comm, kind, frame, frames, ssnd, data):
+def pcm_decoding(comm, kind, frame, frames, ssnd, data, wave_little=None, contradiction=None):
     """What the decoder "pcm" outputs for the sound data (pcm_model.decode), or None where no session is started: the packed codings, and a sample size no
     linear type has. The samples are the bytes as stored, whatever the sample size says."""
     if kind is None or ssnd is None or not frame:
@@ -321,6 +357,8 @@ def pcm_decoding(comm, kind, frame, frames, ssnd, data):
         # A float type with another sample size leaves the bytes without a reading (aiff.sample-size-mismatch); an integer type fixes the bytes of a sample,
         # so a size that disagrees (in24 with 20 or 16 bits) reads as the type says.
         return None
+    if contradiction is not None:
+        return {"not_possible": contradiction}
     channels = comm["channels"]
     width = frame // channels
     name = comm["type"]
@@ -342,7 +380,7 @@ def pcm_decoding(comm, kind, frame, frames, ssnd, data):
     if mode in ("signed", "unsigned") and width > 4:
         # AIFF allows sample sizes of 1 to 32 bits: the decoder refuses a wider container.
         return {"not_possible": f"integer samples stored in {width * 8} bits are wider than the 32 bits the container's specification allows"}
-    return pcm_model.decode(mode, width, channels, name != "sowt", data[start:start + frames * frame])
+    return pcm_model.decode(mode, width, channels, name not in LITTLE_ENDIAN and not (wave_little and name in ENDA_TYPES), data[start:start + frames * frame])
 
 
 # Builders for the hand-built fixtures.

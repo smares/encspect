@@ -29,6 +29,11 @@ internal sealed class State(ParseContext context)
     public ChannelLayoutChunk? Channel { get; set; }
 
 
+    // The first wave chunk's enda atom: whether it states little-endian samples (1 only), which in24 and in32 follow.
+    public bool IsWaveLittleEndian { get; set; }
+
+    public bool IsWaveRead { get; set; }
+
     public int VersionChunks { get; set; }
 
     public uint? Version { get; set; }

@@ -1,0 +1,49 @@
+{
+ "description": "Second-order B-format as six 16-bit channels in the order W, X, Y, Z, U and V (AMB format, Appendix A).",
+ "length": 548,
+ "container": {
+  "id": "RIFF",
+  "size": 540,
+  "end": 548
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "data",
+   "offset": 60,
+   "end": 548,
+   "size": 480,
+   "length": 480
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 48000,
+  "channels": 6,
+  "bits": 16,
+  "samples": 40,
+  "duration": 0.0008333333333333334,
+  "layout": [
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete",
+   "discrete"
+  ],
+  "average_bitrate": 4608.0,
+  "pcm": {
+   "samples": 40,
+   "md5": "bb0dc98948b749a64e275e351ea85547",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

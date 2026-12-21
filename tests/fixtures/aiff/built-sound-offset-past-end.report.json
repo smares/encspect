@@ -156,14 +156,14 @@
                     },
                     {
                       "name": "Sample Frames",
-                      "value": 0,
+                      "value": 50,
                       "unit": "sample frames",
                       "offset": 38,
                       "length": 216
                     },
                     {
                       "name": "Duration",
-                      "value": 0,
+                      "value": 0.0011337868480725624,
                       "unit": "s",
                       "offset": 38,
                       "length": 216
@@ -220,6 +220,13 @@
                       "value": "big-endian",
                       "offset": 38,
                       "length": 216
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 1411.2,
+                      "unit": "kbps",
+                      "offset": 38,
+                      "length": 216
                     }
                   ]
                 }
@@ -248,8 +255,9 @@
         ],
         "channelLayoutName": "stereo",
         "bitsPerSample": 16,
-        "samples": 0,
-        "duration": 0,
+        "samples": 50,
+        "duration": 0.0011337868480725624,
+        "averageBitrate": 1411.2,
         "isVbr": false,
         "series": []
       }
@@ -259,18 +267,6 @@
         "severity": "Warning",
         "code": "aiff.sound-offset-past-end",
         "message": "The sound data's offset of 100000 bytes is more than the 200 bytes that follow the offset and block size fields.",
-        "offset": 38,
-        "length": 216,
-        "path": [
-          0,
-          4
-        ],
-        "count": 1
-      },
-      {
-        "severity": "Warning",
-        "code": "aiff.sound-data-short",
-        "message": "The Common Chunk states 50 sample frames of 4 bytes, but the sound data holds room for 0; the frames it holds are counted.",
         "offset": 38,
         "length": 216,
         "path": [
