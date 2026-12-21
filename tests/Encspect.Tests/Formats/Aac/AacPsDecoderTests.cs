@@ -36,6 +36,7 @@ public class AacPsDecoderTests
     private static int[] Parameters(int iidMode, int iccMode)
     {
         var ps = new int[400];
+        ps[SbrRecord.PsHasHeader] = 1;
         ps[SbrRecord.PsEnvelopes] = 1;
         ps[SbrRecord.PsEnableIid] = 1;
         ps[SbrRecord.PsIidMode] = iidMode;

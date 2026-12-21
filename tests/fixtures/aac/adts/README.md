@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 128.
-- With a manifest: 128, of which without a description: 0.
+- Fixtures: 129.
+- With a manifest: 129, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (128)
+## Origin not recorded (129)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -253,6 +253,9 @@ Back to the [index of the folders](../../README.md).
 - [`ps-in-pce-multichannel.aac`](ps-in-pce-multichannel.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz with channel configuration 0 and a program config element in every block (a front single channel element and a front channel pair element, three channels), the single channel element followed by SBR data with the parametric stereo extension's ID: as with channel configuration 3, parametric stereo is not applied to a core of three channels, and the ID is reported.
   - Alongside: [manifest](ps-in-pce-multichannel.expected.json), [report](ps-in-pce-multichannel.report.json), [decode golden](ps-in-pce-multichannel.decode.json).
+- [`ps-late-start.aac`](ps-late-start.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data coded across time and the other eight across frequency: the decoded channels are equal until the fifth access unit (ISO/IEC 14496-3 8.6.6.2): HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-late-start.expected.json).
 - [`ps-phase.aac`](ps-phase.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose access units carry SBR data with a parametric stereo extension of intensity differences and coherences in 20 bands (modes 1 and 4: mixing procedure Rb) in 2 envelopes, and the inter-channel and overall phase differences of the extension: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-phase.expected.json), [report](ps-phase.report.json), [decode golden](ps-phase.decode.json).

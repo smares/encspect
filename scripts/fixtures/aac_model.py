@@ -539,6 +539,8 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", env_
         sbr_harmonics(w, counts, False)
     if ps == "wide":
         ps_wide(w)
+    elif ps == "time":
+        ps_wide(w, 1, 1, time=True)
     elif ps == "mixed":
         ps_wide(w, 2, 1, varied=True)
     elif isinstance(ps, tuple) and ps[0] == "phase":
@@ -590,10 +592,10 @@ def ps_codeword(tree_name, symbol):
 PS_BANDS = {0: 10, 1: 20, 2: 34}
 
 
-def ps_wide(w, iid_mode=2, icc_mode=2, varied=False):
+def ps_wide(w, iid_mode=2, icc_mode=2, varied=False, time=False):
     """The parametric stereo extension with intensity differences and coherences of the bands of iid_mode and icc_mode (modes 0 to 2: 10, 20 and 34 bands, coarse): one envelope,
     coded across frequency, by default every band's difference 3 steps (left louder) and coherence index 2; varied gives every band a value of its own, so a decoder that maps the
-    parameters of a mode with fewer bands onto more shows it."""
+    parameters of a mode with fewer bands onto more shows it; time codes both across time instead, every band one step up."""
     bits = []
     put = lambda v, n: bits.append((v, n))
     put(1, 1)                                        # enable_ps_header
@@ -602,14 +604,14 @@ def ps_wide(w, iid_mode=2, icc_mode=2, varied=False):
     put(0, 1)                                        # enable_ext
     put(0, 1), put(1, 2)                             # frame_class 0, one envelope
     for tree, mode, first in (("IidFrequencyTree", iid_mode, 3), ("IccFrequencyTree", icc_mode, 2)):
-        put(0, 1)                                    # coded across frequency
+        put(int(time), 1)                            # iid_dt or icc_dt: across time or frequency
         previous = 0
         for band in range(PS_BANDS[mode]):
             if varied:
                 value = (band * 5) % 11 - 5 if tree == "IidFrequencyTree" else (band * 3 + (band >> 2)) % 8
             else:
                 value = first if band == 0 else 0
-            word = ps_codeword(tree, value - previous if varied else value)
+            word = ps_codeword(tree.replace("Frequency", "Time"), 1) if time else ps_codeword(tree, value - previous if varied else value)
             previous = value if varied else previous
             put(int(word, 2), len(word))
     total = 2 + sum(n for _, n in bits)
