@@ -11,6 +11,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     internal const long Layer3StageUnits = 41;
     internal const long Layer12StageUnits = 29;
 
+    // Per Layer III frame whatever its length (the Huffman tables' setup, the reservoir and the granule loops): about 5 microseconds a frame, which a frame of one granule and one
+    // channel (576 samples) pays over a third of its time for (docs/design/decoders.md, "As built: the MPEG audio decoder's work weights").
+    internal const long Layer3FrameUnits = 22_000;
+
     // Per output sample of each channel of a multichannel stream, besides the Layer II stages: the copies, prediction, dematrixing and de-normalization.
     internal const long MultichannelStageUnits = 8;
 
@@ -117,6 +121,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         bool isLayer3 = header.Layer == 3;
         int unavailable = isLayer3 ? lent.Narrow[LentLayout.FlagsIndex] & LentLayout.MainDataUnavailable : 0;
         int deemphasis = DeEmphasis.Names(header.EmphasisBits) ? header.EmphasisBits : 0;
+        _context.AddWork(isLayer3 ? Layer3FrameUnits : 0);
         _context.AddWork(checked((DecodeWork.ForSample(4) + (isLayer3 ? Layer3StageUnits : Layer12StageUnits) + (_plan is null ? 0 : MultichannelStageUnits) + (deemphasis == 0 ? 0 : DeEmphasis.UnitsPerSample)) * samples * _channels));
         if (unavailable != 0)
         {
