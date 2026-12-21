@@ -1,0 +1,121 @@
+{
+ "length": 4852,
+ "start": 0,
+ "objects": [
+  {
+   "id": 1,
+   "offset": 4,
+   "reserved": 0,
+   "size": 13,
+   "end": 21,
+   "crc_ok": true,
+   "crc": 15542459
+  },
+  {
+   "id": 7,
+   "offset": 21,
+   "reserved": 0,
+   "size": 11,
+   "end": 36,
+   "crc_ok": true,
+   "crc": 16764444
+  },
+  {
+   "id": 4,
+   "offset": 36,
+   "reserved": 0,
+   "size": 7,
+   "end": 47,
+   "crc_ok": true,
+   "crc": 15261466
+  },
+  {
+   "id": 6,
+   "offset": 47,
+   "reserved": 0,
+   "size": 19,
+   "end": 70,
+   "crc_ok": true,
+   "crc": 10024900
+  },
+  {
+   "id": 0,
+   "offset": 70,
+   "reserved": 0,
+   "size": 0,
+   "end": 74,
+   "crc_ok": null
+  }
+ ],
+ "audio_start": 74,
+ "stream_info_first": true,
+ "stream_info": {
+  "codec": 2,
+  "profile": 2,
+  "frame_size_type": 3,
+  "samples": 1000,
+  "data_type": 0,
+  "sample_rate": 8000,
+  "bits_per_sample": 16,
+  "channels": 2,
+  "has_extension": false,
+  "frame_length": 2000,
+  "frame_size_valid": true
+ },
+ "encoder_info": {
+  "version": "2.3.3",
+  "preset": 2,
+  "evaluation": 0,
+  "name": "-p2"
+ },
+ "wave_data": null,
+ "md5": "4d634eca715c11c2b9bed41f3530a25d",
+ "last_frame": {
+  "position": 0,
+  "size": 4778,
+  "end": 4852,
+  "crc_ok": true
+ },
+ "checksums": {
+  "compared": 4,
+  "failed": 0
+ },
+ "first_frame": {
+  "info": true,
+  "last": true,
+  "length": 21
+ },
+ "end": 4852,
+ "declared_end": 4852,
+ "frames": [
+  {
+   "offset": 74,
+   "length": 4778,
+   "number": 0,
+   "last": true,
+   "info": true,
+   "header_length": 21,
+   "samples": 1000,
+   "cut": false,
+   "data_crc_ok": true
+  }
+ ],
+ "summary": {
+  "codec": 2,
+  "codec_name": "Integer 24 bit (TAK 2.0)",
+  "profile": 2,
+  "frame_length": 2000,
+  "sample_rate": 8000,
+  "channels": 2,
+  "bits_per_sample": 16,
+  "samples": 1000,
+  "encoder": "TAK 2.3.3",
+  "preset": "-p2"
+ },
+ "findings": [],
+ "built": {
+  "from": "nothing: written by the script",
+  "script": "scripts/fixtures/make_tak_fixtures.py",
+  "change": "one stereo frame of 16-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 16 bits, sign-extended, which the MD5 object is of"
+ }
+}
