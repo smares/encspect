@@ -1,0 +1,431 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-samples-out-of-range-16.tta",
+    "root": {
+      "name": "File",
+      "value": "TTA",
+      "offset": 0,
+      "length": 3523,
+      "children": [
+        {
+          "name": "TTA",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 3523,
+          "children": [
+            {
+              "name": "Header",
+              "offset": 0,
+              "length": 22,
+              "children": [
+                {
+                  "name": "Signature",
+                  "value": "TTA1",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Audio Format",
+                  "value": 1,
+                  "offset": 4,
+                  "length": 2
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 6,
+                  "length": 2
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 8,
+                  "length": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 10,
+                  "length": 4
+                },
+                {
+                  "name": "Samples",
+                  "value": 2000,
+                  "unit": "samples",
+                  "offset": 14,
+                  "length": 4
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1821759031,
+                  "offset": 18,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1821759031,
+                  "offset": 18,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 18,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Seek Table",
+              "value": 1,
+              "unit": "entries",
+              "offset": 22,
+              "length": 8,
+              "children": [
+                {
+                  "name": "Seek Points",
+                  "value": 1,
+                  "unit": "entries",
+                  "offset": 22,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Seek Point",
+                      "value": 3493,
+                      "unit": "bytes",
+                      "offset": 22,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 1395238264,
+                  "offset": 26,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 1395238264,
+                  "offset": 26,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 26,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 3523,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 1,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Samples",
+                  "value": 2000,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.045351473922902494,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 46080,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "stereo (front left, front right)",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Verified Frame Checksums",
+                  "value": 1,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 616.1651999999999,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "unknown",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 3493,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 3493,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 616.1651999999999,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 616.1651999999999,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3523
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 3523,
+                  "children": [
+                    {
+                      "name": "608 to 639 kbps",
+                      "value": "1 frame (100.0%)",
+                      "offset": 0,
+                      "length": 3523
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 3523,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 43.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3523
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 43.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3523
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 43.7,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3523
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": 2000,
+              "unit": "samples",
+              "offset": 30,
+              "length": 3493,
+              "children": [
+                {
+                  "name": "Frame Data",
+                  "value": 3489,
+                  "unit": "bytes",
+                  "offset": 30,
+                  "length": 3489
+                },
+                {
+                  "name": "CRC-32",
+                  "value": 62487861,
+                  "offset": 3519,
+                  "length": 4
+                },
+                {
+                  "name": "Computed CRC-32",
+                  "value": 62487861,
+                  "offset": 3519,
+                  "length": 4
+                },
+                {
+                  "name": "IsCrc32Valid",
+                  "value": true,
+                  "offset": 3519,
+                  "length": 4
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "TTA",
+        "codingClass": "lossless",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
+        "samples": 2000,
+        "duration": 0.045351473922902494,
+        "averageBitrate": 616.1651999999999,
+        "isVbr": false,
+        "verification": {
+          "isVerified": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "header CRC-32",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            },
+            {
+              "name": "seek table CRC-32",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            },
+            {
+              "name": "frame CRC-32",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 1,
+              "checked": 1,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              30
+            ],
+            "values": [
+              616.1651999999999
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              616
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              30
+            ],
+            "values": [
+              43.7
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              43.7
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

@@ -39,14 +39,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int _depth;
     private readonly int _filterShift;
     private readonly int _predictorShift;
-    private readonly int _minimum;
-    private readonly int _maximum;
     private readonly int _chunk;
     private readonly Channel[] _state;
     private readonly int[] _coded;
     private readonly int[] _output;
     private readonly long _perSample;
     private IPcmSink? _sink;
+    private readonly OutOfRangeSamples _outOfRange = new();
+    private readonly string _depthFrom;
 
     public FrameDecoder(DecodeContext context, uint sampleRate, int channels, int bitsPerSample)
     {
@@ -56,8 +56,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _depth = (bitsPerSample + 7) / 8;
         _filterShift = _depth == 2 ? 9 : 10;
         _predictorShift = _depth == 1 ? 4 : 5;
-        _minimum = -(1 << ((8 * _depth) - 1));
-        _maximum = (1 << ((8 * _depth) - 1)) - 1;
+        _depthFrom = bitsPerSample == 8 * _depth ? "the header states" : $"the samples of the header's {bitsPerSample} bits take";
         _chunk = Math.Clamp((1 << 16) / _channels, 1, MaxChunk);
         _state = new Channel[_channels];
         for (int c = 0; c < _channels; c++)
@@ -108,6 +107,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             long possible = Math.Max(1, ((8L * (coded.Length - bits.ConsumedBytes)) + 8) / _channels);
             _context.AddWork(checked(_perSample * _channels * Math.Min(count, possible)));
             DecodeChunk(ref bits, count);
+            _outOfRange.Confine(_output, _chunk, _channels, count, 8 * _depth, frame.FirstSample + done, frame);
             _sink.Write(new PcmBlock(frame.FirstSample + done, count, _channels, _chunk, _output));
             done += count;
         }
@@ -127,7 +127,11 @@ internal sealed class FrameDecoder : IFrameDecoder
         return samples;
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(_context, "tta.sample-out-of-range", 8 * _depth, _depthFrom, "frame");
+        return [];
+    }
 
     // The Rice codes are charged for the bytes they come from; a frame of the largest size the parser hands over takes 2^30 units, so they are charged in slices.
     private void ChargeCodes(long length)
@@ -175,15 +179,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
     }
 
-    private void Put(int channel, int index, int value)
-    {
-        if (value < _minimum || value > _maximum)
-        {
-            throw new InvalidDataException($"A decoded sample is {value}, outside the {8 * _depth}-bit range");
-        }
-
-        _output[(channel * _chunk) + index] = value;
-    }
+    private void Put(int channel, int index, int value) => _output[(channel * _chunk) + index] = value;
 
     // The adaptive filter of eight taps whose coefficients follow the signs of the history: sign-sign least mean squares, in 32-bit wraparound arithmetic.
     internal static int Filter(Channel state, int residual, int shift)

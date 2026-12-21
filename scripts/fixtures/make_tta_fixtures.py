@@ -8,6 +8,7 @@ Each manifest has the same parts as an encoder-made one (make_external_tta_fixtu
 description and the findings the model does not work out.
 """
 
+import hashlib
 import json
 import pathlib
 import struct
@@ -43,6 +44,89 @@ def flip(data, index, mask=1):
     out = bytearray(data)
     out[index] ^= mask
     return bytes(out)
+
+
+def w32(value):
+    return ((value + 0x80000000) & 0xFFFFFFFF) - 0x80000000
+
+
+def encode_frame(samples, bits):
+    """The coded bytes of a frame: the inverse of the reconstruction in docs/design/tta-format.md (the adaptive Rice codes, the filter of eight taps, the fixed
+    predictor and the differences between neighboring channels). samples is a list of sample times of channel values, which may be beyond the depth."""
+    depth = (bits + 7) // 8
+    shift = 9 if depth == 2 else 10
+    k_predictor = 4 if depth == 1 else 5
+    channels = len(samples[0])
+    state = [{"w": [0] * 8, "v": [0] * 8, "s": [0] * 8, "residual": 0, "previous": 0, "ka": 10, "kb": 10, "a": 1 << 14, "b": 1 << 14} for _ in range(channels)]
+    ones_and_zeros = []
+
+    def put(value, width):
+        ones_and_zeros.extend((value >> i) & 1 for i in range(width))
+
+    def adapt(total, k):
+        if k > 0 and total < (1 << min(k + 4, 31)):
+            return k - 1
+        return k + 1 if total > (1 << min(k + 5, 31)) else k
+
+    for values in samples:
+        coded = [0] * channels
+        for c in range(channels - 1):
+            coded[c] = values[c + 1] - values[c]
+        last = channels - 1
+        half = 0 if channels == 1 else coded[last - 1]
+        coded[last] = values[last] - (half // 2 if half >= 0 else -(-half // 2))
+        for c in range(channels):
+            st = state[c]
+            filtered = w32(coded[c] - ((st["previous"] * ((1 << k_predictor) - 1)) >> k_predictor))
+            st["previous"] = coded[c]
+            w, v, s = st["w"], st["v"], st["s"]
+            if st["residual"] > 0:
+                w[:] = [w32(a + b) for a, b in zip(w, s)]
+            elif st["residual"] < 0:
+                w[:] = [w32(a - b) for a, b in zip(w, s)]
+            total = w32((1 << (shift - 1)) + sum(a * b for a, b in zip(v, w)))
+            s[:] = s[1:5] + [1 if v[4] >= 0 else -1, 2 if v[5] >= 0 else -2, 2 if v[6] >= 0 else -2, 4 if v[7] >= 0 else -4]
+            residual = w32(filtered - (total >> shift))
+            st["residual"] = residual
+            d1 = w32(filtered - v[7])
+            d2 = w32(d1 - v[6])
+            d3 = w32(d2 - v[5])
+            v[:] = v[1:4] + [v[4]] + [d3, d2, d1, filtered]
+            m_value = 2 * residual - 1 if residual > 0 else -2 * residual
+            if m_value < (1 << st["ka"]):
+                put(0, 1)
+                put(m_value, st["ka"])
+            else:
+                q = m_value - (1 << st["ka"])
+                put((1 << (1 + (q >> st["kb"]))) - 1, 1 + (q >> st["kb"]))
+                put(0, 1)
+                put(q, st["kb"])
+                st["b"] = (st["b"] + q - (st["b"] >> 4)) & 0xFFFFFFFF
+                st["kb"] = adapt(st["b"], st["kb"])
+            st["a"] = (st["a"] + m_value - (st["a"] >> 4)) & 0xFFFFFFFF
+            st["ka"] = adapt(st["a"], st["ka"])
+    out = bytearray((len(ones_and_zeros) + 7) // 8)
+    for i, bit in enumerate(ones_and_zeros):
+        out[i // 8] |= bit << (i % 8)
+    return bytes(out)
+
+
+def confined(value, bits):
+    return ((value + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1))
+
+
+def out_of_range(name, description, bits):
+    """One frame of 2,000 samples of stereo whose two channels each hold four values beyond the depth, which no encoder writes."""
+    count = 2000
+    samples = [[(i % 50) * 3 - 70, 40 - (i % 70) * 2] for i in range(count)]
+    high = 1 << (bits - 1)
+    for i, value in enumerate([high - 1, high, high + 5, -high, -high - 1, -high - 7]):
+        samples[1000 + i][0] = value
+        samples[1500 + i][1] = value
+    data = put(m.header(1, 2, bits, 44100, count), [len(encode_frame(samples, bits)) + 4], [m.frame(encode_frame(samples, bits))])
+    case(name, description, data)
+    pcm = b"".join((confined(v, bits) & ((1 << bits) - 1)).to_bytes(bits // 8, "little") for values in samples for v in values)
+    CASES[name]["decoded_pcm_md5"] = hashlib.md5(pcm).hexdigest()
 
 
 def damage():
@@ -149,12 +233,17 @@ def damage():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     damage()
+    for bits in (16, 24):
+        out_of_range(f"samples-out-of-range-{bits}", f"One frame of {bits}-bit stereo whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low "
+                     f"{bits} bits, sign-extended. The frame CRC-32 is over the coded bytes and holds.", bits)
     for name, c in CASES.items():
         data = c["data"]
         end = c["end"]
         extra = {"description": c["description"]}
         result = m.manifest(data, c["start"], end, c["tags"], extra)
         result["findings"] += c["extra"]
+        if "decoded_pcm_md5" in c:
+            result["decoded_pcm_md5"] = c["decoded_pcm_md5"]
         (OUT / f"built-{name}.tta").write_bytes(data)
         (OUT / f"built-{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {len(CASES)} hand-built fixtures to {OUT}")

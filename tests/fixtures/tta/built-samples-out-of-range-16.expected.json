@@ -1,0 +1,88 @@
+{
+ "length": 3523,
+ "regions": [
+  {
+   "name": "TTA",
+   "offset": 0,
+   "length": 3523
+  }
+ ],
+ "header": {
+  "format": 1,
+  "channels": 2,
+  "bits": 16,
+  "rate": 44100,
+  "samples": 2000,
+  "crc": "6c95d637",
+  "crc_ok": true
+ },
+ "frame_length": 46080,
+ "table": {
+  "offset": 22,
+  "expected": 1,
+  "entries": [
+   3493
+  ],
+  "crc": "5329a578",
+  "crc_ok": true
+ },
+ "frames": [
+  {
+   "offset": 30,
+   "size": 3493,
+   "status": [],
+   "crc": "03b97d35"
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "TTA",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 2000,
+   "lost_samples": 0,
+   "duration": 0.045351473922902494,
+   "bits_per_sample": 16,
+   "average_bitrate": 616.1651999999999,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "verification": {
+  "default": {
+   "isVerified": true,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "header CRC-32",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "seek table CRC-32",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "findings": [],
+ "description": "One frame of 16-bit stereo whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. The frame CRC-32 is over the coded bytes and holds.",
+ "decoded_pcm_md5": "cfafdac6746cc4cb4c676a980297f121"
+}
