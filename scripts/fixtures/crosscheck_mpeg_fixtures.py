@@ -1218,6 +1218,8 @@ ENCSPOT_ENCODER_DIFFERENCES = {
     "derived-nero-rom-mp3pro-cbr64-patch-field": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-second-channel-failed": ("FhG (l3enc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-element-crc-fails": ("FhG (l3enc)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-header-crc-fails": ("FhG (l3enc)", MP3PRO_GUESS),
+    "derived-nero-rom-mp3pro-cbr64-header-crc-fails-mid-stream": ("FhG (l3enc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-core-crc-fails-far-from-frequency-coded": ("FhG (l3enc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-frame-dropped": ("FhG (l3enc or fastenc)", MP3PRO_GUESS),
     "derived-nero-rom-mp3pro-cbr64-count1-signs-past-part2-3-length": ("FhG (fastenc, low quality mode)", "EncSpot guesses from the habits of the frames; the analyzer names an encoder here only from "
