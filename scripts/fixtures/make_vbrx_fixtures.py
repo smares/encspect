@@ -197,7 +197,7 @@ def manifest_of(path, data, analyzer, description, tool):
             lame = next((c for c in node.get("children", []) if c["name"] == "LAME Tag"), None)
             for c in (lame or {"children": []})["children"]:
                 if c["name"] in ("Encoder", "Encoder Delay", "Encoder Padding", "Tag CRC") and "value" in c:
-                    fields[f"VBRX/LAME Tag/{c['name']}"] = str(c["value"]) + (" samples" if c["name"] in ("Encoder Delay", "Encoder Padding") else "")
+                    fields[f"VBRX/LAME Tag/{c['name']}"] = f"0x{c['value']:04X}" if c["name"] == "Tag CRC" else str(c["value"]) + (" samples" if c["name"] in ("Encoder Delay", "Encoder Padding") else "")
     manifest = {
         "description": description,
         "crosscheck": False,
