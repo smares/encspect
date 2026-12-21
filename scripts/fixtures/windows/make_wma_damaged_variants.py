@@ -144,6 +144,8 @@ VARIANTS = [
      "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its seventh media object changed, so that a packet seems to be lost."),
     ("derived-windows-wma92-stereo-44k-128-object-lost", STANDARD, lambda raw: lose_packet(raw, 2),
      "external-windows-wma92-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers."),
+    ("derived-windows-wma92-stereo-44k-128-reservoir-object-lost", STANDARD, lambda raw: lose_packet(raw, 3),
+     "external-windows-wma92-cbr-stereo-44k-128.wma without the packet of its fourth media object: the bit reservoir holds a whole frame before the gap."),
     ("derived-windows-wma92-stereo-44k-128-object-short", STANDARD, lambda raw: shorten_object(raw, 6, 1000),
      "external-windows-wma92-cbr-stereo-44k-128.wma with the last 1,000 bytes of its seventh media object made padding: the next object cuts it off."),
     ("derived-windows-wma92-stereo-44k-128-header-damaged", STANDARD, lambda raw: overwrite(raw, 2, 20, 4),

@@ -61,7 +61,8 @@ public class WmaProDecoderTests
     }
 
     // Sixteen missing objects that the container alone shows (the sequence numbers line up again) and that lose no declared frame: the decoder is still told of the gap, so the tail before it is
-    // written (6,144 samples and the 960 of the tail: Microsoft's decoder writes the same 7,104, windows-wma-decode.yml run 48231841678) and the frames after it are not joined to the ones before.
+    // written (6,144 samples and the 960 of the tail: Microsoft's decoder writes the same 7,104, windows-wma-decode.yml run 48231841678), the frames after it are not joined to the ones
+    // before, and as many samples as that tail are withheld after it (docs/design/samples-definition.md, question 9 (d)).
     [Fact]
     public void AGapOnlyTheContainerShowsEndsTheRunWithItsTail()
     {
@@ -70,9 +71,9 @@ public class WmaProDecoderTests
         Assert.Equal(7_104, sink.Runs[0].Length);
         Assert.True(sink.Runs[1].First > sink.Runs[0].First + sink.Runs[0].Length);
 
-        // The last packet's 1,228 samples: the end of the undamaged decode's output (the positions are those of the coded stage, which do not jump over a loss; the values are held by
-        // crosscheck_wma_pcm.py against the undamaged file's samples, which this test cannot read).
-        Assert.Equal(1_228, sink.Runs[1].Length);
+        // The last packet's 1,228 samples less the 960 withheld: the end of the undamaged decode's output (the positions are those of the coded stage, which do not jump over a loss; the
+        // values are held by crosscheck_wma_pcm.py against the undamaged file's samples, which this test cannot read).
+        Assert.Equal(268, sink.Runs[1].Length);
     }
 
     [Fact]

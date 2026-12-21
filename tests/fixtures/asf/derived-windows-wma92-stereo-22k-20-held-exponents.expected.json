@@ -170,7 +170,12 @@
   "tool": "scripts/fixtures/make_wma_exponent_fixtures.py",
   "note": "Not an encoder's output: the source file's superframes replaced by hand-built ones, and the media objects after them removed."
  },
- "findings": [],
+ "findings": [
+  {
+   "code": "wma.reservoir-at-end",
+   "contains": "that no frame uses"
+  }
+ ],
  "crosscheck": {
   "ffprobe": true
  }
