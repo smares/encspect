@@ -21,6 +21,7 @@ internal sealed class StreamDecoder : IFrameDecoder
     // whatever their orders, since the sums run over all of them.
     internal const long FilterTapUnits = 1;
 
+    private readonly OutOfRangeSamples _outOfRange = new();
     private readonly DecodeContext _context;
     private readonly Records? _records;
     private readonly int _channels;
@@ -531,12 +532,15 @@ internal sealed class StreamDecoder : IFrameDecoder
             }
         }
 
+        // The lossless check folds the low 24 bits of each sample, so it holds over the confined samples wherever it holds over the decoded ones.
+        _outOfRange.Confine(_pcm, count, m, count, OutputBits(_bits), frame.FirstSample, frame);
         _sink.Write(new PcmBlock(frame.FirstSample, count, m, count, _pcm.AsSpan(0, m * count)));
         return count;
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
+        _outOfRange.Report(_context, "truehd.sample-out-of-range", OutputBits(_bits), "the samples are written at", "access unit");
         var results = new List<ChecksumResult>();
         for (int k = 0; k < Substreams; k++)
         {

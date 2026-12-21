@@ -58,6 +58,18 @@ public class TrueHdDecoderFixtureTests
         return (analyzer.Analyze(Path.GetFileName(name), stream, options), sink);
     }
 
+    // The manifest's verification and digest (FFmpeg's samples, which keep the low bits too) hold: the lossless check folds the low 24 bits.
+    [Fact]
+    public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits()
+    {
+        (Report report, _) = Decode("truehd/built-samples-out-of-range.thd");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "truehd.sample-out-of-range");
+        Assert.Contains("outside the 24 bits per sample that the samples are written at; the first is at sample position ", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void DecodedAudioAndVerificationMatchTheManifest(string name)
