@@ -47012,9 +47012,22 @@
         "count": 2
       },
       {
+        "severity": "Info",
+        "code": "mpeg-audio.mp3pro-continuity-bit-clear",
+        "message": "1 frame has an mp3PRO element with a continuity bit of 0 outside the last frames of the stream, the first at 0xD81; it is decoded as read.",
+        "offset": 3457,
+        "length": 8,
+        "path": [
+          1,
+          0,
+          12
+        ],
+        "count": 1
+      },
+      {
         "severity": "Warning",
         "code": "mpeg-audio.mp3pro-crc-mismatch",
-        "message": "2 frames have an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0xF23; they are decoded as read and left out of the measurements.",
+        "message": "2 frames have an mp3PRO element whose 7-bit CRC differs from the one computed over its first bits, the first at 0xF23; an element without a header is decoded as read and left out of the measurements, and one with a header is not applied: the frames wait for the next header.",
         "offset": 3875,
         "length": 8,
         "path": [

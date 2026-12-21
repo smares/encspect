@@ -48,12 +48,18 @@ internal enum SbrFlags : ushort
 
     // The band tables were built at this frame's header.
     Rebuilt = 256,
+
+    // The element's continuity bit is 0.
+    ContinuityClear = 512,
 }
 
 // One frame's record: where its segment is, what became of it, and the figures the series and statistics take from it.
 internal struct SbrRecord
 {
     public int Frame;
+
+    // A frame lost to a level out of range or to a failure in its second channel is still given to the decoder, which keeps its state through it; every other lost frame is a gap.
+    public readonly bool KeepsDecoderState => Decision == SbrDecision.Lost && Reason is SbrReason.Range or SbrReason.SecondChannelFailed;
 
     // The segment's first byte in the stream's image, or -1 where the frame has no element.
     public long Offset;
@@ -84,6 +90,9 @@ internal struct SbrRecord
 
     // Per frame figures, packed by SbrFigures.
     public uint Figures;
+
+    // For a frame lost to a level out of range: the slots each channel's grid covers (8 bits each), by which the decoder moves the noise table's place on.
+    public uint NoiseSlots;
 
     public readonly bool HasElement => DataLength > 0;
 }
@@ -444,6 +453,15 @@ internal sealed class Mp3ProScan(int coreRate)
         record.Flags |= framing.HasHeader ? SbrFlags.HasHeader : SbrFlags.None;
         var bits = new SbrBits(segment, framing.BodyBit + 8);
         SbrHeader? header = null;
+        if (framing.HasHeader && !crcHolds)
+        {
+            // A header whose element fails its checksum is not applied, and the frames wait for the next header like those before the first one (docs/design/mp3pro.md, "A header whose checksum fails").
+            _status = SbrStatus.BeforeHeader;
+            _hasAccepted = false;
+            Off(ref record, SbrReason.BeforeHeader);
+            return;
+        }
+
         if (framing.HasHeader)
         {
             header = Mp3ProElement.ReadHeader(ref bits, framing.IsMono);
@@ -566,6 +584,11 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         record.Flags |= SbrFlags.Readable;
+        if (!data.Continuity)
+        {
+            record.Flags |= SbrFlags.ContinuityClear;
+        }
+
         if (data.Continuity != _storedContinuity)
         {
             record.Flags |= SbrFlags.ContinuityMismatch;
@@ -730,6 +753,12 @@ internal sealed class Mp3ProScan(int coreRate)
                         {
                             Lost(ref record, c == 1 ? SbrReason.SecondChannelFailed : SbrReason.Range);
                             record.Fault = SbrFault.None;
+                            for (int other = 0; other < channels; other++)
+                            {
+                                SbrGrid grid = data.Channels[other].Grid;
+                                record.NoiseSlots |= (uint)Math.Clamp(2 * (grid.Borders[grid.Envelopes] - leadings[other]), 0, 255) << (8 * other);
+                            }
+
                             return false;
                         }
                     }

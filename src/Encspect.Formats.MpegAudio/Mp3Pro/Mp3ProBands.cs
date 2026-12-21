@@ -57,6 +57,11 @@ internal sealed class Mp3ProBands
     // Per patch the first source band and the band count.
     public (int Source, int Count)[] Patches { get; }
 
+    // Whether both build the same tables: the same range, patches and band borders.
+    public bool Equivalent(Mp3ProBands other) =>
+        ReferenceEquals(this, other) || (K0 == other.K0 && Kx == other.Kx && K2 == other.K2 && NoiseBands == other.NoiseBands && Patches.AsSpan().SequenceEqual(other.Patches)
+            && High.AsSpan().SequenceEqual(other.High) && Low.AsSpan().SequenceEqual(other.Low) && NoiseBorders.AsSpan().SequenceEqual(other.NoiseBorders) && LimiterBorders.AsSpan().SequenceEqual(other.LimiterBorders));
+
     // The tables of the header, or null with the reason (as a clause of the finding's message) in error.
     public static Mp3ProBands? Build(SbrHeader header, int outputRate, int field3, out string? error)
     {

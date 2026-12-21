@@ -1,0 +1,554 @@
+{
+ "description": "The first 120 frames of a rewrite of Nero's mp3PRO 64 kbps file (remuxed at 160 kbps, without its ID3v2 tag; MPEG-2 Layer III, 22,050 Hz, joint stereo) whose elements a private generator wrote afresh: frame 38's header has its stop band one step lower than the source's and its leading border at slot 4 (the frame before it ends after its last slot), and frame 76 carries the source's header again. A decoder whose first six slots from the border are the new tables' alone (the low band copy from the new layout plus the rising half of the new prediction) agrees with Musicmatch 10 within 1 LSB there.",
+ "crosscheck": false,
+ "derived": {
+  "from": "sample-kit/external-nero-rom-mp3pro-cbr64.mp3",
+  "sha256": "10fe1f0e4fac48d002403a539f74aaca614503d2326ab377efac42ac81d945b7",
+  "note": "Not an encoder's output: the source's levels rewritten into new elements by a private generator; the bytes are committed as written (encspect-private, notes/mp3pro-spec-compare) and are not rebuilt by `make_mp3pro_fixtures.py`, which writes only the manifest.",
+  "changes": [
+   "remuxed at 160 kbps (bitrate index 14, 522-byte frames, main_data_begin recomputed) so that the rewritten elements fit; the ID3v2 tag removed",
+   "every element rewritten by a private generator from the levels of Nero's source (no time-coded envelopes)",
+   "frame 38: the header's stop band one step lower, after a frame 37 whose last border leaves slots to the next frame, so that the frame's leading border is at slot 4; the source's header again in frame 76"
+  ]
+ },
+ "encoder": {
+  "tool": "Nero Burning ROM 2026 (28.0.1.7), mp3PRO output (the source file's encoder)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo",
+  "bitrate": 160,
+  "protected": false,
+  "copyright": false,
+  "emphasis": "None"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   522
+  ],
+  [
+   522,
+   522
+  ],
+  [
+   1044,
+   522
+  ],
+  [
+   1566,
+   522
+  ],
+  [
+   2088,
+   522
+  ],
+  [
+   2610,
+   522
+  ],
+  [
+   3132,
+   522
+  ],
+  [
+   3654,
+   522
+  ],
+  [
+   4176,
+   522
+  ],
+  [
+   4698,
+   522
+  ],
+  [
+   5220,
+   522
+  ],
+  [
+   5742,
+   522
+  ],
+  [
+   6264,
+   522
+  ],
+  [
+   6786,
+   522
+  ],
+  [
+   7308,
+   522
+  ],
+  [
+   7830,
+   522
+  ],
+  [
+   8352,
+   522
+  ],
+  [
+   8874,
+   522
+  ],
+  [
+   9396,
+   522
+  ],
+  [
+   9918,
+   522
+  ],
+  [
+   10440,
+   522
+  ],
+  [
+   10962,
+   522
+  ],
+  [
+   11484,
+   522
+  ],
+  [
+   12006,
+   522
+  ],
+  [
+   12528,
+   522
+  ],
+  [
+   13050,
+   522
+  ],
+  [
+   13572,
+   522
+  ],
+  [
+   14094,
+   522
+  ],
+  [
+   14616,
+   522
+  ],
+  [
+   15138,
+   522
+  ],
+  [
+   15660,
+   522
+  ],
+  [
+   16182,
+   522
+  ],
+  [
+   16704,
+   522
+  ],
+  [
+   17226,
+   522
+  ],
+  [
+   17748,
+   522
+  ],
+  [
+   18270,
+   522
+  ],
+  [
+   18792,
+   522
+  ],
+  [
+   19314,
+   522
+  ],
+  [
+   19836,
+   522
+  ],
+  [
+   20358,
+   522
+  ],
+  [
+   20880,
+   522
+  ],
+  [
+   21402,
+   522
+  ],
+  [
+   21924,
+   522
+  ],
+  [
+   22446,
+   522
+  ],
+  [
+   22968,
+   522
+  ],
+  [
+   23490,
+   522
+  ],
+  [
+   24012,
+   522
+  ],
+  [
+   24534,
+   522
+  ],
+  [
+   25056,
+   522
+  ],
+  [
+   25578,
+   522
+  ],
+  [
+   26100,
+   522
+  ],
+  [
+   26622,
+   522
+  ],
+  [
+   27144,
+   522
+  ],
+  [
+   27666,
+   522
+  ],
+  [
+   28188,
+   522
+  ],
+  [
+   28710,
+   522
+  ],
+  [
+   29232,
+   522
+  ],
+  [
+   29754,
+   522
+  ],
+  [
+   30276,
+   522
+  ],
+  [
+   30798,
+   522
+  ],
+  [
+   31320,
+   522
+  ],
+  [
+   31842,
+   522
+  ],
+  [
+   32364,
+   522
+  ],
+  [
+   32886,
+   522
+  ],
+  [
+   33408,
+   522
+  ],
+  [
+   33930,
+   522
+  ],
+  [
+   34452,
+   522
+  ],
+  [
+   34974,
+   522
+  ],
+  [
+   35496,
+   522
+  ],
+  [
+   36018,
+   522
+  ],
+  [
+   36540,
+   522
+  ],
+  [
+   37062,
+   522
+  ],
+  [
+   37584,
+   522
+  ],
+  [
+   38106,
+   522
+  ],
+  [
+   38628,
+   522
+  ],
+  [
+   39150,
+   522
+  ],
+  [
+   39672,
+   522
+  ],
+  [
+   40194,
+   522
+  ],
+  [
+   40716,
+   522
+  ],
+  [
+   41238,
+   522
+  ],
+  [
+   41760,
+   522
+  ],
+  [
+   42282,
+   522
+  ],
+  [
+   42804,
+   522
+  ],
+  [
+   43326,
+   522
+  ],
+  [
+   43848,
+   522
+  ],
+  [
+   44370,
+   522
+  ],
+  [
+   44892,
+   522
+  ],
+  [
+   45414,
+   522
+  ],
+  [
+   45936,
+   522
+  ],
+  [
+   46458,
+   522
+  ],
+  [
+   46980,
+   522
+  ],
+  [
+   47502,
+   522
+  ],
+  [
+   48024,
+   522
+  ],
+  [
+   48546,
+   522
+  ],
+  [
+   49068,
+   522
+  ],
+  [
+   49590,
+   522
+  ],
+  [
+   50112,
+   522
+  ],
+  [
+   50634,
+   522
+  ],
+  [
+   51156,
+   522
+  ],
+  [
+   51678,
+   522
+  ],
+  [
+   52200,
+   522
+  ],
+  [
+   52722,
+   522
+  ],
+  [
+   53244,
+   522
+  ],
+  [
+   53766,
+   522
+  ],
+  [
+   54288,
+   522
+  ],
+  [
+   54810,
+   522
+  ],
+  [
+   55332,
+   522
+  ],
+  [
+   55854,
+   522
+  ],
+  [
+   56376,
+   522
+  ],
+  [
+   56898,
+   522
+  ],
+  [
+   57420,
+   522
+  ],
+  [
+   57942,
+   522
+  ],
+  [
+   58464,
+   522
+  ],
+  [
+   58986,
+   522
+  ],
+  [
+   59508,
+   522
+  ],
+  [
+   60030,
+   522
+  ],
+  [
+   60552,
+   522
+  ],
+  [
+   61074,
+   522
+  ],
+  [
+   61596,
+   522
+  ],
+  [
+   62118,
+   522
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3pro",
+  "mpeg-audio.mp3pro-border-mismatch"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "120 frames (100.0%)",
+  "Statistics/Stereo Coding": "120 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "3 frames (2.5%)",
+  "Statistics/Stereo Coding/Intensity stereo": "117 frames (97.5%)",
+  "Statistics/Joint Stereo Modes": "120 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "3 frames (2.5%)",
+  "Statistics/Joint Stereo Modes/Intensity stereo": "117 frames (97.5%)",
+  "Statistics/Bitrate Distribution/160 kbps/Unpadded": "120 frames of 522 bytes",
+  "Statistics/Block Usage": "240 granules",
+  "Statistics/Block Usage/Long": "198 granules (82.5%)",
+  "Statistics/Block Usage/Start": "10 granules (4.2%)",
+  "Statistics/Block Usage/Short": "22 granules (9.2%)",
+  "Statistics/Block Usage/Stop": "10 granules (4.2%)",
+  "Statistics/Block Sizes": "240 granules",
+  "Statistics/Block Sizes/Long, start and stop": "218 granules (90.8%)",
+  "Statistics/Block Sizes/Short": "22 granules (9.2%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "144",
+  "Statistics/Global Gain/Channel 0/Maximum": "170",
+  "Statistics/Global Gain/Channel 1/Minimum": "144",
+  "Statistics/Global Gain/Channel 1/Maximum": "174",
+  "Statistics/Channel Bit Share/Lowest": "0.0 %",
+  "Statistics/Channel Bit Share/Overall": "64.9 %",
+  "Statistics/Channel Bit Share/Highest": "98.5 %",
+  "Statistics/Ancillary Data": "38861 bytes",
+  "Statistics/Ancillary Data/Share": "62.0 %",
+  "Statistics/Ancillary Data/Data Rate": "99.2 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "243 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "576 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "7.1 %",
+  "Statistics/Average Main Data Begin": "252.9 bytes",
+  "Statistics/Maximum Main Data Begin": "255 bytes"
+ },
+ "detected_encoder": {
+  "name": "mp3PRO encoder",
+  "confidence": "Medium"
+ },
+ "enhancement": "mp3PRO"
+}
