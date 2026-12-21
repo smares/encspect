@@ -116,7 +116,8 @@ internal static class ProgramConfigElement
             : [Speaker.FrontLeft, Speaker.FrontRight];
         Add(front, i => i == 0 ? Speaker.FrontCenter : Speaker.Discrete, frontPairs);
         Add(side, _ => Speaker.Discrete, [Speaker.SideLeft, Speaker.SideRight]);
-        Speaker[] backPairs = back.Count(p => p) >= 2 && !side.Any(p => p)
+        bool hasBackCenter = back.Count > 1 && !back[^1] && back.Take(back.Count - 1).All(p => p);
+        Speaker[] backPairs = (back.Count(p => p) >= 2 || hasBackCenter) && !side.Any(p => p)
             ? [Speaker.SideLeft, Speaker.SideRight, Speaker.BackLeft, Speaker.BackRight]
             : [Speaker.BackLeft, Speaker.BackRight];
         Add(back, i => i == back.Count - 1 && back.Take(i).All(p => p) ? Speaker.BackCenter : Speaker.Discrete, backPairs);

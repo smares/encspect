@@ -120,7 +120,7 @@ The decoders (`src/Encspect.Formats.Ac3/Decoding`) are written from ATSC A/52:20
 
 ## Channel layout
 
-From the audio coding mode and the LFE flag. The decoder declares the layout of the channels it outputs (the coded channels, the LFE last, dual mono as two discrete channels), so loudness weights them as MPEG's dual channel is. E-AC-3's dependent substreams add their channels to their program's layout.
+From the audio coding mode and the LFE flag. The decoder declares the layout of the channels it outputs (the coded channels, the LFE last, dual mono as two discrete channels), so loudness weights them as MPEG's dual channel is. E-AC-3's dependent substreams add their channels to their program's layout. The surround pair is the side pair where the program also has a rear pair, or a back center and no surround direct pair.
 
 ## Object audio
 

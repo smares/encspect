@@ -125,11 +125,12 @@ internal static class Layouts
         return positions;
     }
 
-    // The speakers of positions in their order. A format's only surround pair is the back pair; where there is also a rear pair, the
-    // surround pair is the side pair (docs/architecture.md, "Channel layout"). A position named twice, or without one, is discrete.
+    // The speakers of positions in their order. A format's only surround pair is the back pair; where there is also a rear pair, or a
+    // back center and no side pair of its own, the surround pair is the side pair (docs/architecture.md, "Channel layout"). A position
+    // named twice, or without one, is discrete.
     public static IReadOnlyList<Speaker> Speakers(IReadOnlyList<Position> positions)
     {
-        bool rear = positions.Contains(Position.LeftRear);
+        bool side = positions.Contains(Position.LeftRear) || (positions.Contains(Position.CenterSurround) && !positions.Contains(Position.LeftSide));
         var speakers = new List<Speaker>();
         foreach (Position position in positions)
         {
@@ -138,8 +139,8 @@ internal static class Layouts
                 Position.Center => Speaker.FrontCenter,
                 Position.Left => Speaker.FrontLeft,
                 Position.Right => Speaker.FrontRight,
-                Position.LeftSurround => rear ? Speaker.SideLeft : Speaker.BackLeft,
-                Position.RightSurround => rear ? Speaker.SideRight : Speaker.BackRight,
+                Position.LeftSurround => side ? Speaker.SideLeft : Speaker.BackLeft,
+                Position.RightSurround => side ? Speaker.SideRight : Speaker.BackRight,
                 Position.Lfe => Speaker.LowFrequency,
                 Position.CenterSurround => Speaker.BackCenter,
                 Position.LeftRear => Speaker.BackLeft,
