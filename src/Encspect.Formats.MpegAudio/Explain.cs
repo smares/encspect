@@ -233,9 +233,11 @@ internal static class Explain
     public const string VbrxOriginalRate = "The sample rate the original length counts in: twice the core's, the rate an mp3PRO decoder outputs.";
     public const string VbrxGaplessDelayPro = "Samples per channel before the audio at the decoder's output rate: twice the delay the VBRX header stores, which counts the core's samples. A gapless player drops these and the decoder's own delay, 2 x 529 samples.";
     public const string VbrxGaplessPaddingPro = "Samples per channel after the audio at the decoder's output rate: twice the padding the VBRX header stores, which counts the core's samples. The decoder's own delay, 2 x 529 samples, comes out of them.";
-    public const string VbrxGaplessSamplesPro = "Samples per channel at the decoder's output rate left once the delay, the decoder's delay and the padding are dropped: the source's exact length, which a gapless player outputs.";
+    public const string VbrxGaplessSamplesProExact = "Samples per channel at the decoder's output rate left once the delay, the decoder's delay and the padding are dropped: the source's exact length, which a gapless player outputs. For an odd length the doubled delay, count and padding add up to one less than the stream's samples, the extra final sample being dropped.";
+    public const string VbrxGaplessSamplesPro = "Samples per channel at the decoder's output rate left once the delay and padding are dropped, counted from the frames: twice the core's samples between them. The VBRX header's sample count is not used.";
     public const string VbrxGaplessDelayCore = "Samples per channel before the audio at the core's rate, as the VBRX header stores them. A gapless player drops these and the decoder's own delay, 529 samples.";
     public const string VbrxGaplessPaddingCore = "Samples per channel after the audio at the core's rate, as the VBRX header stores them. The decoder's own delay, 529 samples, comes out of them.";
+    public const string VbrxGaplessSamplesCoreDerived = "Samples per channel at the core's rate left once the delay and padding are dropped, counted from the frames. The VBRX header's sample count is not used.";
     public const string VbrxGaplessSamplesCore = "Samples per channel at the core's rate left once the delay and padding are dropped: half the source's length, rounded up.";
     public const string VbriToc = "The seek table: the bytes each stretch of frames takes, in order.";
     public const string VbriTocEntry = "The bytes one stretch of frames takes, already multiplied by the scale.";

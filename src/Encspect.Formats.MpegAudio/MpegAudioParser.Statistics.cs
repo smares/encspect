@@ -264,12 +264,12 @@ public sealed partial class MpegAudioParser
                 // A VBRX counts the core's samples; an mp3PRO decoder outputs twice as many, so the figures are given in the stream's own.
                 bool isVbrx = header.HasVbrx;
                 long factor = isVbrx && pro is not null ? 2 : 1;
+                bool isExact = isVbrx && VbrxConsistent(header, covered);
                 (string delayText, string paddingText, string countText) = !isVbrx ? (Explain.EncoderDelay, Explain.EncoderPadding, Explain.GaplessSamples)
-                    : factor == 2 ? (Explain.VbrxGaplessDelayPro, Explain.VbrxGaplessPaddingPro, Explain.VbrxGaplessSamplesPro)
-                    : (Explain.VbrxGaplessDelayCore, Explain.VbrxGaplessPaddingCore, Explain.VbrxGaplessSamplesCore);
+                    : factor == 2 ? (Explain.VbrxGaplessDelayPro, Explain.VbrxGaplessPaddingPro, isExact ? Explain.VbrxGaplessSamplesProExact : Explain.VbrxGaplessSamplesPro)
+                    : (Explain.VbrxGaplessDelayCore, Explain.VbrxGaplessPaddingCore, isExact ? Explain.VbrxGaplessSamplesCore : Explain.VbrxGaplessSamplesCoreDerived);
                 gapless.Add("Encoder Delay", from, span, NodeValue.Integer(header.EncoderDelay * factor, "samples"), delayText);
                 gapless.Add("Encoder Padding", from, span, NodeValue.Integer(header.EncoderPadding * factor, "samples"), paddingText);
-                bool isExact = isVbrx && VbrxConsistent(header, covered);
                 long count = isExact && factor == 2 ? (long)header.VbrxSamples : (covered.Samples - header.EncoderDelay - header.EncoderPadding) * factor;
                 if (count >= 0)
                 {

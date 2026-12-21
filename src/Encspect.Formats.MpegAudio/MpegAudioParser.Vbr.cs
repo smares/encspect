@@ -437,10 +437,10 @@ public sealed partial class MpegAudioParser
         {
             // A VBRX is only ever written by LAME-X, so one that fails its checks still names it, by its string where the frame holds one.
             string lameX = VbrxName(vbr) ?? "LAME-X";
-            string text = vbr.VbrxEncoder is { Length: > 0 } ? $" whose encoder string is \"{vbr.VbrxEncoder.TrimEnd('\0', ' ')}\"" : string.Empty;
+            string text = vbr.VbrxEncoder is { Length: > 0 } ? $"{(vbr.IsVbrxBlockValid ? ", " : " and ")}whose encoder string is \"{vbr.VbrxEncoder.TrimEnd('\0', ' ')}\"" : string.Empty;
             string confidence = vbr.IsVbrxBlockValid ? "High" : VbrxName(vbr) is null ? "Low" : "Medium";
-            string checks = vbr.IsVbrxBlockValid ? string.Empty : ", which fails its checks";
-            return Encoder(lameX, confidence, [Evidence(new Node("VBRX", header.Frame.Offset + vbr.VbrxOffset, vbr.VbrxSpan), $"VBRI header with a VBRX header{checks}{text}"), .. context.AncillaryEvidence]);
+            string checks = vbr.IsVbrxBlockValid ? string.Empty : " that fails its checks";
+            return Encoder(lameX, confidence, [Evidence(new Node("VBRX", header.Frame.Offset + vbr.VbrxOffset, vbr.VbrxEncoder is null ? vbr.VbrxSpan : Math.Max(vbr.VbrxSpan, 29)), $"VBRI header with a VBRX header{checks}{text}"), .. context.AncillaryEvidence]);
         }
 
         if (vbr.IsVbri)
