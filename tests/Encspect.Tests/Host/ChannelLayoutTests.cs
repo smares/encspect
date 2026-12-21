@@ -212,6 +212,7 @@ public class ChannelLayoutTests
         Assert.Equal([Speaker.FrontLeftOfCenter, C, Speaker.FrontRightOfCenter, L, R, Sl, Bc, Sr], Layouts.Speakers(Layouts.Arrangement(15)));
         Assert.Equal([L, C, R, Sl, Sr, Bc], Ac3Program.SpeakersOf([Ac3Program.Token.L, Ac3Program.Token.C, Ac3Program.Token.R, Ac3Program.Token.Ls, Ac3Program.Token.Rs, Ac3Program.Token.Cs]));
         Assert.Equal([C, Sl, Sr, Bc], TrueHdTables.SpeakersOf((1 << 1) | (1 << 3) | (1 << 7)));
+        Assert.Equal([C, Bl, Br, Bc, X, X], TrueHdTables.SpeakersOf((1 << 1) | (1 << 3) | (1 << 7) | (1 << 9)));
         Assert.Equal([C, L, R, Sl, Sr, Bc], ChunkReader.SpeakersOf(0x17));
         // LssRss (bit 11) takes the sides, so the surround pair stays at the back.
         Assert.Equal([Bl, Br, Bc, Sl, Sr], ChunkReader.SpeakersOf(0x814));

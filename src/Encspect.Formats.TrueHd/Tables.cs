@@ -43,10 +43,11 @@ internal static class Tables
     }
 
     // The speakers of a channel assignment, in the order of its flags. A surround pair is the back pair where the layout has no rear pair
-    // and no back center, else the side pair (docs/architecture.md, "Channel layout"); a surround direct pair has no position of its own.
+    // and no back center, else the side pair; beside a back center a surround direct pair takes the sides, so the surround pair stays at the back
+    // (docs/architecture.md, "Channel layout"). The surround direct pair has no position of its own.
     public static Speaker[] SpeakersOf(int assignment)
     {
-        bool isSurroundSide = (assignment & ((1 << 6) | (1 << 7))) != 0;
+        bool isSurroundSide = (assignment & (1 << 6)) != 0 || ((assignment & (1 << 7)) != 0 && (assignment & (1 << 9)) == 0);
         var list = new List<Speaker>();
         for (int flag = 0; flag < FlagChannels.Length; flag++)
         {

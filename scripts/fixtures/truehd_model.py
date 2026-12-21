@@ -238,7 +238,7 @@ def set_bits(data, start, count, value):
 
 def truehd_list(assignment):
     names = []
-    has_rear = bool(assignment & ((1 << 6) | (1 << 7)))
+    has_rear = bool(assignment & (1 << 6)) or (bool(assignment & (1 << 7)) and not assignment & (1 << 9))
     for flag, channels in enumerate(FLAG_CHANNELS):
         if assignment & (1 << flag):
             if flag == 3:
