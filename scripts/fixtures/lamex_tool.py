@@ -25,6 +25,26 @@ BINARY = "frontend/lame"
 BINARY_SHA256 = "c9c6e8e0254ee47272dc5cef34fbef98cb655a7a03cccc6cc0c13cff79118c46"
 
 
+def tag_problems(only=None):
+    """For check_sources.py: the repository, if it no longer serves the tag with its pinned commit; only, if given, is a set of addresses."""
+    address = f"{REPOSITORY} refs/tags/{TAG}"
+    if only is not None and address not in only:
+        return []
+    result = subprocess.run(["git", "ls-remote", REPOSITORY, "refs/tags/*"], capture_output=True, text=True)
+    if result.returncode != 0:
+        return [f"{REPOSITORY}: {result.stderr.strip().splitlines()[-1] if result.stderr.strip() else f'git exit {result.returncode}'}"]
+    # An annotated tag lists itself and, as tag^{}, its commit; a lightweight tag lists its commit.
+    served = {}
+    for line in result.stdout.splitlines():
+        commit, name = line.split()
+        name = name.removeprefix("refs/tags/")
+        if name.endswith("^{}"):
+            served[name[:-3]] = commit
+        else:
+            served.setdefault(name, commit)
+    return [] if served.get(TAG) == COMMIT else [f"{REPOSITORY} {TAG}: names {served.get(TAG)}, expected {COMMIT}"]
+
+
 def cache_directory():
     named = os.environ.get("ENCSPECT_DOWNLOAD_CACHE")
     base = pathlib.Path(named) if named else pathlib.Path(__file__).resolve().parents[2] / ".cache"

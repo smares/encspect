@@ -4,17 +4,17 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MPEG audio.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `import_mp3pro_encodes.py`, `make_mp3pro_fixtures.py`, `make_vbrx_fixtures.py`.
 
-- Fixtures: 44.
-- With a manifest: 44, of which without a description: 0.
+- Fixtures: 50.
+- With a manifest: 50, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (17)
+## Written by an encoder (23)
 
 - [`external-audition3-mp3pro-44k-cbr48-lcs.mp3`](external-audition3-mp3pro-44k-cbr48-lcs.mp3): MPEG audio; encoder: Adobe Audition 3.0 (mp3PRO export).
   - A 5 s encode of Adobe Audition 3.0's mp3PRO encoder (constant bit rate 48 kbit/s, current codec, Low Complexity Stereo on) of a passage of the sample kit's music-44k-stereo.wav: the Low Complexity Stereo setting, which writes a mono core with pseudo-stereo. MPEG-2 Layer III at 22050 Hz, mono, 195 frames.
@@ -34,6 +34,24 @@ Back to the [index of the folders](../../README.md).
 - [`external-impload-mp3pro-48k-cbr40.mp3`](external-impload-mp3pro-48k-cbr40.mp3): MPEG audio; encoder: iMPload complete MP3pro 1.0 (readme 2002-07-16).
   - A 5 s encode of iMPload complete MP3pro 1.0's Fraunhofer encoder (constant bit rate 40 kbit/s, quality Fast, mp3PRO on) of a passage of the sample kit's music-48k-stereo.wav: a 48 kHz source, which the application resamples to a 22.05 kHz core (Musicmatch keeps a 24 kHz core). MPEG-2 Layer III at 22050 Hz, joint stereo, 188 frames.
   - Alongside: [manifest](external-impload-mp3pro-48k-cbr40.expected.json), [report](external-impload-mp3pro-48k-cbr40.report.json), [decode golden](external-impload-mp3pro-48k-cbr40.decode.json), [provenance](external-impload-mp3pro-48k-cbr40.provenance.json).
+- [`external-lamex-mp3pro-cbr32-mono.mp3`](external-lamex-mp3pro-cbr32-mono.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -b32) of 88,201 samples per channel, 1 channel at 44100 Hz: mono input: the sample count is per channel. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-cbr32-mono.expected.json), [report](external-lamex-mp3pro-cbr32-mono.report.json), [decode golden](external-lamex-mp3pro-cbr32-mono.decode.json), [provenance](external-lamex-mp3pro-cbr32-mono.provenance.json).
+- [`external-lamex-mp3pro-cbr64-48k.mp3`](external-lamex-mp3pro-cbr64-48k.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 96,000 samples per channel, 2 channels at 48000 Hz: a 48 kHz source of an even length: the core is 24 kHz and the padding 1,055 samples. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-cbr64-48k.expected.json), [report](external-lamex-mp3pro-cbr64-48k.report.json), [decode golden](external-lamex-mp3pro-cbr64-48k.decode.json), [provenance](external-lamex-mp3pro-cbr64-48k.provenance.json).
+- [`external-lamex-mp3pro-cbr64-short.mp3`](external-lamex-mp3pro-cbr64-short.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 1,000 samples per channel, 2 channels at 44100 Hz: a source of 1,000 samples, shorter than two frames of the core. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-cbr64-short.expected.json), [report](external-lamex-mp3pro-cbr64-short.report.json), [decode golden](external-lamex-mp3pro-cbr64-short.decode.json), [provenance](external-lamex-mp3pro-cbr64-short.provenance.json).
+- [`external-lamex-mp3pro-cbr64-stereo.mp3`](external-lamex-mp3pro-cbr64-stereo.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -b64) of 88,201 samples per channel, 2 channels at 44100 Hz: an odd source length (88,201) at 44.1 kHz stereo, constant bit rate 64 kbit/s: the VBRX header's exact count is odd. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-cbr64-stereo.expected.json), [report](external-lamex-mp3pro-cbr64-stereo.report.json), [decode golden](external-lamex-mp3pro-cbr64-stereo.decode.json), [provenance](external-lamex-mp3pro-cbr64-stereo.provenance.json).
+- [`external-lamex-mp3pro-vbr-v2-mono.mp3`](external-lamex-mp3pro-vbr-v2-mono.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -V2) of 88,201 samples per channel, 1 channel at 44100 Hz: mono, variable bit rate. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-vbr-v2-mono.expected.json), [report](external-lamex-mp3pro-vbr-v2-mono.report.json), [decode golden](external-lamex-mp3pro-vbr-v2-mono.decode.json), [provenance](external-lamex-mp3pro-vbr-v2-mono.provenance.json).
+- [`external-lamex-mp3pro-vbr-v2-stereo.mp3`](external-lamex-mp3pro-vbr-v2-stereo.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (--mp3pro -V2) of 88,201 samples per channel, 2 channels at 44100 Hz: the same source at -V2, variable bit rate: the quality field is 80 where constant bit rate writes 60. A VBRI header and a VBRX header in the first frame.
+  - Alongside: [manifest](external-lamex-mp3pro-vbr-v2-stereo.expected.json), [report](external-lamex-mp3pro-vbr-v2-stereo.report.json), [decode golden](external-lamex-mp3pro-vbr-v2-stereo.decode.json), [provenance](external-lamex-mp3pro-vbr-v2-stereo.provenance.json).
 - [`external-musicmatch10-mp3pro-44k-cbr18.mp3`](external-musicmatch10-mp3pro-44k-cbr18.mp3): MPEG audio; encoder: Musicmatch Jukebox 10 encoder plug-in (MP3Pro.out 10.0.4033).
   - A 5 s encode of Musicmatch Jukebox 10's mp3PRO plug-in (constant bit rate 18 kbit/s) of a passage of the sample kit's music-44k-stereo.wav: the lowest constant bit rate: mono at a 16 kHz core, frames that mix 16 and 24 kbit/s, header extras. MPEG-2 Layer III at 16000 Hz, mono, 143 frames.
   - Alongside: [manifest](external-musicmatch10-mp3pro-44k-cbr18.expected.json), [report](external-musicmatch10-mp3pro-44k-cbr18.report.json), [decode golden](external-musicmatch10-mp3pro-44k-cbr18.decode.json), [provenance](external-musicmatch10-mp3pro-44k-cbr18.provenance.json).

@@ -13,8 +13,8 @@ check fails; --crafted-only writes them without the encoder.
 
 What the encodes show (docs/formats/mpeg-audio.md, "The VBRX header"): the LAME block is a LAME tag laid out as LAME's, the header's CRC-16 is the
 tag CRC over the frame's bytes before it, the delay is 1,057 and the padding at least 529 core samples with
-ceil(source samples / 2) + delay + padding = 576 x the audio frames, and the quality field is a big-endian 32-bit integer (60 for constant bit rate,
-100 - 10 x V for -V settings).
+ceil(source samples / 2) + delay + padding = 576 x the audio frames, and the quality field is a big-endian 32-bit integer (60 for constant bit rate and
+80 for -V2).
 """
 
 import hashlib
@@ -191,13 +191,13 @@ def manifest_of(path, data, analyzer, description, tool):
             continue
         for c in node.get("children", []):
             if "value" in c and not c.get("children"):
-                fields[f"{header}/{c['name']}"] = str(c["value"]) + (" bytes" if c["name"] == "TOC Entry Size" else "")
+                fields[f"{header}/{c['name']}"] = str(c["value"]) + (" bytes" if c["name"] in ("TOC Entry Size", "Length") else " samples" if c["name"] == "Sample Count" else "")
         if header == "VBRX":
             fields["VBRX"] = str(node["value"])
             lame = next((c for c in node.get("children", []) if c["name"] == "LAME Tag"), None)
             for c in (lame or {"children": []})["children"]:
                 if c["name"] in ("Encoder", "Encoder Delay", "Encoder Padding", "Tag CRC") and "value" in c:
-                    fields[f"VBRX/LAME Tag/{c['name']}"] = str(c["value"])
+                    fields[f"VBRX/LAME Tag/{c['name']}"] = str(c["value"]) + (" samples" if c["name"] in ("Encoder Delay", "Encoder Padding") else "")
     manifest = {
         "description": description,
         "crosscheck": False,
