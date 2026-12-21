@@ -20,6 +20,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     // The multichannel filter's order is at most 32 and a stream has at most 8 channels.
     private const int MaxMultichannel = 32 * MaxMembers;
 
+    private readonly OutOfRangeSamples _outOfRange = new();
     private readonly DecodeContext _context;
     private readonly LosslessParameters _p;
     private readonly int _channels;
@@ -94,7 +95,11 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         _acBuffer = new int[16 + _frame];
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(_context, "wma.sample-out-of-range", _bits, "the stream's header states", "frame");
+        return [];
+    }
 
     // What one subframe's values lie at in the record.
     private sealed class Subframe
@@ -240,6 +245,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             Array.Copy(_output[c], 0, _planar, c * _frame, _frame);
         }
 
+        _outOfRange.Confine(_planar, _frame, _channels, written, _bits, frame.FirstSample, frame);
         _sink.Write(new PcmBlock(frame.FirstSample, written, _channels, _frame, _planar));
         return written;
     }
@@ -552,13 +558,11 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
         Output(s);
     }
 
-    // The subframe's channels to the frame's output, each value times 2^P (wrapped to 32 bits) limited to the sample size, as Microsoft's decoder does with the values of a damaged
-    // frame (the three Windows files and every undamaged stream stay inside the range); only the channels the subframe holds write ("Channels a subframe does not hold").
+    // The subframe's channels to the frame's output, each value times 2^P (wrapped to 32 bits). A value outside the sample size is left to the confinement of the whole frame; only
+    // the channels the subframe holds write ("Channels a subframe does not hold").
     private void Output(Subframe s)
     {
         int shift = s.ZeroLowBits;
-        int low = -(1 << (_bits - 1));
-        int high = (1 << (_bits - 1)) - 1;
         for (int c = 0; c < _channels; c++)
         {
             if ((s.Members & (1 << c)) == 0)
@@ -570,8 +574,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
             int[] output = _output[c];
             for (int n = 0; n < s.Length; n++)
             {
-                int v = shift >= 32 ? 0 : values[n] << shift;
-                output[s.Start + n] = Math.Clamp(v, low, high);
+                output[s.Start + n] = shift >= 32 ? 0 : values[n] << shift;
             }
         }
     }
