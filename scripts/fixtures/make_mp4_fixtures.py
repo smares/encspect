@@ -1691,19 +1691,25 @@ def adts_fixtures():
         "crosscheck": {"ffprobe": False, "faad": None, "skip": {"ffprobe": "ffmpeg does not read ADIF.", "faad": "faad2 reads ADIF headers but reports no duration."}},
     }))
 
-    # ADIF headers the detector hands to the parser although they are cut or hold no channels: the parser reports them.
+    # ADIF headers the detector hands to the parser although they are cut or name no channels or no sampling frequency: the parser reports them.
+    def adif_header(index, front):
+        bits = Bits()
+        bits.put(int.from_bytes(b"ADIF", "big"), 32).put(0, 1).put(0, 1).put(0, 1).put(0, 1).put(128000, 23).put(0, 4)
+        bits.put(0, 20)
+        bits.put(0, 4).put(1, 2).put(index, 4).put(front, 4).put(0, 4).put(0, 4).put(0, 2).put(0, 3).put(0, 4).put(0, 1).put(0, 1).put(0, 1)
+        if front:
+            bits.put(1, 1).put(0, 4)
+        bits.align()
+        bits.put(0, 8)
+        return bits.bytes() + b"".join(stereo[:2])
+
     for name, description, cut, finding in (
         ("adif-header-truncated", "ADIF whose header ends inside the program config element: the file stops after 12 bytes.", header[:12], ["aac.adif-header-truncated", "ends inside a field"]),
-        ("adif-header-invalid", "ADIF whose program config element names no channels and no sample rate of the table: the header reads to its end and holds nothing to decode.", None, ["aac.adif-header-invalid", "no program config element with channels"]),
+        ("adif-header-no-channels", "ADIF whose program config element lists no channel elements (sampling frequency index 4, 44100 Hz), then two raw data blocks that are not read.",
+         adif_header(rate_index(44100), 0), ["aac.adif-header-invalid", "names no channels"]),
+        ("adif-header-reserved-rate", "ADIF whose program config element lists a channel pair but has the reserved sampling frequency index 13, then two raw data blocks that are not read.",
+         adif_header(13, 1), ["aac.adif-header-invalid", "sampling frequency index 13"]),
     ):
-        if cut is None:
-            bits = Bits()
-            bits.put(int.from_bytes(b"ADIF", "big"), 32).put(0, 1).put(0, 1).put(0, 1).put(0, 1).put(128000, 23).put(0, 4)
-            bits.put(0, 20)
-            bits.put(0, 4).put(1, 2).put(15, 4).put(0, 4).put(0, 4).put(0, 4).put(0, 2).put(0, 3).put(0, 4).put(0, 1).put(0, 1).put(0, 1)
-            bits.align()
-            bits.put(0, 8)
-            cut = bits.bytes() + b"".join(stereo[:2])
         out.append((name + ".aac", cut, {
             "description": description, "length": len(cut), "format": "AAC", "boxes": [], "streams": [], "units": [], "fields": {},
             "findings": [finding],

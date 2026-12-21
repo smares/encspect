@@ -363,7 +363,8 @@ def report_third_opinion(args, path, samples, reference):
 # reason, fails the run. (A file whose stream the analyzer does not read as HE-AAC is no HE-AAC fixture: it is counted at the end, not listed.)
 NOT_COMPARED = {
     "adif-header-truncated.aac": "the analyzer decodes no stream of it: the ADIF header ends inside a field",
-    "adif-header-invalid.aac": "the analyzer decodes no stream of it: the ADIF header names no channels and no sample rate",
+    "adif-header-no-channels.aac": "the analyzer decodes no stream of it: the ADIF header names no channels",
+    "adif-header-reserved-rate.aac": "the analyzer decodes no stream of it: the ADIF header has a reserved sampling frequency index",
     "sbr-after-coupling-channel.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-after-coupling-element.aac": "observed: FFmpeg decodes nothing of it (the SBR data follows a coupling channel element)",
     "sbr-before-channel-element.aac": "observed: FFmpeg decodes nothing of it (its SBR payloads follow no channel element)",

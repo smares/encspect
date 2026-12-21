@@ -1,6 +1,6 @@
 {
- "description": "ADIF whose program config element names no channels and no sample rate of the table: the header reads to its end and holds nothing to decode.",
- "length": 67,
+ "description": "ADIF whose program config element lists a channel pair but has the reserved sampling frequency index 13, then two raw data blocks that are not read.",
+ "length": 68,
  "format": "AAC",
  "boxes": [],
  "streams": [],
@@ -9,7 +9,7 @@
  "findings": [
   [
    "aac.adif-header-invalid",
-   "no program config element with channels"
+   "sampling frequency index 13"
   ]
  ],
  "crosscheck": {

@@ -5,7 +5,7 @@
       "name": "encspect",
       "version": "(build)"
     },
-    "source": "adif-header-invalid.aac",
+    "source": "adif-header-no-channels.aac",
     "root": {
       "name": "File",
       "value": "AAC",
@@ -113,7 +113,8 @@
                     },
                     {
                       "name": "Sample Rate",
-                      "value": "15 (reserved)",
+                      "value": 44100,
+                      "unit": "Hz",
                       "offset": 11,
                       "length": 1,
                       "bitOffset": 1,
@@ -211,7 +212,7 @@
       {
         "severity": "Warning",
         "code": "aac.adif-header-invalid",
-        "message": "The ADIF header holds no program config element with channels.",
+        "message": "The first program config element of the ADIF header names no channels.",
         "offset": 0,
         "length": 67,
         "path": [

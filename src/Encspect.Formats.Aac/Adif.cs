@@ -18,20 +18,19 @@ internal static class Adif
     internal const int MaxBlocks = 1 << 21;
 
     // A header that reads to its end with channels and a sample rate is class 91 (the signature and a header that holds together); a header that is cut or invalid
-    // is class 60, so the parser reports it with its findings where nothing stronger claims the bytes (the signature alone is four ASCII bytes any file may start with).
+    // is class 40, below the chains of other formats further in (class 50 and 60) and above the weak class, so the parser reports it with its findings only where no chain
+    // is found (the signature alone is four ASCII bytes any file may start with).
+    private const int InvalidClass = 40;
+
     public static int Evidence(ByteReader reader)
     {
         try
         {
-            return Read(reader, new Node("ADIF", reader.Start, 1), out _) is not null ? 91 : 60;
+            return Read(reader, new Node("ADIF", reader.Start, 1), out _).IsValid ? 91 : InvalidClass;
         }
         catch (EndOfStreamException)
         {
-            return 60;
-        }
-        catch (InvalidDataException)
-        {
-            return 60;
+            return InvalidClass;
         }
     }
 
@@ -41,7 +40,7 @@ internal static class Adif
         var blocks = new ChunkedList<Block>();
         var kept = new KeptBlocks();
         Node region = parent.Add(RegionNode(reader.Start, reader.Length, leading, blocks, kept));
-        Header? header;
+        Header header;
         try
         {
             header = Read(reader, region, out Node? node);
@@ -55,15 +54,12 @@ internal static class Adif
             context.AddFinding(Severity.Warning, "aac.adif-header-truncated", "The ADIF header ends inside a field.", region);
             return;
         }
-        catch (InvalidDataException)
-        {
-            context.AddFinding(Severity.Warning, "aac.adif-header-invalid", "The ADIF header holds no program config element with channels.", region);
-            return;
-        }
 
-        if (header is null)
+        if (!header.IsValid)
         {
-            context.AddFinding(Severity.Warning, "aac.adif-header-invalid", "The ADIF header holds no program config element with channels.", region);
+            context.AddFinding(Severity.Warning, "aac.adif-header-invalid", header.Channels == 0
+                ? "The first program config element of the ADIF header names no channels."
+                : $"The first program config element of the ADIF header has the sampling frequency index {header.RateIndex}, which Table 1.22 of ISO/IEC 14496-3 gives no sampling frequency.", region);
             return;
         }
 
@@ -348,7 +344,7 @@ internal static class Adif
 
     private readonly record struct Block(long Offset, int Length, int Elements, long Skeleton, bool IsRead);
 
-    private static Header? Read(ByteReader reader, Node parent, out Node? node)
+    private static Header Read(ByteReader reader, Node parent, out Node? node)
     {
         int length = (int)Math.Min(MaxHeader, reader.Length);
         byte[] bytes = reader.ReadBytesAt(reader.Start, length);
@@ -370,6 +366,7 @@ internal static class Adif
         IReadOnlyList<Speaker>? layout = null;
         int objectType = 2;
         int sampleRate = 0;
+        int firstRateIndex = 0;
         for (int i = 0; i < count; i++)
         {
             if (!isVbr)
@@ -388,14 +385,18 @@ internal static class Adif
                 channels = elementChannels;
                 layout = elementLayout;
                 objectType = profile + 1;
+                firstRateIndex = rateIndex;
                 sampleRate = AacTables.SampleRate(rateIndex) ?? 0;
             }
         }
 
         fields.Align(0);
         node = fields.Span("ADIF Header", 0, null, Explain.AdifHeader, header);
-        return channels is > 0 && sampleRate > 0 ? new Header(fields.Position / 8, objectType, sampleRate, channels.Value, layout, isVbr, bitrate) : null;
+        return new Header(fields.Position / 8, objectType, sampleRate, channels ?? 0, layout, isVbr, bitrate, firstRateIndex);
     }
 
-    private sealed record Header(int Length, int ObjectType, int SampleRate, int Channels, IReadOnlyList<Speaker>? Layout, bool IsVbr, long Bitrate);
+    private sealed record Header(int Length, int ObjectType, int SampleRate, int Channels, IReadOnlyList<Speaker>? Layout, bool IsVbr, long Bitrate, int RateIndex)
+    {
+        public bool IsValid => Channels > 0 && SampleRate > 0;
+    }
 }
