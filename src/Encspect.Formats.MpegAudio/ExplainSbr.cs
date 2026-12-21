@@ -54,7 +54,7 @@ internal static class ExplainSbr
 
     public const string DecisionDecoded = "What the decoder does with this frame: the element is read and applied as stored (a failed CRC or continuity bit leaves it decoded as read, which the reason says).";
     public const string DecisionReBordered = "What the decoder does with this frame: the first envelope's leading border differs from where the previous frame ended, so the envelope is stretched to the previous border and its levels raised by the logarithm of the length ratio.";
-    public const string DecisionOff = "What the decoder does with this frame: no band replication. The frame comes before the first accepted header, follows a header whose tables cannot be built or is one of the flush frames at the end of an encode.";
+    public const string DecisionOff = "What the decoder does with this frame: no band replication. The frame comes before the first accepted header or after a header whose CRC failed, follows a header whose tables cannot be built or is one of the flush frames at the end of an encode.";
     public const string DecisionLost = "What the decoder does with this frame: nothing applies. The element is missing, cannot be read or breaks a rule, so the frame is lost and the decoder starts its references again after it.";
 
     public const string FrameClassFixFix = "Both borders of the grid are fixed: the frame splits into 1, 2 or 4 equal envelopes (FIXFIX, ISO/IEC 14496-3 4.5.2.8).";

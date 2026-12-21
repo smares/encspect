@@ -257,7 +257,7 @@ Per-frame findings are collected as the MPEG parser's other per-frame findings a
 | `mpeg-audio.mp3pro-envelope-out-of-range` | warning | a summed envelope level outside 0 to 35 steps (0 to 70 at 1.5 dB) |
 | `mpeg-audio.mp3pro-element-type-changed` | warning | a mono element after stereo headers, or the reverse, without a header of its own type |
 | `mpeg-audio.mp3pro-element-overlaps-main-data` | warning | the element runs into the next frame's main data ([The segment](#the-segment)) |
-| `mpeg-audio.mp3pro-before-header` | info, per stream, on the first such frame's "SBR Element" | frames with elements before the first header, which decoders cannot apply (as `aac.sbr-before-header`); their output is written as the core upsampled and left out of the measurements |
+| `mpeg-audio.mp3pro-before-header` | info, per stream, on the first such frame's "SBR Element" | frames with an element and no accepted header in force (before the first header, or after a header whose CRC failed), which decoders cannot apply (as `aac.sbr-before-header`); their output is written as the core upsampled and left out of the measurements |
 | `mpeg-audio.mp3pro-reserved-bits` | info | `bs_reserved` of a header not 0 |
 | `mpeg-audio.mp3pro-decoded-as-core` | info, per stream, on the first frame's node | the first-frame gate holds although the stream carries verified elements; Musicmatch 10 and the players that behave like it play the core alone, other players differ |
 | `mpeg-audio.mp3pro-channels-changed` | info, per stream, on the first frame that changes it | a mono stream without the pseudo-stereo latch turns stereo, so the output channel count would change in mid-stream ([Channels](#channels)) |
