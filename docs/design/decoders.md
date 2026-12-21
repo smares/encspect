@@ -1902,6 +1902,30 @@ Item 12 of the [plan](../plan.md): `Encspect.Formats.Tak.Decoding.Lossless.TakDe
   - Each mode's total charge a sample (16 and the synthesis) was scaled by its worst Intel ratio over 1.5: narrowband 100 to 149, wideband 92 to 155 and ultra-wideband 84 to 137, so the synthesis charges 133, 139 and 121.
   - Local re-measurement after the change (development machine, linux-x64, run alone, 2026-11-18): `speex-nb-15k` 1.06, `speex-nb-6k` 1.23, `speex-nb-vbr-dtx` 1.02, `speex-wb-28k` 1.17, `speex-wb-12k` 0.87, `speex-wb-stereo` 0.96, `speex-uwb-36k` 1.38 and `speex-uwb-vbr` 1.12; on `macos-15-intel` the worst cases would read about 1.5, by the scaling. `WorkPerInputByte` is derived in [lossy-decoders.md](lossy-decoders.md#per-byte-allowance).
 
+## As built: the MPEG audio and GSM 6.10 weights raised (2026-12-21)
+
+The nightly runs on `macos-15-intel` failed cases of three decoders over several days. Two of them (GSM 6.10 and Layer III in mono) read about 1.5 to 1.7 on that runner on every run, so a spike took them over 2.0; their weights are raised. The third (E-AC-3 enhanced coupling) is a spike over a lower baseline and keeps its weight.
+
+- **Failures** (ratio to the FLAC reference's time per unit, limit 2.0; the reference read 0.44 to 0.46 ns a unit in runs 50599409665 and 50763519838):
+  - Run 49807435027 (2026-12-16) failed two jobs: the fuzz job (153456586368, not a timing case) and `timing-decoders-b` (153456599096), whose case was `opus-surround-51` at 2.13 (below).
+  - Run 50599409665 (2026-12-20): `gsm610-aifc` 2.31 (1.018 against 0.441 ns a unit) and `mpeg-layer3-mpeg2-mono` 2.58 (1.170 against 0.454).
+  - Run 50763519838 (2026-12-21): `eac3-enhanced-coupling` 2.13 (0.978 against 0.459).
+- **The Intel history of those cases** (the runs 49807435027, 50461849435, 50599409665 and 50763519838, in that order):
+  - `mpeg-layer3-mpeg2-mono` 1.09, 1.61, **2.58**, 1.53; `mpeg-layer3-mpeg25-mono`, the same frame shape, 1.39 to 1.57.
+  - `gsm610-aifc` 1.72, 1.60, **2.31**, 1.62; `gsm610-wav` 1.62 in the failing run.
+  - `eac3-enhanced-coupling` 1.39, 1.46, 1.30, **2.13**.
+  - The other `eac3-*` cases read 1.03 to 1.38 and `ac3-*` 0.27 to 1.30 in run 50763519838; the other `mpeg-*` cases 0.83 to 1.16 in run 50599409665, Layer III stereo 0.92 to 1.05.
+- **Reasoning:** each failure is a spike of the case's own time per unit on top of a baseline. `gsm610-aifc` read 1.60 to 1.72 on three of its four runs and `mpeg-layer3-mpeg2-mono` 1.53 to 1.61 on two of its four (1.09 on the first), with `mpeg-layer3-mpeg25-mono` at 1.39 to 1.57, over the 1.5 that the Speex entry aimed for, so the baseline needs the raise and a spike of 1.4 times then stays under 2.0. E-AC-3's baseline is 1.30 to 1.46, so its 2.13 is a spike like Opus's (below), and its weights are not changed.
+- **MPEG audio, Layer III, per frame:**
+  - Measured locally (linux-x64, alone under the exclusive lock, 2026-12-21): a stereo frame of 1,152 samples against a mono one of 576 fits `time = 0.20 ns x units + 5.4 us` a frame, and the two-channel frame of 576 samples (`mpeg-layer3-intensity-and-mid-side-mpeg2`) lies on the line too, so a one-granule mono frame pays a third of its time for a cost that no per-sample weight covers.
+  - A Layer III frame now charges 30,000 units on top of its 63 a sample and channel (`Layer3FrameUnits`). Layers I and II and the mp3PRO core (`DecodeCore`) charge as before.
+  - Local ratios before and after: `mpeg-layer3-mpeg2-mono` 0.97 and 0.62, `mpeg-layer3-mpeg25-mono` 0.89 and 0.58, the other Layer III cases 0.53 to 1.05 and 0.51 to 0.73.
+  - On the Intel runner, scaling by the charge's growth (36,288 to 66,288 units a mono frame, 0.55): the baseline 1.53 to 1.61 reads about 0.84 to 0.88 and the spike of 2.58 reads 1.41.
+  - **Allowance:** the charge raises the cheapest frames' need, so `WorkPerInputByte` is 6,144 (4,096 before). The worst legitimate case is MPEG-2 Layer III at 8 kbps and 24 kHz (24-byte frames of 576 samples): stereo (63 x 576 x 2 + 30,000) / 24 = 4,274 units a byte, 4,418 with a de-emphasis curve (66 a sample), mono 2,762, and at 22.05 kHz (26-byte frames) stereo 3,945. 6,144 is 39 % over the largest figure ([lossy-decoders.md](lossy-decoders.md#per-byte-allowance)). Without the raise a CBR file of those frames would stop with `decode.limit` once it charges 2^35 units, about 8 MB.
+- **GSM 6.10:** the per-sample weight is 104 (64 before), 120 with the output's 16. Local ratios `gsm610-aifc` 1.32 and 0.98, `gsm610-wav` 1.39 and 0.94. By the charge's growth (80 to 120 units a sample, 0.67) the Intel baseline of 1.60 to 1.72 reads about 1.07 to 1.15 and the spike of 2.31 reads 1.54. The densest layout, WAV's 320 samples in 65 bytes, charges 120 x 320 / 65 = 591 units a byte, under the default 2,048.
+- **E-AC-3 enhanced coupling and `opus-surround-51`: not changed.** Both are spikes over baselines under 1.5: `eac3-enhanced-coupling` 2.13 against 1.30 to 1.46 (local 0.91), and `opus-surround-51` 2.13 (run 49807435027, 1.476 against 0.694 ns a unit) against 1.15, 1.11 and 1.03 in runs 50599409665, 50763519838 and 50461849435 (local 1.04). The Opus run was slow throughout (`opus-ambisonics-o1` 1.80, `opus-ffmpeg` 1.73, the reference itself 0.57 to 0.73 ns against 0.44 to 0.49 later), and no code explains either spike. The other Opus cases on Intel read 0.52 to 1.71 in those runs (`opus-speech` is the highest, 1.67 to 1.71, locally 1.47).
+- **Not changed:** the limit of 2.0, the cases, the reference. Golden reports and findings do not hold work units, and none changed.
+
 ## Open risks and unverified claims
 
 - **Unverified:** whether Dolby patents cover TrueHD (decision 10). No legal conclusion is drawn here.

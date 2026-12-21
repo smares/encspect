@@ -365,7 +365,7 @@ A stereo frame costs 2 × (41 × 576 + (22 + 400) × 1,152) = 1,019,520 units; a
 
 ### Per-byte allowance
 
-`WorkPerInputByte` of `Mp3ProDecoder` is **16,384** (the MPEG decoder's is 4,096): the densest encodes must fit.
+`WorkPerInputByte` of `Mp3ProDecoder` is **16,384** (the MPEG decoder's is 6,144): the densest encodes must fit.
 
 | Stream | Bytes per frame | Units per byte |
 | --- | --- | --- |
