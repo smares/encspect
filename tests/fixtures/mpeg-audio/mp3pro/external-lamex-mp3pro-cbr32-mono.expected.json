@@ -1,6 +1,6 @@
 {
  "description": "An encode of LAME-X 4.1.1 (--mp3pro -b32) of 88,201 samples per channel, 1 channel at 44100 Hz: mono input: the sample count is per channel. A VBRI header and a VBRX header in the first frame.",
- "crosscheck": false,
+ "crosscheck": true,
  "encoder": {
   "tool": "LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box",
   "info_frame": true,

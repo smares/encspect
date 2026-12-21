@@ -23,20 +23,20 @@
             {
               "name": "Encoder",
               "value": "LAME-X 4.1",
-              "offset": 36,
-              "length": 10730,
+              "offset": 226,
+              "length": 10540,
               "children": [
                 {
                   "name": "Confidence",
                   "value": "High",
-                  "offset": 36,
-                  "length": 10730
+                  "offset": 226,
+                  "length": 10540
                 },
                 {
                   "name": "Evidence",
                   "value": "VBRI header with a VBRX header whose encoder string is \"LAMEX4.1\"",
-                  "offset": 36,
-                  "length": 190
+                  "offset": 226,
+                  "length": 56
                 },
                 {
                   "name": "Evidence",
@@ -26702,21 +26702,21 @@
                   "children": [
                     {
                       "name": "Encoder Delay",
-                      "value": 1057,
+                      "value": 2114,
                       "unit": "samples",
                       "offset": 522,
                       "length": 10244
                     },
                     {
                       "name": "Encoder Padding",
-                      "value": 922,
+                      "value": 1844,
                       "unit": "samples",
                       "offset": 522,
                       "length": 10244
                     },
                     {
                       "name": "Sample Count",
-                      "value": 44101,
+                      "value": 88201,
                       "offset": 522,
                       "length": 10244
                     },
@@ -26728,16 +26728,16 @@
                       "length": 10244
                     },
                     {
-                      "name": "Exact Sample Count",
+                      "name": "Original Length",
                       "value": 88201,
                       "unit": "samples",
                       "offset": 522,
                       "length": 10244
                     },
                     {
-                      "name": "Exact Duration",
-                      "value": 2,
-                      "unit": "s",
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
                       "offset": 522,
                       "length": 10244
                     }

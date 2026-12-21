@@ -22,21 +22,21 @@
           "children": [
             {
               "name": "Encoder",
-              "value": "Fraunhofer mp3PRO encoder",
-              "offset": 36,
-              "length": 7068,
+              "value": "LAME-X 4.1",
+              "offset": 130,
+              "length": 6974,
               "children": [
                 {
                   "name": "Confidence",
                   "value": "High",
-                  "offset": 36,
-                  "length": 7068
+                  "offset": 130,
+                  "length": 6974
                 },
                 {
                   "name": "Evidence",
-                  "value": "VBRI header",
-                  "offset": 36,
-                  "length": 94
+                  "value": "VBRI header with a VBRX header whose encoder string is \"LAMEX4.1\"",
+                  "offset": 130,
+                  "length": 56
                 },
                 {
                   "name": "Evidence",
@@ -13055,6 +13055,40 @@
                       "length": 6896
                     }
                   ]
+                },
+                {
+                  "name": "Gapless",
+                  "offset": 208,
+                  "length": 6896,
+                  "children": [
+                    {
+                      "name": "Encoder Delay",
+                      "value": 2114,
+                      "unit": "samples",
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Encoder Padding",
+                      "value": 1340,
+                      "unit": "samples",
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Sample Count",
+                      "value": 34562,
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.784,
+                      "unit": "s",
+                      "offset": 208,
+                      "length": 6896
+                    }
+                  ]
                 }
               ]
             },
@@ -13695,7 +13729,15 @@
                           "name": "Music CRC",
                           "value": 25830,
                           "offset": 182,
-                          "length": 2
+                          "length": 2,
+                          "children": [
+                            {
+                              "name": "Computed",
+                              "value": 25830,
+                              "offset": 182,
+                              "length": 2
+                            }
+                          ]
                         },
                         {
                           "name": "Tag CRC",
@@ -25386,7 +25428,7 @@
             }
           ]
         },
-        "encoder": "Fraunhofer mp3PRO encoder",
+        "encoder": "LAME-X 4.1",
         "encoderConfidence": "High",
         "series": [
           {
@@ -27154,7 +27196,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbrx-sample-count-zero",
-        "message": "The VBRX header of 1 frame gives a sample count of 0, so only the VBRI header is used; the first at 0x0.",
+        "message": "The VBRX header of 1 frame gives a sample count of 0, so its sample count is not used; the first at 0x0.",
         "offset": 0,
         "length": 208,
         "path": [

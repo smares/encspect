@@ -22,21 +22,21 @@
           "children": [
             {
               "name": "Encoder",
-              "value": "Fraunhofer mp3PRO encoder",
-              "offset": 36,
-              "length": 7068,
+              "value": "LAME-X 4.1",
+              "offset": 130,
+              "length": 6974,
               "children": [
                 {
                   "name": "Confidence",
-                  "value": "High",
-                  "offset": 36,
-                  "length": 7068
+                  "value": "Medium",
+                  "offset": 130,
+                  "length": 6974
                 },
                 {
                   "name": "Evidence",
-                  "value": "VBRI header",
-                  "offset": 36,
-                  "length": 94
+                  "value": "VBRI header with a VBRX header, which fails its checks whose encoder string is \"LAMEX4.1\"",
+                  "offset": 130,
+                  "length": 8
                 },
                 {
                   "name": "Evidence",
@@ -25169,8 +25169,8 @@
             }
           ]
         },
-        "encoder": "Fraunhofer mp3PRO encoder",
-        "encoderConfidence": "High",
+        "encoder": "LAME-X 4.1",
+        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",
@@ -26937,7 +26937,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbrx-length-invalid",
-        "message": "1 frame holds a VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56, so only the VBRI header is used; the first at 0x0.",
+        "message": "1 frame holds a VBRX header of version 1 that gives its length as 60 bytes, where version 1 has 56, so its fields are not used; the first at 0x0.",
         "offset": 0,
         "length": 208,
         "path": [

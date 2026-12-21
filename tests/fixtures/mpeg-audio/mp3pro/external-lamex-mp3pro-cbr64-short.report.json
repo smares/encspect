@@ -23,20 +23,20 @@
             {
               "name": "Encoder",
               "value": "LAME-X 4.1",
-              "offset": 36,
-              "length": 36,
+              "offset": 72,
+              "length": 56,
               "children": [
                 {
                   "name": "Confidence",
                   "value": "High",
-                  "offset": 36,
-                  "length": 36
+                  "offset": 72,
+                  "length": 56
                 },
                 {
                   "name": "Evidence",
                   "value": "VBRI header with a VBRX header whose encoder string is \"LAMEX4.1\"",
-                  "offset": 36,
-                  "length": 36
+                  "offset": 72,
+                  "length": 56
                 }
               ]
             },
@@ -476,16 +476,16 @@
                       "length": 835
                     },
                     {
-                      "name": "Exact Sample Count",
+                      "name": "Original Length",
                       "value": 1000,
                       "unit": "samples",
                       "offset": 208,
                       "length": 835
                     },
                     {
-                      "name": "Exact Duration",
-                      "value": 0.023,
-                      "unit": "s",
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
                       "offset": 208,
                       "length": 835
                     }

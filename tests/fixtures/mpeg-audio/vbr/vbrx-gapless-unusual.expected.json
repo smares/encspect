@@ -1,6 +1,6 @@
 {
  "description": "A VBRX header with a delay of 1,000 and a padding 57 samples more than the encode's (the sum the frames need, but outside the delay of 1,057 its specification documents); the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.",
- "crosscheck": false,
+ "crosscheck": true,
  "encoder": {
   "tool": "patched from external-lamex-mp3pro-cbr64-brief.mp3",
   "info_frame": true,

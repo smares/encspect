@@ -22,21 +22,21 @@
           "children": [
             {
               "name": "Encoder",
-              "value": "Fraunhofer mp3PRO encoder",
-              "offset": 36,
-              "length": 7068,
+              "value": "LAME-X 4.1",
+              "offset": 130,
+              "length": 6974,
               "children": [
                 {
                   "name": "Confidence",
-                  "value": "High",
-                  "offset": 36,
-                  "length": 7068
+                  "value": "Medium",
+                  "offset": 130,
+                  "length": 6974
                 },
                 {
                   "name": "Evidence",
-                  "value": "VBRI header",
-                  "offset": 36,
-                  "length": 94
+                  "value": "VBRI header with a VBRX header, which fails its checks whose encoder string is \"LAMEX4.1\"",
+                  "offset": 130,
+                  "length": 56
                 },
                 {
                   "name": "Evidence",
@@ -25387,8 +25387,8 @@
             }
           ]
         },
-        "encoder": "Fraunhofer mp3PRO encoder",
-        "encoderConfidence": "High",
+        "encoder": "LAME-X 4.1",
+        "encoderConfidence": "Medium",
         "series": [
           {
             "name": "Bitrate",
@@ -27155,7 +27155,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbrx-crc-mismatch",
-        "message": "The VBRX header of 1 frame stores a CRC-16 of 0x9182, where the frame's bytes before it give 0x51AE, so only the VBRI header is used; the first at 0x0.",
+        "message": "The VBRX header of 1 frame stores a CRC-16 of 0x9182, where the frame's bytes before it give 0x51AE, so its fields are not used; the first at 0x0.",
         "offset": 0,
         "length": 208,
         "path": [

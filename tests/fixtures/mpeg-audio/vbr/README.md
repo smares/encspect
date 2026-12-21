@@ -6,16 +6,22 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_vbr_fixtures.py`, `make_vbrx_fixtures.py`.
 
-- Fixtures: 71.
-- With a manifest: 71, of which without a description: 0.
+- Fixtures: 73.
+- With a manifest: 73, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (7)
+## Written by an encoder (9)
 
+- [`external-lamex-mp3-cbr128-brief.mp3`](external-lamex-mp3-cbr128-brief.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (-b128) of 34,561 samples per channel, stereo at 44.1 kHz: plain MP3 without --mp3pro: an Info header with a LAME tag whose encoder string is "LAMEX4.1" and no VBRI or VBRX header.
+  - Alongside: [manifest](external-lamex-mp3-cbr128-brief.expected.json), [report](external-lamex-mp3-cbr128-brief.report.json), [decode golden](external-lamex-mp3-cbr128-brief.decode.json), [provenance](external-lamex-mp3-cbr128-brief.provenance.json).
+- [`external-lamex-mp3-vbr-v2-brief.mp3`](external-lamex-mp3-vbr-v2-brief.mp3): MPEG audio; encoder: LAME-X 4.1.1 (LAME eXtended 4.1), built from source, as a black box.
+  - An encode of LAME-X 4.1.1 (-V2) of 34,561 samples per channel, stereo at 44.1 kHz: plain MP3 without --mp3pro, variable bit rate: a Xing header with a LAME tag whose encoder string is "LAMEX4.1" and no VBRI or VBRX header.
+  - Alongside: [manifest](external-lamex-mp3-vbr-v2-brief.expected.json), [report](external-lamex-mp3-vbr-v2-brief.report.json), [decode golden](external-lamex-mp3-vbr-v2-brief.decode.json), [provenance](external-lamex-mp3-vbr-v2-brief.provenance.json).
 - [`vbrx-crc-mismatch.mp3`](vbrx-crc-mismatch.mp3): MPEG audio; encoder: patched from external-lamex-mp3pro-cbr64-brief.mp3.
   - The CRC-16 of the VBRX header does not match the frame's bytes before it (one bit of the quality field changed): only the VBRI header is used. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.
   - Alongside: [manifest](vbrx-crc-mismatch.expected.json), [report](vbrx-crc-mismatch.report.json), [decode golden](vbrx-crc-mismatch.decode.json).

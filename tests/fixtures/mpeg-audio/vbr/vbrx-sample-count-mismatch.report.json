@@ -23,20 +23,20 @@
             {
               "name": "Encoder",
               "value": "LAME-X 4.1",
-              "offset": 36,
-              "length": 7068,
+              "offset": 130,
+              "length": 6974,
               "children": [
                 {
                   "name": "Confidence",
                   "value": "High",
-                  "offset": 36,
-                  "length": 7068
+                  "offset": 130,
+                  "length": 6974
                 },
                 {
                   "name": "Evidence",
                   "value": "VBRI header with a VBRX header whose encoder string is \"LAMEX4.1\"",
-                  "offset": 36,
-                  "length": 94
+                  "offset": 130,
+                  "length": 56
                 },
                 {
                   "name": "Evidence",
@@ -13051,6 +13051,40 @@
                     {
                       "name": "Counted Bytes",
                       "value": 7104,
+                      "offset": 208,
+                      "length": 6896
+                    }
+                  ]
+                },
+                {
+                  "name": "Gapless",
+                  "offset": 208,
+                  "length": 6896,
+                  "children": [
+                    {
+                      "name": "Encoder Delay",
+                      "value": 2114,
+                      "unit": "samples",
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Encoder Padding",
+                      "value": 1340,
+                      "unit": "samples",
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Sample Count",
+                      "value": 34562,
+                      "offset": 208,
+                      "length": 6896
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.784,
+                      "unit": "s",
                       "offset": 208,
                       "length": 6896
                     }
@@ -27162,7 +27196,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbrx-sample-count-mismatch",
-        "message": "The VBRX header of 1 frame gives 36561 source samples, a delay of 1057 and a padding of 670, which do not add up to the 19008 samples of the frames after it (half the source samples, rounded up, plus delay and padding), so only the VBRI header is used; the first at 0x0.",
+        "message": "The VBRX header of 1 frame gives 36561 source samples, a delay of 1057 and a padding of 670, which do not add up to the 19008 samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at 0x0.",
         "offset": 0,
         "length": 208,
         "path": [
