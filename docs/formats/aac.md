@@ -143,7 +143,7 @@ A stream with SBR states **SBR Delay**: the samples by which SBR's filter banks 
 - **SBR Enhancements:** Encspect's decoder does not apply them, so for such a stream its own audio is delayed by the 962 samples of dual-rate SBR; the figure is that of a decoder that applies them. No stream of Encspect's test files carries them, and the report finds the ID only in a payload's first extension or the one after `ps_data`.
 - **Low delay SBR** has no clause. `SbrDelayTests` measures the decoder's analysis and synthesis (4.6.19.4) on a band limited signal; the same measurement gives Table 1.34's 962 and 481 for the standard banks. The half sample of the dual rate comes from the analysis window of 4.6.19.4.1, which is interpolated between the coefficients the synthesis window uses.
 - **Not stated:** USAC (ISO/IEC 23003-3 sets its timing), SBR over ER AAC LC, LTP and LD (no clause, not decoded).
-- **Apple's decoder:** the black-box check that removes the delay from Apple's decode has not been run: no decode by Apple's decoder is committed.
+- **Apple's decoder:** checked as a black box on Encspect's test files (Core Audio of macOS 15.8.3, AudioToolbox 1.14, runner macos-15 arm64, workflow runs 50552787483 and 50554651974 of the unmerged branch `ci/apple-audio-probe`; its decodes are not committed). Dropping twice the priming and then 962 samples from Encspect's untrimmed output gives Apple's output up to float rounding (residual -104 to -131 dB): 5,186 samples on `apple-he-m4a-cbr-st44`, `apple-hev2-m4a-cbr-st44` and `apple-he-m4a-cbr-mono44`, 5,058 on `fdkaac-he`. `fdkaac-he-implicit` is no case: Apple decodes its core only.
 
 ## Coding class
 
@@ -244,6 +244,12 @@ The channel configuration, a program config element, or parametric stereo.
   - the back from the sides to the center: a last single channel element is the back center, and two back pairs without side elements are the side and back pairs.
 - **USAC:** channelConfigurationIndex is ISO/IEC 23091-3's, and its output channel positions are mapped as MP4's chnl box maps them.
 - **Parametric stereo** gives left and right from a mono core. Without it, a mono core with SBR is still decoded to two output channels (the same signal in both) unless the configuration signals PS absent; the report keeps the one coded channel.
+- **Why a mono HE-AAC stream is written as two channels** (ISO/IEC 14496-3 1.6.6):
+  - `channelConfiguration` states the channels of the AAC core only; parametric stereo makes two from one (1.6.6.2).
+  - Where the configuration does not carry `psPresentFlag` (SBR signaled implicitly, hierarchically as object type 5, or backward compatibly without the PS extension), parametric stereo data may start in any frame, so an HE AAC v2 Profile decoder "shall assume" it is there and open two output channels for a single channel element with SBR data, mapping the mono signal to both where none comes (1.6.6.3; Table 1.33). Encspect is such a decoder, as FDK AAC and FFmpeg are.
+  - `psPresentFlag` 0 rules parametric stereo out, and the output is mono (1.6.6.4).
+  - A decoder of the HE AAC Profile only, without parametric stereo, gives one channel. Apple's decoder gives one channel for `apple-he-m4a-cbr-mono44` (the decodes of [SBR delay](#sbr-delay)), where Encspect writes the same samples twice; a reference decode that gives mono differs in the same way.
+  - The report's channels stay the one coded channel.
 
 ## Encoder and writer detection
 
@@ -497,7 +503,6 @@ AAC Main (object type 1) with frames of 1,024 samples, AAC LC (2) and AAC LTP (4
 
 ## Not yet covered
 
-- The Apple decoder check of the SBR delay ([SBR delay](#sbr-delay)).
 
 - The restart of SBR's noise and sinusoid indices at a gap (`SbrChannel.cs`): in quiet passages filled by the noise floor, the samples written after a gap match the undamaged decode in level (within about 1 dB) but not in waveform, the same class as the restart of the noise substitution generator.
 - The downmix metadata of 4.5.2.14 (`dmix_a_idx`, `dmix_b_idx` and the gains of the 7-to-5 and 5-to-2 channel downmixes), which Amendment 4 (2013) adds to ISO/IEC 14496-3:2009: not read, since the 2009 text the parser follows does not contain it and the amendment is not at hand. The decoder applies no downmix in any case (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md)).
