@@ -165,6 +165,10 @@ MICROSOFT_STANDARD_SAMPLES = {
 }
 
 
+# Hand-built files that no Windows run has decoded, so that Microsoft's decoder gives no figure to pin: the golden report counts them by the rule all the same.
+NOT_COUNTED_BY_MICROSOFT = {"derived-windows-wma92-stereo-22k-20-held-exponents", "derived-windows-wma92-stereo-22k-32-held-exponents"}
+
+
 def check_standard_frames(path, samples, problems):
     """For a stream of Windows Media Audio version 1 or 2 the analyzer reads the frames: the samples ffmpeg decodes (per channel) equal the
     golden report's valid frames less one times the frame length where the golden has "Coded Samples" (the frames it declares, the frame the last superframe announces included, times the frame length), else its samples less its lost ones;
@@ -187,7 +191,9 @@ def check_standard_frames(path, samples, problems):
         if length and frames is not None and (frames - (invalid or 0) - 1) * length != samples:
             problems.append(f"the analyzer's golden report has {frames} frames of which {invalid or 0} are invalid, ffmpeg decodes {samples}, which are one valid frame of {length} less")
         wanted = MICROSOFT_STANDARD_SAMPLES.get(path.stem)
-        if wanted is None:
+        if path.stem in NOT_COUNTED_BY_MICROSOFT:
+            pass
+        elif wanted is None:
             problems.append("the golden report counts by the rule fitted to Microsoft's decoder, and no figure of Microsoft's decoder is pinned for the file")
         elif analyzed != wanted:
             problems.append(f"the analyzer's golden report has {analyzed} samples, Microsoft's decoder outputs {wanted}")
