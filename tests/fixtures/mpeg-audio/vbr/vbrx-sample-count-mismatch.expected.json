@@ -1,6 +1,6 @@
 {
  "description": "A VBRX header whose source sample count is 2,000 more than the frames hold with its delay and padding; the CRC-16 is recomputed. Made from external-lamex-mp3pro-cbr64-brief.mp3 by make_vbrx_fixtures.py.",
- "crosscheck": false,
+ "crosscheck": true,
  "encoder": {
   "tool": "patched from external-lamex-mp3pro-cbr64-brief.mp3",
   "info_frame": true,

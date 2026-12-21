@@ -221,7 +221,7 @@ def manifest_of(path, data, analyzer, description, tool):
                     fields[f"VBRX/LAME Tag/{c['name']}"] = f"0x{c['value']:04X}" if c["name"] == "Tag CRC" else str(c["value"]) + (" samples" if c["name"] in ("Encoder Delay", "Encoder Padding") else "")
     manifest = {
         "description": description,
-        "crosscheck": False,
+        "crosscheck": True,
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in packets],
         "vbr_header_fields": fields,
