@@ -144,6 +144,13 @@ FLAC_RELEASE_FIXTURES.update({
     for level in found
 })
 
+# Files of libFLAC 1.2.1 written through its API by flac_unextended_driver.c, which passes the samples as unsigned values, not sign-extended to 32 bits, against the
+# contract of stream_encoder.h: the decoded samples of the negative inputs leave the bit depth while the MD5 holds. name: (release, input, level).
+UNEXTENDED_FIXTURES = {
+    "unextended-24-stereo-libflac-1.2.1": ("1.2.1", ("music", 48000, 2, 24, 12288, {"from_zero_down": True}), 5),
+    "unextended-16-stereo-libflac-1.2.1": ("1.2.1", ("music", 44100, 2, 16, 12288, {"from_zero_down": True}), 5),
+}
+
 # FFmpeg releases other than 6.1.1, built from their tarballs by ffmpeg_tool.py: the signal in ten large blocks, mono, at level 5 (the default) and at the levels whose
 # orders differ in the releases up to 1.0.x (6 and 8, which wrote orders of 7 and 10). name: (release, input, arguments of ffmpeg).
 FFMPEG_RELEASE_FIXTURES = {
@@ -210,6 +217,24 @@ def encode_flac(name, spec, arguments, work, release=None):
     return target, {"tool": provenance, "arguments": arguments, "input": describe(spec)}
 
 
+def encode_unextended(name, spec, level, work, release):
+    kind, rate, channels, bits, count, *rest = spec
+    target = OUT / f"external-{name}.flac"
+    target.unlink(missing_ok=True)
+    width = bits // 8
+    frames = list(sig.samples(kind, rate, channels, count, bits, 0))
+    if (rest[0] if rest else {}).get("from_zero_down"):
+        # Every channel starts at 0 and goes down (the first sample minus the signal), so the first residual of a fixed predictor crosses from 0 to a negative value.
+        frames = [tuple(f0 - v for f0, v in zip(frames[0], frame)) for frame in frames]
+    raw = b"".join((v & ((1 << bits) - 1)).to_bytes(width, "little") for frame in frames for v in frame)
+    program = flac_tool.driver(release, "flac_unextended_driver.c")
+    result = subprocess.run([str(program), str(target), str(bits), str(channels), str(rate), str(level), str(count)], input=raw, capture_output=True)
+    if result.returncode != 0 or not target.exists():
+        raise SystemExit(f"flac_unextended_driver failed for {name}: {result.stderr}")
+    return target, {"tool": f"libFLAC {release} (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits",
+                    "arguments": [f"level {level}"], "input": describe(spec)}
+
+
 def encode_ffmpeg(name, spec, arguments, mode, work, release=None):
     suffix = "ogg" if mode == "ogg" else "flac"
     target = OUT / f"external-{name}.{'ogg' if mode == 'ogg' else 'flac'}"
@@ -237,6 +262,8 @@ def manifest_path(path):
 
 # stem of a fixture: what its manifest's description says it tests.
 DESCRIPTIONS = {
+    "external-unextended-24-stereo-libflac-1.2.1": "A 24-bit 48 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits, which stream_encoder.h says they must be, of a signal that starts at 0 and goes down: a negative sample goes in as an unsigned 24-bit value, so the fixed predictors' residuals where the signal crosses 0 are huge, the file is much larger than the flac program's encode of the same audio, the MD5 holds and the decoded samples leave the 24-bit range.",
+    "external-unextended-16-stereo-libflac-1.2.1": "A 16-bit 44.1 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits: the same case as the 24-bit file, at 16 bits.",
     "external-ffmpeg-level-5-from-aac-stereo": "The 16-bit stereo decode of a 64 kbps AAC file (measurement/lossy-stereo-aac-64k.flac) coded again by FFmpeg's native encoder at level 5, a signal whose frames do not use all the room of level 5 (the guess names every level that fits).",
     "external-16-stereo-b4608-q15": "A 16-bit 44.1 kHz stereo file of flac 1.5.0 at level 5 with the block size set to 4,608 samples and the coefficient precision to 15 (`-q 15`), the source of the remux next to it.",
     "external-ffmpeg-remux-libflac-16-stereo-b4608-q15": "The file external-16-stereo-b4608-q15.flac copied by `ffmpeg -c copy`: FFmpeg's vendor string over libFLAC's frames, written by `flac -5 -b 4608 -q 15`, which gives predictors of 13 to 15 bits.",
@@ -258,7 +285,8 @@ def build_frames_manifest(path, encoder):
     if is_ogg:
         return ogg_manifest(path, data, encoder)
     result = m.manifest(data, 0, len(data), {"regions": [{"name": "FLAC", "offset": 0, "length": len(data)}], "encoder": encoder})
-    result["crosscheck"] = {"flac_test": True}
+    # flac 1.5.0 refuses the samples that leave the bit depth of the files written without sign extension.
+    result["crosscheck"] = {"flac_test": "unextended" not in path.stem}
     return result
 
 
@@ -315,6 +343,7 @@ def main():
     count = 0
     everything = {**{n: ("flac", s, a, None, None) for n, (s, a) in FLAC_FIXTURES.items()},
                   **{n: ("flac", s, a, None, r) for n, (r, s, a) in FLAC_RELEASE_FIXTURES.items()},
+                  **{n: ("unextended", s, [str(level)], None, r) for n, (r, s, level) in UNEXTENDED_FIXTURES.items()},
                   **{n: ("ffmpeg", s, a, mode, None) for n, (s, a, mode) in FFMPEG_FIXTURES.items()},
                   **{n: ("ffmpeg", s, a, "file", r) for n, (r, s, a) in FFMPEG_RELEASE_FIXTURES.items()},
                   **{n: ("ffmpeg", s, a, "ogg", r) for n, (r, s, a) in FFMPEG_OGG_RELEASE_FIXTURES.items()}}
@@ -326,6 +355,8 @@ def main():
                 if not path.exists() or not manifest_path(path).exists():
                     raise SystemExit(f"No fixture or manifest for {name} to take the encoder from; run the script without --manifests-only.")
                 encoder = json.loads(manifest_path(path).read_text(encoding="utf-8"))["encoder"]
+            elif tool == "unextended":
+                path, encoder = encode_unextended(name, spec, int(arguments[0]), pathlib.Path(work), release)
             elif tool == "flac":
                 path, encoder = encode_flac(name, spec, arguments, pathlib.Path(work), release)
             else:
