@@ -41931,7 +41931,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3pro-before-header",
-        "message": "38 frames have an mp3PRO element before the first accepted header, which decoders cannot apply, the first at 0x418; their output is the core upsampled, left out of the measurements.",
+        "message": "38 frames have an mp3PRO element with no accepted header in force (none yet, or the last one failed its CRC), which decoders cannot apply, the first at 0x418; their output is the core upsampled, left out of the measurements.",
         "offset": 1048,
         "length": 13,
         "path": [
