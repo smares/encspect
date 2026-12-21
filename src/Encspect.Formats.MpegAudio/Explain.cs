@@ -32,6 +32,7 @@ internal static class Topics
     public const string Multichannel = "mpeg-multichannel";
     public const string XingHeader = "xing-header";
     public const string VbriHeader = "vbri-header";
+    public const string VbrxHeader = "vbrx-header";
     public const string LameTag = "lame-tag";
     public const string GaplessPlayback = "gapless-playback";
     public const string ReplayGain = "replaygain";
@@ -221,6 +222,11 @@ internal static class Explain
     public const string VbriTocScale = "The factor each seek table entry is multiplied by to give bytes.";
     public const string VbriEntrySize = "Bytes per seek table entry, 1 to 4.";
     public const string VbriFramesPerEntry = "How many frames each seek table entry spans.";
+    public const string Vbrx = "Poikosoft's VBRX header (LAME-X): a private extension of VBRI, 56 bytes right after the seek table, that holds the exact source length and a LAME tag's gapless delay and padding with their own CRC-16.";
+    public const string VbrxVersion = "The extension's version; only 1 is known.";
+    public const string VbrxLength = "The extension's size, which is 56 bytes in version 1.";
+    public const string VbrxSamples = "The exact number of sample frames per channel the encoder was given, at the source's full sample rate, odd counts included.";
+    public const string VbrxQuality = "The value of the LAME tag's quality field, reported as stored.";
     public const string VbriToc = "The seek table: the bytes each stretch of frames takes, in order.";
     public const string VbriTocEntry = "The bytes one stretch of frames takes, already multiplied by the scale.";
 

@@ -25,6 +25,8 @@ namespace Encspect.Formats.MpegAudio;
 internal sealed class VbrHeader
 {
     public const int LameTagSize = 36;
+    public const int VbrxSize = 56;
+    private const int VbrxLameOffset = 20;
     private const int VbriOffset = 36;
     private const int VbriFixedSize = 26;
     private const uint GogoQuality = 0x474F474F;
@@ -103,6 +105,32 @@ internal sealed class VbrHeader
 
     // Pre-3.90 LAME's version string, or text that does not start a LAME tag, without tag fields.
     public string? EncoderString { get; private set; }
+
+    // VBRX (Poikosoft's private extension of VBRI, written after the seek table): where it starts, or -1. The LAME block inside it is read as LameOffset.
+    public int VbrxOffset { get; private set; } = -1;
+
+    public bool HasVbrx => VbrxOffset >= 0;
+
+    // The signature is there but the 56 bytes are not.
+    public bool IsVbrxTruncated { get; private set; }
+
+    public int VbrxVersion { get; private set; }
+
+    public int VbrxLength { get; private set; }
+
+    // The exact number of source sample frames per channel, as stored (full rate).
+    public ulong VbrxSamples { get; private set; }
+
+    public uint VbrxQuality { get; private set; }
+
+    // Where the VBRI header and its seek table end, and the VBRX, if any, starts.
+    public int VbriEnd { get; private set; }
+
+    // The VBRX is whole and its version and length are the ones the format defines, so its fields are read as such.
+    public bool IsVbrxReadable => HasVbrx && !IsVbrxTruncated && VbrxVersion == 1 && VbrxLength == VbrxSize;
+
+    // The VBRX passes the checks the header's reader can make alone: its CRC-16 and a sample count that is not 0. What the frames after it show is checked apart.
+    public bool IsVbrxValid => IsVbrxReadable && IsTagCrcValid && VbrxSamples != 0;
 
     public int LameOffset { get; private set; } = -1;
 
@@ -458,6 +486,42 @@ internal sealed class VbrHeader
         Fits(TocOffset, length);
         TocLength = Math.Min(length, _frame.Length - TocOffset);
         End = TocOffset + TocLength;
+        VbriEnd = End;
+        if (!IsTruncated && InvalidEntrySize is null)
+        {
+            ReadVbrx(End);
+        }
+    }
+
+    // Poikosoft's VBRX v1 (MP3PRO-VBRI-VBRX.txt, LAME-X, commit 922508eb4e210e4d7a989174d42a77085c05d81b): 56 bytes right after the seek table. After the
+    // signature, version, length, the exact source sample count and a quality field it holds a LAME tag's 36 bytes, whose delay and padding (at +21) and
+    // CRC-16 (at +34, over the frame's bytes before it) are the LAME tag's own.
+    private void ReadVbrx(int position)
+    {
+        if (!Matches(_frame, position, "VBRX"))
+        {
+            return;
+        }
+
+        VbrxOffset = position;
+        if (position + VbrxSize > _frame.Length)
+        {
+            IsVbrxTruncated = true;
+            End = _frame.Length;
+            return;
+        }
+
+        VbrxVersion = UInt16At(position + 4);
+        VbrxLength = UInt16At(position + 6);
+        VbrxSamples = BinaryPrimitives.ReadUInt64BigEndian(_frame.AsSpan(position + 8));
+        VbrxQuality = UInt32At(position + 16);
+        if (!IsVbrxReadable)
+        {
+            End = position + 8;
+            return;
+        }
+
+        ReadLame(position + VbrxLameOffset, Encoding.ASCII.GetString(_frame, position + VbrxLameOffset, 9).TrimEnd('\0'));
     }
 
     // The frame's nodes after its header and CRC: the zero side information and any bytes after it before the header,
@@ -476,13 +540,18 @@ internal sealed class VbrHeader
         }
 
         nodes.Add(IsVbri ? VbriNode(frameOffset) : XingNode(frameOffset));
+        if (HasVbrx)
+        {
+            nodes.Add(VbrxNode(frameOffset, musicCrc));
+        }
+
         if (EncoderString is not null)
         {
             int start = End - EncoderString.Length;
             nodes.Add(new Node("Encoder String", frameOffset + start, EncoderString.Length, EncoderString) { Description = Explain.EncoderString, Topic = Topics.EncoderDetection });
         }
 
-        if (HasLameTag)
+        if (HasLameTag && !HasVbrx)
         {
             nodes.Add(LameNode(frameOffset, musicCrc));
         }
@@ -542,6 +611,32 @@ internal sealed class VbrHeader
 
         Node Field(string name, int offset, int length, NodeValue? value, string description, string? topic = null) =>
             new(name, frameOffset + offset, length, value) { Description = description, Topic = topic };
+    }
+
+    private Node VbrxNode(long frameOffset, int? musicCrc)
+    {
+        int p = VbrxOffset;
+        int length = Math.Min(VbrxSize, _frame.Length - p);
+        Node node = Field("VBRX", 0, IsVbrxReadable ? VbrxSize : IsVbrxTruncated ? length : 8, "VBRX", Explain.Vbrx, Topics.VbrxHeader);
+        if (IsVbrxTruncated)
+        {
+            return node;
+        }
+
+        node.Add(Field("Version", 4, 2, NodeValue.Integer(VbrxVersion), Explain.VbrxVersion));
+        node.Add(Field("Length", 6, 2, NodeValue.Integer(VbrxLength, "bytes"), Explain.VbrxLength));
+        if (!IsVbrxReadable)
+        {
+            return node;
+        }
+
+        node.Add(Field("Sample Count", 8, 8, NodeValue.Integer((long)Math.Min(VbrxSamples, long.MaxValue), "samples"), Explain.VbrxSamples));
+        node.Add(Field("Quality", 16, 4, NodeValue.Integer(VbrxQuality), Explain.VbrxQuality));
+        node.Add(LameNode(frameOffset, musicCrc));
+        return node;
+
+        Node Field(string name, int offset, int len, NodeValue? value, string description, string? topic = null) =>
+            new(name, frameOffset + p + offset, len, value) { Description = description, Topic = topic };
     }
 
     private Node LameNode(long frameOffset, int? musicCrc)
@@ -736,7 +831,7 @@ internal sealed class VbrHeader
 
     private Node VbriNode(long frameOffset)
     {
-        Node node = new("VBRI", frameOffset + Offset, End - Offset) { Description = Explain.Vbri, Topic = Topics.VbriHeader };
+        Node node = new("VBRI", frameOffset + Offset, (HasVbrx ? VbriEnd : End) - Offset) { Description = Explain.Vbri, Topic = Topics.VbriHeader };
         if (FrameCount is null)
         {
             return node;

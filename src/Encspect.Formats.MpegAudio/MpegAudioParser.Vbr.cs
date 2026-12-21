@@ -52,13 +52,46 @@ public sealed partial class MpegAudioParser
                 $"{Frames(count, "holds", "hold")} a VBRI header of version {version}, where only version 1 is known; ffmpeg ignores the header. The first at {state.Findings.At(position)}.");
         }
 
+        if (vbr.IsVbrxTruncated)
+        {
+            findings.Add(Severity.Warning, "mpeg-audio.vbrx-truncated", node, count =>
+                $"{Frames(count, "holds", "hold")} a VBRX header that does not fit the frame, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+        }
+        else if (vbr.HasVbrx && vbr.VbrxVersion != 1)
+        {
+            int vbrxVersion = vbr.VbrxVersion;
+            findings.Add(Severity.Warning, "mpeg-audio.vbrx-version-unknown", node, count =>
+                $"{Frames(count, "holds", "hold")} a VBRX header of version {vbrxVersion}, where only version 1 is known, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+        }
+        else if (vbr.HasVbrx && vbr.VbrxLength != VbrHeader.VbrxSize)
+        {
+            int vbrxLength = vbr.VbrxLength;
+            findings.Add(Severity.Warning, "mpeg-audio.vbrx-length-invalid", node, count =>
+                $"{Frames(count, "holds", "hold")} a VBRX header of version 1 that gives its length as {Counts.Of(vbrxLength, "byte", "bytes")}, where version 1 has {VbrHeader.VbrxSize}, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+        }
+        else if (vbr.IsVbrxReadable)
+        {
+            if (!vbr.IsTagCrcValid)
+            {
+                int stored = vbr.StoredTagCrc;
+                int computed = vbr.ComputedTagCrc;
+                findings.Add(Severity.Warning, "mpeg-audio.vbrx-crc-mismatch", node, count =>
+                    $"The VBRX header of {Frames(count)} stores a CRC-16 of 0x{stored:X4}, where the frame's bytes before it give 0x{computed:X4}, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+            }
+            else if (vbr.VbrxSamples == 0)
+            {
+                findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-zero", node, count =>
+                    $"The VBRX header of {Frames(count)} gives a sample count of 0, so only the VBRI header is used; the first at {state.Findings.At(position)}.");
+            }
+        }
+
         if (vbr.IsTocDecreasing)
         {
             findings.Add(Severity.Warning, "mpeg-audio.xing-toc-decreasing", node, count =>
                 $"{Frames(count, "holds", "hold")} a Xing TOC that decreases, so seeking by it goes backwards; the first at {state.Findings.At(position)}.");
         }
 
-        if (vbr.HasLameTag && !vbr.IsTagCrcValid)
+        if (vbr.HasLameTag && !vbr.HasVbrx && !vbr.IsTagCrcValid)
         {
             if (vbr.StoredTagCrc == vbr.FfmpegTagCrc)
             {
@@ -90,7 +123,7 @@ public sealed partial class MpegAudioParser
                 $"{Frames(count)} in the middle of a stream {(count == 1 ? "holds" : "hold")} {Article(vbr.Type)} {vbr.Type} header, probably where files were joined; players that only look at the first frame play {(count == 1 ? "it" : "them")} as silence. The first at {state.Findings.At(position)}.");
         }
 
-        if (vbr.HasLameTag)
+        if (vbr.HasLameTag && (!vbr.HasVbrx || vbr.IsVbrxValid))
         {
             state.LameTags.Add((index, vbr));
         }
