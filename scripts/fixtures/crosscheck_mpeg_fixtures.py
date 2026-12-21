@@ -1560,7 +1560,9 @@ def check(path, manifest, tools):
                 problems.append(f"ffprobe sample rate {stream['sample_rate']} differs from {settings['sample_rate']}")
             if int(stream["channels"]) != CHANNELS.get(settings["channel_mode"], 2):
                 problems.append(f"ffprobe channels {stream['channels']} differ from {settings['channel_mode']}")
-            if settings.get("bitrate") and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
+            # ffprobe divides the stream's bytes, the VBRI header frame included, by its duration (63,988 bits per second for 64 kbps in the LAME-X files).
+            has_vbri = any(key.startswith("VBRI/") for key in manifest.get("vbr_header_fields", {}))
+            if settings.get("bitrate") and not has_vbri and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
                 problems.append(f"ffprobe bitrate {stream['bit_rate']} differs from {settings['bitrate']} kbps")
         # Plugger writes a CRC of 0000 with the protection bit: libmad fails every whole frame (the manifest lists mpeg-audio.crc-mismatch).
         if settings.get("protected"):

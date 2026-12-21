@@ -1,0 +1,31 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 38016,
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "SBR CRC-7",
+          "stored": 33,
+          "checked": 33,
+          "failed": 0
+        },
+        {
+          "name": "VBRX CRC-16",
+          "stored": 1,
+          "checked": 1,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "dbe61c4e373c31225d1520c04fa9e1faf81c0bdf4889f85f8b2ccbf2282251ac"
+    }
+  ],
+  "findings": []
+}

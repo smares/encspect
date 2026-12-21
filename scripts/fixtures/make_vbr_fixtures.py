@@ -970,7 +970,8 @@ def lame_mid_stream_junk_after():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for path in OUT.glob("*"):
-        if path.name != "README.md" and not path.name.endswith((".report.json", ".decode.json", ".measure.json")):
+        # The files of make_vbrx_fixtures.py (vbrx-* and the LAME-X encodes, external-*) stay.
+        if path.name != "README.md" and not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and not path.name.startswith(("vbrx-", "external-")):
             path.unlink()
     names = set()
     for build in FIXTURES:

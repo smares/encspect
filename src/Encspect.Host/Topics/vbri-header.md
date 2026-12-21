@@ -1,7 +1,7 @@
 ---
 id: vbri-header
 title: The VBRI header
-related: xing-header, bitrate-modes, encoder-detection
+related: xing-header, vbrx-header, bitrate-modes, encoder-detection
 references: Fraunhofer VBRI header; MediaInfoLib v24.01 File_Mpega.cpp (Header_VBRI)
 ---
 
