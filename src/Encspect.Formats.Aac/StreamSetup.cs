@@ -34,7 +34,7 @@ internal sealed class StreamSetup
         HasSectionResilience = config.HasSectionResilience;
         HasScalefactorResilience = config.HasScalefactorResilience;
         HasSpectralResilience = config.HasSpectralResilience;
-        ErElements = IsEr ? ErElementOrder(config.ChannelConfiguration) : [];
+        ErElements = IsEr ? ErElementOrder(config.ChannelConfiguration, config.ObjectType) : [];
         PredictionBands = BandTables.PredictionMax[index];
         ChannelConfiguration = config.ChannelConfiguration;
         // SBR's frequency tables are derived at twice the core rate whatever extension rate the
@@ -77,10 +77,10 @@ internal sealed class StreamSetup
     // The error resilient types ER AAC LC, LTP and LD are read where epConfig is 0 (the instances of the error sensitivity categories follow one another in one access unit, 4.5.2.4) and the
     // channel configuration names the elements of er_raw_data_block (Table 4.21); the other epConfigs and the other ER types wait (docs/design/aac-main-ltp-er.md, "What waits").
     public static bool CanRead(AacConfig config) => UsacSetup.CanRead(config) || config.CoreSampleRate > 0 && (config.ObjectType is 1 or 2 or 3 or 4
-        || (config.ObjectType is 17 or 19 or 23 or 39 && config.EpConfig == 0 && ErElementOrder(config.ChannelConfiguration).Length > 0));
+        || (config.ObjectType is 17 or 19 or 23 or 39 && config.EpConfig == 0 && ErElementOrder(config.ChannelConfiguration, config.ObjectType).Length > 0));
 
-    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none.
-    public static int[] ErElementOrder(int channelConfiguration) => channelConfiguration switch
+    // The elements of er_raw_data_block (ISO/IEC 14496-3 Table 4.21 for configurations 1 to 7, the elements Table 1.23 lists in the order received for 11 to 14) for a channel configuration, by element ID (0 single channel, 1 channel pair, 3 LFE); empty where the table has none (er_raw_data_block_eld, Table 4.80, lists configurations 1 to 7 only).
+    public static int[] ErElementOrder(int channelConfiguration, int objectType) => channelConfiguration > 7 && objectType == 39 ? [] : channelConfiguration switch
     {
         1 => [0],
         2 => [1],
@@ -89,6 +89,10 @@ internal sealed class StreamSetup
         5 => [0, 1, 1],
         6 => [0, 1, 1, 3],
         7 => [0, 1, 1, 1, 3],
+        11 => [0, 1, 1, 0, 3],
+        12 => [0, 1, 1, 1, 3],
+        13 => [0, 1, 1, 1, 1, 0, 3, 3, 0, 1, 1, 0, 1, 0, 0, 1],
+        14 => [0, 1, 1, 3, 1],
         _ => [],
     };
 

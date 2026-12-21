@@ -218,6 +218,10 @@ LIBXAAC_ER = {
     "er-ld-480-all-tools.m4a": None,
     "er-ld-480-rvlc.m4a": None,
     "er-ld-51.m4a": None,
+    "er-lc-channel-configuration-11.m4a": None,
+    "er-lc-channel-configuration-12.m4a": None,
+    "er-lc-channel-configuration-13.m4a": None,
+    "er-lc-channel-configuration-14.m4a": None,
     "eld.m4a": None,
     "eld-sbr-mono-fixfix.m4a": None,
     "eld-sbr-mono-ldtran.m4a": None,
@@ -283,6 +287,7 @@ FFMPEG_NOTHING = {
     **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "zero-bytes-between-frames.aac": "observed with ffmpeg 8.0.1: FFmpeg refuses to open the file (\"Invalid data found when processing input\"): one or two zero bytes lie between its ADTS frames",
+    **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a")},
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
@@ -420,6 +425,15 @@ WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "b
 
 # The decoder's PCM carries no channel layout for a stream whose channels come from a program config element; these files' layout is the one their manifests state.
 PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac", "coupling-silent-target-pce.aac")}
+
+
+# FFmpeg names the surround pair of channel configuration 11 back left and back right ("6.1(back)"), where the analyzer names it side left and side right, and so orders it
+# before the rear center (ffprobe_channel_layout of mp4/channel-configuration-11): the channels of these files are ordered by FFmpeg's names.
+FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a"}
+
+
+def ffmpeg_layout(path, layout):
+    return [name.replace("side", "back") for name in layout] if layout and path.name in FFMPEG_BACK_PAIR else layout
 
 
 def to_ffmpeg_order(samples, layout):
@@ -781,11 +795,11 @@ def main(argv=None):
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name) or [""] * channels), reference, channels)
+            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, ffmpeg_layout(path, stream.get("channelLayout")) or PCE_LAYOUTS.get(path.name) or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
             # The manifest's samples are in the analyzer's order; compare_pcm.py takes the reference in the same order, so the reference is mapped back.
-            layout = stream.get("channelLayout") or PCE_LAYOUTS.get(path.name)
+            layout = ffmpeg_layout(path, stream.get("channelLayout")) or PCE_LAYOUTS.get(path.name)
             if channels > 2 and layout and all(n in WAV_ORDER for n in layout):
                 order = sorted(range(channels), key=lambda c: WAV_ORDER.index(layout[c]))
                 back = array.array("f", [0.0]) * len(reference)

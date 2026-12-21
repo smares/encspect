@@ -13,7 +13,13 @@ ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderCon
 STATS = "MP4/mdat/Track 1 Samples/AAC/Statistics"
 TYPE_NAMES = {17: "ER AAC LC", 19: "ER AAC LTP", 23: "ER AAC LD"}
 MODES = {1: ("Mono", ["front center"]), 2: ("Stereo", ["front left", "front right"]),
-         6: ("5.1", ["front center", "front left", "front right", "back left", "back right", "LFE"])}
+         6: ("5.1", ["front center", "front left", "front right", "back left", "back right", "LFE"]),
+         11: ("6.1", ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]),
+         12: ("7.1", ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]),
+         13: ("22.2", ["front center", "front left of center", "front right of center", "front left", "front right", "side left", "side right", "back left", "back right",
+                       "back center", "LFE", "LFE 2", "top front center", "top front left", "top front right", "top side left", "top side right", "top center",
+                       "top back left", "top back right", "top back center", "bottom front center", "bottom front left", "bottom front right"]),
+         14: ("7.1", ["front center", "front left", "front right", "back left", "back right", "LFE", "top front left", "top front right"])}
 WINDOWS = ["Only Long", "Long Start", "Eight Short", "Long Stop"]
 
 BOOKS = [(11, 3), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (9, 2), (10, 2), (11, 4), (0, 3), (13, 4), (11, 15)]
@@ -310,6 +316,39 @@ def ld_51():
                "orders without element IDs, RVLC and reordered spectral data.", config, blocks, streams)
 
 
+def lc_configuration(number, elements):
+    """ER AAC LC in a channel configuration Table 4.21 does not list (11 to 14): er_raw_data_block takes the elements Table 1.23 lists in the order received."""
+    config = E.Config(17, 48000, number, 1024, False, False, False)
+    streams = []
+    blocks = []
+    for i in range(6):
+        block = []
+        for k, kind in enumerate(config.elements()):
+            if kind == M.CPE:
+                a = er_channel(config, M.ONLY_LONG, i % 2, [[(9, 4), (5, 6), (0, 2), (3, 3)]], seed=i + k)
+                b = er_channel(config, M.ONLY_LONG, i % 2, [[(9, 4), (3, 4), (1, 4), (2, 3)]], seed=i + 9 * k)
+                streams += [a, b]
+                block.append(M.Element(kind, ics=(a, b), common=True, mask=0, ms_used=[[0] * a.max_sfb]))
+            else:
+                ics = er_channel(config, M.ONLY_LONG, i % 2 if kind == M.SCE else 0, [[(11, 3), (7, 4), (2, 4)]] if kind == M.SCE else [[(1, 2), (7, 1)]], seed=i + k)
+                streams.append(ics)
+                block.append(M.Element(kind, ics=ics))
+        blocks.append(E.raw_data_block(config, block))
+    fixture = mp4(f"er-lc-channel-configuration-{number}", f"ER AAC LC at 48000 Hz in channel configuration {number} ({MODES[number][0]}): er_raw_data_block reads {elements}, "
+                  "the elements of ISO/IEC 14496-3 Table 1.23 in the order received (Table 4.21 lists configurations 1 to 7 only).", config, blocks, streams)
+    if number == 11:
+        # FFmpeg names configuration 11's surround pair back left and back right, as for mp4/channel-configuration-11.
+        fixture[3]["streams"][0]["ffprobe_channel_layout"] = [name.replace("side", "back") for name in MODES[number][1]]
+    return fixture
+
+
+def configuration_fixtures():
+    return [lc_configuration(11, "a single channel element, two channel pair elements, a single channel element and an LFE element"),
+            lc_configuration(12, "a single channel element, three channel pair elements and an LFE element"),
+            lc_configuration(13, "6 single channel elements, 8 channel pair elements and two LFE elements"),
+            lc_configuration(14, "a single channel element, two channel pair elements, an LFE element and a channel pair element")]
+
+
 def lc_extension_payload():
     config = E.Config(17, 22050, 1, extension=False)
     kinds = config.elements()
@@ -467,6 +506,6 @@ def fixtures():
     """(kind, name, data, manifest) of the error resilient fixtures."""
     out = [lc_plain(), lc_tns_pulse(), lc_virtual(), lc_rvlc(), lc_hcr(), lc_all(), ltp_all(), ltp_mono()]
     out += twins("lc", 17, 22050, 1024) + twins("ltp", 19, 22050, 1024) + twins("ld", 23, 44100, 512)
-    out += ld_fixtures() + [ld_51(), lc_extension_payload(), ep_config(1), ep_config(2), ep_config(3)] + damaged_fixtures()
+    out += configuration_fixtures() + ld_fixtures() + [ld_51(), lc_extension_payload(), ep_config(1), ep_config(2), ep_config(3)] + damaged_fixtures()
     out += [lc_960_plain(), lc_960_all(), ltp_960_mono(), ltp_960_all()]
     return out

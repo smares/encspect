@@ -73,7 +73,11 @@ class Config:
 
     def elements(self):
         return {1: [M.SCE], 2: [M.CPE], 3: [M.SCE, M.CPE], 4: [M.SCE, M.CPE, M.SCE], 5: [M.SCE, M.CPE, M.CPE], 6: [M.SCE, M.CPE, M.CPE, M.LFE],
-                7: [M.SCE, M.CPE, M.CPE, M.CPE, M.LFE]}[self.channel_configuration]
+                7: [M.SCE, M.CPE, M.CPE, M.CPE, M.LFE],
+                # Table 1.23 of ISO/IEC 14496-3, the elements in the order received, for the configurations Table 4.21 does not list.
+                11: [M.SCE, M.CPE, M.CPE, M.SCE, M.LFE], 12: [M.SCE, M.CPE, M.CPE, M.CPE, M.LFE],
+                13: [M.SCE, M.CPE, M.CPE, M.CPE, M.CPE, M.SCE, M.LFE, M.LFE, M.SCE, M.CPE, M.CPE, M.SCE, M.CPE, M.SCE, M.SCE, M.CPE],
+                14: [M.SCE, M.CPE, M.CPE, M.LFE, M.CPE]}[self.channel_configuration]
 
 
 class ErIcs(M.Ics):
