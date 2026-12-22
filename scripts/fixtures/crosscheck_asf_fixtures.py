@@ -166,7 +166,8 @@ MICROSOFT_STANDARD_SAMPLES = {
 
 
 # The hand-built files on which Microsoft's decoder writes one frame (1,024 samples) more, at the start, than the rule gives (windows-wma-decode.yml,
-# run 50910768084): the golden report's samples, then Microsoft's.
+# run 50910768084): the golden report's samples, then Microsoft's. Microsoft drops one frame at their start, not two; the start its pipeline trims appears to follow the
+# presentation times, which these files keep from their template (docs/development.md, the held-exponent files).
 HAND_BUILT_SAMPLES = {
     "derived-windows-wma92-stereo-22k-20-held-exponents": (3072, 4096),
     "derived-windows-wma92-stereo-22k-32-held-exponents": (5120, 6144),
