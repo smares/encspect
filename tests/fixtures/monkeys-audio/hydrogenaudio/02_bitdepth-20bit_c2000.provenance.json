@@ -1,0 +1,15 @@
+{
+ "description": "20-bit audio in 24-bit samples, stated by the valid bits of a WAVEFORMATEXTENSIBLE header that the file stores; the analyzer reports 24 bits.",
+ "bytes": 95720,
+ "sha256": "3e0cb679cf936df923e713803baa0169579b09feccfe114eb9c345ec0dd85829",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Monkey's Audio decoder test pack",
+ "test": "02_bitdepth-20bit_c2000",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}

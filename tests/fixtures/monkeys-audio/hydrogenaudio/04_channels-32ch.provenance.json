@@ -1,0 +1,15 @@
+{
+ "description": "32 channels, the most the format allows.",
+ "bytes": 244300,
+ "sha256": "195f539318ae77ae85608c1dde60edf1e9bc8e3a34bcca06c35b6a1667cabd66",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Monkey's Audio decoder test pack",
+ "test": "04_channels-32ch",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}
