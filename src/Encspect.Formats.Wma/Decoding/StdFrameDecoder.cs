@@ -193,8 +193,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         int tail = 0;
         if (follows)
         {
-            tail = FlushBeforeGap();
-            _skip += isAfterMissingInput ? tail : 0;
+            tail = FlushBeforeGap(out int beyond);
+            _skip += isAfterMissingInput ? beyond : 0;
             Reset();
         }
 
@@ -250,8 +250,10 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
     // Where a frame follows a gap, the part of the last block's overlap that no block changes any more is written as at the end of the stream, after the last frame
     // before the gap: Microsoft's decoder outputs every value that is complete (docs/design/wma-standard-decoding.md, "What crosses a lost frame").
-    private int FlushBeforeGap()
+    // Returns the samples written; positions: how many the tail holds past the dropped first frames, withheld ones included.
+    private int FlushBeforeGap(out int positions)
     {
+        positions = 0;
         if (!_hasLast || !_p.UsesBitReservoir || _lastFirstSample < 0)
         {
             return 0;
@@ -266,6 +268,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        positions = own;
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_overlap[c], 0, _planar, c * _frame, _frame);
@@ -658,6 +661,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
     // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent): the exponents it holds become flat at their largest value, at the
     // block's size, whatever size they were held at (Microsoft's decoder; wma-standard-decoding.md, "What Microsoft's output showed", item 10).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];

@@ -219,8 +219,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int tail = 0;
         if (follows)
         {
-            tail = FlushBeforeGap();
-            _skip += isAfterMissingInput ? tail : 0;
+            tail = FlushBeforeGap(out int beyond);
+            _skip += isAfterMissingInput ? beyond : 0;
             Reset();
         }
 
@@ -280,8 +280,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
     // Where a frame follows a gap, the part of the last overlap that no subframe changes any more is written after the last frame before the gap, as at the end of the stream:
     // Microsoft's decoder outputs every value that is complete (docs/design/wma-pro-decoding.md, "What crosses a lost frame").
-    private int FlushBeforeGap()
+    // Returns the samples written; positions: how many the tail holds past the dropped first frames, withheld ones included.
+    private int FlushBeforeGap(out int positions)
     {
+        positions = 0;
         if (!_hasLast || _lastFirstSample < 0)
         {
             return 0;
@@ -300,6 +302,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        positions = count;
         _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
         for (int c = 0; c < _channels; c++)
         {

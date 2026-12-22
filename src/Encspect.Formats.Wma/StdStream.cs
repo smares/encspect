@@ -415,7 +415,7 @@ internal sealed class StdStream
             if (isRestShort)
             {
                 MappedBytes rest = packet.Slice(whole * align, trailing);
-                yield return (packet.FailsChecksum ? rest.AsChecksumFailed() : rest, 0, whole == 0 && packet.FollowsGap);
+                yield return (packet.FailsChecksum ? rest.AsChecksumFailed() : rest, 0, false);
             }
         }
     }
