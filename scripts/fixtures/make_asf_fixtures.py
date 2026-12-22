@@ -592,6 +592,10 @@ damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
 damaged_fixture("derived-windows-wma92-stereo-44k-128-reservoir-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
                 "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-reservoir-object-short",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"),
+                 finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object arrives short.")
 damaged_fixture("derived-windows-wma92-stereo-44k-128-object-short",
                 [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.frame-stuffing", "followed by zero bits"),
                  finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],

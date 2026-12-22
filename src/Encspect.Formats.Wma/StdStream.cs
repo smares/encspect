@@ -286,16 +286,25 @@ internal sealed class StdStream
                 if (packet.Length >= 1)
                 {
                     // A short object, cut or whole, whose first byte is there declares frames by it: those that start in it and, with the bit
-                    // reservoir, the one in progress that it would finish. Not read, they are lost, except that Microsoft's decoder decodes the frame in
-                    // progress when the short object is the last input (it drains what it holds): where that frame is whole in the bits kept, it is read.
-                    bool isPendingRead = false;
-                    if (p.UsesBitReservoir && isLastSuperframe && reservoir.Bytes > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
+                    // reservoir, the one in progress that it would finish. Not read, they are lost, except that a frame in progress the reservoir
+                    // holds whole is decoded, as Microsoft's decoder does (run 49258083908, short object 3); in the last input it drains
+                    // what it holds instead, so there the frame is the pending one.
+                    bool isHeldRead = false;
+                    if (p.UsesBitReservoir && reservoir.Bytes > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
                     {
-                        ReadAnnouncedLast(reservoir, state);
-                        isPendingRead = HasAnnouncedLast;
+                        if (isLastSuperframe)
+                        {
+                            ReadAnnouncedLast(reservoir, state);
+                            isHeldRead = HasAnnouncedLast;
+                        }
+                        else
+                        {
+                            isHeldRead = ReadReservoirFrame(reservoir, ref state, nodes);
+                            record.FirstFrame = Frames.Count;
+                        }
                     }
 
-                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 && !isPendingRead ? 1 : 0) : 1);
+                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 && !isHeldRead ? 1 : 0) : 1);
                 }
 
                 if (p.UsesBitReservoir)
