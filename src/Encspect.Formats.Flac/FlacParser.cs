@@ -64,7 +64,7 @@ public sealed class FlacParser : IFormatParser
         long end = source.End;
         long position = start + 4;
         ReadOnlySpan<byte> first = source.Window(position, 4);
-        bool isStreamInfo = first.Length == 4 && (first[0] & 0x7F) == BlockTypes.StreamInfo && ((first[1] << 16) | (first[2] << 8) | first[3]) == StreamInfoBlock.Length;
+        bool isStreamInfo = first.Length >= 4 && (first[0] & 0x7F) == BlockTypes.StreamInfo && ((first[1] << 16) | (first[2] << 8) | first[3]) == StreamInfoBlock.Length;
         int blocks = 0;
         bool isLast = false;
         while (blocks < SniffResult.MaxFrames && !isLast && position + 4 <= end)
