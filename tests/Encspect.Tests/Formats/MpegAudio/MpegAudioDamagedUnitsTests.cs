@@ -121,4 +121,104 @@ public class MpegAudioDamagedUnitsTests
         Assert.Equal(480, m.WithheldByReason.AfterGap);
         Assert.Equal(384, m.WithheldByReason[WithholdReason.ChecksumFailed]);
     }
+
+    // layer1-steps-32k-switch-none.mp1: stereo frames with mono frames in the middle, 192 bytes and 384 samples each, without CRC.
+    private const string Switch = "mpeg-audio/emphasis/layer1-steps-32k-switch-none.mp1";
+    private const int SwitchFrame = 192;
+
+    private sealed class Samples : IPcmSink
+    {
+        public Dictionary<(long Position, int Channel), float> Written { get; } = [];
+
+        public void Write(PcmBlock block)
+        {
+            for (int c = 0; c < block.Channels; c++)
+            {
+                for (int n = 0; n < block.Length; n++)
+                {
+                    Written[(block.Position + n, c)] = block.Floats[(c * block.Stride) + n];
+                }
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+
+    // The fixture's frames and the index of the last stereo frame before the mono ones.
+    private static (byte[][] Frames, int LastStereo) SwitchFrames()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Switch));
+        byte[][] frames = [.. data.Chunk(SwitchFrame)];
+        int firstMono = Array.FindIndex(frames, f => f[3] >> 6 == 3);
+        Assert.True(firstMono > 0 && frames[(firstMono + 2)..].Any(f => f[3] >> 6 != 3), "stereo, then at least two mono frames, then stereo");
+        return (frames, firstMono - 1);
+    }
+
+    private static Samples DecodedSamples(byte[] data)
+    {
+        var sink = new Samples();
+        using var stream = new MemoryStream(data);
+        Analyzer.CreateDefault().Analyze("switch.mp1", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        return sink;
+    }
+
+    // The last stereo frame before the mono ones is lost: the mono frames use up the span after the gap for the first channel only, so the second channel's, whose state the lost
+    // frame would have left, is still due at the first stereo frame after them. Every sample written is the undamaged stream's (the lost frame has no position).
+    [Fact]
+    public void ALostStereoFrameBeforeMonoFramesAlsoWithholdsAtTheNextStereoFrame()
+    {
+        (byte[][] frames, int lost) = SwitchFrames();
+        Samples whole = DecodedSamples([.. frames.SelectMany(f => f)]);
+        Samples damaged = DecodedSamples([.. frames.SelectMany((f, i) => i == lost ? new byte[SwitchFrame] : f)]);
+
+        Assert.Equal(whole.Written.Count - (2 * (384 + 480 + 480)), damaged.Written.Count);
+        foreach (((long position, int channel), float value) in damaged.Written)
+        {
+            long at = position < lost * 384 ? position : position + 384;
+            Assert.True(Math.Abs(whole.Written[(at, channel)] - value) < 1e-6, $"channel {channel} at {position}");
+        }
+    }
+
+    // The same frame with a wrong CRC-16 (the fixture's frames with a CRC added, in place of the last two bytes, which no field uses): the measurements leave out the frame,
+    // the 480 samples after it, and 480 samples from the first stereo frame after the mono ones.
+    [Fact]
+    public void AFailedStereoFrameBeforeMonoFramesAlsoWithholdsAtTheNextStereoFrame()
+    {
+        (byte[][] frames, int failed) = SwitchFrames();
+        byte[][] protectedFrames = [.. frames.Select(WithCrc)];
+        (Report intact, string intactPcm) = Analyze("switch.mp1", [.. protectedFrames.SelectMany(f => f)]);
+        Assert.Equal(0, intact.Streams[0].Verification!.Checksums.Single().Failed);
+        Assert.Equal(0, intact.Streams[0].Measurements!.WithheldSamples);
+
+        protectedFrames[failed][4] ^= 0x55;
+        (Report report, string pcm) = Analyze("switch.mp1", [.. protectedFrames.SelectMany(f => f)]);
+
+        Assert.Equal(intactPcm, pcm);
+        Assert.Equal(1, report.Streams[0].Verification!.Checksums.Single().Failed);
+        Assert.Equal(384 + 480 + 480, report.Streams[0].Measurements!.WithheldSamples);
+    }
+
+    // A Layer I frame with protection_bit 0 and the CRC-16 of ISO/IEC 11172-3 2.4.3.1 over the header's last two bytes and the bit allocations (16 bytes a channel).
+    private static byte[] WithCrc(byte[] frame)
+    {
+        int allocation = frame[3] >> 6 == 3 ? 16 : 32;
+        Assert.True(frame[^2] == 0 && frame[^1] == 0, "the frame's last two bytes are unused");
+        byte[] result = [frame[0], (byte)(frame[1] & 0xFE), frame[2], frame[3], 0, 0, .. frame[4..^2]];
+        int crc = 0xFFFF;
+        foreach (byte value in (byte[])[result[2], result[3], .. result[6..(6 + allocation)]])
+        {
+            for (int bit = 7; bit >= 0; bit--)
+            {
+                bool carry = ((crc >> 15) & 1) != ((value >> bit) & 1);
+                crc = (crc << 1) & 0xFFFF;
+                crc ^= carry ? 0x8005 : 0;
+            }
+        }
+
+        result[4] = (byte)(crc >> 8);
+        result[5] = (byte)crc;
+        return result;
+    }
 }
