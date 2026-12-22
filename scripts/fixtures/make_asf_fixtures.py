@@ -648,7 +648,7 @@ _MUSIC = [finding("wma.voice-music", "it holds music"), finding("wma.voice-spill
 _EMPTY = finding("asf.payload-empty", "empty payload")
 _CUT = [finding("asf.file-size", "but the file holds"), finding("asf.object-truncated", "the file is cut short"), finding("asf.packet-truncated", "ends before its header or a payload does")]
 voice_damaged(_V8 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _TYPE, *_MUSIC], "a media object is missing from the file.")
-voice_damaged(_V8 + "-object-short", [finding("asf.object-missing", "skips ahead"), _SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
+voice_damaged(_V8 + "-object-short", [_SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
 voice_damaged(_V8 + "-object-cut", [*_CUT, finding("wma.voice-unfinished", "no packet follows to finish it"), _EMPTY], "the file is cut inside a media object.")
 voice_damaged(_V8 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _TYPE], "bytes of a media object are overwritten on purpose.")
 voice_damaged(_V16 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _PAD], "a media object is missing from the file.")

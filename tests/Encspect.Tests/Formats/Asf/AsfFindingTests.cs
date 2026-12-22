@@ -547,12 +547,48 @@ public class AsfFindingTests
         CheckGaps(Routed([.. numbers.Select(TwoSubPayloads)]), 2 * numbers.Length, gapAt);
     }
 
+    // A sub-payload that is there but has no bytes to hand over keeps its number: an empty one is stepped over, and one cut by the payload's end makes the next object follow a gap;
+    // neither says that media objects are missing from the file.
+    [Theory]
+    [InlineData(45, 0, -1)]
+    [InlineData(23, 30, 1)]
+    public void ASubPayloadThatIsNotHandedOverIsNoMissingObject(byte firstLength, byte lastLength, int gapAt)
+    {
+        byte[] first = TwoSubPayloads(0);
+        first[16] = firstLength;
+
+        // The second length byte: at the payload's last byte after a first sub-payload of 45 bytes, else after one of 23.
+        first[firstLength == 45 ? 62 : 40] = lastLength;
+        var collected = new List<(int Stream, MappedBytes Object)>();
+        Report report = Collect(Routed(first, TwoSubPayloads(2)), collected);
+
+        Assert.Equal(Enumerable.Range(0, 3).Select(i => i == gapAt), collected.Select(c => c.Object.FollowsGap));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "asf.object-missing");
+    }
+
+    // A compressed payload that starts while an object is still open cuts it off, so its first sub-payload follows a gap.
+    [Fact]
+    public void ACompressedPayloadAfterACutObjectFollowsAGap()
+    {
+        var collected = new List<(int Stream, MappedBytes Object)>();
+        Report report = Collect(Routed(Fragment(1, 0, 100), TwoSubPayloads(2)), collected);
+
+        Assert.Equal([false, true, false], collected.Select(c => c.Object.FollowsGap));
+        Assert.True(collected[0].Object.IsCut);
+        Assert.Contains(report.Findings, f => f.Code == "asf.object-incomplete");
+    }
+
+    private static Report Collect(byte[] file, List<(int Stream, MappedBytes Object)> collected)
+    {
+        var analyzer = new Analyzer(DefaultParsers.Tags, [new AsfParser(new Dictionary<int, string> { [0x0161] = "wma" })], [new AsfFixtureTests.CollectingCodec("wma", collected)]);
+        using var stream = new MemoryStream(file);
+        return analyzer.Analyze("numbers.asf", stream);
+    }
+
     private static void CheckGaps(byte[] file, int objects, int gapAt)
     {
         var collected = new List<(int Stream, MappedBytes Object)>();
-        var analyzer = new Analyzer(DefaultParsers.Tags, [new AsfParser(new Dictionary<int, string> { [0x0161] = "wma" })], [new AsfFixtureTests.CollectingCodec("wma", collected)]);
-        using var stream = new MemoryStream(file);
-        Report report = analyzer.Analyze("numbers.asf", stream);
+        Report report = Collect(file, collected);
 
         Assert.Equal(Enumerable.Range(0, objects).Select(i => i == gapAt), collected.Select(c => c.Object.FollowsGap));
         Assert.Equal(gapAt >= 0, report.Findings.Any(f => f.Code == "asf.object-missing"));
