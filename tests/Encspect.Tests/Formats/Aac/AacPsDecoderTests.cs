@@ -136,4 +136,20 @@ public class AacPsDecoderTests
         ps[SbrRecord.PsIccTime + 1] = 1;
         Assert.True(PsDecoder.StartsDecoding(ps));
     }
+
+    // After a gap parametric stereo starts again, and parameters across frequency without a PS header (enable_ps_header 0) do not start it.
+    [Fact]
+    public void Stereo_waits_for_a_header_again_after_a_gap()
+    {
+        var decoder = new PsDecoder();
+        Process(decoder, Frame(32, 1), Parameters(1, 1));
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        decoder.Reset();
+        int[] withoutHeader = Parameters(1, 1);
+        withoutHeader[SbrRecord.PsHasHeader] = 0;
+        Process(decoder, Frame(32, 2), withoutHeader);
+        Assert.Equal(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        Process(decoder, Frame(32, 3), Parameters(1, 1));
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+    }
 }
