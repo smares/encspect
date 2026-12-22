@@ -212,6 +212,9 @@ internal sealed class UsacLpd
     // Whether the filter that was not known is the stand-in of 7.13.12, at the start of decoding, rather than one that a gap lost: the samples are then written and only left out of the measurements.
     public bool IsFromStartUp { get; private set; }
 
+    // The line spectral frequencies of the last frame's LPC sets (set 0 to 4, 16 each), for the tests of 7.13.12.
+    internal ReadOnlySpan<float> LineSpectralFrequencies => _lsfFlat;
+
     // ixheaacd_alg_vec_dequant: the line spectral frequencies of the LPC sets, in the flat array at set * 16.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Dequantize(ReadOnlySpan<int> sets, bool isFirstLpd, int part0, int part2)

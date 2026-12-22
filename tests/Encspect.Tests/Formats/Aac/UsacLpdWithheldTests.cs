@@ -96,6 +96,53 @@ public class UsacLpdWithheldTests
         Assert.False(lpd.IsFromStartUp);
     }
 
+    // ISO/IEC 23003-3 7.13.12, checked against the clause: lpc0 is the average of the mean vector (Table 151, typed here from the page, apart from the decoder's copy) and the vector of the filter that
+    // Table 150 names (mod[0] of 0 or 1: LPC1; 2: LPC2; 3: LPC4).
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 1)]
+    [InlineData(2, 2)]
+    [InlineData(3, 4)]
+    public void TheStandInFilterIsTheAverageOfTheMeanVectorAndTheFilterTable150Names(int mod, int set)
+    {
+        var lpd = Decoded(mod, setOneMode: 0);
+        ReadOnlySpan<float> lsf = lpd.LineSpectralFrequencies;
+        for (int i = 0; i < 16; i++)
+        {
+            Assert.Equal((MeanLsf[i] + lsf[(set * 16) + i]) / 2, lsf[i], 0.001f);
+        }
+    }
+
+    // Before the inverse quantization the mean vector stands for lpc0: LPC1 in its mode 1 is the average of lpc0 and LPC2, so of the mean vector and LPC2, and lpc0 is then the average of the mean vector and that LPC1.
+    [Fact]
+    public void TheMeanVectorStandsForLpc0InTheInverseQuantization()
+    {
+        var lpd = Decoded(1, setOneMode: 1);
+        ReadOnlySpan<float> lsf = lpd.LineSpectralFrequencies;
+        for (int i = 0; i < 16; i++)
+        {
+            float first = (MeanLsf[i] + lsf[32 + i]) / 2;
+            Assert.Equal(first, lsf[16 + i], 0.001f);
+            Assert.Equal((MeanLsf[i] + first) / 2, lsf[i], 0.001f);
+        }
+    }
+
+    private static readonly float[] MeanLsf =
+    [
+        394.21f, 754.45f, 1209.89f, 1580.47f, 1953.97f, 2325.80f, 2684.41f, 3038.39f, 3392.56f, 3744.71f, 4118.14f, 4483.09f, 4862.21f, 5219.69f, 5594.41f, 5945.73f,
+    ];
+
+    private static UsacLpd Decoded(int mod, int setOneMode)
+    {
+        var lpd = new UsacLpd(Lines, 48000);
+        uint seed = 0x3039;
+        int lines = mod == 3 ? 1024 : mod == 2 ? 512 : mod == 1 ? 256 : 0;
+        int[] parts = [mod, mod, mod, mod];
+        int[] slot = Slot(parts, [lines, mod == 1 ? lines : 0, mod is 1 or 2 ? lines : 0, mod == 1 ? lines : 0], setOneMode, isFirst: false);
+        lpd.Decode(slot, ref seed, false, new float[Lines], false, new float[Lines], true);
+        return lpd;
+    }
+
     // xaac-lpd-random-access.m4a with 300 bytes in the middle of its media data overwritten: units are lost, and the units after it, which have no lpc0, are withheld after a gap as before, with nothing for the start.
     [Fact]
     public void AGapInMidStreamStillWithholdsWhatRestsOnAnUnknownFilter()
