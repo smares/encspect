@@ -56,7 +56,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _depth = (bitsPerSample + 7) / 8;
         _filterShift = _depth == 2 ? 9 : 10;
         _predictorShift = _depth == 1 ? 4 : 5;
-        _depthFrom = bitsPerSample == 8 * _depth ? "the header states" : $"the samples of the header's {bitsPerSample} bits take";
+        _depthFrom = bitsPerSample == 8 * _depth ? "the header states" : $"the header's {bitsPerSample} bits are stored in";
         _chunk = Math.Clamp((1 << 16) / _channels, 1, MaxChunk);
         _state = new Channel[_channels];
         for (int c = 0; c < _channels; c++)
