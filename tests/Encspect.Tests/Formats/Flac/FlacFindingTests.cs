@@ -58,6 +58,43 @@ public class FlacFindingTests
     private static byte[] OneFrameStream(Action<List<bool>> body) =>
         FlacBuilder.Concat(FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(16, 44100, 1, 16, 16), isLast: true), FlacBuilder.Frame(0, 16, 44100, 1, 16, false, body));
 
+    // A subframe of 16 samples whose partition order leaves one sample to each partition.
+    private static void PartitionOrderTooHigh(List<bool> body)
+    {
+        FlacBuilder.Bits(body, 0, 1);
+        FlacBuilder.Bits(body, 9, 6);
+        FlacBuilder.Bits(body, 0, 1);
+        FlacBuilder.Bits(body, 5, 16);
+        FlacBuilder.Bits(body, 0, 2);
+        FlacBuilder.Bits(body, 4, 4);
+        for (int i = 0; i < 16; i++)
+        {
+            FlacBuilder.Bits(body, 0, 4);
+            if (i > 0)
+            {
+                FlacBuilder.Bits(body, 1, 1);
+            }
+        }
+    }
+
+    // A subframe of 16 samples whose first residual is -2^31.
+    private static void ResidualOutOfRange(List<bool> body)
+    {
+        FlacBuilder.Bits(body, 0, 1);
+        FlacBuilder.Bits(body, 8, 6);
+        FlacBuilder.Bits(body, 0, 1);
+        FlacBuilder.Bits(body, 1, 2);
+        FlacBuilder.Bits(body, 0, 4);
+        FlacBuilder.Bits(body, 30, 5);
+        FlacBuilder.Bits(body, 1, 4);
+        FlacBuilder.Bits(body, 0x3FFFFFFF, 30);
+        for (int i = 1; i < 16; i++)
+        {
+            FlacBuilder.Bits(body, 1, 1);
+            FlacBuilder.Bits(body, 0, 30);
+        }
+    }
+
     // An APPLICATION block of FLAC's foreign metadata that holds a WAVE fact chunk with the text.
     private static byte[] RiffFact(string text)
     {
@@ -84,39 +121,8 @@ public class FlacFindingTests
         },
         ["flac.sample-rate-zero"] = () => (FlacBuilder.Concat(FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(4096, 44100, 2, 16, 8192), isLast: true),
             FlacBuilder.ConstantFrame(0, 4096, 0, 2, 16), FlacBuilder.ConstantFrame(1, 4096, 0, 2, 16)), null),
-        ["flac.partition-order-too-high"] = () => (OneFrameStream(body =>
-        {
-            FlacBuilder.Bits(body, 0, 1);
-            FlacBuilder.Bits(body, 9, 6);
-            FlacBuilder.Bits(body, 0, 1);
-            FlacBuilder.Bits(body, 5, 16);
-            FlacBuilder.Bits(body, 0, 2);
-            FlacBuilder.Bits(body, 4, 4);
-            for (int i = 0; i < 16; i++)
-            {
-                FlacBuilder.Bits(body, 0, 4);
-                if (i > 0)
-                {
-                    FlacBuilder.Bits(body, 1, 1);
-                }
-            }
-        }), null),
-        ["flac.residual-out-of-range"] = () => (OneFrameStream(body =>
-        {
-            FlacBuilder.Bits(body, 0, 1);
-            FlacBuilder.Bits(body, 8, 6);
-            FlacBuilder.Bits(body, 0, 1);
-            FlacBuilder.Bits(body, 1, 2);
-            FlacBuilder.Bits(body, 0, 4);
-            FlacBuilder.Bits(body, 30, 5);
-            FlacBuilder.Bits(body, 1, 4);
-            FlacBuilder.Bits(body, 0x3FFFFFFF, 30);
-            for (int i = 1; i < 16; i++)
-            {
-                FlacBuilder.Bits(body, 1, 1);
-                FlacBuilder.Bits(body, 0, 30);
-            }
-        }), null),
+        ["flac.partition-order-too-high"] = () => (OneFrameStream(PartitionOrderTooHigh), null),
+        ["flac.residual-out-of-range"] = () => (OneFrameStream(ResidualOutOfRange), null),
         ["flac.ogg-version"] = () => (OggFlac(major: 2), null),
         ["flac.ogg-header-count"] = () => (OggFlac(headerPackets: 3), null),
         ["flac.ogg-header-invalid"] = () => (OggFlac(first: [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8]), null),
@@ -140,6 +146,40 @@ public class FlacFindingTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
         TestFiles.CheckInsideParents(report.Root);
+    }
+
+    // Both findings count frames: a stereo frame whose two subframes have the fault is one.
+    [Theory]
+    [InlineData("flac.partition-order-too-high", 1)]
+    [InlineData("flac.partition-order-too-high", 2)]
+    [InlineData("flac.residual-out-of-range", 1)]
+    [InlineData("flac.residual-out-of-range", 2)]
+    public void ResidualFindingsCountFramesNotSubframes(string code, int frames)
+    {
+        Action<List<bool>> subframe = code == "flac.partition-order-too-high" ? PartitionOrderTooHigh : ResidualOutOfRange;
+        var file = new List<byte>(FlacBuilder.Marker);
+        file.AddRange(FlacBuilder.Block(0, FlacBuilder.StreamInfo(16, 44100, 2, 16, 16 * frames), isLast: true));
+        for (int i = 0; i < frames; i++)
+        {
+            file.AddRange(FlacBuilder.Frame(i, 16, 44100, 2, 16, false, body =>
+            {
+                subframe(body);
+                subframe(body);
+            }));
+        }
+
+        Report report = Analyzer.CreateDefault().Analyze("stereo.flac", new MemoryStream([.. file]));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == code);
+        Assert.Equal(frames, finding.Count);
+        if (frames == 1)
+        {
+            Assert.DoesNotContain("more frame", finding.Message, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains("(1 more frame)", finding.Message, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

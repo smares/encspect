@@ -8571,14 +8571,14 @@
       {
         "severity": "Warning",
         "code": "flac.partition-order-too-high",
-        "message": "The residual of a subframe in the frame at 0x84 has partition order 9, which leaves as many samples in each partition as the predictor order 8; the specification requires more (9 more frames).",
+        "message": "The residual of a subframe in the frame at 0x84 has partition order 9, which leaves as many samples in each partition as the predictor order 8; the specification requires more (4 more frames).",
         "offset": 132,
         "length": 11888,
         "path": [
           0,
           5
         ],
-        "count": 10
+        "count": 5
       }
     ]
   }
