@@ -100,7 +100,8 @@ The AIFF parser starts a `pcm` session (the decoder is the one WAV uses, describ
 - **Fewer bytes than stated frames is a wrong count, not a contradiction.** A whole Sound Data Chunk that holds fewer bytes than the sample frames the Common Chunk states (`dataBytes < stated`) has the wrong count whatever the layout says, since no sample layout has a frame below one byte. Its frames are counted and decoded, with `aiff.sound-data-short` saying the count cannot be right (the lead, 2026-12-22, on the reasoning of the maintainer of Hydrogenaudio's AIFF decoder test pack, whose `04_layout-numframes_bigger_than_ssnd` is such a file).
   - At one byte a sample frame or more, the layout could be at fault, so the threshold of one half applies.
   - For frames of one byte (8-bit mono, `alaw` and `ulaw` mono), every chunk that holds fewer frames than stated holds fewer bytes, so the threshold never applies.
-  - Fixtures: `built-sound-data-under-one-byte-per-frame`, `built-sound-data-one-byte-per-frame`, `built-sound-data-empty-whole`. The rule is for the codings that store samples one after another; the packed codings count packets (below) and keep what the data holds.
+  - Fixtures: `built-sound-data-under-one-byte-per-frame`, `built-sound-data-one-byte-per-frame`, `built-sound-data-empty-whole`.
+- **Both rules are for the codings that store samples one after another;** the packed codings count packets (below) and keep what the data holds.
 - The sample frames are the Common Chunk's count, cut to those the sound data holds (`aiff.sound-data-short`, unless the chunk contradicts the count, above); bytes after them are not decoded (`aiff.sound-data-extra`), where FFmpeg decodes them.
 - The report shows no verification, as for WAV; `--verify` alone reads no samples.
 
