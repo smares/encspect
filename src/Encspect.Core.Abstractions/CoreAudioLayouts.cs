@@ -19,12 +19,6 @@ public static class CoreAudioLayouts
 
     public const uint UnknownLayout = 0xFFFF;
 
-    // The tags whose Ls and Rs are the side pair beside the back center: AAC_6_0 and AAC_6_1 (141 and 142, "C L R Ls Rs Cs" and "C L R Ls Rs Cs LFE", the layouts of AAC's channel
-    // configuration 11, whose pair AAC names side left and side right as in configuration 12, the lead's decision of 2026-12-19) and WAVE_6_1 (188, "L R C LFE Cs Ls Rs"), whose
-    // order is that of the WAVE channel mask, where the pair after the back center is the side pair. The other tags with a pair beside Cs (Hexagonal, which the CAF specification
-    // describes as "rear left, rear right", MPEG_6_1_A, the E-AC-3 and DTS ones) keep it at the back until the project names it side everywhere.
-    private static readonly HashSet<uint> SideSurroundTags = [141, 142, 188];
-
     // Core Audio's layout tags (CoreAudioBaseTypes.h, AudioChannelLayoutTag) by their upper 16 bits,
     // with the channels in Apple's abbreviations, in order. Tags whose channels are not speakers
     // (Ambisonic B-format, mid/side) have discrete channels.
@@ -135,7 +129,7 @@ public static class CoreAudioLayouts
         UseChannelBitmap => FromBitmap(bitmap),
         _ when (tag >> 16) is DiscreteInOrder or UnknownLayout => ChannelLayouts.Discrete((int)(tag & 0xFFFF)),
         _ when LayoutTags.TryGetValue(tag >> 16, out (string Name, string Channels) known) && known.Channels.Split(' ').Length == (tag & 0xFFFF) =>
-            FromAbbreviations(known.Channels.Split(' '), SideSurroundTags.Contains(tag >> 16)),
+            FromAbbreviations(known.Channels.Split(' ')),
         _ => null,
     };
 
@@ -148,19 +142,21 @@ public static class CoreAudioLayouts
         _ => tag & 0xFFFF,
     };
 
-    // Ls and Rs are the back pair, unless the layout also has the rear pair Rls and Rrs, which
-    // makes them the side pair, or the layout is one of SideSurroundTags (areSurroundsSide). Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
-    public static IReadOnlyList<Speaker> FromAbbreviations(string[] channels, bool areSurroundsSide = false)
+    // Ls and Rs are the back pair, unless the layout also has the rear pair Rls and Rrs, or the back center Cs without a surround direct pair
+    // (Lsd and Rsd, which take the sides), either of which makes them the side pair (docs/architecture.md, "Channel layout"). The CAF specification
+    // calls Hexagonal's "L R Ls Rs C Cs" pair "rear left, rear right", as it does the pair of Pentagonal, which has no back center; the project's
+    // naming decides. Lt and Rt, a matrix-encoded stereo mix, play on the front pair.
+    public static IReadOnlyList<Speaker> FromAbbreviations(string[] channels)
     {
-        bool hasRear = areSurroundsSide || channels.Contains("Rls");
+        bool isSurroundSide = channels.Contains("Rls") || (channels.Contains("Cs") && !channels.Contains("Lsd") && !channels.Contains("Rsd"));
         return [.. channels.Select(c => c switch
         {
             "L" or "Lt" => Speaker.FrontLeft,
             "R" or "Rt" => Speaker.FrontRight,
             "C" => Speaker.FrontCenter,
             "LFE" => Speaker.LowFrequency,
-            "Ls" => hasRear ? Speaker.SideLeft : Speaker.BackLeft,
-            "Rs" => hasRear ? Speaker.SideRight : Speaker.BackRight,
+            "Ls" => isSurroundSide ? Speaker.SideLeft : Speaker.BackLeft,
+            "Rs" => isSurroundSide ? Speaker.SideRight : Speaker.BackRight,
             "Rls" => Speaker.BackLeft,
             "Rrs" => Speaker.BackRight,
             "Cs" => Speaker.BackCenter,
@@ -210,16 +206,18 @@ public static class CoreAudioLayouts
     }
 
     // Core Audio's channel labels: 1 to 18 follow the WAVE channel mask (CoreAudioBaseTypes.h),
-    // where LeftSurround is the back left; with the rear surround labels 33 and 34 it is the side
-    // left. Labels without a speaker of their own (unused, discrete, Ambisonic, headphones) are
-    // discrete.
+    // where LeftSurround is the back left; with the rear surround labels 33 and 34, or with a back
+    // center (CenterSurround 9 or CenterSurroundDirect 44) and no surround direct pair (10 and 11,
+    // the side positions), it is the side left. Labels without a speaker of their own (unused,
+    // discrete, Ambisonic, headphones) are discrete.
     public static IReadOnlyList<Speaker> FromLabels(IReadOnlyList<uint> labels)
     {
-        bool hasRear = labels.Contains(33U) || labels.Contains(34U);
+        bool isSurroundSide = labels.Contains(33U) || labels.Contains(34U)
+            || ((labels.Contains(9U) || labels.Contains(44U)) && !labels.Contains(10U) && !labels.Contains(11U));
         return [.. labels.Select(label => label switch
         {
-            5 when hasRear => Speaker.SideLeft,
-            6 when hasRear => Speaker.SideRight,
+            5 when isSurroundSide => Speaker.SideLeft,
+            6 when isSurroundSide => Speaker.SideRight,
             >= 1 and <= 18 => (Speaker)label,
             33 => Speaker.BackLeft,
             34 => Speaker.BackRight,

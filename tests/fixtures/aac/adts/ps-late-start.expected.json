@@ -1,0 +1,88 @@
+{
+ "description": "ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data coded across time and the other eight across frequency: the decoded channels are equal until the fifth access unit (ISO/IEC 14496-3 8.6.6.2): HE-AAC v2, signaled only implicitly.",
+ "length": 1321,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 24576,
+   "is_vbr": true,
+   "ffprobe_profile": "LC"
+  }
+ ],
+ "units": [
+  [
+   0,
+   113
+  ],
+  [
+   113,
+   113
+  ],
+  [
+   226,
+   112
+  ],
+  [
+   338,
+   113
+  ],
+  [
+   451,
+   109
+  ],
+  [
+   560,
+   109
+  ],
+  [
+   669,
+   108
+  ],
+  [
+   777,
+   109
+  ],
+  [
+   886,
+   111
+  ],
+  [
+   997,
+   108
+  ],
+  [
+   1105,
+   109
+  ],
+  [
+   1214,
+   107
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR/Parametric Stereo": "12 access units (100.0%)"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."
+  }
+ }
+}

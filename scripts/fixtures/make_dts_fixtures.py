@@ -36,6 +36,8 @@ STEREO = ["front left", "front right"]
 SURROUND_2_2 = ["front left", "front right", "back left", "back right"]
 SURROUND_2_1 = ["front left", "front right", "back center"]
 SURROUND_5_1 = ["front center", "front left", "front right", "back left", "back right", "LFE"]
+# A back center makes the surround pair beside it the side pair.
+SURROUND_6_0 = ["front center", "front left", "front right", "side left", "side right", "back center"]
 SURROUND_5_1_WITH_REAR = ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]
 
 
@@ -181,14 +183,14 @@ def build():
                                     shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)]), "16be") for _ in range(4)]
     data = b"".join(parts)
     fixture("xch", ".dts", "Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1).", data, rows(parts),
-            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512)], [],
+            [stream("DTS-ES", 48000, SURROUND_6_0, "3/2", 4 * 512)], [],
             crosscheck=cc(libdca_channels=5))
     legacy = m.xch(p=p, legacy=True)
     parts = [m.core_frame(size=1024, amode=9, nch=5, ext_id=0, ext=1, extensions=[legacy], subs=[30] * 5, vqsub=[31] * 5, joinx=[0] * 5, thuff=[0] * 5,
                           shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)]) for _ in range(4)]
     data = b"".join(parts)
     fixture("xch-legacy-size", ".dts", "Four 3/2 core frames whose XCh size field gives the extension's size itself, not one less.", data, rows(parts),
-            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512)], [("dts.extension-size-legacy", "not one less")],
+            [stream("DTS-ES", 48000, SURROUND_6_0, "3/2", 4 * 512)], [("dts.extension-size-legacy", "not one less")],
             crosscheck=cc(libdca_channels=5))
     parts = [m.core_frame(size=1024, amode=9, nch=5, ext_id=2, ext=1, extensions=[m.x96(p=m.defaults(amode=9, nch=5))], subs=[30] * 5, vqsub=[31] * 5,
                           joinx=[0] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)], sfreq=13)
@@ -316,7 +318,7 @@ def build_damage():
     data, parts, zeros = laid([with_xch] * 4 + [1] + [without_xch] * 4)
     fixture("zero-bytes-before-extension-change", ".dts", "Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so "
             "the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.", data, parts,
-            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512), stream("DTS", 48000, SURROUND_5_1[:5], "3/2", 4 * 512)],
+            [stream("DTS-ES", 48000, SURROUND_6_0, "3/2", 4 * 512), stream("DTS", 48000, SURROUND_5_1[:5], "3/2", 4 * 512)],
             [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "XCH")], gaps=[tuple(z) for z in zeros],
             crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
                                                                           "decode": "ffmpeg decodes the XCh stub's frames, where the analyzer has two streams.", "libdca": "the file has two streams."}))
@@ -643,16 +645,16 @@ def build_mp4():
             [stream("DTS", 48000, STEREO, "2/0", 6 * 512)], [], fmt="MP4", boxes=boxes,
             fields={"MP4/moov/trak/mdia/minf/stbl/stsd/dtsc/ddts/Core Size": "512 bytes"},
             crosscheck=cc(libdca=False, skip=skip))
-    # DTS-ES (a 3/2 core with an XCh extension for the back center) with a chan atom of the Core Audio tag EAC_6_0_A (L C R Ls Rs Cs): this project names the surround pair of
-    # such a tag at the back (only AAC_6_0, AAC_6_1 and WAVE_6_1 name it side), as the stream's, so the two agree and there is no finding.
+    # DTS-ES (a 3/2 core with an XCh extension for the back center) with a chan atom of the Core Audio tag EAC_6_0_A (L C R Ls Rs Cs): this project names the surround pair
+    # beside a back center side, for such a tag as for the stream, so the two agree and there is no finding.
     xch_frames = [m.core_frame(size=1024, amode=9, nch=5, ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], subs=[30] * 5, vqsub=[31] * 5, joinx=[0] * 5,
                                thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)]) for _ in range(4)]
     entry = mp4.mp4a(6, 48000, mp4.box("ddts", m.ddts(48000, 768000, 768000, duration=0, construction=2, core_layout=9, core_size=1024, layout=0x000F)), mp4.chan((155 << 16) | 6), format=b"dtsc")
     track = mp4.Track(1, xch_frames, 48000, 6, entry, durations=[512] * len(xch_frames))
     data, boxes, chunks = mp4.movie([track])
     fixture("mp4-dtsc-xch-chan", ".mp4", "Four DTS-ES frames (3/2 core with an XCh extension for a back center, 6.0) in MP4 with a chan atom whose layout tag is EAC_6_0_A (L C R Ls Rs Cs): "
-            "both name the surround pair at the back, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).", data, sample_rows(track, chunks),
-            [stream("DTS-ES", 48000, SURROUND_5_1[:5] + ["back center"], "3/2", 4 * 512)], [], fmt="MP4", boxes=[[p_, o, s_] for p_, o, s_ in boxes],
+            "both name the surround pair side left and side right, so there is no finding. The ddts box states 6 channels with ChannelLayout 0x000F (the value for which FFmpeg counts six channels and takes the chan atom into account).", data, sample_rows(track, chunks),
+            [stream("DTS-ES", 48000, SURROUND_6_0, "3/2", 4 * 512)], [], fmt="MP4", boxes=[[p_, o, s_] for p_, o, s_ in boxes],
             crosscheck=cc(libdca=False, skip=skip))
     data, boxes, rows_ = movie(m.ddts(96000, 1000000, 500000, depth=16, duration=1, construction=5, core_lfe=1, core_layout=9, core_size=700, reserved=3))
     fixture("mp4-ddts-differs", ".mp4", "Six stereo core frames in MP4 whose ddts box gives 96 kHz, another frame duration, stream construction, LFE flag, layout and size, and sets reserved bits.",
@@ -797,7 +799,7 @@ def build_review():
         12: ("3/3", ["front center", "back center", "front left", "front right", "back left", "back right"]),
         13: ("5/2", ["front left of center", "front center", "front right of center", "front left", "front right", "back left", "back right"]),
         14: ("4/4", ["front left of center", "front right of center", "front left", "front right", "discrete", "discrete", "discrete", "discrete"]),
-        15: ("5/3", ["front left of center", "front center", "front right of center", "front left", "front right", "back left", "back center", "back right"]),
+        15: ("5/3", ["front left of center", "front center", "front right of center", "front left", "front right", "side left", "back center", "side right"]),
     }
     for amode, (mode, layout) in layouts.items():
         parts = run(2, "16be", 1024, amode=amode)

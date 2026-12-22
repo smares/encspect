@@ -16,6 +16,9 @@ namespace Encspect.Formats.Wma;
 //       for each member that sends coefficients: its L values, signed, 0 where nothing is coded (a value past what 32 bits hold is kept at the 32 bits' limit, which rounds to the same single)
 internal sealed class ProRecordWriter
 {
+    // Set in a frame's first position to write where media objects are missing or short before the frame, which a frame that failed to read is not.
+    public const int AfterMissingInput = 1 << 30;
+
     public const int OnDefault = 1;
     public const int OnMatrix = 2;
 

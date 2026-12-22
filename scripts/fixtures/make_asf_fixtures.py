@@ -22,6 +22,7 @@ import asf_model as m
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "windows"))
 import make_wma_pro_no_length_prefix as no_prefix  # noqa: E402
 import make_wma_damaged_variants as damaged  # noqa: E402
+import make_wma_exponent_fixtures as exponents  # noqa: E402
 import make_wma_noise_fixtures as noise  # noqa: E402
 import make_wma_noise_probe_fixtures as probe  # noqa: E402
 
@@ -588,6 +589,13 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-damaged",
 damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
                 "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-reservoir-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-reservoir-object-short",
+                [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"),
+                 finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],
+                "a media object arrives short.")
 damaged_fixture("derived-windows-wma92-stereo-44k-128-object-short",
                 [finding("wma.reservoir-at-end", "bits after its last frame"), finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.frame-stuffing", "followed by zero bits"),
                  finding("wma.superframe-short", "fewer bytes than the block alignment"), finding("wma.frame-filler", "followed by bits that are not zero")],
@@ -659,6 +667,10 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-frame-damaged",
 fixture(probe.NAME, probe.DESCRIPTION, probe.build, [], {"ffprobe": True})
 for variant, fixture_name in noise.NAMES.items():
     fixture(fixture_name, noise.DESCRIPTIONS[variant], lambda variant=variant: noise.build(variant), [], {"ffprobe": True, "wma_noise_line": 894 if variant == "flagged-band" else 829})
+
+
+for fixture_name, (_, _, description) in exponents.FIXTURES.items():
+    fixture(fixture_name, description, lambda fixture_name=fixture_name: exponents.build(fixture_name), [finding("wma.reservoir-at-end", "that no frame uses")], {"ffprobe": True})
 
 
 def two_codecs():
@@ -1065,6 +1077,8 @@ def main():
             derived = {"derived": {"from": probe.SOURCE, "tool": "scripts/fixtures/make_wma_noise_probe_fixtures.py", "note": "Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient."}}
         elif name in noise.NAMES.values():
             derived = {"derived": {"from": noise.SOURCE, "tool": "scripts/fixtures/make_wma_noise_fixtures.py", "note": "Not an encoder's output: the source file with superframes 12 to 31 replaced by hand-built frames."}}
+        elif name in exponents.FIXTURES:
+            derived = {"derived": {"from": exponents.source(name), "tool": exponents.TOOL, "note": exponents.NOTE}}
         elif name == LONG_OBJECTS:
             derived = {"derived": {"from": DERIVED_FROM, "note": "Not an encoder's output: the source file with every two consecutive media objects joined into one."}}
         elif name.startswith("derived-"):

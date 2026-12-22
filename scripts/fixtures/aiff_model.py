@@ -63,7 +63,7 @@ CHAN_TAGS = {
     111: "L R Ls Rs C Cs Lsd Rsd", 188: "L R C LFE Cs Ls Rs",
 }
 # The channel bitmap's bits (kCAFChannelBit_*) and the channel labels 1 to 18 (kCAFChannelLabel_*) name the same positions, in the WAVE terms the
-# specification gives in its comments ("WAVE: Back Left" for LeftSurround and so on); the rear surround labels 33 and 34 move the surround pair to the sides.
+# specification gives in its comments ("WAVE: Back Left" for LeftSurround and so on); the rear surround labels 33 and 34, or a back center, move the surround pair to the sides.
 POSITIONS = ["front left", "front right", "front center", "LFE", "back left", "back right", "front left of center", "front right of center", "back center",
              "side left", "side right", "top center", "top front left", "top front center", "top front right", "top back left", "top back center", "top back right"]
 ABBREVIATIONS = {"L": "front left", "R": "front right", "C": "front center", "LFE": "LFE", "Lfe": "LFE", "Ls": "back left", "Rs": "back right", "Cs": "back center",
@@ -202,7 +202,7 @@ def chan_layout(chan):
         labels = chan["labels"]
         if not chan["complete"] or not labels:
             return None
-        rear = 33 in labels or 34 in labels
+        rear = 33 in labels or 34 in labels or (bool({9, 44} & set(labels)) and not {10, 11} & set(labels))
         names = []
         for label in labels:
             if rear and label in (5, 6):
@@ -222,7 +222,7 @@ def chan_layout(chan):
         return ["discrete"] * (tag & 0xFFFF)
     if tag >> 16 in CHAN_TAGS and len(CHAN_TAGS[tag >> 16].split()) == tag & 0xFFFF:
         channels = CHAN_TAGS[tag >> 16].split()
-        rear = "Rls" in channels or tag >> 16 == 188
+        rear = "Rls" in channels or ("Cs" in channels and not {"Lsd", "Rsd"} & set(channels))
         return [("side left" if rear else "back left") if ch == "Ls" else ("side right" if rear else "back right") if ch == "Rs" else ABBREVIATIONS[ch] for ch in channels]
     return None
 

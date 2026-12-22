@@ -1,7 +1,12 @@
 using Encspect.Core;
 using Encspect.Formats.Aac;
+using Encspect.Formats.Dts;
+using Encspect.Formats.DtsHd;
 using Encspect.Formats.Mp4;
 using Encspect.Host;
+
+using Ac3Program = Encspect.Formats.Ac3.Program;
+using TrueHdTables = Encspect.Formats.TrueHd.Tables;
 
 namespace Encspect.Tests.Host;
 
@@ -100,7 +105,8 @@ public class ChannelLayoutTests
     // The program config element's lists: front from the center outward, side from front to back,
     // back from the sides to the center, then the LFE elements.
     [Theory]
-    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Bl, Br, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new[] { true }, new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Bc, Lfe })]
     [InlineData(new[] { true, true }, new bool[0], new bool[0], 0, new[] { Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, L, R })]
     [InlineData(new[] { false, true }, new bool[0], new[] { true, true }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe })]
     [InlineData(new[] { false, true }, new[] { true }, new[] { true }, 2, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe, Speaker.LowFrequency2 })]
@@ -170,12 +176,46 @@ public class ChannelLayoutTests
     {
         Assert.Equal([L, R, Bl, Br, C, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((111U << 16) | 8, 0, null));
         Assert.Equal([L, R, C, Lfe, Bc, Sl, Sr], Encspect.Core.CoreAudioLayouts.Of((188U << 16) | 7, 0, null));
-        // AAC_6_0, AAC_6_1 and WAVE_6_1 name the pair beside the back center side, as AAC's configuration 11 (the lead, 2026-12-19); the other tags keep it at the back.
-        Assert.Equal([L, R, C, Lfe, Bl, Br, Bc], Encspect.Core.CoreAudioLayouts.Of((125U << 16) | 7, 0, null));
-        Assert.Equal([C, L, R, Sl, Sr, Bc], Encspect.Core.CoreAudioLayouts.Of((141U << 16) | 6, 0, null));
+        // A pair beside a back center is the side pair (the lead, 2026-12-19): Ls and Rs beside Cs in Hexagonal, MPEG_6_1_A, the AAC, E-AC-3 and DTS tags.
+        foreach (uint tag in new[] { 110U, 125U, 139U, 141U, 142U, 155U, 157U, 165U, 179U, 182U })
+        {
+            Assert.True(Encspect.Core.CoreAudioLayouts.TryGetTag(tag << 16, out (string Name, string Channels) known));
+            IReadOnlyList<Speaker> speakers = Encspect.Core.CoreAudioLayouts.Of((tag << 16) | (uint)known.Channels.Split(' ').Length, 0, null)!;
+            Assert.Contains(Sl, speakers);
+            Assert.DoesNotContain(Bl, speakers);
+        }
+
+        Assert.Equal([L, R, Sl, Sr, C, Bc], Encspect.Core.CoreAudioLayouts.Of((110U << 16) | 6, 0, null));
         Assert.Equal([C, L, R, Sl, Sr, Bc, Lfe], Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
         Assert.Equal(AacTables.Layout(11), Encspect.Core.CoreAudioLayouts.Of((142U << 16) | 7, 0, null));
-        Assert.Equal([L, R, Bl, Br, C, Bc], Encspect.Core.CoreAudioLayouts.Of((110U << 16) | 6, 0, null));
+
+        // A rear pair the tag names stays at the back, and so do the channels of a bitmap.
+        Assert.Equal([C, Bc, L, R, Bl, Br], Encspect.Core.CoreAudioLayouts.Of((172U << 16) | 6, 0, null));
+        Assert.Equal([L, R, C, Lfe, Bl, Br, Bc], Encspect.Core.CoreAudioLayouts.Of(1U << 16, 0x13F, null));
+    }
+
+    // Labels 5 and 6 beside a back center (9 or 44) are the side pair, unless the surround direct pair (10 and 11) takes the sides.
+    [Fact]
+    public void CoreAudioLabelsBesideABackCenter()
+    {
+        Assert.Equal([L, R, Sl, Sr, Bc], Mp4Parser.FromLabels([1, 2, 5, 6, 9]));
+        Assert.Equal([L, R, Sl, Sr, Bc], Mp4Parser.FromLabels([1, 2, 5, 6, 44]));
+        Assert.Equal([L, R, Bl, Br, Sl, Sr, Bc], Mp4Parser.FromLabels([1, 2, 5, 6, 10, 11, 9]));
+    }
+
+    // The surround pair beside a back center is the side pair in DTS, DTS-HD, AC-3 and E-AC-3, and TrueHD too; a rear pair stays at the back.
+    [Fact]
+    public void TheSurroundPairBesideABackCenterIsTheSidePairInEveryFormat()
+    {
+        Assert.Equal([C, L, R, Sl, Sr, Bc], Layouts.Speakers(Layouts.SpeakerMask(0x5F)));
+        Assert.Equal([C, Bc, L, R, Bl, Br], Layouts.Speakers(Layouts.Arrangement(12)));
+        Assert.Equal([Speaker.FrontLeftOfCenter, C, Speaker.FrontRightOfCenter, L, R, Sl, Bc, Sr], Layouts.Speakers(Layouts.Arrangement(15)));
+        Assert.Equal([L, C, R, Sl, Sr, Bc], Ac3Program.SpeakersOf([Ac3Program.Token.L, Ac3Program.Token.C, Ac3Program.Token.R, Ac3Program.Token.Ls, Ac3Program.Token.Rs, Ac3Program.Token.Cs]));
+        Assert.Equal([C, Sl, Sr, Bc], TrueHdTables.SpeakersOf((1 << 1) | (1 << 3) | (1 << 7)));
+        Assert.Equal([C, Bl, Br, Bc, X, X], TrueHdTables.SpeakersOf((1 << 1) | (1 << 3) | (1 << 7) | (1 << 9)));
+        Assert.Equal([C, L, R, Sl, Sr, Bc], ChunkReader.SpeakersOf(0x17));
+        // LssRss (bit 11) takes the sides, so the surround pair stays at the back.
+        Assert.Equal([Bl, Br, Bc, Sl, Sr], ChunkReader.SpeakersOf(0x814));
     }
 
     // ISO/IEC 23091-3 speaker positions, as the chnl box lists them.

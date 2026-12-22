@@ -112,7 +112,7 @@ internal sealed class PsDecoder
     // Whether the last envelope is the copy that VAR_BORDERS appends where the last border lies before the frame's end: its matrices are the last real envelope's, held (8.6.4.6.4 b), and it adds no position to the smoothing.
     private bool _hasExtraEnvelope;
 
-    // Whether a frame with ps_data has come since the start or a loss: the matrices before it are 0 (8.6.4.6.4 a).
+    // Whether parametric stereo has started since the start or a loss (8.6.6.2): until then ps_data is not applied.
     private bool _isStarted;
 
     // Whether the previous frame held ps_data and whether this one does (ISO/IEC 14496-3 8.A.3: a frame after one without ps_data starts from reset decorrelator states).
@@ -314,19 +314,22 @@ internal sealed class PsDecoder
         && (ps[SbrRecord.PsEnableIcc] == 0 || ps[SbrRecord.PsIccTime] == 0)
         && (ps[SbrRecord.PsEnableIpdopd] == 0 || (ps[SbrRecord.PsIpdTime] == 0 && ps[SbrRecord.PsOpdTime] == 0));
 
+    // ISO/IEC 14496-3 8.6.6.2: until a ps_data with enable_ps_header 1, an envelope and every enabled parameter coded across frequency, a decoder puts the mono signal in both channels. Encspect's
+    // reading: the first envelope counts, as the clause asks it so that the data can be decoded correctly, and a later envelope coded across time adds to the one before it in the same ps_data.
+    internal static bool StartsDecoding(ReadOnlySpan<int> ps) => !ps.IsEmpty && ps[SbrRecord.PsHasHeader] != 0 && CodesAcrossFrequency(ps);
+
     // The parameters of the frame: the envelopes' IID and ICC indices in the bands in use, the borders and whether the 34-band resolution is in use (ixheaacd_decode_ps_data).
     private bool Parameters(ReadOnlySpan<int> ps)
     {
         bool present = !ps.IsEmpty && ps[SbrRecord.PsEnvelopes] >= 0;
-        _present = present;
-        if (present && !_isStarted)
+        if (!_isStarted)
         {
-            // Until the first ps_data the output is the mono signal in both channels (8.6.5.1); from it the matrices start at 0.
-            _isStarted = true;
-            Array.Clear(_hPrevious);
-            Array.Clear(_hPreviousIm);
+            // The first stereo frame interpolates from the matrices of the mono output before it. This departs on purpose from 8.6.4.6.4 a, which starts them at zero and so fades the stereo in from silence
+            // after the mono output of 8.6.6.2 (the lead, 2026-12-21; docs/formats/aac.md).
+            present = _isStarted = StartsDecoding(ps);
         }
 
+        _present = present;
         int frameClass = 0;
         _envelopes = 0;
         _phase = false;

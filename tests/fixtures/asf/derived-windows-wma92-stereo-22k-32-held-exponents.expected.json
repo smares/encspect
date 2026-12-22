@@ -1,0 +1,167 @@
+{
+ "description": "The Windows file external-windows-wma92-cbr-stereo-22k-32.wma (no noise substitution) with its superframes replaced by hand-built ones: blocks that send exponents and leave one channel uncoded, which holds exponents of a block of the same, a shorter or a longer size, then blocks that reuse them. Not an encoder's output.",
+ "format": "ASF",
+ "length": 4723,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   1641
+  ],
+  [
+   "Data Object",
+   1641,
+   3082
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Bitrate Properties Object",
+   134,
+   32
+  ],
+  [
+   "Stream Properties Object",
+   166,
+   114
+  ],
+  [
+   "Header Extension Object",
+   280,
+   225
+  ],
+  [
+   "Padding Object",
+   505,
+   1024
+  ],
+  [
+   "Extended Content Description Object",
+   1529,
+   112
+  ]
+ ],
+ "extension_objects": [
+  [
+   "Language List Object",
+   326,
+   39
+  ],
+  [
+   "Extended Stream Properties Object",
+   365,
+   88
+  ],
+  [
+   "Metadata Object",
+   453,
+   52
+  ]
+ ],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 28,
+   "tag": 353,
+   "channels": 2,
+   "rate": 22050,
+   "avg_bytes": 4003,
+   "block_align": 1487,
+   "bits": 16,
+   "codec_data": "00440000170000000000"
+  }
+ ],
+ "packets": [
+  [
+   1691,
+   1516,
+   1
+  ],
+  [
+   3207,
+   1516,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   0,
+   0,
+   8,
+   1487,
+   false,
+   false
+  ],
+  [
+   1,
+   1,
+   1,
+   0,
+   8,
+   1487,
+   false,
+   false
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   0,
+   1487,
+   3000,
+   [
+    [
+     1719,
+     1487
+    ]
+   ]
+  ],
+  [
+   1,
+   1,
+   1487,
+   3296,
+   [
+    [
+     3235,
+     1487
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 4723,
+  "packets": 2,
+  "play_duration": 60300000,
+  "send_duration": 33463750,
+  "preroll": 3000,
+  "flags": 2,
+  "min_packet": 1516,
+  "max_packet": 1516,
+  "max_bitrate": 32582
+ },
+ "derived": {
+  "from": "external-windows-wma92-cbr-stereo-22k-32.wma",
+  "tool": "scripts/fixtures/make_wma_exponent_fixtures.py",
+  "note": "Not an encoder's output: the source file's superframes replaced by hand-built ones, and the media objects after them removed."
+ },
+ "findings": [
+  {
+   "code": "wma.reservoir-at-end",
+   "contains": "that no frame uses"
+  }
+ ],
+ "crosscheck": {
+  "ffprobe": true
+ }
+}

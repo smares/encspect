@@ -92,7 +92,7 @@ def extension_rate(manifest):
 
 
 # TS 102 114 V1.6.1 Table 6-22: the speaker of each bit of a loudspeaker mask (the bits of XLL's channel mask included, clause 8.3.2), with the name the analyzer reports for a
-# lone bit (a surround pair without a rear pair is the back pair) and the name ffprobe, run as a program on the `xll-mask-bit-*` fixtures (one channel set of one channel with one
+# lone bit (a surround pair without a rear pair or a back center is the back pair) and the name ffprobe, run as a program on the `xll-mask-bit-*` fixtures (one channel set of one channel with one
 # bit set), gives its channel. ffprobe gives a channel of the same kind everywhere, but under its own names; where its name is not the table's own, the row says how it differs.
 # Bits 28 to 31 are reserved in the table, and ffprobe finds no channel for them.
 TABLE_6_22 = [
@@ -100,8 +100,8 @@ TABLE_6_22 = [
     (0, "C", "front center", "FC", None),
     (1, "L", "front left", "FL", None),
     (2, "R", "front right", "FR", None),
-    (3, "Ls", "back left", "SL", "side left for the surround pair, where the analyzer reports back left unless a rear pair exists"),
-    (4, "Rs", "back right", "SR", "side right for the surround pair, where the analyzer reports back right unless a rear pair exists"),
+    (3, "Ls", "back left", "SL", "side left for the surround pair, where the analyzer reports back left unless a rear pair or a back center exists"),
+    (4, "Rs", "back right", "SR", "side right for the surround pair, where the analyzer reports back right unless a rear pair or a back center exists"),
     (5, "LFE1", "LFE", "LFE", None),
     (6, "Cs", "back center", "BC", None),
     (7, "LSr", "back left", "BL", None),

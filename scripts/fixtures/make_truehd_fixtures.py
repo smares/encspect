@@ -321,6 +321,22 @@ def three_substreams():
     return b
 
 
+@builder("back-center")
+def back_center():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "A 5.1 stream with a third substream, a copy of the second, whose major syncs give the eight-channel presentation left and right, center, a surround pair and a center surround (6.0): the surround pair beside the back center is named side left and side right.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 1, False)]
+    b.base.count = 3
+    assignment = (1 << 0) | (1 << 1) | (1 << 3) | (1 << 7)
+    for _, unit in b.pieces:
+        if m.Unit(bytes(unit), 0, len(unit), 3).sync:
+            unit[4 + 6] = (unit[4 + 6] & 0xE0) | (assignment >> 8)
+            unit[4 + 7] = assignment & 0xFF
+            m.refresh(unit, count=3)
+    b.ffmpeg = True
+    return b
+
+
 @builder("atmos-signaled")
 def atmos_signaled():
     base = Base("truehd-51-48k-24-cholesky", 48)

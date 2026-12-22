@@ -122,6 +122,30 @@ internal sealed class BlockLog
             config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false), reason is null, config.Channels ?? 1);
     }
 
+    // The delay SBR adds to the decoded output against the core's, in samples per channel at the output rate, and what the figure says (the "SBR Delay" node); null for a stream
+    // without SBR, for USAC, whose timing ISO/IEC 23003-3 sets, and for SBR over an error resilient type that has no low delay SBR, which no clause covers. The values of the standard
+    // SBR are those of ISO/IEC 14496-3 1.6.7.2 Table 1.34, those of the low delay SBR are measured on the decoder's own filter banks (SbrDelayTests).
+    public (NodeValue Value, string Description)? SbrDelay(AacConfig config)
+    {
+        if (!config.HasSbr || config.IsUsac)
+        {
+            return null;
+        }
+
+        if (config.ObjectType == 39)
+        {
+            return !config.HasLowDelaySbr ? null
+                : config.IsLowDelaySbrDualRate ? (NodeValue.Decimal(64.5, 1, "samples"), Explain.LowDelaySbrDelay)
+                : (NodeValue.Integer(32, "samples"), Explain.LowDelaySbrDelayDownsampled);
+        }
+
+        // The object types SBR combines with (Table 1.2), without the error resilient ones.
+        return config.ObjectType is not (1 or 2 or 3 or 4 or 6) ? null
+            : IsDownsampled(config) ? (NodeValue.Integer(481, "samples"), Explain.SbrDelayDownsampled)
+            : Tally.HasSbrEnhancements ? (NodeValue.Integer(3010, "samples"), Explain.SbrDelayEnhanced)
+            : (NodeValue.Integer(962, "samples"), Explain.SbrDelayDualRate);
+    }
+
     public CodingTally Tally { get; } = new();
 
     // The samples of the blocks whose SBR payload the decoder loses, for a stream it decodes with SBR (DecodeFeed.HasLostSbr; implicit SBR over ER AAC is refused there). They count as lost

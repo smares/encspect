@@ -20,6 +20,9 @@ Back to the [index of the folders](../README.md).
 - [`built-audio-bit-flipped.thd`](built-audio-bit-flipped.thd): Dolby TrueHD; hand-built.
   - One bit of the coded residual of unit 20 is flipped and the unit's checks are recomputed, so every coded check holds and only the lossless check at the restart header of unit 32 shows it.
   - Alongside: [manifest](built-audio-bit-flipped.expected.json), [report](built-audio-bit-flipped.report.json), [decode golden](built-audio-bit-flipped.decode.json), [measurements](built-audio-bit-flipped.measure.json).
+- [`built-back-center.thd`](built-back-center.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream with a third substream, a copy of the second, whose major syncs give the eight-channel presentation left and right, center, a surround pair and a center surround (6.0): the surround pair beside the back center is named side left and side right.
+  - Alongside: [manifest](built-back-center.expected.json), [report](built-back-center.report.json), [decode golden](built-back-center.decode.json).
 - [`built-block-size-check.thd`](built-block-size-check.thd): Dolby TrueHD; hand-built.
   - The restart header of the first unit states the block size check, so every block carries the 16-bit size field before its residuals and the check byte after them: the three units are written again that way, and their blocks are read.
   - Alongside: [manifest](built-block-size-check.expected.json), [report](built-block-size-check.report.json), [decode golden](built-block-size-check.decode.json).
