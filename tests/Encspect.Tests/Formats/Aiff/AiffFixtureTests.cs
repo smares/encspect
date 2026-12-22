@@ -365,17 +365,19 @@ public class AiffFixtureTests
         Assert.Equal(held, stream.Verification.DecodedSamples);
     }
 
-    [Fact]
-    public void AWholeSoundDataChunkWithFewerBytesThanStatedFramesHasTheWrongCountAndIsDecoded()
+    [Theory]
+    [InlineData("aiff/built-sound-data-under-one-byte-per-frame.aiff", 50)]
+    [InlineData("aiff/built-sound-data-empty-whole.aiff", 0)]
+    public void AWholeSoundDataChunkWithFewerBytesThanStatedFramesHasTheWrongCountAndIsDecoded(string name, int held)
     {
-        Report report = Fixtures.AnalyzeDecoding("aiff/built-sound-data-under-one-byte-per-frame.aiff");
+        Report report = Fixtures.AnalyzeDecoding(name);
         Finding finding = Assert.Single(report.Findings, f => f.Code == "aiff.sound-data-short");
         Assert.Contains("cannot be right", finding.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(report.Findings, f => f.Code == "decode.not-possible");
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Equal(50, stream.Samples);
+        Assert.Equal(held, stream.Samples);
         Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
-        Assert.Equal(50, stream.Verification.DecodedSamples);
+        Assert.Equal(held, stream.Verification.DecodedSamples);
     }
 
     [Fact]

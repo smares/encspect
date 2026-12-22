@@ -274,7 +274,7 @@ def manifest(data, base=0):
                 # A whole Sound Data Chunk that holds less than half the stated frames contradicts the Common Chunk: the stated count stands and nothing is decoded.
                 whole = ssnd["chunk"]["size"] == ssnd["chunk"]["length"] and not ssnd["chunk"]["placeholder"]
                 # Fewer bytes than stated frames is no contradiction: no layout has a frame below one byte, so the count is the wrong field and the frames held are decoded.
-                count_wrong = whole and held > 0 and data_bytes < frames
+                count_wrong = whole and ssnd["chunk"]["length"] - 8 - ssnd["offset"] >= 0 and data_bytes < frames
                 if whole and not count_wrong and held * 2 < frames:
                     contradiction = (f"the Common Chunk states {frames} sample frames, but the Sound Data Chunk's offset points past the end of the chunk, so it holds none"
                                      if ssnd["chunk"]["length"] - 8 - ssnd["offset"] < 0
