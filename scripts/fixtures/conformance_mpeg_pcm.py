@@ -220,11 +220,12 @@ MPEG1_ONLY_IN_MINIMP3 = {"sin1k0db.bit": [[0, 3360], [365184, 366336]]}  # main 
 
 
 def fetch_mpeg1(manifest, entry, cache):
-    """The pinned file of the private repository in the cache, or None without a token where neither the cache nor the path holds it."""
+    """The pinned file of the private repository in the cache, or None without a token where neither the download cache nor the path holds its pinned bytes."""
     address = downloads.private(f"{manifest['private_folder']}/{entry['file']}")
     path = cache / entry["file"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not downloads.has_token(address) and not path.exists() and downloads.cached(entry["sha256"]) is None:
+    held = path.exists() and downloads.sha256(path) == entry["sha256"]
+    if not downloads.has_token(address) and not held and downloads.cached(entry["sha256"]) is None:
         return None
     downloads.fetch([address], entry["sha256"], path)
     return path
