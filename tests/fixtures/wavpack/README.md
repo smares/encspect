@@ -10,7 +10,7 @@ Scripts of `scripts/fixtures` that write this folder (docs/development.md): `mak
 - With a manifest: 192, of which without a description: 101.
 - Without a manifest: 9.
 
-Subfolders: [`damaged-units`](damaged-units/README.md), [`legacy`](legacy/README.md).
+Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`legacy`](legacy/README.md).
 
 Back to the [index of the folders](../README.md).
 

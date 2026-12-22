@@ -174,6 +174,8 @@ def folder_facts(folder, table, discovered):
         label, scripts = table[folder]
     elif folder.split("/")[-1] == "sample-kit" and "<format>/sample-kit" in table:
         label, scripts = table["<format>/sample-kit"]
+    elif folder.split("/")[-1] == "hydrogenaudio" and "<format>/hydrogenaudio" in table:
+        label, scripts = table["<format>/hydrogenaudio"]
     else:
         label, scripts = None, []
     found = discovered.get(folder)
@@ -190,6 +192,8 @@ def folder_facts(folder, table, discovered):
         note = "Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md)."
     if not note and folder.endswith("/sample-kit"):
         note = "A selection of the files of a private sample kit, imported without running an encoder."
+    if not note and folder.endswith("/hydrogenaudio"):
+        note = "Files of the Hydrogenaudio decoder test packs (MIT, spoon; copyright HydrogenAudio) whose cases no other fixture covers."
     if note:
         line = note
     elif label:

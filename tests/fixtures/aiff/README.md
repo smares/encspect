@@ -10,6 +10,8 @@ Scripts of `scripts/fixtures` that write this folder (docs/development.md): `mak
 - With a manifest: 163, of which without a description: 120.
 - Without a manifest: 0.
 
+Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
+
 Back to the [index of the folders](../README.md).
 
 ## Hand-built (138)
