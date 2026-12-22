@@ -269,9 +269,9 @@ public class AacPsPhaseTests
         Assert.Equal(ps.RightIm[20 * 64 + 4], ps.RightIm[30 * 64 + 4], 1e-4f);
     }
 
-    // Until the first ps_data the output is the mono signal in both channels, and from it the matrices start at zero (8.6.4.6.4 a): the first slot is nearly silent and the gains ramp up.
+    // Until the first ps_data the output is the mono signal in both channels (8.6.6.2), and the first stereo frame's matrices are interpolated from those of that output: nothing fades in from silence.
     [Fact]
-    public void TheMatricesOfTheFirstFrameStartAtZero()
+    public void TheMatricesOfTheFirstFrameStartAtTheMonoOutput()
     {
         var ps = new PsDecoder();
         int[] data = Data(1, 0, 0, mixB: false);
@@ -281,10 +281,9 @@ public class AacPsPhaseTests
         Array.Fill(re, 1f);
         float[] ahead = new float[6 * 64];
         ps.Process(re, im, ahead, ahead, data, 64);
-        Assert.True(Math.Abs(ps.LeftRe[(0 * 64) + 20]) < 0.1f);
+        Assert.Equal(1f, ps.LeftRe[(0 * 64) + 20], 0.05f);
         Assert.Equal(1f, ps.LeftRe[(31 * 64) + 20], 0.05f);
     }
-
 
     // The Type A filters of QMF channel 0 (8.6.4.3: G_q[n] = g0[n] exp(j 2 pi / Q (q + 1/2) (n - 6))) with the prototypes of Table 8.37 (Q = 8, the 10 and 20 band configurations) and Table 8.38 (Q = 12, the 34 band one).
     private static readonly double[] PrototypeQ8 =
