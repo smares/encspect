@@ -1,14 +1,17 @@
 {
  "goldens": [
-  "tests/fixtures/matroska/external-ffmpeg-acm-wma-pro.decode.json"
+  "tests/fixtures/matroska/external-ffmpeg-aac-hev2.decode.json"
  ],
  "changed": [
   {
    "scope": "decode",
    "fields": [
-    "lostSamples",
-    "gaps"
-   ]
+    "pcmSha256"
+   ],
+   "goldens": [
+    "tests/fixtures/matroska/external-ffmpeg-aac-hev2.decode.json"
+   ],
+   "reason": "Parametric stereo starts from the mono matrices at the first ps_data that meets ISO/IEC 14496-3 8.6.6.2 (docs/formats/aac.md): the decoded PCM changes"
   }
  ]
 }
