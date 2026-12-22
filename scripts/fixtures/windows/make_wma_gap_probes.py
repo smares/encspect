@@ -75,7 +75,8 @@ def variants():
     for i in range(1, 7):
         out.append((f"gap-{key(BASE)}-short-{i}", BASE, lambda raw, i=i: v.shorten_object(raw, i, 1000)))
     for source in NO_RESERVOIR_SOURCES:
-        for i in NO_RESERVOIR_INDEXES:
+        count = len(v.packets((FOLDER / source).read_bytes()))
+        for i in (i for i in NO_RESERVOIR_INDEXES if i < count - 1):
             out.append((f"gap-{key(source)}-lost-{i}", source, lambda raw, i=i: v.lose_packet(raw, i)))
     for i in range(1, 7):
         out.append((f"gap-{key(BUFFERLESS)}-lost2-{i}", BUFFERLESS, lambda raw, i=i: v.lose_packets(raw, i, 2)))
