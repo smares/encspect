@@ -51,6 +51,7 @@ int main(int argc, char **argv) {
     }
     HANDLE_AACDECODER decoder = aacDecoder_Open(TT_MP4_RAW, 1);
     aacDecoder_SetParam(decoder, AAC_DRC_REFERENCE_LEVEL, -1); /* no loudness normalization: the library normalizes to -24 dBFS by default */
+    aacDecoder_SetParam(decoder, AAC_QMF_LOWPOWER, 0); /* complex-valued SBR (4.6.18): by default the library takes low-power SBR (4.6.18.8) for two channels without parametric stereo */
     UCHAR *c[1] = {config};
     UINT l[1] = {(UINT)config_length};
     if (aacDecoder_ConfigRaw(decoder, c, l) != AAC_DEC_OK) {
