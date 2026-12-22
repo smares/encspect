@@ -1,4 +1,6 @@
 using Encspect.Core;
+using Encspect.Formats.Flac;
+using Encspect.Formats.MpegAudio;
 using Encspect.Host;
 
 namespace Encspect.Tests.Host;
