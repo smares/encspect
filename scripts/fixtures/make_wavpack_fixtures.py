@@ -743,6 +743,9 @@ def main():
             bits = 16 if name.endswith("-16") else 24
             _, result["decoded_pcm_md5"], outside = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)
             result["decode_findings"] = [{"code": "wavpack.sample-out-of-range", "count": outside}]
+        elif name == "shift-too-large":
+            # A shift of 31 bits takes 8-bit words far past the depth; the count is the analyzer's.
+            result["decode_findings"] = sorted(result["decode_findings"] + [{"code": "wavpack.sample-out-of-range", "count": 21944}], key=lambda f: f["code"])
         (DIRECTORY / f"{full}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         count += 1
     print(f"Wrote {count} hand-built fixtures to {DIRECTORY}")

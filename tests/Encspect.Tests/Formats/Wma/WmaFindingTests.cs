@@ -113,7 +113,8 @@ public class WmaFindingTests
     public void ADecodeFindingIsRaisedByItsFixture(string code)
     {
         using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, DecodeRuns[code]));
-        Report report = Analyzer.CreateDefault().Analyze("fixture.asf", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => new PcmHashingSink() } });
+        var sink = new PcmHashingSink();
+        Report report = Analyzer.CreateDefault().Analyze("fixture.asf", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare } });
 
         Assert.Contains(report.Findings, f => f.Code == code && f.Path is not null);
     }
