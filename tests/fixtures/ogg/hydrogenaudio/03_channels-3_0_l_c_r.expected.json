@@ -1,0 +1,127 @@
+{
+ "description": "Vorbis with three channels (left, center, right).",
+ "length": 33509,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 33509
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 773699561,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 3625,
+   "serial": 773699561,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3683,
+   "length": 4286,
+   "serial": 773699561,
+   "sequence": 2,
+   "granule": 16064,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 7969,
+   "length": 4183,
+   "serial": 773699561,
+   "sequence": 3,
+   "granule": 27712,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12152,
+   "length": 4258,
+   "serial": 773699561,
+   "sequence": 4,
+   "granule": 40832,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16410,
+   "length": 4218,
+   "serial": 773699561,
+   "sequence": 5,
+   "granule": 52608,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20628,
+   "length": 4163,
+   "serial": 773699561,
+   "sequence": 6,
+   "granule": 65664,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 24791,
+   "length": 4195,
+   "serial": 773699561,
+   "sequence": 7,
+   "granule": 79424,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 28986,
+   "length": 4203,
+   "serial": 773699561,
+   "sequence": 8,
+   "granule": 95552,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 33189,
+   "length": 320,
+   "serial": 773699561,
+   "sequence": 9,
+   "granule": 96000,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x2E1DB7E9",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 10,
+   "packets": 293,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  null
+ ],
+ "findings": []
+}

@@ -1,0 +1,227 @@
+{
+ "description": "Vorbis with seven channels, the 6.1 order of the Vorbis I specification.",
+ "length": 80197,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 80197
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 3009020305,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58,
+   "length": 3625,
+   "serial": 3009020305,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 3683,
+   "length": 4231,
+   "serial": 3009020305,
+   "sequence": 2,
+   "granule": 5504,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 7914,
+   "length": 4275,
+   "serial": 3009020305,
+   "sequence": 3,
+   "granule": 14848,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 12189,
+   "length": 4327,
+   "serial": 3009020305,
+   "sequence": 4,
+   "granule": 19200,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 16516,
+   "length": 4352,
+   "serial": 3009020305,
+   "sequence": 5,
+   "granule": 22656,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 20868,
+   "length": 4172,
+   "serial": 3009020305,
+   "sequence": 6,
+   "granule": 27008,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 25040,
+   "length": 4206,
+   "serial": 3009020305,
+   "sequence": 7,
+   "granule": 31424,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 29246,
+   "length": 4155,
+   "serial": 3009020305,
+   "sequence": 8,
+   "granule": 37888,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 33401,
+   "length": 4251,
+   "serial": 3009020305,
+   "sequence": 9,
+   "granule": 41472,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 37652,
+   "length": 4184,
+   "serial": 3009020305,
+   "sequence": 10,
+   "granule": 45888,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 41836,
+   "length": 4167,
+   "serial": 3009020305,
+   "sequence": 11,
+   "granule": 52352,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 46003,
+   "length": 4179,
+   "serial": 3009020305,
+   "sequence": 12,
+   "granule": 55680,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 50182,
+   "length": 4293,
+   "serial": 3009020305,
+   "sequence": 13,
+   "granule": 62592,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 54475,
+   "length": 4306,
+   "serial": 3009020305,
+   "sequence": 14,
+   "granule": 65920,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 58781,
+   "length": 4321,
+   "serial": 3009020305,
+   "sequence": 15,
+   "granule": 72064,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 63102,
+   "length": 4333,
+   "serial": 3009020305,
+   "sequence": 16,
+   "granule": 77184,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 67435,
+   "length": 4143,
+   "serial": 3009020305,
+   "sequence": 17,
+   "granule": 82176,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 71578,
+   "length": 4291,
+   "serial": 3009020305,
+   "sequence": 18,
+   "granule": 89088,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 75869,
+   "length": 4328,
+   "serial": 3009020305,
+   "sequence": 19,
+   "granule": 96000,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0xB35A0191",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 20,
+   "packets": 341,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  null
+ ],
+ "findings": []
+}

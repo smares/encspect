@@ -1,0 +1,46 @@
+{
+ "description": "An Opus stream that ends after its identification header.",
+ "length": 47,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 47
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 4200577949,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 6,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0xFA5FBB9D",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 1,
+   "packets": 1,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  null
+ ],
+ "findings": [
+  {
+   "code": "opus.tags-missing",
+   "contains": ""
+  },
+  {
+   "code": "opus.no-audio",
+   "contains": ""
+  }
+ ]
+}

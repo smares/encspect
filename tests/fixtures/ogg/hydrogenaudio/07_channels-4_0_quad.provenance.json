@@ -1,0 +1,15 @@
+{
+ "description": "Opus with four channels in channel mapping family 1 (quadraphonic).",
+ "bytes": 50455,
+ "sha256": "1a4cbda40cf8b71f6b42b18d0e4eeadd8f488dc8acd110b77cf1957ea25cf171",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Opus decoder test pack",
+ "test": "07_channels-4_0_quad",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}

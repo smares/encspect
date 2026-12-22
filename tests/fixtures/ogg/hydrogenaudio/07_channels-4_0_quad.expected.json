@@ -1,0 +1,167 @@
+{
+ "description": "Opus with four channels in channel mapping family 1 (quadraphonic).",
+ "length": 50455,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 50455
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 53,
+   "serial": 960543089,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 53,
+   "length": 110,
+   "serial": 960543089,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 163,
+   "length": 4164,
+   "serial": 960543089,
+   "sequence": 2,
+   "granule": 7680,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4327,
+   "length": 4379,
+   "serial": 960543089,
+   "sequence": 3,
+   "granule": 16320,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 8706,
+   "length": 4336,
+   "serial": 960543089,
+   "sequence": 4,
+   "granule": 24000,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13042,
+   "length": 4294,
+   "serial": 960543089,
+   "sequence": 5,
+   "granule": 33600,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 17336,
+   "length": 4220,
+   "serial": 960543089,
+   "sequence": 6,
+   "granule": 40320,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 21556,
+   "length": 4259,
+   "serial": 960543089,
+   "sequence": 7,
+   "granule": 48960,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 25815,
+   "length": 4312,
+   "serial": 960543089,
+   "sequence": 8,
+   "granule": 57600,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 30127,
+   "length": 4278,
+   "serial": 960543089,
+   "sequence": 9,
+   "granule": 65280,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 34405,
+   "length": 4145,
+   "serial": 960543089,
+   "sequence": 10,
+   "granule": 73920,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 38550,
+   "length": 4203,
+   "serial": 960543089,
+   "sequence": 11,
+   "granule": 81600,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 42753,
+   "length": 4158,
+   "serial": 960543089,
+   "sequence": 12,
+   "granule": 89280,
+   "flags": 1,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 46911,
+   "length": 3544,
+   "serial": 960543089,
+   "sequence": 13,
+   "granule": 96312,
+   "flags": 5,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x3940B971",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 14,
+   "packets": 103,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  null
+ ],
+ "findings": []
+}

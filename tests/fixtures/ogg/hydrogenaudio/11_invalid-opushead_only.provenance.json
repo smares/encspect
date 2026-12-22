@@ -1,0 +1,15 @@
+{
+ "description": "An Opus stream that ends after its identification header.",
+ "bytes": 47,
+ "sha256": "e449ce78779113f50608ee29284ea85258ac64a2859db3f1f8461b6067cfc18c",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Opus decoder test pack",
+ "test": "11_invalid-opushead_only",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}

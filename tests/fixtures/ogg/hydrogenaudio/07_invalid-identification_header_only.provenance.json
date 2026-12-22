@@ -1,0 +1,15 @@
+{
+ "description": "A Vorbis stream that ends after its identification header.",
+ "bytes": 58,
+ "sha256": "f2b5c43cc3e5943a614a727899ef512e629d54876a81d20008d66cb3ab2511af",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Vorbis decoder test pack",
+ "test": "07_invalid-identification_header_only",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}

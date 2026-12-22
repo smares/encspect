@@ -1,0 +1,46 @@
+{
+ "description": "A Vorbis stream that ends after its identification header.",
+ "length": 58,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 58
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 4200577949,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 6,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0xFA5FBB9D",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 1,
+   "packets": 1,
+   "has_eos": true
+  }
+ ],
+ "stream_infos": [
+  null
+ ],
+ "findings": [
+  {
+   "code": "vorbis.header-missing",
+   "contains": ""
+  },
+  {
+   "code": "vorbis.no-audio",
+   "contains": ""
+  }
+ ]
+}
