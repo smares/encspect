@@ -140,6 +140,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _isLpdTainted;
     // The same for a unit whose samples rest on the stand-in filter of 7.13.12: written, and left out of the measurements.
     private bool _isStartUpTainted;
+
+    // eSBR delays the core's samples and its transposer reads back over them, so the units after one that depends on an unknown filter depend on it too (SbrSettleUnits of them).
+    private bool _isUnitGapTainted;
+    private bool _isUnitStartTainted;
+    private int _sbrGapLeak;
+    private int _sbrStartLeak;
     // Per channel: whether it has decoded no frame since the start of the stream.
     private readonly bool[] _isAtStart;
 
@@ -402,6 +408,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             Reset(record);
             Array.Fill(_isAtStart, isStart);
+            _sbrGapLeak = 0;
+            _sbrStartLeak = 0;
         }
 
         if (follows)
@@ -794,13 +802,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             _isAtStart[ch] = false;
+            bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
+            _isUnitStartTainted |= isTainted && isFromStartUp;
+            _isUnitGapTainted |= isTainted && !isFromStartUp;
             if (unit != 0)
             {
                 _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
                 continue;
             }
 
-            bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
             if (_preTaint[ch])
             {
                 _preTaint[ch] = false;
@@ -816,7 +826,18 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (_isSbr)
         {
             RunSbr(record, unit);
+            if (unit == 0)
+            {
+                _isStartUpTainted |= _sbrStartLeak > 0;
+                _isLpdTainted |= _sbrGapLeak > 0;
+            }
+
+            _sbrStartLeak = _isUnitStartTainted ? SbrSettleUnits : Math.Max(0, _sbrStartLeak - 1);
+            _sbrGapLeak = _isUnitGapTainted ? SbrSettleUnits : Math.Max(0, _sbrGapLeak - 1);
         }
+
+        _isUnitStartTainted = false;
+        _isUnitGapTainted = false;
     }
 
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.

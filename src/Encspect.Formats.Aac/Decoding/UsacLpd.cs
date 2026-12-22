@@ -162,6 +162,7 @@ internal sealed class UsacLpd
     {
         Array.Clear(_lsfFlat);
         Array.Clear(_lspOld);
+        _isMemoryTainted = false;
         Array.Clear(_lsfPrev);
         Array.Clear(_filterPrev);
         Array.Clear(_excitationTail);
@@ -208,6 +209,14 @@ internal sealed class UsacLpd
 
     // Whether the samples the last Decode delivered depend on a filter the decoder could not build (see IsTainted in the decoder's notes).
     public bool IsTainted { get; private set; }
+
+    // Whether the excitation and synthesis memory may hold what was built with an unknown filter. The adaptive codebook can carry it through any number of ACELP frames (no bound on its gain
+    // ends it), so it ends only where a frame of the frequency domain core clears the memory, or after MemoryReach clean samples of transform frames.
+    private bool _isMemoryTainted;
+    private int _cleanSamples;
+
+    // The samples back from a frame's start that a later frame can read: the longest pitch lag, and the bass postfilter's window and interpolation around it.
+    private int MemoryReach => Math.Max(231 + (6 * ((((_fscale * 34) + 6400) / 12800) - 34)), MaxPitch) + (2 * SubframeLength);
 
     // Whether the filter that was not known is the stand-in of 7.13.12, at the start of decoding, rather than one that a gap lost: the samples are then written and only left out of the measurements.
     public bool IsFromStartUp { get; private set; }
@@ -455,6 +464,7 @@ internal sealed class UsacLpd
     private void StartAfterFrequencyDomain(ReadOnlySpan<float> tail, bool wasShort)
     {
         _modePrev = wasShort ? -2 : -1;
+        _isMemoryTainted = false;
         Array.Fill(_pitchPrev, 64);
         Array.Clear(_gainPrev);
         _isBassPostfilterPrev = false;
@@ -587,7 +597,7 @@ internal sealed class UsacLpd
             }
 
             int set = mode <= 1 ? k + 1 : mode == 2 ? k + 2 : k + 4;
-            bool isNewKnown = isSetZeroKnown || !(k == 0 && mode == 1 && mod[0] < 2 && sets[(1 * BlockRecord.LpcSet) + 1] == 1);
+            bool isNewKnown = isSetZeroKnown || !(k == 0 && mode <= 1 && mod[0] < 2 && sets[(1 * BlockRecord.LpcSet) + 1] == 1);
             _lsfFlat.AsSpan(set * Order, Order).CopyTo(lsfCurrent);
             LsfToLsp(lsfCurrent, lspCurrent);
             float distance = 0f;
@@ -617,10 +627,13 @@ internal sealed class UsacLpd
 
                 start = k * _quarter;
                 length = _quarter;
-                if (!isOldKnown || !isNewKnown)
+                // The frame reads the excitation and the synthesis before it (adaptive codebook, synthesis memory), so what one of them holds of an unknown filter goes on into it.
+                if (!isOldKnown || !isNewKnown || _isMemoryTainted)
                 {
                     isTainted = true;
                     taintEnd = Math.Max(taintEnd, _lines + start + length);
+                    _isMemoryTainted = true;
+                    _cleanSamples = 0;
                 }
 
                 k++;
@@ -635,6 +648,16 @@ internal sealed class UsacLpd
                 {
                     isTainted = true;
                     taintEnd = Math.Max(taintEnd, _lines + start + subframeLength + _fac);
+                    _isMemoryTainted = true;
+                    _cleanSamples = 0;
+                }
+                else if (_isMemoryTainted)
+                {
+                    // The transform takes nothing from the memory but the overlap at its start (fac samples of it); what follows is built from the frame's spectrum and filters.
+                    isTainted = true;
+                    taintEnd = Math.Max(taintEnd, _lines + start + _fac);
+                    _cleanSamples += subframeLength - _fac;
+                    _isMemoryTainted = _cleanSamples < MemoryReach;
                 }
 
                 k += 1 << (mode - 1);
