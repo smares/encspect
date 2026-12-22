@@ -28,8 +28,8 @@
   "sample_rate": 44100,
   "channels": 2,
   "bits": 16,
-  "samples": 201,
-  "duration": 0.0045578231292517,
+  "samples": 50,
+  "duration": 0.0011337868480725624,
   "layout": [
    "front left",
    "front right"
@@ -37,7 +37,10 @@
   "average_bitrate": 1411.2,
   "type": "NONE",
   "pcm": {
-   "not_possible": "the Common Chunk states 201 sample frames of 4 bytes, but the whole Sound Data Chunk holds room for 50, less than half"
+   "samples": 50,
+   "md5": "254940fbc6031eb537e4204652581f99",
+   "bits": 16,
+   "format": "integer"
   }
  },
  "findings": [
