@@ -595,13 +595,13 @@ PS_BANDS = {0: 10, 1: 20, 2: 34}
 
 
 def ps_headerless(w):
-    """A parametric stereo extension of two bytes whose ps_data has no header and, in a stream that has sent none, ends after that first bit for a reader; the next two bits are
+    """A parametric stereo extension of four bytes whose ps_data has no header and, in a stream that has sent none, ends after that first bit for a reader; the next two bits are
     those of EXTENSION_ID_ESBR, which a reader that takes them for another extension's ID would report."""
-    w.put(1, 1).put(2, 4)                            # bs_extended_data, two bytes
+    w.put(1, 1).put(4, 4)                            # bs_extended_data, four bytes, enough for a reader that takes the ps_data as one with four borders
     w.put(2, 2)                                      # bs_extension_id EXT_ID_PS
     w.put(0, 1)                                      # enable_ps_header
     w.put(1, 1).put(3, 2)                            # frame_class 1, num_env_idx 3: the bits of EXTENSION_ID_ESBR
-    w.put(0, 10)
+    w.put(0, 26)
 
 
 def ps_wide(w, iid_mode=2, icc_mode=2, varied=False, time=False):
