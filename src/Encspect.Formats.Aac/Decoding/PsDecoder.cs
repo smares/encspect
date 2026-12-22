@@ -314,8 +314,8 @@ internal sealed class PsDecoder
         && (ps[SbrRecord.PsEnableIcc] == 0 || ps[SbrRecord.PsIccTime] == 0)
         && (ps[SbrRecord.PsEnableIpdopd] == 0 || (ps[SbrRecord.PsIpdTime] == 0 && ps[SbrRecord.PsOpdTime] == 0));
 
-    // ISO/IEC 14496-3 8.6.6.2: until a ps_data with enable_ps_header 1, an envelope and every enabled parameter coded across frequency (in its first envelope, which the later ones add to), a decoder
-    // puts the mono signal in both channels.
+    // ISO/IEC 14496-3 8.6.6.2: until a ps_data with enable_ps_header 1, an envelope and every enabled parameter coded across frequency, a decoder puts the mono signal in both channels. Encspect's
+    // reading: the first envelope counts, as the clause asks it so that the data can be decoded correctly, and a later envelope coded across time adds to the one before it in the same ps_data.
     internal static bool StartsDecoding(ReadOnlySpan<int> ps) => !ps.IsEmpty && ps[SbrRecord.PsHasHeader] != 0 && CodesAcrossFrequency(ps);
 
     // The parameters of the frame: the envelopes' IID and ICC indices in the bands in use, the borders and whether the 34-band resolution is in use (ixheaacd_decode_ps_data).
@@ -324,7 +324,8 @@ internal sealed class PsDecoder
         bool present = !ps.IsEmpty && ps[SbrRecord.PsEnvelopes] >= 0;
         if (!_isStarted)
         {
-            // The first stereo frame interpolates from the matrices of the mono output before it (8.6.4.6.4 a).
+            // The first stereo frame interpolates from the matrices of the mono output before it. This departs on purpose from 8.6.4.6.4 a, which starts them at zero and so fades the stereo in from silence
+            // after the mono output of 8.6.6.2 (the lead, 2026-12-21; docs/formats/aac.md).
             present = _isStarted = StartsDecoding(ps);
         }
 

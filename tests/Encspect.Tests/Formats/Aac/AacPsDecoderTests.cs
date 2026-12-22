@@ -126,4 +126,14 @@ public class AacPsDecoderTests
 
         Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
     }
+
+    // The first envelope decides: a later one coded across time adds to it, so the data can be decoded.
+    [Fact]
+    public void A_later_envelope_coded_across_time_does_not_delay_the_start()
+    {
+        int[] ps = Parameters(1, 1);
+        ps[SbrRecord.PsEnvelopes] = 2;
+        ps[SbrRecord.PsIccTime + 1] = 1;
+        Assert.True(PsDecoder.StartsDecoding(ps));
+    }
 }

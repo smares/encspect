@@ -269,7 +269,8 @@ public class AacPsPhaseTests
         Assert.Equal(ps.RightIm[20 * 64 + 4], ps.RightIm[30 * 64 + 4], 1e-4f);
     }
 
-    // Until the first ps_data the output is the mono signal in both channels (8.6.6.2), and the first stereo frame's matrices are interpolated from those of that output: nothing fades in from silence.
+    // Until parametric stereo starts the output is the mono signal in both channels (8.6.6.2), and the first stereo frame's matrices are interpolated from those of that output: nothing fades in from
+    // silence. This departs on purpose from 8.6.4.6.4 a's zero start (the lead, 2026-12-21).
     [Fact]
     public void TheMatricesOfTheFirstFrameStartAtTheMonoOutput()
     {
