@@ -1,0 +1,15 @@
+{
+ "description": "An AIFF file (not AIFF-C) whose Common Chunk goes on with a compression type and name, as AIFF-C's does.",
+ "bytes": 8880,
+ "sha256": "40af62d8c8c1e5128e0ad8eb08d26bfa98a8ea122413bd53a4b9c09722ec54e3",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio AIFF decoder test pack",
+ "test": "05_damaged-aiff_with_aifc_style_comm",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}

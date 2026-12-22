@@ -1,0 +1,15 @@
+{
+ "description": "A sample size of 1 bit, the smallest AIFF allows.",
+ "bytes": 2260,
+ "sha256": "ec8edb418e619f5be0518c72ccfdcc6b37478c7ea5201c2cea01a9ca2dc4cdfd",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio AIFF decoder test pack",
+ "test": "01_valid-pcm01_1ch_odd_bits",
+ "author": "spoon",
+ "license": "MIT",
+ "licenseStatement": "spoon, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightHolderSource": "the copyright line of the forum's page footer"
+}
