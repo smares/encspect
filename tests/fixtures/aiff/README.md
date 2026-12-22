@@ -6,13 +6,13 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 163.
-- With a manifest: 163, of which without a description: 120.
+- Fixtures: 165.
+- With a manifest: 165, of which without a description: 120.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (138)
+## Hand-built (140)
 
 - [`built-12-bit.aiff`](built-12-bit.aiff): AIFF; hand-built.
   - No description yet.
@@ -389,6 +389,9 @@ Back to the [index of the folders](../README.md).
 - [`built-sound-data-few-missing.aiff`](built-sound-data-few-missing.aiff): AIFF; hand-built.
   - A Common Chunk of 56 sample frames over a whole Sound Data Chunk of 50: frames merely missing at the end, so the 50 frames are counted and decoded.
   - Alongside: [manifest](built-sound-data-few-missing.expected.json), [report](built-sound-data-few-missing.report.json), [decode golden](built-sound-data-few-missing.decode.json).
+- [`built-sound-data-one-byte-per-frame.aiff`](built-sound-data-one-byte-per-frame.aiff): AIFF; hand-built.
+  - A Common Chunk of 200 sample frames over a whole Sound Data Chunk of 200 bytes, one byte a frame: a layout could be at fault, and 50 frames are fewer than half, so the stream stays at 200 frames and is not decoded (decode.not-possible).
+  - Alongside: [manifest](built-sound-data-one-byte-per-frame.expected.json).
 - [`built-sound-data-short.aiff`](built-sound-data-short.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-data-short.expected.json), [report](built-sound-data-short.report.json), [decode golden](built-sound-data-short.decode.json).
@@ -398,6 +401,9 @@ Back to the [index of the folders](../README.md).
 - [`built-sound-data-short-below-half.aiff`](built-sound-data-short-below-half.aiff): AIFF; hand-built.
   - A Common Chunk of 101 sample frames over a whole Sound Data Chunk of 50: fewer than half, so the stream stays at 101 frames and is not decoded (decode.not-possible).
   - Alongside: [manifest](built-sound-data-short-below-half.expected.json), [report](built-sound-data-short-below-half.report.json), [decode golden](built-sound-data-short-below-half.decode.json).
+- [`built-sound-data-under-one-byte-per-frame.aiff`](built-sound-data-under-one-byte-per-frame.aiff): AIFF; hand-built.
+  - A Common Chunk of 201 sample frames over a whole Sound Data Chunk of 200 bytes, fewer bytes than frames: no layout has a frame below one byte, so the count is wrong and the 50 frames the chunk holds are counted and decoded.
+  - Alongside: [manifest](built-sound-data-under-one-byte-per-frame.expected.json).
 - [`built-sound-offset.aiff`](built-sound-offset.aiff): AIFF; hand-built.
   - No description yet.
   - Alongside: [manifest](built-sound-offset.expected.json), [report](built-sound-offset.report.json), [decode golden](built-sound-offset.decode.json).
