@@ -10,17 +10,27 @@ public sealed class ReleaseWorkflowTests
     [Fact]
     public void TheTargetsAreTheFullMatrixOfTheChangeFilter()
     {
-        string changes = File.ReadAllText(Path.Combine(Root, "scripts", "ci", "changes.py"));
-        string[] full = [.. Regex.Matches(changes, @"\{""os"": ""([^""]+)"", ""rid"": ""([^""]+)""\}").Select(m => m.Groups[1].Value + " " + m.Groups[2].Value)];
+        string[] full = Targets(File.ReadAllText(Path.Combine(Root, "scripts", "ci", "changes.py")));
         Assert.Equal(6, full.Length);
-
-        string[] lines = [.. Job("build").Select(l => l.Trim())];
-        string[] targets = [.. lines.Select((l, i) => (l, i))
-            .Where(p => p.l.StartsWith("- os: ", StringComparison.Ordinal))
-            .Select(p => p.l["- os: ".Length..] + " " + lines[p.i + 1]["rid: ".Length..])];
-
-        Assert.Equal(full.Order(StringComparer.Ordinal), targets.Order(StringComparer.Ordinal));
+        Assert.Equal(full, Targets(string.Join('\n', Job("check-tag"))));
         Assert.Contains("    runs-on: ${{ matrix.os }}", Job("build"));
+        Assert.Contains("        include: ${{ fromJSON(needs.check-tag.outputs.matrix) }}", Job("build"));
+
+        static string[] Targets(string text) =>
+            [.. Regex.Matches(text, @"\{""os"": ""([^""]+)"", ""rid"": ""([^""]+)""\}").Select(m => m.Groups[1].Value + " " + m.Groups[2].Value)];
+    }
+
+    // A pull request builds the first target only (Linux x64), unless it changes the Version, as the release's own does.
+    [Fact]
+    public void APullRequestBuildsLinuxX64OnlyUnlessItChangesTheVersion()
+    {
+        string check = string.Join('\n', Job("check-tag"));
+        Assert.Contains("[{\"os\": \"ubuntu-26.04\", \"rid\": \"linux-x64\"},", check, StringComparison.Ordinal);
+        int all = check.IndexOf("          matrix=$(jq -c . <<< \"$TARGETS\")", StringComparison.Ordinal);
+        int pullRequest = check.IndexOf("if [ \"$GITHUB_EVENT_NAME\" = pull_request ] && git rev-parse --verify --quiet HEAD^2", StringComparison.Ordinal);
+        int sameVersion = check.IndexOf("if [ \"$(git show HEAD^1:Directory.Build.props | sed", StringComparison.Ordinal);
+        int first = check.IndexOf("matrix=$(jq -c '.[:1]' <<< \"$TARGETS\")", StringComparison.Ordinal);
+        Assert.True(all >= 0 && all < pullRequest && pullRequest < sameVersion && sameVersion < first);
     }
 
     [Fact]

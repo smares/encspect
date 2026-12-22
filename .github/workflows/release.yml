@@ -67,6 +67,7 @@ jobs:
       create_tag: ${{ steps.check.outputs.create_tag }}
       tag: ${{ steps.check.outputs.tag }}
       builds: ${{ steps.check.outputs.builds }}
+      matrix: ${{ steps.check.outputs.matrix }}
     steps:
       - name: Require a manual run to start from main
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
@@ -88,6 +89,14 @@ jobs:
         env:
           INPUT_TAG: ${{ inputs.tag }}
           PUSHED_TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
+          # The same targets as CI's full matrix (scripts/ci/changes.py), Linux x64 first.
+          TARGETS: >-
+            [{"os": "ubuntu-26.04", "rid": "linux-x64"},
+            {"os": "windows-latest", "rid": "win-x64"},
+            {"os": "macos-latest", "rid": "osx-arm64"},
+            {"os": "windows-11-arm", "rid": "win-arm64"},
+            {"os": "ubuntu-26.04-arm", "rid": "linux-arm64"},
+            {"os": "macos-15-intel", "rid": "osx-x64"}]
         run: |
           read_version() {
             sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p' Directory.Build.props
@@ -135,7 +144,10 @@ jobs:
           # A pull request that changes none of the release files but the notes (docs/releases/) needs no build: the paths
           # below are the others of this workflow's pull_request trigger, with the README of the archives (package-readme.md,
           # which the builds package and the glibc step reads). Anything else builds.
+          # A pull request builds Linux x64 only, as CI does, unless it changes the Version: the release's own pull request
+          # tries all six builds before any tag exists.
           builds=true
+          matrix=$(jq -c . <<< "$TARGETS")
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse --verify --quiet HEAD^2 > /dev/null; then
             # Read into a variable first: a failing git diff stops this step (bash -e) instead of reading as "no change".
             # --no-renames lists both paths of a move, so a file moved out of scripts/release/ still counts.
@@ -143,16 +155,20 @@ jobs:
             if ! grep -qE '^(\.github/workflows/release\.yml|\.github/actions/setup-dotnet/|scripts/release/|docs/releases/package-readme\.md|THIRD-PARTY-NOTICES\.md|Directory\.Build\.props)' <<< "$changed"; then
               builds=false
             fi
+            if [ "$(git show HEAD^1:Directory.Build.props | sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p')" = "$version" ]; then
+              matrix=$(jq -c '.[:1]' <<< "$TARGETS")
+            fi
           fi
           {
             echo "builds=$builds"
+            echo "matrix=$matrix"
             echo "version=$version"
             echo "sha=$(git rev-parse HEAD)"
             echo "create_tag=$create_tag"
             echo "tag=$tag"
           } >> "$GITHUB_OUTPUT"
 
-  # The same targets as CI's full matrix (scripts/ci/changes.py), each built, run and packaged on its own platform.
+  # The targets check-tag chose, each built, run and packaged on its own platform.
   build:
     name: build (${{ matrix.rid }})
     needs: check-tag
@@ -166,19 +182,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-26.04
-            rid: linux-x64
-          - os: windows-latest
-            rid: win-x64
-          - os: macos-latest
-            rid: osx-arm64
-          - os: windows-11-arm
-            rid: win-arm64
-          - os: ubuntu-26.04-arm
-            rid: linux-arm64
-          - os: macos-15-intel
-            rid: osx-x64
+        include: ${{ fromJSON(needs.check-tag.outputs.matrix) }}
     steps:
       # The commit check-tag verified, not the tag again: a tag moved since then cannot change what is built.
       - uses: actions/checkout@v5
