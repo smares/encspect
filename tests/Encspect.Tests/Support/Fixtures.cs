@@ -40,17 +40,20 @@ internal static class Fixtures
         return data;
     }
 
-    // Paths relative to tests/fixtures of the Ogg fixtures: every file in tests/fixtures/ogg that has
-    // a manifest.
+    // Paths relative to tests/fixtures of the Ogg fixtures: every file in tests/fixtures/ogg and its
+    // hydrogenaudio folder that has a manifest.
     public static TheoryData<string> OggFixtures()
     {
         var data = new TheoryData<string>();
-        string directory = Path.Combine(FixtureDirectory, "ogg");
-        foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+        foreach (string folder in new[] { "ogg", "ogg/hydrogenaudio" })
         {
-            string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
-            string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
-            data.Add($"ogg/{Path.GetFileName(file)}");
+            string directory = Path.Combine(FixtureDirectory, folder);
+            foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+            {
+                string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
+                string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
+                data.Add($"{folder}/{Path.GetFileName(file)}");
+            }
         }
 
         return data;
@@ -59,7 +62,7 @@ internal static class Fixtures
     public static IEnumerable<string> Mp4FixtureNames()
     {
         string[] extensions = [".m4a", ".mp4", ".mov", ".m4b", ".3gp", ".aac", ".mp3"];
-        foreach (string directory in new[] { "mp4", "aac/adts", "aac" })
+        foreach (string directory in new[] { "mp4", "mp4/hydrogenaudio", "aac/adts", "aac", "aac/hydrogenaudio" })
         {
             string path = Path.Combine(FixtureDirectory, directory);
             if (!Directory.Exists(path))
