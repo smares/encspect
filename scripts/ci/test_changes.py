@@ -2,6 +2,7 @@
 """Tests of changes.py against the repository's own scripts: python3 scripts/ci/test_changes.py"""
 
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -332,24 +333,49 @@ class ChangesTests(unittest.TestCase):
         for path in ("src/Encspect.Formats.Aac/AacCodecParser.cs", "src/Encspect.Formats.Ac3/Ac3Parser.cs", "src/Encspect.Tags.Ape/ApeTagParser.cs"):
             self.assertIn("dts-crosscheck", run(path), path)
 
-    def test_platforms(self):
-        self.assertEqual(len(changes.platforms("pull_request")), 4)
-        self.assertEqual(len(changes.platforms("push")), 6)
-        self.assertEqual(len(changes.platforms("schedule")), 6)
-        self.assertEqual(len(changes.platforms("workflow_dispatch")), 6)
-
-    def test_a_pull_request_runs_one_macos_job_and_no_macos_shard(self):
+    def test_a_pull_request_and_a_push_run_on_linux_x64_only_and_the_others_on_all_six(self):
         shards = changes.shard_config.load()
-        pr = changes.test_platforms("pull_request")
-        self.assertEqual([p["os"] for p in changes.platforms("pull_request") if p["os"].startswith("macos-")], ["macos-latest"])
-        self.assertFalse([p for p in pr if p["os"].startswith("macos-")])
-        self.assertEqual(len(pr), 3)
-        self.assertFalse([e for e in changes.test_matrix(pr, shards, False) if e["os"].startswith("macos-")])
-        for event in ("push", "schedule", "workflow_dispatch"):
-            self.assertEqual(changes.test_platforms(event), changes.platforms(event), event)
-            macos = {e["os"] for e in changes.test_matrix(changes.test_platforms(event), shards, event in changes.NIGHTLY_EVENTS)
-                     if e["os"].startswith("macos-")}
-            self.assertEqual(macos, {"macos-latest", "macos-15-intel"}, event)
+        for event in ("pull_request", "push"):
+            self.assertEqual(changes.platforms(event), [{"os": "ubuntu-26.04", "rid": "linux-x64"}], event)
+            self.assertEqual({e["os"] for e in changes.test_matrix(changes.platforms(event), shards, False)}, {"ubuntu-26.04"}, event)
+        for event in ("schedule", "workflow_dispatch"):
+            self.assertEqual({p["rid"] for p in changes.platforms(event)},
+                             {"linux-x64", "linux-arm64", "win-x64", "win-arm64", "osx-arm64", "osx-x64"}, event)
+            self.assertEqual(len({e["os"] for e in changes.test_matrix(changes.platforms(event), shards, True)}), 6, event)
+
+    def test_a_manual_run_can_be_limited_to_one_platform_and_one_shard(self):
+        shards = changes.shard_config.load()
+        every = {job: True for job in changes.ALL_JOBS}
+        flags, os_list, chosen = changes.only(every, changes.FULL_PLATFORMS, shards, "osx-arm64", "memory-a")
+        self.assertEqual([job for job, on in flags.items() if on], ["unit-tests"])
+        matrix = changes.test_matrix(os_list, shards, True, None, chosen)
+        self.assertEqual([(e["os"], e["shard"]) for e in matrix], [("macos-latest", "memory-a")])
+        self.assertEqual(matrix[0]["filter"], changes.shard_config.filter_for(shards, "memory-a", True))
+        flags, os_list, chosen = changes.only(every, changes.FULL_PLATFORMS, shards, "macos-latest", "")
+        self.assertEqual({job for job, on in flags.items() if on}, {"build-test", "unit-tests"})
+        self.assertEqual((len(os_list), len(chosen)), (1, len(shards)))
+        self.assertEqual(changes.only(every, changes.FULL_PLATFORMS, shards, "", ""), (every, changes.FULL_PLATFORMS, shards))
+        for platform, shard in (("beos", ""), ("", "memory-z")):
+            with self.assertRaises(SystemExit):
+                changes.only(every, changes.FULL_PLATFORMS, shards, platform, shard)
+
+    def outputs(self, event, platform, shard):
+        env = {k: v for k, v in os.environ.items() if k != "GITHUB_OUTPUT"} | {"ONLY_PLATFORM": platform, "ONLY_SHARD": shard}
+        text = subprocess.run([sys.executable, str(pathlib.Path(changes.__file__)), "--event", event, "--print"], env=env, capture_output=True, text=True, check=True).stdout
+        return dict(line.split("=", 1) for line in text.splitlines())
+
+    def test_only_a_manual_run_reads_the_platform_and_the_shard(self):
+        for event in ("push", "schedule"):
+            self.assertEqual(self.outputs(event, "osx-arm64", "memory-a"), self.outputs(event, "", ""), event)
+        limited = self.outputs("workflow_dispatch", "osx-arm64", "memory-a")
+        self.assertEqual([job for job in changes.ALL_JOBS if limited[job] == "true"], ["unit-tests"])
+        self.assertEqual(len(json.loads(limited["test-matrix"])), 1)
+        self.assertEqual(self.outputs("workflow_dispatch", "all", ""), self.outputs("workflow_dispatch", "", ""))
+
+    def test_the_platforms_a_manual_run_offers_are_the_six(self):
+        text = (changes.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        options = re.search(r"^        options: \[(.*)\]$", text, re.MULTILINE).group(1).split(", ")
+        self.assertEqual(options, ["all"] + [p["rid"] for p in changes.FULL_PLATFORMS])
 
     def test_the_linux_platforms_use_the_pinned_ubuntu_26_04_images(self):
         def labels(event):
@@ -357,7 +383,7 @@ class ChangesTests(unittest.TestCase):
         for event in ("pull_request", "push", "schedule", "workflow_dispatch"):
             self.assertIn("ubuntu-26.04", labels(event), event)
             self.assertFalse([label for label in labels(event) if label.startswith("ubuntu-") and "26.04" not in label], event)
-        for event in ("push", "schedule", "workflow_dispatch"):
+        for event in ("schedule", "workflow_dispatch"):
             self.assertIn("ubuntu-26.04-arm", labels(event), event)
             self.assertEqual(len(set(labels(event))), 6, event)
 
@@ -376,11 +402,11 @@ class ChangesTests(unittest.TestCase):
         self.assertTrue(nightly)
         for event in ("pull_request", "push", "schedule", "workflow_dispatch"):
             include = event in changes.NIGHTLY_EVENTS
-            matrix = changes.test_matrix(changes.test_platforms(event), shards, include)
+            matrix = changes.test_matrix(changes.platforms(event), shards, include)
             names = {entry["shard"] for entry in matrix}
             for name in nightly:
                 self.assertEqual(name in names, include, (event, name))
-            self.assertEqual(len(matrix), len(changes.test_platforms(event)) * len(names), event)
+            self.assertEqual(len(matrix), len(changes.platforms(event)) * len(names), event)
 
     def test_a_shard_filter_without_the_nightly_tests_keeps_its_own_clauses(self):
         shards = changes.shard_config.load()
@@ -420,7 +446,7 @@ def named_paths(text, root_files=()):
 
 def scoped(*files, event="pull_request"):
     flags, reason, scope = changes.decide_with_scope(event, list(files))
-    return scope, reason, changes.test_matrix(changes.test_platforms(event), changes.shard_config.load(), event in changes.NIGHTLY_EVENTS, scope)
+    return scope, reason, changes.test_matrix(changes.platforms(event), changes.shard_config.load(), event in changes.NIGHTLY_EVENTS, scope)
 
 
 def shard_names(matrix):
@@ -510,7 +536,7 @@ class ScopeTests(unittest.TestCase):
 
     def test_a_scoped_run_drops_the_shards_it_leaves_no_test(self):
         _, _, matrix = scoped("src/Encspect.Formats.WavPack/WavPackParser.cs")
-        self.assertEqual(len(matrix), len(changes.test_platforms("pull_request")) * len(shard_names(matrix)))
+        self.assertEqual(len(matrix), len(changes.platforms("pull_request")) * len(shard_names(matrix)))
         self.assertLess(len(shard_names(matrix)), len([s for s in self.shards if not s.get("nightly")]))
 
     def test_whatever_is_not_an_area_runs_the_whole_suite(self):
@@ -667,7 +693,7 @@ class ScopeTests(unittest.TestCase):
             self.assertIsNone(chosen)
             include = event in changes.NIGHTLY_EVENTS
             self.assertEqual([(e["shard"], e["filter"]) for e in matrix], [(s["name"], changes.shard_config.filter_for(self.shards, s["name"], include))
-                                                                             for p in changes.test_platforms(event) for s in self.shards if changes.shard_config.runs(s, include)])
+                                                                             for p in changes.platforms(event) for s in self.shards if changes.shard_config.runs(s, include)])
         _, _, chosen = changes.decide_with_scope("pull_request", None)
         self.assertIsNone(chosen)
 
