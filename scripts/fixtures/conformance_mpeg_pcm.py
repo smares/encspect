@@ -209,7 +209,6 @@ def compare_multichannel(args, stream, directory, path, temporary, mctoolamed):
 # The differences of the MPEG-1 compliance streams without a reference output from minimp3 and FFmpeg, added to the tables of crosscheck_mpeg_pcm.py for this run
 # (docs/development.md, "MPEG audio decoding").
 EMPHASIS_FRAMES = [[9 * 1152, 10 * 1152], [11 * 1152, 12 * 1152]]  # hecommon's frames with the emphasis field 50/15 us and CCITT J.17
-HE_MODE_FIRST_STEREO = [10 * 1152, 11 * 1152]  # the first stereo frame of he_mode, whose channels change from one to two
 MPEG1_EXPLAINED = {
     "he_mode.bit": {"ffmpeg": "the command line downmixes the stereo frames of this mono-first stream with a gain of 1/sqrt(2) a channel, the analyzer averages them"},
     "hecommon.bit": {reference: "the analyzer applies the de-emphasis the header names, the reference decoder does not" for reference in ("minimp3", "ffmpeg")},
@@ -301,8 +300,7 @@ def compare_reference(args, stream, path, reference, temporary):
 
 def he_mode_against_minimp3(args, path, temporary):
     """crosscheck_mpeg_pcm.py compares no file whose frames change their number of channels with minimp3, so minimp3's stereo frames are averaged here as the analyzer
-    averages them. The first stereo frame differs (minimp3 keeps the second channel's synthesis history through the mono frames, the analyzer continues it with the mono
-    signal): without that frame the comparison must hold, with it fail."""
+    averages them."""
     dumped = pcm_dump(args, path, temporary / "he_mode_minimp3")
     if dumped is None:
         print("FAIL he_mode.bit: PcmDump writes no stream")
@@ -316,11 +314,8 @@ def he_mode_against_minimp3(args, path, temporary):
         count, channels = frame["samples"], frame["channels"]
         mixed.extend(sum(raw[offset + i * channels:offset + (i + 1) * channels]) / channels for i in range(count))
         offset += count * channels
-    _, problems = crosscheck_mpeg_pcm.compare(dumped[0], mixed.tobytes(), 1, "minimp3", ["--exclude", f"{HE_MODE_FIRST_STEREO[0]}:{HE_MODE_FIRST_STEREO[1]}"])
-    _, whole = crosscheck_mpeg_pcm.compare(dumped[0], mixed.tobytes(), 1, "minimp3")
-    if not whole:
-        problems.append("minimp3 agrees at the first stereo frame too: remove the exclusion")
-    print(f"FAIL he_mode.bit: {'; '.join(problems)}" if problems else "ok   he_mode.bit (minimp3, stereo frames averaged, the first one left out)")
+    _, problems = crosscheck_mpeg_pcm.compare(dumped[0], mixed.tobytes(), 1, "minimp3")
+    print(f"FAIL he_mode.bit: {'; '.join(problems)}" if problems else "ok   he_mode.bit (minimp3, stereo frames averaged)")
     return 1 if problems else 0
 
 
