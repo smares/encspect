@@ -6,8 +6,8 @@ name: Release
 # on main. A manual run (from main only) takes the tag as input, or derives v plus the Version when the input is empty:
 # an existing tag repeats a release (an existing release gets its files replaced); a missing one is created by the
 # release job at the head of main the run started from, after every build has passed. A pull request that changes the
-# release files runs the checks and the six builds on its merge commit, with no upload and no release, so the steps that
-# exist only here run before a tag does; one that changes nothing of them but docs/releases/ runs the check of the version
+# release files runs the checks and the builds on its merge commit (all six where it changes the Version, else Linux x64
+# only), with no upload and no release, so the steps that exist only here run before a tag does; one that changes nothing of them but docs/releases/ runs the check of the version
 # and the notes only. CI itself uploads no build. See "Releases" in docs/development.md.
 on:
   push:

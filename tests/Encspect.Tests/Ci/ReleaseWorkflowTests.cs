@@ -15,6 +15,8 @@ public sealed class ReleaseWorkflowTests
         Assert.Equal(full, Targets(string.Join('\n', Job("check-tag"))));
         Assert.Contains("    runs-on: ${{ matrix.os }}", Job("build"));
         Assert.Contains("        include: ${{ fromJSON(needs.check-tag.outputs.matrix) }}", Job("build"));
+        // Six archives, and the x86-64-v3 one of each x64 target: a release with fewer builds fails here.
+        Assert.Contains("          test \"${#archives[@]}\" = " + (6 + full.Count(t => t.EndsWith("-x64", StringComparison.Ordinal))), Job("release"));
 
         static string[] Targets(string text) =>
             [.. Regex.Matches(text, @"\{""os"": ""([^""]+)"", ""rid"": ""([^""]+)""\}").Select(m => m.Groups[1].Value + " " + m.Groups[2].Value)];
