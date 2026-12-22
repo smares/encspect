@@ -150,6 +150,13 @@ internal sealed class UsacLpd
         return window;
     }
 
+    // The mean line spectral frequency vector for initialization (ISO/IEC 23003-3 Table 151), in Hz.
+    private static readonly float[] MeanLsf =
+    [
+        394.21f, 754.45f, 1209.89f, 1580.47f, 1953.97f, 2325.80f, 2684.41f, 3038.39f,
+        3392.56f, 3744.71f, 4118.14f, 4483.09f, 4862.21f, 5219.69f, 5594.41f, 5945.73f,
+    ];
+
     // The state of a decoder that starts, or starts again after a gap: as libxaac's at the start of a stream (ixheaacd_init_acelp_data).
     public void Reset()
     {
@@ -170,6 +177,7 @@ internal sealed class UsacLpd
         _facGain = 0f;
         _isKnown = false;
         _carry = 0;
+        IsFromStartUp = false;
     }
 
     // A frame of the frequency domain core went by after the last frame of this core. Returns whether the tainted samples that lag out of the last frame (the carry beyond half a frame) are the start of that frame's output: it takes its first samples
@@ -200,6 +208,9 @@ internal sealed class UsacLpd
 
     // Whether the samples the last Decode delivered depend on a filter the decoder could not build (see IsTainted in the decoder's notes).
     public bool IsTainted { get; private set; }
+
+    // Whether the filter that was not known is the stand-in of 7.13.12, at the start of decoding, rather than one that a gap lost: the samples are then written and only left out of the measurements.
+    public bool IsFromStartUp { get; private set; }
 
     // ixheaacd_alg_vec_dequant: the line spectral frequencies of the LPC sets, in the flat array at set * 16.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -473,7 +484,7 @@ internal sealed class UsacLpd
     // One frame of the core: the samples it delivers in output (the core frame's length, which lag the frame by half its length). afterLpd is whether the frame before was of this core; if not, tail is
     // the second half of the frame of the frequency domain core before it (before its window) and wasShort whether that had eight short windows.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Decode(ReadOnlySpan<int> slot, ref uint seed, bool afterLpd, ReadOnlySpan<float> tail, bool wasShort, Span<float> output)
+    public void Decode(ReadOnlySpan<int> slot, ref uint seed, bool afterLpd, ReadOnlySpan<float> tail, bool wasShort, Span<float> output, bool isAtStart = false)
     {
         FlushState();
         if (afterLpd)
@@ -515,13 +526,31 @@ internal sealed class UsacLpd
             _pitchGain[i + _byTwo] = 0f;
         }
 
-        if (!isFirstLpd)
+        // 7.13.12: where the first decoded frame is of this core and the stream states no lpc0, the mean vector stands in for it in the inverse quantization and, after that,
+        // the average of the mean vector and the first filter of the frame (Table 150) is lpc0.
+        bool isStandIn = isAtStart && !isFirstLpd;
+        if (isStandIn)
+        {
+            MeanLsf.CopyTo(_lsfFlat, 0);
+        }
+        else if (!isFirstLpd)
         {
             LspToLsf(_lspOld, _lsfFlat.AsSpan(0, Order));
         }
 
         Dequantize(sets, isFirstLpd, mod[0], mod[2]);
-        if (isFirstLpd)
+        if (isStandIn)
+        {
+            int nearest = Order * (mod[0] < 2 ? 1 : mod[0] == 2 ? 2 : 4);
+            for (int i = 0; i < Order; i++)
+            {
+                _lsfFlat[i] = 0.5f * (MeanLsf[i] + _lsfFlat[nearest + i]);
+            }
+
+            IsFromStartUp = true;
+        }
+
+        if (isFirstLpd || isStandIn)
         {
             _lsfFlat.AsSpan(0, Order).CopyTo(_lsfPrev);
             LsfToLsp(_lsfPrev, _lspOld);

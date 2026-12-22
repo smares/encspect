@@ -1825,9 +1825,9 @@ internal sealed class StreamMeasurer
             Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
         }
 
-        // Output before the first SBR header is written, so withholding it from the measurements is no gap either.
-        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader];
-        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader];
+        // Output before the first SBR header and of a start-up filter is written, so withholding it from the measurements is no gap either.
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader] + leadingByReason[(int)WithholdReason.StartUpFilter];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader] + trailingByReason[(int)WithholdReason.StartUpFilter];
 
         if (leading == 0)
         {
