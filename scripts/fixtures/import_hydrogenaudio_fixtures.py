@@ -159,7 +159,7 @@ NAMED_ENCODERS = {
 
 # Files whose report golden would be megabytes long with its frames: the golden leaves them out ("golden_hides", docs/development.md).
 HIDDEN_FRAMES = {
-    "01_lc-rate_escape_37800.m4a", "09_channels-4_0.m4a", "09_channels-7_1_front_wide.m4a", "11_container-no_ftyp.m4a", "11_container-chapter_text_track.m4a",
+    "09_channels-4_0.m4a", "09_channels-7_1_front_wide.m4a", "11_container-no_ftyp.m4a", "11_container-chapter_text_track.m4a",
     "11_container-mp4a_rate_field_0_at_96000.m4a", "14_damaged-zero_size_frames.m4a", "03_channels-7ch.flac", "03_channels-6_1.ogg", "03_channels-7_1.ogg",
     "07_channels-7_1.opus",
 }
