@@ -6,7 +6,9 @@
 Microsoft's decoder withholds 896 samples after the third media object of external-windows-wma92-cbr-stereo-44k-128.wma is lost and none after the seventh. One Windows run
 decides which property of the stream decides it, so the set varies the state at the gap: for each of many Microsoft-encoded WMA files, every interior media object lost once
 (its packet removed, the later objects keep their numbers: make_wma_damaged_variants.lose_packet), with other block structures, bit reservoir use (the bufferless file has
-none), frame lengths, rates and bit rates; on the 44.1 kHz 128 kbit/s file also two and three adjacent objects lost, and each object made short. Professional files: each object
+none), frame lengths, rates and bit rates; on the 44.1 kHz 128 kbit/s file also two and three adjacent objects lost, and each object made short.
+Streams without the bit reservoir: the bufferless file also has two adjacent objects lost, and three other files (ffmpeg's version 1 and 2, Microsoft's version 1 of the second
+build) have some objects lost. No short object there: shorten_object does not fit the bufferless file's packets. Professional files: each object
 lost and each sequence number changed (the 960 samples of `sequence-changed`). The undamaged sources are written too (`<key>-source.asf`), as the references the analysis aligns to.
 
 File names: gap-<key>-<kind>[-<index>].asf, with <key> the source's name without `external-windows-` and `.wma`, and <kind> one of source, lost (one object from index),
@@ -42,7 +44,7 @@ STANDARD_SOURCES = [
 BASE = "external-windows-wma92-cbr-stereo-44k-128.wma"
 VERSION1 = "external-msaudio-wma1-stereo-44k-128.wma"
 VERSION1_INDEXES = (3, 10, 20, 30, 40)
-# Streams without the bit reservoir (version 2 with variable block lengths, ffmpeg's version 1 and 2 with one block size).
+# Streams without the bit reservoir. All are read with one block size (the bufferless file sets variable block lengths, which its encode options disable).
 BUFFERLESS = "external-windows-wma92-cbr-stereo-44k-128-bufferless.wma"
 NO_RESERVOIR_SOURCES = ["external-ffmpeg-wmav2-stereo-44k-128k.wma", "external-ffmpeg-wmav1-stereo-44k-128k.wma", "external-msaudio-v2-wma1-stereo-44k-128.wma"]
 NO_RESERVOIR_INDEXES = (3, 5, 10, 20)
