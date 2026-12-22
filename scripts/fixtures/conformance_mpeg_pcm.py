@@ -22,7 +22,8 @@ PCM"). A stream outside the bound fails the run and is reported to the lead, not
 
 The MPEG-1 compliance bitstreams of ISO/IEC 11172-4 (tests/conformance/mpeg1-audio.json) follow. They are ISO's, bought, so only the private repository serves them
 (without ENCSPECT_PRIVATE_TOKEN they are skipped) and they are never committed. The Layer I and II streams fl1 to fl16 and the Layer III stream compl have a reference output of
-24 bits, against which the floats are held to 2.6.3 and Annex A of 11172-4 (RMS below 2^-15 / sqrt(12) of full scale, largest magnitude 2^-14; compare_pcm.py's float bounds);
+24 bits, against which the floats are held to 2.6.3 and Annex A of 11172-4 (RMS below 2^-15 / sqrt(12) of full scale, largest magnitude at most 2^-14; compare_pcm.py's float bounds).
+The standard defines that criterion on its sine sweep (fl8 and compl); the other streams are held to it too, which is stricter.
 their Layer I and II files are text, one hex string a line. The other ten Layer III streams have no reference output: the analyzer (--analyzer, the release CLI) must report
 exactly the findings the manifest lists, and they are decoded and compared with minimp3 and FFmpeg as crosscheck_mpeg_pcm.py compares the fixtures.
 
