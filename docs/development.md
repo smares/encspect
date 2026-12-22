@@ -996,7 +996,7 @@ The decoder ([mpeg-audio.md](formats/mpeg-audio.md#decoding)) follows minimp3 (C
   - **Without one** (the other ten Layer III streams): no decode finding, and the findings the manifest lists. Compared with minimp3 and FFmpeg as `crosscheck_mpeg_pcm.py` compares the fixtures; the differences are listed in `conformance_mpeg_pcm.py`:
     - `hecommon`: frames 10 and 12 name an emphasis (50/15 µs, CCITT J.17), which the analyzer applies and neither reference does.
     - `he_mode`, whose first frame is mono, so the output is mono: FFmpeg's command line downmixes the stereo frames with a gain of 1/sqrt(2) a channel where the analyzer averages them. At the first stereo frame minimp3 differs: it keeps the second channel's synthesis history through the mono frames, the analyzer continues it with the mono signal (standard: no rule found).
-    - `sin1k0db` starts inside the stream: the first two frames' main data are missing, and the last frame is cut short. minimp3 and FFmpeg output those positions.
+    - `sin1k0db` starts inside the stream and ends in a frame cut short. The analyzer outputs nothing for the first 3,360 samples (the first two frames, whose main data are missing, and 1,056 samples of the third that depend on them, withheld) or for the last frame; minimp3 and FFmpeg output those positions.
     - `he_free`: FFmpeg reads no free format.
   - **The insert's Layer III decoder** (`l3dec.exe`, FhG, 1994, 16-bit output) was run once as a black box under DOSBox (`l3dec.exe IN.BIT OUT.PCM`); neither it nor its output is kept, so no run repeats this. It agrees within 1 LSB with the analyzer on all eleven Layer III streams but for:
     - `hecommon`, frames 10 and 12: it applies no de-emphasis;
