@@ -2,6 +2,7 @@
 """Tests of changes.py against the repository's own scripts: python3 scripts/ci/test_changes.py"""
 
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -353,6 +354,24 @@ class ChangesTests(unittest.TestCase):
         for platform, shard in (("beos", ""), ("", "memory-z")):
             with self.assertRaises(SystemExit):
                 changes.only(every, changes.FULL_PLATFORMS, shards, platform, shard)
+
+    def outputs(self, event, platform, shard):
+        env = {k: v for k, v in os.environ.items() if k != "GITHUB_OUTPUT"} | {"ONLY_PLATFORM": platform, "ONLY_SHARD": shard}
+        text = subprocess.run([sys.executable, str(pathlib.Path(changes.__file__)), "--event", event, "--print"], env=env, capture_output=True, text=True, check=True).stdout
+        return dict(line.split("=", 1) for line in text.splitlines())
+
+    def test_only_a_manual_run_reads_the_platform_and_the_shard(self):
+        for event in ("push", "schedule"):
+            self.assertEqual(self.outputs(event, "osx-arm64", "memory-a"), self.outputs(event, "", ""), event)
+        limited = self.outputs("workflow_dispatch", "osx-arm64", "memory-a")
+        self.assertEqual([job for job in changes.ALL_JOBS if limited[job] == "true"], ["unit-tests"])
+        self.assertEqual(len(json.loads(limited["test-matrix"])), 1)
+        self.assertEqual(self.outputs("workflow_dispatch", "all", ""), self.outputs("workflow_dispatch", "", ""))
+
+    def test_the_platforms_a_manual_run_offers_are_the_six(self):
+        text = (changes.ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        options = re.search(r"^        options: \[(.*)\]$", text, re.MULTILINE).group(1).split(", ")
+        self.assertEqual(options, ["all"] + [p["rid"] for p in changes.FULL_PLATFORMS])
 
     def test_the_linux_platforms_use_the_pinned_ubuntu_26_04_images(self):
         def labels(event):

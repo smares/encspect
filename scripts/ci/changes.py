@@ -7,7 +7,7 @@
 
 On a pull request only the jobs whose inputs changed run, and when the .NET-relevant changes all belong to format or tag
 projects only the unit tests those can affect (scope.py, areas.json); on a push to main, the nightly schedule and
-a manual run no job is skipped. A pull request and a push run on one platform, the other two on all six. Whenever the change cannot be read, or a path is not known to any
+a manual run no job is skipped (except a manual run limited to one platform or shard). A pull request and a push run on one platform, the other two on all six. Whenever the change cannot be read, or a path is not known to any
 area, everything runs: a skipped check must always be a deliberate decision.
 
 Prints key=value lines for $GITHUB_OUTPUT (and to standard output with --print). A job's output has its
@@ -481,7 +481,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--event", default=os.environ.get("GITHUB_EVENT_NAME", "push"))
     parser.add_argument("--files-from", help="a file with one changed path per line (or git diff --name-status lines), or - for standard input")
-    parser.add_argument("--platform", default=os.environ.get("ONLY_PLATFORM", ""), help="a manual run for one platform (its runner label or rid)")
+    parser.add_argument("--platform", default=os.environ.get("ONLY_PLATFORM", ""), help="a manual run for one platform (its runner label or rid), or all")
     parser.add_argument("--shard", default=os.environ.get("ONLY_SHARD", ""), help="a manual run for one shard of shards.json")
     parser.add_argument("--print", action="store_true", help="print the outputs instead of appending them to $GITHUB_OUTPUT")
     args = parser.parse_args()
@@ -495,9 +495,10 @@ def main():
 
     os_list = platforms(args.event)
     shards = chosen = shard_config.load()
-    if args.event == "workflow_dispatch" and (args.platform or args.shard):
-        flags, os_list, chosen = only(flags, os_list, shards, args.platform, args.shard)
-        reason = f"a manual run of {args.shard or 'every shard'} on {args.platform or 'every platform'}"
+    platform = "" if args.platform == "all" else args.platform
+    if args.event == "workflow_dispatch" and (platform or args.shard):
+        flags, os_list, chosen = only(flags, os_list, shards, platform, args.shard)
+        reason = f"a manual run of {args.shard or 'every shard'} on {platform or 'every platform'}"
     outputs = {job: "true" if on else "false" for job, on in flags.items()}
     outputs["reason"] = reason
     outputs["build-matrix"] = json.dumps(os_list, separators=(",", ":"))

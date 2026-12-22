@@ -100,8 +100,19 @@ def job_log(job, repo, token):
         return None
 
 
+def all_jobs(run, repo, token):
+    """Every job of a run's latest attempt: a nightly run has more than one page of 100."""
+    jobs, page = [], 1
+    while True:
+        batch = get_json(f"/repos/{repo}/actions/runs/{run['id']}/jobs", token, per_page=100, filter="latest", page=page)["jobs"]
+        jobs += batch
+        if len(batch) < 100:
+            return jobs
+        page += 1
+
+
 def describe_failure(run, repo, token, out):
-    jobs = get_json(f"/repos/{repo}/actions/runs/{run['id']}/jobs", token, per_page=100, filter="latest")["jobs"]
+    jobs = all_jobs(run, repo, token)
     failed = [j for j in jobs if j["conclusion"] in ("failure", "timed_out", "cancelled")]
     if not failed:
         out.append("      no failed job is listed (the run itself failed: see its page)")
