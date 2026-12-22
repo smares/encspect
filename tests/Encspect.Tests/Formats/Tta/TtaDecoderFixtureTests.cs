@@ -94,6 +94,21 @@ public class TtaDecoderFixtureTests
     }
 
     [Theory]
+    [InlineData("tta/built-samples-out-of-range-16.tta", 16)]
+    [InlineData("tta/built-samples-out-of-range-24.tta", 24)]
+    public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits(string name, int bits)
+    {
+        (Report report, PcmHashingSink sink) = Decode(name);
+
+        // Four of the six values at each end of the range in each channel are beyond it; the first is at sample 1001 of channel 1.
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "tta.sample-out-of-range");
+        Assert.Equal(8, finding.Count);
+        Assert.Contains($"outside the {bits} bits per sample that the header states; the first is at sample position 1001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.Equal(Fixtures.LoadMpegManifest(name).GetProperty("decoded_pcm_md5").GetString(), sink.Hash());
+    }
+
+    [Theory]
     [MemberData(nameof(DecodedNames))]
     public void DecodedAudioMatchesTheManifest(string name)
     {

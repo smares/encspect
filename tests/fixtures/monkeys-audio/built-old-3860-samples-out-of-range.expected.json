@@ -1,0 +1,97 @@
+{
+ "length": 31780,
+ "file_version": 3860,
+ "seek_entries": 1,
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 31780
+  }
+ ],
+ "frames": [
+  {
+   "index": 0,
+   "offset": 36,
+   "length": 31744,
+   "samples": 3000,
+   "crc": "0x5B511E29",
+   "special": null,
+   "start": 0,
+   "end": 31744
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": [
+    "front left",
+    "front right"
+   ],
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Mid/side stereo",
+   "samples": 3000,
+   "lost_samples": 0,
+   "duration": 0.06802721088435375,
+   "bits_per_sample": 16,
+   "average_bitrate": 3733.0944,
+   "encoder": "Monkey's Audio (file version 3.86)"
+  }
+ ],
+ "decoded_samples": 3000,
+ "pcm_samples": 3000,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [
+  {
+   "code": "monkeys-audio.sample-out-of-range",
+   "count": 8
+  }
+ ],
+ "findings": [
+  {
+   "code": "monkeys-audio.old-format",
+   "contains": ""
+  }
+ ],
+ "encoder": {
+  "tool": "monkeys_audio_old.py, from the frames of a file it wrote"
+ },
+ "crosscheck": {
+  "mac_verify": true
+ },
+ "header": {
+  "flags": 34
+ },
+ "description": "A stereo 16-bit file of version 3.86 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the bytes the SDK writes, holds.",
+ "decoded_pcm_md5": "ee7811ada40bd1e60021e59da2567360"
+}

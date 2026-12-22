@@ -6,15 +6,15 @@ WavPack 1 to 3 (and 4.31).
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_external_wavpack_legacy_fixtures.py`, `make_wavpack_legacy_fixtures.py`.
 
-- Fixtures: 159.
-- With a manifest: 155, of which without a description: 155.
+- Fixtures: 160.
+- With a manifest: 156, of which without a description: 155.
 - Without a manifest: 4.
 
 Parent folder: [`wavpack`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Hand-built (38)
+## Hand-built (39)
 
 - [`built-legacy-ape-and-id3v1.wv`](built-legacy-ape-and-id3v1.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
@@ -85,6 +85,9 @@ Back to the [index of the folders](../../README.md).
 - [`built-legacy-raw-version-1.wv`](built-legacy-raw-version-1.wv): WavPack; hand-built from `external-wv340-raw-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-raw-version-1.expected.json), [report](built-legacy-raw-version-1.report.json), [decode golden](built-legacy-raw-version-1.decode.json).
+- [`built-legacy-samples-out-of-range.wv`](built-legacy-samples-out-of-range.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
+  - A shift of 2 bits in the header of a lossless file of 16 bits, which the encoder never writes: the loud words leave 16 bits. A decoder writes their low 16 bits, sign-extended, and the header's CRC, over the words before the shift, holds.
+  - Alongside: [manifest](built-legacy-samples-out-of-range.expected.json), [report](built-legacy-samples-out-of-range.report.json), [decode golden](built-legacy-samples-out-of-range.decode.json).
 - [`built-legacy-total-samples-more.wv`](built-legacy-total-samples-more.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-total-samples-more.expected.json), [report](built-legacy-total-samples-more.report.json), [decode golden](built-legacy-total-samples-more.decode.json).

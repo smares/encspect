@@ -17,8 +17,6 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly int _channels;
     private readonly int _bits;
     private readonly int _bytesPerSample;
-    private readonly int _minimum;
-    private readonly int _maximum;
     private readonly long _perSample;
     private readonly Md5? _md5;
     private readonly int[] _terms = new int[Reconstruction.MaxOrder];
@@ -28,6 +26,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private short[] _history = [];
     private short[] _scratch = [];
     private byte[] _bytes = [];
+    private readonly OutOfRangeSamples _outOfRange = new();
 
     public FrameDecoder(DecodeContext context, DecodeShared setup)
     {
@@ -37,8 +36,6 @@ internal sealed class FrameDecoder : IFrameDecoder
         _channels = info.Channels;
         _bits = info.BitsPerSample;
         _bytesPerSample = _bits / 8;
-        _minimum = -(1 << (_bits - 1));
-        _maximum = (1 << (_bits - 1)) - 1;
         _perSample = DecodeWork.ForSample(_bytesPerSample) + StageUnits;
         _md5 = setup.Md5 is null ? null : new Md5();
     }
@@ -55,16 +52,13 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _context.AddWork(checked(_perSample * _channels * n));
         _values = walked.Values;
-        int total = _channels * n;
         if (!walked.IsShort)
         {
             Reconstruct(walked, n);
             Finish(walked, n);
         }
-        else
-        {
-            CheckRange(_values.AsSpan(0, total));
-        }
+
+        _outOfRange.Confine(_values, n, _channels, n, _bits, frame.FirstSample, frame);
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_setup.Info.SampleRate, _channels, _bits, SampleFormat.Integer) { ChannelLayout = _setup.Layout });
         if (_md5 is not null)
@@ -167,6 +161,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
+        _outOfRange.Report(_context, "tak.sample-out-of-range", _bits, "the stream info states", "frame");
         if (_md5 is null || _setup.Md5 is not { } stored || !end.IsComplete)
         {
             return [];
@@ -185,7 +180,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         return [new ChecksumResult(ChecksumNames.Md5, 1, matches ? 0 : 1)];
     }
 
-    // Section 7: the integration of the channel's difference order and its wasted bits, with the range check of section 8.
+    // Section 7: the integration of the channel's difference order and its wasted bits.
     private void Finish(WalkedFrame walked, int n)
     {
         for (int c = 0; c < _channels; c++)
@@ -200,24 +195,6 @@ internal sealed class FrameDecoder : IFrameDecoder
                     x[i] <<= wasted;
                 }
             }
-        }
-
-        CheckRange(_values.AsSpan(0, _channels * n));
-    }
-
-    private void CheckRange(ReadOnlySpan<int> values)
-    {
-        int low = int.MaxValue;
-        int high = int.MinValue;
-        foreach (int v in values)
-        {
-            low = Math.Min(low, v);
-            high = Math.Max(high, v);
-        }
-
-        if (low < _minimum || high > _maximum)
-        {
-            throw new InvalidDataException($"A decoded sample is {(low < _minimum ? low : high)}, outside the {_bits}-bit range");
         }
     }
 

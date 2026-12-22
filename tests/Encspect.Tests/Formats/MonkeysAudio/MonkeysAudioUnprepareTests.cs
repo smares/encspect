@@ -14,40 +14,27 @@ public class MonkeysAudioUnprepareTests
     }
 
     [Theory]
+    [InlineData(1, 0)]
     [InlineData(2, 0)]
+    [InlineData(3, 2)]
+    [InlineData(5, 4)]
     [InlineData(6, 0)]
     [InlineData(6, 2)]
     [InlineData(6, 3)]
     [InlineData(6, 4)]
     [InlineData(8, 2)]
     [InlineData(8, 3)]
-    public void ASampleOfSixteenBitsThatDoesNotFitIsAnErrorWhereTheSdkChecksIt(int channels, int channel)
+    public void ASampleOfSixteenBitsThatDoesNotFitKeepsItsValueAndItsLowBytes(int channels, int channel)
     {
-        // Channels 2 and 3 of a file of six channels or more are plain samples, and the SDK checks them like the samples of a pair.
-        var values = new int[channels];
-        Write(channels, 16, values);
-        values[channel] = 40000;
-        Assert.Throws<InvalidDataException>(() => Write(channels, 16, values));
-    }
-
-    [Theory]
-    [InlineData(1, 0)]
-    [InlineData(3, 2)]
-    [InlineData(5, 4)]
-    public void ASampleThatTheSdkDoesNotCheckIsWrittenAsItIs(int channels, int channel)
-    {
-        // The mid and side channels of a pair are checked after they are undone; a single channel, and the channels of a file of 3 or 5 channels, are not.
+        // The frame decoder confines the value to the depth and reports it; the bytes, which the CRC covers, hold the low bits.
         var values = new int[channels];
         values[channel] = 40000;
-        Write(channels, 16, values);
-    }
+        var samples = new int[channels];
+        var bytes = new byte[channels * 2];
+        new Unprepare(channels, 16).Write(values, 0, 1, samples, bytes);
 
-    [Fact]
-    public void TheCenterOfAFileOf24BitsIsNotChecked()
-    {
-        var values = new int[6];
-        values[2] = 40000;
-        Write(6, 24, values);
+        Assert.Equal(40000, samples[channel]);
+        Assert.Equal(unchecked((short)40000), System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(bytes.AsSpan(channel * 2)));
     }
 
     [Theory]

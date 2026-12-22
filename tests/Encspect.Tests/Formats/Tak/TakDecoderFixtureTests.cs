@@ -51,6 +51,22 @@ public class TakDecoderFixtureTests
     }
 
     [Theory]
+    [InlineData("tak/built-samples-out-of-range-8.tak", 8)]
+    [InlineData("tak/built-samples-out-of-range-16.tak", 16)]
+    public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits(string name, int bits)
+    {
+        (Report report, _) = Decode(name);
+
+        // Four of the six values at each end of the range in each channel are beyond it; the first is at sample 201 of channel 1. The MD5 object holds the MD5 of the
+        // low bits, so the decoder's comparison holds.
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "tak.sample-out-of-range");
+        Assert.Equal(8, finding.Count);
+        Assert.Contains($"outside the {bits} bits per sample that the stream info states; the first is at sample position 201 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+    }
+
+    [Theory]
     [MemberData(nameof(DecodedNames))]
     public void DecodedAudioMatchesTheManifest(string name)
     {

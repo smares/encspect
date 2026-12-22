@@ -6,13 +6,13 @@ TTA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tta_fixtures.py`, `make_external_tta_fixtures.py`.
 
-- Fixtures: 71.
-- With a manifest: 71, of which without a description: 28.
+- Fixtures: 73.
+- With a manifest: 73, of which without a description: 28.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (43)
+## Hand-built (45)
 
 - [`built-audio-format-0.tta`](built-audio-format-0.tta): TTA; hand-built.
   - Audio format 0, which the description does not define and FFmpeg reads as it reads 1.
@@ -95,6 +95,12 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-rate-zero.tta`](built-sample-rate-zero.tta): TTA; hand-built.
   - A sample rate of 0: the length of a frame, and so the size of the seek table, is undefined; the rest is not read.
   - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json).
+- [`built-samples-out-of-range-16.tta`](built-samples-out-of-range-16.tta): TTA; hand-built.
+  - One frame of 16-bit stereo whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. The frame CRC-32 is over the coded bytes and holds.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json).
+- [`built-samples-out-of-range-24.tta`](built-samples-out-of-range-24.tta): TTA; hand-built.
+  - One frame of 24-bit stereo whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 24 bits, sign-extended. The frame CRC-32 is over the coded bytes and holds.
+  - Alongside: [manifest](built-samples-out-of-range-24.expected.json), [report](built-samples-out-of-range-24.report.json), [decode golden](built-samples-out-of-range-24.decode.json).
 - [`built-seek-entry-too-large.tta`](built-seek-entry-too-large.tta): TTA; hand-built.
   - The last entry of the seek table is 1,000 bytes too large, with the table's CRC-32 right: the last frame is cut by the end of the data.
   - Alongside: [manifest](built-seek-entry-too-large.expected.json), [report](built-seek-entry-too-large.report.json), [decode golden](built-seek-entry-too-large.decode.json).

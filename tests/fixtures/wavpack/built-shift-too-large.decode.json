@@ -30,5 +30,12 @@
       }
     ]
   },
-  "findings": []
+  "findings": [
+    {
+      "code": "wavpack.sample-out-of-range",
+      "severity": "Warning",
+      "count": 21944,
+      "message": "21944 decoded samples outside the 8 bits per sample that the bytes per sample hold; the first is at sample position 2 of channel 1, in the block this finding points to. The decoder writes their low 8 bits, sign-extended."
+    }
+  ]
 }

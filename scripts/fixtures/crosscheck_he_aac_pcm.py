@@ -302,8 +302,8 @@ def decode_fdk(fdk_pcm, fdk_lib, path, explicit=False):
         if result.returncode != 0 or not out.exists():
             return None
         info = json.loads(result.stdout.strip().splitlines()[-1])
-        if info["failedUnits"]:
-            print(f"{path.name}: FDK AAC refused or concealed {info['failedUnits']} of {info['units']} units, so its PCM is shorter or shifted")
+        if info["failedUnits"] or info["frames"] != info["units"]:
+            print(f"{path.name}: FDK AAC gave no PCM for {info['units'] - info['frames']} of {info['units']} units (first error {info['firstError']}), so its PCM is shorter or shifted")
         return np.fromfile(out, dtype="<i2").astype(np.float32).reshape(-1, info["channels"]) / 32768.0
 
 
