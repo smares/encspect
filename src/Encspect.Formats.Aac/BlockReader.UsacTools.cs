@@ -907,6 +907,13 @@ internal sealed partial class BlockReader
             return;
         }
 
+        // ISO/IEC 23003-3 7.18.3.3: a decoder that is already running skips the pre-roll where the configuration has not changed, also the first pre-roll element the stream holds. Before an
+        // access unit has been read, as at the start of the stream, it primes the decoder.
+        if (!differs && !_usacFirstUnit)
+        {
+            return;
+        }
+
         _setup = next;
         _usacState = null;
         _prerollSwitch = true;

@@ -75,6 +75,18 @@ public class UsacLpdWithheldTests
         Assert.Equal(whole.Samples, m.Samples + 2048);
     }
 
+    // ISO/IEC 23003-3 7.18.3.3: a decoder that is already running skips a pre-roll of an unchanged configuration, the first one the stream holds included. The file starts at unit 43, and unit 45
+    // carries the first pre-roll element of what is left: nothing is rebuilt there, so nothing is withheld after a gap.
+    [Theory]
+    [InlineData("xaac-lpd-random-access.m4a")]
+    [InlineData("xaac-switched-random-access.m4a")]
+    public void TheFirstPrerollOfAStreamDoesNotRebuildARunningDecoder(string file)
+    {
+        byte[] data = UsacStartUpIndependenceTests.From(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", file)), 43);
+        StreamMeasurements m = Measurements(data);
+        Assert.Equal((0L, 0), (m.WithheldByReason.AfterGap, m.Gaps));
+    }
+
     // The stand-in (7.13.12) applies where the decoder starts; a reset after a gap does not use it, and the taint of its samples is not one of the start.
     [Theory]
     [InlineData(true)]
