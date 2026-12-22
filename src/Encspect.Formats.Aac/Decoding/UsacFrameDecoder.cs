@@ -138,7 +138,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
     private bool _isLpdTainted;
-    // The same for a unit whose samples rest on the stand-in filter of 7.13.12: written, and left out of the measurements.
+    // The same for a unit whose samples may depend on the stand-in filter of 7.13.12: written, and left out of the measurements.
     private bool _isStartUpTainted;
 
     // eSBR delays the core's samples and its transposer reads back over them, so the units after one that depends on an unknown filter depend on it too (SbrSettleUnits of them).
@@ -351,7 +351,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         const string Cause = "audio pre-roll units whose linear prediction frames start from a filter that is not in the stream";
-        const string StartUp = "the stand-in filter of ISO/IEC 23003-3 7.13.12 is used, and its samples are written and left out of the measurements (start-up filter)";
+        const string StartUp = "the stand-in filter of ISO/IEC 23003-3 7.13.12 is used; the samples are written, and those that may depend on it are left out of the measurements (start-up filter)";
         string message;
         if (_startPreTaintOffset is not { } start)
         {
@@ -400,7 +400,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        bool isStart = _isFirst && !follows;
+        // Decoding starts at the first unit, and again where a change of configuration re-initializes the decoder (ISO/IEC 23003-3 4.4.1.2 and 7.18.3.3); 7.13.12's stand-in applies at both.
+        bool isStart = (_isFirst || rebuild) && !follows;
         _lostBefore = false;
         _unitOffset = frame.Bytes.FileStart;
         Array.Clear(_preTaint);

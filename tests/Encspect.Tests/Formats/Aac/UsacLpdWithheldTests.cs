@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Aac;
 using Encspect.Formats.Aac.Decoding;
@@ -85,6 +86,43 @@ public class UsacLpdWithheldTests
         byte[] data = UsacStartUpIndependenceTests.From(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", file)), 43);
         StreamMeasurements m = Measurements(data);
         Assert.Equal((0L, 0), (m.WithheldByReason.AfterGap, m.Gaps));
+    }
+
+    // ISO/IEC 23003-3 4.4.1.2 and 7.18.3.3: a pre-roll element with another configuration re-initializes the decoder, which is a start of decoding, so 7.13.12's stand-in applies to a pre-roll
+    // that starts without lpc0: the samples are written and left out of the measurements, and there is no gap. Unit 45 is the cut file's (its pre-roll units start without lpc0), with one bit of
+    // the pre-roll's UsacConfig changed (bit 5 of its 18th byte).
+    [Fact]
+    public void AChangeOfConfigurationInMidStreamIsAStartOfDecoding()
+    {
+        const string file = "xaac-lpd-random-access.m4a";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", file));
+        byte[] cutData = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-cut-preroll.m4a"));
+        (int at, int length) = Unit(data, 45);
+        (int from, int cutLength) = Unit(cutData, 0);
+        Assert.Equal(length, cutLength);
+        cutData.AsSpan(from, cutLength).CopyTo(data.AsSpan(at));
+        const int bit = 35 + (8 * 18) + 5;
+        data[at + (bit >> 3)] ^= (byte)(0x80 >> (bit & 7));
+
+        Report report = Analyze(data, file);
+        Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-config-differs");
+        StreamMeasurements m = Measurements(data);
+        Assert.True(m.WithheldByReason.StartUpFilter > 0);
+        Assert.Equal((0L, 0, 0L), (m.WithheldByReason.AfterGap, m.Gaps, m.LostSamples));
+    }
+
+    // Where the access unit of the number starts in the file and how long it is, by its sample tables (one chunk).
+    private static (int At, int Length) Unit(byte[] data, int unit)
+    {
+        int stsz = data.AsSpan().IndexOf("stsz"u8) + 4;
+        int stco = data.AsSpan().IndexOf("stco"u8) + 4;
+        int at = BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(stco + 8));
+        for (int i = 0; i < unit; i++)
+        {
+            at += BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(stsz + 12 + (4 * i)));
+        }
+
+        return (at, BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(stsz + 12 + (4 * unit))));
     }
 
     // The stand-in (7.13.12) applies where the decoder starts; a reset after a gap does not use it, and the taint of its samples is not one of the start.

@@ -1174,9 +1174,16 @@ internal sealed class StreamMeasurer
         }
 
         _lost += Math.Max(0, to - from - withheld - _overflow);
+        // Output of a start-up filter is written and follows on (7.13.12, also where the decoder is re-initialized in mid-stream), so leaving it alone out is no gap.
+        long[] reasons = new long[WithholdReasons.Count];
+        Overlap(_pending, from, to, reasons);
+        if (_overflow > 0 || reasons[(int)WithholdReason.StartUpFilter] != to - from)
+        {
+            _gaps++;
+        }
+
         _overflow = 0;
         Array.Clear(_overflowBy);
-        _gaps++;
         Prune(_pending, to);
     }
 
