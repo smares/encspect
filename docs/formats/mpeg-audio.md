@@ -164,8 +164,8 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 
 #### The tag left out at low constant bitrates
 
-- LAME writes neither the Info header nor the LAME tag where one frame, unpadded, is smaller than the frame header, the side information and 156 bytes of tag: LAME then writes no header frame at all (`libmp3lame/VbrTag.c` of LAME, facts only, confirmed by running libmp3lame 3.100).
-- The highest constant bitrate without the tag, in kbit/s, at that output sample rate (LAME 3.100):
+- LAME writes neither the Info header nor the LAME tag where one frame, unpadded, is smaller than the frame header, the CRC where there is one, the side information and the 156 bytes of the Info header (120) and the LAME tag (36): LAME then writes no header frame at all (`libmp3lame/VbrTag.c` of LAME, facts only, confirmed by running libmp3lame 3.100).
+- The highest constant bitrate without the tag, in kbps, at that output sample rate (LAME 3.100, without CRC protection):
 
 | Sample rate | Stereo, joint stereo or dual channel | Mono |
 | --- | --- | --- |
@@ -178,10 +178,13 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 | 12 kHz and 11.025 kHz | 24 | 24 |
 | 8 kHz | 16 | 16 |
 
-- VBR and ABR streams kept the tag in runs at 44.1, 22.05 and 8 kHz: their header frame has a bitrate of its own.
+- With CRC protection (`-p`) the frame needs 2 more bytes, which changes one cell: at 48 kHz stereo the tag is also left out at 64 kbps.
+- **Free format:** the low limit holds as above. LAME also leaves the header out where the frame is larger than 2,880 bytes: at 8 kHz from 321 kbps, and at 12 and 11.025 kHz at 500 kbps.
+- **Other ways the tag is missing** (LAME 3.100, at any bitrate, in constant, average and variable bitrate): `-t`; output to a pipe; and `--nogap` without `--nogaptags`.
+- VBR and ABR files kept the tag in runs at all nine sample rates: their header frame has a bitrate of its own.
+- **Other versions:** LAME 3.90.1, 3.93.1, 3.97, 3.98.4 and 4.0 switch at the same bitrates in the 11 pairs of sample rate and channel count checked. No fixture backs this.
 - **Fixtures:** `external-lame-cbr56-tag-omitted` and `external-lame-cbr64-tag` (LAME 3.100, 44.1 kHz stereo).
-- **Without the tag** the report states no delay, padding or trimmed sample count; the encoder is known from the "LAME3.100" in ancillary data (low confidence), and the bitrate mode from the frames.
-- The absence of the tag does not speak against LAME; `-t` leaves it out at any bitrate.
+- **Without the tag** the report states no delay, padding or trimmed sample count; the encoder is known from the "LAME3.100" in ancillary data (low confidence), and the bitrate mode from the frames. The absence of the tag does not speak against LAME.
 
 ### Layer III entropy pass
 

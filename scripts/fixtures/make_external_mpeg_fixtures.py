@@ -202,6 +202,7 @@ FIXTURES = [
     ("external-lame-cbr128-no-info", ".mp3", 44100, 2, ["lame", "--quiet", "-t", "-b", "128", "-m", "s"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=128, info_frame=False)),
     # LAME leaves the Info frame out where it is too small for the tag: the pair on either side of that bitrate at 44.1 kHz stereo.
+    # --resample 44.1 keeps the input's rate: left alone, LAME 3.100 resamples to 24 kHz at both bitrates, and the pair would be MPEG-2.
     ("external-lame-cbr56-tag-omitted", ".mp3", 44100, 2, ["lame", "--quiet", "-b", "56", "--resample", "44.1"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=56, info_frame=False)),
     ("external-lame-cbr64-tag", ".mp3", 44100, 2, ["lame", "--quiet", "-b", "64", "--resample", "44.1"],
