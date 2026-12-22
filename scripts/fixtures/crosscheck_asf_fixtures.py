@@ -165,8 +165,12 @@ MICROSOFT_STANDARD_SAMPLES = {
 }
 
 
-# Hand-built files that no Windows run has decoded, so that Microsoft's decoder gives no figure to pin: the golden report counts them by the rule all the same.
-NOT_COUNTED_BY_MICROSOFT = {"derived-windows-wma92-stereo-22k-20-held-exponents", "derived-windows-wma92-stereo-22k-32-held-exponents"}
+# The hand-built files on which Microsoft's decoder writes one frame (1,024 samples) more, at the start, than the rule gives (windows-wma-decode.yml,
+# run 50910768084): the golden report's samples, then Microsoft's.
+HAND_BUILT_SAMPLES = {
+    "derived-windows-wma92-stereo-22k-20-held-exponents": (3072, 4096),
+    "derived-windows-wma92-stereo-22k-32-held-exponents": (5120, 6144),
+}
 
 
 def check_standard_frames(path, samples, problems):
@@ -190,10 +194,8 @@ def check_standard_frames(path, samples, problems):
         frames, invalid = (statistic_of(streams[0], n) for n in ("Frames", "Invalid Frames"))
         if length and frames is not None and (frames - (invalid or 0) - 1) * length != samples:
             problems.append(f"the analyzer's golden report has {frames} frames of which {invalid or 0} are invalid, ffmpeg decodes {samples}, which are one valid frame of {length} less")
-        wanted = MICROSOFT_STANDARD_SAMPLES.get(path.stem)
-        if path.stem in NOT_COUNTED_BY_MICROSOFT:
-            pass
-        elif wanted is None:
+        wanted = HAND_BUILT_SAMPLES[path.stem][0] if path.stem in HAND_BUILT_SAMPLES else MICROSOFT_STANDARD_SAMPLES.get(path.stem)
+        if wanted is None:
             problems.append("the golden report counts by the rule fitted to Microsoft's decoder, and no figure of Microsoft's decoder is pinned for the file")
         elif analyzed != wanted:
             problems.append(f"the analyzer's golden report has {analyzed} samples, Microsoft's decoder outputs {wanted}")
