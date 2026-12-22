@@ -20,7 +20,7 @@ internal sealed class LosslessFrameDecoder : IFrameDecoder
     // The multichannel filter's order is at most 32 and a stream has at most 8 channels.
     private const int MaxMultichannel = 32 * MaxMembers;
 
-    private readonly OutOfRangeSamples _outOfRange = new();
+    private readonly OutOfRangeSamples _outOfRange = new(OutOfRangeRule.Clamp);
     private readonly DecodeContext _context;
     private readonly LosslessParameters _p;
     private readonly int _channels;

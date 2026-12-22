@@ -279,9 +279,9 @@ public class WmaLosslessDecoderTests
         return [.. record];
     }
 
-    // Samples beyond the depth, here from two zero low bits (10,000 times 4), are written as their low 16 bits and reported once.
+    // Samples beyond the depth, here from two zero low bits (10,000 times 4), are limited to the range of 16 bits, as Microsoft's decoder does, and reported once.
     [Fact]
-    public void SamplesOutsideTheDepthAreWrittenAsTheirLowBitsAndReported()
+    public void SamplesOutsideTheDepthAreLimitedToItsRangeAndReported()
     {
         int[] record = RawFrame(10000);
         record[6] = 2;
@@ -290,7 +290,7 @@ public class WmaLosslessDecoderTests
         Assert.Equal(Direct.F, direct.Decode(0));
         direct.Decoder.Finish(new DecodeEnd(true, 0));
 
-        Assert.Equal(40000 - 65536, direct.Written[^1].Sample);
+        Assert.Equal(short.MaxValue, direct.Written[^1].Sample);
         (string code, string message, int count) = Assert.Single(direct.Findings);
         Assert.Equal("wma.sample-out-of-range", code);
         Assert.Equal(2 * Direct.F, count);

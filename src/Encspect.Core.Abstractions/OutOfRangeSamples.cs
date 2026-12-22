@@ -2,10 +2,20 @@ using System.Runtime.CompilerServices;
 
 namespace Encspect.Core;
 
+// What a sample outside the depth is written as.
+public enum OutOfRangeRule
+{
+    // Its low bits, sign-extended.
+    LowBits,
+
+    // The nearer end of the depth's range, as Microsoft's WMA Lossless decoder writes it: the format stores no checksum over decoded audio that would say otherwise.
+    Clamp,
+}
+
 // The rule a lossless decoder applies to a sample that left the stream's bit depth, as FLAC's does (docs/formats/flac.md, "Decoding"): the output holds its low bits,
-// sign-extended, and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure, so nothing is withheld. A decoder keeps one
+// sign-extended (the two other rules are OutOfRangeRule's), and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure, so nothing is withheld. A decoder keeps one
 // per stream. The scan is one OR over a unit's output, so a stream that keeps to its depth pays no more than that and its work needs no charge of its own.
-public sealed class OutOfRangeSamples
+public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBits)
 {
     private long _count;
     private Node? _first;
@@ -37,6 +47,11 @@ public sealed class OutOfRangeSamples
                     continue;
                 }
 
+                if (rule == OutOfRangeRule.Clamp)
+                {
+                    confined = channel[i] < 0 ? int.MinValue >> shift : int.MaxValue >> shift;
+                }
+
                 channel[i] = confined;
                 // The channels are scanned one after the other: the first sample is the one of the earliest unit, and within it of the lowest channel.
                 if (_count++ == 0)
@@ -57,7 +72,7 @@ public sealed class OutOfRangeSamples
         }
 
         context.AddFinding(Severity.Warning, code,
-            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {bits} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. The decoder writes their low {bits} bits, sign-extended.",
+            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {bits} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. {(rule == OutOfRangeRule.Clamp ? $"The decoder limits them to the range of {bits} bits, as Microsoft's decoder does." : $"The decoder writes their low {bits} bits, sign-extended.")}",
             _first, (int)Math.Min(_count, int.MaxValue));
     }
 
