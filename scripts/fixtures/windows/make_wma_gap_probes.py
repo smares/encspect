@@ -42,6 +42,10 @@ STANDARD_SOURCES = [
 BASE = "external-windows-wma92-cbr-stereo-44k-128.wma"
 VERSION1 = "external-msaudio-wma1-stereo-44k-128.wma"
 VERSION1_INDEXES = (3, 10, 20, 30, 40)
+# Streams without the bit reservoir (version 2 with variable block lengths, ffmpeg's version 1 and 2 with one block size).
+BUFFERLESS = "external-windows-wma92-cbr-stereo-44k-128-bufferless.wma"
+NO_RESERVOIR_SOURCES = ["external-ffmpeg-wmav2-stereo-44k-128k.wma", "external-ffmpeg-wmav1-stereo-44k-128k.wma", "external-msaudio-v2-wma1-stereo-44k-128.wma"]
+NO_RESERVOIR_INDEXES = (3, 5, 10, 20)
 PROFESSIONAL_SOURCES = [
     "external-windows-wma10pro-cbr-stereo-44k-128.wma",
     "external-windows-wma10pro-cbr-stereo-44k-256.wma",
@@ -56,7 +60,7 @@ def key(source):
 def variants():
     """(name, source, builder) for every file of the set."""
     out = []
-    for source in STANDARD_SOURCES + [VERSION1] + PROFESSIONAL_SOURCES:
+    for source in STANDARD_SOURCES + [VERSION1] + NO_RESERVOIR_SOURCES + PROFESSIONAL_SOURCES:
         out.append((f"gap-{key(source)}-source", source, lambda raw: raw))
     for source in STANDARD_SOURCES:
         count = len(v.packets((FOLDER / source).read_bytes()))
@@ -70,6 +74,12 @@ def variants():
         out.append((f"gap-{key(BASE)}-lost3-{i}", BASE, lambda raw, i=i: v.lose_packets(raw, i, 3)))
     for i in range(1, 7):
         out.append((f"gap-{key(BASE)}-short-{i}", BASE, lambda raw, i=i: v.shorten_object(raw, i, 1000)))
+    for source in NO_RESERVOIR_SOURCES:
+        for i in NO_RESERVOIR_INDEXES:
+            out.append((f"gap-{key(source)}-lost-{i}", source, lambda raw, i=i: v.lose_packet(raw, i)))
+    for i in range(1, 7):
+        out.append((f"gap-{key(BUFFERLESS)}-lost2-{i}", BUFFERLESS, lambda raw, i=i: v.lose_packets(raw, i, 2)))
+        out.append((f"gap-{key(BUFFERLESS)}-short-{i}", BUFFERLESS, lambda raw, i=i: v.shorten_object(raw, i, 1000)))
     for source in PROFESSIONAL_SOURCES:
         count = len(v.packets((FOLDER / source).read_bytes()))
         for i in range(1, count - 1):
