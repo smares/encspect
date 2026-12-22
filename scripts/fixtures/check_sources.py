@@ -105,6 +105,11 @@ def sources():
     for manifest in check_mpeg_sample_sets.load():
         for sample in manifest["samples"]:
             yield sample["file"], sample["sha256"], check_mpeg_sample_sets.addresses(manifest, sample)
+    mpeg1 = json.loads((ROOT / "tests" / "conformance" / "mpeg1-audio.json").read_text(encoding="utf-8"))
+    for stream in mpeg1["streams"]:
+        for entry in (stream["stream"], stream.get("reference")):
+            if entry:
+                yield entry["file"], entry["sha256"], [downloads.private(f"{mpeg1['private_folder']}/{entry['file']}")]
     eac3 = json.loads((ROOT / "tests" / "conformance" / "eac3-samples.json").read_text(encoding="utf-8"))
     for sample in eac3["samples"]:
         yield sample["file"], sample["sha256"], check_eac3_samples.addresses(sample)
