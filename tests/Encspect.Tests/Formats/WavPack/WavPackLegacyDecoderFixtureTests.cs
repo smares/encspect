@@ -52,6 +52,21 @@ public class WavPackLegacyDecoderFixtureTests
     private static bool IsAdded(Finding f) => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code.StartsWith("correction.", StringComparison.Ordinal) || f.Code.StartsWith("wavpack.legacy-crc", StringComparison.Ordinal)
         || f.Code is "wavpack.legacy-data-ended" or "wavpack.legacy-bitstream-end-differs" or "wavpack.legacy-correction-ended" or "wavpack.legacy-correction-unread";
 
+    [Fact]
+    public void ALosslessFileShiftedPastItsDepthIsWrittenAsItsLowBitsAndReported()
+    {
+        const string name = "wavpack/legacy/built-legacy-samples-out-of-range.wv";
+        var sink = new PcmHashingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare } });
+
+        // The header's CRC is over the words before the shift.
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "wavpack.sample-out-of-range");
+        Assert.Contains("outside the 16 bits per sample that the header states; the first is at sample position ", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.DoesNotContain(report.Findings, f => f.Code.EndsWith("mismatch", StringComparison.Ordinal));
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void PcmMatchesTheOriginalDecoder(string name)

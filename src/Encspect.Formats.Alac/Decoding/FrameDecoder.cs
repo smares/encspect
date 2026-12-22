@@ -21,6 +21,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly WalkResult _walk = new();
     private readonly CodingTally _tally = new();
     private readonly List<ElementRecord> _kept = [];
+    private readonly OutOfRangeSamples _outOfRange = new();
     private IPcmSink? _sink;
     private int[] _own = [];
     private int[] _output = [];
@@ -79,12 +80,17 @@ internal sealed class FrameDecoder : IFrameDecoder
             channel += width;
         }
 
+        _outOfRange.Confine(_output, n, _channels, n, _bitDepth, frame.FirstSample, frame);
         _sink ??= _context.DeclareOutput(new PcmFormat((int)_cookie.SampleRate, _channels, _bitDepth, SampleFormat.Integer) { ChannelLayout = _cookie.Layout });
         _sink.Write(new PcmBlock(frame.FirstSample, n, _channels, n, _output.AsSpan(0, _channels * n)));
         return n;
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(_context, "alac.sample-out-of-range", _bitDepth, "the magic cookie states", "frame");
+        return [];
+    }
 
     // The frame was not walked into buffers the session lent, so the same walk runs here, into buffers of this decoder.
     private SampleBuffers WalkHere(ReadOnlySpan<byte> data)
@@ -197,7 +203,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 value = unchecked((value << shiftBits) | Shifted(data, meta, shiftBits, 1, 0, i));
             }
 
-            output[i] = Output(value);
+            output[i] = value;
         }
     }
 
@@ -232,19 +238,9 @@ internal sealed class FrameDecoder : IFrameDecoder
                     r = (r << shiftBits) | Shifted(data, meta, shiftBits, 2, 1, i);
                 }
 
-                left[i] = Output(l);
-                right[i] = Output(r);
+                left[i] = l;
+                right[i] = r;
             }
         }
     }
-
-    // The sample as the output holds it: the low bits of the word the reference decoder writes, sign-extended. It writes 16-bit samples as they are, 20-bit ones
-    // left-justified in 3 bytes (here right-aligned, as a stream of 20 bits is), 24-bit ones in 3 bytes and 32-bit ones whole.
-    private int Output(int value) => _bitDepth switch
-    {
-        16 => (short)value,
-        20 => (value << 12) >> 12,
-        24 => (value << 8) >> 8,
-        _ => value,
-    };
 }

@@ -236,7 +236,7 @@ All 32-bit with wraparound. The same rule serves the warm-up values of section 5
 
 - **B = 16 and 24:** the value is the sample.
 - **B = 8:** the values are signed, centered on 0; the WAVE byte is value + 128.
-- A value outside the signed B-bit range is damage (the source writes the low bits without a check).
+- A value outside the signed B-bit range is damage (the source writes the low bits without a check). Encspect writes the low bits and reports the samples (`tak.sample-out-of-range`).
 - Samples are interleaved per position in channel order for a WAVE file. The channel order is the stream's (the speaker assignment or the WAVE header's mask say what each is).
 
 ## 9. End of frame and checks

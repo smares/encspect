@@ -58,6 +58,18 @@ public class TrueHdDecoderFixtureTests
         return (analyzer.Analyze(Path.GetFileName(name), stream, options), sink);
     }
 
+    // The manifest's verification and digest (FFmpeg's samples, which keep the low bits too) hold: the lossless check folds the low 24 bits.
+    [Fact]
+    public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits()
+    {
+        (Report report, _) = Decode("truehd/built-samples-out-of-range.thd");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "truehd.sample-out-of-range");
+        Assert.Contains("outside the 24 bits per sample that the samples are written in; the first is at sample position ", finding.Message, StringComparison.Ordinal);
+        Assert.NotNull(finding.Path);
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void DecodedAudioAndVerificationMatchTheManifest(string name)
@@ -167,7 +179,7 @@ public class TrueHdDecoderFixtureTests
         JsonElement manifest = Fixtures.LoadMpegManifest(name);
         (Report report, _) = Decode(name);
         string[] expected = manifest.TryGetProperty("decode_findings", out JsonElement list) ? [.. list.EnumerateArray().Select(e => e.GetString()!).Order(StringComparer.Ordinal)] : [];
-        string[] actual = [.. report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code == "truehd.lossless-check-failed").Select(f => f.Code).Distinct().Order(StringComparer.Ordinal)];
+        string[] actual = [.. report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "truehd.lossless-check-failed" or "truehd.sample-out-of-range").Select(f => f.Code).Distinct().Order(StringComparer.Ordinal)];
         Assert.Equal(expected, actual);
         Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
     }
@@ -209,7 +221,7 @@ public class TrueHdDecoderFixtureTests
             }
 
             writer.WriteStartArray("findings");
-            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code == "truehd.lossless-check-failed"))
+            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "truehd.lossless-check-failed" or "truehd.sample-out-of-range"))
             {
                 writer.WriteStartObject();
                 writer.WriteString("code", finding.Code);

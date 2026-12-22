@@ -1,0 +1,5 @@
+{
+ "source": "written by scripts/fixtures/make_tak_fixtures.py",
+ "change": "one stereo frame of 8-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 8 bits, sign-extended, which the MD5 object is of",
+ "size": 4850
+}
