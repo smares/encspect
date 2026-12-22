@@ -1,0 +1,288 @@
+{
+ "description": "Residuals whose partition order makes the first partition no larger than the predictor order, leaving it empty: decoded as flac and FFmpeg do, with flac.partition-order-too-high.",
+ "length": 53596,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 90,
+   "type": "VORBIS_COMMENT",
+   "is_last": true,
+   "body_length": 86
+  }
+ ],
+ "frames": [
+  {
+   "offset": 132,
+   "length": 11888,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 0,
+   "crc8": "c2",
+   "status": [],
+   "crc16": "466b",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "offset": 12020,
+   "length": 11885,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 1,
+   "crc8": "c5",
+   "status": [],
+   "crc16": "cfd8",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "offset": 23905,
+   "length": 16526,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 2,
+   "crc8": "cc",
+   "status": [],
+   "crc16": "91c1",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "offset": 40431,
+   "length": 7107,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 3,
+   "crc8": "cb",
+   "status": [],
+   "crc16": "ce15",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ]
+   ]
+  },
+  {
+   "offset": 47538,
+   "length": 6058,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 4,
+   "crc8": "de",
+   "status": [],
+   "crc16": "9cba",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     9
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 4096,
+  "max_block": 4096,
+  "min_frame": 6058,
+  "max_frame": 16526,
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "total": 20480,
+  "md5": "b0d66b6d28661312a66265f040f78519"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 20480,
+   "duration": 0.46439909297052157,
+   "bits_per_sample": 16,
+   "average_bitrate": 921.0009375,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  },
+  {
+   "code": "flac.partition-order-too-high"
+  }
+ ],
+ "decoded_samples": 20480,
+ "decoded_pcm_md5": "b0d66b6d28661312a66265f040f78519",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 5,
+     "checked": 5,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 5,
+     "checked": 5,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 5,
+     "checked": 5,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 5,
+     "checked": 5,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 53596
+  }
+ ]
+}

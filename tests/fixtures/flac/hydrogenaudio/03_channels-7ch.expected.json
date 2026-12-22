@@ -1,0 +1,469 @@
+{
+ "description": "Seven channels (the 6.1 assignment of RFC 9639), a channel count the other FLAC fixtures lack.",
+ "length": 206078,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 90,
+   "type": "VORBIS_COMMENT",
+   "is_last": true,
+   "body_length": 86
+  }
+ ],
+ "frames": [
+  {
+   "offset": 132,
+   "length": 38425,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 0,
+   "crc8": "dd",
+   "status": [],
+   "crc16": "6d8e",
+   "subframes": [
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "offset": 38557,
+   "length": 38410,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 1,
+   "crc8": "da",
+   "status": [],
+   "crc16": "1e3f",
+   "subframes": [
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "offset": 76967,
+   "length": 53665,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 2,
+   "crc8": "d3",
+   "status": [],
+   "crc16": "7c2f",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     0,
+     8
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     8
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "offset": 130632,
+   "length": 34530,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 3,
+   "crc8": "d4",
+   "status": [],
+   "crc16": "81a8",
+   "subframes": [
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 165162,
+   "length": 27893,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 4,
+   "crc8": "c1",
+   "status": [],
+   "crc16": "2962",
+   "subframes": [
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "offset": 193055,
+   "length": 13023,
+   "variable": false,
+   "block_size": 3520,
+   "sample_rate": 48000,
+   "channel_code": 6,
+   "bits": 16,
+   "number": 5,
+   "crc8": "8f",
+   "status": [],
+   "crc16": "6720",
+   "subframes": [
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     12,
+     0,
+     6
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 4096,
+  "max_block": 4096,
+  "min_frame": 13023,
+  "max_frame": 53665,
+  "sample_rate": 48000,
+  "channels": 7,
+  "bits": 16,
+  "total": 24000,
+  "md5": "5ae254a35123e8d15f73112bc0855254"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 48000,
+   "channels": 7,
+   "samples": 24000,
+   "duration": 0.5,
+   "bits_per_sample": 16,
+   "average_bitrate": 3295.136,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right",
+    "front center",
+    "LFE",
+    "back center",
+    "side left",
+    "side right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 24000,
+ "decoded_pcm_md5": "5ae254a35123e8d15f73112bc0855254",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 6,
+     "checked": 6,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 206078
+  }
+ ]
+}
