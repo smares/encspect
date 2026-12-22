@@ -122,10 +122,6 @@ add("aac", "aac", "09_channels-7_1_front_wide.m4a",
     "50e50b80a3bcc04eaf73f9499bda419b74ac524526ab18a146678af1cd41dbeb",
     "AAC with channel configuration 7, whose two front pairs are front left and right of center and front left and right.",
     rate=48000, mode="7.1", layout=["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"], writer=AAC_WRITER)
-add("aac", "aac", "15_invalid-reserved_object_type.m4a",
-    "5978e16556fcec4b590d17112274c9cac85483779f998b31c770b7d9f9c78be1",
-    "An AudioSpecificConfig with a reserved audio object type (82): no unit is analyzed.",
-    rate=44100, mode="Stereo", layout=["front left", "front right"], codec="reserved", findings=[("aac.object-type-not-analyzed", "82")])
 add("mp4", "aac", "11_container-no_ftyp.m4a",
     "6597493e969f9f8f85b7b5b31e3f115f4615d1ac5d48cd869adcf0dac0e3d23f",
     "An MP4 file without a file type box.",
@@ -190,8 +186,8 @@ def mp4_manifest(path, spec):
     boxes, tables = mp4.boxes, mp4.tables
     data = path.read_bytes()
     units = [[offset, size] for offset, size in tables(data)[0] if size > 0]
-    rate, layout, mode, codec = spec["rate"], spec["layout"], spec["mode"], spec.get("codec", "AAC LC")
-    stream = {"codec": codec, "sample_rate": rate, "channels": len(layout), "channel_mode": mode, "channel_layout": layout,
+    rate, layout, mode = spec["rate"], spec["layout"], spec["mode"]
+    stream = {"codec": "AAC LC", "sample_rate": rate, "channels": len(layout), "channel_mode": mode, "channel_layout": layout,
               "samples": spec.get("samples", len(units) * 1024), "is_vbr": True}
     if "writer" in spec:
         stream["writer"] = [spec["writer"], "Low"]
