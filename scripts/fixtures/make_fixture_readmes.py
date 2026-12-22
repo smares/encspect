@@ -193,7 +193,7 @@ def folder_facts(folder, table, discovered):
     if not note and folder.endswith("/sample-kit"):
         note = "A selection of the files of a private sample kit, imported without running an encoder."
     if not note and folder.endswith("/hydrogenaudio"):
-        note = "Files of the Hydrogenaudio decoder test packs (MIT, spoon; copyright HydrogenAudio) whose cases no other fixture covers."
+        note = "Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers."
     if note:
         line = note
     elif label:

@@ -420,7 +420,8 @@ FFMPEG_STRICT = {"09_channels-7_1_front_wide.m4a"}
 
 
 # FFmpeg's decoder refuses a sampling rate given by the escape value ("invalid sampling rate index 15", observed with ffmpeg 8.0.1), so it reads a copy whose AudioSpecificConfig names the
-# index whose band tables the rate takes (ISO/IEC 14496-3 4.5.4): 44,100 Hz for 37,800. The samples do not depend on the rate otherwise. The values are the configuration's bytes and the
+# index whose band tables the rate takes (ISO/IEC 14496-3 Table 4.87): 44,100 Hz for 37,800. The samples do not depend on the rate otherwise,
+# and copies that name 48,000 or 32,000 Hz decode the same, so the comparison does not prove the mapping. The values are the configuration's bytes and the
 # copy's, of the same length (the zero bytes after the two that are read are ignored).
 FFMPEG_CONFIGURATION = {"01_lc-rate_escape_37800.m4a": (bytes.fromhex("178049d408"), bytes.fromhex("1208000000"))}
 

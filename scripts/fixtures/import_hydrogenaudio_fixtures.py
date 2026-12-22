@@ -2,7 +2,7 @@
 """Copies the chosen files of the Hydrogenaudio decoder test packs into tests/fixtures/<format>/hydrogenaudio and writes their manifests and
 provenance records.
 
-The packs' test files are MIT-licensed, as their author, spoon, states in reply #45 of STATEMENT; the copyright holder is HydrogenAudio. Only files
+The packs' test files are MIT-licensed, as their author states in reply #45 of STATEMENT; the copyright holder is HydrogenAudio. Only files
 whose case no other fixture covers are taken, each pinned by SHA-256. The packs are not committed and CI does not have them: run this with the
 folder that holds the unpacked packs, or with --manifests-only to write the manifests again from the committed files.
 
@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 STATEMENT = "https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627"
-AUTHOR = "spoon"
+AUTHOR = "the author of the Hydrogenaudio decoder test packs"
 HOLDER = "HydrogenAudio"
 PACKS = {
     "flac": "FLAC", "alac": "ALAC", "monkeys-audio": "Monkey's Audio", "wavpack": "WavPack", "wav": "WAV", "aiff": "AIFF",
