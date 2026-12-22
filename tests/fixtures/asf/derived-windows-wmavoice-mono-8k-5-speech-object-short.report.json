@@ -34102,6 +34102,18 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "asf.object-missing",
+        "message": "A media object number of stream 1 skips ahead, so media objects are missing from the file; the object after the gap is handed to the codec's parser flagged as following a loss.",
+        "offset": 4943,
+        "length": 5500,
+        "path": [
+          0,
+          1
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
         "code": "wma.voice-frame-type",
         "message": "A frame's type code is one that the frame type table gives no type, so the superframe fails; a decoder drops it and goes on with the packet's own superframes.",
         "offset": 6288,

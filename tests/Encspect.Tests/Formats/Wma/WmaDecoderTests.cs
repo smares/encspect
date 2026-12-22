@@ -170,8 +170,8 @@ public class WmaDecoderTests
         // Error correction data of two bytes, then the length type flags; the padding length follows them and the property flags.
         Assert.Equal(0x82, shortened[at]);
         int width = (shortened[at + 3] >> 3) & 3;
-        Assert.Equal(1, width);
-        shortened[at + 5] += (byte)padded;
+        Assert.Equal(2, width);
+        BinaryPrimitives.WriteUInt16LittleEndian(shortened.AsSpan(at + 5), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(shortened.AsSpan(at + 5)) + padded));
         return shortened;
     }
 

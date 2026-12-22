@@ -146,8 +146,8 @@ fixture("fragmented-objects", "Media objects of 700 and 300 bytes split over sev
 def compressed():
     subs = [samples(40, i) for i in range(5)]
     multiple = m.packet([m.Payload(1, 10, subpayloads=subs, time=500, delta=20, compressed=True, key=False),
-                         m.Payload(1, 20, samples(80), 0, 80, 700)], 512, m.Layout())
-    single = m.packet([m.Payload(1, 30, subpayloads=subs[:3], time=900, delta=10, compressed=True, key=False)], 512, m.Layout(multiple=False))
+                         m.Payload(1, 15, samples(80), 0, 80, 700)], 512, m.Layout())
+    single = m.packet([m.Payload(1, 16, subpayloads=subs[:3], time=900, delta=10, compressed=True, key=False)], 512, m.Layout(multiple=False))
     return simple([multiple, single], packet_size=512)
 
 
@@ -647,8 +647,8 @@ _TYPE = finding("wma.voice-frame-type", "frame type table gives no type")
 _MUSIC = [finding("wma.voice-music", "it holds music"), finding("wma.voice-spillover-after-music", "spillover bits")]
 _EMPTY = finding("asf.payload-empty", "empty payload")
 _CUT = [finding("asf.file-size", "but the file holds"), finding("asf.object-truncated", "the file is cut short"), finding("asf.packet-truncated", "ends before its header or a payload does")]
-voice_damaged(_V8 + "-object-lost", [_SEQ, _TYPE, *_MUSIC], "a media object is missing from the file.")
-voice_damaged(_V8 + "-object-short", [_SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
+voice_damaged(_V8 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _TYPE, *_MUSIC], "a media object is missing from the file.")
+voice_damaged(_V8 + "-object-short", [finding("asf.object-missing", "skips ahead"), _SEQ, _TYPE, _EMPTY, *_MUSIC], "a media object arrives short.")
 voice_damaged(_V8 + "-object-cut", [*_CUT, finding("wma.voice-unfinished", "no packet follows to finish it"), _EMPTY], "the file is cut inside a media object.")
 voice_damaged(_V8 + "-damaged", [finding("wma.voice-spillover-orphan", "spillover bits"), _TYPE], "bytes of a media object are overwritten on purpose.")
 voice_damaged(_V16 + "-object-lost", [finding("asf.object-missing", "skips ahead"), _SEQ, _PAD], "a media object is missing from the file.")
