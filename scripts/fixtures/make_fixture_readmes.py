@@ -246,6 +246,9 @@ def provenance_text(record):
 def origin(stem, manifest, provenance):
     """(group, text): where the fixture comes from, as the manifest and the name say."""
     name = stem.split("/")[-1]
+    if provenance and str(provenance.get("pack", "")).startswith("Hydrogenaudio "):
+        # A file of a test pack was written by none of the repository's scripts.
+        return "taken", "taken from the Hydrogenaudio test pack; encoder: %s" % provenance.get("encoder", "not stated")
     encoder = manifest.get("encoder")
     built = encoder.get("built") if isinstance(encoder, dict) else None
     derived = manifest.get("derived") if isinstance(manifest.get("derived"), dict) else None
@@ -289,6 +292,7 @@ GROUP_TITLES = [
     ("built", "Hand-built"),
     ("encoder", "Written by an encoder"),
     ("derived", "Derived from other files"),
+    ("taken", "Taken from a test pack"),
     ("unrecorded", "Origin not recorded"),
     ("nomanifest", "Files without a manifest"),
 ]

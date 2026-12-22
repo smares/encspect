@@ -151,7 +151,7 @@ internal static class Fixtures
 
     // The golden report of a fixture: all of the report, less the sections its manifest's "golden_hides" names (as --hide takes them), for the
     // few fixtures whose frames would make the golden megabytes long (the streams-limited ones, which need 65 runs of three frames). The tests
-    // that read this are the golden tests of the MPEG, DTS and MP4 and ADTS fixtures.
+    // that read this are the golden tests of the MPEG, DTS, MP4 and ADTS, Ogg, FLAC and the other lossless formats' fixtures.
     public static string ToGoldenJson(string fileName, Report report)
     {
         JsonElement manifest = LoadMpegManifest(fileName);

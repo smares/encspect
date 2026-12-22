@@ -140,6 +140,31 @@ add("mp4", "aac", "14_damaged-zero_size_frames.m4a",
     rate=44100, mode="Stereo", layout=["front left", "front right"], findings=[("mp4.empty-samples", "2 samples")])
 
 
+# The tool each file names as what wrote it (a vendor string, an encoding tool or a version); the others state none.
+NAMED_ENCODERS = {
+    "01_bitdepth-17bit.flac": "src.hydrogenaudio.org test writer",
+    "03_channels-7ch.flac": "src.hydrogenaudio.org test writer",
+    "09_invalid-partition_equal_to_order.flac": "src.hydrogenaudio.org test writer",
+    "02_bitdepth-20bit_c2000.ape": "Monkey's Audio 13.72",
+    "04_channels-32ch.ape": "Monkey's Audio 13.72",
+    "03_channels-3_0_l_c_r.ogg": "libvorbis 1.3.7",
+    "03_channels-6_1.ogg": "libvorbis 1.3.7",
+    "03_channels-7_1.ogg": "libvorbis 1.3.7",
+    "07_channels-4_0_quad.opus": "libopus 1.6.1",
+    "07_channels-7_1.opus": "libopus 1.6.1",
+    "01_lc-rate_escape_37800.m4a": AAC_WRITER,
+    "09_channels-4_0.m4a": AAC_WRITER,
+    "09_channels-7_1_front_wide.m4a": AAC_WRITER,
+}
+
+# Files whose report golden would be megabytes long with its frames: the golden leaves them out ("golden_hides", docs/development.md).
+HIDDEN_FRAMES = {
+    "01_lc-rate_escape_37800.m4a", "09_channels-4_0.m4a", "09_channels-7_1_front_wide.m4a", "11_container-no_ftyp.m4a", "11_container-chapter_text_track.m4a",
+    "11_container-mp4a_rate_field_0_at_96000.m4a", "14_damaged-zero_size_frames.m4a", "03_channels-7ch.flac", "03_channels-6_1.ogg", "03_channels-7_1.ogg",
+    "07_channels-7_1.opus",
+}
+
+
 def sha256_of(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -251,6 +276,8 @@ def main(arguments):
             sys.exit(f"{target}: its SHA-256 is not the pinned one")
         stem = target.with_suffix("")
         manifest = manifest_for(target, folder, description, extra)
+        if name in HIDDEN_FRAMES:
+            manifest["golden_hides"] = ["frames"]
         pathlib.Path(f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         record = {
             "description": description,
@@ -258,6 +285,7 @@ def main(arguments):
             "sha256": sha256,
             "reproducible": False,
             "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+            "encoder": NAMED_ENCODERS.get(name, "not stated"),
             "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
             "pack": f"Hydrogenaudio {PACKS[pack]} decoder test pack",
             "test": target.stem,
