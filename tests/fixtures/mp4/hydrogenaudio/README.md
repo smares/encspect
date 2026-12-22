@@ -17,7 +17,7 @@ Back to the [index of the folders](../../README.md).
 ## Taken from a test pack (4)
 
 - [`11_container-chapter_text_track.m4a`](11_container-chapter_text_track.m4a): MP4; taken from the Hydrogenaudio test pack; encoder: not stated.
-  - Chapters in a QuickTime text track beside the audio track.
+  - A chpl box whose four chapter starts are all 0, beside a QuickTime text track that holds the real times (0 to 0.75 s in steps of 0.25 s), which Encspect does not read.
   - Alongside: [manifest](11_container-chapter_text_track.expected.json), [report](11_container-chapter_text_track.report.json), [decode golden](11_container-chapter_text_track.decode.json), [provenance](11_container-chapter_text_track.provenance.json).
 - [`11_container-mp4a_rate_field_0_at_96000.m4a`](11_container-mp4a_rate_field_0_at_96000.m4a): MP4; taken from the Hydrogenaudio test pack; encoder: not stated.
   - 96,000 Hz, which the 16.16 rate field of the mp4a sample entry cannot hold: the field is 0.

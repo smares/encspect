@@ -128,7 +128,7 @@ add("mp4", "aac", "11_container-no_ftyp.m4a",
     rate=44100, mode="Stereo", layout=["front left", "front right"])
 add("mp4", "aac", "11_container-chapter_text_track.m4a",
     "7dec4bb1c2b1cce9c6c5c8401e993cbafa2ab391d8defc4652704c183aa34901",
-    "Chapters in a QuickTime text track beside the audio track.",
+    "A chpl box whose four chapter starts are all 0, beside a QuickTime text track that holds the real times (0 to 0.75 s in steps of 0.25 s), which Encspect does not read.",
     rate=44100, mode="Stereo", layout=["front left", "front right"])
 add("mp4", "aac", "11_container-mp4a_rate_field_0_at_96000.m4a",
     "605f8c32ac66e4b609b74550fc90bbe28800548d75339b3b350587b49e926d30",
