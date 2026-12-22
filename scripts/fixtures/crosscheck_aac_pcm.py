@@ -290,6 +290,7 @@ FFMPEG_NOTHING = {
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "zero-bytes-between-frames.aac": "observed with ffmpeg 8.0.1: FFmpeg refuses to open the file (\"Invalid data found when processing input\"): one or two zero bytes lie between its ADTS frames",
     **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a", "er-ld-channel-configuration-13.m4a")},
+    "01_lc-rate_escape_37800.m4a": "observed with ffmpeg 8.0.1: FFmpeg's decoder refuses a sampling rate given by the escape value (\"invalid sampling rate index 15\")",
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
@@ -415,8 +416,13 @@ def default_files():
     return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
 
 
+# Channel configuration 7 has two front pairs; FFmpeg takes such a stream for a wrongly labeled 7.1 with side speakers and reorders its channels unless told to follow the specification.
+FFMPEG_STRICT = {"09_channels-7_1_front_wide.m4a"}
+
+
 def decode_ffmpeg(ffmpeg, path):
-    result = subprocess.run([ffmpeg, "-v", "error", "-i", str(path), "-ignore_editlist", "1", "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+    strict = ["-strict", "1"] if path.name in FFMPEG_STRICT else []
+    result = subprocess.run([ffmpeg, "-v", "error", *strict, "-i", str(path), "-ignore_editlist", "1", "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
     return result.stdout if result.returncode == 0 and result.stdout else None
 
 
