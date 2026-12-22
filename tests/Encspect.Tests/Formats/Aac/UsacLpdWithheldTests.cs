@@ -184,13 +184,14 @@ public class UsacLpdWithheldTests
     }
 
     // xaac-lpd-cut-preroll.m4a: the first access unit's audio pre-roll holds copies of the two units before it, the first stating Previous Core 1, and ends with a linear prediction frame: decoding
-    // starts with that frame, so the stand-in filter is used, the first unit is written and left out of the measurements, and the report says why.
-    // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: nothing
-    // is left out. xaac-switched-cut-preroll-one.m4a ends with the first linear prediction unit alone, so the first unit depends on the stand-in.
+    // starts with that frame, so the stand-in filter is used, its samples are written, those that may depend on it are left out of the measurements (six units, through the ACELP memory), and the report says why.
+    // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: eSBR
+    // carries the first unit's samples over the next two, so one unit is left out, with no finding (cautious: another mean vector changes nothing). xaac-switched-cut-preroll-one.m4a ends with the
+    // first linear prediction unit alone, so the first unit depends on the stand-in, and ACELP hands it on.
     [Theory]
-    [InlineData("xaac-lpd-cut-preroll.m4a", 2048, true)]
-    [InlineData("xaac-switched-cut-preroll.m4a", 0, false)]
-    [InlineData("xaac-switched-cut-preroll-one.m4a", 2048, true)]
+    [InlineData("xaac-lpd-cut-preroll.m4a", 12288, true)]
+    [InlineData("xaac-switched-cut-preroll.m4a", 2048, false)]
+    [InlineData("xaac-switched-cut-preroll-one.m4a", 10240, true)]
     public void TheFirstUnitAfterAPrerollThatStartsFromAnUnknownFilterIsWrittenAndNotMeasured(string name, long leftOut, bool hasFinding)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));

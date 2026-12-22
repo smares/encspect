@@ -163,6 +163,7 @@ internal sealed class UsacLpd
         Array.Clear(_lsfFlat);
         Array.Clear(_lspOld);
         _isMemoryTainted = false;
+        _isTailTainted = false;
         Array.Clear(_lsfPrev);
         Array.Clear(_filterPrev);
         Array.Clear(_excitationTail);
@@ -210,10 +211,27 @@ internal sealed class UsacLpd
     // Whether the samples the last Decode delivered depend on a filter the decoder could not build (see IsTainted in the decoder's notes).
     public bool IsTainted { get; private set; }
 
-    // Whether the excitation and synthesis memory may hold what was built with an unknown filter. The adaptive codebook can carry it through any number of ACELP frames (no bound on its gain
-    // ends it), so it ends only where a frame of the frequency domain core clears the memory, or after MemoryReach clean samples of transform frames.
+    // Whether the excitation and synthesis memory may hold what was built with an unknown filter, and whether the part just before does. An ACELP frame that follows a tainted part is tainted
+    // itself, and the adaptive codebook can carry that through any number of them (no bound on its gain ends it). The span ends where a frame of the frequency domain core clears the memory,
+    // or where MemoryReach samples after the last tainted one have been built without it.
     private bool _isMemoryTainted;
+    private bool _isTailTainted;
     private int _cleanSamples;
+
+    // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation
+    // and the postfilter's window.
+    private bool ReachesBack(int pitchAt)
+    {
+        for (int sub = 0; sub < _subframes; sub++)
+        {
+            if (_pitch[pitchAt + sub] + (2 * SubframeLength) > _cleanSamples + (sub * SubframeLength))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     // The samples back from a frame's start that a later frame can read: the longest pitch lag, and the bass postfilter's window and interpolation around it.
     private int MemoryReach => Math.Max(231 + (6 * ((((_fscale * 34) + 6400) / 12800) - 34)), MaxPitch) + (2 * SubframeLength);
@@ -223,6 +241,9 @@ internal sealed class UsacLpd
 
     // The line spectral frequencies of the last frame's LPC sets (set 0 to 4, 16 each), for the tests of 7.13.12.
     internal ReadOnlySpan<float> LineSpectralFrequencies => _lsfFlat;
+
+    // The linear prediction filter the last transform frame started from (that of the filter before it), which its envelope gains were computed from.
+    internal ReadOnlySpan<float> FilterBefore => _filters.AsSpan(Order + 1, Order + 1);
 
     // ixheaacd_alg_vec_dequant: the line spectral frequencies of the LPC sets, in the flat array at set * 16.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -465,6 +486,7 @@ internal sealed class UsacLpd
     {
         _modePrev = wasShort ? -2 : -1;
         _isMemoryTainted = false;
+        _isTailTainted = false;
         Array.Fill(_pitchPrev, 64);
         Array.Clear(_gainPrev);
         _isBassPostfilterPrev = false;
@@ -627,13 +649,19 @@ internal sealed class UsacLpd
 
                 start = k * _quarter;
                 length = _quarter;
-                // The frame reads the excitation and the synthesis before it (adaptive codebook, synthesis memory), so what one of them holds of an unknown filter goes on into it.
-                if (!isOldKnown || !isNewKnown || _isMemoryTainted)
+                // The frame reads the synthesis just before it (synthesis memory) and, a pitch lag back, the excitation and the synthesis (adaptive codebook, bass postfilter).
+                if (!isOldKnown || !isNewKnown || (_isMemoryTainted && (_isTailTainted || ReachesBack((k * _subframes) + _byTwo))))
                 {
                     isTainted = true;
                     taintEnd = Math.Max(taintEnd, _lines + start + length);
                     _isMemoryTainted = true;
+                    _isTailTainted = true;
                     _cleanSamples = 0;
+                }
+                else if (_isMemoryTainted)
+                {
+                    _cleanSamples += length;
+                    _isMemoryTainted = _cleanSamples < MemoryReach;
                 }
 
                 k++;
@@ -649,14 +677,21 @@ internal sealed class UsacLpd
                     isTainted = true;
                     taintEnd = Math.Max(taintEnd, _lines + start + subframeLength + _fac);
                     _isMemoryTainted = true;
+                    _isTailTainted = true;
                     _cleanSamples = 0;
                 }
                 else if (_isMemoryTainted)
                 {
-                    // The transform takes nothing from the memory but the overlap at its start (fac samples of it); what follows is built from the frame's spectrum and filters.
-                    isTainted = true;
-                    taintEnd = Math.Max(taintEnd, _lines + start + _fac);
-                    _cleanSamples += subframeLength - _fac;
+                    // A transform frame takes nothing from the memory but the overlap with the frame just before it (fac samples of its start); what follows is built from its spectrum and filters.
+                    int overlap = _isTailTainted ? _fac : 0;
+                    if (overlap > 0)
+                    {
+                        isTainted = true;
+                        taintEnd = Math.Max(taintEnd, _lines + start + overlap);
+                        _isTailTainted = false;
+                    }
+
+                    _cleanSamples += subframeLength - overlap;
                     _isMemoryTainted = _cleanSamples < MemoryReach;
                 }
 
