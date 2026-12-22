@@ -770,6 +770,17 @@ def stereo_coding_second_block():
 
 
 
+@builder("samples-out-of-range")
+def samples_out_of_range():
+    base = Base("truehd-stereo-48k-24-interval-8", 24)
+    b = Built(base, "The first unit states four primitive matrices that each multiply channel 0 by -2, which no encoder writes: the channel's samples of the first restart interval leave 24 bits. A decoder writes their low 24 bits, sign-extended, as FFmpeg does; the lossless checks are worked out again from FFmpeg's decoding and hold over those bits.")
+    b.pieces[0][1] = edit_matrices(b.unit(0), 1, 0, [(0, 0, 1, [-2]), (0, 0, 0, [-2]), (0, 0, 0, [-2]), (0, 0, 0, [-2])], None)
+    b.lossless = [(0, [])]
+    b.ffmpeg = True
+    b.decode_findings = ["truehd.sample-out-of-range"]
+    return b
+
+
 # --- the manifests --------------------------------------------------------------------------------------------------------------------------
 
 def framing_of(pieces):

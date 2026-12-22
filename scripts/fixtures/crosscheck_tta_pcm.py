@@ -72,9 +72,10 @@ def default_files():
     for name in sorted(set(HAND_BUILT) - committed):
         UNPINNED.append(f"{name}: listed in HAND_BUILT and no fixture")
     for name in sorted(committed - set(HAND_BUILT)):
-        if not name.startswith("external-"):
+        if not name.startswith(("external-", "built-samples-out-of-range")):
             UNPINNED.append(f"{name}: neither encoder-written (external-) nor in HAND_BUILT")
-    return sorted(FIXTURES.glob("tta/external-*.tta")) + sorted(FIXTURES.glob("matroska/external-*tta*.mka"))
+    # The hand-built files of samples beyond the depth are whole coded streams, so the reference decoders read them too.
+    return sorted(FIXTURES.glob("tta/external-*.tta")) + sorted(FIXTURES.glob("tta/built-samples-out-of-range-*.tta")) + sorted(FIXTURES.glob("matroska/external-*tta*.mka"))
 
 
 UNPINNED = []

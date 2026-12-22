@@ -6,13 +6,13 @@ TAK.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_windows_tak_fixtures.ps1`, `import_windows_tak_fixtures.py`, `make_tak_fixtures.py`.
 
-- Fixtures: 55.
-- With a manifest: 55, of which without a description: 55.
+- Fixtures: 57.
+- With a manifest: 57, of which without a description: 55.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (13)
+## Hand-built (15)
 
 - [`built-crc-encoder-info.tak`](built-crc-encoder-info.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the CRC-24 of the encoder info changed.
   - No description yet.
@@ -44,6 +44,12 @@ Back to the [index of the folders](../README.md).
 - [`built-object-past-data.tak`](built-object-past-data.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the wave data object states 1,000,000 bytes.
   - No description yet.
   - Alongside: [manifest](built-object-past-data.expected.json), [report](built-object-past-data.report.json), [decode golden](built-object-past-data.decode.json), [provenance](built-object-past-data.tak.provenance.json).
+- [`built-samples-out-of-range-16.tak`](built-samples-out-of-range-16.tak): TAK; hand-built from `nothing: written by the script` by `scripts/fixtures/make_tak_fixtures.py`: one stereo frame of 16-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 16 bits, sign-extended, which th….
+  - One stereo frame of 16-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 16 bits, sign-extended, which the MD5 object is of.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json), [provenance](built-samples-out-of-range-16.tak.provenance.json).
+- [`built-samples-out-of-range-8.tak`](built-samples-out-of-range-8.tak): TAK; hand-built from `nothing: written by the script` by `scripts/fixtures/make_tak_fixtures.py`: one stereo frame of 8-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 8 bits, sign-extended, which the….
+  - One stereo frame of 8-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low 8 bits, sign-extended, which the MD5 object is of.
+  - Alongside: [manifest](built-samples-out-of-range-8.expected.json), [report](built-samples-out-of-range-8.report.json), [decode golden](built-samples-out-of-range-8.decode.json), [provenance](built-samples-out-of-range-8.tak.provenance.json).
 - [`built-stream-info-not-first.tak`](built-stream-info-not-first.tak): TAK; hand-built from `external-preset-p2.tak` by `scripts/fixtures/make_tak_fixtures.py`: the wave data object comes before the stream info.
   - No description yet.
   - Alongside: [manifest](built-stream-info-not-first.expected.json), [report](built-stream-info-not-first.report.json), [decode golden](built-stream-info-not-first.decode.json), [provenance](built-stream-info-not-first.tak.provenance.json).

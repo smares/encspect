@@ -7,6 +7,7 @@ the last frame and an ID3v2 tag before the stream ID. The manifests come from ta
     python3 scripts/fixtures/make_tak_fixtures.py
 """
 
+import hashlib
 import json
 import pathlib
 import struct
@@ -42,6 +43,94 @@ def id3v2():
 
 def header(object_id, size, reserved=0):
     return struct.pack("<I", object_id | (reserved << 7) | (size << 8))
+
+
+class BitWriter:
+    """The bit structures of takStream.pas: items start at the least significant bits."""
+
+    def __init__(self):
+        self.bits = []
+
+    def put(self, value, count):
+        self.bits.extend((value >> i) & 1 for i in range(count))
+
+    def bytes(self):
+        out = bytearray((len(self.bits) + 7) // 8)
+        for i, bit in enumerate(self.bits):
+            out[i // 8] |= bit << (i % 8)
+        return bytes(out)
+
+
+def with_crc(data):
+    return data + m.crc24(data).to_bytes(3, "little")
+
+
+def metadata_object(object_id, data):
+    body = with_crc(data)
+    return header(object_id, len(body)) + body
+
+
+def coded_channel(writer, samples, bits):
+    """One channel's data (docs/design/tak-format.md, sections 3 to 5): no wasted bits, the first sample as it is, difference order 1, one subframe without
+    prediction and one unpartitioned residual block in mode 35, whose codes of fewer than 2^19 are written plain."""
+    writer.put(0, 1)
+    writer.put(samples[0] & ((1 << bits) - 1), bits)
+    writer.put(1, 2)
+    writer.put(0, 3)
+    writer.put(0, 1)
+    writer.put(0, 1)
+    writer.put(35, 6)
+    k, t = 19, 11 << 15
+    for previous, sample in zip(samples, samples[1:]):
+        difference = sample - previous
+        code = 2 * difference if difference >= 0 else -2 * difference - 1
+        assert code < 1 << k
+        writer.put(code, k)
+        if code >= t:
+            writer.put(0, 1)
+
+
+def confined(value, bits):
+    return ((value + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1))
+
+
+def out_of_range(bits):
+    """(the file, the MD5 of the samples a decoder writes): a stereo file of one frame of 1,000 samples at 8,000 Hz whose two channels each hold four values
+    beyond the depth, which no encoder writes, and whose MD5 object holds the MD5 of the low bits."""
+    count, rate, size_type = 1000, 8000, 3
+    high = 1 << (bits - 1)
+    channels = [[(i % 50) - 20 for i in range(count)], [15 - (i % 35) for i in range(count)]]
+    for i, value in enumerate([high - 1, high, high + 5, -high, -high - 1, -high - 7]):
+        channels[0][200 + i] = value
+        channels[1][600 + i] = value
+    info = BitWriter()
+    for value, width in ((2, 6), (2, 4), (size_type, 4), (count, 35), (0, 3), (rate - 6000, 18), (bits - 8, 5), (1, 4), (0, 1)):
+        info.put(value, width)
+    md5, canonical = hashlib.md5(), hashlib.md5()
+    for pair in zip(*channels):
+        for value in pair:
+            low = confined(value, bits)
+            signed = (low & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
+            md5.update(bytes([low + 128]) if bits == 8 else signed)
+            canonical.update(signed)
+
+    body = BitWriter()
+    for channel in channels:
+        coded_channel(body, channel, bits)
+    body.put(0, 1)
+    body.put(0, 3)
+    # The frame header: sync, the flags of a last frame and an info frame, the frame number, the sample count, the stream info and its own zero bits.
+    head = BitWriter()
+    for value, width in ((0xA0FF, 16), (1, 1), (1, 1), (0, 1), (0, 21), (count - 1, 14), (0, 2)):
+        head.put(value, width)
+    head.bits.extend(info.bits)
+    head.put(0, 1)
+    head.put(0, 5)
+    frame = with_crc(head.bytes()) + with_crc(body.bytes())
+    version = bytes([3, 3, 2, 2])
+    last = (0).to_bytes(5, "little") + len(frame).to_bytes(3, "little")
+    parts = [metadata_object(1, info.bytes()), metadata_object(7, last), metadata_object(4, version), metadata_object(6, md5.digest()), header(0, 0)]
+    return build(parts, frame), canonical.hexdigest()
 
 
 def cases():
@@ -83,12 +172,25 @@ def cases():
 
 
 def main():
-    for name, (data, what) in cases().items():
+    built = cases()
+    digests = {}
+    for bits, name in ((16, "built-samples-out-of-range-16"), (8, "built-samples-out-of-range-8")):
+        data, digests[name] = out_of_range(bits)
+        built[name] = (data, f"one stereo frame of {bits}-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low {bits} bits, sign-extended, which the MD5 object is of")
+    for name, (data, what) in built.items():
         (OUT / f"{name}.tak").write_bytes(data)
-        extra = {"built": {"from": SOURCE.name, "script": SCRIPT, "change": what}}
-        (OUT / f"{name}.expected.json").write_text(json.dumps(m.manifest(data, extra), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
-    print(f"Wrote {len(cases())} files into {OUT}")
+        source = "nothing: written by the script" if name.startswith("built-samples") else SOURCE.name
+        extra = {"built": {"from": source, "script": SCRIPT, "change": what}}
+        if name.startswith("built-samples"):
+            extra["description"] = what[0].upper() + what[1:] + "."
+        result = m.manifest(data, extra)
+        if name in digests:
+            result["decoded_samples"] = 1000
+            # The decoders' canonical layout is signed, at 8 bits too (tak_decoded.py); the MD5 object is over WAVE's unsigned bytes.
+            result["decoded_pcm_md5"] = digests[name]
+        (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"written by {SCRIPT}" if name.startswith("built-samples") else f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
+    print(f"Wrote {len(built)} files into {OUT}")
 
 
 if __name__ == "__main__":

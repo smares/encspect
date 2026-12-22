@@ -1,0 +1,23 @@
+{
+  "verification": {
+    "decoding": "Decoded",
+    "decodedSamples": 3000,
+    "isVerified": true,
+    "checksums": [
+      {
+        "name": "frame CRC-32",
+        "stored": 1,
+        "checked": 1,
+        "failed": 0
+      }
+    ]
+  },
+  "findings": [
+    {
+      "code": "monkeys-audio.sample-out-of-range",
+      "severity": "Warning",
+      "count": 8,
+      "message": "8 decoded samples outside the 24 bits per sample that the header states; the first is at sample position 1001 of channel 1, in the frame this finding points to. The decoder writes them as the Monkey\u0027s Audio SDK does, which is what the frame CRC covers: their low 24 bits, with bit 23 set where the value is negative."
+    }
+  ]
+}

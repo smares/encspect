@@ -231,17 +231,20 @@ public class TtaDecoderTests
     }
 
     [Fact]
-    public void AValueOutsideTheRangeOfTheDepthIsAFrameThatCannotBeDecoded()
+    public void AValueOutsideTheRangeOfTheDepthIsWrittenAsItsLowBitsAndReported()
     {
         // 40,000 does not fit 16 bits: the encoder writes it all the same, and the frame's CRC-32 holds.
         int[][] samples = [[1, 2, 3, 40000, 5]];
         (byte[] file, _) = TtaEncoder.Encode(8000, 16, samples);
 
-        (Report report, _) = Decode(file);
+        (Report report, CollectingSink sink) = Decode(file);
 
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
-        Assert.Contains("outside the 16-bit range", finding.Message);
-        Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "tta.sample-out-of-range");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Equal(1, finding.Count);
+        Assert.Contains("outside the 16 bits per sample that the header states; the first is at sample position 3 of channel 1", finding.Message, StringComparison.Ordinal);
+        Assert.Equal([1, 2, 3, 40000 - 65536, 5], sink.Channels[0]);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "parse.failed" or "decode.failed");
     }
 
     [Fact]
