@@ -532,7 +532,7 @@ internal sealed class StreamDecoder : IFrameDecoder
             }
         }
 
-        // The lossless check folds the low 24 bits of each sample, so it holds over the confined samples wherever it holds over the decoded ones.
+        // The lossless check was folded over the 24-bit values in Matrix, before the shift to the output width: it covers the values before this, whatever is confined here.
         _outOfRange.Confine(_pcm, count, m, count, OutputBits(_bits), frame.FirstSample, frame);
         _sink.Write(new PcmBlock(frame.FirstSample, count, m, count, _pcm.AsSpan(0, m * count)));
         return count;
