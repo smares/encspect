@@ -216,6 +216,7 @@ def table_problems(paths):
 # counted, before the comparison, and an entry that no longer differs in the way it lists fails the run (the stale-entry rule).
 DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|objects-lost-16|object-short|damaged|sequence-changed|sequence-late|two-damages)\.asf$")
 DAMAGED_EXPLAINED = {
+    "derived-windows-wma92-stereo-44k-128-bufferless-object-lost.asf": ("microsoft", 14336, 2048, "without the bit reservoir Microsoft's decoder overlap-adds the frame after a missing object with the frame before the gap and writes it, and withholds nothing; the analyzer resets the overlap and withholds the 2,048 samples that depend on it (after a gap), and the samples around them are equal"),
     "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
     "derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf": ("microsoft", 2560, 512, "after 16 missing objects Microsoft's decoder writes 512 samples more than the analyzer at the loss (a partial frame of the one that goes on across it, as in -header-damaged: the first 222 equal the undamaged decode, the rest do not), and the frames from the next seekable packet are equal"),
     "derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf": ("analyzer", 7104, 268, "after 16 missing objects Microsoft's decoder writes nothing from the last packet, of which the analyzer decodes 268 samples after the 960 it withholds (equal to the end of the undamaged decode); the 7,104 samples before, the tail before the loss included, are equal"),
@@ -513,6 +514,7 @@ VOICE_DAMAGED_WITHHELD = "the analyzer withholds the superframes after a gap (ce
 VOICE_DAMAGED_HANDBUILT = "a hand-built file of random fields: Microsoft's decoder fails and skips other objects than FFmpeg's rules do (the analyzer follows FFmpeg's), and the values are not compared"
 VOICE_DAMAGED_SHORT = "the decoder DMO answers 0x80040204 (not accepting) to every input after a short object, which is a state of the probe's feeding (its output was not drained or no discontinuity was sent), not evidence of a Microsoft rule; the Source Reader reads on, and the analyzer keeps FFmpeg's rules"
 VOICE_DAMAGED_EXPLAINED = {
+    "derived-windows-wma92-stereo-44k-128-bufferless-object-lost.asf": ("microsoft", 14336, 2048, "without the bit reservoir Microsoft's decoder overlap-adds the frame after a missing object with the frame before the gap and writes it, and withholds nothing; the analyzer resets the overlap and withholds the 2,048 samples that depend on it (after a gap), and the samples around them are equal"),
     "derived-windows-wmavoice-mono-16k-16-speech-damaged.asf": (90720, 81120, VOICE_DAMAGED_WITHHELD),
     "derived-windows-wmavoice-mono-16k-16-speech-object-cut.asf": (91200, 90720, VOICE_DAMAGED_WITHHELD),
     "derived-windows-wmavoice-mono-16k-16-speech-object-lost.asf": (90720, 80640, VOICE_DAMAGED_WITHHELD),

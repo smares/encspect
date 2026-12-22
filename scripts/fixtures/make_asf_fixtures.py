@@ -589,6 +589,9 @@ damaged_fixture("derived-windows-wma92lossless-stereo-44k-16-damaged",
 damaged_fixture("derived-windows-wma92-stereo-44k-128-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
                 "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma92-stereo-44k-128-bufferless-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.variable-blocks-disabled", "one block size")],
+                "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma92-stereo-44k-128-reservoir-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.reservoir-at-end", "bits after its last frame"), finding("wma.frame-filler", "followed by bits that are not zero")],
                 "a media object is missing from the file.")
