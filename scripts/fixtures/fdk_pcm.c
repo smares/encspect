@@ -50,6 +50,7 @@ int main(int argc, char **argv) {
         }
     }
     HANDLE_AACDECODER decoder = aacDecoder_Open(TT_MP4_RAW, 1);
+    aacDecoder_SetParam(decoder, AAC_DRC_REFERENCE_LEVEL, -1); /* no loudness normalization: the library normalizes to -24 dBFS by default */
     UCHAR *c[1] = {config};
     UINT l[1] = {(UINT)config_length};
     if (aacDecoder_ConfigRaw(decoder, c, l) != AAC_DEC_OK) {
@@ -62,14 +63,16 @@ int main(int argc, char **argv) {
         UCHAR *position = data + offsets[i];
         UINT size = (UINT)sizes[i], valid = size;
         aacDecoder_Fill(decoder, &position, &size, &valid);
-        AAC_DECODER_ERROR error;
-        while ((error = aacDecoder_DecodeFrame(decoder, pcm, sizeof pcm / sizeof pcm[0], 0)) == AAC_DEC_OK) {
+        /* One call per unit: a second call after a good frame returns 0x4004 on xHE-AAC and derails the units after it. */
+        AAC_DECODER_ERROR error = aacDecoder_DecodeFrame(decoder, pcm, sizeof pcm / sizeof pcm[0], 0);
+        if (error == AAC_DEC_OK) {
             CStreamInfo *info = aacDecoder_GetStreamInfo(decoder);
             fwrite(pcm, sizeof(INT_PCM), (size_t)info->frameSize * info->numChannels, out);
             written++;
+        } else {
+            /* 0x1002 (AAC_DEC_NOT_ENOUGH_BITS) only asks for the next unit; any other error is a unit the decoder refused or concealed, which shortens or shifts its PCM. */
+            failed += error != AAC_DEC_NOT_ENOUGH_BITS;
         }
-        /* 0x1002 (AAC_DEC_NOT_ENOUGH_BITS) only asks for the next unit; any other error is a unit the decoder refused or concealed, which shortens or shifts its PCM. */
-        failed += error != AAC_DEC_NOT_ENOUGH_BITS;
     }
     CStreamInfo *info = aacDecoder_GetStreamInfo(decoder);
     printf("{\"rate\":%d,\"channels\":%d,\"frameSize\":%d,\"outputDelay\":%u,\"units\":%d,\"frames\":%d,\"failedUnits\":%d}\n", info->sampleRate, info->numChannels, info->frameSize, info->outputDelay, count, written, failed);
