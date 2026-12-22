@@ -495,7 +495,7 @@ def build():
     b["block-crc-changed"] = ("The CRC of the audio in the second block's header changed and the block checksum worked out again: the audio is intact, the CRC it should have is not.",
                               aa([mb[0], with_crc(mb[1], struct.unpack_from("<I", mb[1], 28)[0] ^ 0x1), *mb[2:]]), [], False)
     for bits, suffix in ((16, "-16"), (24, "")):
-        data, _ = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)
+        data = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)[0]
         b[f"samples-out-of-range{suffix}"] = (f"A lossless {bits}-bit stereo file with a left shift of 2 set in every block's flags, which no encoder writes: the loud words leave {bits} bits. A decoder "
                                               f"writes their low {bits} bits, sign-extended, which the MD5 block is of.", data, [], True)
     b["md5-digest-changed"] = ("The MD5 digest in the last block changed and the block checksum worked out again: only the MD5 of the audio differs.",
@@ -551,7 +551,8 @@ def out_of_range(name, bits, shift):
             digest.update(((value << shift) & ((1 << bits) - 1)).to_bytes(bits // 8, "little"))
     at = next(i for i, x in enumerate(found) if 0x26 in [f & 0x3F for f in subs(x)[1]])
     found[at] = with_sub(found[at], 0x26, lambda old: digest.digest())
-    return b"".join(found), digest.hexdigest()
+    outside = sum(1 for frame in sig.samples(44100, 2, 24000, 1 << (bits - 1)) for value in frame if not -(1 << (bits - 1)) <= (value << shift) < 1 << (bits - 1))
+    return b"".join(found), digest.hexdigest(), outside
 
 
 def regions(data, name):
@@ -740,7 +741,8 @@ def main():
             info["lost_samples"] = LOST.get(name, 0)
         if name.startswith("samples-out-of-range"):
             bits = 16 if name.endswith("-16") else 24
-            result["decoded_pcm_md5"] = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)[1]
+            _, result["decoded_pcm_md5"], outside = out_of_range(f"lossless-{bits}-stereo-md5", bits, 2)
+            result["decode_findings"] = [{"code": "wavpack.sample-out-of-range", "count": outside}]
         (DIRECTORY / f"{full}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         count += 1
     print(f"Wrote {count} hand-built fixtures to {DIRECTORY}")

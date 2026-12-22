@@ -277,6 +277,7 @@ def build():
         packet = m.frame(data, bits, 4096, options={0: {"parameters": STEREO, **common}})
         wanted = [[sext(v, bits) for v in plane] for plane in data]
         case(name, description, [packet], m.cookie(2, bit_depth=bits, rate=48000, max_frame_bytes=len(packet)), 2, bits, 48000, count, data=wanted, decoders=("ffmpeg",) if bits == 20 else ("ffmpeg", "alacconvert"))
+        CASES[name]["extra"]["decode_findings"] = ["alac.sample-out-of-range"]
 
     out_of_range("samples-out-of-range", "A 24-bit channel pair with one byte shifted out of every sample and no mixing, whose two channels each hold four samples beyond the depth (the pair element's channels have one bit more): a decoder writes their low 24 bits, as Apple's writes 3 bytes.", 24, mix_res=0, shifted=1)
     out_of_range("samples-out-of-range-16", "A 16-bit channel pair coded as a weighted mix, whose two channels each hold four samples beyond the depth.", 16, mix_res=1)

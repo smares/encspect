@@ -66,8 +66,8 @@ Back to the [index of the folders](../README.md).
   - The sync of the restart header in unit 16's first substream is damaged (a bit of 0x18F5 flipped), with the substream's checks recomputed: the substream cannot be read.
   - Alongside: [manifest](built-restart-sync-invalid.expected.json), [report](built-restart-sync-invalid.report.json), [decode golden](built-restart-sync-invalid.decode.json).
 - [`built-samples-out-of-range.thd`](built-samples-out-of-range.thd): Dolby TrueHD; hand-built.
-  - The first unit states three primitive matrices that each multiply channel 0 by -2, which no encoder writes: the channel's samples of the first restart interval leave 24 bits. A decoder writes their low 24 bits, sign-extended, as FFmpeg does; the lossless checks are worked out again from FFmpeg's decoding and hold over those bits.
-  - Alongside: [manifest](built-samples-out-of-range.expected.json).
+  - The first unit states four primitive matrices that each multiply channel 0 by -2, which no encoder writes: the channel's samples of the first restart interval leave 24 bits. A decoder writes their low 24 bits, sign-extended, as FFmpeg does; the lossless checks are worked out again from FFmpeg's decoding and hold over those bits.
+  - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json).
 - [`built-signature-unexpected.thd`](built-signature-unexpected.thd): Dolby TrueHD; hand-built.
   - The signature field of the first major sync is 0xB753, with the CRC recomputed.
   - Alongside: [manifest](built-signature-unexpected.expected.json), [report](built-signature-unexpected.report.json), [decode golden](built-signature-unexpected.decode.json).

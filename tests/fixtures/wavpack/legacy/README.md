@@ -87,7 +87,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](built-legacy-raw-version-1.expected.json), [report](built-legacy-raw-version-1.report.json), [decode golden](built-legacy-raw-version-1.decode.json).
 - [`built-legacy-samples-out-of-range.wv`](built-legacy-samples-out-of-range.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - A shift of 2 bits in the header of a lossless file of 16 bits, which the encoder never writes: the loud words leave 16 bits. A decoder writes their low 16 bits, sign-extended, and the header's CRC, over the words before the shift, holds.
-  - Alongside: [manifest](built-legacy-samples-out-of-range.expected.json).
+  - Alongside: [manifest](built-legacy-samples-out-of-range.expected.json), [report](built-legacy-samples-out-of-range.report.json), [decode golden](built-legacy-samples-out-of-range.decode.json).
 - [`built-legacy-total-samples-more.wv`](built-legacy-total-samples-more.wv): WavPack; hand-built from `external-wv340-lossless-16-stereo.wv`.
   - No description yet.
   - Alongside: [manifest](built-legacy-total-samples-more.expected.json), [report](built-legacy-total-samples-more.report.json), [decode golden](built-legacy-total-samples-more.decode.json).
