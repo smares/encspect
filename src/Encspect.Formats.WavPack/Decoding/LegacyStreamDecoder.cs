@@ -189,7 +189,7 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
                     ChannelLayout = ChannelLayouts.FromWaveMask(_channels == 1 ? 4u : 3u, _channels),
                 });
                 // Lossless versions 1 to 3 shift their words up unchecked; the CRC is over the words before.
-                _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: BitstreamNode());
+                _outOfRange.Confine(_output, BatchSamples, _channels, got, _info.OutputBits, _done, frame, unit: _bitstreamNode ??= BitstreamNode());
                 _sink.Write(new PcmBlock(_done, got, _channels, BatchSamples, _output));
                 _done += got;
                 produced += got;
@@ -330,6 +330,8 @@ internal sealed partial class LegacyStreamDecoder : IFrameDecoder
 
         return _isCrcChecked ? [new ChecksumResult(HasCorrection ? ChecksumNames.LegacyCrc2 : ChecksumNames.LegacyCrc, 1, _isCrcFailed || _info.IsCorrectionShort ? 1 : 0)] : [];
     }
+
+    private Node? _bitstreamNode;
 
     private Node BitstreamNode() => new("Bitstream", _info.BitstreamAt, _info.BitstreamEnd - _info.BitstreamAt);
 
