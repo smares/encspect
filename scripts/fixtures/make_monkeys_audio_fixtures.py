@@ -260,6 +260,9 @@ for name, version, bits in OUT_OF_RANGE:
                   else f"their low {bits} bits, sign-extended")
     DESCRIPTIONS[name] = (f"A stereo {bits}-bit file of version {version / 1000:.2f} whose two channels each hold four values beyond the depth, which no encoder writes: a "
                           f"decoder writes {written_as}. Its {checksum}, holds.")
+    if version >= 3930 and bits == 16:
+        # The SDK stops at a value of a 16-bit pair that does not fit (Prepare.cpp), so there are no bytes of its own for the CRC to cover.
+        DESCRIPTIONS[name] = DESCRIPTIONS[name].replace("over the bytes the SDK writes, holds.", "over the low bytes of the values, holds; the Monkey's Audio SDK stops at such a value of a 16-bit pair and does not decode the frame.")
 
 
 # What each case must give: the findings of the analysis (codes), what decoding does (status, frames whose CRC was compared, frames whose CRC differs,

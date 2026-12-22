@@ -122,5 +122,5 @@
  "crosscheck": {
   "mac_verify": false
  },
- "description": "A stereo 16-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the bytes the SDK writes, holds."
+ "description": "A stereo 16-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the low bytes of the values, holds; the Monkey's Audio SDK stops at such a value of a 16-bit pair and does not decode the frame."
 }

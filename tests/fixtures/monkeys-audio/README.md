@@ -150,7 +150,7 @@ Back to the [index of the folders](../README.md).
   - A stereo 24-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes what the SDK writes, their low 24 bits with bit 23 set where the value is negative, since the frame CRC covers those bytes. Its frame CRC, over the bytes the SDK writes, holds.
   - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json).
 - [`built-samples-out-of-range-16.ape`](built-samples-out-of-range-16.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
-  - A stereo 16-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the bytes the SDK writes, holds.
+  - A stereo 16-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the low bytes of the values, holds; the Monkey's Audio SDK stops at such a value of a 16-bit pair and does not decode the frame.
   - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json).
 - [`built-seek-entries-decreasing.ape`](built-seek-entries-decreasing.ape): Monkey's Audio; hand-built (monkeys_audio_model.py, from the frames of a file mac wrote).
   - No description yet.
