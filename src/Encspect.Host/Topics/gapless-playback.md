@@ -9,7 +9,7 @@ references: LAME tag specification (Gabriel Bouvigne); Fraunhofer Original File 
 
 **How it is solved.** If the encoder stores how many samples it added, a player can drop them and play exactly the original audio: gapless playback. LAME stores the encoder delay and padding in its [LAME tag](lame-tag); with LAME, the delay is typically 576 samples, and decoders add 529 of their own. Fraunhofer's encoders store an Original File Length block in the ancillary data of the first frame, with the delay and the original length in samples.
 
-**Where nothing is stated.** Encspect's test file of LAME 3.100 at 56 kbps, 44.1 kHz stereo, has no [LAME tag](lame-tag), so no delay or padding.
+**Where nothing is stated.** Encspect's test file of LAME 3.100 at 56 kbps, 44.1 kHz stereo, has no [LAME tag](lame-tag) and so states neither.
 
 **In Apple's files.** iTunes writes the same figures as hexadecimal words, the iTunSMPB comment of an ID3v2 tag in MP3 files and a freeform item in MP4 files: the encoder delay, the padding and the samples of the source between them.
 
