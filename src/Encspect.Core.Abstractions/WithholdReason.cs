@@ -29,7 +29,7 @@ public enum WithholdReason
     // the checksum failed output, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
     NoSbrHeader,
 
-    // Output that rests on a filter the stream does not state where decoding starts (ISO/IEC 23003-3 7.13.12: xHE-AAC whose first decoded frame is of the linear prediction
+    // Output that may depend on a filter the stream does not state where decoding starts (ISO/IEC 23003-3 7.13.12: xHE-AAC whose first decoded frame is of the linear prediction
     // domain without lpc0), computed from the clause's stand-in filter: written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
     StartUpFilter,
 }
