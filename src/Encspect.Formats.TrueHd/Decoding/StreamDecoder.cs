@@ -540,7 +540,7 @@ internal sealed class StreamDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
-        _outOfRange.Report(_context, "truehd.sample-out-of-range", OutputBits(_bits), "the samples are written at", "access unit");
+        _outOfRange.Report(_context, "truehd.sample-out-of-range", OutputBits(_bits), "the samples are written in", "access unit");
         var results = new List<ChecksumResult>();
         for (int k = 0; k < Substreams; k++)
         {

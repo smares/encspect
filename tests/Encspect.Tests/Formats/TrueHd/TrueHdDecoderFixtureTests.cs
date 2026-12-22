@@ -65,7 +65,7 @@ public class TrueHdDecoderFixtureTests
         (Report report, _) = Decode("truehd/built-samples-out-of-range.thd");
 
         Finding finding = Assert.Single(report.Findings, f => f.Code == "truehd.sample-out-of-range");
-        Assert.Contains("outside the 24 bits per sample that the samples are written at; the first is at sample position ", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("outside the 24 bits per sample that the samples are written in; the first is at sample position ", finding.Message, StringComparison.Ordinal);
         Assert.NotNull(finding.Path);
         Assert.True(report.Streams.Single().Verification!.IsVerified);
     }

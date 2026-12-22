@@ -47,7 +47,7 @@
       "code": "truehd.sample-out-of-range",
       "severity": "Warning",
       "count": 101,
-      "message": "101 decoded samples outside the 24 bits per sample that the samples are written at; the first is at sample position 45 of channel 1, in the access unit this finding points to. The decoder writes their low 24 bits, sign-extended."
+      "message": "101 decoded samples outside the 24 bits per sample that the samples are written in; the first is at sample position 45 of channel 1, in the access unit this finding points to. The decoder writes their low 24 bits, sign-extended."
     }
   ]
 }
