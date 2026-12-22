@@ -181,6 +181,43 @@ public class MpegAudioDamagedUnitsTests
         }
     }
 
+    // The first count frames of an MPEG-1 Layer III fixture without a VBR header frame, whose first frame reads nothing from a bit reservoir, so the parts join cleanly.
+    private static byte[][] Layer3Frames(string name, int count)
+    {
+        ReadOnlySpan<int> kilobits = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        var frames = new byte[count][];
+        int offset = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Assert.True(data[offset] == 0xFF && data[offset + 1] == 0xFB, "an unprotected MPEG-1 Layer III frame");
+            int length = (144000 * kilobits[data[offset + 2] >> 4] / 44100) + ((data[offset + 2] >> 1) & 1);
+            frames[i] = data[offset..(offset + length)];
+            offset += length;
+        }
+
+        Assert.True(frames[0][4] == 0 && frames[0][5] >> 7 == 0, "main_data_begin is 0");
+        return frames;
+    }
+
+    // The same in Layer III, whose overlap is part of the state too: ten stereo frames, six mono and ten stereo ones, the last of the first ten lost.
+    [Fact]
+    public void ALostStereoLayer3FrameBeforeMonoFramesAlsoWithholdsAtTheNextStereoFrame()
+    {
+        byte[][] stereo = Layer3Frames("external-lame-stereo-music.mp3", 10);
+        byte[][] frames = [.. stereo, .. Layer3Frames("external-fhg-mono-cbr.mp3", 6), .. stereo];
+        const int lost = 9;
+        Samples whole = DecodedSamples([.. frames.SelectMany(f => f)]);
+        Samples damaged = DecodedSamples([.. frames.SelectMany((f, i) => i == lost ? new byte[f.Length] : f)]);
+
+        Assert.Equal(whole.Written.Count - (2 * (1152 + 1056 + 1056)), damaged.Written.Count);
+        foreach (((long position, int channel), float value) in damaged.Written)
+        {
+            long at = position < lost * 1152 ? position : position + 1152;
+            Assert.True(Math.Abs(whole.Written[(at, channel)] - value) < 1e-6, $"channel {channel} at {position}");
+        }
+    }
+
     // The same frame with a wrong CRC-16 (the fixture's frames with a CRC added, in place of the last two bytes, which no field uses): the measurements leave out the frame,
     // the 480 samples after it, and 480 samples from the first stereo frame after the mono ones.
     [Fact]

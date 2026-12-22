@@ -344,6 +344,7 @@ The formats of [planned.md](formats/planned.md#after-06-more-formats), as later 
 
 Work beside the formats, its place among them set when 0.6 is done unless it names a milestone (the lead, 2026-12-14):
 
+- **mp3PRO: the second channel's withheld span after a lost stereo frame:** Planned, after 0.6. After a lost stereo frame right before a mono stretch, about 2,100 samples of channel 2 after the switch back are wrong (up to 0.031 of full scale) and are measured, and a failed core CRC does the same by the code (not run); known for joined streams only ([the sentence in damaged-units.md](design/damaged-units.md#state-across-units)).
 - **The emphasis field as a coding graph:** Planned, after 0.6 (the survey row of [coding-graphs.md](design/coding-graphs.md#mpeg-audio-all-layers): "Emphasis", a category series of the frames' values, for every MPEG audio layer). A follow-up of the de-emphasis in the MP3 decoder test pack item above, since it adds a series to every MPEG audio report and so changes every MPEG golden.
 - **WMA Voice: what the filter investigation left:** Planned, after 0.6 (moved there by the lead on 2026-12-15, since it changes the decoder that the closed filter investigation kept as it is). What the old item listed and the filter investigation did not settle; the decoder still lacks:
   - decoding the denoise strengths 12 to 15 that FFmpeg refuses, as Microsoft's decoder does (decided by the lead, 2026-12-07; the decoder refuses them now, `VoiceParameters.cs`; Microsoft's output does not depend on the strength on seven frame types);
