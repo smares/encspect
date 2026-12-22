@@ -141,6 +141,8 @@ FFPROBE_NO_RATE = {
 # so channels without a speaker in it are not counted, and libavcodec/wavpack.c refuses to decode a mask that names fewer
 # speakers than the channel count ("Channel mask does not match the channel count"), which leaves no bits per raw sample.
 FFPROBE_COUNTS_THE_MASK = {"external-lossless-4ch-two-unassigned", "built-channel-identities"}
+# Fixtures with a left shift set in their flags, whose samples leave the depth: the analyzer states the bytes per sample less the shift, FFmpeg the bytes per sample (observed, FFmpeg 8.0.1).
+FFPROBE_STATES_THE_BYTES = {"built-samples-out-of-range": 2, "built-samples-out-of-range-16": 2}
 # ffprobe's packets end at the first bytes that are no block header (wv_read_block_header: ff_wv_parse_header fails).
 MEDIAINFO_DSD = ("MediaInfo 26.01 reads DSD: the sample rate is the header's index rate shifted by the frame rate multiplier of sub-block 0x0E and by 3 for the DSD flag, "
                  "and it fills no bit depth for a DSD file (File_Wvpk.cpp, Data_Parse_Fill, id_0E)")
@@ -603,6 +605,7 @@ def check_ffprobe(name, manifest, path, report, problems):
         channels = sum(1 for n in info["layout"] if n != "discrete")
         layout = None
         bits = int(stream.get("bits_per_raw_sample", 0))
+    bits += FFPROBE_STATES_THE_BYTES.get(name, 0)
     checks = [("codec", stream["codec_name"], "wavpack"), ("sample rate", int(stream["sample_rate"]), rate), ("channels", stream["channels"], channels),
               ("bits per raw sample", int(stream.get("bits_per_raw_sample", 0)), bits)]
     if layout and stream.get("channel_layout"):

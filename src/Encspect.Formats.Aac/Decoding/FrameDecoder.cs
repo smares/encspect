@@ -570,7 +570,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 if (_psAwait && !data.IsEmpty)
                 {
                     _psAwait = false;
-                    if (!PsDecoder.CodesAcrossFrequency(data))
+                    if (!PsDecoder.StartsDecoding(data))
                     {
                         _gapPs = true;
                         withheld = true;
@@ -580,18 +580,23 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 if (_prePsAwait && !data.IsEmpty)
                 {
                     _prePsAwait = false;
-                    if (!PsDecoder.CodesAcrossFrequency(data))
+                    if (!PsDecoder.StartsDecoding(data))
                     {
                         _prePs = true;
                         noHeader = true;
                     }
                 }
 
-                if ((_gapPs || _failPs || _prePs) && PsDecoder.CodesAcrossFrequency(data))
+                // After a loss or a late header parametric stereo starts again (8.6.6.2); a frame that failed its checksum left it running.
+                if ((_gapPs || _prePs) && PsDecoder.StartsDecoding(data))
                 {
                     _gapPs = false;
-                    _failPs = false;
                     _prePs = false;
+                }
+
+                if (_failPs && PsDecoder.CodesAcrossFrequency(data))
+                {
+                    _failPs = false;
                 }
 
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);

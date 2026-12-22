@@ -1,0 +1,91 @@
+{
+ "description": "ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.",
+ "length": 1896,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 24576,
+   "is_vbr": true,
+   "ffprobe_profile": "LC"
+  }
+ ],
+ "units": [
+  [
+   0,
+   159
+  ],
+  [
+   159,
+   158
+  ],
+  [
+   317,
+   157
+  ],
+  [
+   474,
+   158
+  ],
+  [
+   632,
+   160
+  ],
+  [
+   792,
+   158
+  ],
+  [
+   950,
+   159
+  ],
+  [
+   1109,
+   157
+  ],
+  [
+   1266,
+   159
+  ],
+  [
+   1425,
+   157
+  ],
+  [
+   1582,
+   156
+  ],
+  [
+   1738,
+   158
+  ]
+ ],
+ "fields": {
+  "ADTS/Statistics/SBR/SBR Delay": "3010 samples",
+  "ADTS/Statistics/SBR": "12 access units (100.0%)",
+  "ADTS/Statistics/SBR/Parametric Stereo": "0 access units (0.0%)",
+  "ADTS/Statistics/SBR/SBR Headers": "3 headers"
+ },
+ "findings": [
+  [
+   "aac.implicit-sbr",
+   "12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."
+  }
+ }
+}

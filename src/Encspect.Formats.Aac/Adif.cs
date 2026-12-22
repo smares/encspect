@@ -179,7 +179,7 @@ internal static class Adif
         figures.AddLost(log.SbrLostSamples(config));
 
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, kind, description), "Block", "Blocks", out Node bitrate);
-        CodingNodes nodes = CodingStatistics.Add(statistics, log, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
+        CodingNodes nodes = CodingStatistics.Add(statistics, log, config, (name, value, description, topic) => Cover(name, value, NodeKind.Detail, description, topic));
         leading.Add(statistics);
         findings.Flush(context);
 

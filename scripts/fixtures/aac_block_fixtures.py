@@ -609,6 +609,32 @@ def ps_phase_then_none_adts():
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
 
 
+def ps_late_start_adts():
+    """Parametric stereo data coded across time in the first four access units and across frequency from the fifth: decoding of the stereo starts with the fifth (8.6.6.2)."""
+    blocks = sbr_units(4, "mono", ps="time", gain=135) + sbr_units(8, "mono", ps="wide", gain=135)
+    data, rows = concat(adts_frames(blocks, rate=22050, channels=1))
+    fields = {"ADTS/Statistics/SBR/Parametric Stereo": share(12, 12, "access unit")}
+    return "ps-late-start.aac", data, manifest(
+        "ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data coded across time and the other eight across frequency: the decoded "
+        "channels are equal until the fifth access unit (ISO/IEC 14496-3 8.6.6.2): HE-AAC v2, signaled only implicitly.", data, rows,
+        [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 12 * 2048, ffprobe_profile="LC")], fields,
+        [["aac.implicit-sbr", "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
+
+
+def ps_headerless_adts():
+    """Parametric stereo data without a header in a stream that has sent none, as after a cut, in the first four access units: what follows its first bit is not read as another extension."""
+    blocks = sbr_units(4, "mono", ps="headerless", gain=135) + sbr_units(8, "mono", ps="wide", gain=135)
+    data, rows = concat(adts_frames(blocks, rate=22050, channels=1))
+    fields = {"ADTS/Statistics/SBR/SBR Delay": "962 samples", "ADTS/Statistics/SBR/Parametric Stereo": share(12, 12, "access unit")}
+    return "ps-headerless.aac", data, manifest(
+        "ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. "
+        "The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.", data, rows,
+        [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 12 * 2048, ffprobe_profile="LC")], fields,
+        [["aac.implicit-sbr", "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
+
+
 def sbr_fixvar_adts():
     """Channel pairs followed by SBR data whose grids are FIXVAR frames of two and three envelopes of different frequency resolutions in
     both channels, each envelope coded with another difference: the resolutions are sent last envelope first (4.4.2.8), so a reader that
@@ -651,6 +677,27 @@ def implicit_sbr_adts():
         [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold; the trace check reads the SBR data instead."},
         rate=22050)
+
+
+def sbr_enhancements_adts():
+    """Channel pairs whose SBR data carries an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements (Annex 8.A), which the decoder does not apply: the SBR Delay is that of a
+    decoder that applies them."""
+    counts = M.sbr_bands(SBR_HEADER, 44100)
+    blocks = []
+    for i in range(12):
+        header = SBR_HEADER if i % 4 == 0 else None
+        fill = M.Element(M.FIL, payload=M.sbr_payload(counts, header, pair=True, extension="enhancements"))
+        block, _ = pair_block(0, rate=22050, extra=[fill], first=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], seed=i, rate=22050),
+                              second=channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], seed=i + 1, rate=22050))
+        blocks.append(block)
+    data, rows = concat(adts_frames(blocks, rate=22050, channels=2))
+    fields = {"ADTS/Statistics/SBR/SBR Delay": "3010 samples", **sbr_fields("ADTS", 12, 3, False)}
+    return "sbr-enhancements.aac", data, manifest(
+        "ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR "
+        "Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.", data, rows,
+        [stream("HE-AAC", 44100, 2, "Stereo", 12 * 2048, ffprobe_profile="LC")], fields,
+        [["aac.implicit-sbr", "12 of 12 raw data blocks hold SBR data: the stream is HE-AAC"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
 
 
 # The SBR layout of FAAC 2.2's HE-AAC encoder at 44100 Hz (FaacSbr): bs_header_extra_1 sent and bs_header_extra_2 not, bs_noise_bands 0, a start
@@ -2578,7 +2625,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), sbr_fixvar_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), ps_late_start_adts(), ps_headerless_adts(), sbr_fixvar_adts(), sbr_enhancements_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

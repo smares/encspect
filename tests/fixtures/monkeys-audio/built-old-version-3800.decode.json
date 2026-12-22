@@ -20,6 +20,12 @@
       "message": "The checksum of the decoded audio of the frame at 0x5B is 1495453769, but the frame stores 132167128: the decoded samples differ from what the encoder read."
     },
     {
+      "code": "monkeys-audio.sample-out-of-range",
+      "severity": "Warning",
+      "count": 11721,
+      "message": "11721 decoded samples outside the 16 bits per sample that the header states; the first is at sample position 30 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
+    },
+    {
       "code": "decode.frame-invalid",
       "severity": "Warning",
       "count": 1,

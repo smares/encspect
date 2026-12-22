@@ -29,7 +29,7 @@
       "code": "decode.frame-invalid",
       "severity": "Warning",
       "count": 1,
-      "message": "The tta decoder could not decode the frame at 0x1E: A decoded sample is 473, outside the 8-bit range."
+      "message": "The tta decoder could not decode the frame at 0x1E: the data ends inside the frame\u0027s coded audio."
     }
   ]
 }

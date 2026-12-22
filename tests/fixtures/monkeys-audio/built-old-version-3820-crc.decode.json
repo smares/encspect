@@ -20,6 +20,12 @@
       "message": "The CRC of the decoded audio of the frame at 0x58 is 0x58C45803, but the frame stores 0x08FC16BB: the decoded samples differ from what the encoder read."
     },
     {
+      "code": "monkeys-audio.sample-out-of-range",
+      "severity": "Warning",
+      "count": 14963,
+      "message": "14963 decoded samples outside the 16 bits per sample that the header states; the first is at sample position 10 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
+    },
+    {
       "code": "decode.frame-invalid",
       "severity": "Warning",
       "count": 1,

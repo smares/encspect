@@ -309,6 +309,9 @@ internal sealed class CodingTally
 
     public long PsBlocks { get; set; }
 
+    // Whether any SBR data carries EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements (ISO/IEC 14496-3 Annex 8.A), which the decoder does not apply.
+    public bool HasSbrEnhancements { get; set; }
+
     // The SBR payloads read to their end by the frame class and the envelope count of each channel, and the parametric stereo data by its envelope count (none to four) and its bands
     // (CodingCategories.PsBands).
     public long[] SbrFrameClasses { get; } = new long[5];

@@ -93,6 +93,30 @@ public class AlacDecoderFixtureTests
     }
 
     [Theory]
+    [InlineData("alac/built-samples-out-of-range.m4a", 24)]
+    [InlineData("alac/built-samples-out-of-range-16.m4a", 16)]
+    [InlineData("alac/built-samples-out-of-range-20.m4a", 20)]
+    public void SamplesBeyondTheBitDepthAreWrittenAsTheirLowBits(string name, int bits)
+    {
+        var sink = new CollectingSink(2);
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options);
+
+        // Four of the six values at each end of the range in each channel are beyond it; the first is at sample 1001 of channel 1.
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "alac.sample-out-of-range");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Equal(8, finding.Count);
+        Assert.Contains($"outside the {bits} bits per sample", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("at sample position 1001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
+        JsonElement manifest = Fixtures.LoadMpegManifest(name);
+        Assert.Equal(manifest.GetProperty("frames")[0].GetProperty("offset").GetInt64(), finding.Node!.Offset);
+        Assert.Equal(manifest.GetProperty("frames")[0].GetProperty("size").GetInt64(), finding.Node.Length);
+        Assert.NotNull(finding.Path);
+        Assert.Equal(manifest.GetProperty("input").GetProperty("channel_md5").EnumerateArray().Select(e => e.GetString()!), sink.Hashes(bits == 16 ? 2 : bits == 20 ? 4 : 3, bits == 20 ? 12 : 0));
+    }
+
+    [Theory]
     [MemberData(nameof(Names))]
     public void DecodingChangesNoNode(string name)
     {
