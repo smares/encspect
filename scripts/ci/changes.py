@@ -3,11 +3,11 @@
 
     changes.py --event pull_request          # diffs HEAD^1..HEAD (the merge commit of a pull request)
     changes.py --event pull_request --files-from list.txt   # for tests and local runs
-    changes.py --event push                  # runs everything
+    changes.py --event push                  # every job, on one platform
 
 On a pull request only the jobs whose inputs changed run, and when the .NET-relevant changes all belong to format or tag
 projects only the unit tests those can affect (scope.py, areas.json); on a push to main, the nightly schedule and
-a manual run nothing is skipped. Whenever the change cannot be read, or a path is not known to any
+a manual run no job is skipped. A pull request and a push run on one platform, the other two on all six. Whenever the change cannot be read, or a path is not known to any
 area, everything runs: a skipped check must always be a deliberate decision.
 
 Prints key=value lines for $GITHUB_OUTPUT (and to standard output with --print). A job's output has its
@@ -198,13 +198,16 @@ RELEASE_SCRIPTS = ["scripts/release/**"]
 CI_JOBS_DOTNET = ["build-test", "unit-tests", "shard-guard", "fuzz", "format"]
 ALL_JOBS = CI_JOBS_DOTNET + ["fixtures"] + list(AREAS)
 
-PULL_REQUEST_PLATFORMS = [
+# A pull request and a push to main run on one platform; the nightly run and a manual run on all six (the lead, 2026-12-22): a merge
+# started 28 macOS jobs, GitHub gives this repository two to four macOS runners at a time and drops a job that waits too long, so
+# main's runs went red with every test passing.
+FAST_PLATFORMS = [
     {"os": "ubuntu-26.04", "rid": "linux-x64"},
+]
+FULL_PLATFORMS = FAST_PLATFORMS + [
     {"os": "windows-latest", "rid": "win-x64"},
     {"os": "macos-latest", "rid": "osx-arm64"},
     {"os": "windows-11-arm", "rid": "win-arm64"},
-]
-FULL_PLATFORMS = PULL_REQUEST_PLATFORMS + [
     {"os": "ubuntu-26.04-arm", "rid": "linux-arm64"},
     {"os": "macos-15-intel", "rid": "osx-x64"},
 ]
@@ -401,14 +404,14 @@ def decide(event, files, root=ROOT, removed=()):
     return flags, reason
 
 
-# The events that run the tests of the nightly run only too (Category=Nightly, see shards.py): the schedule and a manual run.
+# The events that run on every platform, and the tests of the nightly run only too (Category=Nightly, see shards.py): the schedule and a manual run.
 NIGHTLY_EVENTS = ("schedule", "workflow_dispatch")
 
 
-def test_matrix(os_list, shards, include_nightly, scope=None):
+def test_matrix(os_list, shards, include_nightly, scope=None, chosen=None):
     """One entry per platform and shard the event runs: a shard of the nightly run only is left out of a pull request and a push,
-    and so is a shard that the scope of a pull request leaves no test (the shard that takes the rest stays)."""
-    kept = [s for s in shards if shard_config.runs(s, include_nightly) and not (scope and test_scope.is_empty(scope, s))]
+    and so is a shard that the scope of a pull request leaves no test (the shard that takes the rest stays). chosen limits the entries to these shards; the filters still need all."""
+    kept = [s for s in chosen or shards if shard_config.runs(s, include_nightly) and not (scope and test_scope.is_empty(scope, s))]
     return [{**p, "shard": s["name"], "filter": test_scope.shard_filter(scope, s, shards, include_nightly) if scope else shard_config.filter_for(shards, s["name"], include_nightly)}
             for p in os_list for s in kept]
 
@@ -427,15 +430,22 @@ def scope_of(event, files, removed=(), root=ROOT):
 
 
 def platforms(event):
-    return PULL_REQUEST_PLATFORMS if event == "pull_request" else FULL_PLATFORMS
+    """The platforms of the build and of the unit-test shards."""
+    return FULL_PLATFORMS if event in NIGHTLY_EVENTS else FAST_PLATFORMS
 
 
-def test_platforms(event):
-    """The platforms whose unit-test shards the event runs. A pull request runs the build and the GUI tests on macOS (one job) but
-    no macOS shard: GitHub gives this repository about three macOS runners at a time and drops a queued macOS job that waits 35 to
-    40 minutes (no message, runner ID 0), which turned pull request runs red with every test passing. A macOS-only test failure
-    shows on main's push run instead."""
-    return [p for p in platforms(event) if not (event == "pull_request" and p["os"].startswith("macos-"))]
+def only(flags, os_list, shards, platform, shard):
+    """A manual run for one platform, one shard or both, to find the merge that broke a nightly run: the build and the unit tests
+    of the platform, or the unit tests of the shard alone. Returns the flags, platforms and shards left; an unknown name is an error."""
+    if platform:
+        os_list = [p for p in os_list if platform in (p["os"], p["rid"])]
+    if shard:
+        shards = [s for s in shards if s["name"] == shard]
+    if not os_list or not shards:
+        raise SystemExit(f"no such platform or shard: {platform or 'all'}, {shard or 'all'}")
+    if platform or shard:
+        flags = {job: job == "unit-tests" or (job == "build-test" and not shard) for job in flags}
+    return flags, os_list, shards
 
 
 def decide_with_scope(event, files, removed=(), root=ROOT):
@@ -471,6 +481,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--event", default=os.environ.get("GITHUB_EVENT_NAME", "push"))
     parser.add_argument("--files-from", help="a file with one changed path per line (or git diff --name-status lines), or - for standard input")
+    parser.add_argument("--platform", default=os.environ.get("ONLY_PLATFORM", ""), help="a manual run for one platform (its runner label or rid)")
+    parser.add_argument("--shard", default=os.environ.get("ONLY_SHARD", ""), help="a manual run for one shard of shards.json")
     parser.add_argument("--print", action="store_true", help="print the outputs instead of appending them to $GITHUB_OUTPUT")
     args = parser.parse_args()
 
@@ -482,12 +494,15 @@ def main():
     flags, reason, scope = decide_with_scope(args.event, files, removed)
 
     os_list = platforms(args.event)
-    shards = shard_config.load()
+    shards = chosen = shard_config.load()
+    if args.event == "workflow_dispatch" and (args.platform or args.shard):
+        flags, os_list, chosen = only(flags, os_list, shards, args.platform, args.shard)
+        reason = f"a manual run of {args.shard or 'every shard'} on {args.platform or 'every platform'}"
     outputs = {job: "true" if on else "false" for job, on in flags.items()}
     outputs["reason"] = reason
     outputs["build-matrix"] = json.dumps(os_list, separators=(",", ":"))
     include_nightly = args.event in NIGHTLY_EVENTS
-    outputs["test-matrix"] = json.dumps(test_matrix(test_platforms(args.event), shards, include_nightly, scope), separators=(",", ":"))
+    outputs["test-matrix"] = json.dumps(test_matrix(os_list, shards, include_nightly, scope, chosen), separators=(",", ":"))
     lines = [f"{k}={v}" for k, v in outputs.items()]
     if args.print or "GITHUB_OUTPUT" not in os.environ:
         print("\n".join(lines))
