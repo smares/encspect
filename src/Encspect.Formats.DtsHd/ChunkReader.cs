@@ -274,7 +274,9 @@ internal static class ChunkReader
 
     internal static IReadOnlyList<Speaker> SpeakersOf(uint mask)
     {
-        // Where a rear pair (Table E.9's LsrRsr) exists, the pair on the side is the surround pair, as the DTS parser names them.
+        // The surround pair (bit 2) is on the side where a rear pair (Table E.9's LsrRsr, bit 6) exists, or a back center (Cs, bit 4)
+        // without a side pair of its own (LssRss, bit 11), as the DTS parser names them.
+        bool isSurroundSide = (mask & 0x40) != 0 || (mask & 0x810) == 0x10;
         var speakers = new List<Speaker>();
         for (int bit = 0; bit < MaskBits.Length; bit++)
         {
@@ -285,7 +287,7 @@ internal static class ChunkReader
 
             foreach (Speaker speaker in MaskBits[bit])
             {
-                Speaker named = bit == 2 && (mask & 0x40) == 0 ? (speaker == Speaker.SideLeft ? Speaker.BackLeft : Speaker.BackRight) : speaker;
+                Speaker named = bit == 2 && !isSurroundSide ? (speaker == Speaker.SideLeft ? Speaker.BackLeft : Speaker.BackRight) : speaker;
                 speakers.Add(speakers.Contains(named) ? Speaker.Discrete : named);
             }
         }

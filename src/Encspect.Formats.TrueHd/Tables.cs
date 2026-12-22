@@ -42,11 +42,12 @@ internal static class Tables
         return count;
     }
 
-    // The speakers of a channel assignment, in the order of its flags. A surround pair is the back pair where the layout has no rear pair,
-    // else the side pair (Speaker's documentation); a surround direct pair has no position of its own.
+    // The speakers of a channel assignment, in the order of its flags. A surround pair is the back pair where the layout has no rear pair
+    // and no back center, else the side pair; beside a back center a surround direct pair takes the sides, so the surround pair stays at the back
+    // (docs/architecture.md, "Channel layout"). The surround direct pair has no position of its own.
     public static Speaker[] SpeakersOf(int assignment)
     {
-        bool hasRear = (assignment & (1 << 6)) != 0;
+        bool isSurroundSide = (assignment & (1 << 6)) != 0 || ((assignment & (1 << 7)) != 0 && (assignment & (1 << 9)) == 0);
         var list = new List<Speaker>();
         for (int flag = 0; flag < FlagChannels.Length; flag++)
         {
@@ -60,7 +61,7 @@ internal static class Tables
                 case 0: list.AddRange([Speaker.FrontLeft, Speaker.FrontRight]); break;
                 case 1: list.Add(Speaker.FrontCenter); break;
                 case 2: list.Add(Speaker.LowFrequency); break;
-                case 3: list.AddRange(hasRear ? [Speaker.SideLeft, Speaker.SideRight] : [Speaker.BackLeft, Speaker.BackRight]); break;
+                case 3: list.AddRange(isSurroundSide ? [Speaker.SideLeft, Speaker.SideRight] : [Speaker.BackLeft, Speaker.BackRight]); break;
                 case 4: list.AddRange([Speaker.TopFrontLeft, Speaker.TopFrontRight]); break;
                 case 5: list.AddRange([Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter]); break;
                 case 6: list.AddRange([Speaker.BackLeft, Speaker.BackRight]); break;

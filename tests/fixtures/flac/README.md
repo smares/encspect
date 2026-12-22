@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 237.
-- With a manifest: 237, of which without a description: 173.
+- Fixtures: 242.
+- With a manifest: 242, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (59)
+## Hand-built (62)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -148,6 +148,15 @@ Back to the [index of the folders](../README.md).
 - [`built-residual-bit-flipped.flac`](built-residual-bit-flipped.flac): FLAC; hand-built.
   - One bit of the second frame's residual is flipped, so the frame's walk ends elsewhere and its CRC-16 fails; the next frame is found by search.
   - Alongside: [manifest](built-residual-bit-flipped.expected.json), [report](built-residual-bit-flipped.report.json), [decode golden](built-residual-bit-flipped.decode.json), [measurements](built-residual-bit-flipped.measure.json).
+- [`built-samples-out-of-range.flac`](built-samples-out-of-range.flac): FLAC; hand-built.
+  - A 24-bit stereo file of three frames with fixed predictors: the first keeps to 24 bits; in the second the left channel decodes to samples up to about 88 million (24 bits hold 8.4 million) and in the third the left channel of a left/side frame to samples down to about -47 million, while the MD5 covers the low 24 bits only and holds.
+  - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json).
+- [`built-samples-out-of-range-16.flac`](built-samples-out-of-range-16.flac): FLAC; hand-built.
+  - A 16-bit stereo file of two frames with fixed predictors: the second, coded as mid/side, has a left channel that decodes to samples up to about 5.2 million (16 bits hold 32,767) while the MD5 covers the low 16 bits only and holds.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json).
+- [`built-samples-out-of-range-20.flac`](built-samples-out-of-range-20.flac): FLAC; hand-built.
+  - A 20-bit stereo file of two frames with fixed predictors: the second, coded as right/side with two wasted bits in both channels, has a left channel that decodes to samples up to about 20 million (20 bits hold 524,287); 20 bits are no whole number of bytes, so the MD5 hashes each sample sign-extended to 3 bytes, which is the confined sample.
+  - Alongside: [manifest](built-samples-out-of-range-20.expected.json), [report](built-samples-out-of-range-20.report.json), [decode golden](built-samples-out-of-range-20.decode.json).
 - [`built-seek-table-bad.flac`](built-seek-table-bad.flac): FLAC; hand-built.
   - A seek table of 40 bytes, which holds two points and 4 bytes over, whose points do not rise and one of which follows a placeholder.
   - Alongside: [manifest](built-seek-table-bad.expected.json), [report](built-seek-table-bad.report.json), [decode golden](built-seek-table-bad.decode.json).
@@ -194,7 +203,7 @@ Back to the [index of the folders](../README.md).
   - Every frame header counts samples instead of frames (variable block size); the blocks keep their sizes.
   - Alongside: [manifest](built-variable-block-strategy.expected.json), [report](built-variable-block-strategy.report.json), [decode golden](built-variable-block-strategy.decode.json).
 
-## Written by an encoder (178)
+## Written by an encoder (180)
 
 - [`external-11025-stereo.flac`](external-11025-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
@@ -730,6 +739,12 @@ Back to the [index of the folders](../README.md).
 - [`external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.ogg`](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.ogg): Ogg; encoder: ffmpeg version 1.0.10 (built from its release tarball by ffmpeg_tool.py).
   - No description yet.
   - Alongside: [manifest](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.expected.json), [report](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.report.json), [decode golden](external-ogg-ffmpeg-level-5-mono-ffmpeg-1.0.10.decode.json).
+- [`external-unextended-16-stereo-libflac-1.2.1.flac`](external-unextended-16-stereo-libflac-1.2.1.flac): FLAC; encoder: libFLAC 1.2.1 (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits.
+  - A 16-bit 44.1 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits: the same case as the 24-bit file, at 16 bits.
+  - Alongside: [manifest](external-unextended-16-stereo-libflac-1.2.1.expected.json), [report](external-unextended-16-stereo-libflac-1.2.1.report.json), [decode golden](external-unextended-16-stereo-libflac-1.2.1.decode.json).
+- [`external-unextended-24-stereo-libflac-1.2.1.flac`](external-unextended-24-stereo-libflac-1.2.1.flac): FLAC; encoder: libFLAC 1.2.1 (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits.
+  - A 24-bit 48 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits, which stream_encoder.h says they must be, of a signal that starts at 0 and goes down: a negative sample goes in as an unsigned 24-bit value, so the fixed predictors' residuals where the signal crosses 0 are huge, the file is much larger than the flac program's encode of the same audio, the MD5 holds and the decoded samples leave the 24-bit range.
+  - Alongside: [manifest](external-unextended-24-stereo-libflac-1.2.1.expected.json), [report](external-unextended-24-stereo-libflac-1.2.1.report.json), [decode golden](external-unextended-24-stereo-libflac-1.2.1.decode.json).
 
 ## Other files
 

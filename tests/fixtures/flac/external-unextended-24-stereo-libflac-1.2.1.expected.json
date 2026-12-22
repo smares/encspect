@@ -1,0 +1,219 @@
+{
+ "length": 67254,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 44,
+   "type": "VORBIS_COMMENT",
+   "is_last": true,
+   "body_length": 40
+  }
+ ],
+ "frames": [
+  {
+   "offset": 86,
+   "length": 21293,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 8,
+   "bits": 24,
+   "number": 0,
+   "crc8": "ca",
+   "status": [],
+   "crc16": "95c9",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 21379,
+   "length": 21270,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 8,
+   "bits": 24,
+   "number": 1,
+   "crc8": "cd",
+   "status": [],
+   "crc16": "5ac4",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 42649,
+   "length": 24605,
+   "variable": false,
+   "block_size": 4096,
+   "sample_rate": 48000,
+   "channel_code": 8,
+   "bits": 24,
+   "number": 2,
+   "crc8": "c4",
+   "status": [],
+   "crc16": "cb5c",
+   "subframes": [
+    [
+     "verbatim",
+     0,
+     0
+    ],
+    [
+     "fixed",
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 4096,
+  "max_block": 4096,
+  "min_frame": 21270,
+  "max_frame": 24605,
+  "sample_rate": 48000,
+  "channels": 2,
+  "bits": 24,
+  "total": 12288,
+  "md5": "1e2eb80877cef5e3d9627914d4c8c1c8"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 12288,
+   "duration": 0.256,
+   "bits_per_sample": 24,
+   "average_bitrate": 2099.0,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 12288,
+ "decoded_pcm_md5": "1e2eb80877cef5e3d9627914d4c8c1c8",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 3,
+     "checked": 3,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 3,
+     "checked": 3,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 3,
+     "checked": 3,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 3,
+     "checked": 3,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 67254
+  }
+ ],
+ "encoder": {
+  "tool": "libFLAC 1.2.1 (built from its release tarball by flac_tool.py), called by flac_unextended_driver.c with samples not sign-extended to 32 bits",
+  "arguments": [
+   "level 5"
+  ],
+  "input": {
+   "kind": "music",
+   "rate": 48000,
+   "channels": 2,
+   "bits": 24,
+   "samples": 12288,
+   "from_zero_down": true
+  }
+ },
+ "crosscheck": {
+  "flac_test": false
+ },
+ "description": "A 24-bit 48 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits, which stream_encoder.h says they must be, of a signal that starts at 0 and goes down: a negative sample goes in as an unsigned 24-bit value, so the fixed predictors' residuals where the signal crosses 0 are huge, the file is much larger than the flac program's encode of the same audio, the MD5 holds and the decoded samples leave the 24-bit range."
+}

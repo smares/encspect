@@ -118,7 +118,7 @@ LIBXAAC_MAX_LSB = 32
 # for that reason alone (FIRST_BLOCK_KBD, found by the run: a file that agrees with FFmpeg without the exclusion fails the run, as a stale entry does) the first 1,024 samples (the first
 # block's output) are left out of both comparisons.
 FIRST_BLOCK = 1024
-FIRST_BLOCK_KBD = {"blocks-missing.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac", "drc-ancillary-data.aac", "drc-ancillary-mode-one.aac", "drc-ancillary-data-invalid.aac", "drc-dynamic-range-info.aac", "drc-uni-drc.aac", "drc-uni-drc-info.aac",
+FIRST_BLOCK_KBD = {"blocks-missing.aac", "pce-6-1.aac", "blocks-trailing-bytes.aac", "corrupt-syntax.aac", "crc-short-element.aac", "crc-stereo-damaged.aac", "crc-stereo.aac", "fill-and-data.aac", "drc-ancillary-data.aac", "drc-ancillary-mode-one.aac", "drc-ancillary-data-invalid.aac", "drc-dynamic-range-info.aac", "drc-uni-drc.aac", "drc-uni-drc-info.aac",
                    "first-block-kbd.aac", "lfe-restrictions-pce.aac", "tns-order-above-12.aac", "loud-pulse-tns.aac", "sbr-in-truncated-frame.aac", "streams-limited.aac", "two-signature-streams.aac", "loud-noise-pair.aac",
                    "windows.aac", "main-prediction.aac", "main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-largest.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                    "main-prediction-short.aac", "main-tns-order-20.aac", "ltp.aac", "ltp-crc-failed.aac", "ltp-feedback-growth.aac", "ltp-lags.aac", "ltp-gap.aac", "ltp-tns-noise.aac"}
@@ -427,11 +427,12 @@ WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "b
 
 # The decoder's PCM carries no channel layout for a stream whose channels come from a program config element; these files' layout is the one their manifests state.
 PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac", "coupling-silent-target-pce.aac")}
+PCE_LAYOUTS["pce-6-1.aac"] = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
 
 
 # FFmpeg names the surround pair of channel configuration 11 back left and back right ("6.1(back)"), where the analyzer names it side left and side right, and so orders it
 # before the rear center (ffprobe_channel_layout of mp4/channel-configuration-11): the channels of these files are ordered by FFmpeg's names.
-FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a", "er-ld-channel-configuration-11.m4a"}
+FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a", "er-ld-channel-configuration-11.m4a", "pce-6-1.aac"}
 
 
 def ffmpeg_layout(path, layout):
@@ -797,11 +798,11 @@ def main(argv=None):
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, ffmpeg_layout(path, stream.get("channelLayout")) or PCE_LAYOUTS.get(path.name) or [""] * channels), reference, channels)
+            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, ffmpeg_layout(path, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name)) or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
             # The manifest's samples are in the analyzer's order; compare_pcm.py takes the reference in the same order, so the reference is mapped back.
-            layout = ffmpeg_layout(path, stream.get("channelLayout")) or PCE_LAYOUTS.get(path.name)
+            layout = ffmpeg_layout(path, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name))
             if channels > 2 and layout and all(n in WAV_ORDER for n in layout):
                 order = sorted(range(channels), key=lambda c: WAV_ORDER.index(layout[c]))
                 back = array.array("f", [0.0]) * len(reference)

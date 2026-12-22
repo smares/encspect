@@ -650,7 +650,8 @@ class Stream:
                 continue
             for k in range(f["header"]["block_size"]):
                 for ch in f["channels"]:
-                    out += (ch[k] & ((1 << width * 8) - 1)).to_bytes(width, "little")
+                    v = ((ch[k] + (1 << (i["bits"] - 1))) & ((1 << i["bits"]) - 1)) - (1 << (i["bits"] - 1))  # the decoder confines each sample to its depth
+                    out += (v & ((1 << width * 8) - 1)).to_bytes(width, "little")
             total += f["header"]["block_size"]
         return bytes(out), total
 

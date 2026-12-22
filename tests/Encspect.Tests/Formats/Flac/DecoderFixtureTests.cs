@@ -15,6 +15,8 @@ public class DecoderFixtureTests
 
     private sealed class HashingSink : IPcmSink
     {
+        public long Outside { get; private set; }
+
         private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
         private int _bits;
 
@@ -24,6 +26,15 @@ public class DecoderFixtureTests
 
         public void Write(PcmBlock block)
         {
+            if (_bits < 32)
+            {
+                long limit = 1L << (_bits - 1);
+                foreach (int v in block.Integers)
+                {
+                    Outside += v < -limit || v >= limit ? 1 : 0;
+                }
+            }
+
             var buffer = new byte[CanonicalPcm.ByteCount(block, _bits)];
             CanonicalPcm.Write(block, _bits, buffer);
             _hash.AppendData(buffer);
@@ -88,6 +99,30 @@ public class DecoderFixtureTests
         {
             Assert.Equal(0, sink.Samples);
         }
+    }
+
+    // The fixtures whose fixed predictors decode to samples beyond the bit depth, while STREAMINFO's MD5 over the low bits holds: the decoder writes the
+    // low bits sign-extended (so the sink sees nothing outside the depth and the MD5 matches), and one finding counts the samples, pointing at the first frame.
+    [Theory]
+    [InlineData("flac/built-samples-out-of-range.flac", 24, 1890, 1)]
+    [InlineData("flac/built-samples-out-of-range-16.flac", 16, 1022, 1)]
+    [InlineData("flac/built-samples-out-of-range-20.flac", 20, 1000, 1)]
+    [InlineData("flac/external-unextended-24-stereo-libflac-1.2.1.flac", 24, 8674, 0)]
+    [InlineData("flac/external-unextended-16-stereo-libflac-1.2.1.flac", 16, 8631, 0)]
+    public void SamplesOutsideTheDepthAreWrittenAsTheirLowBitsAndReported(string name, int bits, int count, int frameIndex)
+    {
+        (Report report, HashingSink sink) = Decode(name);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.sample-out-of-range");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Equal(count, finding.Count);
+        Assert.Contains($"outside the {bits} bits per sample", finding.Message);
+        JsonElement frame = Fixtures.LoadMpegManifest(name).GetProperty("frames")[frameIndex];
+        Assert.Equal(frame.GetProperty("offset").GetInt64(), finding.Node!.Offset);
+        Assert.Equal(frame.GetProperty("length").GetInt64(), finding.Node.Length);
+        Assert.NotNull(finding.Path);
+        Assert.Equal(0, sink.Outside);
+        Assert.True(report.Streams.Single().Verification!.IsVerified);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "flac.md5-mismatch");
     }
 
     [Theory]
@@ -183,7 +218,7 @@ public class DecoderFixtureTests
             }
 
             writer.WriteStartArray("findings");
-            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "flac.md5-mismatch" or "wav.adpcm-delta-capped"))
+            foreach (Finding finding in report.Findings.Where(f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code is "flac.md5-mismatch" or "flac.sample-out-of-range" or "wav.adpcm-delta-capped"))
             {
                 writer.WriteStartObject();
                 writer.WriteString("code", finding.Code);

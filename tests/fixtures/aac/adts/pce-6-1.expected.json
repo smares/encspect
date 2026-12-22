@@ -1,0 +1,70 @@
+{
+ "description": "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.",
+ "length": 1949,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 7,
+   "channel_mode": "7 channels",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true,
+   "ffprobe_channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center",
+    "LFE"
+   ]
+  }
+ ],
+ "units": [
+  [
+   0,
+   323
+  ],
+  [
+   323,
+   325
+  ],
+  [
+   648,
+   327
+  ],
+  [
+   975,
+   324
+  ],
+  [
+   1299,
+   327
+  ],
+  [
+   1626,
+   323
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": {
+   "seconds": "0.139",
+   "rate": 44100
+  }
+ }
+}
