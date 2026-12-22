@@ -1,0 +1,174 @@
+{
+ "length": 7426,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": true,
+   "body_length": 34
+  }
+ ],
+ "frames": [
+  {
+   "offset": 42,
+   "length": 3713,
+   "variable": false,
+   "block_size": 1024,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 0,
+   "crc8": "07",
+   "status": [],
+   "crc16": "4132",
+   "subframes": [
+    [
+     "fixed",
+     2,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 3755,
+   "length": 3671,
+   "variable": false,
+   "block_size": 1024,
+   "sample_rate": 44100,
+   "channel_code": 10,
+   "bits": 16,
+   "number": 1,
+   "crc8": "4f",
+   "status": [],
+   "crc16": "a84f",
+   "subframes": [
+    [
+     "fixed",
+     1,
+     0,
+     3
+    ],
+    [
+     "fixed",
+     1,
+     0,
+     3
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 1024,
+  "max_block": 1024,
+  "min_frame": 3671,
+  "max_frame": 3713,
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "total": 2048,
+  "md5": "5026d0ca1ce08260cdc4d8c18cfb24d8"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 2048,
+   "duration": 0.046439909297052155,
+   "bits_per_sample": 16,
+   "average_bitrate": 1272.009375,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 2048,
+ "decoded_pcm_md5": "5026d0ca1ce08260cdc4d8c18cfb24d8",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 2,
+     "checked": 2,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 2,
+     "checked": 2,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 2,
+     "checked": 2,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 2,
+     "checked": 2,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 7426
+  }
+ ],
+ "description": "A 16-bit stereo file of two frames with fixed predictors: the second, coded as mid/side, has a left channel that decodes to samples up to about 5.2 million (16 bits hold 32,767) while the MD5 covers the low 16 bits only and holds.",
+ "crosscheck": {
+  "flac_test": false,
+  "decodes": true,
+  "ffmpeg": true
+ }
+}
