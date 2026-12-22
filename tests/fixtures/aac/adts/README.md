@@ -255,7 +255,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](ps-in-pce-multichannel.expected.json), [report](ps-in-pce-multichannel.report.json), [decode golden](ps-in-pce-multichannel.decode.json).
 - [`ps-late-start.aac`](ps-late-start.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data coded across time and the other eight across frequency: the decoded channels are equal until the fifth access unit (ISO/IEC 14496-3 8.6.6.2): HE-AAC v2, signaled only implicitly.
-  - Alongside: [manifest](ps-late-start.expected.json).
+  - Alongside: [manifest](ps-late-start.expected.json), [report](ps-late-start.report.json), [decode golden](ps-late-start.decode.json).
 - [`ps-phase.aac`](ps-phase.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose access units carry SBR data with a parametric stereo extension of intensity differences and coherences in 20 bands (modes 1 and 4: mixing procedure Rb) in 2 envelopes, and the inter-channel and overall phase differences of the extension: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-phase.expected.json), [report](ps-phase.report.json), [decode golden](ps-phase.decode.json).
