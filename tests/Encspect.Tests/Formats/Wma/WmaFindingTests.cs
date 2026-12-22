@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Wma;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
 
