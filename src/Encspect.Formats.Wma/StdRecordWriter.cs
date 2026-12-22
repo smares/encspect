@@ -18,6 +18,9 @@ internal sealed class StdRecordWriter
     public const int CodedFlag = 2;
     public const int ExponentsSentFlag = 8;
 
+    // Set in a frame's block count where media objects are missing or short before the frame, which a frame that failed to read is not.
+    public const int AfterMissingInput = 1 << 30;
+
     private int[] _data = new int[4096];
 
     public int Count { get; private set; }

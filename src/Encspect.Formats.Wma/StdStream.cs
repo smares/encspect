@@ -123,6 +123,9 @@ internal sealed class StdStream
 
     public long LostFrames => InvalidFrames + UnreadFrames;
 
+    // The frames the bit reservoir held whole before a gap, among the valid ones.
+    public long GapFrames { get; private set; }
+
     // The frame the last superframe announces and no superframe finishes, among the unread frames. Microsoft's rule leaves it out of the samples.
     public long UnfinishedLast { get; private set; }
 
@@ -185,12 +188,11 @@ internal sealed class StdStream
         return false;
     }
 
-    // Hands a valid frame whose values the walk stored to the decoding.
-    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes, in FrameState state)
+    // Takes note of a valid frame. Where lost ones precede it, the decoder writes the part of the last block's overlap that no block changes any more, after the last valid
+    // frame, as at the end of the stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which
+    // are lost less those samples; they count only past the first two frames, which the decoder drops.
+    private void Valid(in FrameState state)
     {
-        // A valid frame after lost ones: the decoder writes the part of the last block's overlap that no block changes any more, after the last valid frame, as at the end of the
-        // stream (docs/design/wma-standard-decoding.md, "What crosses a lost frame"). That part lies in the positions of the first lost frame, which are lost less those samples;
-        // they count only past the first two frames, which the decoder drops.
         if (_isLostSinceValid && _hasLast && _lostAt >= DroppedFrames && Parameters.UsesBitReservoir)
         {
             int length = Parameters.FrameLength;
@@ -201,6 +203,12 @@ internal sealed class StdStream
         _hasLast = true;
         _lastSize = state.Current;
         _lastNext = state.Next;
+    }
+
+    // Hands a valid frame whose values the walk stored to the decoding.
+    private void Feed(ReadOnlyMemory<byte> bytes, in StdFrameRecord frame, int startBit, int frameIndex, StdNodes nodes, in FrameState state)
+    {
+        Valid(state);
         _feed?.Frame(bytes, startBit, frame.Bits, _feed.IsDecoding ? nodes.Frame(frameIndex) : null, FailsChecksum(frame.StartSuperframe, frame.Superframe));
     }
 
@@ -228,11 +236,11 @@ internal sealed class StdStream
         var reservoir = new Reservoir();
 
         long count = 0;
-        using IEnumerator<(MappedBytes Piece, int Trailing)> items = Superframed(packets, align).GetEnumerator();
+        using IEnumerator<(MappedBytes Piece, int Trailing, bool FollowsGap)> items = Superframed(packets, align).GetEnumerator();
         bool hasItem = items.MoveNext();
         while (hasItem)
         {
-            (MappedBytes packet, int trailing) = items.Current;
+            (MappedBytes packet, int trailing, bool followsGap) = items.Current;
             hasItem = items.MoveNext();
             bool isLastSuperframe = !hasItem;
             if (count % 1024 == 0)
@@ -252,11 +260,21 @@ internal sealed class StdStream
                 _failedSuperframes.Add(index);
             }
 
-            if (packet.FollowsGap && p.UsesBitReservoir && reservoir.Bytes > 0)
+            if (followsGap && p.UsesBitReservoir)
             {
-                // Media objects the file does not hold lie before this one: the frame in progress cannot be finished, and the superframe starts with no frame in progress.
-                LoseUnread(1);
-                reservoir.Bytes = 0;
+                // Media objects the file does not hold lie before this one, and the superframe starts with no frame in progress. A frame the bit reservoir holds whole is
+                // decoded first, as Microsoft's decoder does (docs/design/samples-definition.md, question 9 (d)); one it holds in part cannot be finished.
+                if (reservoir.Bytes > 0)
+                {
+                    if (Superframes[reservoir.First].State != SuperframeState.Read || !ReadReservoirFrame(reservoir, ref state, nodes))
+                    {
+                        LoseUnread(1);
+                    }
+
+                    reservoir.Bytes = 0;
+                }
+
+                _feed?.Gap();
             }
 
             var record = new SuperframeRecord { Length = Math.Min(packet.Length, align), RangesRef = uint.MaxValue, DataRef = uint.MaxValue, BitOffset = -1, FirstFrame = Frames.Count, EndBit = -1 };
@@ -268,16 +286,30 @@ internal sealed class StdStream
                 if (packet.Length >= 1)
                 {
                     // A short object, cut or whole, whose first byte is there declares frames by it: those that start in it and, with the bit
-                    // reservoir, the one in progress that it would finish. Not read, they are lost, except that Microsoft's decoder decodes the frame in
-                    // progress when the short object is the last input (it drains what it holds): where that frame is whole in the bits kept, it is read.
-                    bool isPendingRead = false;
-                    if (p.UsesBitReservoir && isLastSuperframe && reservoir.Bytes > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
+                    // reservoir, the one in progress that it would finish. Not read, they are lost, except that a frame in progress the reservoir
+                    // holds whole is decoded, as Microsoft's decoder does (run 49258083908, short object 3); in the last input it drains
+                    // what it holds instead, so there the frame is the pending one.
+                    bool isHeldRead = false;
+                    if (p.UsesBitReservoir && reservoir.Bytes > 0 && Superframes[reservoir.First].State == SuperframeState.Read)
                     {
-                        ReadAnnouncedLast(reservoir, state);
-                        isPendingRead = HasAnnouncedLast;
+                        if (isLastSuperframe)
+                        {
+                            ReadAnnouncedLast(reservoir, state);
+                            isHeldRead = HasAnnouncedLast;
+                        }
+                        else
+                        {
+                            isHeldRead = ReadReservoirFrame(reservoir, ref state, nodes);
+                            record.FirstFrame = Frames.Count;
+                        }
                     }
 
-                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 && !isPendingRead ? 1 : 0) : 1);
+                    LoseUnread(p.UsesBitReservoir ? (packet.Span[0] & 15) + (reservoir.Bytes > 0 && !isHeldRead ? 1 : 0) : 1);
+                }
+
+                if (p.UsesBitReservoir)
+                {
+                    _feed?.Gap();
                 }
 
                 reservoir.Bytes = 0;
@@ -359,13 +391,13 @@ internal sealed class StdStream
     // A media object holds whole superframes of the block alignment's size one after the other, as the files of Microsoft's encoder put several in each: they are read in order as
     // consecutive superframes. The bytes after the last whole one (fewer than the block alignment) of an object that is not cut are not read (the last piece carries their count);
     // those of a cut object are a short superframe of their own.
-    private static IEnumerable<(MappedBytes Piece, int Trailing)> Superframed(IEnumerable<MappedBytes> packets, int align)
+    private static IEnumerable<(MappedBytes Piece, int Trailing, bool FollowsGap)> Superframed(IEnumerable<MappedBytes> packets, int align)
     {
         foreach (MappedBytes packet in packets)
         {
             if (packet.Length <= align)
             {
-                yield return (packet, 0);
+                yield return (packet, 0, packet.FollowsGap);
                 continue;
             }
 
@@ -377,21 +409,64 @@ internal sealed class StdStream
             for (int i = 0; i < whole; i++)
             {
                 MappedBytes piece = packet.Slice(i * align, align);
-                yield return (packet.FailsChecksum ? piece.AsChecksumFailed() : piece, i == whole - 1 && !isRestShort ? trailing : 0);
+                yield return (packet.FailsChecksum ? piece.AsChecksumFailed() : piece, i == whole - 1 && !isRestShort ? trailing : 0, i == 0 && packet.FollowsGap);
             }
 
             if (isRestShort)
             {
                 MappedBytes rest = packet.Slice(whole * align, trailing);
-                yield return (packet.FailsChecksum ? rest.AsChecksumFailed() : rest, 0);
+                yield return (packet.FailsChecksum ? rest.AsChecksumFailed() : rest, 0, false);
             }
         }
     }
 
-    // The frame the last superframe announces and whose bits the file holds whole (in the superframe and the middles after it), which
-    // no later superframe finishes: read from the bytes after the last frame the superframe's frames end in.
+    // The frame the last superframe announces and whose bits the file holds whole, which no later superframe finishes.
     private void ReadAnnouncedLast(Reservoir reservoir, FrameState state)
     {
+        if (TryReadReservoir(reservoir, ref state, null, out int bits, out int margin, out (byte[] Data, int Start, int Blocks) read, Writer))
+        {
+            _feed?.Frame(read.Data, read.Start, bits, null, FailsChecksum(reservoir.First, Superframes.Count - 1));
+            HasAnnouncedLast = true;
+            AnnouncedLastBits = bits;
+            AnnouncedLastMargin = margin;
+            FinalBlockSize = state.Current;
+            FinalNextBlockSize = state.Next;
+        }
+    }
+
+    // The same before a gap, where the frame is one more of the stream's frames, listed and counted as the others are. It ends in the last superframe read, which is
+    // where it started unless superframes inside it follow.
+    private bool ReadReservoirFrame(Reservoir reservoir, ref FrameState state, StdNodes nodes)
+    {
+        // Read once without the figures and the decoding, so that a frame held only in part leaves no trace.
+        FrameState probe = state;
+        if (!TryReadReservoir(reservoir, ref probe, null, out _, out _, out _))
+        {
+            return false;
+        }
+
+        int last = Superframes.Count - 1;
+        var frame = new StdFrameRecord { Superframe = last, StartSuperframe = reservoir.First, StartBit = reservoir.FirstBit, State = state.Pack() };
+        TryReadReservoir(reservoir, ref state, Totals, out int bits, out _, out (byte[] Data, int Start, int Blocks) read, Writer);
+        frame.Bits = bits;
+        frame.Blocks = read.Blocks;
+        GapFrames++;
+        SuperframeRecord record = Superframes[last];
+        record.Frames++;
+        Superframes.SetLast(record);
+        MaxFramesPerSuperframe = Math.Max(MaxFramesPerSuperframe, record.Frames);
+        Feed(read.Data, frame, read.Start, AddFrame(frame), nodes, state);
+        return true;
+    }
+
+    // Reads the frame the reservoir holds (in its superframe and the middles after it) from the bytes after the last frame the superframe's frames end in, where those
+    // bytes hold it whole. bits: its length; margin: the bits after it up to the end of the bytes; read: the buffer it was read from, its first bit and its blocks.
+    private bool TryReadReservoir(Reservoir reservoir, ref FrameState state, StdTotals? totals, out int frameBits, out int margin, out (byte[] Data, int Start, int Blocks) read,
+        StdRecordWriter? writer = null)
+    {
+        frameBits = 0;
+        margin = 0;
+        read = default;
         int align = Parameters.BlockAlign;
         int first = reservoir.FirstBit >> 3;
         int middles = Superframes.Count - 1 - reservoir.First;
@@ -399,7 +474,7 @@ internal sealed class StdStream
         {
             if (Superframes[i].State != SuperframeState.Middle || !_window.ContainsKey(i))
             {
-                return;
+                return false;
             }
         }
 
@@ -415,16 +490,16 @@ internal sealed class StdStream
         int total = 8 * at;
         var bits = new Bits(data, total) { Position = reservoir.FirstBit & 7 };
         int start = bits.Position;
-        FrameFault fault = StdFrameReader.Read(Parameters, bits, ref state, null, null, out _, Writer);
-        if (fault == FrameFault.None && bits.Position <= total)
+        FrameFault fault = StdFrameReader.Read(Parameters, bits, ref state, totals, null, out int blocks, writer);
+        if (fault != FrameFault.None || bits.Position > total)
         {
-            _feed?.Frame(data, start, bits.Position - start, null, FailsChecksum(reservoir.First, Superframes.Count - 1));
-            HasAnnouncedLast = true;
-            AnnouncedLastBits = bits.Position - start;
-            AnnouncedLastMargin = total - bits.Position;
-            FinalBlockSize = state.Current;
-            FinalNextBlockSize = state.Next;
+            return false;
         }
+
+        read = (data, start, blocks);
+        frameBits = bits.Position - start;
+        margin = total - bits.Position;
+        return true;
     }
 
     // The last block size code and the next block size code after the last frame read (the announced last frame included).
@@ -478,7 +553,7 @@ internal sealed class StdStream
     {
         get
         {
-            if (InvalidFrames > 0 || UnreadFrames > UnfinishedLast || Skipped > 0)
+            if (InvalidFrames > 0 || UnreadFrames > UnfinishedLast || GapFrames > 0 || Skipped > 0)
             {
                 return true;
             }
@@ -839,7 +914,11 @@ internal sealed class StdStream
 
         int first = frame.StartBit >> 3;
         int middles = 0;
-        for (int i = frame.StartSuperframe + 1; i < frame.Superframe; i++)
+        // A frame read at a gap can end in a superframe inside it, which has no header's bit offset: its bytes belong to the frame whole.
+        SuperframeRecord end = Superframes[frame.Superframe];
+        bool isEndInside = end.State == SuperframeState.Middle;
+        int after = frame.Superframe + (isEndInside ? 1 : 0);
+        for (int i = frame.StartSuperframe + 1; i < after; i++)
         {
             if (Superframes[i].State == SuperframeState.Middle)
             {
@@ -848,13 +927,12 @@ internal sealed class StdStream
         }
 
         int reservoir = (align - first) + (middles * (align - 1));
-        SuperframeRecord end = Superframes[frame.Superframe];
-        int bitOffset = end.BitOffset;
+        int bitOffset = isEndInside ? 0 : end.BitOffset;
         byte[] data = new byte[reservoir + ((bitOffset + 7) / 8) + 8];
         int at = 0;
         bytesOf(frame.StartSuperframe).AsSpan(first).CopyTo(data);
         at += align - first;
-        for (int i = frame.StartSuperframe + 1; i < frame.Superframe; i++)
+        for (int i = frame.StartSuperframe + 1; i < after; i++)
         {
             if (Superframes[i].State == SuperframeState.Middle)
             {
