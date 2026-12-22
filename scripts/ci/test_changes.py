@@ -280,6 +280,10 @@ class ChangesTests(unittest.TestCase):
         self.assertFalse(manifest & {"mpeg-crosscheck", "mp4-crosscheck", "dts-crosscheck"})
         self.assertEqual(run("scripts/fixtures/check_eac3_samples.py"), {"fixtures", "ac3-crosscheck"})
 
+    def test_the_mpeg1_conformance_manifest_belongs_to_the_mpeg_job(self):
+        got = run("tests/conformance/mpeg1-audio.json")
+        self.assertEqual({job for job in got if job.endswith("-crosscheck")}, {"mpeg-crosscheck"})
+
     def test_the_dts_scripts_manifests_and_samples_belong_to_the_dts_job(self):
         for path in ("scripts/fixtures/dts_model.py", "scripts/fixtures/dts_lossless_fixtures.py", "scripts/fixtures/make_dts_fixtures.py", "scripts/fixtures/crosscheck_dts_fixtures.py",
                      "scripts/fixtures/check_dts_hd_samples.py", "scripts/fixtures/dts_specs.py"):
