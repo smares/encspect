@@ -19,7 +19,8 @@ internal static class ProgramConfigElement
     // more (as in channel configuration 7) and wide third; the side list runs from front to back and
     // the back list from the sides to the center, so a back single channel element is the back
     // center, and two back pairs without side elements are the side and back pairs (as in channel
-    // configuration 12). Elements beyond those positions are discrete, and so is a front single
+    // configuration 12), and one back pair beside a back center, without side pairs, is the side pair
+    // (as in configuration 11). Elements beyond those positions are discrete, and so is a front single
     // channel element after the first element.
     public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out IReadOnlyList<Speaker> layout)
     {
@@ -116,7 +117,8 @@ internal static class ProgramConfigElement
             : [Speaker.FrontLeft, Speaker.FrontRight];
         Add(front, i => i == 0 ? Speaker.FrontCenter : Speaker.Discrete, frontPairs);
         Add(side, _ => Speaker.Discrete, [Speaker.SideLeft, Speaker.SideRight]);
-        Speaker[] backPairs = back.Count(p => p) >= 2 && !side.Any(p => p)
+        bool hasBackCenter = back.Count > 1 && !back[^1] && back.Take(back.Count - 1).All(p => p);
+        Speaker[] backPairs = (back.Count(p => p) >= 2 || hasBackCenter) && !side.Any(p => p)
             ? [Speaker.SideLeft, Speaker.SideRight, Speaker.BackLeft, Speaker.BackRight]
             : [Speaker.BackLeft, Speaker.BackRight];
         Add(back, i => i == back.Count - 1 && back.Take(i).All(p => p) ? Speaker.BackCenter : Speaker.Discrete, backPairs);

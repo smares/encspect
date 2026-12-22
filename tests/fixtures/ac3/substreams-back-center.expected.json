@@ -1,0 +1,135 @@
+{
+ "description": "Four access units of independent substream 0 (3/2 + LFE) with a dependent substream that adds the back center (6.1), beside which the surround pair is named side left and side right.",
+ "length": 3840,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   800
+  ],
+  [
+   800,
+   160
+  ],
+  [
+   960,
+   800
+  ],
+  [
+   1760,
+   160
+  ],
+  [
+   1920,
+   800
+  ],
+  [
+   2720,
+   160
+  ],
+  [
+   2880,
+   800
+  ],
+  [
+   3680,
+   160
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front left",
+    "front center",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {
+  "AC-3/Frame[1]/Bit Stream Information/Channel Map": "0x0100 (center surround)",
+  "AC-3/Frame[1]/Bit Stream Information/Stream Type": "1 (dependent)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "ffprobe_packets": "substream 0",
+  "decode": true
+ },
+ "block_ends": {
+  "0": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "800": [
+   170,
+   172,
+   174,
+   176,
+   178,
+   180
+  ],
+  "960": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "1760": [
+   170,
+   172,
+   174,
+   176,
+   178,
+   180
+  ],
+  "1920": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "2720": [
+   170,
+   172,
+   174,
+   176,
+   178,
+   180
+  ],
+  "2880": [
+   474,
+   477,
+   480,
+   483,
+   486,
+   489
+  ],
+  "3680": [
+   170,
+   172,
+   174,
+   176,
+   178,
+   180
+  ]
+ }
+}

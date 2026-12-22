@@ -45,7 +45,7 @@ def fetch(manifest, cache):
 
 
 def normalized(speakers):
-    """FFmpeg's 5.1(side) puts the surrounds at the side; the analyzer names a TrueHD surround pair back, as for AC-3 and DTS."""
+    """FFmpeg's 5.1(side) puts the surrounds at the side; the analyzer names a TrueHD surround pair back where no rear pair or center surround exists, as for AC-3 and DTS."""
     speakers = list(speakers)
     if "side left" in speakers and "back left" not in speakers:
         speakers = ["back left" if s == "side left" else "back right" if s == "side right" else s for s in speakers]

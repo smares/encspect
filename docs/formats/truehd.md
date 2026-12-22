@@ -46,7 +46,7 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 
 ## Channel layout
 
-- TrueHD: the channel flags of the major sync (the 2-, 6- and 8-channel assignments) name the speakers of each presentation. The layout of the highest substream read is the list of the presentation the channel count selects.
+- TrueHD: the channel flags of the major sync (the 2-, 6- and 8-channel assignments) name the speakers of each presentation. The layout of the highest substream read is the list of the presentation the channel count selects. The surround pair is the side pair where the presentation also has a rear pair, or a center surround and no surround direct pair.
 - MLP: the arrangement of the major sync (a table of 21 arrangements) names the channels.
 - Where the restart header's channel assignment places two matrix channels on one position, or a channel count has no list in the sync, the channels are reported in the order of the matrix channels (`truehd.channel-assignment`, info).
 
