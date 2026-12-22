@@ -174,6 +174,34 @@ public class WmaProDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "decode.frame-invalid");
     }
 
+    // The extended header's bits are not decoded, which the report says once per stream, and only where the file has them and is decoded.
+    [Theory]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma", true)]
+    [InlineData("asf/external-windows-wma10pro-vbr-stereo-44k-q10.wma", true)]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", false)]
+    public void AnExtendedHeaderIsReportedAsNotDecoded(string name, bool isExpected)
+    {
+        const string Code = "decode.extended-header-not-decoded";
+        (Report report, _) = Decode(name);
+        Finding[] found = [.. report.Findings.Where(f => f.Code == Code)];
+
+        if (!isExpected)
+        {
+            Assert.Empty(found);
+            return;
+        }
+
+        static IEnumerable<Node> All(Node node) => new[] { node }.Concat(node.Children.SelectMany(All));
+        Node[] headers = [.. All(report.Root).Where(n => n.Name == "Extended Header")];
+        Finding finding = Assert.Single(found);
+        Assert.Equal(Severity.Info, finding.Severity);
+        Assert.Equal(headers.Count(n => n.Value.ToString() != "none"), finding.Count);
+        Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header, first in the frame at 0x", finding.Message, StringComparison.Ordinal);
+
+        using var file = new FileStream(Path.Combine(Fixtures.FixtureDirectory, name), FileMode.Open, FileAccess.Read);
+        Assert.DoesNotContain(Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions()).Findings, f => f.Code == Code);
+    }
+
     // The format allows a channel group with no member; the decoder skips it and the frame decodes.
     [Fact]
     public void AChannelGroupWithNoMemberIsSkipped()

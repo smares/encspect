@@ -48,7 +48,7 @@ internal static class ProExplain
 
     // Subframes.
     public const string Subframe = "A stretch of the frame's samples in one or more channels: the channels whose next subframes start at the same sample and have the same length are coded together.";
-    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow and are skipped. What they carry is not known.";
+    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow and are skipped. In low-bitrate files they code sound that Microsoft's decoder adds to that of the coefficients; how is not known, so it is not decoded.";
     public const string ReservedBit = "A bit that reads 0 in every file seen; a set bit makes the frame invalid.";
     public const string ChannelTransform = "How the channels of the subframe are grouped for a channel transform such as mid/side coding, and where in the spectrum each group's transform applies.";
     public const string ChannelGroup = "A group of channels that share a transform, and the scale factor bands the transform applies in.";
@@ -95,7 +95,7 @@ internal static class ProExplain
     public const string StatPostprocessingFrames = "How many frames set the postprocessing bit.";
     public const string StatDynamicRangeFrames = "How many frames carry a dynamic range gain.";
     public const string StatTrimmedFrames = "How many frames state a trim at the start or the end.";
-    public const string StatExtendedHeaders = "How many subframes have an extended header.";
+    public const string StatExtendedHeaders = "How many subframes have an extended header, whose bits are not decoded.";
     public const string StatVectorCounts = "How many subframes state how many coefficients are coded as vectors.";
     public const string StatCodedChannels = "How many channels of subframes send coefficients, and their share of all channels of subframes.";
     public const string StatScaleFactorsSent = "Of the channels of subframes that send coefficients, those whose scale factors are sent in the subframe.";
