@@ -266,7 +266,7 @@
       {
         "severity": "Warning",
         "code": "aiff.sound-data-short",
-        "message": "The Common Chunk states 201 sample frames, but the whole Sound Data Chunk holds 200 bytes of sound data, less than one a frame, which no sample layout allows; the count cannot be right, so the 50 frames of 4 bytes it holds are counted.",
+        "message": "The Common Chunk states 201 sample frames, but the whole Sound Data Chunk holds 200 bytes of sound data, fewer than one byte a sample frame, which no sample layout allows; the count cannot be right, so the 50 sample frames of 4 bytes it holds are counted.",
         "offset": 38,
         "length": 216,
         "path": [
