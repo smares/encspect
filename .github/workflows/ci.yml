@@ -133,7 +133,7 @@ jobs:
           fetch-depth: 2
           # The golden is the real report test_golden_additions.py checks the script against; the conformance
           # lists are what test_sources_plan.py lists the addresses of; the Matroska element table is what
-          # matroska_model.py, which test_alac_model.py imports, reads its schema from; src and the test sources are what test_changes.py checks areas.json against;
+          # matroska_model.py, which test_alac_model.py imports, reads its schema from; src, the test sources and ci.yml are what test_changes.py checks areas.json and the platforms of a manual run against;
           # the six-channel TAK fixture is the file test_tak_sdk_pairs.py walks; the manifests, provenance records and READMEs are what
           # make_fixture_readmes.py --check reads (the file names come from git, the commit before it is what the lists are compared with).
           sparse-checkout: |
@@ -149,6 +149,7 @@ jobs:
             /tests/fixtures/mpeg-audio/channel-mode-change.report.json
             /tests/fixtures/tak/external-format-5.1-mask.tak
             /tests/conformance/
+            /.github/workflows/ci.yml
             /.github/workflows/sources.yml
           sparse-checkout-cone-mode: false
 
