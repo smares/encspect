@@ -6,7 +6,8 @@ using Encspect.Host;
 namespace Encspect.Tests.Formats.Aac;
 
 // A unit of the linear prediction domain core whose previous core is LPD carries no lpc0: the filter its first frame starts from is the one the unit before left, which the start of a stream, a
-// gap or a withheld unit lost. The samples that depend on such a frame are withheld, which includes the half frame and the overlap tail that lag into the next unit.
+// gap or a withheld unit lost. The samples that depend on such a frame are withheld after a gap, which includes the half frame and the overlap tail that lag into the next unit. Where decoding
+// starts with such a frame, ISO/IEC 23003-3 7.13.12's stand-in filter is used: the same samples are written and left out of the measurements.
 public class UsacLpdWithheldTests
 {
     private const int Lines = 1024;
@@ -55,19 +56,58 @@ public class UsacLpdWithheldTests
     }
 
     // usac-lpd-tcx.m4a with the bits of every unit that say "the previous core is LPD, no forward aliasing cancellation data": a stream that starts mid-way. The first unit has no lpc0 and is
-    // withheld, the second holds the first's half frame and tail and is withheld, the third decodes: 2,048 samples withheld as after a gap, none as anything else.
+    // decoded with the stand-in filter; its half frame and tail lag into the second unit, the third rests on nothing unknown: 2,048 samples written and left out of the measurements, no gap.
     [Fact]
-    public void AStreamThatStartsWithoutLpc0WithholdsTheFirstTwoUnits()
+    public void AStreamThatStartsWithoutLpc0WritesTheFirstTwoUnitsAndLeavesThemOutOfTheMeasurements()
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "usac-lpd-tcx.m4a"));
-        Assert.Equal(0, Withheld(data));
+        StreamMeasurements whole = Measurements(data);
+        Assert.Equal(0, whole.WithheldSamples);
         foreach (int at in new[] { 617, 629, 641 })
         {
             Assert.Equal(0, data[at] & 0x18);
             data[at] |= 0x10;
         }
 
-        Assert.Equal(2048, Withheld(data));
+        StreamMeasurements m = Measurements(data);
+        Assert.Equal((2048L, 2048L, 0L), (m.WithheldSamples, m.WithheldByReason.StartUpFilter, m.WithheldByReason.AfterGap));
+        Assert.Equal((2048L, 0, 0L), (m.LeadingWithheldSamples, m.Gaps, m.LostSamples));
+        Assert.Equal(whole.Samples, m.Samples + 2048);
+    }
+
+    // The stand-in (7.13.12) applies where the decoder starts; a reset after a gap does not use it, and the taint of its samples is not one of the start.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheStandInFilterIsOnlyUsedWhereDecodingStarts(bool isAtStart)
+    {
+        var lpd = new UsacLpd(Lines, 48000);
+        uint seed = 0x3039;
+        var output = new float[Lines];
+        var tail = new float[Lines];
+
+        lpd.Decode(Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: false), ref seed, false, tail, false, output, isAtStart);
+        Assert.True(lpd.IsTainted);
+        Assert.Equal(isAtStart, lpd.IsFromStartUp);
+        lpd.Reset();
+        Assert.False(lpd.IsFromStartUp);
+        lpd.Decode(Slot([3, 3, 3, 3], [1024, 0, 0, 0], 0, isFirst: true), ref seed, false, tail, false, output, isAtStart);
+        Assert.False(lpd.IsTainted);
+        Assert.False(lpd.IsFromStartUp);
+    }
+
+    // xaac-lpd-random-access.m4a with 300 bytes in the middle of its media data overwritten: units are lost, and the units after it, which have no lpc0, are withheld after a gap as before, with nothing for the start.
+    [Fact]
+    public void AGapInMidStreamStillWithholdsWhatRestsOnAnUnknownFilter()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-random-access.m4a"));
+        int middle = data.AsSpan().IndexOf("mdat"u8) + 4 + 4096;
+        data.AsSpan(middle, 300).Fill(0xFF);
+
+        StreamMeasurements m = Measurements(data);
+        Assert.Equal(0, m.WithheldByReason.StartUpFilter);
+        Assert.True(m.WithheldByReason.AfterGap >= 2048);
+        Assert.Equal(1, m.Gaps);
     }
 
     // A frame of the frequency domain core goes by between the tainted frame and a unit with its own lpc0: the taint ends with the frame (23003-3 6.2.10.2 and 7.13.3: lpc0 is
@@ -96,30 +136,26 @@ public class UsacLpdWithheldTests
         Assert.False(lpd.Skip(Lines));
     }
 
-    // xaac-lpd-cut-preroll.m4a: the first access unit's audio pre-roll holds copies of the two units before it, the first stating Previous Core 1, and ends with a linear prediction frame: the first unit
-    // depends on state before the pre-roll (7.13.3), so it is withheld as after a gap, and the report says why.
-    [Fact]
-    public void TheFirstUnitAfterAPrerollThatStartsFromAnUnknownFilterIsWithheldWithAFinding()
-    {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-cut-preroll.m4a"));
-        using var stream = new MemoryStream(data);
-        Report report = Analyzer.CreateDefault().Analyze("xaac-lpd-cut-preroll.m4a", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
-        Assert.Equal(2048, Withheld(data, "xaac-lpd-cut-preroll.m4a"));
-        Assert.Contains(report.Findings, f => f.Code == "decode.preroll-state-unknown");
-    }
-
-    // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: the first
-    // unit is written. xaac-switched-cut-preroll-one.m4a ends with the first linear prediction unit alone, so the first unit depends on state before the pre-roll and is withheld, with a finding.
+    // xaac-lpd-cut-preroll.m4a: the first access unit's audio pre-roll holds copies of the two units before it, the first stating Previous Core 1, and ends with a linear prediction frame: decoding
+    // starts with that frame, so the stand-in filter is used, the first unit is written and left out of the measurements, and the report says why.
+    // xaac-switched-cut-preroll.m4a: the pre-roll is a linear prediction unit stating Previous Core 1, a frequency domain unit and a linear prediction unit that starts from its own filter: nothing
+    // is left out. xaac-switched-cut-preroll-one.m4a ends with the first linear prediction unit alone, so the first unit depends on the stand-in.
     [Theory]
+    [InlineData("xaac-lpd-cut-preroll.m4a", 2048, true)]
     [InlineData("xaac-switched-cut-preroll.m4a", 0, false)]
     [InlineData("xaac-switched-cut-preroll-one.m4a", 2048, true)]
-    public void TheFirstUnitAfterAPrerollOfSeveralUnitsIsWithheldWhereItsLastFrameIsTainted(string name, long withheld, bool hasFinding)
+    public void TheFirstUnitAfterAPrerollThatStartsFromAnUnknownFilterIsWrittenAndNotMeasured(string name, long leftOut, bool hasFinding)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
-        using var stream = new MemoryStream(data);
-        Report report = Analyzer.CreateDefault().Analyze(name, stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
-        Assert.Equal(hasFinding, report.Findings.Any(f => f.Code == "decode.preroll-state-unknown"));
-        Assert.Equal(withheld, Withheld(data, name));
+        Report report = Analyze(data, name);
+        StreamMeasurements m = report.Streams.Single().Measurements!;
+        Assert.Equal((leftOut, leftOut, 0), (m.WithheldSamples, m.WithheldByReason.StartUpFilter, m.Gaps));
+        Finding? finding = report.Findings.SingleOrDefault(f => f.Code == "decode.preroll-state-unknown");
+        Assert.Equal(hasFinding, finding is not null);
+        if (finding is not null)
+        {
+            Assert.Contains("written and left out of the measurements (start-up filter)", finding.Message);
+        }
     }
 
     // A pre-roll frame of the frequency domain core hands nothing on: the lagged samples a tainted linear prediction frame leaves it are in its own discarded output (the 32 kbit/s file of the pack:
@@ -145,14 +181,13 @@ public class UsacLpdWithheldTests
         Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-dependent");
     }
 
-    private static long Withheld(byte[] data, string name = "usac-lpd-tcx.m4a")
+    private static Report Analyze(byte[] data, string name)
     {
         using var stream = new MemoryStream(data);
-        Report report = Analyzer.CreateDefault().Analyze(name, stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
-        StreamInfo info = report.Streams.Single();
-        Assert.Equal(info.Measurements!.WithheldSamples, info.Measurements.WithheldByReason.AfterGap);
-        return info.Measurements.WithheldSamples;
+        return Analyzer.CreateDefault().Analyze(name, stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new Encspect.Tests.Decoding.DecoderWorkTests.NullSink(), Measure = new MeasureOptions() } });
     }
+
+    private static StreamMeasurements Measurements(byte[] data) => Analyze(data, "usac.m4a").Streams.Single().Measurements!;
 
     private static int[] Slot(int[] parts, int[] lines, int setOneMode, bool isFirst)
     {
