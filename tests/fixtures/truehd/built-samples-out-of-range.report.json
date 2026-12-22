@@ -1,0 +1,501 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-samples-out-of-range.thd",
+    "root": {
+      "name": "File",
+      "value": "TrueHD",
+      "offset": 0,
+      "length": 3010,
+      "children": [
+        {
+          "name": "Dolby TrueHD",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 3010,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 3010,
+              "children": [
+                {
+                  "name": "Access Units",
+                  "value": 24,
+                  "unit": "units",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Major Syncs",
+                  "value": 3,
+                  "unit": "syncs",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Samples",
+                  "value": 960,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.02,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 48000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "stereo (front left, front right)",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Substreams",
+                  "value": 1,
+                  "unit": "substreams",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Presentations",
+                  "value": "2 channels",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "SignalsAtmos",
+                  "value": false,
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Restart Headers",
+                  "value": 3,
+                  "unit": "headers",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Verified Parity Nibbles",
+                  "value": 24,
+                  "unit": "units",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Verified Major Sync Checksums",
+                  "value": 3,
+                  "unit": "syncs",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Verified Restart Header Checksums",
+                  "value": 3,
+                  "unit": "headers",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Verified Substream Checksums",
+                  "value": 24,
+                  "unit": "substreams",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Stored Lossless Checks",
+                  "value": 2,
+                  "unit": "checks",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Smallest Access Unit",
+                  "value": 102,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Largest Access Unit",
+                  "value": 230,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 1204,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "unknown",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Smallest Run",
+                  "value": 1996,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Largest Run",
+                  "value": 1996,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 1197.6,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 1197.6,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3010
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 3010,
+                  "children": [
+                    {
+                      "name": "1184 to 1215 kbps",
+                      "value": "1 run (100.0%)",
+                      "offset": 0,
+                      "length": 3010
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 24,
+                  "unit": "access units",
+                  "offset": 0,
+                  "length": 3010,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "8 access units (33.3%)",
+                      "offset": 0,
+                      "length": 3010
+                    },
+                    {
+                      "name": "Weighted mix",
+                      "value": "16 access units (66.7%)",
+                      "offset": 0,
+                      "length": 3010
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 3010,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 52,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3010
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 52.3,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3010
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 52,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3010
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "Dolby TrueHD",
+        "codingClass": "lossless",
+        "sampleRate": 48000,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 24,
+        "samples": 960,
+        "duration": 0.02,
+        "averageBitrate": 1204,
+        "isVbr": false,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "major sync CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 3,
+              "checked": 3,
+              "failed": 0
+            },
+            {
+              "name": "unit parity nibble",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 24,
+              "checked": 24,
+              "failed": 0
+            },
+            {
+              "name": "restart header CRC-8",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 3,
+              "checked": 3,
+              "failed": 0
+            },
+            {
+              "name": "substream parity byte",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 24,
+              "checked": 24,
+              "failed": 0
+            },
+            {
+              "name": "substream CRC-8",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 24,
+              "checked": 24,
+              "failed": 0
+            },
+            {
+              "name": "lossless check, substream 0",
+              "covers": "decodedAudio",
+              "coversAllAudio": false,
+              "stored": 2,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "frameRuns": {
+              "firstFrames": [
+                1,
+                17
+              ],
+              "frameCount": 24,
+              "samples": [
+                640,
+                320
+              ]
+            },
+            "x": [
+              0,
+              1996
+            ],
+            "values": [
+              1197.6,
+              1216.8
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              1204
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "frameRuns": {
+              "firstFrames": [
+                1,
+                17
+              ],
+              "frameCount": 24,
+              "samples": [
+                640,
+                320
+              ]
+            },
+            "x": [
+              0,
+              1996
+            ],
+            "values": [
+              52,
+              52.8
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              52.3
+            ]
+          },
+          {
+            "name": "Highest Predictor Order",
+            "unit": "order",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              0,
+              1996
+            ],
+            "values": [
+              8,
+              8
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "access unit",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 8
+              },
+              {
+                "name": "Left/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Side/right stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Weighted mix",
+                "count": 16
+              }
+            ],
+            "total": 24,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "weights": [
+              [
+                8,
+                3
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

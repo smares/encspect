@@ -18,7 +18,9 @@ import pathlib
 import struct
 import sys
 
+import monkeys_audio_legacy as legacy_encoder
 import monkeys_audio_model as m
+import monkeys_audio_old as old_encoder
 import monkeys_audio_signal as sig
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -225,6 +227,43 @@ damaged_24 = list(loud_frames)
 damaged_24[1] = flip(loud_frames[1], 3)
 add("24-bit-frame-crc-changed", rebuild(LOUD24, LOUD24_A, damaged_24, blocks_per_frame=8000, final_blocks=8000))
 
+# --- samples beyond the bit depth, which the predictors' values can state and no encoder writes (docs/formats/monkeys-audio.md, "Decoding"). The CRC is over the
+# bytes the SDK writes for the values: the low bytes, but for a negative 24-bit value of a mono or stereo file the SDK sets bit 23 (Prepare.cpp). The decoder writes the
+# value of those bytes (the lead, 2026-12-22).
+def out_of_range(version, bits, has_crc=True):
+    high = 1 << (bits - 1)
+    samples = [list(frame) for frame in sig.samples("music", 44100, 2, 3000, bits)]
+    for i, value in enumerate([high - 1, high, high + 5, -high, -high - 1, -high - 7]):
+        samples[1000 + i][0] = value
+        samples[1500 + i][1] = value
+    written = bytearray()
+    for frame in samples:
+        for value in frame:
+            t = ((value + 0x800000) | 0x800000) if bits == 24 and value < 0 else value
+            written += (t & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
+    if version < 3930:
+        data = old_encoder.encode(samples, version, 2000, 2, bits, 44100, bytes(written), flags=32, has_crc=has_crc)[0]
+    else:
+        data = legacy_encoder.encode(samples, version, 2000, 2, bits, 44100, bytes(written), flags=32)[0]
+    return data, bytes(written)
+
+
+OUT_OF_RANGE = [("samples-out-of-range", 3980, 24), ("samples-out-of-range-16", 3980, 16), ("old-3860-samples-out-of-range", 3860, 16),
+                ("old-3910-samples-out-of-range-24", 3910, 24), ("old-3850-samples-out-of-range-checksum", 3850, 16)]
+OUT_OF_RANGE_PCM = {}
+DESCRIPTIONS = {}
+for name, version, bits in OUT_OF_RANGE:
+    data, OUT_OF_RANGE_PCM[name] = out_of_range(version, bits, has_crc=not name.endswith("checksum"))
+    add(name, data)
+    checksum = "old 30-bit checksum, which is over the values themselves" if name.endswith("checksum") else "frame CRC, over the bytes the SDK writes"
+    written_as = ("what the SDK writes, their low 24 bits with bit 23 set where the value is negative, since the frame CRC covers those bytes" if bits == 24
+                  else f"their low {bits} bits, sign-extended")
+    DESCRIPTIONS[name] = (f"A stereo {bits}-bit file of version {version / 1000:.2f} whose two channels each hold four values beyond the depth, which no encoder writes: a "
+                          f"decoder writes {written_as}. Its {checksum}, holds.")
+    if version >= 3930 and bits == 16:
+        # The SDK stops at a value of a 16-bit pair that does not fit (Prepare.cpp), so there are no bytes of its own for the CRC to cover.
+        DESCRIPTIONS[name] = DESCRIPTIONS[name].replace("over the bytes the SDK writes, holds.", "over the low bytes of the values, holds; the Monkey's Audio SDK stops at such a value of a 16-bit pair and does not decode the frame.")
+
 
 # What each case must give: the findings of the analysis (codes), what decoding does (status, frames whose CRC was compared, frames whose CRC differs,
 # samples written, the findings it adds), and the figures of the verification the rule of docs/design/decoders.md makes of them. The defaults are those of
@@ -304,8 +343,21 @@ OLD = {
     "old-3910-residual-bit-flipped": (True, ("decoded", 0, 0, 0, [("decode.frame-invalid", 1)]), False, []),
     "old-3910-last-frame-cut": (True, ("decoded", 0, 0, 0, [("decode.frame-invalid", 1)]), False, ["monkeys-audio.frame-cut"]),
 }
-PCM = {"mono": MONO_PCM, "chunks": STEREO_PCM, "loud24": LOUD24_PCM, "masked": MASKED_PCM}
-TOTAL = {"mono": FULL, "chunks": 24000, "loud24": 32000, "masked": 8000}
+for name, version, _bits in OUT_OF_RANGE:
+    found = [("monkeys-audio.sample-out-of-range", 8)]
+    if version < 3930:
+        OLD[name] = (not name.endswith("checksum"), ("decoded", 1, 0, 3000, found), True, [])
+    else:
+        # The SDK's decoder stops at a sample of a 16-bit pair that does not fit.
+        EXPECT[name] = {"decode": ("decoded", 1, 0, 3000, found), "pcm": name, "prefix": True, **({"mac": False} if _bits == 16 else {})}
+# Damaged files whose frames decode to values beyond the depth, which are counted (monkeys-audio.sample-out-of-range): the counts are what the analyzer gives, as
+# the model decodes no damaged frame.
+for name, count in (("old-version-3850", 11721), ("old-version-3820-crc", 14963), ("old-version-3800", 11721)):
+    crc, (status, checked, failed, written, found), mac, extra = OLD[name]
+    OLD[name] = (crc, (status, checked, failed, written, [*found, ("monkeys-audio.sample-out-of-range", count)]), mac, extra)
+EXPECT["audio-byte-flipped"]["decode"] = ("decoded", 2, 0, 86272, ["decode.frame-invalid", ("monkeys-audio.sample-out-of-range", 2485)])
+PCM = {**OUT_OF_RANGE_PCM, "mono": MONO_PCM, "chunks": STEREO_PCM, "loud24": LOUD24_PCM, "masked": MASKED_PCM}
+TOTAL = {**{name: 3000 for name in OUT_OF_RANGE_PCM}, "mono": FULL, "chunks": 24000, "loud24": 32000, "masked": 8000}
 
 
 def prefix_md5(kind, samples):
@@ -324,7 +376,7 @@ def manifest_of(name, data):
     a = m.parse(data)
     status, checked, failed, samples, found = case["decode"]
     decode = {"status": status, "checked": checked, "failed": failed, "samples": samples, "pcm_samples": samples,
-              "findings": [{"code": c, "count": 1} for c in found]}
+              "findings": [{"code": c, "count": n} for c, n in (item if isinstance(item, tuple) else (item, 1) for item in found)]}
     # The audio is a prefix of the signal whenever decoding stopped at a frame boundary after whole frames.
     total = TOTAL[kind]
     written = case.get("written", samples)
@@ -366,6 +418,9 @@ def main():
     for name, (data, _expect) in CASES.items():
         (OUT / f"built-{name}.ape").write_bytes(data)
         manifest = old_manifest(name, data) if name in OLD else manifest_of(name, data)
+        if name in DESCRIPTIONS:
+            manifest["description"] = DESCRIPTIONS[name]
+            manifest["decoded_pcm_md5"] = hashlib.md5(OUT_OF_RANGE_PCM[name]).hexdigest()
         (OUT / f"built-{name}.expected.json").write_text(m.dump(manifest), encoding="utf-8")
     print(f"Wrote {len(CASES)} fixtures to {OUT}")
 

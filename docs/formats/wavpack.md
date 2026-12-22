@@ -103,6 +103,11 @@ The parsers state the class. WavPack lossless is lossless coding; a hybrid file 
 - The decoder (`Encspect.Formats.WavPack.Decoding`, ID `wavpack`) runs when the front end asks for it: `--verify` on the command line, "Decode Audio" in the detail window (which also measures the audio). The tree is the same either way.
 - It decodes lossless and hybrid streams (integers of 1 to 32 bits, floats, up to the channels a stream may have) and DSD (stored, fast and high modes). The syntax of the sub-blocks is read by the parser's code (`BlockContents`); the decoder adds the entropy decoding, the decorrelation passes, joint stereo, the shift and the sent, zero, one and duplicate bits, the restoring of floats, and the checksums.
 - A hybrid file is decoded to the lossy audio the main file holds where no `.wvc` is beside it or the host is given none; with a `.wvc` that belongs it is decoded to the lossless audio (see the pair above).
+- **Samples outside the bytes per sample.** The words of a lossless block, of a hybrid one decoded with its correction file and of a lossless version 1 to 3 stream are not limited to the sample width; no encoder writes one outside it.
+  - As for [FLAC](flac.md#decoding), such a sample is written as its low bits, sign-extended. One `wavpack.sample-out-of-range` warning per stream counts the samples and points at the block of the first (for versions 1 to 3, which have no blocks, at the bitstream).
+  - The block CRC and the version 1 to 3 CRCs are over the words before the shift, and the MD5 over their low bytes, so the confinement changes none of them.
+  - A lossy block is clipped to the sample width, as libwavpack does: that is its reconstruction, and nothing is reported.
+  - Fixtures: `built-samples-out-of-range`, `-16` and `legacy/built-legacy-samples-out-of-range`.
 - Four checksums are declared and tallied:
 
 | Checksum | Covers | Counts as covering all of the audio when |

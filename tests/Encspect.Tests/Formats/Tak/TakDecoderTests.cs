@@ -602,15 +602,18 @@ public class TakDecoderTests
     }
 
     [Fact]
-    public void ASampleOutsideTheRangeOfTheDepthIsAFrameThatCannotBeDecoded()
+    public void ASampleOutsideTheRangeOfTheDepthIsWrittenAsItsLowBitsAndReported()
     {
         int[][] samples = [[0, 1, 2, 300, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]];
         byte[] file = Encoder.File(samples, new Encoder.Settings { Bits = 8, WastedBits = 0 }, 1);
 
-        (Report report, _) = Decode(file);
+        (Report report, CollectingSink sink) = Decode(file);
 
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.frame-invalid");
-        Assert.Contains("outside the 8-bit range", finding.Message);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "tak.sample-out-of-range");
+        Assert.Equal(1, finding.Count);
+        Assert.Contains("outside the 8 bits per sample that the stream info states; the first is at sample position 3 of channel 1", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(300 - 256, sink.Channels[0][3]);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "decode.frame-invalid");
     }
 
     [Fact]

@@ -6,15 +6,15 @@ ALAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_alac_fixtures.py`, `make_external_alac_fixtures.py`.
 
-- Fixtures: 107.
-- With a manifest: 105, of which without a description: 35.
+- Fixtures: 110.
+- With a manifest: 108, of which without a description: 35.
 - Without a manifest: 2.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (70)
+## Hand-built (73)
 
 - [`built-bit-depth-12.m4a`](built-bit-depth-12.m4a): MP4; hand-built.
   - A cookie of 12-bit audio, which Apple's encoder does not write; the frames are written to that width and read to their end.
@@ -133,6 +133,15 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-rate-zero.m4a`](built-sample-rate-zero.m4a): MP4; hand-built.
   - A cookie that states a sample rate of 0 Hz; the container states 44,100.
   - Alongside: [manifest](built-sample-rate-zero.expected.json), [report](built-sample-rate-zero.report.json), [decode golden](built-sample-rate-zero.decode.json), [measurements](built-sample-rate-zero.measure.json).
+- [`built-samples-out-of-range.m4a`](built-samples-out-of-range.m4a): MP4; hand-built.
+  - A 24-bit channel pair with one byte shifted out of every sample and no mixing, whose two channels each hold four samples beyond the depth (the pair element's channels have one bit more): a decoder writes their low 24 bits, as Apple's writes 3 bytes.
+  - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json), [measurements](built-samples-out-of-range.measure.json).
+- [`built-samples-out-of-range-16.m4a`](built-samples-out-of-range-16.m4a): MP4; hand-built.
+  - A 16-bit channel pair coded as a weighted mix, whose two channels each hold four samples beyond the depth.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json), [measurements](built-samples-out-of-range-16.measure.json).
+- [`built-samples-out-of-range-20.m4a`](built-samples-out-of-range-20.m4a): MP4; hand-built.
+  - A 20-bit channel pair with no mixing, whose two channels each hold four samples beyond the depth.
+  - Alongside: [manifest](built-samples-out-of-range-20.expected.json), [report](built-samples-out-of-range-20.report.json), [decode golden](built-samples-out-of-range-20.decode.json), [measurements](built-samples-out-of-range-20.measure.json).
 - [`built-seven-one-16.m4a`](built-seven-one-16.m4a): MP4; hand-built.
   - 7.1 audio (center, left center, right center, left, right, left surround, right surround, LFE): SCE, CPE, CPE, CPE and SCE.
   - Alongside: [manifest](built-seven-one-16.expected.json), [report](built-seven-one-16.report.json), [decode golden](built-seven-one-16.decode.json), [measurements](built-seven-one-16.measure.json).

@@ -1,4 +1,6 @@
 using Encspect.Core;
+using Encspect.Formats.Flac;
+using Encspect.Formats.MpegAudio;
 using Encspect.Host;
 
 namespace Encspect.Tests.Host;
@@ -166,5 +168,18 @@ public class DetectionTiesTests
                 words[position / 32] |= mask;
             }
         }
+    }
+
+    // A native FLAC file with STREAMINFO sniffs as class 100, above the 90 of the MPEG frame chain its verbatim samples spell out.
+    [Fact]
+    public void AFlacFileWhoseSamplesSpellMpegFramesIsFlac()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "flac", "built-mpeg-frames-in-verbatim.flac"));
+        Assert.Equal(100, Sniff(new FlacParser(), data).Class);
+        Assert.InRange(Sniff(new MpegAudioParser(), data).Class, 1, 99);
+
+        using var stream = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze("built-mpeg-frames-in-verbatim.flac", stream);
+        Assert.Equal("FLAC", report.Streams.Single().Codec);
     }
 }

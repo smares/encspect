@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 242.
-- With a manifest: 242, of which without a description: 173.
+- Fixtures: 243.
+- With a manifest: 243, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (62)
+## Hand-built (63)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -130,6 +130,9 @@ Back to the [index of the folders](../README.md).
 - [`built-metadata-truncated.flac`](built-metadata-truncated.flac): FLAC; hand-built.
   - A block states 1,000 bytes and the file ends after 20.
   - Alongside: [manifest](built-metadata-truncated.expected.json), [report](built-metadata-truncated.report.json), [decode golden](built-metadata-truncated.decode.json).
+- [`built-mpeg-frames-in-verbatim.flac`](built-mpeg-frames-in-verbatim.flac): FLAC; hand-built.
+  - A mono 16-bit frame coded verbatim whose samples are, byte for byte, a chain of valid MPEG-1 Layer III frame headers: the file starts with fLaC and STREAMINFO, so it is FLAC.
+  - Alongside: [manifest](built-mpeg-frames-in-verbatim.expected.json), [report](built-mpeg-frames-in-verbatim.report.json), [decode golden](built-mpeg-frames-in-verbatim.decode.json).
 - [`built-no-marker.flac`](built-no-marker.flac): FLAC; hand-built.
   - A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.
   - Alongside: [manifest](built-no-marker.expected.json), [report](built-no-marker.report.json), [decode golden](built-no-marker.decode.json).
