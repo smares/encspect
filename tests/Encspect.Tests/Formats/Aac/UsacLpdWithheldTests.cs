@@ -125,6 +125,39 @@ public class UsacLpdWithheldTests
         return (at, BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(stsz + 12 + (4 * unit))));
     }
 
+    // The synthesis takes the stand-in too: the first frame's filter before it (of one transform frame of 1,024 lines, whose envelope gains come from it) is the linear prediction filter of
+    // lpc0 = (mean vector of Table 151 + LPC4) / 2, built here from the line spectral frequencies (A(z) = (P(z) + Q(z)) / 2, 6,400 Hz = pi), apart from the decoder.
+    [Fact]
+    public void TheSynthesisStartsFromTheStandInFilter()
+    {
+        UsacLpd lpd = Decoded(mod: 3, setOneMode: 0);
+        ReadOnlySpan<float> lsf = lpd.LineSpectralFrequencies;
+        var p = new double[18];
+        var q = new double[18];
+        p[0] = p[1] = 1;
+        (q[0], q[1]) = (1, -1);
+        for (int i = 0; i < 16; i += 2)
+        {
+            Multiply(p, 0.5 * (MeanLsf[i] + lsf[(4 * 16) + i]));
+            Multiply(q, 0.5 * (MeanLsf[i + 1] + lsf[(4 * 16) + i + 1]));
+        }
+
+        ReadOnlySpan<float> a = lpd.FilterBefore;
+        for (int i = 0; i <= 16; i++)
+        {
+            Assert.Equal(0.5 * (p[i] + q[i]), a[i], 2);
+        }
+
+        static void Multiply(double[] polynomial, double frequency)
+        {
+            double b = -2 * Math.Cos(Math.PI * frequency / 6400);
+            for (int i = polynomial.Length - 1; i > 0; i--)
+            {
+                polynomial[i] += (b * polynomial[i - 1]) + (i > 1 ? polynomial[i - 2] : 0);
+            }
+        }
+    }
+
     // The stand-in (7.13.12) applies where the decoder starts; a reset after a gap does not use it, and the taint of its samples is not one of the start.
     [Theory]
     [InlineData(true)]
