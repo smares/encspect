@@ -95,7 +95,10 @@ internal static class Summary
                     long stated = frames;
                     // A Sound Data Chunk that is whole and holds less than half the frames the Common Chunk states contradicts it (two whole fields disagree, as 65 channels over
                     // the data of a 2-channel file do), so the stream keeps the stated count and is not decoded; a cut chunk, or one that lacks only some frames, is counted at what it holds.
-                    bool isContradiction = !sound.IsCut && held * 2 < stated;
+                    // Fewer bytes than stated frames is the exception (the lead, 2026-12-22): no layout has a frame below one byte, so the count is the wrong field whatever the layout says,
+                    // and the frames the chunk holds are counted and decoded.
+                    bool isCountWrong = !sound.IsCut && !isOffsetPastEnd && dataBytes < stated;
+                    bool isContradiction = !sound.IsCut && !isCountWrong && held * 2 < stated;
                     if (isContradiction)
                     {
                         refusal = isOffsetPastEnd
@@ -112,7 +115,9 @@ internal static class Summary
                     {
                         s.Findings.Add(Severity.Warning, "aiff.sound-data-short", sound.Node, _ => isContradiction
                             ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the Sound Data Chunk is whole and holds room for {held}, less than half; the two contradict each other, so the stream is reported at the stated count and is not decoded."
-                            : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
+                            : isCountWrong
+                                ? $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")}, but the whole Sound Data Chunk holds {Counts.Of(dataBytes, "byte", "bytes")} of sound data, fewer than one byte a sample frame, which no sample layout allows; the count cannot be right, so the {Counts.Of(held, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")} it holds are counted."
+                                : $"The Common Chunk states {Counts.Of(stated, "sample frame", "sample frames")} of {Counts.Of(frameBytes.Value, "byte", "bytes")}, but the sound data holds room for {held}; the frames it holds are counted.");
                     }
                 }
                 else if (!sound.IsSizeUnknown && sound.BlockSize == 0 && dataBytes - needed >= frameBytes.Value)

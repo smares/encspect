@@ -286,7 +286,7 @@ jobs:
 
       # The x64 platforms ship a second CLI for processors with AVX2 (Haswell, 2013, and later; AMD Excavator and Zen): the same code compiled
       # for x86-64-v3, which the default build (x86-64-v2: Intel Core since Nehalem (2008), AMD since Bulldozer (2011) and Jaguar (2013); not Phenom II, Athlon II, Bobcat or Atom before Silvermont) cannot use. It gets the same checks. On a pull
-      # request only linux-x64 builds it, to keep the time down; main, the nightly run and the release build it on every x64 platform.
+      # request only linux-x64 builds it, to keep the time down; the nightly run and the release build it on every x64 platform.
       - name: Publish the NativeAOT CLI for x86-64-v3
         if: endsWith(matrix.rid, '-x64') && (matrix.rid == 'linux-x64' || github.event_name != 'pull_request')
         run: dotnet publish src/Encspect.Cli --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true -p:IlcInstructionSet=x86-64-v3 --output publish/${{ matrix.rid }}-v3
