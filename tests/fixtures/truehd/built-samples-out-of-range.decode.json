@@ -1,0 +1,53 @@
+{
+  "verification": {
+    "decoding": "Decoded",
+    "decodedSamples": 960,
+    "isVerified": true,
+    "checksums": [
+      {
+        "name": "major sync CRC-16",
+        "stored": 3,
+        "checked": 3,
+        "failed": 0
+      },
+      {
+        "name": "unit parity nibble",
+        "stored": 24,
+        "checked": 24,
+        "failed": 0
+      },
+      {
+        "name": "restart header CRC-8",
+        "stored": 3,
+        "checked": 3,
+        "failed": 0
+      },
+      {
+        "name": "substream parity byte",
+        "stored": 24,
+        "checked": 24,
+        "failed": 0
+      },
+      {
+        "name": "substream CRC-8",
+        "stored": 24,
+        "checked": 24,
+        "failed": 0
+      },
+      {
+        "name": "lossless check, substream 0",
+        "stored": 2,
+        "checked": 2,
+        "failed": 0
+      }
+    ]
+  },
+  "findings": [
+    {
+      "code": "truehd.sample-out-of-range",
+      "severity": "Warning",
+      "count": 101,
+      "message": "101 decoded samples outside the 24 bits per sample that the samples are written in; the first is at sample position 45 of channel 1, in the access unit this finding points to. The decoder writes their low 24 bits, sign-extended."
+    }
+  ]
+}

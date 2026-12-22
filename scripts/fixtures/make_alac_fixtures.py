@@ -259,6 +259,30 @@ def build():
     case("mka-cookie-five-one", "A Matroska file of 5.1 audio whose CodecPrivate holds the config and the channel layout info (48 bytes), as Apple's encoder writes it.", five[0], m.cookie(6, rate=48000), 6, 16, 48000,
          10000, container="mka", data=five[1])
 
+    # Samples beyond the bit depth: a pair element's channels have a bit more than the depth, so a stream can state them (docs/formats/alac.md, "Decoding").
+    def sext(value, bits):
+        return ((value + (1 << (bits - 1))) & ((1 << bits) - 1)) - (1 << (bits - 1))
+
+    def out_of_range(name, description, bits, **common):
+        count = 2000
+        high = 1 << (bits - 1)
+        data = [[0] * count, [0] * count]
+        for i in range(count):
+            data[0][i] = (i % 50) * 3
+            data[1][i] = -(i % 70) * 2
+        # Both ends of the range in each channel: beyond it by a little, and the values just inside.
+        for i, value in enumerate([high - 1, high, high + 5, -high, -high - 1, -high - 7]):
+            data[0][1000 + i] = value
+            data[1][1500 + i] = value
+        packet = m.frame(data, bits, 4096, options={0: {"parameters": STEREO, **common}})
+        wanted = [[sext(v, bits) for v in plane] for plane in data]
+        case(name, description, [packet], m.cookie(2, bit_depth=bits, rate=48000, max_frame_bytes=len(packet)), 2, bits, 48000, count, data=wanted, decoders=("ffmpeg",) if bits == 20 else ("ffmpeg", "alacconvert"))
+        CASES[name]["extra"]["decode_findings"] = ["alac.sample-out-of-range"]
+
+    out_of_range("samples-out-of-range", "A 24-bit channel pair with one byte shifted out of every sample and no mixing, whose two channels each hold four samples beyond the depth (the pair element's channels have one bit more): a decoder writes their low 24 bits, as Apple's writes 3 bytes.", 24, mix_res=0, shifted=1)
+    out_of_range("samples-out-of-range-16", "A 16-bit channel pair coded as a weighted mix, whose two channels each hold four samples beyond the depth.", 16, mix_res=1)
+    out_of_range("samples-out-of-range-20", "A 20-bit channel pair with no mixing, whose two channels each hold four samples beyond the depth.", 20, mix_res=0)
+
     # --- Damaged streams
     packets, cookie, data = stereo_base()
     count = 10000

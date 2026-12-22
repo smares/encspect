@@ -270,7 +270,12 @@
    ]
   }
  },
- "decode_findings": [],
+ "decode_findings": [
+  {
+   "code": "wavpack.sample-out-of-range",
+   "count": 21944
+  }
+ ],
  "regions": [
   {
    "name": "WavPack",
