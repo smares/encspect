@@ -1528,13 +1528,6 @@
                       ]
                     },
                     {
-                      "name": "SBR Delay",
-                      "value": 962,
-                      "unit": "samples",
-                      "offset": 5462,
-                      "length": 9411
-                    },
-                    {
                       "name": "Statistics",
                       "kind": "Statistics",
                       "offset": 5462,
@@ -2225,6 +2218,13 @@
                             {
                               "name": "HasHeaderChanges",
                               "value": false,
+                              "offset": 5462,
+                              "length": 9411
+                            },
+                            {
+                              "name": "SBR Delay",
+                              "value": 962,
+                              "unit": "samples",
                               "offset": 5462,
                               "length": 9411
                             }

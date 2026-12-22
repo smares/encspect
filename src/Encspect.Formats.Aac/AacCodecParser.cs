@@ -234,17 +234,12 @@ public sealed class AacCodecParser : ICodecParser
         CodingNodes? nodes = null;
         if (log.Blocks is { } read)
         {
-            nodes = CodingStatistics.Add(statistics, read, (name, value, description, topic) => Cover(name, value, description, topic: topic));
+            nodes = CodingStatistics.Add(statistics, read, config, (name, value, description, topic) => Cover(name, value, description, topic: topic));
         }
 
         if (config is { IsUsac: true } && log.Blocks is null)
         {
             statistics.Add(Cover("Independent Access Units", NodeValue.Integer(log.Independent, "access units", "access unit"), Explain.IndependentUnits, topic: Topics.Usac));
-        }
-
-        if (config is not null && log.Blocks?.SbrDelay(config) is { } delay)
-        {
-            leading.Add(Cover("SBR Delay", delay.Value, delay.Description, topic: Topics.Sbr));
         }
 
         if (!encrypted)

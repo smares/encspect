@@ -162,7 +162,9 @@
   {
    "scope": "node",
    "parent": [
-    "ADTS"
+    "ADTS",
+    "Statistics",
+    "SBR"
    ],
    "name": "SBR Delay",
    "goldens": [
@@ -225,7 +227,9 @@
     "MP4",
     "mdat",
     "Track 1 Samples",
-    "AAC"
+    "AAC",
+    "Statistics",
+    "SBR"
    ],
    "name": "SBR Delay",
    "goldens": [
@@ -317,7 +321,9 @@
    "parent": [
     "Matroska",
     "Track 1 Frames",
-    "AAC"
+    "AAC",
+    "Statistics",
+    "SBR"
    ],
    "name": "SBR Delay",
    "goldens": [

@@ -128,7 +128,7 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
 
 ## SBR delay
 
-A stream with SBR states **SBR Delay**: the samples by which SBR's filter banks delay the output against the core decoder's, per channel at the output rate.
+A stream with SBR states **SBR Delay** among its SBR statistics, where mp3PRO states its own: the samples by which SBR's filter banks delay the output against the core decoder's, per channel at the output rate.
 
 | Decoder operation mode | SBR Delay | Source |
 |---|---|---|

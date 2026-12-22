@@ -249,7 +249,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](pce.expected.json), [report](pce.report.json), [decode golden](pce.decode.json).
 - [`ps-headerless.aac`](ps-headerless.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.
-  - Alongside: [manifest](ps-headerless.expected.json).
+  - Alongside: [manifest](ps-headerless.expected.json), [report](ps-headerless.report.json), [decode golden](ps-headerless.decode.json).
 - [`ps-in-multichannel-sce.aac`](ps-in-multichannel-sce.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz with channel configuration 3 (a single channel element and a channel pair element), each followed by SBR data, and the single channel element's carrying the parametric stereo extension's ID: parametric stereo applies to a core of one channel only (ISO/IEC 14496-3 1.5.2.3), so the stream is HE-AAC with three channels and the ID is reported.
   - Alongside: [manifest](ps-in-multichannel-sce.expected.json), [report](ps-in-multichannel-sce.report.json), [decode golden](ps-in-multichannel-sce.decode.json).

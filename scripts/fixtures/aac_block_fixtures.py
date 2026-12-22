@@ -626,7 +626,7 @@ def ps_headerless_adts():
     """Parametric stereo data without a header in a stream that has sent none, as after a cut, in the first four access units: what follows its first bit is not read as another extension."""
     blocks = sbr_units(4, "mono", ps="headerless", gain=135) + sbr_units(8, "mono", ps="wide", gain=135)
     data, rows = concat(adts_frames(blocks, rate=22050, channels=1))
-    fields = {"ADTS/SBR Delay": "962 samples", "ADTS/Statistics/SBR/Parametric Stereo": share(12, 12, "access unit")}
+    fields = {"ADTS/Statistics/SBR/SBR Delay": "962 samples", "ADTS/Statistics/SBR/Parametric Stereo": share(12, 12, "access unit")}
     return "ps-headerless.aac", data, manifest(
         "ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. "
         "The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.", data, rows,
@@ -691,7 +691,7 @@ def sbr_enhancements_adts():
                               second=channel(M.ONLY_LONG, 1, [[(9, 4), (1, 16)]], seed=i + 1, rate=22050))
         blocks.append(block)
     data, rows = concat(adts_frames(blocks, rate=22050, channels=2))
-    fields = {"ADTS/SBR Delay": "3010 samples", **sbr_fields("ADTS", 12, 3, False)}
+    fields = {"ADTS/Statistics/SBR/SBR Delay": "3010 samples", **sbr_fields("ADTS", 12, 3, False)}
     return "sbr-enhancements.aac", data, manifest(
         "ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR "
         "Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.", data, rows,

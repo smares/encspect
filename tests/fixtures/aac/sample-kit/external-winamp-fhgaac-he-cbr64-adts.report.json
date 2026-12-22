@@ -19,13 +19,6 @@
           "length": 82517,
           "children": [
             {
-              "name": "SBR Delay",
-              "value": 962,
-              "unit": "samples",
-              "offset": 0,
-              "length": 82517
-            },
-            {
               "name": "Statistics",
               "kind": "Statistics",
               "offset": 0,
@@ -776,6 +769,13 @@
                     {
                       "name": "HasHeaderChanges",
                       "value": false,
+                      "offset": 0,
+                      "length": 82517
+                    },
+                    {
+                      "name": "SBR Delay",
+                      "value": 962,
+                      "unit": "samples",
                       "offset": 0,
                       "length": 82517
                     }
@@ -140947,7 +140947,7 @@
         "length": 378,
         "path": [
           0,
-          2
+          1
         ],
         "count": 1
       }

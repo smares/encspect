@@ -1596,13 +1596,6 @@
                       "length": 20,
                       "children": [
                         {
-                          "name": "SBR Delay",
-                          "value": 32,
-                          "unit": "samples",
-                          "offset": 692,
-                          "length": 20
-                        },
-                        {
                           "name": "Statistics",
                           "kind": "Statistics",
                           "offset": 692,
@@ -1725,6 +1718,21 @@
                               "unit": "elements",
                               "offset": 692,
                               "length": 20
+                            },
+                            {
+                              "name": "SBR",
+                              "value": "0 access units (0.0%)",
+                              "offset": 692,
+                              "length": 20,
+                              "children": [
+                                {
+                                  "name": "SBR Delay",
+                                  "value": 32,
+                                  "unit": "samples",
+                                  "offset": 692,
+                                  "length": 20
+                                }
+                              ]
                             }
                           ]
                         },
@@ -2605,7 +2613,7 @@
           2,
           3,
           0,
-          2,
+          1,
           0,
           0,
           1

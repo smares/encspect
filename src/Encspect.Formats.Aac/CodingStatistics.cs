@@ -14,7 +14,7 @@ internal static partial class CodingStatistics
     private static readonly string[] MidSideMasks = ["None (0)", "Per Band (1)", "All Bands (2)", "Reserved (3)"];
 
     // cover makes a node over the stream's bytes with a value, description and topic.
-    public static CodingNodes Add(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover)
+    public static CodingNodes Add(Node statistics, BlockLog log, AacConfig? config, Func<string, NodeValue?, string, string?, Node> cover)
     {
         if (log.Setup.IsUsac)
         {
@@ -282,6 +282,13 @@ internal static partial class CodingStatistics
                 sbr.Add(cover("Amplitude Resolution", header.AmpRes == 0 ? "1.5 dB" : "3 dB", Explain.StatSbrAmpRes, null));
                 sbr.Add(cover("HasHeaderChanges", NodeValue.Boolean(tally.SbrHeaderChanged), Explain.StatSbrChanges, null));
             }
+        }
+
+        // Under the SBR node, as mp3PRO's is; a stream whose configuration signals SBR but whose blocks hold none still has the delay, as its output is upsampled by the same filter banks.
+        if (config is not null && log.SbrDelay(config) is { } delay)
+        {
+            Node owner = sbrNode ?? statistics.Add(cover("SBR", Share(0, tally.Blocks, "access unit"), Explain.StatSbr, Topics.Sbr));
+            owner.Add(cover("SBR Delay", delay.Value, delay.Description, Topics.Sbr));
         }
 
         if (tally.Elements[6] > 0)
