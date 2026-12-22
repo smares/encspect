@@ -1,0 +1,450 @@
+{
+ "source": "the electronic insert of ISO/IEC 11172-4:1995, bought from ISO: private, fetched from the private repository and never committed",
+ "private_folder": "mirrors/specs/iso-11172-4-1995/insert",
+ "streams": [
+  {
+   "name": "fl1",
+   "layer": "I",
+   "sample_rate": 32000,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer1/fl1.mpg",
+    "size": 70560,
+    "sha256": "baf5639da4848f2ca76fb7776cc091c24363091461dd1603da939f491376275a"
+   },
+   "reference": {
+    "file": "layer1/fl1.pcm",
+    "size": 589824,
+    "sha256": "3c10a9e076e0734a85d8be94d0bb11eacbab91fb093913dcfbe8597b11aeb2e3"
+   }
+  },
+  {
+   "name": "fl2",
+   "layer": "I",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer1/fl2.mpg",
+    "size": 51200,
+    "sha256": "f945ce7a4ef0a5c445de1edbeacb5e77247c876d3fd6c683b600dcce58ca0232"
+   },
+   "reference": {
+    "file": "layer1/fl2.pcm",
+    "size": 589824,
+    "sha256": "f2506e8d9428245a5b582fbeb1d487d045eeec80dcfdec6ff4f4b9e216232d01"
+   }
+  },
+  {
+   "name": "fl3",
+   "layer": "I",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer1/fl3.mpg",
+    "size": 47040,
+    "sha256": "a8f440ecdc67e20acc8d26f172758708cca38afe3b024521b16b4b814cc49487"
+   },
+   "reference": {
+    "file": "layer1/fl3.pcm",
+    "size": 589824,
+    "sha256": "7f5ea76119d3025f6c99338ef5f65a8e948b82afd8114e875e68d9e5e74beb04"
+   }
+  },
+  {
+   "name": "fl4",
+   "layer": "I",
+   "sample_rate": 32000,
+   "channels": 1,
+   "frames": 49,
+   "findings": [],
+   "stream": {
+    "file": "layer1/fl4.mpg",
+    "size": 5880,
+    "sha256": "42f4a272cb5fde144f57d85210240ce41e14bb5d26ebe9252a54bdec40cbb79d"
+   },
+   "reference": {
+    "file": "layer1/fl4.pcm",
+    "size": 294912,
+    "sha256": "b2412cc672194d67100b52a27eb17aaded5a9c4a055e086239fc28f00c37f98b"
+   }
+  },
+  {
+   "name": "fl5",
+   "layer": "I",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 49,
+   "findings": [],
+   "stream": {
+    "file": "layer1/fl5.mpg",
+    "size": 54880,
+    "sha256": "718a40a2bfe6b5e1ab3298dcfb8a4ab4d523186e17c540310c4f7d6e5ecb296d"
+   },
+   "reference": {
+    "file": "layer1/fl5.pcm",
+    "size": 589824,
+    "sha256": "81ef3964b86c59a49a6279e1dc56ea30548b21e6ba1ac7c8fc67e8bdc68f278c"
+   }
+  },
+  {
+   "name": "fl6",
+   "layer": "I",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 49,
+   "findings": [],
+   "stream": {
+    "file": "layer1/fl6.mpg",
+    "size": 51202,
+    "sha256": "fef9639feda2c8f19f040a4e5d221726c646b8ea67d4d58e14cf024bc1c0deae"
+   },
+   "reference": {
+    "file": "layer1/fl6.pcm",
+    "size": 589824,
+    "sha256": "df9c8bb926eb6d032e02bcd3e98237631d62b08570aa25833aa66d3e60fe818d"
+   }
+  },
+  {
+   "name": "fl7",
+   "layer": "I",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 63,
+   "findings": [],
+   "stream": {
+    "file": "layer1/fl7.mpg",
+    "size": 65830,
+    "sha256": "a97c7ae9425cdcceebfddb56cf1b404f346e10e41797e00ab9e8d46ffaae8259"
+   },
+   "reference": {
+    "file": "layer1/fl7.pcm",
+    "size": 589824,
+    "sha256": "a6ff79c0cf9dc1d57a24e316067fbd04dea8c17aff78c23088da2b7cc106c408"
+   }
+  },
+  {
+   "name": "fl8",
+   "layer": "I",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 49,
+   "findings": [],
+   "stream": {
+    "file": "layer1/fl8.mpg",
+    "size": 51200,
+    "sha256": "fa30e71dc7dae9072dc26e4dbc35176a1e8ad868864ac1eb500f7696c2746760"
+   },
+   "reference": {
+    "file": "layer1/fl8.pcm",
+    "size": 589824,
+    "sha256": "b4f119680f8c37ab2c27901f663ecf1857d9801123389e27d2bbedf244c0e981"
+   }
+  },
+  {
+   "name": "fl10",
+   "layer": "II",
+   "sample_rate": 32000,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer2/fl10.mpg",
+    "size": 169344,
+    "sha256": "fd5e5344cedf7f9c5230d61c707513572f5d993222fad061646309de77c7e4c8"
+   },
+   "reference": {
+    "file": "layer2/fl10.pcm",
+    "size": 1179648,
+    "sha256": "ca3bbb8df85beb7f8de1cda5e59b78ed658ca18ba55af26bf8979875497d06b0"
+   }
+  },
+  {
+   "name": "fl11",
+   "layer": "II",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer2/fl11.mpg",
+    "size": 122880,
+    "sha256": "4e285c1d028e4cf3bc56e6e5236636ed8c192f0fc3e4c42c89b67716c6dea8b6"
+   },
+   "reference": {
+    "file": "layer2/fl11.pcm",
+    "size": 1179648,
+    "sha256": "28ff2005af733436e80508601a79ec26e8a42364a954b6a4ce987a9cd3caaecc"
+   }
+  },
+  {
+   "name": "fl12",
+   "layer": "II",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 49,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer2/fl12.mpg",
+    "size": 112896,
+    "sha256": "6b74b1f85d407cb386bccec84debc2377b571f8a2fb5e35702844bce60e73fc4"
+   },
+   "reference": {
+    "file": "layer2/fl12.pcm",
+    "size": 1179648,
+    "sha256": "e052e71b31d464b57393660bd67efb92975587916b40e8badecbe42332e74772"
+   }
+  },
+  {
+   "name": "fl13",
+   "layer": "II",
+   "sample_rate": 32000,
+   "channels": 1,
+   "frames": 49,
+   "findings": [],
+   "stream": {
+    "file": "layer2/fl13.mpg",
+    "size": 28224,
+    "sha256": "84adfc901c78253aaa74e70945355e526fbd8183a4b44c94e8c8e0aa86151f3c"
+   },
+   "reference": {
+    "file": "layer2/fl13.pcm",
+    "size": 589824,
+    "sha256": "b8e86f524f205d56b280df714e2bd13170d9f5a5d0ce4f941ef0fcbaf7e89c89"
+   }
+  },
+  {
+   "name": "fl14",
+   "layer": "II",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 16,
+   "findings": [],
+   "stream": {
+    "file": "layer2/fl14.mpg",
+    "size": 73728,
+    "sha256": "a1b94a89f763f5f5eb4bdb84025c94c70bdce6ede1ebe1888d80ce8a70a8f39f"
+   },
+   "reference": {
+    "file": "layer2/fl14.pcm",
+    "size": 589824,
+    "sha256": "d0f2bd149e1a978eaae216b8e92077a9be515fc23463123b675c6904f7e8496a"
+   }
+  },
+  {
+   "name": "fl15",
+   "layer": "II",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 16,
+   "findings": [],
+   "stream": {
+    "file": "layer2/fl15.mpg",
+    "size": 73728,
+    "sha256": "a3a0be87327f060953ad035ed099d05c369d69885fc8562d5e74baa66deeb403"
+   },
+   "reference": {
+    "file": "layer2/fl15.pcm",
+    "size": 589824,
+    "sha256": "9aeb896ca69a4e30a65fb469aff9750a893e3727ea664c6447de93b246f84d20"
+   }
+  },
+  {
+   "name": "fl16",
+   "layer": "II",
+   "sample_rate": 48000,
+   "channels": 2,
+   "frames": 63,
+   "findings": [],
+   "stream": {
+    "file": "layer2/fl16.mpg",
+    "size": 193536,
+    "sha256": "5f9a2254b60e9587098facc4199116963edf872540434f7860193854bb7f1381"
+   },
+   "reference": {
+    "file": "layer2/fl16.pcm",
+    "size": 1474560,
+    "sha256": "41f976554496ac819bd92bf567ab3af8695e026371883d3a4d2b57b8a56083e2"
+   }
+  },
+  {
+   "name": "compl",
+   "layer": "III",
+   "sample_rate": 48000,
+   "channels": 1,
+   "frames": 216,
+   "findings": [
+    "mpeg-audio.frame-truncated"
+   ],
+   "stream": {
+    "file": "layer3/compl.bit",
+    "size": 41495,
+    "sha256": "3b93f3675821a5af4826abcff7097fa2e42efcc46154e02c992995f7e31dbc8e"
+   },
+   "reference": {
+    "file": "layer3/compl.hex",
+    "size": 1990656,
+    "sha256": "5f87397e7c7a976da90b63e97abd75c6b9394efa1093be29b1718e4374e1b9ff"
+   }
+  },
+  {
+   "name": "he_32khz",
+   "layer": "III",
+   "sample_rate": 32000,
+   "channels": 1,
+   "frames": 150,
+   "findings": [],
+   "stream": {
+    "file": "layer3/he_32khz.bit",
+    "size": 95760,
+    "sha256": "965065cdcac3f45a61a9f54b4f94d59d0334f4b5cb74840a5aec7d405e2e050f"
+   }
+  },
+  {
+   "name": "he_44khz",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 1,
+   "frames": 410,
+   "findings": [
+    "mpeg-audio.main-data-begin-exceeds-buffer"
+   ],
+   "stream": {
+    "file": "layer3/he_44khz.bit",
+    "size": 166661,
+    "sha256": "a64212281a8896d90e00f06c9b21f2c8f21ef9cb7367cae692a92ea421984441"
+   }
+  },
+  {
+   "name": "he_48khz",
+   "layer": "III",
+   "sample_rate": 48000,
+   "channels": 1,
+   "frames": 150,
+   "findings": [],
+   "stream": {
+    "file": "layer3/he_48khz.bit",
+    "size": 63840,
+    "sha256": "dd0383075710570648b8961f3cd0ce692f07a679b265fc4997e50883b3958299"
+   }
+  },
+  {
+   "name": "he_free",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 68,
+   "findings": [
+    "mpeg-audio.free-format"
+   ],
+   "stream": {
+    "file": "layer3/he_free.bit",
+    "size": 26645,
+    "sha256": "b55afc2a21492c4b3035d423f36fe87560ef34f65eb997da60af9b01f300362c"
+   }
+  },
+  {
+   "name": "he_mode",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 1,
+   "frames": 128,
+   "findings": [
+    "mpeg-audio.channel-mode-changed"
+   ],
+   "stream": {
+    "file": "layer3/he_mode.bit",
+    "size": 53498,
+    "sha256": "fb90396d9bb13311be35284d061e19196830d213d823e05297b18172c88d90ce"
+   }
+  },
+  {
+   "name": "hecommon",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 30,
+   "findings": [
+    "mpeg-audio.emphasis-reserved"
+   ],
+   "stream": {
+    "file": "layer3/hecommon.bit",
+    "size": 12538,
+    "sha256": "21999b77716aeba047c7f55c2c1ce17b54c780b6dc007912f251b7ea189676ef"
+   }
+  },
+  {
+   "name": "si",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 1,
+   "frames": 118,
+   "findings": [],
+   "stream": {
+    "file": "layer3/si.bit",
+    "size": 24659,
+    "sha256": "4f3382de1d9265013d42249ff108023d4a90ecf3c0136489d199243a90a5d0f9"
+   }
+  },
+  {
+   "name": "si_block",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 1,
+   "frames": 64,
+   "findings": [],
+   "stream": {
+    "file": "layer3/si_block.bit",
+    "size": 13374,
+    "sha256": "1d12956840638bf6b81164fc510c3e8269eeb038a51dc4548469e21a71e52b69"
+   }
+  },
+  {
+   "name": "si_huff",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 1,
+   "frames": 75,
+   "findings": [],
+   "stream": {
+    "file": "layer3/si_huff.bit",
+    "size": 15673,
+    "sha256": "fda6d8a7d4e1df3cb17d3560b57013ef98abbf9c60d940455c2e3ebf63eae0ef"
+   }
+  },
+  {
+   "name": "sin1k0db",
+   "layer": "III",
+   "sample_rate": 44100,
+   "channels": 2,
+   "frames": 317,
+   "findings": [
+    "mpeg-audio.frame-truncated",
+    "mpeg-audio.leading-junk",
+    "mpeg-audio.main-data-before-stream"
+   ],
+   "stream": {
+    "file": "layer3/sin1k0db.bit",
+    "size": 133120,
+    "sha256": "64775e23c29aa84e27f68777460f88e0717af2ed64e732d287a20c5a92c9fa3e"
+   }
+  }
+ ]
+}
