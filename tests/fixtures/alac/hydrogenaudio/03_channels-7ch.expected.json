@@ -1,0 +1,1617 @@
+{
+ "description": "Seven channels in the ALAC 6.1 layout.",
+ "container": "mp4",
+ "length": 220917,
+ "cookie": {
+  "length": 24,
+  "format_atom": null,
+  "config_atom": null,
+  "layout": null,
+  "terminator": null,
+  "extra": 0,
+  "config_at": 0,
+  "complete": true,
+  "frame_length": 4096,
+  "version": 0,
+  "bit_depth": 16,
+  "pb": 40,
+  "mb": 10,
+  "kb": 14,
+  "channels": 7,
+  "max_run": 255,
+  "max_frame_bytes": 55143,
+  "average_bitrate": 3524352,
+  "rate": 48000
+ },
+ "frames": [
+  {
+   "offset": 645,
+   "size": 41709,
+   "status": "ok",
+   "samples": 4096,
+   "walked": 41709,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 47247,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1020,
+        -468,
+        -289,
+        238,
+        230,
+        -168,
+        -196,
+        64
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 47247
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 47247,
+     "end": 139481,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        982,
+        -334,
+        -367,
+        88,
+        258,
+        67,
+        -177,
+        -198
+       ],
+       "zero_runs": 0,
+       "long_codes": 2,
+       "residual_end": 91439
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        990,
+        -365,
+        -325,
+        76,
+        248,
+        60,
+        -150,
+        -213
+       ],
+       "zero_runs": 0,
+       "long_codes": 3,
+       "residual_end": 139481
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 139481,
+     "end": 236948,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1200,
+        -910,
+        30,
+        440,
+        -184,
+        -315,
+        186,
+        207
+       ],
+       "zero_runs": 0,
+       "long_codes": 2,
+       "residual_end": 186322
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1214,
+        -962,
+        117,
+        355,
+        -138,
+        -319,
+        175,
+        214
+       ],
+       "zero_runs": 0,
+       "long_codes": 4,
+       "residual_end": 236948
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 236948,
+     "end": 286106,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1235,
+        -1046,
+        225,
+        415,
+        -464,
+        -146,
+        498,
+        -184
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 286106
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 286106,
+     "end": 333667,
+     "instance": 2,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1149,
+        -728,
+        -190,
+        384,
+        145,
+        -321,
+        -227,
+        444
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 333667
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 333667,
+     "end": 333670
+    }
+   ]
+  },
+  {
+   "offset": 42354,
+   "size": 41687,
+   "status": "ok",
+   "samples": 4096,
+   "walked": 41687,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 47101,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1017,
+        -464,
+        -282,
+        221,
+        229,
+        -131,
+        -247,
+        94
+       ],
+       "zero_runs": 0,
+       "long_codes": 2,
+       "residual_end": 47101
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 47101,
+     "end": 139357,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        975,
+        -324,
+        -360,
+        75,
+        245,
+        103,
+        -195,
+        -202
+       ],
+       "zero_runs": 0,
+       "long_codes": 5,
+       "residual_end": 91349
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        979,
+        -331,
+        -357,
+        70,
+        268,
+        73,
+        -192,
+        -183
+       ],
+       "zero_runs": 0,
+       "long_codes": 3,
+       "residual_end": 139357
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 139357,
+     "end": 236704,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1213,
+        -957,
+        100,
+        389,
+        -178,
+        -292,
+        168,
+        208
+       ],
+       "zero_runs": 0,
+       "long_codes": 2,
+       "residual_end": 186158
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1203,
+        -929,
+        71,
+        396,
+        -178,
+        -273,
+        126,
+        249
+       ],
+       "zero_runs": 0,
+       "long_codes": 2,
+       "residual_end": 236704
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 236704,
+     "end": 285760,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1260,
+        -1125,
+        341,
+        307,
+        -397,
+        -169,
+        507,
+        -196
+       ],
+       "zero_runs": 0,
+       "long_codes": 3,
+       "residual_end": 285760
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 285760,
+     "end": 333490,
+     "instance": 2,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1145,
+        -722,
+        -190,
+        375,
+        157,
+        -332,
+        -216,
+        433
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 333490
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 333490,
+     "end": 333493
+    }
+   ]
+  },
+  {
+   "offset": 84041,
+   "size": 55143,
+   "status": "ok",
+   "samples": 4096,
+   "walked": 55143,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 59466,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        108,
+        105,
+        66,
+        40,
+        72,
+        45,
+        14,
+        34
+       ],
+       "zero_runs": 0,
+       "long_codes": 3,
+       "residual_end": 59466
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 59466,
+     "end": 187642,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        79,
+        87,
+        47,
+        68,
+        62,
+        59,
+        37,
+        52
+       ],
+       "zero_runs": 0,
+       "long_codes": 125,
+       "residual_end": 117462
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        67,
+        61,
+        69,
+        60,
+        76,
+        49,
+        55,
+        34
+       ],
+       "zero_runs": 0,
+       "long_codes": 1079,
+       "residual_end": 187642
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 187642,
+     "end": 320074,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        138,
+        112,
+        86,
+        48,
+        37,
+        32,
+        32,
+        -2
+       ],
+       "zero_runs": 0,
+       "long_codes": 221,
+       "residual_end": 248309
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        153,
+        93,
+        105,
+        49,
+        38,
+        3,
+        44,
+        1
+       ],
+       "zero_runs": 0,
+       "long_codes": 1114,
+       "residual_end": 320074
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 320074,
+     "end": 381020,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        168,
+        114,
+        64,
+        57,
+        24,
+        19,
+        14,
+        9
+       ],
+       "zero_runs": 0,
+       "long_codes": 5,
+       "residual_end": 381020
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 381020,
+     "end": 441136,
+     "instance": 2,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        113,
+        103,
+        96,
+        61,
+        54,
+        22,
+        12,
+        12
+       ],
+       "zero_runs": 0,
+       "long_codes": 5,
+       "residual_end": 441136
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 441136,
+     "end": 441139
+    }
+   ]
+  },
+  {
+   "offset": 139184,
+   "size": 35368,
+   "status": "ok",
+   "samples": 4096,
+   "walked": 35368,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 39042,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        89,
+        107,
+        111,
+        30,
+        50,
+        30,
+        37,
+        27
+       ],
+       "zero_runs": 1,
+       "long_codes": 2,
+       "residual_end": 39042
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 39042,
+     "end": 120382,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        69,
+        87,
+        76,
+        34,
+        48,
+        37,
+        40,
+        66
+       ],
+       "zero_runs": 1,
+       "long_codes": 15,
+       "residual_end": 75969
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        97,
+        76,
+        65,
+        68,
+        30,
+        66,
+        38,
+        45
+       ],
+       "zero_runs": 1,
+       "long_codes": 586,
+       "residual_end": 120382
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 120382,
+     "end": 204550,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        141,
+        85,
+        122,
+        86,
+        10,
+        18,
+        9,
+        22
+       ],
+       "zero_runs": 1,
+       "long_codes": 49,
+       "residual_end": 158949
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        140,
+        87,
+        65,
+        79,
+        65,
+        29,
+        20,
+        24
+       ],
+       "zero_runs": 1,
+       "long_codes": 597,
+       "residual_end": 204550
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 204550,
+     "end": 243899,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        168,
+        143,
+        95,
+        4,
+        4,
+        11,
+        35,
+        -1
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 243899
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 243899,
+     "end": 282941,
+     "instance": 2,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        132,
+        70,
+        70,
+        73,
+        47,
+        24,
+        35,
+        27
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 282941
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 282941,
+     "end": 282944
+    }
+   ]
+  },
+  {
+   "offset": 174552,
+   "size": 30339,
+   "status": "ok",
+   "samples": 4096,
+   "walked": 30339,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 33980,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1040,
+        -500,
+        -289,
+        257,
+        217,
+        -134,
+        -284,
+        166
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 33980
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 33980,
+     "end": 100573,
+     "instance": 0,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        967,
+        -310,
+        -354,
+        50,
+        260,
+        94,
+        -169,
+        -236
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 65522
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        985,
+        -352,
+        -354,
+        129,
+        187,
+        106,
+        -178,
+        -195
+       ],
+       "zero_runs": 1,
+       "long_codes": 1,
+       "residual_end": 100573
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 100573,
+     "end": 171810,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1206,
+        -938,
+        81,
+        383,
+        -132,
+        -364,
+        234,
+        171
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 134533
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1215,
+        -980,
+        157,
+        331,
+        -165,
+        -252,
+        116,
+        234
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 171810
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 171810,
+     "end": 207862,
+     "instance": 1,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1260,
+        -1111,
+        280,
+        402,
+        -461,
+        -171,
+        565,
+        -261
+       ],
+       "zero_runs": 1,
+       "long_codes": 3,
+       "residual_end": 207862
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 207862,
+     "end": 242708,
+     "instance": 2,
+     "partial": false,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 4096,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1121,
+        -704,
+        -148,
+        331,
+        149,
+        -316,
+        -167,
+        340
+       ],
+       "zero_runs": 1,
+       "long_codes": 4,
+       "residual_end": 242708
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 242708,
+     "end": 242711
+    }
+   ]
+  },
+  {
+   "offset": 204891,
+   "size": 16026,
+   "status": "ok",
+   "samples": 3520,
+   "walked": 16026,
+   "channels": 7,
+   "element_count": 6,
+   "elements": [
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 0,
+     "end": 17704,
+     "instance": 0,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 3520,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1025,
+        -455,
+        -338,
+        268,
+        245,
+        -163,
+        -276,
+        164
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 17704
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 17704,
+     "end": 51654,
+     "instance": 0,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 3520,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        990,
+        -364,
+        -344,
+        124,
+        195,
+        79,
+        -136,
+        -226
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 33302
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        994,
+        -368,
+        -343,
+        112,
+        229,
+        43,
+        -122,
+        -227
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 51654
+      }
+     ]
+    },
+    {
+     "tag": 1,
+     "name": "channel pair",
+     "start": 51654,
+     "end": 90171,
+     "instance": 1,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 3520,
+     "mix_bits": 2,
+     "mix_res": 2,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1209,
+        -931,
+        54,
+        411,
+        -146,
+        -358,
+        223,
+        189
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 69379
+      },
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1190,
+        -906,
+        78,
+        352,
+        -136,
+        -272,
+        86,
+        284
+       ],
+       "zero_runs": 0,
+       "long_codes": 4,
+       "residual_end": 90171
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 90171,
+     "end": 109855,
+     "instance": 1,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 3520,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1239,
+        -1065,
+        267,
+        362,
+        -420,
+        -168,
+        504,
+        -186
+       ],
+       "zero_runs": 0,
+       "long_codes": 1,
+       "residual_end": 109855
+      }
+     ]
+    },
+    {
+     "tag": 0,
+     "name": "single channel",
+     "start": 109855,
+     "end": 128199,
+     "instance": 2,
+     "partial": true,
+     "shifted": 0,
+     "uncompressed": false,
+     "samples": 3520,
+     "mix_bits": 0,
+     "mix_res": 0,
+     "reserved_zero": true,
+     "channels": [
+      {
+       "type": 0,
+       "shift": 9,
+       "weight": 4,
+       "order": 8,
+       "coefficients": [
+        1136,
+        -663,
+        -298,
+        435,
+        216,
+        -455,
+        -139,
+        430
+       ],
+       "zero_runs": 0,
+       "long_codes": 5,
+       "residual_end": 128199
+      }
+     ]
+    },
+    {
+     "tag": 7,
+     "name": "end",
+     "start": 128199,
+     "end": 128202
+    }
+   ]
+  }
+ ],
+ "frame_count": 6,
+ "statistics": {
+  "frames": 6,
+  "partial_frames": 1,
+  "uncompressed_frames": 0,
+  "unreadable_frames": 0,
+  "elements": [
+   18,
+   12,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6
+  ],
+  "compressed": 30,
+  "uncompressed": 0,
+  "pairs": 12,
+  "pair_codings": [
+   0,
+   0,
+   0,
+   12,
+   0
+  ],
+  "channels": 42,
+  "types": [
+   42,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "orders": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   42,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "shifts": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   42,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "weights": [
+   0,
+   0,
+   0,
+   0,
+   42,
+   0,
+   0,
+   0
+  ],
+  "bytes_shifted": [
+   30,
+   0,
+   0
+  ],
+  "zero_runs": 14,
+  "long_codes": 3873,
+  "fill_bytes": 0,
+  "data_stream_bytes": 0
+ },
+ "findings": [],
+ "stream_infos": [
+  {
+   "codec": "Apple Lossless",
+   "sample_rate": 48000,
+   "channels": 7,
+   "samples": 24000,
+   "duration": 0.5,
+   "bits_per_sample": 16,
+   "average_bitrate": 3524.352,
+   "is_vbr": true,
+   "layout": [],
+   "units": 6,
+   "pair_codes": [
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "element_codes": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": []
+  }
+ }
+}
