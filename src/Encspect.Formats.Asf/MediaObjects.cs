@@ -42,6 +42,20 @@ public sealed partial class AsfParser
         uint previousNumber = 0;
         bool hasPrevious = false;
 
+        // A media object number that skips forward means media objects the file does not hold: a loss before this object.
+        void CheckNumber(uint next, int numberType)
+        {
+            if (hasPrevious && SkipsAhead(previousNumber, next, NumberWidth(numberType)))
+            {
+                findings?.Add(Severity.Warning, "asf.object-missing", streamNumber, anchor, n =>
+                    $"{(n == 1 ? "A media object number of stream" : $"{n} media object numbers of stream")} {streamNumber} {(n == 1 ? "skips" : "skip")} ahead, so media objects are missing from the file; {(n == 1 ? "the object" : "the objects")} after the gap {(n == 1 ? "is" : "are")} handed to the codec's parser flagged as following a loss.");
+                followsGap = true;
+            }
+
+            previousNumber = next;
+            hasPrevious = true;
+        }
+
         while (position < end)
         {
             reader.CancellationToken.ThrowIfCancellationRequested();
@@ -82,11 +96,18 @@ public sealed partial class AsfParser
                     continue;
                 }
 
+                int numberType = (packet.PropertyFlags >> 4) & 3;
                 if (payload.IsCompressed)
                 {
+                    uint subNumber = payload.ObjectNumber;
                     foreach (MappedBytes sub in SubPayloads(buffer, position, payload))
                     {
-                        yield return sub;
+                        CheckNumber(subNumber, numberType);
+                        yield return followsGap ? new MappedBytes(sub.Data, sub.FileStart) { FollowsGap = true } : sub;
+                        followsGap = false;
+
+                        // Each sub-payload's number is one more than the one before it (section 5.2.3.2), within the field's width.
+                        subNumber = (subNumber + 1) & (uint.MaxValue >> (32 - (8 * Math.Max(1, NumberWidth(numberType)))));
                     }
 
                     continue;
@@ -120,16 +141,7 @@ public sealed partial class AsfParser
                         continue;
                     }
 
-                    // A media object number that skips forward means media objects the file does not hold: a loss before this object.
-                    if (hasPrevious && payload.ObjectNumber > previousNumber + 1)
-                    {
-                        findings?.Add(Severity.Warning, "asf.object-missing", streamNumber, anchor, n =>
-                            $"{(n == 1 ? "A media object number of stream" : $"{n} media object numbers of stream")} {streamNumber} {(n == 1 ? "skips" : "skip")} ahead, so media objects are missing from the file; {(n == 1 ? "the object" : "the objects")} after the gap {(n == 1 ? "is" : "are")} handed to the codec's parser flagged as following a loss.");
-                        followsGap = true;
-                    }
-
-                    previousNumber = payload.ObjectNumber;
-                    hasPrevious = true;
+                    CheckNumber(payload.ObjectNumber, numberType);
 
                     // A loss that happens while the object is open belongs to the next one.
                     objectGap = followsGap;
@@ -203,6 +215,28 @@ public sealed partial class AsfParser
     private static string Handed(int count, bool hasBytes) => hasBytes
         ? $"{(count == 1 ? "Its bytes are" : "Their bytes are")} handed to the codec's parser as they are, flagged cut."
         : $"{(count == 1 ? "None of its bytes arrived" : "None of their bytes arrived")}, so nothing is handed over.";
+
+    // The width in bytes of a Media Object Number Length Type (section 5.2.2); 0 is no number.
+    private static int NumberWidth(int lengthType) => lengthType == 3 ? 4 : lengthType;
+
+    // Whether next leaves out a number after previous. The field wraps at its width, so a smaller number also skips ahead where the step forward to it, across the wrap, is less than
+    // half the field's range; further than that it reads as a step back, as after a restart of the numbering.
+    private static bool SkipsAhead(uint previous, uint next, int width)
+    {
+        if (width == 0)
+        {
+            return false;
+        }
+
+        if (next >= previous)
+        {
+            return next - previous > 1;
+        }
+
+        long range = 1L << (8 * width);
+        long step = next + range - previous;
+        return step > 1 && step < range / 2;
+    }
 
     // The sub-payloads of a compressed payload: a length byte and that many bytes each.
     private static IEnumerable<MappedBytes> SubPayloads(byte[] packet, long packetOffset, PayloadView payload)
