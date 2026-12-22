@@ -226,6 +226,8 @@ public class WmaLosslessDecoderTests
 
         public IFrameDecoder Decoder { get; }
 
+        public List<(string Code, string Message, int Count)> Findings { get; } = [];
+
         public int[] Record { get; set; } = [];
 
         public Direct()
@@ -237,7 +239,7 @@ public class WmaLosslessDecoderTests
             LosslessParameters parameters = LosslessParameters.Create(format, codec);
             var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 16, Shared = parameters };
             var sink = new Marking(this);
-            var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => sink, _ => { }, () => new SampleBuffers(Record, [], 1, Record.Length),
+            var context = new DecodeContext(setup, CancellationToken.None, (_, code, message, _, count) => Findings.Add((code, message, count)), _ => sink, _ => { }, () => new SampleBuffers(Record, [], 1, Record.Length),
                 (first, length, _) => Withheld.Add((first, length)), (first, length, _) => LeftOut.Add((first, length)));
             Decoder = new WmaLosslessDecoder().Open(context);
         }
@@ -275,6 +277,24 @@ public class WmaLosslessDecoderTests
         record.AddRange([half, half, 3, LosslessRecordWriter.RawFlag | LosslessRecordWriter.SeekableFlag, 0, 0, 1, 8, 0, 1, 8, 0, 0, 1, 0]);
         record.AddRange(Enumerable.Repeat(7, half * 2));
         return [.. record];
+    }
+
+    // Samples beyond the depth, here from two zero low bits (10,000 times 4), are limited to the range of 16 bits, as Microsoft's decoder does, and reported once.
+    [Fact]
+    public void SamplesOutsideTheDepthAreLimitedToItsRangeAndReported()
+    {
+        int[] record = RawFrame(10000);
+        record[6] = 2;
+        var direct = new Direct { Record = record };
+
+        Assert.Equal(Direct.F, direct.Decode(0));
+        direct.Decoder.Finish(new DecodeEnd(true, 0));
+
+        Assert.Equal(short.MaxValue, direct.Written[^1].Sample);
+        (string code, string message, int count) = Assert.Single(direct.Findings);
+        Assert.Equal("wma.sample-out-of-range", code);
+        Assert.Equal(2 * Direct.F, count);
+        Assert.Contains("outside the 16 bits per sample that the stream's header states; the first is at sample position 0 of channel 1", message, StringComparison.Ordinal);
     }
 
     // A frame of raw samples needs no state, so after a gap it is written whole where it starts in a packet whose seekable bit is set (where Microsoft's decoder restarts),
@@ -374,6 +394,7 @@ public class WmaLosslessDecoderTests
         Assert.Equal(5 * 2048, stream.Verification!.DecodedSamples);
         Assert.Equal(5 * 2048, sink.Samples);
         Assert.Equal(channels, sink.Channels);
-        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || f.Code.StartsWith("wma.", StringComparison.Ordinal) || f.Code is "parse.failed");
+        // The stream's residuals are arbitrary, so its samples can leave the depth.
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal) || (f.Code.StartsWith("wma.", StringComparison.Ordinal) && f.Code != "wma.sample-out-of-range") || f.Code is "parse.failed");
     }
 }

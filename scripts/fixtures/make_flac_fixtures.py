@@ -389,6 +389,18 @@ def out_of_range():
          "(20 bits hold 524,287); 20 bits are no whole number of bytes, so the MD5 hashes each sample sign-extended to 3 bytes, which is the confined sample.", of(frames, [a[0] + left, a[1] + right], rate, bits), flac_test=False)
 
 
+def mpeg_like():
+    """A stream whose verbatim samples are a chain of valid MPEG Layer III frame headers: the bytes of each frame of 417 (MPEG-1, 128 kbps, 44.1 kHz, stereo, zero side information and data)
+    are the big-endian samples."""
+    rate, bits, block = 44100, 16, 4096
+    frame = bytes([0xFF, 0xFB, 0x90, 0x00]) + bytes(413)
+    raw = (frame * (block * 2 // len(frame))).ljust(block * 2, b"\0")
+    samples = [int.from_bytes(raw[i:i + 2], "big", signed=True) for i in range(0, len(raw), 2)]
+    frames = [writer_frame(0, block, rate, bits, 0, [samples], [{"kind": "verbatim"}])]
+    case("mpeg-frames-in-verbatim", "A mono 16-bit frame coded verbatim whose samples are, byte for byte, a chain of valid MPEG-1 Layer III frame headers: the file starts with fLaC and STREAMINFO, so it is FLAC.",
+         stream_of([], frames, rate, 1, bits, block, bytes.fromhex(md5_of(bits, [samples])), block, block), flac_test=True)
+
+
 def faults():
     """Frames whose headers read and whose subframes cannot be read, each in its own way, between intact frames."""
     rate, bits, block = 44100, 16, 256
@@ -552,6 +564,7 @@ def build():
     corners()
     faults()
     out_of_range()
+    mpeg_like()
     metadata()
     return CASES
 

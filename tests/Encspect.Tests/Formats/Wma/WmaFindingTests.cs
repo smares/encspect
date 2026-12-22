@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Wma;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
 
@@ -98,6 +99,25 @@ public class WmaFindingTests
         ["wma.voice-superframe-padding"] = () => VoiceRun(s => SetBits(s.Objects[1], 11, 11, 330)),
         ["wma.voice-unfinished"] = () => VoiceRun(s => s.Objects = s.Objects.Take(1).ToList()),
     };
+
+    // The codes only decoding raises, each with a fixture that raises it: here an overwritten frame whose samples leave the depth.
+    private static readonly Dictionary<string, string> DecodeRuns = new()
+    {
+        ["wma.sample-out-of-range"] = "asf/derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf",
+    };
+
+    public static TheoryData<string> DecodeCodes => [.. DecodeRuns.Keys];
+
+    [Theory]
+    [MemberData(nameof(DecodeCodes))]
+    public void ADecodeFindingIsRaisedByItsFixture(string code)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, DecodeRuns[code]));
+        var sink = new PcmHashingSink();
+        Report report = Analyzer.CreateDefault().Analyze("fixture.asf", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = sink.Declare } });
+
+        Assert.Contains(report.Findings, f => f.Code == code && f.Path is not null);
+    }
 
     public static TheoryData<string> VoiceCodes => [.. VoiceRuns.Keys.Order(StringComparer.Ordinal)];
 

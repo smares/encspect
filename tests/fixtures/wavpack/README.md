@@ -6,15 +6,15 @@ WavPack.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wavpack_fixtures.py`, `make_external_wavpack_fixtures.py`, `wavpack_decode.py`.
 
-- Fixtures: 201.
-- With a manifest: 192, of which without a description: 101.
+- Fixtures: 203.
+- With a manifest: 194, of which without a description: 101.
 - Without a manifest: 9.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`legacy`](legacy/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (89)
+## Hand-built (91)
 
 - [`built-ape-and-id3v1.wv`](built-ape-and-id3v1.wv): WavPack; hand-built.
   - An ID3v1 tag after the APEv2 tag.
@@ -226,6 +226,12 @@ Back to the [index of the folders](../README.md).
 - [`built-sample-rate-zero-custom.wv`](built-sample-rate-zero-custom.wv): WavPack; hand-built.
   - The sample rate sub-block of a file of 12,345 Hz set to 0, so the flags' index 15 leaves libwavpack the 44100 Hz it takes then.
   - Alongside: [manifest](built-sample-rate-zero-custom.expected.json), [report](built-sample-rate-zero-custom.report.json), [decode golden](built-sample-rate-zero-custom.decode.json).
+- [`built-samples-out-of-range.wv`](built-samples-out-of-range.wv): WavPack; hand-built.
+  - A lossless 24-bit stereo file with a left shift of 2 set in every block's flags, which no encoder writes: the loud words leave 24 bits. A decoder writes their low 24 bits, sign-extended, which the MD5 block is of.
+  - Alongside: [manifest](built-samples-out-of-range.expected.json), [report](built-samples-out-of-range.report.json), [decode golden](built-samples-out-of-range.decode.json).
+- [`built-samples-out-of-range-16.wv`](built-samples-out-of-range-16.wv): WavPack; hand-built.
+  - A lossless 16-bit stereo file with a left shift of 2 set in every block's flags, which no encoder writes: the loud words leave 16 bits. A decoder writes their low 16 bits, sign-extended, which the MD5 block is of.
+  - Alongside: [manifest](built-samples-out-of-range-16.expected.json), [report](built-samples-out-of-range-16.report.json), [decode golden](built-samples-out-of-range-16.decode.json).
 - [`built-seek-tag-between-blocks.wv`](built-seek-tag-between-blocks.wv): WavPack; hand-built.
   - Stray bytes and a block after an ID3v2.4 tag whose SEEK frame points at a second ID3v2 tag, then the other blocks: the stream declares no end, so it is read up to the second tag and the bytes after it are not read.
   - Alongside: [manifest](built-seek-tag-between-blocks.expected.json), [report](built-seek-tag-between-blocks.report.json), [decode golden](built-seek-tag-between-blocks.decode.json).

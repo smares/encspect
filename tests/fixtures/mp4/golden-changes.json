@@ -1,18 +1,41 @@
 {
  "goldens": [
-  "tests/fixtures/mp4/sbr-960-crc-failed.decode.json"
+  "tests/fixtures/mp4/explicit-sbr-implicit-ps.decode.json",
+  "tests/fixtures/mp4/implicit-ps.decode.json",
+  "tests/fixtures/mp4/ps-34-bands.decode.json",
+  "tests/fixtures/mp4/ps-960.decode.json",
+  "tests/fixtures/mp4/ps-downsampled.decode.json",
+  "tests/fixtures/mp4/ps-mixed-bands.decode.json",
+  "tests/fixtures/mp4/ps-phase-10-bands.decode.json",
+  "tests/fixtures/mp4/ps-phase-20-bands.decode.json",
+  "tests/fixtures/mp4/ps-phase-34-bands.decode.json",
+  "tests/fixtures/mp4/ps-phase-high-core.decode.json",
+  "tests/fixtures/mp4/ps-phase-overrun.decode.json",
+  "tests/fixtures/mp4/ps-phase-tones.decode.json",
+  "tests/fixtures/mp4/ps-phase-without-intensity.decode.json"
  ],
  "changed": [
   {
    "scope": "decode",
    "fields": [
-    "lostSamples",
-    "withheldSamples",
-    "withheldReasons",
-    "checksumFailed",
-    "gaps"
+    "pcmSha256"
    ],
-   "reason": "HE-AAC output after a gap or a failed SBR checksum is withheld until each channel's envelope and noise floor values are coded across frequency again, plus the first frame after it and two more (docs/design/lossy-decoders.md)"
+   "goldens": [
+    "tests/fixtures/mp4/explicit-sbr-implicit-ps.decode.json",
+    "tests/fixtures/mp4/implicit-ps.decode.json",
+    "tests/fixtures/mp4/ps-34-bands.decode.json",
+    "tests/fixtures/mp4/ps-960.decode.json",
+    "tests/fixtures/mp4/ps-downsampled.decode.json",
+    "tests/fixtures/mp4/ps-mixed-bands.decode.json",
+    "tests/fixtures/mp4/ps-phase-10-bands.decode.json",
+    "tests/fixtures/mp4/ps-phase-20-bands.decode.json",
+    "tests/fixtures/mp4/ps-phase-34-bands.decode.json",
+    "tests/fixtures/mp4/ps-phase-high-core.decode.json",
+    "tests/fixtures/mp4/ps-phase-overrun.decode.json",
+    "tests/fixtures/mp4/ps-phase-tones.decode.json",
+    "tests/fixtures/mp4/ps-phase-without-intensity.decode.json"
+   ],
+   "reason": "Parametric stereo starts from the mono matrices at the first ps_data that meets ISO/IEC 14496-3 8.6.6.2 (docs/formats/aac.md): the decoded PCM changes"
   }
  ]
 }

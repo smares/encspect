@@ -138,7 +138,8 @@ def read_problems(manifest, record):
 
 
 def default_files():
-    return sorted(FIXTURES.glob("tak/external-*.tak"))
+    # The hand-built files of samples beyond the depth are whole coded streams, so FFmpeg reads them too.
+    return sorted(FIXTURES.glob("tak/external-*.tak")) + sorted(FIXTURES.glob("tak/built-samples-out-of-range-*.tak"))
 
 
 def manifest_of(path):
@@ -272,7 +273,8 @@ def main(argv=None):
                 failed += 1
                 continue
             entry = streams[0]
-            problems = sdk_problems(path, manifest, provenance, records)
+            # Takc wrote no file of samples beyond the depth, so there is no record of the SDK for them: FFmpeg is the one reference.
+            problems = [] if path.name.startswith("built-") else sdk_problems(path, manifest, provenance, records)
             reference, why = ffmpeg_reference(args.ffmpeg, path, bits)
             if reference is None:
                 problems.append(why)
@@ -292,6 +294,8 @@ def main(argv=None):
             else:
                 compared += 1
                 column = "Takc -d (records) and ffmpeg" if records is not None else "Takc -d (the provenance's decode check) and ffmpeg"
+                if path.name.startswith("built-"):
+                    column = "ffmpeg"
                 print(f"ok   {path.name}: {entry['samples']} samples per channel equal {column}")
         if not args.files and not args.no_damaged and records is not None:
             # Every committed file is compared with FFmpeg (the encoder-written ones) or reported against the SDK's audio read (the others, by their records): none falls out of both.

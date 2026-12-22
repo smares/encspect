@@ -211,7 +211,7 @@ For the encoder side, in case it helps tests: x[i] = in[i+1] − in[i] for i < N
 ## 7. Output
 
 - Each output value is the signed PCM sample at the container width D.
-- Valid streams give values in [−2^(8D−1), 2^(8D−1) − 1]. The reference writes the low 8·D bits as two's complement little-endian bytes and does not check the range. A value outside that range is damage, so report it.
+- Valid streams give values in [−2^(8D−1), 2^(8D−1) − 1]. The reference writes the low 8·D bits as two's complement little-endian bytes and does not check the range. A value outside that range is damage, so report it. Encspect writes the low bits, as the reference does, and reports the samples (`tta.sample-out-of-range`, [tta.md](../formats/tta.md#decoding)).
 - **8-bit**: the decoded values are signed and centered on 0 (silence is 0). Unsigned WAVE bytes are value + 128.
   - Evidence: `external-8-stereo` against the scaled 16-bit fixture, as in 4. The reference source would instead treat bytes as signed, but it never codes 8-bit.
   - **Unsure** for 8-bit files written by encoders other than FFmpeg.

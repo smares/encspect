@@ -36,6 +36,7 @@ public class AacPsDecoderTests
     private static int[] Parameters(int iidMode, int iccMode)
     {
         var ps = new int[400];
+        ps[SbrRecord.PsHasHeader] = 1;
         ps[SbrRecord.PsEnvelopes] = 1;
         ps[SbrRecord.PsEnableIid] = 1;
         ps[SbrRecord.PsIidMode] = iidMode;
@@ -104,5 +105,51 @@ public class AacPsDecoderTests
         Process(decoder, Frame(0, 3), Parameters(2, 2));
 
         Assert.False(decoder.HasDecorrelatorState);
+    }
+
+    // 8.6.6.2: the two channels stay equal until a ps_data with enable_ps_header, whose parameters are coded across frequency.
+    [Fact]
+    public void Stereo_starts_with_the_first_parameters_that_can_be_decoded_on_their_own()
+    {
+        var decoder = new PsDecoder();
+        int[] withoutHeader = Parameters(1, 1);
+        withoutHeader[SbrRecord.PsHasHeader] = 0;
+        int[] acrossTime = Parameters(1, 1);
+        acrossTime[SbrRecord.PsIidTime] = 1;
+        foreach (int[] ps in new[] { withoutHeader, acrossTime })
+        {
+            Process(decoder, Frame(32, 1), ps);
+            Assert.Equal(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        }
+
+        Process(decoder, Frame(32, 2), Parameters(1, 1));
+
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+    }
+
+    // The first envelope decides: a later one coded across time adds to it, so the data can be decoded.
+    [Fact]
+    public void A_later_envelope_coded_across_time_does_not_delay_the_start()
+    {
+        int[] ps = Parameters(1, 1);
+        ps[SbrRecord.PsEnvelopes] = 2;
+        ps[SbrRecord.PsIccTime + 1] = 1;
+        Assert.True(PsDecoder.StartsDecoding(ps));
+    }
+
+    // After a gap parametric stereo starts again, and parameters across frequency without a PS header (enable_ps_header 0) do not start it.
+    [Fact]
+    public void Stereo_waits_for_a_header_again_after_a_gap()
+    {
+        var decoder = new PsDecoder();
+        Process(decoder, Frame(32, 1), Parameters(1, 1));
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        decoder.Reset();
+        int[] withoutHeader = Parameters(1, 1);
+        withoutHeader[SbrRecord.PsHasHeader] = 0;
+        Process(decoder, Frame(32, 2), withoutHeader);
+        Assert.Equal(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
+        Process(decoder, Frame(32, 3), Parameters(1, 1));
+        Assert.NotEqual(decoder.LeftRe.ToArray(), decoder.RightRe.ToArray());
     }
 }
