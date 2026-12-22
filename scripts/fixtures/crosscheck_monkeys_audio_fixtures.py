@@ -44,11 +44,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / "tests" / "fixtures" / "monkeys-audio"
 SKIPS = {}
 
-# The fixtures of versions before 3.93 that FFmpeg 8.0.1 does not decode to the SDK's samples, with what it does instead. None of its errors is a CRC mismatch
+# The fixtures (but for the first two, of versions before 3.93) that FFmpeg 8.0.1 does not decode to the SDK's samples, with what it does instead. None of its errors is a CRC mismatch
 # (it compares the CRC from 3.90, and not in a file without the CRC flag); these are the differences between its decoder and the SDK's, seen on the legacy-* fixtures of versions 3.80 to 3.92 and not examined further.
 OTHER_SAMPLES = "decodes other samples than the SDK and reports no error"
 FEWER_SAMPLES = "decodes fewer samples than the SDK, without an error"
 FFMPEG_DIFFERS = {
+    # The two 24-bit files of values beyond the depth, which have a frame CRC (versions 3.98 and 3.91). The analyzer writes the value of the SDK's CRC-covered bytes,
+    # bit 23 set where negative (the lead, 2026-12-22); FFmpeg writes other samples.
+    "built-samples-out-of-range": f"{OTHER_SAMPLES} (from block 1003 on, at the values beyond the 24-bit depth; the analyzer writes the value of the SDK's CRC-covered bytes, by the lead's decision of 2026-12-22)",
+    "built-old-3910-samples-out-of-range-24": f"{OTHER_SAMPLES} (it writes the low 24 bits of a value beyond the depth; the analyzer writes the value of the SDK's CRC-covered bytes, by the lead's decision of 2026-12-22)",
     # The levels fast (1000) and extra high (4000): every fixture of them.
     **{f"legacy-{name}": f"{OTHER_SAMPLES} (level fast or extra high)" for name in (
         "3800-extra-high-16-stereo-frames", "3800-fast-8-mono", "3820-extra-high-8-stereo", "3830-extra-high-16-stereo", "3840-extra-high-16-stereo-frames",
@@ -56,8 +60,6 @@ FFMPEG_DIFFERS = {
         "3890-extra-high-16-stereo-checksum", "3900-fast-16-mono-spikes", "3900-fast-16-mono-spikes-unpadded", "3910-fast-8-mono", "3910-fast-8-mono-unpadded",
         "3920-extra-high-16-stereo-frames", "3920-extra-high-16-stereo-silent-then-tone")},
     # Files without the CRC flag, whose frames start with a checksum: it drops frames or decodes other samples.
-    "built-samples-out-of-range": f"{OTHER_SAMPLES} (values beyond the depth)",
-    "built-old-3910-samples-out-of-range-24": f"{OTHER_SAMPLES} (values beyond a 24-bit depth)",
     "built-old-3850-samples-out-of-range-checksum": f"{OTHER_SAMPLES} (values beyond the depth in a file without the CRC flag)",
     "legacy-3800-normal-16-stereo-checksum": f"{FEWER_SAMPLES} (a file without the CRC flag)",
     "legacy-3850-normal-16-stereo-silent-then-tone-checksum": f"{FEWER_SAMPLES} (a file without the CRC flag)",
