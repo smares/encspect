@@ -112,7 +112,7 @@ add("ogg", "opus", "11_invalid-opushead_only.opus",
     findings=[("opus.tags-missing", ""), ("opus.no-audio", "")])
 add("aac", "aac", "01_lc-rate_escape_37800.m4a",
     "6d54c84bce73d5d0183645ec9667bce73ec8d5a4a950252598d9ac23fd54451f",
-    "A sampling rate of 37,800 Hz, which no sampling frequency index stands for: the AudioSpecificConfig states it by the escape value.",
+    "Coded AAC audio in MP4 at 37,800 Hz, a rate no sampling frequency index stands for: the AudioSpecificConfig states it by the escape value, and the band tables are those of the range the rate falls in.",
     rate=37800, mode="Mono", layout=["front center"], writer=AAC_WRITER)
 add("aac", "aac", "09_channels-4_0.m4a",
     "b2f95f07cb9bc0128f22e7cd16d18b6138ea36676c08ecf1843e655f022b9876",

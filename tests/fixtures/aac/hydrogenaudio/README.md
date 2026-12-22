@@ -17,7 +17,7 @@ Back to the [index of the folders](../../README.md).
 ## Taken from a test pack (3)
 
 - [`01_lc-rate_escape_37800.m4a`](01_lc-rate_escape_37800.m4a): MP4; taken from the Hydrogenaudio test pack; encoder: src.hydrogenaudio.org AAC test generator.
-  - A sampling rate of 37,800 Hz, which no sampling frequency index stands for: the AudioSpecificConfig states it by the escape value.
+  - Coded AAC audio in MP4 at 37,800 Hz, a rate no sampling frequency index stands for: the AudioSpecificConfig states it by the escape value, and the band tables are those of the range the rate falls in.
   - Alongside: [manifest](01_lc-rate_escape_37800.expected.json), [report](01_lc-rate_escape_37800.report.json), [decode golden](01_lc-rate_escape_37800.decode.json), [provenance](01_lc-rate_escape_37800.provenance.json).
 - [`09_channels-4_0.m4a`](09_channels-4_0.m4a): MP4; taken from the Hydrogenaudio test pack; encoder: src.hydrogenaudio.org AAC test generator.
   - AAC with channel configuration 4 (center, left and right front, back center).

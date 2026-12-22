@@ -290,7 +290,6 @@ FFMPEG_NOTHING = {
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "zero-bytes-between-frames.aac": "observed with ffmpeg 8.0.1: FFmpeg refuses to open the file (\"Invalid data found when processing input\"): one or two zero bytes lie between its ADTS frames",
     **{name: "observed with ffmpeg 8.0.1: FFmpeg's decoder does not implement the error resilient channel configuration (\"Unknown ER channel configuration " + name[-6:-4] + " is not implemented\")" for name in ("er-lc-channel-configuration-13.m4a", "er-lc-channel-configuration-14.m4a", "er-ld-channel-configuration-13.m4a")},
-    "01_lc-rate_escape_37800.m4a": "observed with ffmpeg 8.0.1: FFmpeg's decoder refuses a sampling rate given by the escape value (\"invalid sampling rate index 15\")",
     "adif.aac": "FFmpeg refuses to open the file (\"End of file\"): an ADIF stream, which its AAC demuxer does not read",
     "junk-around.aac": "FFmpeg refuses to open the file (\"Invalid data found when processing input\"): the stream has junk before it and after it",
     "coupling.aac": "FFmpeg's decoder does not allocate a coupling channel element (\"channel element 2.0 is not allocated\"), and every block of the file holds one",
@@ -420,8 +419,26 @@ def default_files():
 FFMPEG_STRICT = {"09_channels-7_1_front_wide.m4a"}
 
 
-def decode_ffmpeg(ffmpeg, path):
-    strict = ["-strict", "1"] if path.name in FFMPEG_STRICT else []
+# FFmpeg's decoder refuses a sampling rate given by the escape value ("invalid sampling rate index 15", observed with ffmpeg 8.0.1), so it reads a copy whose AudioSpecificConfig names the
+# index whose band tables the rate takes (ISO/IEC 14496-3 4.5.4): 44,100 Hz for 37,800. The samples do not depend on the rate otherwise. The values are the configuration's bytes and the
+# copy's, of the same length (the zero bytes after the two that are read are ignored).
+FFMPEG_CONFIGURATION = {"01_lc-rate_escape_37800.m4a": (bytes.fromhex("178049d408"), bytes.fromhex("1208000000"))}
+
+
+def decode_ffmpeg(ffmpeg, path, adapted=True):
+    strict = ["-strict", "1"] if adapted and path.name in FFMPEG_STRICT else []
+    with tempfile.TemporaryDirectory() as folder:
+        if adapted and path.name in FFMPEG_CONFIGURATION:
+            old, new = FFMPEG_CONFIGURATION[path.name]
+            data = path.read_bytes()
+            if data.count(old) != 1:
+                return None
+            path = pathlib.Path(folder) / path.name
+            path.write_bytes(data.replace(old, new))
+        return run_ffmpeg(ffmpeg, strict, path)
+
+
+def run_ffmpeg(ffmpeg, strict, path):
     result = subprocess.run([ffmpeg, "-v", "error", *strict, "-i", str(path), "-ignore_editlist", "1", "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
     return result.stdout if result.returncode == 0 and result.stdout else None
 
@@ -641,6 +658,7 @@ def main(argv=None):
     failed = compared = decoded = hand_over = 0
     seen = set()
     seen_ffmpeg_nothing = set()
+    seen_adapted = set()
     seen_stops_early = set()
     seen_er = set()
     seen_libxaac_nothing = set()
@@ -790,6 +808,11 @@ def main(argv=None):
                     else:
                         print(f"ok   {path.name} (libxaac agrees from sample {lag})")
             reference_bytes = decode_ffmpeg(args.ffmpeg, path)
+            if path.name in FFMPEG_STRICT or path.name in FFMPEG_CONFIGURATION:
+                seen_adapted.add(path.name)
+                if reference_bytes == decode_ffmpeg(args.ffmpeg, path, adapted=False):
+                    failed += 1
+                    print(f"FAIL {path.name}: listed in FFMPEG_STRICT or FFMPEG_CONFIGURATION, but FFmpeg reads it the same without")
             if reference_bytes is None or len(reference_bytes) < 4 * channels:
                 seen_ffmpeg_nothing.add(path.name)
                 if path.name in FFMPEG_NOTHING:
@@ -971,6 +994,9 @@ def main(argv=None):
             if key not in seen_ffmpeg_nothing:
                 failed += 1
                 print(f"FAIL {key}: listed in FFMPEG_NOTHING, but the analyzer decodes no such file or ffmpeg decodes it")
+        for key in sorted((FFMPEG_STRICT | set(FFMPEG_CONFIGURATION)) - seen_adapted):
+            failed += 1
+            print(f"FAIL {key}: listed in FFMPEG_STRICT or FFMPEG_CONFIGURATION, but the analyzer decodes no such file")
         for key in FFMPEG_STOPS_EARLY:
             if key not in seen_stops_early:
                 failed += 1
