@@ -18,7 +18,7 @@ Back to the [index of the folders](../../README.md).
 
 - [`02_extensible-alaw_subformat.wav`](02_extensible-alaw_subformat.wav): WAV; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - A-law named by the sub-format of an extensible format chunk.
-  - Alongside: [manifest](02_extensible-alaw_subformat.expected.json), [provenance](02_extensible-alaw_subformat.provenance.json).
+  - Alongside: [manifest](02_extensible-alaw_subformat.expected.json), [report](02_extensible-alaw_subformat.report.json), [decode golden](02_extensible-alaw_subformat.decode.json), [provenance](02_extensible-alaw_subformat.provenance.json).
 - [`02_extensible-pcm16_18ch_mask_3ffff.wav`](02_extensible-pcm16_18ch_mask_3ffff.wav): WAV; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 18 channels with a channel mask that sets all 18 defined speaker positions.
-  - Alongside: [manifest](02_extensible-pcm16_18ch_mask_3ffff.expected.json), [provenance](02_extensible-pcm16_18ch_mask_3ffff.provenance.json).
+  - Alongside: [manifest](02_extensible-pcm16_18ch_mask_3ffff.expected.json), [report](02_extensible-pcm16_18ch_mask_3ffff.report.json), [decode golden](02_extensible-pcm16_18ch_mask_3ffff.decode.json), [provenance](02_extensible-pcm16_18ch_mask_3ffff.provenance.json).

@@ -1,5 +1,5 @@
 {
- "description": "Seven channels in the ALAC 6.1 layout.",
+ "description": "Seven channels in the ALAC 6.1 layout, in a channel layout box after the cookie.",
  "container": "mp4",
  "length": 220917,
  "cookie": {
@@ -1533,7 +1533,15 @@
    "bits_per_sample": 16,
    "average_bitrate": 3524.352,
    "is_vbr": true,
-   "layout": [],
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
    "units": 6,
    "pair_codes": [
     [

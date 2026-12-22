@@ -18,10 +18,10 @@ Back to the [index of the folders](../../README.md).
 
 - [`01_bitdepth-17bit.flac`](01_bitdepth-17bit.flac): FLAC; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 17 bits per sample, a depth between those of the other FLAC fixtures; the frame headers cannot code it, so it is STREAMINFO's.
-  - Alongside: [manifest](01_bitdepth-17bit.expected.json), [provenance](01_bitdepth-17bit.provenance.json).
+  - Alongside: [manifest](01_bitdepth-17bit.expected.json), [report](01_bitdepth-17bit.report.json), [decode golden](01_bitdepth-17bit.decode.json), [provenance](01_bitdepth-17bit.provenance.json).
 - [`03_channels-7ch.flac`](03_channels-7ch.flac): FLAC; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - Seven channels (the 6.1 assignment of RFC 9639), a channel count the other FLAC fixtures lack.
-  - Alongside: [manifest](03_channels-7ch.expected.json), [provenance](03_channels-7ch.provenance.json).
+  - Alongside: [manifest](03_channels-7ch.expected.json), [report](03_channels-7ch.report.json), [decode golden](03_channels-7ch.decode.json), [provenance](03_channels-7ch.provenance.json).
 - [`09_invalid-partition_equal_to_order.flac`](09_invalid-partition_equal_to_order.flac): FLAC; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - Residuals whose partition order makes the first partition no larger than the predictor order, leaving it empty: decoded as flac and FFmpeg do, with flac.partition-order-too-high.
-  - Alongside: [manifest](09_invalid-partition_equal_to_order.expected.json), [provenance](09_invalid-partition_equal_to_order.provenance.json).
+  - Alongside: [manifest](09_invalid-partition_equal_to_order.expected.json), [report](09_invalid-partition_equal_to_order.report.json), [decode golden](09_invalid-partition_equal_to_order.decode.json), [provenance](09_invalid-partition_equal_to_order.provenance.json).

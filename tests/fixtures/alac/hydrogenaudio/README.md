@@ -17,8 +17,8 @@ Back to the [index of the folders](../../README.md).
 ## Written by an encoder (2)
 
 - [`03_channels-5ch.m4a`](03_channels-5ch.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
-  - Five channels in the ALAC 5.0 layout.
-  - Alongside: [manifest](03_channels-5ch.expected.json), [provenance](03_channels-5ch.provenance.json).
+  - Five channels in the ALAC 5.0 layout, in a channel layout box after the cookie.
+  - Alongside: [manifest](03_channels-5ch.expected.json), [report](03_channels-5ch.report.json), [decode golden](03_channels-5ch.decode.json), [measurements](03_channels-5ch.measure.json), [provenance](03_channels-5ch.provenance.json).
 - [`03_channels-7ch.m4a`](03_channels-7ch.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
-  - Seven channels in the ALAC 6.1 layout.
-  - Alongside: [manifest](03_channels-7ch.expected.json), [provenance](03_channels-7ch.provenance.json).
+  - Seven channels in the ALAC 6.1 layout, in a channel layout box after the cookie.
+  - Alongside: [manifest](03_channels-7ch.expected.json), [report](03_channels-7ch.report.json), [decode golden](03_channels-7ch.decode.json), [measurements](03_channels-7ch.measure.json), [provenance](03_channels-7ch.provenance.json).

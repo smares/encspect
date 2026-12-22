@@ -18,10 +18,10 @@ Back to the [index of the folders](../../README.md).
 
 - [`01_valid-pcm01_1ch_odd_bits.aif`](01_valid-pcm01_1ch_odd_bits.aif): AIF; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - A sample size of 1 bit, the smallest AIFF allows.
-  - Alongside: [manifest](01_valid-pcm01_1ch_odd_bits.expected.json), [provenance](01_valid-pcm01_1ch_odd_bits.provenance.json).
+  - Alongside: [manifest](01_valid-pcm01_1ch_odd_bits.expected.json), [report](01_valid-pcm01_1ch_odd_bits.report.json), [decode golden](01_valid-pcm01_1ch_odd_bits.decode.json), [provenance](01_valid-pcm01_1ch_odd_bits.provenance.json).
 - [`04_layout-comm_after_ssnd.aif`](04_layout-comm_after_ssnd.aif): AIF; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - The Common Chunk after the Sound Data Chunk in a plain AIFF file.
-  - Alongside: [manifest](04_layout-comm_after_ssnd.expected.json), [provenance](04_layout-comm_after_ssnd.provenance.json).
+  - Alongside: [manifest](04_layout-comm_after_ssnd.expected.json), [report](04_layout-comm_after_ssnd.report.json), [decode golden](04_layout-comm_after_ssnd.decode.json), [provenance](04_layout-comm_after_ssnd.provenance.json).
 - [`05_damaged-aiff_with_aifc_style_comm.aif`](05_damaged-aiff_with_aifc_style_comm.aif): AIF; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - An AIFF file (not AIFF-C) whose Common Chunk goes on with a compression type and name, as AIFF-C's does.
-  - Alongside: [manifest](05_damaged-aiff_with_aifc_style_comm.expected.json), [provenance](05_damaged-aiff_with_aifc_style_comm.provenance.json).
+  - Alongside: [manifest](05_damaged-aiff_with_aifc_style_comm.expected.json), [report](05_damaged-aiff_with_aifc_style_comm.report.json), [decode golden](05_damaged-aiff_with_aifc_style_comm.decode.json), [provenance](05_damaged-aiff_with_aifc_style_comm.provenance.json).

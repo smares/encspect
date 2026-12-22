@@ -18,13 +18,13 @@ Back to the [index of the folders](../../README.md).
 
 - [`11_container-chapter_text_track.m4a`](11_container-chapter_text_track.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - Chapters in a QuickTime text track beside the audio track.
-  - Alongside: [manifest](11_container-chapter_text_track.expected.json), [provenance](11_container-chapter_text_track.provenance.json).
+  - Alongside: [manifest](11_container-chapter_text_track.expected.json), [report](11_container-chapter_text_track.report.json), [provenance](11_container-chapter_text_track.provenance.json).
 - [`11_container-mp4a_rate_field_0_at_96000.m4a`](11_container-mp4a_rate_field_0_at_96000.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 96,000 Hz, which the 16.16 rate field of the mp4a sample entry cannot hold: the field is 0.
-  - Alongside: [manifest](11_container-mp4a_rate_field_0_at_96000.expected.json), [provenance](11_container-mp4a_rate_field_0_at_96000.provenance.json).
+  - Alongside: [manifest](11_container-mp4a_rate_field_0_at_96000.expected.json), [report](11_container-mp4a_rate_field_0_at_96000.report.json), [provenance](11_container-mp4a_rate_field_0_at_96000.provenance.json).
 - [`11_container-no_ftyp.m4a`](11_container-no_ftyp.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - An MP4 file without a file type box.
-  - Alongside: [manifest](11_container-no_ftyp.expected.json), [provenance](11_container-no_ftyp.provenance.json).
+  - Alongside: [manifest](11_container-no_ftyp.expected.json), [report](11_container-no_ftyp.report.json), [provenance](11_container-no_ftyp.provenance.json).
 - [`14_damaged-zero_size_frames.m4a`](14_damaged-zero_size_frames.m4a): MP4; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - Two samples of the sample table have a size of 0 bytes.
-  - Alongside: [manifest](14_damaged-zero_size_frames.expected.json), [provenance](14_damaged-zero_size_frames.provenance.json).
+  - Alongside: [manifest](14_damaged-zero_size_frames.expected.json), [report](14_damaged-zero_size_frames.report.json), [provenance](14_damaged-zero_size_frames.provenance.json).

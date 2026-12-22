@@ -27,11 +27,41 @@
    "link": 1,
    "pages": 1,
    "packets": 1,
-   "has_eos": true
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "packets": [],
+    "tocs": [],
+    "statistics": null
+   }
   }
  ],
  "stream_infos": [
-  null
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 0,
+   "lost_samples": 0,
+   "duration": 0.0,
+   "average_bitrate": null,
+   "is_vbr": false,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1
+  }
  ],
  "findings": [
   {

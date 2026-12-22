@@ -1,5 +1,5 @@
 {
- "description": "Five channels in the ALAC 5.0 layout.",
+ "description": "Five channels in the ALAC 5.0 layout, in a channel layout box after the cookie.",
  "container": "mp4",
  "length": 157460,
  "cookie": {
@@ -1113,7 +1113,13 @@
    "bits_per_sample": 16,
    "average_bitrate": 2509.04,
    "is_vbr": true,
-   "layout": [],
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
    "units": 6,
    "pair_codes": [
     [

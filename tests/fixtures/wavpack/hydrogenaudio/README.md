@@ -18,7 +18,7 @@ Back to the [index of the folders](../../README.md).
 
 - [`02_bitdepth-12bit.wv`](02_bitdepth-12bit.wv): WavPack; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 12 bits per sample.
-  - Alongside: [manifest](02_bitdepth-12bit.expected.json), [provenance](02_bitdepth-12bit.provenance.json).
+  - Alongside: [manifest](02_bitdepth-12bit.expected.json), [report](02_bitdepth-12bit.report.json), [decode golden](02_bitdepth-12bit.decode.json), [provenance](02_bitdepth-12bit.provenance.json).
 - [`04_channels-12ch_no_mask.wv`](04_channels-12ch_no_mask.wv): WavPack; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - Twelve channels without a channel mask.
-  - Alongside: [manifest](04_channels-12ch_no_mask.expected.json), [provenance](04_channels-12ch_no_mask.provenance.json).
+  - Alongside: [manifest](04_channels-12ch_no_mask.expected.json), [report](04_channels-12ch_no_mask.report.json), [decode golden](04_channels-12ch_no_mask.decode.json), [provenance](04_channels-12ch_no_mask.provenance.json).

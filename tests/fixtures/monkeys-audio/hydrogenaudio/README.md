@@ -18,7 +18,7 @@ Back to the [index of the folders](../../README.md).
 
 - [`02_bitdepth-20bit_c2000.ape`](02_bitdepth-20bit_c2000.ape): Monkey's Audio; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 20-bit audio in 24-bit samples, stated by the valid bits of a WAVEFORMATEXTENSIBLE header that the file stores; the analyzer reports 24 bits.
-  - Alongside: [manifest](02_bitdepth-20bit_c2000.expected.json), [provenance](02_bitdepth-20bit_c2000.provenance.json).
+  - Alongside: [manifest](02_bitdepth-20bit_c2000.expected.json), [report](02_bitdepth-20bit_c2000.report.json), [decode golden](02_bitdepth-20bit_c2000.decode.json), [provenance](02_bitdepth-20bit_c2000.provenance.json).
 - [`04_channels-32ch.ape`](04_channels-32ch.ape): Monkey's Audio; encoder: scripts/fixtures/import_hydrogenaudio_fixtures.py.
   - 32 channels, the most the format allows.
-  - Alongside: [manifest](04_channels-32ch.expected.json), [provenance](04_channels-32ch.provenance.json).
+  - Alongside: [manifest](04_channels-32ch.expected.json), [report](04_channels-32ch.report.json), [decode golden](04_channels-32ch.decode.json), [provenance](04_channels-32ch.provenance.json).

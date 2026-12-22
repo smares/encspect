@@ -49,10 +49,12 @@ add("flac", "flac", "09_invalid-partition_equal_to_order.flac",
     "Residuals whose partition order makes the first partition no larger than the predictor order, leaving it empty: decoded as flac and FFmpeg do, with flac.partition-order-too-high.")
 add("alac", "alac", "03_channels-5ch.m4a",
     "7406aa6b6085b52a24e512b72715f22ac0473e4034c766294efe25c2c9fb1522",
-    "Five channels in the ALAC 5.0 layout.")
+    "Five channels in the ALAC 5.0 layout, in a channel layout box after the cookie.",
+    layout=["front center", "front left", "front right", "back left", "back right"])
 add("alac", "alac", "03_channels-7ch.m4a",
     "7874e51e6e9a571d94f7f6c078dc6c9329c62063b95b11bc301a1f92ff514d58",
-    "Seven channels in the ALAC 6.1 layout.")
+    "Seven channels in the ALAC 6.1 layout, in a channel layout box after the cookie.",
+    layout=["front center", "front left", "front right", "side left", "side right", "back center", "LFE"])
 add("monkeys-audio", "monkeys-audio", "02_bitdepth-20bit_c2000.ape",
     "3e0cb679cf936df923e713803baa0169579b09feccfe114eb9c345ec0dd85829",
     "20-bit audio in 24-bit samples, stated by the valid bits of a WAVEFORMATEXTENSIBLE header that the file stores; the analyzer reports 24 bits.")
@@ -159,6 +161,7 @@ def ape_manifest(data):
 
 def ogg_manifest(data, name, spec):
     import make_ogg_fixtures as hand
+    import make_vorbis_opus_fixtures  # noqa: F401, adds Vorbis and Opus to the codecs expect_stream reads
     import ogg_model as m
     pages, end = m.read_pages(data)
     if end != len(data):
@@ -172,12 +175,19 @@ def ogg_manifest(data, name, spec):
     entry, info = hand.expect_stream(data, records, {"serial": pages[0]["serial"], "link": 1, "codec": codec, "analyzed": True, "lost": set(),
                                                      "extra_headers": 0, "encoder": spec.get("encoder"), "writer": spec.get("writer")})
     entry.pop("model_findings", None)
+    if info:
+        for key in ("encoder", "writer"):
+            if spec.get(key):
+                info[key], info[f"{key}_confidence"] = spec[key]["name"], spec[key]["confidence"]
     return {"length": len(data), "regions": [{"name": "Ogg", "offset": 0, "length": len(data)}], "pages": records, "streams": [entry],
-            "stream_infos": [info], "findings": [{"code": code, "contains": text} for code, text in spec.get("findings", [])]}
+            "stream_infos": [info] if info else [], "findings": [{"code": code, "contains": text} for code, text in spec.get("findings", [])]}
 
 
 def mp4_manifest(path, spec):
-    from make_external_mp4_fixtures import boxes, tables
+    import make_external_mp4_fixtures as mp4
+    # The chapter track's reference sits in a track reference box, which that script's own files do not have.
+    mp4.CONTAINERS = type(mp4.CONTAINERS)([*mp4.CONTAINERS, "tref"])
+    boxes, tables = mp4.boxes, mp4.tables
     data = path.read_bytes()
     units = [[offset, size] for offset, size in tables(data)[0] if size > 0]
     rate, layout, mode, codec = spec["rate"], spec["layout"], spec["mode"], spec.get("codec", "AAC LC")
@@ -198,6 +208,9 @@ def manifest_for(path, folder, description, extra):
     elif kind == "alac":
         import alac_model
         result = alac_model.manifest(data, "mp4")
+        # The model reads the layout inside the cookie's box; these files state it in a "chan" box after it.
+        for info in result["stream_infos"]:
+            info["layout"] = extra["layout"]
     elif kind == "monkeys-audio":
         result = ape_manifest(data)
     elif kind == "wavpack":
@@ -256,7 +269,8 @@ def main(arguments):
             "license": "MIT",
             "licenseStatement": f"{AUTHOR}, reply #45 of {STATEMENT}",
             "copyrightHolder": HOLDER,
-            "copyrightHolderSource": "the copyright line of the forum's page footer",
+            "copyrightNotice": "Copyright (c) 2026 HydrogenAudio",
+            "copyrightHolderSource": "the footer of Hydrogenaudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\"",
         }
         pathlib.Path(f"{stem}.provenance.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"{folder}/hydrogenaudio/{name}: {len(data)} bytes")
