@@ -257,7 +257,9 @@ DESCRIPTIONS = {}
 for name, version, bits in OUT_OF_RANGE:
     data, OUT_OF_RANGE_PCM[name], OUT_OF_RANGE_SDK[name] = out_of_range(version, bits, has_crc=not name.endswith("checksum"))
     add(name, data)
-    checksum = "old 30-bit checksum, which is over the values themselves" if name.endswith("checksum") else "frame CRC, over the bytes the SDK writes (the low bytes of the values)"
+    checksum = "old 30-bit checksum, which is over the values themselves" if name.endswith("checksum") else (
+        "frame CRC, over the bytes the SDK writes (the low bytes of the values, but with bit 23 set for a negative 24-bit value, Prepare.cpp)" if bits == 24
+        else "frame CRC, over the bytes the SDK writes (the low bytes of the values)")
     DESCRIPTIONS[name] = (f"A stereo {bits}-bit file of version {version / 1000:.2f} whose two channels each hold four values beyond the depth, which no encoder writes: a "
                           f"decoder writes their low {bits} bits, sign-extended. Its {checksum}, holds.")
 
