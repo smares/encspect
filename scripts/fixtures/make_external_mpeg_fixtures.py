@@ -201,6 +201,11 @@ FIXTURES = [
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=True)),
     ("external-lame-cbr128-no-info", ".mp3", 44100, 2, ["lame", "--quiet", "-t", "-b", "128", "-m", "s"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Stereo", bitrate=128, info_frame=False)),
+    # LAME leaves the Info frame out where it is too small for the tag: the pair on either side of that bitrate at 44.1 kHz stereo.
+    ("external-lame-cbr56-tag-omitted", ".mp3", 44100, 2, ["lame", "--quiet", "-b", "56", "--resample", "44.1"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=56, info_frame=False)),
+    ("external-lame-cbr64-tag", ".mp3", 44100, 2, ["lame", "--quiet", "-b", "64", "--resample", "44.1"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=64, info_frame=True)),
     ("external-lame-vbr-v2", ".mp3", 44100, 2, ["lame", "--quiet", "-V", "2"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True)),
     ("external-lame-abr160", ".mp3", 48000, 2, ["lame", "--quiet", "--abr", "160"],

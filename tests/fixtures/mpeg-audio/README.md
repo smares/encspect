@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
-- Fixtures: 257.
-- With a manifest: 257, of which without a description: 0.
+- Fixtures: 259.
+- With a manifest: 259, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3pro`](mp3pro/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (189)
+## Written by an encoder (191)
 
 - [`external-8hz-48k.mp3`](external-8hz-48k.mp3): MPEG audio; encoder: `8hz-mp3 -b 160`.
   - 8hz-mp3 -b 160 on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
@@ -190,6 +190,12 @@ Back to the [index of the folders](../README.md).
 - [`external-lame-cbr128-no-info.mp3`](external-lame-cbr128-no-info.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
   - lame --quiet -t -b 128 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame-cbr128-no-info.expected.json), [report](external-lame-cbr128-no-info.report.json), [decode golden](external-lame-cbr128-no-info.decode.json).
+- [`external-lame-cbr56-tag-omitted.mp3`](external-lame-cbr56-tag-omitted.mp3): MPEG audio; encoder: `lame --quiet -b 56 --resample 44.1`.
+  - lame --quiet -b 56 --resample 44.1 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-cbr56-tag-omitted.expected.json).
+- [`external-lame-cbr64-tag.mp3`](external-lame-cbr64-tag.mp3): MPEG audio; encoder: `lame --quiet -b 64 --resample 44.1`.
+  - lame --quiet -b 64 --resample 44.1 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-lame-cbr64-tag.expected.json).
 - [`external-lame-clicks.mp3`](external-lame-clicks.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
   - lame --quiet -t -b 128 -m s on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame-clicks.expected.json), [report](external-lame-clicks.report.json), [decode golden](external-lame-clicks.decode.json).

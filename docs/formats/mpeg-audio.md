@@ -162,6 +162,27 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
   - **Not covered:** the VBRI seek table checks of the description's acceptance list (scale 1, entry sum equal to the file's bytes and the like): the VBRI header's own counts are compared as before; the minimum frame length it asks for; a trim applied to anything (Encspect shows the figures and trims no audio).
 - **A VBR header in the middle of a stream,** after any earlier frame of it, across gaps and tags, is a warning: files were probably joined, so the first header's counts and TOC cover only part of the stream, and players that only look at the first frame play the second as a frame of silence.
 
+#### The tag left out at low constant bitrates
+
+- LAME writes neither the Info header nor the LAME tag where one frame, unpadded, is smaller than the frame header, the side information and 156 bytes of tag: LAME then writes no header frame at all (`libmp3lame/VbrTag.c` of LAME, facts only, confirmed by running libmp3lame 3.100).
+- The highest constant bitrate without the tag, in kbit/s, at that output sample rate (LAME 3.100):
+
+| Sample rate | Stereo, joint stereo or dual channel | Mono |
+| --- | --- | --- |
+| 48 kHz | 56 | 56 |
+| 44.1 kHz | 56 | 48 |
+| 32 kHz | 40 | 32 |
+| 24 kHz | 56 | 56 |
+| 22.05 kHz | 48 | 48 |
+| 16 kHz | 32 | 32 |
+| 12 kHz and 11.025 kHz | 24 | 24 |
+| 8 kHz | 16 | 16 |
+
+- VBR and ABR streams kept the tag in runs at 44.1, 22.05 and 8 kHz: their header frame has a bitrate of its own.
+- **Fixtures:** `external-lame-cbr56-tag-omitted` and `external-lame-cbr64-tag` (LAME 3.100, 44.1 kHz stereo).
+- **Without the tag** the report states no delay, padding or trimmed sample count; the encoder is known from the "LAME3.100" in ancillary data (low confidence), and the bitrate mode from the frames.
+- The absence of the tag does not speak against LAME; `-t` leaves it out at any bitrate.
+
 ### Layer III entropy pass
 
 - **What is read:** the scalefactors of each granule and channel (with scfsi, and the MPEG-2 partitions of intensity stereo), and the Huffman-coded values of the big-values and count1 regions with the tables of ISO/IEC 11172-3 Annex B. The tables, the scalefactor band widths and the polyphase window come from minimp3 as format data (`scripts/fixtures/mpeg_tables.py`, `--check` in CI), which names each table's source ([development.md](../development.md#mpeg-audio-decoding)).
