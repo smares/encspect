@@ -228,7 +228,8 @@ damaged_24[1] = flip(loud_frames[1], 3)
 add("24-bit-frame-crc-changed", rebuild(LOUD24, LOUD24_A, damaged_24, blocks_per_frame=8000, final_blocks=8000))
 
 # --- samples beyond the bit depth, which the predictors' values can state and no encoder writes (docs/formats/monkeys-audio.md, "Decoding"). The CRC is over the
-# bytes the SDK writes for the values: the low bytes, but for a negative 24-bit value of a mono or stereo file the SDK sets bit 23 (Prepare.cpp).
+# bytes the SDK writes for the values: the low bytes, but for a negative 24-bit value of a mono or stereo file the SDK sets bit 23 (Prepare.cpp). The decoder writes the
+# value of those bytes (the lead, 2026-12-22).
 def out_of_range(version, bits, has_crc=True):
     high = 1 << (bits - 1)
     samples = [list(frame) for frame in sig.samples("music", 44100, 2, 3000, bits)]
@@ -236,32 +237,29 @@ def out_of_range(version, bits, has_crc=True):
         samples[1000 + i][0] = value
         samples[1500 + i][1] = value
     written = bytearray()
-    canonical = bytearray()
     for frame in samples:
         for value in frame:
             t = ((value + 0x800000) | 0x800000) if bits == 24 and value < 0 else value
             written += (t & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
-            canonical += (value & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
     if version < 3930:
         data = old_encoder.encode(samples, version, 2000, 2, bits, 44100, bytes(written), flags=32, has_crc=has_crc)[0]
     else:
         data = legacy_encoder.encode(samples, version, 2000, 2, bits, 44100, bytes(written), flags=32)[0]
-    return data, bytes(canonical), bytes(written)
+    return data, bytes(written)
 
 
 OUT_OF_RANGE = [("samples-out-of-range", 3980, 24), ("samples-out-of-range-16", 3980, 16), ("old-3860-samples-out-of-range", 3860, 16),
                 ("old-3910-samples-out-of-range-24", 3910, 24), ("old-3850-samples-out-of-range-checksum", 3850, 16)]
 OUT_OF_RANGE_PCM = {}
-OUT_OF_RANGE_SDK = {}
 DESCRIPTIONS = {}
 for name, version, bits in OUT_OF_RANGE:
-    data, OUT_OF_RANGE_PCM[name], OUT_OF_RANGE_SDK[name] = out_of_range(version, bits, has_crc=not name.endswith("checksum"))
+    data, OUT_OF_RANGE_PCM[name] = out_of_range(version, bits, has_crc=not name.endswith("checksum"))
     add(name, data)
-    checksum = "old 30-bit checksum, which is over the values themselves" if name.endswith("checksum") else (
-        "frame CRC, over the bytes the SDK writes (the low bytes of the values, but with bit 23 set for a negative 24-bit value, Prepare.cpp)" if bits == 24
-        else "frame CRC, over the bytes the SDK writes (the low bytes of the values)")
+    checksum = "old 30-bit checksum, which is over the values themselves" if name.endswith("checksum") else "frame CRC, over the bytes the SDK writes"
+    written_as = ("what the SDK writes, their low 24 bits with bit 23 set where the value is negative, since the frame CRC covers those bytes" if bits == 24
+                  else f"their low {bits} bits, sign-extended")
     DESCRIPTIONS[name] = (f"A stereo {bits}-bit file of version {version / 1000:.2f} whose two channels each hold four values beyond the depth, which no encoder writes: a "
-                          f"decoder writes their low {bits} bits, sign-extended. Its {checksum}, holds.")
+                          f"decoder writes {written_as}. Its {checksum}, holds.")
 
 
 # What each case must give: the findings of the analysis (codes), what decoding does (status, frames whose CRC was compared, frames whose CRC differs,
@@ -420,9 +418,6 @@ def main():
         if name in DESCRIPTIONS:
             manifest["description"] = DESCRIPTIONS[name]
             manifest["decoded_pcm_md5"] = hashlib.md5(OUT_OF_RANGE_PCM[name]).hexdigest()
-            if OUT_OF_RANGE_SDK[name] != OUT_OF_RANGE_PCM[name]:
-                # What mac -d writes: the SDK's bytes, which differ from the low bits for a negative 24-bit value beyond the depth.
-                manifest["mac_pcm_md5"] = hashlib.md5(OUT_OF_RANGE_SDK[name]).hexdigest()
         (OUT / f"built-{name}.expected.json").write_text(m.dump(manifest), encoding="utf-8")
     print(f"Wrote {len(CASES)} fixtures to {OUT}")
 

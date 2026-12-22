@@ -92,6 +92,6 @@
  "header": {
   "flags": 34
  },
- "description": "A stereo 16-bit file of version 3.86 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the bytes the SDK writes (the low bytes of the values), holds.",
+ "description": "A stereo 16-bit file of version 3.86 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. Its frame CRC, over the bytes the SDK writes, holds.",
  "decoded_pcm_md5": "ee7811ada40bd1e60021e59da2567360"
 }

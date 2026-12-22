@@ -1,5 +1,7 @@
 // Follows the Monkey's Audio SDK 13.44 (Prepare.cpp, CPrepare::Unprepare), 3-clause BSD license:
 // Copyright 2000-2026 Matthew T. Ashland. See THIRD-PARTY-NOTICES.md.
+using Encspect.Core;
+
 namespace Encspect.Formats.MonkeysAudio.Decoding;
 
 // How the values the predictors give become the samples of the WAV data: which channels are a mid and a side channel that give a pair of
@@ -59,6 +61,10 @@ internal sealed class Unprepare
             Pair(0);
         }
     }
+
+    // The SDK sets bit 23 of a negative 24-bit sample of a mono or stereo file, and its frame CRC covers those bytes; a sample beyond the depth is written as their value
+    // (the lead's decision of 2026-12-22).
+    public static OutOfRangeRule OutOfRange(int channels, int bits) => bits == 24 && channels <= 2 ? OutOfRangeRule.KeepSign24 : OutOfRangeRule.LowBits;
 
     public int BytesPerSample => _bits / 8;
 

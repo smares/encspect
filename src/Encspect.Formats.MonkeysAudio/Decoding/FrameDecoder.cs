@@ -64,7 +64,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     private float[] _floats = [];
     private long _checked;
     private long _failed;
-    private readonly OutOfRangeSamples _outOfRange = new();
+    private readonly OutOfRangeSamples _outOfRange;
 
     public FrameDecoder(DecodeContext context, ApeHeader header, long wordStart, long maxHeldSamples = DefaultMaxHeldSamples)
     {
@@ -76,6 +76,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _wordStart = wordStart;
         _channels = header.Channels;
         _bits = header.BitsPerSample;
+        _outOfRange = new(Unprepare.OutOfRange(_channels, _bits));
         _isFloat = (header.Flags & FormatFlags.IsFloatingPoint) != 0 && _bits == 32;
         _unprepare = new Unprepare(_channels, _bits);
         _states = new ChannelState[_channels];

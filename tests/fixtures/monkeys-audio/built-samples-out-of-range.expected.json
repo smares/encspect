@@ -118,10 +118,9 @@
   "tool": "monkeys_audio_model.py, from the frames of a file mac wrote"
  },
  "findings": [],
- "decoded_pcm_md5": "f83d01161395db4d9683bbf6e8fca2e2",
+ "decoded_pcm_md5": "cdffca0bd8bc7c24a969f907a2bc6891",
  "crosscheck": {
   "mac_verify": true
  },
- "description": "A stereo 24-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 24 bits, sign-extended. Its frame CRC, over the bytes the SDK writes (the low bytes of the values, but with bit 23 set for a negative 24-bit value, Prepare.cpp), holds.",
- "mac_pcm_md5": "cdffca0bd8bc7c24a969f907a2bc6891"
+ "description": "A stereo 24-bit file of version 3.98 whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes what the SDK writes, their low 24 bits with bit 23 set where the value is negative, since the frame CRC covers those bytes. Its frame CRC, over the bytes the SDK writes, holds."
 }

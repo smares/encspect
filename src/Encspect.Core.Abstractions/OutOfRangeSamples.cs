@@ -10,6 +10,10 @@ public enum OutOfRangeRule
 
     // The nearer end of the depth's range, as Microsoft's WMA Lossless decoder writes it: the format stores no checksum over decoded audio that would say otherwise.
     Clamp,
+
+    // As the Monkey's Audio SDK writes a 24-bit sample of a mono or stereo file, which is what its frame CRC covers (Prepare.cpp): the low 24 bits, with bit 23 set
+    // where the value is negative.
+    KeepSign24,
 }
 
 // The rule a lossless decoder applies to a sample that left the stream's bit depth, as FLAC's does (docs/formats/flac.md, "Decoding"): the output holds its low bits,
@@ -52,6 +56,11 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
                     confined = channel[i] < 0 ? int.MinValue >> shift : int.MaxValue >> shift;
                 }
 
+                else if (rule == OutOfRangeRule.KeepSign24 && channel[i] < 0)
+                {
+                    confined = channel[i] | unchecked((int)0xFF800000);
+                }
+
                 channel[i] = confined;
                 // The channels are scanned one after the other: the first sample is the one of the earliest unit, and within it of the lowest channel.
                 if (_count++ == 0)
@@ -72,9 +81,16 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
         }
 
         context.AddFinding(Severity.Warning, code,
-            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {bits} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. {(rule == OutOfRangeRule.Clamp ? $"The decoder limits them to the range of {bits} bits, as Microsoft's decoder does." : $"The decoder writes their low {bits} bits, sign-extended.")}",
+            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {bits} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. {Written(bits)}",
             _first, (int)Math.Min(_count, int.MaxValue));
     }
+
+    private string Written(int bits) => rule switch
+    {
+        OutOfRangeRule.Clamp => $"The decoder limits them to the range of {bits} bits, as Microsoft's decoder does.",
+        OutOfRangeRule.KeepSign24 => "The decoder writes them as the Monkey's Audio SDK does, which is what the frame CRC covers: their low 24 bits, with bit 23 set where the value is negative.",
+        _ => $"The decoder writes their low {bits} bits, sign-extended.",
+    };
 
     // Equal in name, offset and length to the parser's node of the unit.
     private static Node UnitNode(in CodedFrame frame)

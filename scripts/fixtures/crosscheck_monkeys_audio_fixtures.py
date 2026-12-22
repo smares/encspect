@@ -57,6 +57,7 @@ FFMPEG_DIFFERS = {
         "3920-extra-high-16-stereo-frames", "3920-extra-high-16-stereo-silent-then-tone")},
     # Files without the CRC flag, whose frames start with a checksum: it drops frames or decodes other samples.
     "built-samples-out-of-range": f"{OTHER_SAMPLES} (values beyond the depth)",
+    "built-old-3910-samples-out-of-range-24": f"{OTHER_SAMPLES} (values beyond a 24-bit depth)",
     "built-old-3850-samples-out-of-range-checksum": f"{OTHER_SAMPLES} (values beyond the depth in a file without the CRC flag)",
     "legacy-3800-normal-16-stereo-checksum": f"{FEWER_SAMPLES} (a file without the CRC flag)",
     "legacy-3850-normal-16-stereo-silent-then-tone-checksum": f"{FEWER_SAMPLES} (a file without the CRC flag)",
@@ -230,7 +231,7 @@ def check_decode(name, manifest, path, mac, work, problems):
         if reported != expected:
             problems.append(f"the file mac -d writes has the channel mask {mask if mask is None else hex(mask)}, which gives the layout {expected}; Encspect's report says {reported}")
     digest = hashlib.md5(raw).hexdigest()
-    expected_md5 = manifest.get("mac_pcm_md5", manifest["decoded_pcm_md5"])
+    expected_md5 = manifest["decoded_pcm_md5"]
     if digest != expected_md5:
         problems.append(f"mac -d decodes to {digest}, the manifest says {expected_md5}")
 

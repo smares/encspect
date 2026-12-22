@@ -50,7 +50,7 @@ internal sealed class OldFrameDecoder : IFrameDecoder
     private byte[] _stream = [];
     private long _checked;
     private long _failed;
-    private readonly OutOfRangeSamples _outOfRange = new();
+    private readonly OutOfRangeSamples _outOfRange;
 
     public OldFrameDecoder(DecodeContext context, ApeHeader header, long wordStart, byte[] seekBits)
     {
@@ -60,6 +60,7 @@ internal sealed class OldFrameDecoder : IFrameDecoder
         _seekBits = seekBits;
         _channels = header.Channels;
         _bits = header.BitsPerSample;
+        _outOfRange = new(Decoding.Unprepare.OutOfRange(_channels, _bits));
         _version = header.FileVersion;
         _hasCrc = header.HasStoredCrc;
         _hasSpecial = header.HasSpecialFrames;
