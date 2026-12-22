@@ -62,7 +62,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // The de-emphasis (DeEmphasis): the coefficients of the two curves at the stream's rate (fitted when a frame first names the curve), the curve the last frame named
     // (0 for none), and the filter's state for each output channel, which a gap, a frame that is not decoded and a change of curve start again from zero. A change between
-    // mono and two channels frames does not: each output channel's signal continues through it, as the synthesis state does.
+    // mono and two channels frames does not: each output channel's signal continues through it.
     private DeEmphasis.Section? _microseconds5015;
     private DeEmphasis.Section? _ccittJ17;
     private readonly double[] _deemphasisState = new double[6];
