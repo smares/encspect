@@ -288,9 +288,12 @@ def compare_reference(args, stream, path, reference, temporary):
         return 1
     data = json.loads(outcome.stdout)
     worst = max(data["channels"], key=lambda c: c["max"])
-    # The reference goes on after the last frame (the synthesis filter's tail and zeros to a whole block), which the analyzer does not output.
-    failed = outcome.returncode != 0 or data["notComparedOnlyInAnalyzer"]
-    print(f"{'FAIL' if failed else 'ok  '} {label}: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}")
+    # The reference goes on after the last frame (the synthesis filter's tail and zeros to a whole block), which the analyzer does not output; nothing else may be left out.
+    length = len(samples) // info["channels"]
+    tail = [[info["samples"], length]] if length > info["samples"] else []
+    failed = outcome.returncode != 0 or data["notComparedOnlyInAnalyzer"] or data["notComparedOnlyInReference"] != tail
+    left_out = "" if data["notComparedOnlyInReference"] == tail else f"; reference positions not compared {data['notComparedOnlyInReference']}"
+    print(f"{'FAIL' if failed else 'ok  '} {label}: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}{left_out}")
     return 1 if failed else 0
 
 
