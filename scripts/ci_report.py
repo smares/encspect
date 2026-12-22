@@ -167,8 +167,9 @@ def main():
         if run in red or run in canceled or args.all or run["status"] != "completed":
             stamp = run["created_at"].replace("T", " ")[:16]
             out.append(f"  {stamp}  {run['name']:<22} {run['event']:<17} {verdict.upper():<10} {run['head_sha'][:7]}  {run['html_url']}")
-            if run in red or run in canceled:
+            if run in red or run in canceled or run["event"] == "workflow_dispatch":
                 out.append(f"      {run['display_title']}")
+            if run in red or run in canceled:
                 try:
                     describe_failure(run, args.repo, token, out)
                 except (NoAccess, urllib.error.URLError, OSError) as error:
