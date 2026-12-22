@@ -192,10 +192,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](external-lame-cbr128-no-info.expected.json), [report](external-lame-cbr128-no-info.report.json), [decode golden](external-lame-cbr128-no-info.decode.json).
 - [`external-lame-cbr56-tag-omitted.mp3`](external-lame-cbr56-tag-omitted.mp3): MPEG audio; encoder: `lame --quiet -b 56 --resample 44.1`.
   - lame --quiet -b 56 --resample 44.1 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-lame-cbr56-tag-omitted.expected.json).
+  - Alongside: [manifest](external-lame-cbr56-tag-omitted.expected.json), [report](external-lame-cbr56-tag-omitted.report.json), [decode golden](external-lame-cbr56-tag-omitted.decode.json).
 - [`external-lame-cbr64-tag.mp3`](external-lame-cbr64-tag.mp3): MPEG audio; encoder: `lame --quiet -b 64 --resample 44.1`.
   - lame --quiet -b 64 --resample 44.1 on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
-  - Alongside: [manifest](external-lame-cbr64-tag.expected.json).
+  - Alongside: [manifest](external-lame-cbr64-tag.expected.json), [report](external-lame-cbr64-tag.report.json), [decode golden](external-lame-cbr64-tag.decode.json).
 - [`external-lame-clicks.mp3`](external-lame-clicks.mp3): MPEG audio; encoder: `lame --quiet -t -b 128 -m s`.
   - lame --quiet -t -b 128 -m s on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-lame-clicks.expected.json), [report](external-lame-clicks.report.json), [decode golden](external-lame-clicks.decode.json).
