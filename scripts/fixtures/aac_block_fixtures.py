@@ -622,6 +622,19 @@ def ps_late_start_adts():
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
 
 
+def ps_headerless_adts():
+    """Parametric stereo data without a header in a stream that has sent none, as after a cut, in the first four access units: what follows its first bit is not read as another extension."""
+    blocks = sbr_units(4, "mono", ps="headerless", gain=135) + sbr_units(8, "mono", ps="wide", gain=135)
+    data, rows = concat(adts_frames(blocks, rate=22050, channels=1))
+    fields = {"ADTS/SBR Delay": "962 samples", "ADTS/Statistics/SBR/Parametric Stereo": share(12, 12, "access unit")}
+    return "ps-headerless.aac", data, manifest(
+        "ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. "
+        "The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.", data, rows,
+        [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 12 * 2048, ffprobe_profile="LC")], fields,
+        [["aac.implicit-sbr", "and 12 carry the parametric stereo extension: the stream is HE-AAC v2"]],
+        skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=22050)
+
+
 def sbr_fixvar_adts():
     """Channel pairs followed by SBR data whose grids are FIXVAR frames of two and three envelopes of different frequency resolutions in
     both channels, each envelope coded with another difference: the resolutions are sent last envelope first (4.4.2.8), so a reader that
@@ -2577,7 +2590,7 @@ def elements_order_changes():
 
 def fixtures():
     """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
-    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), ps_late_start_adts(), sbr_fixvar_adts(), sbr_enhancements_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
+    out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), ps_late_start_adts(), ps_headerless_adts(), sbr_fixvar_adts(), sbr_enhancements_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()

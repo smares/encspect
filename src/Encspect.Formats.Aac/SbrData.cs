@@ -157,7 +157,8 @@ internal static partial class Sbr
                     {
                         left -= ReadPs(ref bits, left, record.Slice(SbrRecord.Ps), psState, 2 * header.FrameSlots);
                         record[SbrRecord.HasPs] = record[SbrRecord.Ps + SbrRecord.PsEnvelopes] >= 0 ? 1 : 0;
-                        if (left > 7)
+                        // A ps_data that is not read to its end (no header yet, or a reserved mode) leaves the reader inside it, where no extension ID stands.
+                        if (record[SbrRecord.HasPs] != 0 && left > 7)
                         {
                             enhanced = bits.Read(2) == EnhancementsId;
                             left -= 2;

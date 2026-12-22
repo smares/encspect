@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 129.
-- With a manifest: 129, of which without a description: 0.
+- Fixtures: 130.
+- With a manifest: 130, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (129)
+## Origin not recorded (130)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -247,6 +247,9 @@ Back to the [index of the folders](../../README.md).
 - [`pce.aac`](pce.aac): AAC; origin not recorded.
   - Channel configuration 0: every raw data block starts with a program config element for 5.1.
   - Alongside: [manifest](pce.expected.json), [report](pce.report.json), [decode golden](pce.decode.json).
+- [`ps-headerless.aac`](ps-headerless.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-headerless.expected.json).
 - [`ps-in-multichannel-sce.aac`](ps-in-multichannel-sce.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz with channel configuration 3 (a single channel element and a channel pair element), each followed by SBR data, and the single channel element's carrying the parametric stereo extension's ID: parametric stereo applies to a core of one channel only (ISO/IEC 14496-3 1.5.2.3), so the stream is HE-AAC with three channels and the ID is reported.
   - Alongside: [manifest](ps-in-multichannel-sce.expected.json), [report](ps-in-multichannel-sce.report.json), [decode golden](ps-in-multichannel-sce.decode.json).
