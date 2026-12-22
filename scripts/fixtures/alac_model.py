@@ -792,7 +792,7 @@ LAYOUT_SPEAKERS = {  # the speakers of ALAC's eight layouts, in the order of the
     100: ["front center"], 101: ["front left", "front right"], 113: ["front center", "front left", "front right"],
     116: ["front center", "front left", "front right", "back center"], 120: ["front center", "front left", "front right", "back left", "back right"],
     124: ["front center", "front left", "front right", "back left", "back right", "LFE"],
-    142: ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"],
+    142: ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"],
     127: ["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"],
 }
 

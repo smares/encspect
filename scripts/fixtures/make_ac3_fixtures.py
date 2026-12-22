@@ -37,6 +37,7 @@ import mp4_boxes as mp4
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ac3"
 
 LRS_RRS = 0x8000 >> 6
+CS = 0x8000 >> 7
 
 
 def stream(codec, rate, acmod, lfeon, samples, layout=None, vbr=False, mode=None, objects=None, lost=0):
@@ -452,6 +453,16 @@ def build():
             [("ac-3.crc-mismatch", "fails in 1 frame")],
             crosscheck={"ffprobe": False, "decode": False,
                         "skip": {"ffprobe": "ffmpeg reads substream 0 only, which the change does not touch.", "decode": "ffmpeg decodes substream 0 only, which the change does not touch."}})
+
+    # 6.1: a dependent substream adds the back center, which makes the surround pair beside it the side pair.
+    unit = eac3(acmod=7, lfeon=1, words=400, bsmod=0) + eac3(strmtyp=1, acmod=1, chanmap=CS, words=80)
+    data = unit * 4
+    fixture("substreams-back-center", ".eac3", "Four access units of independent substream 0 (3/2 + LFE) with a dependent substream that adds the back center (6.1), "
+            "beside which the surround pair is named side left and side right.", data, frames_of(data),
+            [stream("E-AC-3", 48000, 7, 1, 4 * 1536, layout=[m.FL, m.FC, m.FR, m.SL, m.SR, m.LFE, m.BC])], [],
+            fields={"AC-3/Frame[1]/Bit Stream Information/Channel Map": "0x0100 (center surround)",
+                    "AC-3/Frame[1]/Bit Stream Information/Stream Type": "1 (dependent)"},
+            crosscheck={"ffprobe": True, "ffprobe_packets": "substream 0", "decode": True})
 
     # Variants of the hand-built E-AC-3 files with a dependent substream (eac3-signal-ecpl and eac3-signal-dependent, made by make_eac3_signal_fixtures.py), one defect each.
     def crc16(data):

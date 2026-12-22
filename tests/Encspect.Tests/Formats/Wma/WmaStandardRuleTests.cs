@@ -201,15 +201,15 @@ public class WmaStandardRuleTests
         AssertNotCounted(run);
     }
 
-    // A short object whose first byte declares no frame loses none of its own: the lost samples are the frames lost, and the tail written before a gap is credited once.
+    // A short object whose first byte declares no frame loses none of its own, and the frame the bit reservoir holds whole before it is read and counted, as at a lost object.
     [Fact]
     public void AShortObjectThatDeclaresNoFrameAddsNoLostFrame()
     {
         var (run, statistics) = Run(Superframe(0, 3, Frames(3)), new byte[100], Superframe(2, 3, Frames(3)), Superframe(3, 3, Frames(3)));
 
-        Assert.Equal(7, Value(statistics, "Frames"));
+        Assert.Equal(8, Value(statistics, "Frames"));
         Assert.Equal(3584, Value(statistics, "Samples"));
-        Assert.Equal(F, run.Streams[0].LostSamples);
+        Assert.Equal(0, run.Streams[0].LostSamples);
     }
 
     [Fact]

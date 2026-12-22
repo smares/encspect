@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 130.
-- With a manifest: 130, of which without a description: 0.
+- Fixtures: 131.
+- With a manifest: 131, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (130)
+## Origin not recorded (131)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -247,6 +247,9 @@ Back to the [index of the folders](../../README.md).
 - [`pce.aac`](pce.aac): AAC; origin not recorded.
   - Channel configuration 0: every raw data block starts with a program config element for 5.1.
   - Alongside: [manifest](pce.expected.json), [report](pce.report.json), [decode golden](pce.decode.json).
+- [`pce-6-1.aac`](pce-6-1.aac): AAC; origin not recorded.
+  - ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.
+  - Alongside: [manifest](pce-6-1.expected.json), [report](pce-6-1.report.json), [decode golden](pce-6-1.decode.json).
 - [`ps-headerless.aac`](ps-headerless.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-headerless.expected.json), [report](ps-headerless.report.json), [decode golden](ps-headerless.decode.json).

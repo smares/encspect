@@ -116,7 +116,7 @@ def ffmpeg_pcm(path):
 
 
 def same_pair(names):
-    """FFmpeg names a TrueHD 5.1's surround pair 'side', the analyzer 'back' where no rear pair exists: one name for both."""
+    """FFmpeg names a TrueHD 5.1's surround pair 'side', the analyzer 'back' where no rear pair or center surround exists: one name for both."""
     if "side left" not in names and "back left" in names:
         return ["side left" if n == "back left" else "side right" if n == "back right" else n for n in names]
     return list(names)

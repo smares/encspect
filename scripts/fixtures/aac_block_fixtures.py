@@ -776,19 +776,53 @@ def mp4_fixture(name, description, config, rate, channels, units, codec, out_rat
 FAAD_PS_ABSENT = {"label": "HE AAC", "channels": 2, "rate": 44100}
 
 
+def six_one_elements(i):
+    """The elements of block i of a 6.1 stream in channel configuration 11's order: center, left and right, left and right surround, rear center, LFE."""
+    elements = [M.Element(M.SCE, ics=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 10)]], gain=140, seed=i))]
+    for k in (1, 2):
+        elements.append(M.Element(M.CPE, ics=(channel(M.ONLY_LONG, 1, [[(9, 4), (3, 10)]], gain=140, seed=i + 20 * k),
+                                              channel(M.ONLY_LONG, 1, [[(9, 4), (1, 10)]], gain=140, seed=i + 20 * k + 10)), common=True, mask=0))
+    elements.append(M.Element(M.SCE, ics=channel(M.ONLY_LONG, 0, [[(9, 4), (3, 10)]], gain=140, seed=i + 70)))
+    elements.append(M.Element(M.LFE, ics=channel(M.ONLY_LONG, 0, [[(11, 3)]], gain=140, seed=i + 80)))
+    return elements
+
+
+def six_one_from_pce():
+    """ADTS with channel configuration 0 and a program config element in every block that gives 6.1 as front, back and LFE elements."""
+    def pce(w):
+        w.put(0, 4).put(1, 2).put(rate_index(RATE), 4)
+        w.put(2, 4).put(0, 4).put(2, 4).put(1, 2).put(0, 3).put(0, 4)
+        w.put(0, 1).put(0, 1).put(0, 1)
+        w.put(0, 1).put(0, 4)  # front: single channel element 0
+        w.put(1, 1).put(0, 4)  # front: channel pair element 0
+        w.put(1, 1).put(1, 4)  # back: channel pair element 1
+        w.put(0, 1).put(1, 4)  # back: single channel element 1, the back center
+        w.put(0, 4)  # LFE element 0
+        w.align()
+        w.put(0, 8)
+
+    blocks = []
+    for i in range(6):
+        elements = six_one_elements(i)
+        elements[2].fields["tag"] = 1
+        elements[3].fields["tag"] = 1
+        blocks.append(M.raw_data_block([M.Element(M.PCE, write=pce), *elements], rate_index=rate_index(RATE)))
+    data, rows = concat(adts_frames(blocks, rate=RATE, channels=0))
+    layout = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+    man = manifest(
+        "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel "
+        "pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.",
+        data, rows, [stream("AAC LC", RATE, 7, "7 channels", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
+    # FFmpeg's decoder names the pair back left and back right ("6.1(back)"), as for channel configuration 11.
+    man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
+    return ("adts", "pce-6-1.aac", data, man)
+
+
 def channel_configuration_11():
     """AAC LC in an MP4 file whose AudioSpecificConfig states channel configuration 11 (6.1, ISO/IEC 14496-3 Table 1.23 as amended): a single channel element (center), two
     channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 degrees is
     named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19; FFmpeg and MediaInfo name it back)."""
-    blocks = []
-    for i in range(6):
-        elements = [M.Element(M.SCE, ics=channel(M.ONLY_LONG, 1, [[(11, 4), (3, 10)]], gain=140, seed=i))]
-        for k in (1, 2):
-            elements.append(M.Element(M.CPE, ics=(channel(M.ONLY_LONG, 1, [[(9, 4), (3, 10)]], gain=140, seed=i + 20 * k),
-                                                  channel(M.ONLY_LONG, 1, [[(9, 4), (1, 10)]], gain=140, seed=i + 20 * k + 10)), common=True, mask=0))
-        elements.append(M.Element(M.SCE, ics=channel(M.ONLY_LONG, 0, [[(9, 4), (3, 10)]], gain=140, seed=i + 70)))
-        elements.append(M.Element(M.LFE, ics=channel(M.ONLY_LONG, 0, [[(11, 3)]], gain=140, seed=i + 80)))
-        blocks.append(M.raw_data_block(elements, rate_index=rate_index(RATE)))
+    blocks = [M.raw_data_block(six_one_elements(i), rate_index=rate_index(RATE)) for i in range(6)]
     layout = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
     name, data, man = mp4_fixture(
         "channel-configuration-11",
@@ -1627,6 +1661,7 @@ def parametric_stereo_cores():
         [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC,"],
          ["aac.ps-without-mono-core", "12 of 12 raw data blocks carry the parametric stereo extension's ID, but the core has 3 channels"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=core)))
+    out.append(six_one_from_pce())
     asc_path = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
     out.append(("mp4",) + mp4_only(
         "ps-signaled-over-stereo-core",

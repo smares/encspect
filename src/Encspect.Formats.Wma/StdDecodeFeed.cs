@@ -17,6 +17,7 @@ internal sealed class StdDecodeFeed
     private long _next;
     private long _tailFrame;
     private bool _isLastValid;
+    private bool _isGap;
 
     public StdDecodeFeed(AnalysisContext context, Node stream, StdParameters parameters)
     {
@@ -61,11 +62,16 @@ internal sealed class StdDecodeFeed
         if (!lent.IsEmpty)
         {
             _writer.Values.CopyTo(lent.Narrow);
+            lent.Narrow[0] |= _isGap ? StdRecordWriter.AfterMissingInput : 0;
         }
 
         Node at = node ?? _stream;
-        _session.Decode(new CodedFrame(new MappedBytes(bytes.Slice(from, to - from), at.Offset), "Frame", first, length) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, Node = at });
+        _session.Decode(new CodedFrame(new MappedBytes(bytes.Slice(from, to - from), at.Offset), "Frame", first, length) { IsWalked = !lent.IsEmpty, FailsChecksum = failsChecksum, FollowsGap = _isGap, Node = at });
+        _isGap = false;
     }
+
+    // The container shows media objects missing before the next frame: what the decoder holds is from before the loss, whether or not a declared frame is lost with it.
+    public void Gap() => _isGap = true;
 
     // Frames the parser counts as lost: an invalid frame, and those that were declared after it or could not be finished. isUnfinished: the frame the last superframe
     // announces and the file does not hold whole, which follows the last frame without taking away what that frame's overlap completes.

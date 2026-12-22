@@ -113,7 +113,8 @@ internal sealed class FrameLayout
         int first = frame.StartBit >> 3;
         int at = 8 * (align - first);
         _segments.Add((0, at, frame.StartSuperframe, 8 * first));
-        for (int i = frame.StartSuperframe + 1; i < frame.Superframe; i++)
+        bool isEndInside = stream.Superframes[frame.Superframe].State == SuperframeState.Middle;
+        for (int i = frame.StartSuperframe + 1; i < frame.Superframe + (isEndInside ? 1 : 0); i++)
         {
             if (stream.Superframes[i].State == SuperframeState.Middle)
             {
@@ -122,7 +123,10 @@ internal sealed class FrameLayout
             }
         }
 
-        _segments.Add((at, at + stream.Superframes[frame.Superframe].BitOffset, frame.Superframe, 8 + stream.Parameters.BitOffsetBits));
+        if (!isEndInside)
+        {
+            _segments.Add((at, at + stream.Superframes[frame.Superframe].BitOffset, frame.Superframe, 8 + stream.Parameters.BitOffsetBits));
+        }
     }
 
     public int Total => _segments[^1].End;

@@ -425,8 +425,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
     // The program's speakers: the independent substream's channels in coded order, then each
     // location a dependent substream adds; a location the independent substream has is a
-    // replacement and adds nothing. With a rear pair, the surround pair is the side pair (architecture.md,
-    // "Streams and series"). Lts/Rts are the top back pair and the surround direct pair the side
+    // replacement and adds nothing. With a rear pair, or a back center and no surround direct pair, the surround pair is the side pair
+    // (architecture.md, "Channel layout"). Lts/Rts are the top back pair and the surround direct pair the side
     // pair, as ffprobe's channel layout names them on the coding fixtures (the locations are TS 102 366 Table E.1.4, E.1.3.1.8).
     // The channels the decoder outputs for an audio coding mode and LFE flag, in the coded order (no dependent substream's channels).
     internal static IReadOnlyList<Speaker> LayoutOf(int acmod, bool lfeon) => Speakers(AcmodTokens(acmod, lfeon), []);
@@ -450,7 +450,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
     internal static IReadOnlyList<Speaker> SpeakersOf(List<Token> tokens)
     {
-        bool rear = tokens.Contains(Token.Lrs);
+        bool side = tokens.Contains(Token.Lrs)
+            || ((tokens.Contains(Token.S) || tokens.Contains(Token.Cs)) && !tokens.Contains(Token.Lsd) && !tokens.Contains(Token.Rsd));
         var speakers = new List<Speaker>();
         foreach (Token token in tokens)
         {
@@ -459,8 +460,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 Token.L => Speaker.FrontLeft,
                 Token.R => Speaker.FrontRight,
                 Token.C => Speaker.FrontCenter,
-                Token.Ls => rear ? Speaker.SideLeft : Speaker.BackLeft,
-                Token.Rs => rear ? Speaker.SideRight : Speaker.BackRight,
+                Token.Ls => side ? Speaker.SideLeft : Speaker.BackLeft,
+                Token.Rs => side ? Speaker.SideRight : Speaker.BackRight,
                 Token.S or Token.Cs => Speaker.BackCenter,
                 Token.Lc => Speaker.FrontLeftOfCenter,
                 Token.Rc => Speaker.FrontRightOfCenter,

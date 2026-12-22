@@ -59,6 +59,9 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private readonly List<Subframe> _subframes = [];
     private IPcmSink? _sink;
     private bool _lostBefore;
+
+    // The samples still to withhold after a gap (Emit).
+    private int _skip;
     private long _lastFirstSample = -1;
     private bool _followsFailedUnit;
     private bool _hasLast;
@@ -199,7 +202,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             return Flush(frame);
         }
 
-        bool follows = frame.FollowsGap || _lostBefore;
+        bool isAfterMissingInput = (record[0] & ProRecordWriter.AfterMissingInput) != 0;
+        bool follows = frame.FollowsGap || _lostBefore || isAfterMissingInput;
         _lostBefore = false;
         int count;
         try
@@ -215,7 +219,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int tail = 0;
         if (follows)
         {
-            tail = FlushBeforeGap();
+            tail = FlushBeforeGap(out int beyond);
+            _skip += isAfterMissingInput ? beyond : 0;
             Reset();
         }
 
@@ -275,8 +280,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
     // Where a frame follows a gap, the part of the last overlap that no subframe changes any more is written after the last frame before the gap, as at the end of the stream:
     // Microsoft's decoder outputs every value that is complete (docs/design/wma-pro-decoding.md, "What crosses a lost frame").
-    private int FlushBeforeGap()
+    // Returns the samples written; positions: how many the tail holds past the dropped first frames, withheld ones included.
+    private int FlushBeforeGap(out int positions)
     {
+        positions = 0;
         if (!_hasLast || _lastFirstSample < 0)
         {
             return 0;
@@ -295,6 +302,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        positions = count;
         _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
         for (int c = 0; c < _channels; c++)
         {
@@ -357,6 +365,17 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
 
             int length = j - i;
+            // After a gap Microsoft's decoder withholds as many samples as it wrote beyond a frame boundary before it, which are the first this one would write
+            // (docs/design/samples-definition.md, question 9 (d)).
+            if (mark != 1 && _skip > 0)
+            {
+                length = Math.Min(length, _skip);
+                _skip -= length;
+                _context.Withhold(first + i, length, WithholdReason.AfterGap);
+                i += length;
+                continue;
+            }
+
             if (mark == 1)
             {
                 _context.Withhold(first + i, length, WithholdReason.AfterGap);
@@ -424,7 +443,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             throw new InvalidDataException("the walk stored no subframes");
         }
 
-        _from = Math.Clamp(r[0], 0, _frame);
+        _from = Math.Clamp(r[0] & ~ProRecordWriter.AfterMissingInput, 0, _frame);
         _to = Math.Clamp(r[1], _from, _frame);
         int count = r[2];
         if (count < 1 || count > _channels * 32)

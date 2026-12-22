@@ -381,6 +381,11 @@ internal sealed class WmaPacketReader
 
             _lossesBeforeCut = Losses;
             MarkLoss();
+            if (!_isLossless)
+            {
+                Feed?.Gap();
+            }
+
             _cutPacket = packet.IsCut ? index : -1;
             return;
         }

@@ -109,6 +109,18 @@ def build(version):
     return program
 
 
+def driver(version, source):
+    """Compiles the C program `source` (in scripts/fixtures) against the headers and the library of release `version` and returns a script that runs it."""
+    program = build(version)
+    tree = program.parent
+    name = pathlib.Path(source).stem
+    binary = tree / name
+    if not binary.exists():
+        subprocess.run(["gcc", "-O2", "-I", str(tree / "include"), str(ROOT / "scripts" / "fixtures" / source), "-L", str(tree / "src" / "libFLAC" / ".libs"), "-lFLAC",
+                        "-Wl,-rpath," + str(tree / "src" / "libFLAC" / ".libs"), "-o", str(binary)], check=True)
+    return binary
+
+
 def levels(version):
     """The lines of `flac --help` that give levels 0 to 8, with the continuation lines that follow them."""
     # Releases before 1.4 write the help to the error stream.

@@ -126,6 +126,7 @@ class Params:
         self.lists = [self.band_list(self.frame >> k) for k in range(self.sizes)]
         self.ends = [(self.frame - 9 * self.frame // 100) >> k for k in range(self.sizes)]
         self.highs = [self.high_widths(self.lists[k], self.frame >> k, self.high, self.ends[k]) if self.high is not None else [] for k in range(self.sizes)]
+        self.stride = None  # the spacing of the coded coefficients, None for the set's own
         self.pair = 2 if rate < 32000 else (0 if b_stereo < 0.72 else 1 if b_stereo < 1.16 else 2)
         self.payload = self.align * 8 - 8 - self.offset_bits
 
@@ -189,7 +190,7 @@ def band_values(p, size, seed, low=14, high=56):
 def coefficients(p, size, seed, stride=None):
     """(position, level, sign) triples spread over the block's coded positions."""
     draw = lcg(seed)
-    stride = stride or (16 if p.high is not None else 10)
+    stride = stride or p.stride or (16 if p.high is not None else 10)
     n = p.ends[size] - 0
     out, position = [], 1 + next(draw) % stride
     while position < n:
@@ -403,7 +404,12 @@ TEMPLATES = {"noise": NOISE_TEMPLATE, "plain": PLAIN_TEMPLATE, "wide": WIDE_TEMP
 
 
 def build(raw, p, case):
-    blocks = fill(p, frames_for(p, case))
+    return build_cases(raw, p, [case])
+
+
+def build_cases(raw, p, cases):
+    """The file of several cases one after the other, each in whole frames of its own."""
+    blocks = [block for case in cases for block in fill(p, frames_for(p, case))]
     frames = layout(p, blocks)
     frames = [[Block(0, False, (False, False))]] + frames + [[Block(0, False, (False, False))]] * 2
     superframes = pack(p, frames)

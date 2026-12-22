@@ -116,7 +116,7 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
 
-PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
+PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "derived-windows-wma92-stereo-22k-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
 
 # Files whose output follows Microsoft's decoder where ffmpeg's differs (docs/design/wma-standard-decoding.md, "What Microsoft's output showed"), and the files of the private sample kit whose
 # line spectral pair exponents sit in short blocks: ffmpeg evaluates the curve at the angles of a block as long as the frame.
@@ -134,6 +134,8 @@ DIFFERENCES = {
     **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
+    "derived-windows-wma92-stereo-22k-20-held-exponents.asf": CONVERSION_NOISE,
+    "derived-windows-wma92-stereo-22k-32-held-exponents.asf": CONVERSION,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": CONVERSION,
     "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": CONVERSION_NOISE,
@@ -180,6 +182,8 @@ DIFFERENCE_FRAMES = {
     "external-msaudio-v2-wma1-mono-8k-8.wma": [[0, 22], [23, 32]],
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": [[0, 1], [6, 9], [10, 18], [19, 23], [28, 31], [32, 40]],
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": [[11, 13], [14, 17], [19, 21], [36, 40]],
+    "derived-windows-wma92-stereo-22k-20-held-exponents.asf": [[0, 2]],
+    "derived-windows-wma92-stereo-22k-32-held-exponents.asf": [[0, 4]],
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma": [[8, 9]],
     "external-windows-wma92-cbr-stereo-22k-20-sdk.wma": [[0, 64]],
@@ -213,10 +217,8 @@ def table_problems(paths):
 DAMAGED = re.compile(r"^derived-windows-wma(92|10pro|92lossless)-.*-(object-cut|object-lost|objects-lost-16|object-short|damaged|sequence-changed|sequence-late|two-damages)\.asf$")
 DAMAGED_EXPLAINED = {
     "derived-windows-wma92-stereo-44k-128-damaged.asf": ("microsoft", 60160, 2176, "Microsoft's decoder decodes the frame that goes on in the damaged object, whose last 86 bits are overwritten; the analyzer takes a coefficient run past the end of the block as an invalid frame"),
-    "derived-windows-wma92-stereo-44k-128-object-lost.asf": ("analyzer", 25472, 896, "after the third media object is missing (or short) Microsoft's decoder withholds the first 896 samples the analyzer writes of the frames after it (after the seventh it does not, nor after an invalid frame)"),
-    "derived-windows-wma10pro-stereo-44k-128-sequence-changed.asf": ("analyzer", 95936, 960, "after the second gap Microsoft's decoder resumes at 103,360 of the undamaged decode and the analyzer at 102,400: its 960 extra samples equal the undamaged decode"),
     "derived-windows-wma92lossless-stereo-44k-16-objects-lost-16.asf": ("microsoft", 2560, 512, "after 16 missing objects Microsoft's decoder writes 512 samples more than the analyzer at the loss (a partial frame of the one that goes on across it, as in -header-damaged: the first 222 equal the undamaged decode, the rest do not), and the frames from the next seekable packet are equal"),
-    "derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf": ("analyzer", 7104, 1228, "after 16 missing objects Microsoft's decoder writes nothing from the last packet, which the analyzer decodes (1,228 samples, equal to the end of the undamaged decode); the 7,104 samples before, the tail before the loss included, are equal"),
+    "derived-windows-wma10pro-stereo-44k-256-objects-lost-16.asf": ("analyzer", 7104, 268, "after 16 missing objects Microsoft's decoder writes nothing from the last packet, of which the analyzer decodes 268 samples after the 960 it withholds (equal to the end of the undamaged decode); the 7,104 samples before, the tail before the loss included, are equal"),
     "derived-windows-wma92lossless-stereo-44k-16-two-damages.asf": ("microsoft", 55296, 2048, "as -header-damaged, after an earlier loss (the changed sequence number): Microsoft's decoder writes the garbage frame of the damaged crossing frame, which the analyzer loses; everything else, the restart at the seekable packet included, is equal"),
     "derived-windows-wma92lossless-stereo-44k-16-header-damaged.asf": ("microsoft", 10240, 2048, "Microsoft's decoder writes the frame that goes on in the overwritten bytes as a garbage frame, and the analyzer loses it; the frames from the next packet with a seekable bit equal the undamaged decode in both"),
     "derived-windows-wma92lossless-stereo-44k-16-frame-damaged.asf": ("values", 0, 45, "45 samples of a frame decoded from overwritten bytes differ, whose values lie far outside the sample size: the decoders limit them at other stages"),

@@ -171,7 +171,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         SampleBuffers lent = _session.Lend(_heldCount + 2, 1);
         if (!lent.IsEmpty)
         {
-            lent.Narrow[0] = from;
+            lent.Narrow[0] = from | (_isHeldFollowsGap ? ProRecordWriter.AfterMissingInput : 0);
             lent.Narrow[1] = to;
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }

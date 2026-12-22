@@ -20,8 +20,8 @@ SPEAKER_BITS = ["front center", "front left", "front right", "surround left", "s
 
 
 def layout_of(mask):
-    """The analyzer's names for a mask of Table 6-22: the surround pair is the back pair unless a rear pair (bit 7) exists."""
-    rear = bool(mask & (1 << 7))
+    """The analyzer's names for a mask of Table 6-22: the surround pair is the back pair unless a rear pair (bit 7), or a back center (bit 6) without a side pair (bit 9), exists."""
+    rear = bool(mask & (1 << 7)) or (mask & ((1 << 6) | (1 << 9))) == 1 << 6
     names = []
     for bit, name in enumerate(SPEAKER_BITS):
         if mask & (1 << bit):

@@ -50,6 +50,9 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     private readonly double[] _highPower = new double[16];
     private IPcmSink? _sink;
     private bool _lostBefore;
+
+    // The samples still to withhold after a gap (Emit).
+    private int _skip;
     private bool _followsFailedUnit;
     private bool _frameFails;
     private bool _hasLast;
@@ -172,7 +175,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             return Flush(frame);
         }
 
-        bool follows = frame.FollowsGap || _lostBefore;
+        bool isAfterMissingInput = (record[0] & StdRecordWriter.AfterMissingInput) != 0;
+        bool follows = frame.FollowsGap || _lostBefore || isAfterMissingInput;
         _lostBefore = false;
         _frameFails = frame.FailsChecksum;
         int count;
@@ -189,7 +193,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         int tail = 0;
         if (follows)
         {
-            tail = FlushBeforeGap();
+            tail = FlushBeforeGap(out int beyond);
+            _skip += isAfterMissingInput ? beyond : 0;
             Reset();
         }
 
@@ -245,8 +250,10 @@ internal sealed class StdFrameDecoder : IFrameDecoder
 
     // Where a frame follows a gap, the part of the last block's overlap that no block changes any more is written as at the end of the stream, after the last frame
     // before the gap: Microsoft's decoder outputs every value that is complete (docs/design/wma-standard-decoding.md, "What crosses a lost frame").
-    private int FlushBeforeGap()
+    // Returns the samples written; positions: how many the tail holds past the dropped first frames, withheld ones included.
+    private int FlushBeforeGap(out int positions)
     {
+        positions = 0;
         if (!_hasLast || !_p.UsesBitReservoir || _lastFirstSample < 0)
         {
             return 0;
@@ -261,6 +268,7 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        positions = own;
         for (int c = 0; c < _channels; c++)
         {
             Array.Copy(_overlap[c], 0, _planar, c * _frame, _frame);
@@ -322,6 +330,17 @@ internal sealed class StdFrameDecoder : IFrameDecoder
             }
 
             int length = j - i;
+            // After a gap Microsoft's decoder withholds as many samples as it wrote beyond a frame boundary before it, which are the first this one would write
+            // (docs/design/samples-definition.md, question 9 (d)).
+            if (mark != 1 && _skip > 0)
+            {
+                length = Math.Min(length, _skip);
+                _skip -= length;
+                _context.Withhold(first + i, length, WithholdReason.AfterGap);
+                i += length;
+                continue;
+            }
+
             if (mark == 1)
             {
                 _context.Withhold(first + i, length, WithholdReason.AfterGap);
@@ -378,12 +397,12 @@ internal sealed class StdFrameDecoder : IFrameDecoder
     // Finds where each block's values lie in the record and checks that they are all there.
     private int Parse(ReadOnlySpan<int> r)
     {
-        if (r.Length < 1 || r[0] is < 1 or > 16)
+        if (r.Length < 1 || (r[0] & ~StdRecordWriter.AfterMissingInput) is < 1 or > 16)
         {
             throw new InvalidDataException("the walk stored no blocks");
         }
 
-        int count = r[0];
+        int count = r[0] & ~StdRecordWriter.AfterMissingInput;
         int at = 1;
         int filled = 0;
         for (int i = 0; i < count; i++)
@@ -640,62 +659,26 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         return largest;
     }
 
-    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent). With noise substitution, the exponents it holds of a block of another size
-    // become flat at their largest value; without it, those of a longer block are converted to the block's size, each band of the size's list taking the largest held value over the held
-    // lines it covers, and those of a shorter block are left as they are (not determined).
+    // A channel not coded in a block that sends exponents (A channel not coded when exponents are sent): the exponents it holds become flat at their largest value, at the
+    // block's size, whatever size they were held at (Microsoft's decoder; wma-standard-decoding.md, "What Microsoft's output showed", item 10).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Convert(int c, int size, int length)
     {
         int e = _heldSize[c];
-        if (e < 0 || e == size)
-        {
-            return;
-        }
-
-        if (_p.UsesNoiseSubstitution)
-        {
-            float[] flat = _held[c];
-            float top = 0;
-            for (int i = 0, n = _frame >> e; i < n; i++)
-            {
-                top = Math.Max(top, flat[i]);
-            }
-
-            Array.Fill(flat, top, 0, length);
-            Array.Fill(_exponents[c], top, 0, length);
-            _heldSize[c] = size;
-            return;
-        }
-
-        if (e > size)
+        if (e < 0)
         {
             return;
         }
 
         float[] held = _held[c];
-        int shift = size - e;
-        int last = (_frame >> e) - 1;
-        int[] bands = _p.ExponentBands[size];
-        float[] converted = _exponents[c];
-        int line = 0;
-        for (int band = 0; line < length; band++)
+        float top = 0;
+        for (int i = 0, n = _frame >> e; i < n; i++)
         {
-            int width = band < bands.Length && bands[band] > 0 ? bands[band] : 4;
-            int to = Math.Min(line + width, length);
-            float largest = 0;
-            for (int i = Math.Min(line << shift, last); i <= Math.Min((to << shift) - 1, last); i++)
-            {
-                largest = Math.Max(largest, held[i]);
-            }
-
-            for (int i = line; i < to; i++)
-            {
-                converted[i] = largest;
-            }
-
-            line = to;
+            top = Math.Max(top, held[i]);
         }
 
-        Array.Copy(converted, held, length);
+        Array.Fill(held, top, 0, length);
+        Array.Fill(_exponents[c], top, 0, length);
         _heldSize[c] = size;
     }
 

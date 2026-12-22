@@ -10,19 +10,19 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 ## Folders
 
 - [`aac`](aac/README.md): 103 fixtures. MP4 and AAC.
-- [`aac/adts`](aac/adts/README.md): 130 fixtures. MP4 and AAC.
+- [`aac/adts`](aac/adts/README.md): 131 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/sample-kit`](aac/sample-kit/README.md): 45 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
-- [`ac3`](ac3/README.md): 119 fixtures. AC-3 and E-AC-3.
+- [`ac3`](ac3/README.md): 120 fixtures. AC-3 and E-AC-3.
 - [`ac3/damaged-units`](ac3/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ac3/sample-kit`](ac3/sample-kit/README.md): 3 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`aiff`](aiff/README.md): 163 fixtures, 120 without a description. WAV, Wave64 and AIFF.
 - [`alac`](alac/README.md): 107 fixtures, 35 without a description. ALAC.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`asf`](asf/README.md): 243 fixtures. ASF and WMA.
+- [`asf`](asf/README.md): 247 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 229 fixtures. DTS and DTS-HD files.
-- [`flac`](flac/README.md): 237 fixtures, 173 without a description. FLAC.
+- [`flac`](flac/README.md): 242 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
 - [`fuzz`](fuzz/README.md): 100 fixtures. Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
@@ -49,7 +49,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`optimfrog`](optimfrog/README.md): 73 fixtures, 68 without a description. OptimFROG.
 - [`tags`](tags/README.md): 152 fixtures. Tags.
 - [`tak`](tak/README.md): 55 fixtures, 55 without a description. TAK.
-- [`truehd`](truehd/README.md): 70 fixtures, 39 without a description. Dolby TrueHD and MLP.
+- [`truehd`](truehd/README.md): 71 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 71 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wavpack`](wavpack/README.md): 201 fixtures, 101 without a description. WavPack.

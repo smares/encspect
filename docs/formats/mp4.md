@@ -188,7 +188,7 @@ The codec's layout counts. The chan and chnl boxes complete a stream whose codec
 
 - **chan** (QuickTime, Core Audio's AudioChannelLayout): a layout tag named and decoded from Apple's constants in CoreAudioBaseTypes.h, a channel bitmap in the WAVE channel mask's order, or a description per channel with its label, flags and coordinates.
 - **chnl** (ISO/IEC 14496-12, version 0): the stream structure, a ChannelConfiguration of ISO/IEC 23091-3 with its omitted channels, or a speaker position per channel of the sample entry, with azimuth and elevation for an explicit one, and the object count.
-- In both, Ls and Rs are the back pair unless the layout also has rear surrounds. Exceptions: the Core Audio tags AAC_6_0, AAC_6_1 and WAVE_6_1, and ISO/IEC 23091-3's positions 4 and 5 beside the back center (10), which name the pair beside the back center side left and side right, as AAC's configuration 11 does ([aiff.md](aiff.md#channel-layout)).
+- In both, Ls and Rs are the back pair unless the layout also has rear surrounds or a back center, which make them the side pair, as for other formats ([aiff.md](aiff.md#channel-layout), [architecture.md](../architecture.md#channel-layout)); in chnl these are ISO/IEC 23091-3's positions 4 and 5 beside 8, 9 or 10.
 - The container's layout completes the codec's only where the channel counts agree. One that names other speakers is a warning (`mp4.channel-layout-differs`), also where a mono AAC core meets a stereo container, since implicit parametric stereo is read from the blocks and a core without it is mono.
 
 ## Encoder detection
