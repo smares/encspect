@@ -2,7 +2,7 @@
 """Compares the PCM of Encspect's MPEG audio decoder with the reference output of the ISO/IEC 13818-4 conformance streams that the decoder covers
 (docs/design/lossy-decoders.md, "Conformance material per format"; docs/development.md, "MPEG audio decoding").
 
-    conformance_mpeg_pcm.py [--pcmdump CMD] [--only NAME ...] [CACHE]
+    conformance_mpeg_pcm.py [--pcmdump CMD] [--analyzer CLI] [--only NAME ...] [CACHE]
 
 ISO publishes 35 audio conformance streams of ISO/IEC 13818-4 with the output of its reference decoder (the 16-bit samples of each channel, `testNN_l.pcm`
 and `testNN_r.pcm`). They are downloaded into CACHE (default .cache/conformance, checked by SHA-256 against tests/conformance/mpeg2-audio.json, the manifest
@@ -20,11 +20,19 @@ Each stream is dumped by tests/Encspect.PcmDump and compared by compare_pcm.py a
 to nearest (halves up) and clipped to 16 bits, then per channel the largest difference may be 2 LSB and the RMS 1 LSB (docs/development.md, "Comparing decoded
 PCM"). A stream outside the bound fails the run and is reported to the lead, not widened for.
 
+The MPEG-1 compliance bitstreams of ISO/IEC 11172-4 (tests/conformance/mpeg1-audio.json) follow. They are ISO's, bought, so only the private repository serves them
+(without ENCSPECT_PRIVATE_TOKEN they are skipped) and they are never committed. The Layer I and II streams fl1 to fl16 and the Layer III stream compl have a reference output of
+24 bits, against which the floats are held to 2.6.3 and Annex A of 11172-4 (RMS below 2^-15 / sqrt(12) of full scale, largest magnitude 2^-14; compare_pcm.py's float bounds);
+their Layer I and II files are text, one hex string a line. The other ten Layer III streams have no reference output: the analyzer (--analyzer, the release CLI) must report
+exactly the findings the manifest lists, and they are decoded and compared with minimp3 and FFmpeg as crosscheck_mpeg_pcm.py compares the fixtures.
+
 Exit status 0 where every stream is within the bound, 1 where one is not.
 """
 
 import argparse
+import array
 import json
+import os
 import pathlib
 import shlex
 import subprocess
@@ -34,11 +42,15 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import crosscheck_mpeg_pcm  # noqa: E402
 import downloads  # noqa: E402
 import mctoolamed_tool  # noqa: E402
+import minimp3_tool  # noqa: E402
 
 ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "mpeg2-audio.json"
+MANIFEST_MPEG1 = ROOT / "tests" / "conformance" / "mpeg1-audio.json"
+DEFAULT_ANALYZER = ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect"
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
 
 
@@ -193,11 +205,167 @@ def compare_multichannel(args, stream, directory, path, temporary, mctoolamed):
     print(f"{state} {label}: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}; mctoolamed: {second}")
     return 1 if outcome.returncode != 0 else 0
 
+# The differences of the MPEG-1 compliance streams without a reference output from minimp3 and FFmpeg, added to the tables of crosscheck_mpeg_pcm.py for this run
+# (docs/development.md, "MPEG audio decoding").
+EMPHASIS_FRAMES = [[9 * 1152, 10 * 1152], [11 * 1152, 12 * 1152]]  # hecommon's frames with the emphasis field 50/15 us and CCITT J.17
+HE_MODE_FIRST_STEREO = [10 * 1152, 11 * 1152]  # the first stereo frame of he_mode, whose channels change from one to two
+MPEG1_EXPLAINED = {
+    "he_mode.bit": {"ffmpeg": "the command line downmixes the stereo frames of this mono-first stream with a gain of 1/sqrt(2) a channel, the analyzer averages them"},
+    "hecommon.bit": {reference: "the analyzer applies the de-emphasis the header names, the reference decoder does not" for reference in ("minimp3", "ffmpeg")},
+}
+MPEG1_FFMPEG_RANGES = {"he_mode.bit": [[10 * 1152, 110 * 1152]], "hecommon.bit": EMPHASIS_FRAMES}
+MPEG1_MINIMP3_RANGES = {"hecommon.bit": EMPHASIS_FRAMES}
+MPEG1_ONLY_IN_MINIMP3 = {"sin1k0db.bit": [[0, 3360], [365184, 366336]]}  # main data before the stream, and the last frame, cut short
+
+
+def fetch_mpeg1(manifest, entry, cache):
+    """The pinned file of the private repository in the cache, or None without a token where neither the cache nor the path holds it."""
+    address = downloads.private(f"{manifest['private_folder']}/{entry['file']}")
+    path = cache / "mpeg1" / entry["file"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not downloads.has_token(address) and not path.exists() and downloads.cached(entry["sha256"]) is None:
+        return None
+    downloads.fetch([address], entry["sha256"], path)
+    return path
+
+
+def hex_bytes(path):
+    """The bytes a text file of the insert spells in hex."""
+    return bytes.fromhex("".join(path.read_text(encoding="ascii").split()))
+
+
+def pcm_dump(args, path, directory):
+    """The stream's manifest and its entry, or None."""
+    result = subprocess.run(shlex.split(args.pcmdump) + [str(directory), str(path)], capture_output=True)
+    manifest_file = directory / f"0000-{path.name}.pcm.json"
+    if result.returncode != 0 or not manifest_file.exists():
+        return None
+    return manifest_file, json.loads(manifest_file.read_text())["streams"][0]
+
+
+def analyzer_findings(args, path):
+    """The codes of the report's findings."""
+    result = subprocess.run([str(args.analyzer), "--ndjson", str(path)], capture_output=True, text=True)
+    codes = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "severity" in node and "code" in node:
+                codes.add(node["code"])
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for line in result.stdout.splitlines():
+        walk(json.loads(line))
+    return codes if result.stdout else None
+
+
+def compare_reference(args, stream, path, reference, temporary):
+    """A stream of the insert with a reference output; returns 1 where the analyzer is outside the bound."""
+    label = f"{stream['name']} (MPEG-1 Layer {stream['layer']}, {stream['sample_rate']} Hz)"
+    dumped = pcm_dump(args, path, temporary / stream["name"])
+    if dumped is None:
+        print(f"FAIL {label}: PcmDump writes no stream")
+        return 1
+    manifest_file, info = dumped
+    per_frame = 384 if stream["layer"] == "I" else 1152
+    if info["channels"] != stream["channels"] or info["samples"] != stream["frames"] * per_frame:
+        print(f"FAIL {label}: the decoder outputs {info['channels']} channels of {info['samples']} samples")
+        return 1
+    text = reference.read_text(encoding="ascii").split()
+    samples = array.array("f", (int.from_bytes(bytes.fromhex(x), "big", signed=True) / 8388608.0 for x in text))
+    if sys.byteorder == "big":
+        samples.byteswap()
+    raw = temporary / stream["name"] / "reference.raw"
+    raw.write_bytes(samples.tobytes())
+    outcome = subprocess.run([sys.executable, str(HERE / "compare_pcm.py"), str(manifest_file), "--reference", str(raw), "--reference-format", "float32",
+                              "--reference-channels", str(info["channels"]), "--json"], capture_output=True, text=True)
+    if outcome.returncode == 2:
+        print(f"FAIL {label}: {outcome.stderr.strip()}")
+        return 1
+    data = json.loads(outcome.stdout)
+    worst = max(data["channels"], key=lambda c: c["max"])
+    # The reference goes on after the last frame (the synthesis filter's tail and zeros to a whole block), which the analyzer does not output.
+    failed = outcome.returncode != 0 or data["notComparedOnlyInAnalyzer"]
+    print(f"{'FAIL' if failed else 'ok  '} {label}: largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}")
+    return 1 if failed else 0
+
+
+def he_mode_against_minimp3(args, path, temporary):
+    """crosscheck_mpeg_pcm.py compares no file whose frames change their number of channels with minimp3, so minimp3's stereo frames are averaged here as the analyzer
+    averages them. The first stereo frame differs (minimp3 keeps the second channel's synthesis history through the mono frames, the analyzer continues it with the mono
+    signal): without that frame the comparison must hold, with it fail."""
+    dumped = pcm_dump(args, path, temporary / "he_mode_minimp3")
+    if dumped is None:
+        print("FAIL he_mode.bit: PcmDump writes no stream")
+        return 1
+    target = temporary / "he_mode_minimp3" / "minimp3.f32"
+    frames = minimp3_tool.decode_pcm(minimp3_tool.build_pcm(), path, target)
+    raw = array.array("f", target.read_bytes())
+    mixed = array.array("f")
+    offset = 0
+    for frame in frames:
+        count, channels = frame["samples"], frame["channels"]
+        mixed.extend(sum(raw[offset + i * channels:offset + (i + 1) * channels]) / channels for i in range(count))
+        offset += count * channels
+    _, problems = crosscheck_mpeg_pcm.compare(dumped[0], mixed.tobytes(), 1, "minimp3", ["--exclude", f"{HE_MODE_FIRST_STEREO[0]}:{HE_MODE_FIRST_STEREO[1]}"])
+    _, whole = crosscheck_mpeg_pcm.compare(dumped[0], mixed.tobytes(), 1, "minimp3")
+    if not whole:
+        problems.append("minimp3 agrees at the first stereo frame too: remove the exclusion")
+    print(f"FAIL he_mode.bit: {'; '.join(problems)}" if problems else "ok   he_mode.bit (minimp3, stereo frames averaged, the first one left out)")
+    return 1 if problems else 0
+
+
+def mpeg1(args, temporary):
+    """The compliance bitstreams of ISO/IEC 11172-4; returns (streams compared, failures)."""
+    manifest = json.loads(MANIFEST_MPEG1.read_text(encoding="utf-8"))
+    streams = [s for s in manifest["streams"] if not args.only or s["name"] in args.only]
+    cache = args.cache / "mpeg1-insert"
+    decoded = temporary / "mpeg1-streams"
+    decoded.mkdir()
+    failed = checked = 0
+    bare = []
+    for stream in streams:
+        stored = fetch_mpeg1(manifest, stream["stream"], cache)
+        reference = fetch_mpeg1(manifest, stream["reference"], cache) if "reference" in stream else None
+        if stored is None or ("reference" in stream and reference is None):
+            print(f"skip {stream['name']}: the private repository needs ENCSPECT_PRIVATE_TOKEN")
+            continue
+        checked += 1
+        path = decoded / stored.name
+        path.write_bytes(hex_bytes(stored) if stored.suffix == ".mpg" else stored.read_bytes())
+        found = analyzer_findings(args, path)
+        if found != set(stream["findings"]):
+            print(f"FAIL {stream['name']}: the analyzer reports {sorted(found) if found is not None else 'nothing'}, the manifest {stream['findings']}")
+            failed += 1
+        if reference is not None:
+            failed += compare_reference(args, stream, path, reference, temporary)
+        else:
+            bare.append(path)
+    if bare:
+        for table, added in ((crosscheck_mpeg_pcm.EXPLAINED, MPEG1_EXPLAINED), (crosscheck_mpeg_pcm.FFMPEG_RANGES, MPEG1_FFMPEG_RANGES),
+                             (crosscheck_mpeg_pcm.MINIMP3_RANGES, MPEG1_MINIMP3_RANGES), (crosscheck_mpeg_pcm.ONLY_IN_MINIMP3, MPEG1_ONLY_IN_MINIMP3)):
+            table.update(added)
+        crosscheck_mpeg_pcm.FFMPEG_NOTHING["he_free.bit"] = "FFmpeg does not read free format"
+        crosscheck_mpeg_pcm.MINIMP3_NOTHING["he_mode.bit"] = "its frames change from one channel to two, so it is compared apart"
+        failed += 1 if crosscheck_mpeg_pcm.main(["--pcmdump", args.pcmdump] + [str(p) for p in bare]) else 0
+        if any(p.name == "he_mode.bit" for p in bare):
+            failed += he_mode_against_minimp3(args, decoded / "he_mode.bit", temporary)
+    if streams and not checked and os.environ.get("GITHUB_EVENT_NAME") in ("push", "schedule", "workflow_dispatch"):
+        # Only a pull request from a fork has no secret; elsewhere a missing secret must not pass as a check.
+        print("FAIL: no MPEG-1 compliance bitstream was checked: ENCSPECT_PRIVATE_TOKEN is not set")
+        failed += 1
+    return checked, failed
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("cache", nargs="?", type=pathlib.Path, default=ROOT / ".cache" / "conformance")
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
+    parser.add_argument("--analyzer", type=pathlib.Path, default=DEFAULT_ANALYZER)
     parser.add_argument("--only", nargs="*", default=[])
     args = parser.parse_args(argv)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -264,7 +432,10 @@ def main(argv=None):
                 print(f"FAIL {stream['name']} (MPEG layer {stream['layer']}): largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}{note}")
             else:
                 print(f"ok   {stream['name']} ({stream['version']} Layer {stream['layer']}, {stream['sample_rate']} Hz): largest {worst['max']:.3g} {data['unit']}, RMS {worst['rms']:.3g} {data['unit']}{note}")
-    print(f"{len(streams)} conformance streams compared, {failed} outside the bound")
+    with tempfile.TemporaryDirectory() as temporary:
+        count, failures = mpeg1(args, pathlib.Path(temporary))
+    failed += failures
+    print(f"{len(streams)} conformance streams of ISO/IEC 13818-4 and {count} of 11172-4 checked, {failed} outside the bound")
     return 1 if failed else 0
 
 
