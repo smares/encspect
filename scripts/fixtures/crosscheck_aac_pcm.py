@@ -425,16 +425,26 @@ FFMPEG_STRICT = {"09_channels-7_1_front_wide.m4a"}
 FFMPEG_CONFIGURATION = {"01_lc-rate_escape_37800.m4a": (bytes.fromhex("178049d408"), bytes.fromhex("1208000000"))}
 
 
+def configuration_copy(path, folder):
+    """The file, or its copy with the FFMPEG_CONFIGURATION bytes; None where the file does not hold them once."""
+    if path.name not in FFMPEG_CONFIGURATION:
+        return path
+    old, new = FFMPEG_CONFIGURATION[path.name]
+    data = path.read_bytes()
+    if data.count(old) != 1:
+        return None
+    copy = folder / path.name
+    copy.write_bytes(data.replace(old, new))
+    return copy
+
+
 def decode_ffmpeg(ffmpeg, path, adapted=True):
     strict = ["-strict", "1"] if adapted and path.name in FFMPEG_STRICT else []
     with tempfile.TemporaryDirectory() as folder:
-        if adapted and path.name in FFMPEG_CONFIGURATION:
-            old, new = FFMPEG_CONFIGURATION[path.name]
-            data = path.read_bytes()
-            if data.count(old) != 1:
+        if adapted:
+            path = configuration_copy(path, pathlib.Path(folder))
+            if path is None:
                 return None
-            path = pathlib.Path(folder) / path.name
-            path.write_bytes(data.replace(old, new))
         return run_ffmpeg(ffmpeg, strict, path)
 
 
@@ -922,7 +932,8 @@ def main(argv=None):
                 if path.suffix != ".aac":
                     # xaacdec reads raw ADTS (its MP4 mode wants access units with a metadata file of its own): the access units are copied into ADTS, unchanged.
                     source = base / "xaac-input.aac"
-                    subprocess.run([args.ffmpeg, "-v", "error", "-y", "-ignore_editlist", "1", "-i", str(path), "-c", "copy", "-f", "adts", str(source)], capture_output=True)
+                    # An ADTS header has no escape value for the rate either, so the copy of FFMPEG_CONFIGURATION is what goes into it.
+                    subprocess.run([args.ffmpeg, "-v", "error", "-y", "-ignore_editlist", "1", "-i", str(configuration_copy(path, base) or path), "-c", "copy", "-f", "adts", str(source)], capture_output=True)
                 wav.unlink(missing_ok=True)
                 done = subprocess.run([str(xaac), f"-ifile:{source}", f"-ofile:{wav}", "-pcmsz:16", "-peak_limiter_off:1"], capture_output=True)
                 values = read_wav(wav) if done.returncode == 0 and wav.exists() else None
