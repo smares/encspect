@@ -284,10 +284,11 @@ internal static partial class CodingStatistics
             }
         }
 
-        // Under the SBR node, as mp3PRO's is; a stream whose configuration signals SBR but whose blocks hold none still has the delay, as its output is upsampled by the same filter banks.
+        // Under the SBR node, as mp3PRO's is. A stream whose SBR payloads are not counted here (ELD's low delay SBR, or a configuration that signals SBR over blocks that hold none) has the delay all the
+        // same, as its output goes through the same filter banks, so the node then has no share.
         if (config is not null && log.SbrDelay(config) is { } delay)
         {
-            Node owner = sbrNode ?? statistics.Add(cover("SBR", Share(0, tally.Blocks, "access unit"), Explain.StatSbr, Topics.Sbr));
+            Node owner = sbrNode ?? statistics.Add(cover("SBR", null, Explain.StatSbrOfConfiguration, Topics.Sbr));
             owner.Add(cover("SBR Delay", delay.Value, delay.Description, Topics.Sbr));
         }
 

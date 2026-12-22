@@ -271,13 +271,6 @@
     "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-8k-mono-cbr16.report.json",
     "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-he-cbr64.report.json",
     "tests/fixtures/aac/sample-kit/external-winamp-fhgaac-hev2-cbr32.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-1.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-2.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-3.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-4.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-5.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-6.report.json",
-    "tests/fixtures/mp4/eld-ld-sbr-7.report.json",
     "tests/fixtures/mp4/eld-sbr-crc.report.json",
     "tests/fixtures/mp4/eld-sbr-downsampled.report.json",
     "tests/fixtures/mp4/eld-sbr-mono-480-fixfix4.report.json",
@@ -288,11 +281,6 @@
     "tests/fixtures/mp4/eld-sbr-truncated.report.json",
     "tests/fixtures/mp4/eld-sbr-unfilled-bands.report.json",
     "tests/fixtures/mp4/explicit-sbr-implicit-ps.report.json",
-    "tests/fixtures/mp4/he-aac-backward.report.json",
-    "tests/fixtures/mp4/he-aac-hierarchical.report.json",
-    "tests/fixtures/mp4/he-aac-mono.report.json",
-    "tests/fixtures/mp4/he-aac-v2-backward.report.json",
-    "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json",
     "tests/fixtures/mp4/implicit-ps.report.json",
     "tests/fixtures/mp4/implicit-sbr.report.json",
     "tests/fixtures/mp4/ps-34-bands.report.json",
@@ -332,6 +320,31 @@
     "tests/fixtures/matroska/external-ffmpeg-aac-he.report.json",
     "tests/fixtures/matroska/external-ffmpeg-aac-hev2.report.json",
     "tests/fixtures/matroska/external-mkvmerge-aac-he.report.json"
+   ]
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
+   ],
+   "name": "SBR",
+   "goldens": [
+    "tests/fixtures/mp4/eld-ld-sbr-1.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-2.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-3.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-4.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-5.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-6.report.json",
+    "tests/fixtures/mp4/eld-ld-sbr-7.report.json",
+    "tests/fixtures/mp4/he-aac-backward.report.json",
+    "tests/fixtures/mp4/he-aac-hierarchical.report.json",
+    "tests/fixtures/mp4/he-aac-mono.report.json",
+    "tests/fixtures/mp4/he-aac-v2-backward.report.json",
+    "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json"
    ]
   }
  ],
