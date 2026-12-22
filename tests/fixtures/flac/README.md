@@ -132,7 +132,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-metadata-truncated.expected.json), [report](built-metadata-truncated.report.json), [decode golden](built-metadata-truncated.decode.json).
 - [`built-mpeg-frames-in-verbatim.flac`](built-mpeg-frames-in-verbatim.flac): FLAC; hand-built.
   - A mono 16-bit frame coded verbatim whose samples are, byte for byte, a chain of valid MPEG-1 Layer III frame headers: the file starts with fLaC and STREAMINFO, so it is FLAC.
-  - Alongside: [manifest](built-mpeg-frames-in-verbatim.expected.json).
+  - Alongside: [manifest](built-mpeg-frames-in-verbatim.expected.json), [report](built-mpeg-frames-in-verbatim.report.json), [decode golden](built-mpeg-frames-in-verbatim.decode.json).
 - [`built-no-marker.flac`](built-no-marker.flac): FLAC; hand-built.
   - A stream cut out of a longer one: it starts at a frame, with no marker and no metadata.
   - Alongside: [manifest](built-no-marker.expected.json), [report](built-no-marker.report.json), [decode golden](built-no-marker.decode.json).

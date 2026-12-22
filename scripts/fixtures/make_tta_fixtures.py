@@ -127,6 +127,7 @@ def out_of_range(name, description, bits):
     case(name, description, data)
     pcm = b"".join((confined(v, bits) & ((1 << bits) - 1)).to_bytes(bits // 8, "little") for values in samples for v in values)
     CASES[name]["decoded_pcm_md5"] = hashlib.md5(pcm).hexdigest()
+    CASES[name]["decoded_samples"] = count
 
 
 def damage():
@@ -242,6 +243,8 @@ def main():
         extra = {"description": c["description"]}
         result = m.manifest(data, c["start"], end, c["tags"], extra)
         result["findings"] += c["extra"]
+        if "decoded_samples" in c:
+            result["decoded_samples"] = c["decoded_samples"]
         if "decoded_pcm_md5" in c:
             result["decoded_pcm_md5"] = c["decoded_pcm_md5"]
         (OUT / f"built-{name}.tta").write_bytes(data)

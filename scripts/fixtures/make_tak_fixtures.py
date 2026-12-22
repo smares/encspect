@@ -106,11 +106,13 @@ def out_of_range(bits):
     info = BitWriter()
     for value, width in ((2, 6), (2, 4), (size_type, 4), (count, 35), (0, 3), (rate - 6000, 18), (bits - 8, 5), (1, 4), (0, 1)):
         info.put(value, width)
-    md5 = hashlib.md5()
+    md5, canonical = hashlib.md5(), hashlib.md5()
     for pair in zip(*channels):
         for value in pair:
             low = confined(value, bits)
-            md5.update(bytes([low + 128]) if bits == 8 else (low & ((1 << bits) - 1)).to_bytes(bits // 8, "little"))
+            signed = (low & ((1 << bits) - 1)).to_bytes(bits // 8, "little")
+            md5.update(bytes([low + 128]) if bits == 8 else signed)
+            canonical.update(signed)
 
     body = BitWriter()
     for channel in channels:
@@ -128,7 +130,7 @@ def out_of_range(bits):
     version = bytes([3, 3, 2, 2])
     last = (0).to_bytes(5, "little") + len(frame).to_bytes(3, "little")
     parts = [metadata_object(1, info.bytes()), metadata_object(7, last), metadata_object(4, version), metadata_object(6, md5.digest()), header(0, 0)]
-    return build(parts, frame), md5.hexdigest()
+    return build(parts, frame), canonical.hexdigest()
 
 
 def cases():
@@ -171,8 +173,9 @@ def cases():
 
 def main():
     built = cases()
+    digests = {}
     for bits, name in ((16, "built-samples-out-of-range-16"), (8, "built-samples-out-of-range-8")):
-        data, _ = out_of_range(bits)
+        data, digests[name] = out_of_range(bits)
         built[name] = (data, f"one stereo frame of {bits}-bit audio written by this script whose two channels each hold four values beyond the depth, which no encoder writes; a decoder writes their low {bits} bits, sign-extended, which the MD5 object is of")
     for name, (data, what) in built.items():
         (OUT / f"{name}.tak").write_bytes(data)
@@ -180,7 +183,12 @@ def main():
         extra = {"built": {"from": source, "script": SCRIPT, "change": what}}
         if name.startswith("built-samples"):
             extra["description"] = what[0].upper() + what[1:] + "."
-        (OUT / f"{name}.expected.json").write_text(json.dumps(m.manifest(data, extra), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        result = m.manifest(data, extra)
+        if name in digests:
+            result["decoded_samples"] = 1000
+            # The decoders' canonical layout is signed, at 8 bits too (tak_decoded.py); the MD5 object is over WAVE's unsigned bytes.
+            result["decoded_pcm_md5"] = digests[name]
+        (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         (OUT / f"{name}.tak.provenance.json").write_text(json.dumps({"source": f"written by {SCRIPT}" if name.startswith("built-samples") else f"{SOURCE.name} changed by {SCRIPT}", "change": what, "size": len(data)}, indent=1) + "\n", encoding="utf-8")
     print(f"Wrote {len(built)} files into {OUT}")
 

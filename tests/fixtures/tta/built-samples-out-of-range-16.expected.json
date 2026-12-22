@@ -84,5 +84,6 @@
  },
  "findings": [],
  "description": "One frame of 16-bit stereo whose two channels each hold four values beyond the depth, which no encoder writes: a decoder writes their low 16 bits, sign-extended. The frame CRC-32 is over the coded bytes and holds.",
+ "decoded_samples": 2000,
  "decoded_pcm_md5": "cfafdac6746cc4cb4c676a980297f121"
 }
