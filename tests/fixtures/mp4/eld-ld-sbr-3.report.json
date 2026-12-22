@@ -1718,6 +1718,20 @@
                               "unit": "elements",
                               "offset": 692,
                               "length": 20
+                            },
+                            {
+                              "name": "SBR",
+                              "offset": 692,
+                              "length": 20,
+                              "children": [
+                                {
+                                  "name": "SBR Delay",
+                                  "value": 32,
+                                  "unit": "samples",
+                                  "offset": 692,
+                                  "length": 20
+                                }
+                              ]
                             }
                           ]
                         },

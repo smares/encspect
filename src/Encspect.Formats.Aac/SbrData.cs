@@ -131,6 +131,7 @@ internal static partial class Sbr
 
         record[SbrRecord.Valid] = 1;
         int ps = -1;
+        bool enhanced = false;
         if (bits.ReadBit())
         {
             plain = false;
@@ -143,11 +144,12 @@ internal static partial class Sbr
             int left = size * 8;
             if (left > 7)
             {
-                // The first extension's ID; the extensions after it are not read.
+                // The first extension's ID, and after a ps_data that is read the next one's; other extensions are not read.
                 // Parametric stereo exists only in a single channel element's SBR data (4.4.2.8,
                 // sbr_single_channel_element); in a pair's, ID 2 is reported, not taken for PS.
                 int id = (int)bits.Read(2);
                 left -= 2;
+                enhanced = id == EnhancementsId;
                 if (id == 2)
                 {
                     ps = pair ? PsInPair : bits.Original - 2;
@@ -155,6 +157,12 @@ internal static partial class Sbr
                     {
                         left -= ReadPs(ref bits, left, record.Slice(SbrRecord.Ps), psState, 2 * header.FrameSlots);
                         record[SbrRecord.HasPs] = record[SbrRecord.Ps + SbrRecord.PsEnvelopes] >= 0 ? 1 : 0;
+                        // A ps_data that is not read to its end (no header yet, or a reserved mode) leaves the reader inside it, where no extension ID stands.
+                        if (record[SbrRecord.HasPs] != 0 && left > 7)
+                        {
+                            enhanced = bits.Read(2) == EnhancementsId;
+                            left -= 2;
+                        }
                     }
                 }
             }
@@ -164,6 +172,7 @@ internal static partial class Sbr
 
         if (figures.Length >= Figures)
         {
+            figures[FigureEnhancements] = enhanced ? 1 : 0;
             figures[FigureFrameClass] = record[SbrRecord.FirstChannel + SbrRecord.FrameClass];
             figures[FigureEnvelopes] = record[SbrRecord.FirstChannel + SbrRecord.EnvelopeCount];
             figures[FigureFrameClass + 2] = pair ? record[SbrRecord.FirstChannel + SbrRecord.ChannelStride + SbrRecord.FrameClass] : -1;
@@ -186,7 +195,11 @@ internal static partial class Sbr
 
     // What ReadData states of the payload in its figures: the frame class and envelope count of each channel (-1 for a second channel a single channel element does not have), and where
     // the payload carries ps_data its envelope count, the IID and ICC modes (-1 where there is none or the parameter is not enabled), whether the coherence mode selects mixing procedure Rb and whether the extension carries IPD and OPD (-1 where there is no ps_data).
-    public const int Figures = 10;
+    public const int Figures = 11;
+
+    // Whether the extended data carries EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements (ISO/IEC 14496-3 Table 4.118 and Annex 8.A).
+    public const int FigureEnhancements = 10;
+    private const int EnhancementsId = 3;
     public const int FigureFrameClass = 0;
     public const int FigureEnvelopes = 1;
     public const int FigurePsEnvelopes = 4;

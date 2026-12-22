@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 128.
-- With a manifest: 128, of which without a description: 0.
+- Fixtures: 131.
+- With a manifest: 131, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (128)
+## Origin not recorded (131)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -250,12 +250,18 @@ Back to the [index of the folders](../../README.md).
 - [`pce-6-1.aac`](pce-6-1.aac): AAC; origin not recorded.
   - ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.
   - Alongside: [manifest](pce-6-1.expected.json), [report](pce-6-1.report.json), [decode golden](pce-6-1.decode.json).
+- [`ps-headerless.aac`](ps-headerless.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data without a header, so its parameters cannot be read, and the other eight data with one. The bits after the first of each such ps_data are those of EXTENSION_ID_ESBR and are not another extension: HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-headerless.expected.json), [report](ps-headerless.report.json), [decode golden](ps-headerless.decode.json).
 - [`ps-in-multichannel-sce.aac`](ps-in-multichannel-sce.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz with channel configuration 3 (a single channel element and a channel pair element), each followed by SBR data, and the single channel element's carrying the parametric stereo extension's ID: parametric stereo applies to a core of one channel only (ISO/IEC 14496-3 1.5.2.3), so the stream is HE-AAC with three channels and the ID is reported.
   - Alongside: [manifest](ps-in-multichannel-sce.expected.json), [report](ps-in-multichannel-sce.report.json), [decode golden](ps-in-multichannel-sce.decode.json).
 - [`ps-in-pce-multichannel.aac`](ps-in-pce-multichannel.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz with channel configuration 0 and a program config element in every block (a front single channel element and a front channel pair element, three channels), the single channel element followed by SBR data with the parametric stereo extension's ID: as with channel configuration 3, parametric stereo is not applied to a core of three channels, and the ID is reported.
   - Alongside: [manifest](ps-in-pce-multichannel.expected.json), [report](ps-in-pce-multichannel.report.json), [decode golden](ps-in-pce-multichannel.decode.json).
+- [`ps-late-start.aac`](ps-late-start.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz, mono, whose first four access units carry parametric stereo data coded across time and the other eight across frequency: the decoded channels are equal until the fifth access unit (ISO/IEC 14496-3 8.6.6.2): HE-AAC v2, signaled only implicitly.
+  - Alongside: [manifest](ps-late-start.expected.json), [report](ps-late-start.report.json), [decode golden](ps-late-start.decode.json).
 - [`ps-phase.aac`](ps-phase.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz, mono, whose access units carry SBR data with a parametric stereo extension of intensity differences and coherences in 20 bands (modes 1 and 4: mixing procedure Rb) in 2 envelopes, and the inter-channel and overall phase differences of the extension: HE-AAC v2, signaled only implicitly.
   - Alongside: [manifest](ps-phase.expected.json), [report](ps-phase.report.json), [decode golden](ps-phase.decode.json).
@@ -286,6 +292,9 @@ Back to the [index of the folders](../../README.md).
 - [`sbr-data-invalid.aac`](sbr-data-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of sixteen channel pairs followed by SBR payloads, the sixth with a FIXFIX grid of eight envelopes where the standard allows four: its data cannot be read, so the frame is lost (a gap) and the frames after it are withheld; the stream is HE-AAC at 44100 Hz.
   - Alongside: [manifest](sbr-data-invalid.expected.json), [report](sbr-data-invalid.report.json), [decode golden](sbr-data-invalid.decode.json).
+- [`sbr-enhancements.aac`](sbr-enhancements.aac): AAC; origin not recorded.
+  - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data with an extension of EXTENSION_ID_ESBR, the MPEG-4 SBR Enhancements, whose data is zero bits: HE-AAC, signaled only implicitly, whose SBR Delay is that of a decoder that applies the enhancements.
+  - Alongside: [manifest](sbr-enhancements.expected.json), [report](sbr-enhancements.report.json), [decode golden](sbr-enhancements.decode.json).
 - [`sbr-first-and-last-invalid.aac`](sbr-first-and-last-invalid.aac): AAC; origin not recorded.
   - ADTS at 22050 Hz of ten channel pairs followed by SBR payloads, the first with the only SBR header and the last with a FIXFIX grid of eight envelopes, and the first with one too: the first and the last frame are lost, and the frames between them are decoded with the header the first carries.
   - Alongside: [manifest](sbr-first-and-last-invalid.expected.json), [report](sbr-first-and-last-invalid.report.json), [decode golden](sbr-first-and-last-invalid.decode.json).

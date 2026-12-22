@@ -539,6 +539,10 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", env_
         sbr_harmonics(w, counts, False)
     if ps == "wide":
         ps_wide(w)
+    elif ps == "time":
+        ps_wide(w, 1, 1, time=True)
+    elif ps == "headerless":
+        ps_headerless(w)
     elif ps == "mixed":
         ps_wide(w, 2, 1, varied=True)
     elif isinstance(ps, tuple) and ps[0] == "phase":
@@ -549,6 +553,9 @@ def sbr_data(w, counts, pair=False, coupled=False, ps=False, grid="FIXFIX", env_
         # ps_data: enable_ps_header, enable_iid 0, enable_icc 0, enable_ext 0, frame_class 0, num_env_idx 0.
         w.put(1, 1).put(0, 1).put(0, 1).put(0, 1).put(0, 1).put(0, 2)
         w.put(0, 7)                                  # bs_fill_bits
+    elif extension == "enhancements":
+        w.put(1, 1).put(1, 4)                        # bs_extended_data, one byte of extensions
+        w.put(3, 2).put(0, 6)                        # bs_extension_id EXTENSION_ID_ESBR (Table 4.118), its esbr_data bits zero
     elif extension:
         w.put(1, 1).put(1, 4)                        # bs_extended_data, one byte of extensions
         w.put(0, 2).put(0, 6)                        # bs_extension_id 0, which defines nothing, and its bits
@@ -587,10 +594,20 @@ def ps_codeword(tree_name, symbol):
 PS_BANDS = {0: 10, 1: 20, 2: 34}
 
 
-def ps_wide(w, iid_mode=2, icc_mode=2, varied=False):
+def ps_headerless(w):
+    """A parametric stereo extension of four bytes whose ps_data has no header and, in a stream that has sent none, ends after that first bit for a reader; the next two bits are
+    those of EXTENSION_ID_ESBR, which a reader that takes them for another extension's ID would report."""
+    w.put(1, 1).put(4, 4)                            # bs_extended_data, four bytes, enough for a reader that takes the ps_data as one with four borders
+    w.put(2, 2)                                      # bs_extension_id EXT_ID_PS
+    w.put(0, 1)                                      # enable_ps_header
+    w.put(1, 1).put(3, 2)                            # frame_class 1, num_env_idx 3: the bits of EXTENSION_ID_ESBR
+    w.put(0, 26)
+
+
+def ps_wide(w, iid_mode=2, icc_mode=2, varied=False, time=False):
     """The parametric stereo extension with intensity differences and coherences of the bands of iid_mode and icc_mode (modes 0 to 2: 10, 20 and 34 bands, coarse): one envelope,
     coded across frequency, by default every band's difference 3 steps (left louder) and coherence index 2; varied gives every band a value of its own, so a decoder that maps the
-    parameters of a mode with fewer bands onto more shows it."""
+    parameters of a mode with fewer bands onto more shows it; time codes both across time instead, every band one step up."""
     bits = []
     put = lambda v, n: bits.append((v, n))
     put(1, 1)                                        # enable_ps_header
@@ -599,14 +616,14 @@ def ps_wide(w, iid_mode=2, icc_mode=2, varied=False):
     put(0, 1)                                        # enable_ext
     put(0, 1), put(1, 2)                             # frame_class 0, one envelope
     for tree, mode, first in (("IidFrequencyTree", iid_mode, 3), ("IccFrequencyTree", icc_mode, 2)):
-        put(0, 1)                                    # coded across frequency
+        put(int(time), 1)                            # iid_dt or icc_dt: across time or frequency
         previous = 0
         for band in range(PS_BANDS[mode]):
             if varied:
                 value = (band * 5) % 11 - 5 if tree == "IidFrequencyTree" else (band * 3 + (band >> 2)) % 8
             else:
                 value = first if band == 0 else 0
-            word = ps_codeword(tree, value - previous if varied else value)
+            word = ps_codeword(tree.replace("Frequency", "Time"), 1) if time else ps_codeword(tree, value - previous if varied else value)
             previous = value if varied else previous
             put(int(word, 2), len(word))
     total = 2 + sum(n for _, n in bits)

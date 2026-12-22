@@ -990,6 +990,7 @@ internal sealed partial class BlockReader
                 _recorder?.SbrDecision(0);
                 tally.SbrPlainPayloads += plain ? 1 : 0;
                 tally.SbrFigures(figures);
+                tally.HasSbrEnhancements |= figures[Sbr.FigureEnhancements] != 0;
                 _recorder?.SbrPayload(figures);
                 if (figures[Sbr.FigurePsEnvelopes] >= 0 && _phases.HasPhases)
                 {

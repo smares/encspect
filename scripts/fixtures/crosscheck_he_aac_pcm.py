@@ -67,6 +67,16 @@ DIFFERENCES = {
                                               "where FFmpeg checks no CRC, finds no SBR data in its first block and decodes the core alone, at 22,050 Hz (docs/formats/aac.md, Reference for sample counts)",
 }
 
+# Samples of a file that are left out of the comparison, with the reason: all the others are held to the bound, and these must differ (an entry that no longer differs fails the run). ADTS, so the shift is 0.
+# For a file of LOSSY the window lies in its first run.
+PS_START = ("the analyzer applies no parametric stereo data until the first that is coded across frequency and has a PS header, in the fifth access unit (ISO/IEC 14496-3 8.6.6.2): until then its two channels are equal, "
+            "and from there its matrices start at the mono output, where FFmpeg applies what it reads at once and starts them at 0")
+LEFT_OUT = {
+    "ps-late-start.aac": (0, 10240, PS_START),
+    "ps-headerless.aac": (8192, 12288, "the first frame with a PS header and the one after it, where parametric stereo starts: FFmpeg starts the mixing matrices from 0 there, the analyzer from the mono output before it (the first 2,048 samples are the start of SBR, where FFmpeg differs too)"),
+    "sbr-ps-cut-before-header.aac": (8192, 12288, "the first frame with parametric stereo data and the one after it: FFmpeg starts the mixing matrices from 0 there, the analyzer from the mono output before it (docs/formats/aac.md, Decoding)"),
+}
+
 # The short hand-built parametric stereo files (24,576 samples), whose first 6,144 samples (the first three output blocks) are left out: FFmpeg differs there from the standard in the start of the matrices (8.6.4.6.4 a: they
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
 START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac", "ps-downsampled.m4a"]
@@ -231,6 +241,11 @@ LOSSY = {
     "sbr-two-elements.aac": (1, "FFmpeg loses only the payload of the channel pair element and restarts the pair at its next header (the thirteenth block), keeping the single channel element's state, where the analyzer loses "
                                 "the whole block and restarts both elements at the gap; the frame after the loss differs from FFmpeg's in every sample (0.8 to 0.9 of its RMS) though the undamaged twin agrees with it to 4e-4"),
 }
+
+
+def left_out_problems(a, b, low, high, bound):
+    ratio = window_ratio(a, b, 0, low, high)
+    return [] if max(ratio) > bound else [f"the samples LEFT_OUT names agree with FFmpeg's (ratios {[round(r, 4) for r in ratio]}): remove the entry"]
 
 
 def run_ratios(a, b, runs, shift):
@@ -453,6 +468,14 @@ def main():
             per_run = run_ratios(samples, reference, runs, 0)
             compared += 1
             problems = []
+            if path.name in LEFT_OUT:
+                # The first run again, as the two windows around the one that is left out.
+                low, high, why = LEFT_OUT[path.name]
+                length = runs[0][1]
+                parts = [window_ratio(samples, reference, 0, START_UP_RUN, low), window_ratio(samples, reference, 0, high, length - min(TRIM, length // 8))]
+                per_run[0] = [max(part[ch] for part in parts) for ch in range(samples.shape[1])]
+                problems += left_out_problems(samples, reference, low, high, args.max_ratio)
+                print(f"{path.name}: samples {low} to {high} left out: {why}")
             for index, ratio in enumerate(per_run):
                 if ratio is None:
                     problems.append(f"run {index} is too short to compare")
@@ -464,6 +487,18 @@ def main():
             level = ", ".join(f"{float(np.sqrt(np.mean(samples[o:o + n, 0] ** 2))):.4f}/{float(np.sqrt(np.mean(reference[p:p + n, 0] ** 2))):.4f}" for o, (p, n) in zip(offsets, runs))
             shown = ", ".join("short" if r is None else str([round(x, 4) for x in r]) for r in per_run) + f" (RMS of the first channel, analyzer/FFmpeg: {level})"
             print(f"{path.name}: runs at the stream's own shift, ratios {shown}{'; the runs after the first ' + str(agree) + ' differ as listed: ' + reason if reason else ''}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
+            failures += 1 if problems else 0
+            continue
+        elif path.name in LEFT_OUT:
+            low, high, why = LEFT_OUT[path.name]
+            ratio = window_ratio(samples, reference, 0, high, len(samples))
+            problems = left_out_problems(samples, reference, low, high, args.max_ratio)
+            if low:
+                ratio = [max(pair) for pair in zip(ratio, window_ratio(samples, reference, 0, START_UP_RUN, low))]
+            if max(ratio) > args.max_ratio:
+                problems.append("the rest differs from FFmpeg's")
+            compared += 1
+            print(f"{path.name}: samples {low} to {high} left out: {why}; the rest agrees to ratios {[round(r, 4) for r in ratio]}{'' if not problems else '  FAILS: ' + '; '.join(problems)}")
             failures += 1 if problems else 0
             continue
         elif len(runs) > 1:
