@@ -1,10 +1,10 @@
 {
- "length": 2734,
+ "length": 6254,
  "regions": [
   {
    "name": "Ogg",
    "offset": 0,
-   "length": 2734
+   "length": 6254
   }
  ],
  "encoder": {
@@ -20,7 +20,7 @@
   ],
   "rate": 48000,
   "channels": 1,
-  "seconds": 1.25,
+  "seconds": 2.3,
   "signal": "the project's synthesized sources in turn (switch_signal, music)"
  },
  "pages": [
@@ -47,10 +47,20 @@
   {
    "name": "Page",
    "offset": 104,
-   "length": 2630,
+   "length": 4250,
    "serial": 1330664254,
    "sequence": 2,
-   "granule": 60312,
+   "granule": 79680,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 4354,
+   "length": 1900,
+   "serial": 1330664254,
+   "sequence": 3,
+   "granule": 110712,
    "flags": 4,
    "crc_ok": true
   }
@@ -60,8 +70,8 @@
    "serial": "0x4F50533E",
    "codec": "Opus",
    "link": 1,
-   "pages": 3,
-   "packets": 65,
+   "pages": 4,
+   "packets": 118,
    "has_eos": true,
    "opus": {
     "header": {
@@ -80,256 +90,468 @@
     },
     "packets": [
      [
-      194,
+      214,
       30
      ],
      [
-      224,
+      244,
       30
      ],
      [
-      254,
+      274,
       30
      ],
      [
-      284,
+      304,
       30
      ],
      [
-      314,
+      334,
       30
      ],
      [
-      344,
+      364,
       30
      ],
      [
-      374,
+      394,
       30
      ],
      [
-      404,
+      424,
       30
      ],
      [
-      434,
+      454,
       30
      ],
      [
-      464,
+      484,
       30
      ],
      [
-      494,
+      514,
       30
      ],
      [
-      524,
+      544,
       30
      ],
      [
-      554,
+      574,
       30
      ],
      [
-      584,
+      604,
       30
      ],
      [
-      614,
+      634,
       30
      ],
      [
-      644,
+      664,
       30
      ],
      [
-      674,
+      694,
       30
      ],
      [
-      704,
+      724,
       30
      ],
      [
-      734,
+      754,
       30
      ],
      [
-      764,
+      784,
       30
      ],
      [
-      794,
+      814,
       30
      ],
      [
-      824,
+      844,
       30
      ],
      [
-      854,
+      874,
       30
      ],
      [
-      884,
+      904,
       30
      ],
      [
-      914,
+      934,
       30
      ],
      [
-      944,
+      964,
       30
      ],
      [
-      974,
+      994,
       30
      ],
      [
-      1004,
+      1024,
       30
      ],
      [
-      1034,
+      1054,
       30
      ],
      [
-      1064,
+      1084,
       30
      ],
      [
-      1094,
+      1114,
       30
      ],
      [
-      1124,
+      1144,
       30
      ],
      [
-      1154,
+      1174,
       30
      ],
      [
-      1184,
+      1204,
       30
      ],
      [
-      1214,
+      1234,
       30
      ],
      [
-      1244,
+      1264,
       30
      ],
      [
-      1274,
+      1294,
       30
      ],
      [
-      1304,
+      1324,
       30
      ],
      [
-      1334,
+      1354,
       30
      ],
      [
-      1364,
+      1384,
       30
      ],
      [
-      1394,
+      1414,
       30
      ],
      [
-      1424,
+      1444,
       30
      ],
      [
-      1454,
+      1474,
       30
      ],
      [
-      1484,
+      1504,
       30
      ],
      [
-      1514,
+      1534,
       30
      ],
      [
-      1544,
+      1564,
       30
      ],
      [
-      1574,
+      1594,
       30
      ],
      [
-      1604,
+      1624,
       30
      ],
      [
-      1634,
+      1654,
       30
      ],
      [
-      1664,
+      1684,
       30
      ],
      [
-      1694,
+      1714,
       80
      ],
      [
-      1774,
+      1794,
       80
      ],
      [
-      1854,
+      1874,
       80
      ],
      [
-      1934,
+      1954,
       80
      ],
      [
-      2014,
+      2034,
       80
      ],
      [
-      2094,
+      2114,
       80
      ],
      [
-      2174,
+      2194,
       80
      ],
      [
-      2254,
+      2274,
       80
      ],
      [
-      2334,
+      2354,
       80
      ],
      [
-      2414,
+      2434,
       80
      ],
      [
-      2494,
+      2514,
       80
      ],
      [
-      2574,
+      2594,
       80
      ],
      [
-      2654,
+      2674,
       80
+     ],
+     [
+      2754,
+      80
+     ],
+     [
+      2834,
+      80
+     ],
+     [
+      2914,
+      80
+     ],
+     [
+      2994,
+      80
+     ],
+     [
+      3074,
+      80
+     ],
+     [
+      3154,
+      80
+     ],
+     [
+      3234,
+      80
+     ],
+     [
+      3314,
+      80
+     ],
+     [
+      3394,
+      80
+     ],
+     [
+      3474,
+      80
+     ],
+     [
+      3554,
+      80
+     ],
+     [
+      3634,
+      80
+     ],
+     [
+      3714,
+      80
+     ],
+     [
+      3794,
+      80
+     ],
+     [
+      3874,
+      80
+     ],
+     [
+      3954,
+      80
+     ],
+     [
+      4034,
+      80
+     ],
+     [
+      4114,
+      80
+     ],
+     [
+      4194,
+      80
+     ],
+     [
+      4274,
+      80
+     ],
+     [
+      4414,
+      80
+     ],
+     [
+      4494,
+      80
+     ],
+     [
+      4574,
+      80
+     ],
+     [
+      4654,
+      80
+     ],
+     [
+      4734,
+      80
+     ],
+     [
+      4814,
+      80
+     ],
+     [
+      4894,
+      80
+     ],
+     [
+      4974,
+      80
+     ],
+     [
+      5054,
+      80
+     ],
+     [
+      5134,
+      80
+     ],
+     [
+      5214,
+      80
+     ],
+     [
+      5294,
+      80
+     ],
+     [
+      5374,
+      80
+     ],
+     [
+      5454,
+      80
+     ],
+     [
+      5534,
+      80
+     ],
+     [
+      5614,
+      80
+     ],
+     [
+      5694,
+      80
+     ],
+     [
+      5774,
+      30
+     ],
+     [
+      5804,
+      30
+     ],
+     [
+      5834,
+      30
+     ],
+     [
+      5864,
+      30
+     ],
+     [
+      5894,
+      30
+     ],
+     [
+      5924,
+      30
+     ],
+     [
+      5954,
+      30
+     ],
+     [
+      5984,
+      30
+     ],
+     [
+      6014,
+      30
+     ],
+     [
+      6044,
+      30
+     ],
+     [
+      6074,
+      30
+     ],
+     [
+      6104,
+      30
+     ],
+     [
+      6134,
+      30
+     ],
+     [
+      6164,
+      30
+     ],
+     [
+      6194,
+      30
+     ],
+     [
+      6224,
+      30
      ]
     ],
     "tocs": [
@@ -836,45 +1058,469 @@
        0,
        1
       ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
+     ],
+     [
+      [
+       9,
+       0,
+       3,
+       1
+      ]
      ]
     ],
     "statistics": {
-     "Packets": "63",
-     "Frames": "63",
-     "Coded Samples": "60480 samples",
+     "Packets": "116",
+     "Frames": "116",
+     "Coded Samples": "111360 samples",
      "Start Trimming": "312 samples",
      "Start Offset": "0 samples",
-     "End Trimming": "168 samples",
-     "Samples": "60000 samples",
-     "Duration": "1.250 s",
-     "Average Bitrate": "16.1 kbps",
+     "End Trimming": "648 samples",
+     "Samples": "110400 samples",
+     "Duration": "2.300 s",
+     "Average Bitrate": "20.6 kbps",
      "Minimum Bitrate": "12.0 kbps",
      "Maximum Bitrate": "32.0 kbps",
      "Bitrate Mode": "variable",
      "Bitrate Distribution": null,
-     "Bitrate Distribution/0 to 31 kbps": "50 packets (79.4%)",
-     "Bitrate Distribution/32 to 63 kbps": "13 packets (20.6%)",
-     "Packet Sizes": "30 to 80 bytes, 40.3 on average",
+     "Bitrate Distribution/0 to 31 kbps": "66 packets (56.9%)",
+     "Bitrate Distribution/32 to 63 kbps": "50 packets (43.1%)",
+     "Packet Sizes": "30 to 80 bytes, 51.6 on average",
      "Modes": "3 modes",
-     "Modes/SILK-only": "50 frames (79.4%)",
-     "Modes/Hybrid": "1 frame (1.6%)",
-     "Modes/CELT-only": "12 frames (19.0%)",
+     "Modes/SILK-only": "66 frames (56.9%)",
+     "Modes/Hybrid": "1 frame (0.9%)",
+     "Modes/CELT-only": "49 frames (42.2%)",
      "Bandwidths": "2 bandwidths",
-     "Bandwidths/Wideband (8 kHz)": "50 frames (79.4%)",
-     "Bandwidths/Fullband (20 kHz)": "13 frames (20.6%)",
+     "Bandwidths/Wideband (8 kHz)": "66 frames (56.9%)",
+     "Bandwidths/Fullband (20 kHz)": "50 frames (43.1%)",
      "Coded Bandwidth": null,
      "Coded Bandwidth/Lowest": "8000 Hz",
      "Coded Bandwidth/Most Common": "8000 Hz",
      "Coded Bandwidth/Highest": "20000 Hz",
      "Frame Sizes": "1 size",
-     "Frame Sizes/20 ms": "63 frames (100.0%)",
+     "Frame Sizes/20 ms": "116 frames (100.0%)",
      "Channel Coding": "0 stereo packets",
      "Channel Coding/Stereo": "0 packets (0.0%)",
-     "Channel Coding/Mono": "63 packets (100.0%)",
+     "Channel Coding/Mono": "116 packets (100.0%)",
      "Frame Packing": "2 codes",
-     "Frame Packing/Code 0 (one frame)": "36 packets (57.1%)",
-     "Frame Packing/Code 3 (any number of frames)": "27 packets (42.9%)",
-     "Padding": "26 bytes"
+     "Frame Packing/Code 0 (one frame)": "77 packets (66.4%)",
+     "Frame Packing/Code 3 (any number of frames)": "39 packets (33.6%)",
+     "Padding": "41 bytes"
     },
     "encoder": {
      "name": "libopus 1.5.2",
@@ -888,10 +1534,10 @@
    "codec": "Opus",
    "sample_rate": 48000,
    "channels": 1,
-   "samples": 60000,
+   "samples": 110400,
    "lost_samples": 0,
-   "duration": 1.25,
-   "average_bitrate": 16.126984126984127,
+   "duration": 2.3,
+   "average_bitrate": 20.620689655172413,
    "is_vbr": true,
    "channel_mode": "Mono",
    "channel_layout": [
@@ -906,5 +1552,5 @@
  "crosscheck": {
   "valid": true
  },
- "description": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 1.25 s of synthetic music, the bitrate changed from 12 to 32 kbit/s after 1 s: SILK-only, one hybrid frame and CELT-only, with a redundant CELT frame."
+ "description": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 2.3 s of synthetic music, the bitrate changing between 12 and 32 kbit/s every second: SILK-only, one hybrid frame with a redundant CELT frame, CELT-only, and then directly SILK-only again without one, where the SILK decoder is reset (RFC 6716, section 4.5.2)."
 }

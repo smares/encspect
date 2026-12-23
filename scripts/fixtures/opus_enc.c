@@ -7,12 +7,12 @@
  *     application: voip, audio or lowdelay; frame_ms: 5, 10, 20, 40 or 60; fec: 0 or 1 (with an expected loss of 20%);
  *     bandwidth: nb, mb, wb, swb or fb (the highest the encoder may use), or auto (nothing is set); mode: auto, silk, hybrid or celt (what the encoder is forced to).
  *
- *     The eleventh argument "alternate:LOW:HIGH:SECONDS" turns VBR off, sets complexity 10 and changes the bitrate between LOW and HIGH every SECONDS (the bitrate argument is replaced),
+ *     The tenth argument "alternate:LOW:HIGH:SECONDS" turns VBR off, sets complexity 10 and changes the bitrate between LOW and HIGH every SECONDS (the bitrate argument is replaced),
  *     which makes libopus change modes in mid-stream.
  *
  *     opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode ambisonics
  *
- *     The eleventh argument "ambisonics" writes mapping family 3 (RFC 8486) with libopus's projection encoder: the channels of the input are an ambisonic signal in ACN order and
+ *     The tenth argument "ambisonics" writes mapping family 3 (RFC 8486) with libopus's projection encoder: the channels of the input are an ambisonic signal in ACN order and
  *     SN3D scaling, 4, 6, 9, 11, 16 or 18 of them (orders 1 to 3, the last of each pair with the non-diegetic stereo pair); the demixing matrix and its gain go into the header.
  *
  *     cc -O1 -ffp-contract=off -o opus_enc opus_enc.c -lopus -logg -lm
