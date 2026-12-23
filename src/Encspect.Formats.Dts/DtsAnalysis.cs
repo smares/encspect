@@ -466,8 +466,11 @@ internal sealed class DtsAnalysis
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(writer);
         List<Series> series = stream.Figures.Series(bitrate, Cancellation);
+        var stated = new StatedLevelList();
+        stream.AddStatedLevels(stated);
         _context.AddStream(new StreamInfo
         {
+            StatedLevels = stated.Items,
             Nodes = [.. Regions.Where(r => stream.Regions.Contains(r)).Select(r => r.Node!)],
             Codec = stream.Codec,
             SampleRate = stream.DeliveredRate,

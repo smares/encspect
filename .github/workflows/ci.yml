@@ -717,6 +717,7 @@ jobs:
         run: |
           python3 scripts/fixtures/make_flac_fixtures.py
           python3 scripts/fixtures/make_external_flac_fixtures.py --manifests-only
+          python3 scripts/fixtures/make_external_flac_encoder_fixtures.py --manifests-only
 
       # The synthetic measurement fixtures are written here with flac_model.py's writer and the lossy-derived ones' manifests are worked
       # out again from the committed files by measurement_model.py (their encoders are not installed).

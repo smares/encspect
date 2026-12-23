@@ -29,6 +29,7 @@ internal static class Explain
     public const string Channels = "The number of output channels, at least 1; how they come from the streams is the channel mapping's (section 5.1).";
     public const string PreSkip = "Samples at 48 kHz the decoder drops at the start, the encoder's delay, before the first sample of audio (section 5.1, and section 4.2).";
     public const string InputSampleRate = "The sample rate of the encoder's input, for information only: Opus always decodes at 48 kHz, and a player may resample to this rate (section 5.1).";
+    public const string StatedOutputGain = "The output gain of the identification header: a gain a decoder applies to its output (RFC 7845 section 5.1), which the analyzer's decoder does, so measured figures already contain it. Written by the file's creator, not checked here.";
     public const string OutputGain = "A gain in dB that the decoder applies to its output, stored in steps of 1/256 dB (section 5.1).";
     public const string MappingFamily = "The channel mapping family: 0 for one stream of mono or stereo, 1 for up to eight channels in the Vorbis order, 2 and 3 for ambisonics (RFC 8486), 255 for channels without a defined layout (RFC 7845, section 5.1.1).";
     public const string StreamCount = "How many Opus streams each packet holds (section 5.1.1).";
@@ -108,6 +109,8 @@ internal static class Explain
     public const string BoundLowest = "The lowest intensity stereo bound of any frame.";
     public const string BoundHighest = "The highest intensity stereo bound of any frame.";
     public const string RedundantFrames = "Frames that end with a redundant CELT frame, which smooths the change between SILK and CELT (RFC 6716, section 4.5.1).";
+    public const string StatShortestPitch = "The shortest pitch lag any subframe of a voiced SILK frame has, over every channel, in samples at 48 kHz, the rate Opus counts in: the coded lag, in samples at SILK's internal rate (8 kHz narrowband, 12 kHz mediumband, 16 kHz wideband and hybrid), times 6, 4 or 3. A lag is 2 to 18 ms (RFC 6716, section 4.2.7.6.1).";
+    public const string StatLongestPitch = "The longest pitch lag any subframe of a voiced SILK frame has, counted as the shortest pitch is.";
     public const string PaddingTotal = "The padding bytes of all audio packets, which decoders ignore (RFC 6716, section 3.2.5).";
 
     public const string Encoder = "Which program or library encoded the stream, as the analyzer concludes from the evidence below.";
@@ -127,5 +130,6 @@ internal static class SeriesText
     public const string Modes = "The coding mode of each stream packet's frames, SILK-only, hybrid or CELT-only, from its TOC config (RFC 6716, section 3.1); a value stands for the frames of its stream packet, so the counts equal the tally of Modes; a packet the container cut has none, and a stream packet that breaks the framing rules has none, nor do the stream packets after it.";
     public const string FrameSizes = "The duration of each stream packet's frames, from 2.5 to 60 ms, from its TOC config (RFC 6716, section 3.1); a value stands for the frames of its stream packet, so the counts equal the tally of Frame Sizes; a packet the container cut has none, and a stream packet that breaks the framing rules has none, nor do the stream packets after it.";
     public const string ChannelCoding = "Whether each stream packet is coded as stereo or mono, from the stereo flag of its TOC byte (RFC 6716, section 3.1), as the tally of Channel Coding counts them; a multistream packet has a value for each stream packet it holds, and one the container cut has none.";
+    public const string Pitch = "The pitch of each subframe of the voiced SILK frames, in samples at 48 kHz: the lag of the long-term predictor, the frame's primary lag plus the subframe's contour, coded in samples at SILK's internal rate (8 kHz narrowband, 12 kHz mediumband, 16 kHz wideband and hybrid) and held to 2 to 18 ms (RFC 6716, section 4.2.7.6.1). The subframes of a packet share its offset; a packet with several channels, frames or streams gives each in stream order. Frames that are not voiced, and the in-band redundancy, have none. Only the first 1,048,576 lags are graphed.";
     public const string BitrateOverTime = "The bitrate in each second of audio: the bits of the packets that start in it over their duration.";
 }

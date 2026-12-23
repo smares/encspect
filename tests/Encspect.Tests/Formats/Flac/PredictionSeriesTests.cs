@@ -72,4 +72,31 @@ public class PredictionSeriesTests
         Assert.Equal(SeriesAxis.FrameOffset, series.Axis);
         Assert.NotEmpty(series.Values.ToArray());
     }
+
+    // The shares libFLAC 1.5.0's analysis (flac -a) gives: the partitions it names ESCAPE over all partitions of each frame.
+    [Theory]
+    [InlineData("flac/built-subframe-types.flac", new[] { 0, 0, 0, 0, 0, 0, 25.0, 0 })]
+    [InlineData("flac/hydrogenaudio/03_channels-7ch.flac", new[] { 2.8, 2.7, 16.2, 39.1, 11.7, 0.2 })]
+    public void Escaped_partitions_are_a_share_of_each_frames_partitions(string fixture, double[] shares)
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(fixture).Streams);
+        Series escaped = stream.Series.Single(s => s.Name == "Escaped Partitions");
+
+        Assert.Equal(shares, escaped.Values.ToArray());
+        Assert.Equal("%", escaped.Unit);
+    }
+
+    // Three of the six frames of this file hold constant subframes alone, which have no residual, so they have no point and the series its own x.
+    [Fact]
+    public void A_frame_without_a_residual_has_no_share_of_escaped_partitions()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("flac/external-16-silent.flac").Streams);
+        Series escaped = stream.Series.Single(s => s.Name == "Escaped Partitions");
+        Series bitrate = stream.Series.Single(s => s.Name == "Bitrate");
+
+        Assert.Equal(6, bitrate.X.Length);
+        Assert.Equal(3, escaped.Values.Length);
+        Assert.Equal(3, escaped.X.Length);
+        Assert.All(escaped.X.ToArray(), x => Assert.Contains(x, bitrate.X.ToArray()));
+    }
 }

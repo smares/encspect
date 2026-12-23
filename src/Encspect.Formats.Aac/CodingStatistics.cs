@@ -16,9 +16,10 @@ internal static partial class CodingStatistics
     // cover makes a node over the stream's bytes with a value, description and topic.
     public static CodingNodes Add(Node statistics, BlockLog log, AacConfig? config, Func<string, NodeValue?, string, string?, Node> cover)
     {
+        var stated = new StatedLevelList();
         if (log.Setup.IsUsac)
         {
-            return AddUsac(statistics, log, cover);
+            return AddUsac(statistics, log, cover, stated);
         }
 
         CodingTally tally = log.Tally;
@@ -38,6 +39,7 @@ internal static partial class CodingStatistics
         Node? predictionBandsNode = null;
         Node? ltpNode = null;
         Node? ltpBandsNode = null;
+        Node? ltpPitchNode = null;
         Node? pulseNode = null;
         Node? sbrNode = null;
         Node? psNode = null;
@@ -189,6 +191,12 @@ internal static partial class CodingStatistics
                 }
             }
 
+            if (tally.LtpLagMax >= 0)
+            {
+                statistics.Add(cover("Shortest Pitch", NodeValue.Integer(tally.LtpLagMin, "samples"), Explain.StatShortestLtpPitch, Topics.LongTermPrediction));
+                ltpPitchNode = statistics.Add(cover("Longest Pitch", NodeValue.Integer(tally.LtpLagMax, "samples"), Explain.StatLongestLtpPitch, Topics.LongTermPrediction));
+            }
+
             Node codebooks = statistics.Add(cover("Codebooks", NodeValue.Integer(tally.Bands, "bands", "band"), Explain.StatCodebooks, Topics.Codebooks));
             for (int book = 0; book < 32; book++)
             {
@@ -336,10 +344,11 @@ internal static partial class CodingStatistics
             }
         }
 
-        Node? drcGainNode = AddAacDrc(statistics, tally, cover);
+        Node? drcGainNode = AddAacDrc(statistics, tally, cover, stated);
 
         return new CodingNodes(windows, sizes, stereo, bandwidth, intensityBound)
         {
+            Stated = stated,
             Shapes = shapesNode,
             MidSideBands = midSideBandsNode,
             Noise = noiseNode,
@@ -348,6 +357,7 @@ internal static partial class CodingStatistics
             PredictionBands = predictionBandsNode,
             LongTermPrediction = ltpNode,
             LongTermPredictionBands = ltpBandsNode,
+            LtpPitchLag = ltpPitchNode,
             Pulses = pulseNode,
             Sbr = sbrNode,
             ParametricStereo = psNode,

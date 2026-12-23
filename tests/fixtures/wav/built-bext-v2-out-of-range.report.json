@@ -345,6 +345,20 @@
         "series": []
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "wav.bext-loudness-out-of-range",
+        "message": "4 loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the Integrated Loudness of 12000; they are ignored.",
+        "offset": 432,
+        "length": 2,
+        "path": [
+          0,
+          3,
+          10
+        ],
+        "count": 4
+      }
+    ]
   }
 ]

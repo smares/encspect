@@ -1,0 +1,638 @@
+{
+ "length": 1312,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 1312
+  }
+ ],
+ "encoder": {
+  "tool": "opus_enc.c (opus_tool.py) with libopus 1.5.2",
+  "arguments": [
+   "voip",
+   "12000",
+   "20",
+   "0",
+   "nb",
+   "silk"
+  ],
+  "rate": 48000,
+  "channels": 1,
+  "seconds": 0.8
+ },
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 1330664250,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 57,
+   "serial": 1330664250,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 104,
+   "length": 1208,
+   "serial": 1330664250,
+   "sequence": 2,
+   "granule": 38712,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x4F50533A",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 3,
+   "packets": 43,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "1",
+     "Channel Layout": "Mono: front center",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "+0.00 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "libopus 1.5.2",
+     "comments": []
+    },
+    "packets": [
+     [
+      172,
+      24
+     ],
+     [
+      196,
+      34
+     ],
+     [
+      230,
+      21
+     ],
+     [
+      251,
+      25
+     ],
+     [
+      276,
+      21
+     ],
+     [
+      297,
+      19
+     ],
+     [
+      316,
+      26
+     ],
+     [
+      342,
+      22
+     ],
+     [
+      364,
+      23
+     ],
+     [
+      387,
+      28
+     ],
+     [
+      415,
+      27
+     ],
+     [
+      442,
+      29
+     ],
+     [
+      471,
+      30
+     ],
+     [
+      501,
+      33
+     ],
+     [
+      534,
+      35
+     ],
+     [
+      569,
+      24
+     ],
+     [
+      593,
+      32
+     ],
+     [
+      625,
+      35
+     ],
+     [
+      660,
+      28
+     ],
+     [
+      688,
+      25
+     ],
+     [
+      713,
+      21
+     ],
+     [
+      734,
+      19
+     ],
+     [
+      753,
+      31
+     ],
+     [
+      784,
+      29
+     ],
+     [
+      813,
+      23
+     ],
+     [
+      836,
+      25
+     ],
+     [
+      861,
+      23
+     ],
+     [
+      884,
+      37
+     ],
+     [
+      921,
+      30
+     ],
+     [
+      951,
+      25
+     ],
+     [
+      976,
+      20
+     ],
+     [
+      996,
+      27
+     ],
+     [
+      1023,
+      33
+     ],
+     [
+      1056,
+      35
+     ],
+     [
+      1091,
+      42
+     ],
+     [
+      1133,
+      35
+     ],
+     [
+      1168,
+      32
+     ],
+     [
+      1200,
+      35
+     ],
+     [
+      1235,
+      31
+     ],
+     [
+      1266,
+      26
+     ],
+     [
+      1292,
+      20
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       1,
+       0,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "41",
+     "Frames": "41",
+     "Coded Samples": "39360 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "648 samples",
+     "Samples": "38400 samples",
+     "Duration": "0.800 s",
+     "Average Bitrate": "11.1 kbps",
+     "Minimum Bitrate": "7.6 kbps",
+     "Maximum Bitrate": "16.8 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "41 packets (100.0%)",
+     "Packet Sizes": "19 to 42 bytes, 27.8 on average",
+     "Modes": "1 mode",
+     "Modes/SILK-only": "41 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Narrowband (4 kHz)": "41 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "4000 Hz",
+     "Coded Bandwidth/Most Common": "4000 Hz",
+     "Coded Bandwidth/Highest": "4000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "41 frames (100.0%)",
+     "Channel Coding": "0 stereo packets",
+     "Channel Coding/Stereo": "0 packets (0.0%)",
+     "Channel Coding/Mono": "41 packets (100.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "41 packets (100.0%)"
+    },
+    "encoder": {
+     "name": "libopus 1.5.2",
+     "confidence": "Medium"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 1,
+   "samples": 38400,
+   "lost_samples": 0,
+   "duration": 0.8,
+   "average_bitrate": 11.121951219512194,
+   "is_vbr": true,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "playback_group": 1,
+   "encoder": "libopus 1.5.2",
+   "encoder_confidence": "Medium"
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true
+ },
+ "description": "libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 20 ms at 12 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames at SILK's 8 kHz rate."
+}

@@ -141,7 +141,7 @@ fixture("built-info-list", riff([chunk("fmt ", fmt_body()), chunk("LIST", b"INFO
 fixture("built-bext-v0", riff([chunk("bext", bext(0)), *basic()]))
 fixture("built-bext-v1-umid", riff([chunk("bext", bext(1)), *basic()]))
 fixture("built-bext-v2-loudness", riff([chunk("bext", bext(2, (-2300, 800, -100, -1800, 0x7FFF))), *basic()]))
-fixture("built-bext-v2-out-of-range", riff([chunk("bext", bext(2, (12000, -1, 10000, 0x7FFF, -10000))), *basic()]))
+fixture("built-bext-v2-out-of-range", riff([chunk("bext", bext(2, (12000, -1, 10000, 0x7FFF, -10000))), *basic()]), [("wav.bext-loudness-out-of-range", 4)])
 fixture("built-bext-reserved-not-zero", riff([chunk("bext", bext(1, reserved=b"\0" * 179 + b"\x01")), *basic()]), ["wav.bext-reserved-not-zero"])
 fixture("built-bext-version-unknown", riff([chunk("bext", bext(3)), *basic()]), ["wav.bext-version-unknown"])
 fixture("built-bext-v0-reserved-not-zero", riff([chunk("bext", bext(0, umid=b"\0" * 63 + b"\x01")), *basic()]), ["wav.bext-reserved-not-zero"])

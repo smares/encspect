@@ -1,0 +1,330 @@
+{
+ "description": "HE-AAC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-he-m4a-vbr-st44"
+  ]
+ },
+ "length": 13017,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "uuid",
+   null,
+   39
+  ],
+  [
+   "mdat",
+   null,
+   12194
+  ],
+  [
+   "moov",
+   null,
+   760
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   102
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   86
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   148
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "moov/udta",
+   null,
+   69
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   53
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   33
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   8
+  ],
+  [
+   "moov/udta/Xtra",
+   null,
+   8
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "HE-AAC",
+   "samples": 65536
+  }
+ ],
+ "units": [
+  [
+   79,
+   272
+  ],
+  [
+   351,
+   275
+  ],
+  [
+   626,
+   467
+  ],
+  [
+   1093,
+   549
+  ],
+  [
+   1642,
+   369
+  ],
+  [
+   2011,
+   212
+  ],
+  [
+   2223,
+   274
+  ],
+  [
+   2497,
+   527
+  ],
+  [
+   3024,
+   455
+  ],
+  [
+   3479,
+   472
+  ],
+  [
+   3951,
+   488
+  ],
+  [
+   4439,
+   381
+  ],
+  [
+   4820,
+   532
+  ],
+  [
+   5352,
+   409
+  ],
+  [
+   5761,
+   458
+  ],
+  [
+   6219,
+   464
+  ],
+  [
+   6683,
+   500
+  ],
+  [
+   7183,
+   40
+  ],
+  [
+   7223,
+   21
+  ],
+  [
+   7244,
+   20
+  ],
+  [
+   7264,
+   235
+  ],
+  [
+   7499,
+   507
+  ],
+  [
+   8006,
+   496
+  ],
+  [
+   8502,
+   487
+  ],
+  [
+   8989,
+   495
+  ],
+  [
+   9484,
+   464
+  ],
+  [
+   9948,
+   487
+  ],
+  [
+   10435,
+   470
+  ],
+  [
+   10905,
+   468
+  ],
+  [
+   11373,
+   485
+  ],
+  [
+   11858,
+   378
+  ],
+  [
+   12236,
+   21
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "44100 units per second",
+  "MP4/moov/mvhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/tkhd/Track ID": "2",
+  "MP4/moov/trak/tkhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "44100 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "2",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "64000 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "64000 bit/s"
+ },
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   "not optimized for streaming"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "mp4box_samples": false,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ },
+ "golden_hides": [
+  "frames",
+  "side-info"
+ ]
+}

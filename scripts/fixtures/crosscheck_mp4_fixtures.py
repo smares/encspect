@@ -648,6 +648,7 @@ LD_MPS_CHANNELS = ("MediaInfo 26.01 gives an ER AAC ELD stream with low delay MP
                    "the analyzer states the two channels of the upmix (ISO/IEC 23003-2 Annex B), which it applies")
 SBR_UNREADABLE = "observed with MediaInfo 26.01: it leaves out of its access unit count the frames whose SBR data breaks a rule or runs past its fill element (one fewer for each such frame in these files); it counts the frames of a bad SBR header"
 MEDIAINFO_READS_OTHERWISE = {
+    "aac/windows-he-m4a-cbr-eight44": {"channel layout": "MediaInfo 26.01 gives no channel layout for channel configuration 7 with explicit SBR, where the analyzer names the pairs as ISO/IEC 14496-3 Table 1.23 does"},
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480-fixfix4": {"sample rate": LD_SBR_DUAL_RATE},

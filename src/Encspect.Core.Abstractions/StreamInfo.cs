@@ -143,6 +143,13 @@ public sealed record StreamInfo
     // True for a correction file's own stream: its data corrects the stream of another file and holds no audio of its own, so it is a report of its own beside the main file's (Report.Companions) and counts in no duration,
     // sample or bitrate of the main file; its own figures are those of the correction data alone.
     public bool IsCorrectionFile { get; init; }
+
+    // What the file states about this stream's gain and loudness (StatedLevel), in the order the host gives them: the stream's own first, then the file's, each by the offset
+    // of the source node. Claims beside the measured figures, never checked against them.
+    public IReadOnlyList<StatedLevel> StatedLevels { get; init; } = [];
+
+    // The entries left out by StatedLevel.MaxPerStream and MaxPerTag.
+    public int StatedLevelsOmitted { get; init; }
 }
 
 public enum SeriesAxis

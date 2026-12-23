@@ -105,6 +105,9 @@ flowchart TD
 - **Category series** (`StreamInfo.CategorySeries`): the category of each value of each frame, packet or block, with the counts over the stream, for graphs of each frame's coding choices and their summaries, including EncSpot-style shares over all frames.
   - The categories carry the names of the tally entries they count, and a test holds the counts equal to the tally.
   - The design is [coding-graphs.md](design/coding-graphs.md).
+- **Stated levels** (`StreamInfo.StatedLevels`): what the file says about its gain and loudness, one `StatedLevel` per value (quantity, hundredths, unit, reference, scope, field, carrier and the node it is read from), added by the parser that reads the field.
+  - The host orders them (the stream's own before the file's, by the offset of the node), limits them and resolves their paths; the writers and the GUI word them.
+  - The design is [stated-gain.md](design/stated-gain.md).
 
 ### Channel layout
 

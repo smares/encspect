@@ -60,6 +60,8 @@ def band_edges(rate):
 
 # The files that code noise substitution (each decoder draws its own noise, so the samples cannot match): compared by the energy of each band over windows of frames.
 NOISE = {
+    "windows-lc-adts-vbr-st44.aac": "codes noise substitution",
+    "windows-lc-m4a-vbr-st44.m4a": "codes noise substitution",
     "faac-1.31.1-adts.aac": "codes noise substitution",
     "faac-1.31.1.m4a": "codes noise substitution",
     "faac-1.40-adts.aac": "codes noise substitution",
@@ -356,6 +358,7 @@ LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
     **{name: ELD_MPS_LIBXAAC_LEVEL for name in ("eld-mps-smoothing-480.m4a", "eld-mps-temporal-shaping-512.m4a")},
+    "windows-hev2-adts-sinkwriter-st44.aac": "the headers state the output rate, so libxaac reads the blocks with the wrong tables (aac.header-rate-not-core)",
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
@@ -378,6 +381,7 @@ LIBXAAC_NOTHING = {
 DIFFERENCES = {
     "eld-mps-smoothing-480.m4a": ("samples", ELD_MPS_NO_SBR),
     "eld-mps-temporal-shaping-512.m4a": ("samples", ELD_MPS_NO_SBR),
+    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses 27 of its 32 blocks and reads the other five with the wrong tables (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "

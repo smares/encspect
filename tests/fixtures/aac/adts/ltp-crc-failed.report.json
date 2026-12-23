@@ -239,6 +239,20 @@
                   ]
                 },
                 {
+                  "name": "Shortest Pitch",
+                  "value": 100,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 5920
+                },
+                {
+                  "name": "Longest Pitch",
+                  "value": 954,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 5920
+                },
+                {
                   "name": "Codebooks",
                   "value": 720,
                   "unit": "bands",
@@ -9806,6 +9820,64 @@
               100,
               100,
               100
+            ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 2047
+            },
+            "x": [
+              0,
+              247,
+              494,
+              742,
+              990,
+              1237,
+              1485,
+              1732,
+              1978,
+              2225,
+              2472,
+              2718,
+              3448,
+              3696,
+              3944,
+              4191,
+              4439,
+              4686,
+              4932,
+              5179,
+              5426,
+              5672
+            ],
+            "values": [
+              100,
+              161,
+              222,
+              283,
+              344,
+              405,
+              466,
+              527,
+              588,
+              649,
+              710,
+              771,
+              954,
+              115,
+              176,
+              237,
+              298,
+              359,
+              420,
+              481,
+              542,
+              603
             ]
           },
           {

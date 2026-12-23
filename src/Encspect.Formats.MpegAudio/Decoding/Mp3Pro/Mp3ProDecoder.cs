@@ -8,6 +8,11 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 // that the parser's scan decided, at twice the core's rate.
 public sealed class Mp3ProDecoder : IDecoder
 {
+    // For tests that compare a damaged stream's samples with the undamaged one's, which leave out of both what a gap changes by design: the noise floor, whose phase differs for good,
+    // the smoothing of the chirp factors and the last frame's prediction, which crosses the leading border; both carry
+    // what a gap left a frame or two past its span, far below the damage (docs/design/mp3pro.md, "What is withheld").
+    internal bool ForComparison { get; init; }
+
     public string Id => "mp3pro";
 
     public bool DeclaresChecksums => false;
@@ -30,6 +35,6 @@ public sealed class Mp3ProDecoder : IDecoder
             throw new InvalidDataException("The stream's first frame header is not an MPEG-2 Layer III one");
         }
 
-        return new Mp3ProFrameDecoder(context, header, Math.Clamp(context.Setup.Channels, 1, 2), plan);
+        return new Mp3ProFrameDecoder(context, header, Math.Clamp(context.Setup.Channels, 1, 2), plan, ForComparison);
     }
 }

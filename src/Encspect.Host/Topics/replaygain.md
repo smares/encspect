@@ -1,7 +1,7 @@
 ---
 id: replaygain
 title: ReplayGain
-related: lame-tag, global-gain, ape-tag, musepack-sv8-packets, measurements, loudness
+related: stated-gain-and-loudness, lame-tag, global-gain, ape-tag, musepack-sv8-packets, measurements, loudness
 references: ReplayGain specification (David Robinson, 2001); LAME tag specification (Gabriel Bouvigne)
 ---
 

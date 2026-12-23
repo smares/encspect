@@ -29,6 +29,7 @@ public class Ac3GraphsTests
                 ("Block Switching", "Blocks With Block Switching"),
                 ("Coded Bandwidth", "Coded Bandwidth"),
                 ("Bit Distribution", "Bitrate"),
+                ("Audio", "Figures"),
             ],
             window.Model.Graphs.Choices.Select(c => (c.Heading, c.Title)));
         Assert.Equal(["Over Time", "Frames", "Summary", "Frame Map"], window.Model.Graphs.Choices.Single(c => c.Title == "Blocks With Coupling").Forms.Select(f => f.Title));
@@ -69,7 +70,7 @@ public class Ac3GraphsTests
     {
         DetailWindow window = AacGraphsTests.Open(Fixtures.Ac3("external-ffmpeg-mono-96k.ac3"));
 
-        Assert.Equal(["Coding Summary", "Blocks With Block Switching", "Coded Bandwidth", "Bitrate"], window.Model.Graphs.Choices.Select(c => c.Title));
+        Assert.Equal(["Coding Summary", "Blocks With Block Switching", "Coded Bandwidth", "Bitrate", "Figures"], window.Model.Graphs.Choices.Select(c => c.Title));
         window.Close();
     }
 
