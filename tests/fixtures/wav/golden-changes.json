@@ -3,6 +3,16 @@
   "added": [
     {"scope": "stream", "key": "statedLevels"},
     {"scope": "finding", "code": "wav.bext-loudness-out-of-range"},
-    {"scope": "node", "parent": ["AC-3", "Statistics"], "name": "Dialogue Normalization 2"}
+    {"scope": "node", "parent": ["AC-3", "Statistics"], "name": "Dialogue Normalization 2"},
+    {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Integrated Loudness"},
+    {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Loudness Range"},
+    {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Maximum True Peak Level"},
+    {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Maximum Momentary Loudness"},
+    {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Maximum Short-Term Loudness"}
+  ],
+  "changed": [
+    {"path": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "Loudness (Stated)", "DRC set 0, downmix 0", "Sample Peak"], "fields": ["value"], "goldens": ["tests/fixtures/aac/xaac-*.report.json"]},
+    {"path": ["RIFF", "Broadcast Extension Chunk", "Reserved"], "fields": ["offset"], "goldens": ["tests/fixtures/wav/built-bext-v0-reserved-not-zero.report.json"]},
+    {"path": ["RIFF", "Broadcast Extension Chunk", "Coding History"], "fields": ["offset", "length", "value"], "goldens": ["tests/fixtures/wav/built-bext-v0-reserved-not-zero.report.json"]}
   ]
 }
