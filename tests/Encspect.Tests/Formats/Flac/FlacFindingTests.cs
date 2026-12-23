@@ -182,6 +182,22 @@ public class FlacFindingTests
         }
     }
 
+    // Variable block sizes of before July 2007 in Ogg: the second packet is missing, so only a later pair of frames can say that the numbers count samples.
+    [Fact]
+    public void OldVariableBlockSizesAreReadThroughALostPacket()
+    {
+        byte[] info = FlacBuilder.StreamInfo(4096, 44100, 2, 16, 16384);
+        info[0] = 0;
+        info[1] = 16;
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. FlacBuilder.Block(0, info, isLast: true)];
+        byte[] file = OggFlac(first: first, frames: [.. new long[] { 0, 8192, 12288 }.Select(n => FlacBuilder.ConstantFrame(n, 4096, 44100, 2, 16))]);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Assert.Single(report.Findings, f => f.Code == "flac.unmarked-variable-block-size");
+        Finding gap = Assert.Single(report.Findings, f => f.Code == "flac.sample-number-discontinuity");
+        Assert.Equal(1, gap.Count);
+        Assert.Contains("4,096 samples are missing", gap.Message.Replace("4096", "4,096", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void ACodecHandedOnePayloadIsNotAnalyzed()
     {

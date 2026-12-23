@@ -277,7 +277,7 @@ public sealed class FlacCodecParser : ICodecParser
         private void Frame(MappedBytes packet)
         {
             ReadOnlySpan<byte> data = packet.Span;
-            HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header);
+            HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header, FrameScanner.MayCountSamples(s.Info));
             if (fault is not (HeaderFault.None or HeaderFault.Crc8))
             {
                 Invalid(packet, "does not start with a frame header");

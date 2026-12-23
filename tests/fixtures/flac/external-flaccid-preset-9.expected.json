@@ -368,7 +368,7 @@
    "samples": 24576
   }
  },
- "description": "flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder.",
+ "description": "flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder. The analyzer treats it as any file of variable block sizes; it is here as the encoder's sample.",
  "crosscheck": {
   "flac_test": true
  },

@@ -122,7 +122,7 @@ def streaminfo(b):
             "sample_rate": v >> 44, "channels": (v >> 41 & 7) + 1, "bits": (v >> 36 & 31) + 1, "total": v & (1 << 36) - 1, "md5": b[18:34].hex()}
 
 
-def read_number(data, p, variable):
+def read_number(data, p, variable, wide=False):
     first = data[p]
     if first < 0x80:
         count, value = 1, first
@@ -148,12 +148,12 @@ def read_number(data, p, variable):
         value = value << 6 | data[p + i] & 0x3F
     if count > 1 and value < (0, 0, 0x80, 0x800, 0x10000, 0x200000, 0x4000000, 0x80000000)[count]:
         raise Fault("number")
-    if not variable and value > 0x7FFFFFFF:
+    if not (variable or wide) and value > 0x7FFFFFFF:
         raise Fault("number")
     return value, count
 
 
-def header(data, p):
+def header(data, p, wide=False):
     """(header, None), or (None, fault) as the analyzer's FrameHeader.TryRead: the fields are returned with the fault "crc8"."""
     d = data[p:p + 16]
     if (len(d) >= 1 and d[0] != 0xFF) or (len(d) >= 2 and d[1] & 0xFC != 0xF8):
@@ -173,7 +173,7 @@ def header(data, p):
     if size_code == 3:
         return None, "samplesize"
     try:
-        number, count = read_number(d, 4, variable)
+        number, count = read_number(d, 4, variable, wide)
     except Cut:
         return None, "truncated"
     except Fault:
@@ -303,6 +303,10 @@ def read_residual(bits, d, block, order):
     return values
 
 
+def int32(v):
+    return (v + 0x80000000 & 0xFFFFFFFF) - 0x80000000
+
+
 def restore(warm, residual, d):
     out = list(warm)
     order = d["order"]
@@ -322,9 +326,13 @@ def restore(warm, residual, d):
             out.append(r + p)
     else:
         c, shift = d["coefficients"], d["shift"]
+        # Where the sample bits, the precision and the order's bits come to at most 32, libFLAC and the analyzer sum in 32 bits; only a broken stream, whose
+        # samples leave their range, tells the two apart (docs/formats/flac.md, "Samples outside the bit depth"). Samples are held in 32 bits either way.
+        narrow = d["sample_bits"] + d["precision"] + (order - 1).bit_length() <= 32
         for r in residual:
             n = len(out)
-            out.append(r + (sum(c[j] * out[n - 1 - j] for j in range(order)) >> shift))
+            total = sum(c[j] * out[n - 1 - j] for j in range(order))
+            out.append(int32(r + ((int32(total) if narrow else total) >> shift)))
     return out
 
 
@@ -409,12 +417,16 @@ class Stream:
         return (h["channels"] == i["channels"] and (h["rate_code"] == 0 or h["sample_rate"] in (0, i["sample_rate"]))
                 and (h["size_code"] == 0 or h["bits"] == i["bits"]))
 
+    def wide(self):
+        """STREAMINFO's block sizes differ: a header that says fixed block sizes may number samples (before July 2007), with up to 36 bits."""
+        return bool(self.info) and self.info["min_block"] != self.info["max_block"]
+
     def header_at(self, p):
-        h, fault = header(self.data, p)
+        h, fault = header(self.data, p, self.wide())
         return h if fault is None and self.consistent(self.resolve(h)) else None
 
     def attempt(self, p):
-        h, fault = header(self.data, p)
+        h, fault = header(self.data, p, self.wide())
         if h is None:
             return None, fault, None
         h = self.resolve(h)
@@ -427,7 +439,7 @@ class Stream:
         return h, fault, walk
 
     def chained(self, p):
-        h, fault = header(self.data, p)
+        h, fault = header(self.data, p, self.wide())
         if fault is not None or h is None or not self.consistent(self.resolve(h)) or not self.resolve(h)["bits"]:
             self.probed += MIN_HEADER
             return False
@@ -556,27 +568,12 @@ class Stream:
         cut = "cut" in status
         if fault == "crc8":
             frame["status"].append("crc8")
-        number_size = (i["max_block"] if i and i["max_block"] else h["block_size"])
         if not self.frames:
-            self.fixed_size = number_size
+            self.fixed_size = i["max_block"] if i and i["max_block"] else h["block_size"]
             self.strategy = h["variable"]
-            self.sample_numbered = False
-        # Variable block sizes before July 2007 had no bit (RFC 9639, Appendix B.1; Flake 0.11): the second frame's number is the first block's size.
-        if (len(self.frames) == 1 and not h["variable"] and not self.strategy and i and i["min_block"] != i["max_block"]
-                and self.frames[0]["header"]["number"] == 0 and h["number"] == self.frames[0]["header"]["block_size"]):
-            self.sample_numbered = True
-            self.finding("flac.unmarked-variable-block-size")
-        first = h["number"] if h["variable"] or self.sample_numbered else h["number"] * self.fixed_size
-        frame["first_sample"] = first
-        if not self.frames:
-            if first != 0:
-                self.finding("flac.first-sample-not-zero")
-        elif first != self.next_sample:
-            frame["gap"] = True
-            self.finding("flac.sample-number-discontinuity")
+        frame["gap_finding_at"] = len(self.findings)
         if h["variable"] != self.strategy:
             self.finding("flac.blocking-strategy-changes")
-        self.next_sample = first + h["block_size"]
         if h["rate_code"] >= 12 and h["sample_rate"] == 0:
             self.finding("flac.sample-rate-zero")
         if self.frames and i and self.frames[-1]["header"]["block_size"] < i["min_block"] and not cut:
@@ -626,7 +623,51 @@ class Stream:
             self.finding("flac.subframe-invalid", problem=walk["fault"])
         self.frames.append(frame)
 
+    def _counts_samples(self):
+        """What the numbers of headers that say fixed block sizes count. Before July 2007 they counted samples where the sizes vary (RFC 9639, Appendix B.1;
+        Flake 0.11): STREAMINFO's two sizes differ, and of two frames that adjoin in the bytes, both headers intact, the later number is the earlier one plus
+        the earlier block size. The first such pair that steps by 1 says frames; two pairs in a row that step by the block size say samples; one alone says
+        samples where the stream ends without either."""
+        if not self.frames or self.frames[0]["header"]["variable"] or not self.wide():
+            return False
+        seen = previous = False
+        for a, b in zip(self.frames, self.frames[1:]):
+            x, y = a["header"], b["header"]
+            pair = (a["offset"] + a["length"] == b["offset"] and "crc8" not in a["status"] and "crc8" not in b["status"]
+                    and not x["variable"] and not y["variable"])
+            step = y["number"] - x["number"] if pair else 0
+            if step == 1:
+                return False
+            samples = pair and step == x["block_size"]
+            if samples and previous:
+                return True
+            seen, previous = seen or samples, samples
+        return seen
+
+    def _number(self):
+        numbered = self._counts_samples()
+        if numbered:
+            self.finding("flac.unmarked-variable-block-size")
+        next_sample = None
+        added = 0
+        for f in self.frames:
+            h = f["header"]
+            first = h["number"] if h["variable"] or numbered else h["number"] * self.fixed_size
+            f["first_sample"] = first
+            if next_sample is None:
+                code = "flac.first-sample-not-zero" if first != 0 else None
+            else:
+                code = "flac.sample-number-discontinuity" if first != next_sample else None
+                if code:
+                    f["gap"] = True
+            if code:
+                self.findings.insert(f["gap_finding_at"] + added, {"code": code})
+                added += 1
+            next_sample = first + h["block_size"]
+        self.next_sample = next_sample or 0
+
     def _finish(self):
+        self._number()
         i = self.info
         frames = self.frames
         self.samples = sum(f["header"]["block_size"] for f in frames)

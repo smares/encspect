@@ -170,6 +170,7 @@
  ],
  "findings": [],
  "decoded_samples": 16384,
+ "decoded_pcm_md5": "54b97ab914b474a20ca724fc8390a8d7",
  "verification": {
   "default": {
    "isVerified": null,
@@ -257,7 +258,6 @@
  "crosscheck": {
   "flac_test": false
  },
- "pcm_depends_on_arithmetic": true,
  "golden_hides": [
   "frames"
  ]

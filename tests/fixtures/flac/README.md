@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 266.
-- With a manifest: 266, of which without a description: 173.
+- Fixtures: 274.
+- With a manifest: 274, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (63)
+## Hand-built (71)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -64,6 +64,9 @@ Back to the [index of the folders](../README.md).
 - [`built-first-frame-removed-md5-zero.flac`](built-first-frame-removed-md5-zero.flac): FLAC; hand-built.
   - The first frame is removed, and the MD5 is 0, as in a stream cut out of a longer one: every CRC holds; the stream is not verified.
   - Alongside: [manifest](built-first-frame-removed-md5-zero.expected.json), [report](built-first-frame-removed-md5-zero.report.json), [decode golden](built-first-frame-removed-md5-zero.decode.json).
+- [`built-fixed-unequal-sizes-gap.flac`](built-fixed-unequal-sizes-gap.flac): FLAC; hand-built.
+  - Fixed block sizes of 32 samples with a STREAMINFO smallest size of 16, and frames 1 to 31 missing without a trace: the one step of 32 from frame 0 to frame 32 does not make the numbers sample numbers.
+  - Alongside: [manifest](built-fixed-unequal-sizes-gap.expected.json).
 - [`built-frame-differs-from-streaminfo.flac`](built-frame-differs-from-streaminfo.flac): FLAC; hand-built.
   - The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.
   - Alongside: [manifest](built-frame-differs-from-streaminfo.expected.json), [report](built-frame-differs-from-streaminfo.report.json), [decode golden](built-frame-differs-from-streaminfo.decode.json).
@@ -139,6 +142,27 @@ Back to the [index of the folders](../README.md).
 - [`built-no-streaminfo.flac`](built-no-streaminfo.flac): FLAC; hand-built.
   - The only metadata block is a padding block.
   - Alongside: [manifest](built-no-streaminfo.expected.json), [report](built-no-streaminfo.report.json), [decode golden](built-no-streaminfo.decode.json).
+- [`built-old-variable-first-damaged.flac`](built-old-variable-first-damaged.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with one bit of the first frame's sync code flipped: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-first-damaged.expected.json).
+- [`built-old-variable-first-removed.flac`](built-old-variable-first-removed.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) without the first frame: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-first-removed.expected.json).
+- [`built-old-variable-first-repeated.flac`](built-old-variable-first-repeated.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with the first frame twice: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-first-repeated.expected.json).
+- [`built-old-variable-past-2-31.flac`](built-old-variable-past-2-31.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with 2^31 added to every sample number, so that each takes seven bytes.
+  - Alongside: [manifest](built-old-variable-past-2-31.expected.json).
+- [`built-old-variable-second-damaged.flac`](built-old-variable-second-damaged.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with one bit of the second frame's sync code flipped: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-second-damaged.expected.json).
+- [`built-old-variable-second-removed.flac`](built-old-variable-second-removed.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) without the second frame: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-second-removed.expected.json).
+- [`built-old-variable-second-repeated.flac`](built-old-variable-second-repeated.flac): FLAC; hand-built.
+  - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with the second frame twice: the numbers are still read as sample numbers.
+  - Alongside: [manifest](built-old-variable-second-repeated.expected.json).
 - [`built-padding-bits-set.flac`](built-padding-bits-set.flac): FLAC; hand-built.
   - The padding bits that bring a frame to a byte boundary are set; its CRC-16 is recomputed.
   - Alongside: [manifest](built-padding-bits-set.expected.json), [report](built-padding-bits-set.report.json), [decode golden](built-padding-bits-set.decode.json).
@@ -560,10 +584,10 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-right-side.expected.json), [report](external-ffmpeg-right-side.report.json), [decode golden](external-ffmpeg-right-side.decode.json).
 - [`external-flaccid-preset-9.flac`](external-flaccid-preset-9.flac): FLAC; encoder: flaccid at commit 777a62f with its libFLAC fork at b614eb6 (built from its pinned sources by flac_encoders_tool.py).
-  - flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder.
+  - flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder. The analyzer treats it as any file of variable block sizes; it is here as the encoder's sample.
   - Alongside: [manifest](external-flaccid-preset-9.expected.json), [report](external-flaccid-preset-9.report.json), [decode golden](external-flaccid-preset-9.decode.json).
 - [`external-flaccl-level-8-stereo.flac`](external-flaccl-level-8-stereo.flac): FLAC; encoder: FLACCL 1.0.0 (built from its pinned sources by flac_encoders_tool.py).
-  - FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string "FLACCL", no frame sizes in STREAMINFO.
+  - FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string "FLACCL", a smallest frame size of 0 (unknown) in STREAMINFO.
   - Alongside: [manifest](external-flaccl-level-8-stereo.expected.json), [report](external-flaccl-level-8-stereo.report.json), [decode golden](external-flaccl-level-8-stereo.decode.json).
 - [`external-flaccl-wasted-bits.flac`](external-flaccl-wasted-bits.flac): FLAC; encoder: FLACCL 1.0.0 (built from its pinned sources by flac_encoders_tool.py).
   - FLACCL 1.0.0 at level 8 on a signal whose three low bits are 0: the file's CRCs hold, but the decoded audio leaves the 16-bit range and does not match the MD5 (flac 1.5.0 refuses it).

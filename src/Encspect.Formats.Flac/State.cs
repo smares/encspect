@@ -188,7 +188,14 @@ internal sealed class State
 
     private bool _hasFrame;
     private bool _firstStrategy;
-    private long _firstNumber;
+    // While STREAMINFO's block sizes differ and the headers say fixed, until two adjoining frames settle what their numbers count.
+    private bool _isUndecided;
+    private bool _isPlaced;
+    private bool _isLastPairSamples;
+
+    // The second frame of the first pair that counted samples.
+    private int _samplesAt = -1;
+    private HashSet<int>? _pendingLosses;
     private int _previousBlockSize;
     private int _previousNode = -1;
 
@@ -244,7 +251,7 @@ internal sealed class State
 
     private void TrackAdaptive(in FrameHeader header, long first, bool followsGap)
     {
-        if (header.Channels != 2 || header.IsVariable || Records.IsNumberedBySample || followsGap || FirstSample != 0 || FirstBlockSize <= 0 || first % FirstBlockSize != 0)
+        if (header.Channels != 2 || header.IsVariable || _isUndecided || Records.IsNumberedBySample || followsGap || FirstSample != 0 || FirstBlockSize <= 0 || first % FirstBlockSize != 0)
         {
             _hasPreviousAssignment = false;
             return;
@@ -262,6 +269,113 @@ internal sealed class State
 
         _previousAssignment = header.Assignment;
         _hasPreviousAssignment = true;
+    }
+
+    // Frames that adjoin, with no loss between them and both headers' CRC-8 holding: a number that grows by 1 counts frames, and two such steps in a row by the
+    // earlier frame's block size count samples (one alone can be a fixed stream that lost as many frames as its block size has samples, less one).
+    private void ReadNumbering(in FrameHeader header, int index, bool followsLoss)
+    {
+        Entry previous = Records.Entries[index - 1];
+        bool isPair = !followsLoss && previous.Kind == EntryKind.Frame && (previous.Status & EntryStatus.Crc8Fails) == 0 && header.StoredCrc8 == header.ComputedCrc8
+            && !previous.IsVariable && !header.IsVariable;
+        long step = isPair ? header.Number - previous.Number : 0;
+        if (step == 1)
+        {
+            Settle(countsSamples: false);
+        }
+        else if (isPair && step == previous.BlockSize)
+        {
+            if (_samplesAt < 0)
+            {
+                _samplesAt = index;
+            }
+
+            if (_isLastPairSamples)
+            {
+                Settle(countsSamples: true);
+            }
+        }
+
+        _isLastPairSamples = isPair && step == previous.BlockSize;
+    }
+
+    // Judges the positions of the frames added while what their numbers count was open.
+    private void Settle(bool countsSamples)
+    {
+        _isUndecided = false;
+        Records records = Records;
+        if (countsSamples)
+        {
+            records.IsNumberedBySample = true;
+            int index = _samplesAt;
+            long offset = records.Entries[index].Offset;
+            Findings.Add(Severity.Info, "flac.unmarked-variable-block-size", () => Nodes.Frame(records, index), _ =>
+                $"The frame at 0x{offset:X} says the stream has fixed block sizes, but its number counts samples and STREAMINFO's block sizes differ: variable block sizes as written before July 2007, when headers had no bit for them (RFC 9639, Appendix B.1). The numbers of all frames are read as sample numbers.");
+        }
+
+        NextSample = 0;
+        _isPlaced = false;
+        for (int i = 0; i < records.Entries.Count; i++)
+        {
+            Entry e = records.Entries[i];
+            if (e.Kind != EntryKind.Frame)
+            {
+                continue;
+            }
+
+            if (countsSamples && !e.IsVariable)
+            {
+                VariableFrames++;
+            }
+
+            long first = e.IsVariable || countsSamples ? e.Number : e.Number * _fixedBlockSize;
+            EntryStatus status = Place(i, e.Offset, first, e.BlockSize, _pendingLosses?.Contains(i) == true)
+                ? e.Status | EntryStatus.FollowsGap
+                : e.Status & ~EntryStatus.FollowsGap;
+            records.Entries.Set(i, e with { Status = status });
+        }
+
+        _pendingLosses = null;
+    }
+
+    // The end of the stream: one pair that steps by a block size stands where no other pair says otherwise.
+    public void FinishNumbering()
+    {
+        if (_isUndecided)
+        {
+            Settle(countsSamples: _samplesAt >= 0);
+        }
+    }
+
+    // Puts the frame at its position after the frames before it, and reports a gap: whether one precedes it.
+    private bool Place(int index, long offset, long first, int blockSize, bool followsLoss)
+    {
+        Records records = Records;
+        bool followsGap = followsLoss;
+        HasGap |= followsLoss;
+        if (!_isPlaced)
+        {
+            _isPlaced = true;
+            FirstSample = first;
+            if (first != 0)
+            {
+                followsGap = true;
+                HasGap = true;
+                Findings.Add(Severity.Info, "flac.first-sample-not-zero", () => Nodes.Frame(records, index), _ =>
+                    $"The first frame, at 0x{offset:X}, starts at sample {first} instead of 0{(followsLoss ? ": the container lost data before it, or the stream was cut out of a longer one" : ", as in a stream cut out of a longer one")}.");
+            }
+        }
+        else if (first != NextSample)
+        {
+            followsGap = true;
+            HasGap = true;
+            long expected = NextSample;
+            Findings.Add(Severity.Warning, "flac.sample-number-discontinuity", () => Nodes.Frame(records, index), count =>
+                $"The frame at 0x{offset:X} starts at sample {first}, but the frame before it ends at {expected}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
+        }
+
+        NextSample = first + blockSize;
+        return followsGap;
     }
 
     // Adds a frame, in stream order. failsContainerChecksum: the container's check over the frame's packet failed (MappedBytes.FailsChecksum), which keeps the frame out of the measurements like its own CRC-16 does and is no tally of the stream's. bytes are the frame's bytes to its end, as far as it has one; for a cut frame, as far as the data goes.
@@ -283,7 +397,6 @@ internal sealed class State
         if (!_hasFrame)
         {
             _firstStrategy = header.IsVariable;
-            _firstNumber = header.Number;
             _fixedBlockSize = Info is { MaxBlockSize: > 0 } info ? info.MaxBlockSize : header.BlockSize;
             FirstChannels = header.Channels;
             FirstBits = header.BitsPerSample;
@@ -291,40 +404,34 @@ internal sealed class State
         }
 
         // Before July 2007 variable block sizes had no bit of their own (RFC 9639, Appendix B.1; Flake 0.11 writes this): the header says fixed, the coded number counts
-        // samples and STREAMINFO's two block sizes differ. The second frame settles it, numbered the first block's size where a frame number would be 1.
-        if (Frames == 1 && !header.IsVariable && !_firstStrategy && _firstNumber == 0 && header.Number == FirstBlockSize
-            && Info is { } sizes && sizes.MinBlockSize != sizes.MaxBlockSize)
-        {
-            Records.IsNumberedBySample = true;
-            VariableFrames++;
-            _hasPreviousAssignment = false;
-            long secondOffset = offset;
-            Findings.Add(Severity.Info, "flac.unmarked-variable-block-size", () => Nodes.Frame(Records, index), _ =>
-                $"The frame at 0x{secondOffset:X} says the stream has fixed block sizes, but its number counts samples and STREAMINFO's block sizes differ: variable block sizes as written before July 2007, when headers had no bit for them (RFC 9639, Appendix B.1). The numbers of all frames are read as sample numbers.");
-        }
-
-        long first = header.IsVariable || Records.IsNumberedBySample ? header.Number : header.Number * _fixedBlockSize;
-        bool followsGap = followsLoss;
-        HasGap |= followsLoss;
-        Records records = Records;
+        // samples and STREAMINFO's two block sizes differ. Two adjoining frames settle what the numbers count: see Settle.
         if (!_hasFrame)
         {
-            FirstSample = first;
-            if (first != 0)
+            _isUndecided = !header.IsVariable && Info is { } sizes && sizes.MinBlockSize != sizes.MaxBlockSize;
+        }
+        else if (_isUndecided)
+        {
+            ReadNumbering(header, index, followsLoss);
+        }
+
+        bool followsGap;
+        Records records = Records;
+        long first;
+        if (_isUndecided)
+        {
+            // Until then the number is read as libFLAC reads it, as a sample number, for what is fed as the frames pass; the gaps are judged once it is settled.
+            first = header.Number;
+            followsGap = followsLoss || (_hasFrame ? first != NextSample : first != 0);
+            NextSample = first + header.BlockSize;
+            if (followsLoss)
             {
-                followsGap = true;
-                HasGap = true;
-                Findings.Add(Severity.Info, "flac.first-sample-not-zero", () => Nodes.Frame(records, index), _ =>
-                    $"The first frame, at 0x{offset:X}, starts at sample {first} instead of 0{(followsLoss ? ": the container lost data before it, or the stream was cut out of a longer one" : ", as in a stream cut out of a longer one")}.");
+                (_pendingLosses ??= []).Add(index);
             }
         }
-        else if (first != NextSample)
+        else
         {
-            followsGap = true;
-            HasGap = true;
-            long expected = NextSample;
-            Findings.Add(Severity.Warning, "flac.sample-number-discontinuity", () => Nodes.Frame(records, index), count =>
-                $"The frame at 0x{offset:X} starts at sample {first}, but the frame before it ends at {expected}: {(first > expected ? $"{Counts.Of(first - expected, "sample", "samples")} {Counts.Agree(first - expected, "is", "are")} missing" : "the frames overlap or are out of order")}{(count > 1 ? $", and {Counts.Of(count - 1, "more frame", "more frames")} {Counts.Agree(count - 1, "breaks", "break")} the sequence" : string.Empty)}.");
+            first = header.IsVariable || Records.IsNumberedBySample ? header.Number : header.Number * _fixedBlockSize;
+            followsGap = Place(index, offset, first, header.BlockSize, followsLoss);
         }
 
         if (followsGap)
@@ -340,7 +447,6 @@ internal sealed class State
                 $"The frame at 0x{offset:X} uses {(isVariable ? "variable" : "fixed")} block sizes, but the stream began with {(firstIsVariable ? "variable" : "fixed")} ones; a stream uses one blocking strategy.");
         }
 
-        NextSample = first + header.BlockSize;
         if (!_hasFrame)
         {
             FirstBlockSize = header.BlockSize;

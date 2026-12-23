@@ -48,6 +48,7 @@ internal static partial class Summary
     // Ends the analysis of a stream: the checks, the nodes and the stream info. start and end are the stream node's extent.
     public static void Finish(State s, long start, long end)
     {
+        s.FinishNumbering();
         Node stream = s.Stream;
         Checks(s);
         Node Cover(string name, NodeValue? value, string description, string? topic = null) =>
