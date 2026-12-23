@@ -60,7 +60,7 @@ internal static class UsacMps
         record[MpsRecord.Sets] = sets;
         record[MpsRecord.Framed] = framed ? 1 : 0;
         // Low delay: ceil(log2(numSlots)) bits (ISO/IEC 23003-2 Table B.3).
-            int slotBits = config.IsLowDelay ? 32 - int.LeadingZeroCount(config.TimeSlots - 1) : config.TimeSlots switch { 32 => 5, 64 => 6, _ => 0 };
+        int slotBits = config.IsLowDelay ? 32 - int.LeadingZeroCount(config.TimeSlots - 1) : config.TimeSlots switch { 32 => 5, 64 => 6, _ => 0 };
         if (framed)
         {
             int previous = -1;
