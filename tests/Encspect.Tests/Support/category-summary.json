@@ -53,7 +53,7 @@
     "Pulse Data": { "form": "flag", "anchor": "Pulse Data", "denominator": ["Window Shapes", "Channel Streams"] },
     "Noise Substitution": { "form": "flag", "anchor": "Noise Substitution", "denominator": ["Window Shapes", "Channel Streams"] },
     "SBR": { "form": "flag", "anchor": "SBR", "denominator": ["Raw Data Blocks", "Access Units Read"] },
-    "Parametric Stereo": { "form": "flag", "anchor": "Parametric Stereo", "denominator": "Raw Data Blocks" },
+    "Parametric Stereo": { "form": "flag", "anchor": "Parametric Stereo", "denominator": ["Raw Data Blocks", "Frames"] },
     "SBR Decisions": { "form": "entries", "anchor": "SBR Decisions", "denominator": "SBR Decisions", "findings": ["mpeg-audio.streams-limited"] },
     "SBR Inverse Filtering": { "form": "entries", "anchor": "SBR Inverse Filtering", "denominator": "SBR Inverse Filtering", "findings": ["mpeg-audio.streams-limited"] },
     "Slot-Coded Blocks": { "form": "entries", "anchor": "Slot-Coded Blocks", "denominator": "Slot-Coded Blocks", "findings": ["mpeg-audio.streams-limited"] },

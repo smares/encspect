@@ -6,15 +6,15 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 263.
-- With a manifest: 263, of which without a description: 0.
+- Fixtures: 266.
+- With a manifest: 266, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (93)
+## Written by an encoder (96)
 
 - [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
@@ -109,6 +109,15 @@ Back to the [index of the folders](../README.md).
 - [`external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma`](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of external-windows-wma92-cbr-stereo-22k-32.wma, without the bit-exact flags: ffmpeg's ASF muxer copies the attributes of the file, WMFSDKVersion or MediaFoundationVersion among them, and adds its own WM/EncodingSettings after them.
   - Alongside: [manifest](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.expected.json), [report](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.report.json), [decode golden](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.decode.json).
+- [`external-windows-wma10pro-cbr-32k-iclicks.wma`](external-windows-wma10pro-cbr-32k-iclicks.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - The first 12 of 29 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of clicks: coding-domain bands at a level of 2 dB or less, silent stretches and short tiles.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-32k-iclicks.expected.json), [report](external-windows-wma10pro-cbr-32k-iclicks.report.json), [decode golden](external-windows-wma10pro-cbr-32k-iclicks.decode.json), [provenance](external-windows-wma10pro-cbr-32k-iclicks.provenance.json).
+- [`external-windows-wma10pro-cbr-32k-mbands.wma`](external-windows-wma10pro-cbr-32k-mbands.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - The first 6 of 108 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of tones in separate bands: superframe headers, stereo parameters, tiles of 128 lines, the upper band, and coding-domain copies, copies with noise, noise bands and both other exponents.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-32k-mbands.expected.json), [report](external-windows-wma10pro-cbr-32k-mbands.report.json), [decode golden](external-windows-wma10pro-cbr-32k-mbands.decode.json), [provenance](external-windows-wma10pro-cbr-32k-mbands.provenance.json).
+- [`external-windows-wma10pro-cbr-32k-sangle.wma`](external-windows-wma10pro-cbr-32k-sangle.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - The first 10 of 55 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of a tone whose channels change their phase: stereo parameters that change phase and correlation from frame to frame.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-32k-sangle.expected.json), [report](external-windows-wma10pro-cbr-32k-sangle.report.json), [decode golden](external-windows-wma10pro-cbr-32k-sangle.decode.json), [provenance](external-windows-wma10pro-cbr-32k-sangle.provenance.json).
 - [`external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma`](external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, "256 kbps, 44 kHz, 5.1 channel 16 bit CBR", from the clicks signal.
   - Alongside: [manifest](external-windows-wma10pro-cbr-5.1-44k-256-clicks.expected.json), [report](external-windows-wma10pro-cbr-5.1-44k-256-clicks.report.json), [decode golden](external-windows-wma10pro-cbr-5.1-44k-256-clicks.decode.json), [provenance](external-windows-wma10pro-cbr-5.1-44k-256-clicks.provenance.json).
