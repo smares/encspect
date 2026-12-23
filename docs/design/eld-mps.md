@@ -2,7 +2,7 @@
 
 Status: decided by the lead on 2026-12-23, every recommendation as written but decision 2, which was changed the same day ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). Checked clause by clause against ISO/IEC 23003-2:2018 on the same day; what that changed is in [What the standard changed](#what-the-standard-changed). Written at `main` 8416de6a4 and libxaac `2fbadd57`.
 
-An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parameters are named and skipped.
+An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parser reads the parameters and the decoder does not apply them yet (before pull request 1 they were only named and skipped).
 
 ## In short
 
@@ -60,7 +60,7 @@ What the first version of this design took from libxaac and the standard correct
 
 - **Other places, out of scope:** the backward compatible extension of AudioSpecificConfig and object type 44, which ER AAC LD uses ([decision 5](#decisions)).
 
-**What Encspect reads today**
+**What Encspect read before pull request 1**
 
 - `AudioSpecificConfig.EldSpecificConfig` reads each extension's type and length and skips its content.
 - `BlockReader.ExtensionPayload` names the payload `EXT_LDSAC_DATA` and shows the rest as "Other Bits".
@@ -97,7 +97,7 @@ LDSpatialFrame (Table B.2), compared with USAC's Mps212Data, which `UsacMps.Read
 | Independence | bsIndependencyFlag in the frame | USAC takes the access unit's |
 | Level differences and correlations (Tables B.4 to B.7) | the same modes, pairs, strides and codebooks | same but for two bits that are absent: a two-dimensional codebook always codes a pair in frequency, and time differences always refer backward |
 | Phase differences | none | absent |
-| Smoothing (23003-1 Table 19) | always present | same syntax |
+| Smoothing (23003-1 Table 19) | present; Apple's AudioToolbox leaves it off where the frame has no room for it ([As built](#as-built-pull-request-1)) | same syntax |
 | Temporal shaping (23003-1 Tables 20 and 21) | an enable bit where configured, then a flag per channel | no transient steering |
 | Arbitrary downmix gains (23003-1 Table 22) | where configured | new, not decoded |
 | Extension frames (23003-1 Table 32) | after byte alignment, where configured | not decoded |
@@ -380,6 +380,12 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 - The start of a stream against FDK AAC, which differs from ISO's reference in the first units.
 - What the pack file's edit list (515 samples) counts, since the source audio is not at hand.
 - Whether real files use anything but what the two encoders write.
+
+## As built (pull request 1)
+
+- **Apple's AudioToolbox** (macOS 15.8.3, the three `apple-aacg` fixtures) writes frames that end before SmgData: of their 96 frames, 47 have fewer than 2 bits left after the correlation data, and read as written only that way, each then ending in its last byte with zero padding. The parser takes that as no smoothing and says so (`aac.ld-mps-smoothing-missing`, Info). Its streams have no `bsTempShapeConfig` and no arbitrary downmix, so nothing follows.
+- **ISO's conformance streams** wrap the payload in `EXT_DATA_LENGTH` (ISO/IEC 14496-3 4.4.2.7), which the parser reads in ELD.
+- **libxaac's two departures** ([What the standard changed](#what-the-standard-changed)): one frame of Apple's files takes the first path and ends right only without the direction bit.
 
 ## Sources read
 
