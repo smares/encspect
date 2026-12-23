@@ -1,5 +1,5 @@
 {
- "description": "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes of a decoder's cache and the part of another with its spillover bits is: a decoder copies none of the bits that do not fit and reads what the cache held before.",
+ "description": "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: Microsoft's decoder and the analyzer keep the whole end, FFmpeg copies none of the bits that do not fit and reads what its buffer held before.",
  "format": "ASF",
  "length": 2620,
  "objects": [
@@ -202,16 +202,8 @@
  },
  "findings": [
   {
-   "code": "wma.voice-cache-overflow",
-   "contains": "does not fit the 256 bytes"
-  },
-  {
-   "code": "wma.voice-music",
-   "contains": "first bit is clear"
-  },
-  {
-   "code": "wma.voice-spillover-after-music",
-   "contains": "lost to a superframe of music"
+   "code": "wma.voice-superframe-padding",
+   "contains": "ignores them"
   }
  ],
  "crosscheck": {

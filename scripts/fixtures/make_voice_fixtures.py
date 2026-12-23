@@ -572,23 +572,22 @@ def skip_kept():
 fixture("voice-object-skip-kept", "Blocks of 120 bytes: a packet ends in the start of a superframe; the next media object has a block whose spillover runs 3 bits past the block, and a block whose header runs out of bits; the media object after it begins with 3 zero bits and the second superframe. A decoder rejects the header and drops the object but keeps the 3 bits to skip, which it skips at the start of the next object.",
         skip_kept,
         [finding("wma.voice-packet-header", "past the packet"), finding("wma.packet-short", "fewer bytes than the block alignment"), finding("wma.voice-music", "first bit is clear"),
-         finding("wma.voice-packet-sequence", "follow the packet before"), finding("wma.voice-cache-overflow", "does not fit the 256 bytes"), finding("wma.voice-superframe-padding", "553 bits")],
+         finding("wma.voice-packet-sequence", "follow the packet before"), finding("wma.voice-cache-overflow", "more spillover bits than it holds"), finding("wma.voice-superframe-padding", "553 bits")],
         {"ffprobe": True, "decode": "errors", "messages": ["WMAPro-in-WMAVoice"], "ffmpeg": {"samples": 960, "superframes": 2}})
 
 
 def cache_overflow():
     # Superframes that are followed by zero bits a decoder ignores, so that the span of two of them is more than the 256 bytes its cache
-    # holds: for one the start fits (291 bits) and the 2,017 spillover bits added to it do not, though the superframe needs more than
+    # keeps: for one the start fits (291 bits) and the 2,017 spillover bits added to it do not, though the superframe needs more than
     # the start; for the other the start alone does not fit (2,505 bits in its packet).
     config = v.Config(16000, 400, lsp16=True, denoise=3, dc_level=1)
     stream = Stream(config, all_types(20, 9), 9, pad={6: 1615, 11: 2298})
     return asf(config, stream.blocks, 1, stream.decoded_samples() / 16000)
 
 
-fixture("voice-cache-overflow", "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes of a decoder's cache and the part of another with its spillover bits is: a decoder copies none of the bits that do not fit and reads what the cache held before.",
+fixture("voice-cache-overflow", "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: Microsoft's decoder and the analyzer keep the whole end, FFmpeg copies none of the bits that do not fit and reads what its buffer held before.",
         cache_overflow,
-        [finding("wma.voice-cache-overflow", "does not fit the 256 bytes"), finding("wma.voice-music", "first bit is clear"),
-         finding("wma.voice-spillover-after-music", "lost to a superframe of music")],
+        [finding("wma.voice-superframe-padding", "ignores them")],
         {"ffprobe": True, "decode": "errors", "messages": ["WMAPro-in-WMAVoice"], "ffmpeg": {"samples": 5280, "superframes": 11}})
 
 

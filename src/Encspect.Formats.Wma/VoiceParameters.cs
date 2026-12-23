@@ -15,7 +15,6 @@ internal sealed class VoiceParameters
     public const int FramesPerSuperframe = 3;
     public const int SuperframeSamples = 480;
     public const int CacheBytes = 256;
-    public const int CacheBits = CacheBytes * 8;
     public const int SlotCount = 22;
 
     // The most a block alignment can be: FFmpeg's decoder takes 1 to 2^22.

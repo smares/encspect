@@ -2490,14 +2490,14 @@
                 {
                   "name": "Windows Media Audio Voice",
                   "kind": "Stream",
-                  "value": "11 superframes",
+                  "value": "20 superframes",
                   "offset": 330,
                   "length": 2290,
                   "children": [
                     {
                       "name": "Statistics",
                       "kind": "Statistics",
-                      "value": "11 superframes, 0.420 s",
+                      "value": "20 superframes, 0.600 s",
                       "offset": 330,
                       "length": 2290,
                       "children": [
@@ -2509,19 +2509,13 @@
                         },
                         {
                           "name": "Superframes",
-                          "value": 11,
-                          "offset": 330,
-                          "length": 2290
-                        },
-                        {
-                          "name": "Invalid Superframes",
-                          "value": 3,
+                          "value": 20,
                           "offset": 330,
                           "length": 2290
                         },
                         {
                           "name": "Frames",
-                          "value": 33,
+                          "value": 60,
                           "offset": 330,
                           "length": 2290
                         },
@@ -2534,21 +2528,14 @@
                         },
                         {
                           "name": "Samples",
-                          "value": 6720,
-                          "unit": "samples",
-                          "offset": 330,
-                          "length": 2290
-                        },
-                        {
-                          "name": "Lost Samples",
-                          "value": 1440,
+                          "value": 9600,
                           "unit": "samples",
                           "offset": 330,
                           "length": 2290
                         },
                         {
                           "name": "Duration",
-                          "value": 0.42,
+                          "value": 0.6,
                           "unit": "s",
                           "offset": 330,
                           "length": 2290
@@ -2583,14 +2570,14 @@
                         },
                         {
                           "name": "Average Bitrate",
-                          "value": 38.0952380952381,
+                          "value": 26.666666666666668,
                           "unit": "kbps",
                           "offset": 330,
                           "length": 2290
                         },
                         {
                           "name": "Average Superframe Bitrate",
-                          "value": 12.442857142857143,
+                          "value": 16.613333333333337,
                           "unit": "kbps",
                           "offset": 330,
                           "length": 2290
@@ -2611,7 +2598,7 @@
                         },
                         {
                           "name": "Largest Superframe",
-                          "value": 81.375,
+                          "value": 95.125,
                           "unit": "bytes",
                           "offset": 330,
                           "length": 2290
@@ -2625,7 +2612,7 @@
                         },
                         {
                           "name": "Maximum Bitrate",
-                          "value": 21.7,
+                          "value": 25.366666666666667,
                           "unit": "kbps",
                           "offset": 330,
                           "length": 2290
@@ -2643,7 +2630,7 @@
                           "children": [
                             {
                               "name": "0 to 31 kbps",
-                              "value": "11 superframes (100.0%)",
+                              "value": "20 superframes (100.0%)",
                               "offset": 330,
                               "length": 2290
                             }
@@ -2651,13 +2638,13 @@
                         },
                         {
                           "name": "Superframes Spanning Packets",
-                          "value": 2,
+                          "value": 4,
                           "offset": 330,
                           "length": 2290
                         },
                         {
                           "name": "Most Superframes in a Packet",
-                          "value": 6,
+                          "value": 7,
                           "offset": 330,
                           "length": 2290
                         },
@@ -2682,7 +2669,7 @@
                         },
                         {
                           "name": "Superframes with Residual LSPs",
-                          "value": "11 superframes (100.0%)",
+                          "value": "20 superframes (100.0%)",
                           "offset": 330,
                           "length": 2290
                         },
@@ -2713,21 +2700,21 @@
                         },
                         {
                           "name": "Longest Pitch",
-                          "value": 247,
+                          "value": 294,
                           "unit": "samples",
                           "offset": 330,
                           "length": 2290
                         },
                         {
-                          "name": "Bits After the Last Superframe",
-                          "value": 2765,
+                          "name": "Ignored Bits",
+                          "value": 3913,
                           "unit": "bits",
                           "offset": 330,
                           "length": 2290
                         },
                         {
-                          "name": "Skipped Spillover Bits",
-                          "value": 412,
+                          "name": "Bits After the Last Superframe",
+                          "value": 2004,
                           "unit": "bits",
                           "offset": 330,
                           "length": 2290
@@ -2741,103 +2728,103 @@
                           "children": [
                             {
                               "name": "Type 0 (silence (comfort noise), 1 block, no adaptive codebook)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 1 (hardcoded codebook, 2 blocks, no adaptive codebook)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 2 (pitch-adaptive window pulses, 2 blocks, pitch per frame)",
-                              "value": "4 frames (12.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 3 (pulse sets, 2 blocks, pitch per frame, 2 pulse pairs and 3 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 4 (pulse sets, 2 blocks, pitch per frame, 5 pulse pairs)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 5 (pulse sets, 4 blocks, pitch per frame, 5 single pulses)",
-                              "value": "1 frame (3.0%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 6 (pulse sets, 4 blocks, pitch per frame, 2 pulse pairs and 3 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 7 (pulse sets, 4 blocks, pitch per frame, 5 pulse pairs)",
-                              "value": "1 frame (3.0%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 8 (pulse sets, 2 blocks, pitch per block, 5 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 9 (pulse sets, 2 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 10 (pulse sets, 2 blocks, pitch per block, 5 pulse pairs)",
-                              "value": "1 frame (3.0%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 11 (pulse sets, 4 blocks, pitch per block, 5 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 12 (pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 13 (pulse sets, 4 blocks, pitch per block, 5 pulse pairs)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 14 (pulse sets, 8 blocks, pitch per block, 5 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 15 (pulse sets, 8 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Type 16 (pulse sets, 8 blocks, pitch per block, 5 pulse pairs)",
-                              "value": "2 frames (6.1%)",
+                              "value": "4 frames (6.7%)",
                               "offset": 330,
                               "length": 2290
                             }
@@ -2852,25 +2839,25 @@
                           "children": [
                             {
                               "name": "Silence (comfort noise)",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Hardcoded codebook",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Pitch-adaptive window pulses",
-                              "value": "4 frames (12.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Pulse sets",
-                              "value": "25 frames (75.8%)",
+                              "value": "51 frames (85.0%)",
                               "offset": 330,
                               "length": 2290
                             }
@@ -2885,19 +2872,19 @@
                           "children": [
                             {
                               "name": "No adaptive codebook",
-                              "value": "4 frames (12.1%)",
+                              "value": "6 frames (10.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Pitch per frame",
-                              "value": "12 frames (36.4%)",
+                              "value": "20 frames (33.3%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "Pitch per block",
-                              "value": "17 frames (51.5%)",
+                              "value": "34 frames (56.7%)",
                               "offset": 330,
                               "length": 2290
                             }
@@ -2912,25 +2899,25 @@
                           "children": [
                             {
                               "name": "1 block",
-                              "value": "2 frames (6.1%)",
+                              "value": "3 frames (5.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "2 blocks",
-                              "value": "15 frames (45.5%)",
+                              "value": "25 frames (41.7%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "4 blocks",
-                              "value": "10 frames (30.3%)",
+                              "value": "21 frames (35.0%)",
                               "offset": 330,
                               "length": 2290
                             },
                             {
                               "name": "8 blocks",
-                              "value": "6 frames (18.2%)",
+                              "value": "11 frames (18.3%)",
                               "offset": 330,
                               "length": 2290
                             }
@@ -3084,13 +3071,22 @@
                               "bitLength": 12
                             },
                             {
-                              "name": "Unread Bits",
-                              "value": 2017,
+                              "name": "Superframe End",
+                              "value": 402,
                               "unit": "bits",
                               "offset": 861,
-                              "length": 253,
+                              "length": 52,
                               "bitOffset": 7,
-                              "bitLength": 2017
+                              "bitLength": 402
+                            },
+                            {
+                              "name": "Padding",
+                              "value": 1615,
+                              "unit": "bits",
+                              "offset": 912,
+                              "length": 202,
+                              "bitOffset": 1,
+                              "bitLength": 1615
                             },
                             {
                               "name": "Superframe Data",
@@ -3177,20 +3173,29 @@
                               "bitLength": 589
                             },
                             {
-                              "name": "Unread Bits",
-                              "value": 2505,
+                              "name": "Superframe Start",
+                              "value": 589,
                               "unit": "bits",
                               "offset": 1393,
-                              "length": 314,
+                              "length": 75,
                               "bitOffset": 7,
-                              "bitLength": 2505
+                              "bitLength": 589
+                            },
+                            {
+                              "name": "Padding",
+                              "value": 1916,
+                              "unit": "bits",
+                              "offset": 1467,
+                              "length": 240,
+                              "bitOffset": 4,
+                              "bitLength": 1916
                             }
                           ]
                         },
                         {
                           "name": "Packet",
                           "kind": "Frame",
-                          "value": "1 superframe",
+                          "value": "7 superframes",
                           "offset": 1755,
                           "length": 400,
                           "children": [
@@ -3228,46 +3233,70 @@
                               "bitLength": 12
                             },
                             {
-                              "name": "Superframe End",
-                              "value": 1,
+                              "name": "Padding",
+                              "value": 382,
                               "unit": "bits",
                               "offset": 1757,
-                              "length": 1,
+                              "length": 49,
                               "bitOffset": 7,
-                              "bitLength": 1
-                            },
-                            {
-                              "name": "Padding",
-                              "value": 381,
-                              "unit": "bits",
-                              "offset": 1758,
-                              "length": 48,
-                              "bitOffset": 0,
-                              "bitLength": 381
-                            },
-                            {
-                              "name": "Unread Bits",
-                              "value": 2,
-                              "unit": "bits",
-                              "offset": 1805,
-                              "length": 1,
-                              "bitOffset": 5,
-                              "bitLength": 2
+                              "bitLength": 382
                             },
                             {
                               "name": "Superframe Data",
-                              "value": "invalid",
+                              "value": "3 frames",
                               "offset": 1805,
-                              "length": 1,
-                              "bitOffset": 7,
-                              "bitLength": 1
+                              "length": 55,
+                              "bitOffset": 5,
+                              "bitLength": 434
                             },
                             {
-                              "name": "Unread Bits",
-                              "value": 2792,
+                              "name": "Superframe Data",
+                              "value": "3 frames",
+                              "offset": 1859,
+                              "length": 61,
+                              "bitOffset": 7,
+                              "bitLength": 476
+                            },
+                            {
+                              "name": "Superframe Data",
+                              "value": "3 frames",
+                              "offset": 1919,
+                              "length": 52,
+                              "bitOffset": 3,
+                              "bitLength": 412
+                            },
+                            {
+                              "name": "Superframe Data",
+                              "value": "3 frames",
+                              "offset": 1970,
+                              "length": 71,
+                              "bitOffset": 7,
+                              "bitLength": 561
+                            },
+                            {
+                              "name": "Superframe Data",
+                              "value": "3 frames",
+                              "offset": 2041,
+                              "length": 56,
+                              "bitOffset": 0,
+                              "bitLength": 445
+                            },
+                            {
+                              "name": "Superframe Data",
+                              "value": "3 frames",
+                              "offset": 2096,
+                              "length": 51,
+                              "bitOffset": 5,
+                              "bitLength": 398
+                            },
+                            {
+                              "name": "Superframe Start",
+                              "value": 69,
                               "unit": "bits",
-                              "offset": 1806,
-                              "length": 349
+                              "offset": 2146,
+                              "length": 9,
+                              "bitOffset": 3,
+                              "bitLength": 69
                             }
                           ]
                         },
@@ -3312,7 +3341,7 @@
                               "bitLength": 12
                             },
                             {
-                              "name": "Skipped Spillover",
+                              "name": "Superframe End",
                               "value": 412,
                               "unit": "bits",
                               "offset": 2205,
@@ -3321,13 +3350,22 @@
                               "bitLength": 412
                             },
                             {
-                              "name": "Unread Bits",
-                              "value": 2765,
+                              "name": "Superframe Start",
+                              "value": 761,
                               "unit": "bits",
                               "offset": 2257,
-                              "length": 346,
+                              "length": 96,
                               "bitOffset": 3,
-                              "bitLength": 2765
+                              "bitLength": 761
+                            },
+                            {
+                              "name": "Padding",
+                              "value": 2004,
+                              "unit": "bits",
+                              "offset": 2352,
+                              "length": 251,
+                              "bitOffset": 4,
+                              "bitLength": 2004
                             }
                           ]
                         }
@@ -3335,7 +3373,7 @@
                     },
                     {
                       "name": "Superframes",
-                      "value": "14 superframes",
+                      "value": "20 superframes",
                       "offset": 330,
                       "length": 2290,
                       "children": [
@@ -4759,7 +4797,17 @@
                           "kind": "Frame",
                           "value": "3 frames, 480 samples",
                           "offset": 774,
-                          "length": 37,
+                          "length": 139,
+                          "ranges": [
+                            {
+                              "offset": 774,
+                              "length": 37
+                            },
+                            {
+                              "offset": 861,
+                              "length": 52
+                            }
+                          ],
                           "children": [
                             {
                               "name": "Is Speech",
@@ -4789,9 +4837,17 @@
                               "name": "Frame",
                               "value": "Type 16: pulse sets, 8 blocks, pitch per block, 5 pulse pairs",
                               "offset": 782,
-                              "length": 29,
-                              "bitOffset": 3,
-                              "bitLength": 229,
+                              "length": 91,
+                              "ranges": [
+                                {
+                                  "offset": 782,
+                                  "length": 29
+                                },
+                                {
+                                  "offset": 861,
+                                  "length": 12
+                                }
+                              ],
                               "children": [
                                 {
                                   "name": "Frame Type",
@@ -4806,9 +4862,17 @@
                                   "value": 8,
                                   "unit": "blocks",
                                   "offset": 783,
-                                  "length": 28,
-                                  "bitOffset": 5,
-                                  "bitLength": 219,
+                                  "length": 90,
+                                  "ranges": [
+                                    {
+                                      "offset": 783,
+                                      "length": 28
+                                    },
+                                    {
+                                      "offset": 861,
+                                      "length": 12
+                                    }
+                                  ],
                                   "children": [
                                     {
                                       "name": "Block 1",
@@ -4860,23 +4924,35 @@
                                       "value": 38,
                                       "unit": "bits",
                                       "offset": 807,
-                                      "length": 4,
-                                      "bitOffset": 6,
-                                      "bitLength": 26
+                                      "length": 57,
+                                      "ranges": [
+                                        {
+                                          "offset": 807,
+                                          "length": 4
+                                        },
+                                        {
+                                          "offset": 861,
+                                          "length": 3
+                                        }
+                                      ]
                                     },
                                     {
                                       "name": "Block 7",
                                       "value": 38,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 863,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 38
                                     },
                                     {
                                       "name": "Block 8",
                                       "value": 38,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 868,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 38
                                     }
                                   ]
                                 }
@@ -4884,49 +4960,73 @@
                             },
                             {
                               "name": "Frame",
-                              "value": "Type 2: pitch-adaptive window pulses, 2 blocks, pitch per frame",
-                              "offset": 811,
-                              "length": 0,
+                              "value": "Type 7: pulse sets, 4 blocks, pitch per frame, 5 pulse pairs",
+                              "offset": 872,
+                              "length": 24,
+                              "bitOffset": 7,
+                              "bitLength": 182,
                               "children": [
                                 {
                                   "name": "Frame Type",
-                                  "value": 2,
-                                  "offset": 811,
-                                  "length": 0
+                                  "value": 7,
+                                  "offset": 872,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 6
                                 },
                                 {
                                   "name": "Pitch",
-                                  "value": 40,
+                                  "value": 52,
                                   "unit": "samples",
-                                  "offset": 811,
-                                  "length": 0
-                                },
-                                {
-                                  "name": "Window Index",
-                                  "value": 0,
-                                  "offset": 811,
-                                  "length": 0
+                                  "offset": 873,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 8
                                 },
                                 {
                                   "name": "Blocks",
-                                  "value": 2,
+                                  "value": 4,
                                   "unit": "blocks",
-                                  "offset": 811,
-                                  "length": 0,
+                                  "offset": 874,
+                                  "length": 22,
+                                  "bitOffset": 5,
+                                  "bitLength": 168,
                                   "children": [
                                     {
                                       "name": "Block 1",
-                                      "value": 25,
+                                      "value": 42,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 874,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 42
                                     },
                                     {
                                       "name": "Block 2",
-                                      "value": 23,
+                                      "value": 42,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 879,
+                                      "length": 7,
+                                      "bitOffset": 7,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 885,
+                                      "length": 6,
+                                      "bitOffset": 1,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 890,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 42
                                     }
                                   ]
                                 }
@@ -4934,49 +5034,46 @@
                             },
                             {
                               "name": "Frame",
-                              "value": "Type 2: pitch-adaptive window pulses, 2 blocks, pitch per frame",
-                              "offset": 811,
-                              "length": 0,
+                              "value": "Type 10: pulse sets, 2 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 895,
+                              "length": 17,
+                              "bitOffset": 5,
+                              "bitLength": 131,
                               "children": [
                                 {
                                   "name": "Frame Type",
-                                  "value": 2,
-                                  "offset": 811,
-                                  "length": 0
-                                },
-                                {
-                                  "name": "Pitch",
-                                  "value": 40,
-                                  "unit": "samples",
-                                  "offset": 811,
-                                  "length": 0
-                                },
-                                {
-                                  "name": "Window Index",
-                                  "value": 0,
-                                  "offset": 811,
-                                  "length": 0
+                                  "value": 10,
+                                  "offset": 895,
+                                  "length": 3,
+                                  "bitOffset": 5,
+                                  "bitLength": 12
                                 },
                                 {
                                   "name": "Blocks",
                                   "value": 2,
                                   "unit": "blocks",
-                                  "offset": 811,
-                                  "length": 0,
+                                  "offset": 897,
+                                  "length": 15,
+                                  "bitOffset": 1,
+                                  "bitLength": 119,
                                   "children": [
                                     {
                                       "name": "Block 1",
-                                      "value": 25,
+                                      "value": 61,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 897,
+                                      "length": 8,
+                                      "bitOffset": 1,
+                                      "bitLength": 61
                                     },
                                     {
                                       "name": "Block 2",
-                                      "value": 23,
+                                      "value": 58,
                                       "unit": "bits",
-                                      "offset": 811,
-                                      "length": 0
+                                      "offset": 904,
+                                      "length": 8,
+                                      "bitOffset": 6,
+                                      "bitLength": 58
                                     }
                                   ]
                                 }
@@ -4985,8 +5082,10 @@
                             {
                               "name": "Additional Data",
                               "value": "none",
-                              "offset": 811,
-                              "length": 0
+                              "offset": 912,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -5978,16 +6077,262 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "invalid: music",
-                          "offset": 1757,
-                          "length": 1,
+                          "value": "3 frames, 480 samples",
+                          "offset": 1393,
+                          "length": 75,
                           "children": [
                             {
                               "name": "Is Speech",
-                              "value": false,
-                              "offset": 1757,
+                              "value": true,
+                              "offset": 1393,
                               "length": 1,
                               "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 1394,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 1394,
+                              "length": 8,
+                              "bitOffset": 1,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 5: pulse sets, 4 blocks, pitch per frame, 5 single pulses",
+                              "offset": 1401,
+                              "length": 16,
+                              "bitOffset": 5,
+                              "bitLength": 120,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 5,
+                                  "offset": 1401,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 48,
+                                  "unit": "samples",
+                                  "offset": 1402,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 1403,
+                                  "length": 14,
+                                  "bitOffset": 1,
+                                  "bitLength": 108,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1403,
+                                      "length": 4,
+                                      "bitOffset": 1,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1406,
+                                      "length": 4,
+                                      "bitOffset": 4,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1409,
+                                      "length": 5,
+                                      "bitOffset": 7,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1413,
+                                      "length": 4,
+                                      "bitOffset": 2,
+                                      "bitLength": 27
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 8: pulse sets, 2 blocks, pitch per block, 5 single pulses",
+                              "offset": 1416,
+                              "length": 12,
+                              "bitOffset": 5,
+                              "bitLength": 89,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 8,
+                                  "offset": 1416,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 1417,
+                                  "length": 11,
+                                  "bitOffset": 7,
+                                  "bitLength": 79,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 41,
+                                      "unit": "bits",
+                                      "offset": 1417,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 41
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1423,
+                                      "length": 5,
+                                      "bitOffset": 0,
+                                      "bitLength": 38
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 16: pulse sets, 8 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 1427,
+                              "length": 41,
+                              "bitOffset": 6,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 16,
+                                  "offset": 1427,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 8,
+                                  "unit": "blocks",
+                                  "offset": 1429,
+                                  "length": 39,
+                                  "bitOffset": 0,
+                                  "bitLength": 307,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 41,
+                                      "unit": "bits",
+                                      "offset": 1429,
+                                      "length": 6,
+                                      "bitOffset": 0,
+                                      "bitLength": 41
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1434,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1438,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1443,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 5",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1448,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 6",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1453,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 7",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1457,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 8",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 1462,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 38
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 1467,
+                              "length": 1,
+                              "bitOffset": 3,
                               "bitLength": 1
                             }
                           ]
@@ -5995,15 +6340,962 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "invalid: music",
+                          "value": "3 frames, 480 samples",
                           "offset": 1805,
-                          "length": 1,
+                          "length": 55,
                           "children": [
                             {
                               "name": "Is Speech",
+                              "value": true,
+                              "offset": 1805,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
                               "value": false,
                               "offset": 1805,
                               "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 1805,
+                              "length": 9,
+                              "bitOffset": 7,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 5: pulse sets, 4 blocks, pitch per frame, 5 single pulses",
+                              "offset": 1813,
+                              "length": 16,
+                              "bitOffset": 3,
+                              "bitLength": 120,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 5,
+                                  "offset": 1813,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 89,
+                                  "unit": "samples",
+                                  "offset": 1813,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 1814,
+                                  "length": 15,
+                                  "bitOffset": 7,
+                                  "bitLength": 108,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1814,
+                                      "length": 5,
+                                      "bitOffset": 7,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1818,
+                                      "length": 4,
+                                      "bitOffset": 2,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1821,
+                                      "length": 4,
+                                      "bitOffset": 5,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 1825,
+                                      "length": 4,
+                                      "bitOffset": 0,
+                                      "bitLength": 27
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 14: pulse sets, 8 blocks, pitch per block, 5 single pulses",
+                              "offset": 1828,
+                              "length": 31,
+                              "bitOffset": 3,
+                              "bitLength": 239,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 14,
+                                  "offset": 1828,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 12
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 8,
+                                  "unit": "blocks",
+                                  "offset": 1829,
+                                  "length": 30,
+                                  "bitOffset": 7,
+                                  "bitLength": 227,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 31,
+                                      "unit": "bits",
+                                      "offset": 1829,
+                                      "length": 5,
+                                      "bitOffset": 7,
+                                      "bitLength": 31
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1833,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1837,
+                                      "length": 4,
+                                      "bitOffset": 2,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1840,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 5",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1844,
+                                      "length": 4,
+                                      "bitOffset": 2,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 6",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1847,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 7",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1851,
+                                      "length": 4,
+                                      "bitOffset": 2,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Block 8",
+                                      "value": 28,
+                                      "unit": "bits",
+                                      "offset": 1854,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 28
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 0: silence (comfort noise), 1 block, no adaptive codebook",
+                              "offset": 1858,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 0,
+                                  "offset": 1858,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Silence Gain",
+                                  "value": 64,
+                                  "offset": 1858,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 1,
+                                  "unit": "blocks",
+                                  "offset": 1859,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 0,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 0,
+                                      "unit": "bits",
+                                      "offset": 1859,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 1859,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 1859,
+                          "length": 61,
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 1859,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 1860,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 1860,
+                              "length": 8,
+                              "bitOffset": 1,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 7: pulse sets, 4 blocks, pitch per frame, 5 pulse pairs",
+                              "offset": 1867,
+                              "length": 24,
+                              "bitOffset": 5,
+                              "bitLength": 182,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 7,
+                                  "offset": 1867,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 45,
+                                  "unit": "samples",
+                                  "offset": 1868,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 1869,
+                                  "length": 22,
+                                  "bitOffset": 3,
+                                  "bitLength": 168,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 1869,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 1874,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 1879,
+                                      "length": 7,
+                                      "bitOffset": 7,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 1885,
+                                      "length": 6,
+                                      "bitOffset": 1,
+                                      "bitLength": 42
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 2: pitch-adaptive window pulses, 2 blocks, pitch per frame",
+                              "offset": 1890,
+                              "length": 9,
+                              "bitOffset": 3,
+                              "bitLength": 64,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 2,
+                                  "offset": 1890,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 263,
+                                  "unit": "samples",
+                                  "offset": 1890,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Window Index",
+                                  "value": 14,
+                                  "offset": 1891,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 1892,
+                                  "length": 7,
+                                  "bitOffset": 3,
+                                  "bitLength": 48,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 25,
+                                      "unit": "bits",
+                                      "offset": 1892,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 25
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 23,
+                                      "unit": "bits",
+                                      "offset": 1895,
+                                      "length": 4,
+                                      "bitOffset": 4,
+                                      "bitLength": 23
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 12: pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 1898,
+                              "length": 22,
+                              "bitOffset": 3,
+                              "bitLength": 167,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 12,
+                                  "offset": 1898,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 1899,
+                                  "length": 21,
+                                  "bitOffset": 3,
+                                  "bitLength": 159,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 1899,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 1904,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 39
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 1909,
+                                      "length": 6,
+                                      "bitOffset": 4,
+                                      "bitLength": 39
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 1914,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 39
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 1919,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 1919,
+                          "length": 52,
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 1919,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 1919,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 1919,
+                              "length": 9,
+                              "bitOffset": 5,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 13: pulse sets, 4 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 1927,
+                              "length": 26,
+                              "bitOffset": 1,
+                              "bitLength": 203,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 13,
+                                  "offset": 1927,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 1928,
+                                  "length": 25,
+                                  "bitOffset": 1,
+                                  "bitLength": 195,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 51,
+                                      "unit": "bits",
+                                      "offset": 1928,
+                                      "length": 7,
+                                      "bitOffset": 1,
+                                      "bitLength": 51
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 48,
+                                      "unit": "bits",
+                                      "offset": 1934,
+                                      "length": 7,
+                                      "bitOffset": 4,
+                                      "bitLength": 48
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 48,
+                                      "unit": "bits",
+                                      "offset": 1940,
+                                      "length": 7,
+                                      "bitOffset": 4,
+                                      "bitLength": 48
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 48,
+                                      "unit": "bits",
+                                      "offset": 1946,
+                                      "length": 7,
+                                      "bitOffset": 4,
+                                      "bitLength": 48
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 4: pulse sets, 2 blocks, pitch per frame, 5 pulse pairs",
+                              "offset": 1952,
+                              "length": 15,
+                              "bitOffset": 4,
+                              "bitLength": 114,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 4,
+                                  "offset": 1952,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 150,
+                                  "unit": "samples",
+                                  "offset": 1952,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 1953,
+                                  "length": 14,
+                                  "bitOffset": 6,
+                                  "bitLength": 104,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 52,
+                                      "unit": "bits",
+                                      "offset": 1953,
+                                      "length": 8,
+                                      "bitOffset": 6,
+                                      "bitLength": 52
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 52,
+                                      "unit": "bits",
+                                      "offset": 1960,
+                                      "length": 7,
+                                      "bitOffset": 2,
+                                      "bitLength": 52
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 1: hardcoded codebook, 2 blocks, no adaptive codebook",
+                              "offset": 1966,
+                              "length": 5,
+                              "bitOffset": 6,
+                              "bitLength": 32,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 1,
+                                  "offset": 1966,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 1967,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 28,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 14,
+                                      "unit": "bits",
+                                      "offset": 1967,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 14
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 14,
+                                      "unit": "bits",
+                                      "offset": 1969,
+                                      "length": 2,
+                                      "bitOffset": 0,
+                                      "bitLength": 14
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 1970,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 1970,
+                          "length": 71,
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 1970,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 1971,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 1971,
+                              "length": 8,
+                              "bitOffset": 1,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 15: pulse sets, 8 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 1978,
+                              "length": 34,
+                              "bitOffset": 5,
+                              "bitLength": 267,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 15,
+                                  "offset": 1978,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 8,
+                                  "unit": "blocks",
+                                  "offset": 1979,
+                                  "length": 33,
+                                  "bitOffset": 5,
+                                  "bitLength": 259,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 35,
+                                      "unit": "bits",
+                                      "offset": 1979,
+                                      "length": 5,
+                                      "bitOffset": 5,
+                                      "bitLength": 35
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 1984,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 1988,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 1992,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 5",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 1996,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 6",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2000,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 7",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2004,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Block 8",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2008,
+                                      "length": 4
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 11: pulse sets, 4 blocks, pitch per block, 5 single pulses",
+                              "offset": 2012,
+                              "length": 18,
+                              "bitOffset": 0,
+                              "bitLength": 141,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 11,
+                                  "offset": 2012,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 2012,
+                                  "length": 18,
+                                  "bitOffset": 6,
+                                  "bitLength": 135,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 36,
+                                      "unit": "bits",
+                                      "offset": 2012,
+                                      "length": 6,
+                                      "bitOffset": 6,
+                                      "bitLength": 36
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2017,
+                                      "length": 5,
+                                      "bitOffset": 2,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2021,
+                                      "length": 5,
+                                      "bitOffset": 3,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2025,
+                                      "length": 5,
+                                      "bitOffset": 4,
+                                      "bitLength": 33
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 3: pulse sets, 2 blocks, pitch per frame, 2 pulse pairs and 3 single pulses",
+                              "offset": 2029,
+                              "length": 12,
+                              "bitOffset": 5,
+                              "bitLength": 90,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 3,
+                                  "offset": 2029,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 178,
+                                  "unit": "samples",
+                                  "offset": 2029,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2030,
+                                  "length": 11,
+                                  "bitOffset": 7,
+                                  "bitLength": 80,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 40,
+                                      "unit": "bits",
+                                      "offset": 2030,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 40
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 40,
+                                      "unit": "bits",
+                                      "offset": 2035,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 40
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 2040,
+                              "length": 1,
                               "bitOffset": 7,
                               "bitLength": 1
                             }
@@ -6012,15 +7304,961 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "invalid: music",
-                          "offset": 2257,
-                          "length": 0,
+                          "value": "3 frames, 480 samples",
+                          "offset": 2041,
+                          "length": 56,
                           "children": [
                             {
                               "name": "Is Speech",
+                              "value": true,
+                              "offset": 2041,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 2041,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 2041,
+                              "length": 8,
+                              "bitOffset": 2,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 10: pulse sets, 2 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 2048,
+                              "length": 18,
+                              "bitOffset": 6,
+                              "bitLength": 131,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 10,
+                                  "offset": 2048,
+                                  "length": 3,
+                                  "bitOffset": 6,
+                                  "bitLength": 12
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2050,
+                                  "length": 16,
+                                  "bitOffset": 2,
+                                  "bitLength": 119,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 61,
+                                      "unit": "bits",
+                                      "offset": 2050,
+                                      "length": 8,
+                                      "bitOffset": 2,
+                                      "bitLength": 61
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 58,
+                                      "unit": "bits",
+                                      "offset": 2057,
+                                      "length": 9,
+                                      "bitOffset": 7,
+                                      "bitLength": 58
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 6: pulse sets, 4 blocks, pitch per frame, 2 pulse pairs and 3 single pulses",
+                              "offset": 2065,
+                              "length": 19,
+                              "bitOffset": 1,
+                              "bitLength": 146,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 6,
+                                  "offset": 2065,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 168,
+                                  "unit": "samples",
+                                  "offset": 2065,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 2066,
+                                  "length": 18,
+                                  "bitOffset": 7,
+                                  "bitLength": 132,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2066,
+                                      "length": 5,
+                                      "bitOffset": 7,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2071,
+                                      "length": 5,
+                                      "bitOffset": 0,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2075,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2079,
+                                      "length": 5,
+                                      "bitOffset": 2,
+                                      "bitLength": 33
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 9: pulse sets, 2 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 2083,
+                              "length": 14,
+                              "bitOffset": 3,
+                              "bitLength": 105,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 9,
+                                  "offset": 2083,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2084,
+                                  "length": 13,
+                                  "bitOffset": 5,
+                                  "bitLength": 95,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 49,
+                                      "unit": "bits",
+                                      "offset": 2084,
+                                      "length": 7,
+                                      "bitOffset": 5,
+                                      "bitLength": 49
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 46,
+                                      "unit": "bits",
+                                      "offset": 2090,
+                                      "length": 7,
+                                      "bitOffset": 6,
+                                      "bitLength": 46
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 2096,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 2096,
+                          "length": 51,
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 2096,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 2096,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 2096,
+                              "length": 9,
+                              "bitOffset": 7,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 11: pulse sets, 4 blocks, pitch per block, 5 single pulses",
+                              "offset": 2104,
+                              "length": 18,
+                              "bitOffset": 3,
+                              "bitLength": 141,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 11,
+                                  "offset": 2104,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 2105,
+                                  "length": 17,
+                                  "bitOffset": 1,
+                                  "bitLength": 135,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 36,
+                                      "unit": "bits",
+                                      "offset": 2105,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 36
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2109,
+                                      "length": 5,
+                                      "bitOffset": 5,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2113,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 33
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 33,
+                                      "unit": "bits",
+                                      "offset": 2117,
+                                      "length": 5,
+                                      "bitOffset": 7,
+                                      "bitLength": 33
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 9: pulse sets, 2 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 2122,
+                              "length": 14,
+                              "bitOffset": 0,
+                              "bitLength": 105,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 9,
+                                  "offset": 2122,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2123,
+                                  "length": 13,
+                                  "bitOffset": 2,
+                                  "bitLength": 95,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 49,
+                                      "unit": "bits",
+                                      "offset": 2123,
+                                      "length": 7,
+                                      "bitOffset": 2,
+                                      "bitLength": 49
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 46,
+                                      "unit": "bits",
+                                      "offset": 2129,
+                                      "length": 7,
+                                      "bitOffset": 3,
+                                      "bitLength": 46
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 8: pulse sets, 2 blocks, pitch per block, 5 single pulses",
+                              "offset": 2135,
+                              "length": 12,
+                              "bitOffset": 1,
+                              "bitLength": 89,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 8,
+                                  "offset": 2135,
+                                  "length": 2,
+                                  "bitOffset": 1,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2136,
+                                  "length": 11,
+                                  "bitOffset": 3,
+                                  "bitLength": 79,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 41,
+                                      "unit": "bits",
+                                      "offset": 2136,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 41
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2141,
+                                      "length": 6,
+                                      "bitOffset": 4,
+                                      "bitLength": 38
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 2146,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 2146,
+                          "length": 112,
+                          "ranges": [
+                            {
+                              "offset": 2146,
+                              "length": 9
+                            },
+                            {
+                              "offset": 2205,
+                              "length": 53
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 2146,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
+                              "value": false,
+                              "offset": 2146,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 2146,
+                              "length": 9,
+                              "bitOffset": 5,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 12: pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 2154,
+                              "length": 72,
+                              "ranges": [
+                                {
+                                  "offset": 2154,
+                                  "length": 1
+                                },
+                                {
+                                  "offset": 2205,
+                                  "length": 21
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 12,
+                                  "offset": 2154,
+                                  "length": 52,
+                                  "ranges": [
+                                    {
+                                      "offset": 2154,
+                                      "length": 1
+                                    },
+                                    {
+                                      "offset": 2205,
+                                      "length": 1
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 2206,
+                                  "length": 20,
+                                  "bitOffset": 0,
+                                  "bitLength": 159,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 42,
+                                      "unit": "bits",
+                                      "offset": 2206,
+                                      "length": 6,
+                                      "bitOffset": 0,
+                                      "bitLength": 42
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 2211,
+                                      "length": 6,
+                                      "bitOffset": 2,
+                                      "bitLength": 39
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 2216,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 39
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 39,
+                                      "unit": "bits",
+                                      "offset": 2221,
+                                      "length": 5,
+                                      "bitOffset": 0,
+                                      "bitLength": 39
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 5: pulse sets, 4 blocks, pitch per frame, 5 single pulses",
+                              "offset": 2225,
+                              "length": 16,
+                              "bitOffset": 7,
+                              "bitLength": 120,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 5,
+                                  "offset": 2225,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 45,
+                                  "unit": "samples",
+                                  "offset": 2226,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 4,
+                                  "unit": "blocks",
+                                  "offset": 2227,
+                                  "length": 14,
+                                  "bitOffset": 3,
+                                  "bitLength": 108,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 2227,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 2230,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 2234,
+                                      "length": 4,
+                                      "bitOffset": 1,
+                                      "bitLength": 27
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 27,
+                                      "unit": "bits",
+                                      "offset": 2237,
+                                      "length": 4,
+                                      "bitOffset": 4,
+                                      "bitLength": 27
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 10: pulse sets, 2 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 2240,
+                              "length": 18,
+                              "bitOffset": 7,
+                              "bitLength": 131,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 10,
+                                  "offset": 2240,
+                                  "length": 3,
+                                  "bitOffset": 7,
+                                  "bitLength": 12
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2242,
+                                  "length": 16,
+                                  "bitOffset": 3,
+                                  "bitLength": 119,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 61,
+                                      "unit": "bits",
+                                      "offset": 2242,
+                                      "length": 8,
+                                      "bitOffset": 3,
+                                      "bitLength": 61
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 58,
+                                      "unit": "bits",
+                                      "offset": 2250,
+                                      "length": 8,
+                                      "bitOffset": 0,
+                                      "bitLength": 58
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 2257,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Superframe",
+                          "kind": "Frame",
+                          "value": "3 frames, 480 samples",
+                          "offset": 2257,
+                          "length": 96,
+                          "children": [
+                            {
+                              "name": "Is Speech",
+                              "value": true,
+                              "offset": 2257,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Has Sample Count",
                               "value": false,
                               "offset": 2257,
-                              "length": 0
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "LSPs",
+                              "value": "16 LSPs for the three frames",
+                              "offset": 2257,
+                              "length": 9,
+                              "bitOffset": 5,
+                              "bitLength": 60
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 4: pulse sets, 2 blocks, pitch per frame, 5 pulse pairs",
+                              "offset": 2265,
+                              "length": 15,
+                              "bitOffset": 1,
+                              "bitLength": 114,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 4,
+                                  "offset": 2265,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Pitch",
+                                  "value": 294,
+                                  "unit": "samples",
+                                  "offset": 2265,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 2,
+                                  "unit": "blocks",
+                                  "offset": 2266,
+                                  "length": 14,
+                                  "bitOffset": 3,
+                                  "bitLength": 104,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 52,
+                                      "unit": "bits",
+                                      "offset": 2266,
+                                      "length": 7,
+                                      "bitOffset": 3,
+                                      "bitLength": 52
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 52,
+                                      "unit": "bits",
+                                      "offset": 2272,
+                                      "length": 8,
+                                      "bitOffset": 7,
+                                      "bitLength": 52
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 15: pulse sets, 8 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
+                              "offset": 2279,
+                              "length": 34,
+                              "bitOffset": 3,
+                              "bitLength": 267,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 15,
+                                  "offset": 2279,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 8
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 8,
+                                  "unit": "blocks",
+                                  "offset": 2280,
+                                  "length": 33,
+                                  "bitOffset": 3,
+                                  "bitLength": 259,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 35,
+                                      "unit": "bits",
+                                      "offset": 2280,
+                                      "length": 5,
+                                      "bitOffset": 3,
+                                      "bitLength": 35
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2284,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2288,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2292,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 5",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2296,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 6",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2300,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 7",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2304,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    },
+                                    {
+                                      "name": "Block 8",
+                                      "value": 32,
+                                      "unit": "bits",
+                                      "offset": 2308,
+                                      "length": 5,
+                                      "bitOffset": 6,
+                                      "bitLength": 32
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Frame",
+                              "value": "Type 16: pulse sets, 8 blocks, pitch per block, 5 pulse pairs",
+                              "offset": 2312,
+                              "length": 41,
+                              "bitOffset": 6,
+                              "bitLength": 317,
+                              "children": [
+                                {
+                                  "name": "Frame Type",
+                                  "value": 16,
+                                  "offset": 2312,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Blocks",
+                                  "value": 8,
+                                  "unit": "blocks",
+                                  "offset": 2314,
+                                  "length": 39,
+                                  "bitOffset": 0,
+                                  "bitLength": 307,
+                                  "children": [
+                                    {
+                                      "name": "Block 1",
+                                      "value": 41,
+                                      "unit": "bits",
+                                      "offset": 2314,
+                                      "length": 6,
+                                      "bitOffset": 0,
+                                      "bitLength": 41
+                                    },
+                                    {
+                                      "name": "Block 2",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2319,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 3",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2323,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 4",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2328,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 5",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2333,
+                                      "length": 6,
+                                      "bitOffset": 3,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 6",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2338,
+                                      "length": 5,
+                                      "bitOffset": 1,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 7",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2342,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 38
+                                    },
+                                    {
+                                      "name": "Block 8",
+                                      "value": 38,
+                                      "unit": "bits",
+                                      "offset": 2347,
+                                      "length": 6,
+                                      "bitOffset": 5,
+                                      "bitLength": 38
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Additional Data",
+                              "value": "none",
+                              "offset": 2352,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
                             }
                           ]
                         }
@@ -6051,10 +8289,9 @@
           "front center"
         ],
         "channelLayoutName": "mono",
-        "samples": 6720,
-        "lostSamples": 1440,
-        "duration": 0.42,
-        "averageBitrate": 38.0952380952381,
+        "samples": 9600,
+        "duration": 0.6,
+        "averageBitrate": 26.666666666666668,
         "isVbr": true,
         "playbackGroup": 1,
         "series": [
@@ -6076,8 +8313,14 @@
               1174,
               1221,
               1320,
-              1757,
+              1393,
               1805,
+              1859,
+              1919,
+              1970,
+              2041,
+              2096,
+              2146,
               2257
             ],
             "values": [
@@ -6087,14 +8330,20 @@
               10.866666666666665,
               14.8,
               17.73333333333333,
-              16.933333333333334,
+              23.1,
               16.166666666666664,
               12.466666666666667,
               12.8,
               19.633333333333333,
-              0,
-              0,
-              0
+              19.633333333333333,
+              14.466666666666667,
+              15.866666666666665,
+              13.733333333333334,
+              18.7,
+              14.833333333333334,
+              13.266666666666666,
+              16.033333333333335,
+              25.366666666666667
             ]
           },
           {
@@ -6107,7 +8356,7 @@
               0
             ],
             "values": [
-              15.8
+              16.6
             ]
           },
           {
@@ -6144,7 +8393,32 @@
               1221,
               1320,
               1320,
-              1320
+              1320,
+              1393,
+              1393,
+              1393,
+              1805,
+              1805,
+              1859,
+              1859,
+              1859,
+              1919,
+              1919,
+              1970,
+              1970,
+              1970,
+              2041,
+              2041,
+              2041,
+              2096,
+              2096,
+              2096,
+              2146,
+              2146,
+              2146,
+              2257,
+              2257,
+              2257
             ],
             "values": [
               135,
@@ -6163,9 +8437,9 @@
               143,
               136,
               187,
-              155,
-              40,
-              40,
+              200,
+              52,
+              52,
               190,
               247,
               190,
@@ -6175,7 +8449,32 @@
               174,
               116,
               115,
-              64
+              64,
+              48,
+              99,
+              153,
+              89,
+              126,
+              45,
+              263,
+              72,
+              231,
+              150,
+              67,
+              105,
+              178,
+              73,
+              168,
+              55,
+              73,
+              214,
+              80,
+              65,
+              45,
+              250,
+              294,
+              91,
+              254
             ]
           }
         ],
@@ -6192,74 +8491,74 @@
             "categories": [
               {
                 "name": "Type 0 (silence (comfort noise), 1 block, no adaptive codebook)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 1 (hardcoded codebook, 2 blocks, no adaptive codebook)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 2 (pitch-adaptive window pulses, 2 blocks, pitch per frame)",
-                "count": 4
+                "count": 3
               },
               {
                 "name": "Type 3 (pulse sets, 2 blocks, pitch per frame, 2 pulse pairs and 3 single pulses)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 4 (pulse sets, 2 blocks, pitch per frame, 5 pulse pairs)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 5 (pulse sets, 4 blocks, pitch per frame, 5 single pulses)",
-                "count": 1
+                "count": 4
               },
               {
                 "name": "Type 6 (pulse sets, 4 blocks, pitch per frame, 2 pulse pairs and 3 single pulses)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 7 (pulse sets, 4 blocks, pitch per frame, 5 pulse pairs)",
-                "count": 1
+                "count": 3
               },
               {
                 "name": "Type 8 (pulse sets, 2 blocks, pitch per block, 5 single pulses)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 9 (pulse sets, 2 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 10 (pulse sets, 2 blocks, pitch per block, 5 pulse pairs)",
-                "count": 1
+                "count": 4
               },
               {
                 "name": "Type 11 (pulse sets, 4 blocks, pitch per block, 5 single pulses)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 12 (pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 13 (pulse sets, 4 blocks, pitch per block, 5 pulse pairs)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 14 (pulse sets, 8 blocks, pitch per block, 5 single pulses)",
-                "count": 2
+                "count": 3
               },
               {
                 "name": "Type 15 (pulse sets, 8 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                "count": 2
+                "count": 4
               },
               {
                 "name": "Type 16 (pulse sets, 8 blocks, pitch per block, 5 pulse pairs)",
-                "count": 2
+                "count": 4
               }
             ],
-            "total": 33,
+            "total": 60,
             "xSeries": "Bitrate",
             "runs": [
               [
@@ -6339,8 +8638,12 @@
                 1
               ],
               [
-                2,
-                2
+                7,
+                1
+              ],
+              [
+                10,
+                1
               ],
               [
                 9,
@@ -6391,8 +8694,112 @@
                 1
               ],
               [
-                null,
-                9
+                5,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                16,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                14,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                12,
+                1
+              ],
+              [
+                13,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                15,
+                1
+              ],
+              [
+                11,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                9,
+                1
+              ],
+              [
+                11,
+                1
+              ],
+              [
+                9,
+                1
+              ],
+              [
+                8,
+                1
+              ],
+              [
+                12,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                15,
+                1
+              ],
+              [
+                16,
+                1
               ]
             ]
           }
@@ -6402,48 +8809,18 @@
     "findings": [
       {
         "severity": "Info",
-        "code": "wma.voice-cache-overflow",
-        "message": "3 packets start or finish a superframe that does not fit the 256 bytes a decoder keeps of one that goes on in the next packet, or whose spillover bits are not in the packet; FFmpeg's decoder copies none of the bits that do not fit, so it reads the cache's old bytes in their place.",
-        "offset": 859,
-        "length": 400,
-        "path": [
-          0,
-          1,
-          7,
-          1,
-          1
-        ],
-        "count": 3
-      },
-      {
-        "severity": "Info",
-        "code": "wma.voice-music",
-        "message": "3 superframes' first bit is clear: they hold music, which FFmpeg's decoder takes for Windows Media Audio Professional data and does not decode, and which this analysis does not read; a decoder drops each, and with one that lies in a packet the rest of its media object.",
-        "offset": 1757,
-        "length": 1,
+        "code": "wma.voice-superframe-padding",
+        "message": "2 superframes end before the bits the packets give them (the first leaves 1615 bits); a decoder ignores them and goes on at the position the next packet's header states.",
+        "offset": 774,
+        "length": 139,
         "path": [
           0,
           1,
           7,
           2,
-          11
+          6
         ],
-        "count": 3
-      },
-      {
-        "severity": "Info",
-        "code": "wma.voice-spillover-after-music",
-        "message": "A packet states spillover bits (412) of a superframe that began in the packet before, and that packet's superframes were lost to a superframe of music, which a decoder cannot read: it drops the rest of the media object, the start of this superframe with it, and skips the bits.",
-        "offset": 2203,
-        "length": 400,
-        "path": [
-          0,
-          1,
-          7,
-          1,
-          4
-        ],
-        "count": 1
+        "count": 2
       }
     ]
   }

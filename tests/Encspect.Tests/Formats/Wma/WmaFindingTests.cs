@@ -66,10 +66,10 @@ public class WmaFindingTests
         ["wma.voice-block-alignment"] = () => VoiceRun(s => s.Format = s.Format with { BlockAlign = 0 }),
         ["wma.voice-cache-overflow"] = () => VoiceRun(s =>
         {
-            // A packet of 400 bytes that states one superframe and holds nothing else: its tail is more than the 256 bytes of FFmpeg's cache.
-            s.Format = s.Format with { BlockAlign = 400 };
-            s.Objects = [new byte[400]];
-            SetBits(s.Objects[0], 5, 6, 1);
+            // The second media object is two blocks long, and its first states a spillover longer than the block: the object holds the bits, the packet does not.
+            s.Objects[1] = [.. s.Objects[1], .. new byte[s.Format.BlockAlign]];
+            int width = 3 + System.Numerics.BitOperations.Log2((uint)(s.Format.BlockAlign - 1)) + 1;
+            SetBits(s.Objects[1], 11, width, (1u << width) - 1);
         }),
         ["wma.voice-channels"] = () => VoiceRun(s => s.Format = s.Format with { Channels = 2 }),
         ["wma.voice-denoise-strength"] = () => VoiceRun(s => SetBits(s.Data, (18 * 8) + 2, 4, 12)),

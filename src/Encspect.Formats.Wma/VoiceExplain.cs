@@ -88,7 +88,7 @@ internal static class VoiceExplain
     public const string SuperframeData = "A superframe read in this packet, with its three frames.";
     public const string SuperframeStart = "The bits of this packet that begin the superframe it ends in; the next packet's spillover finishes it.";
     public const string UnfinishedSuperframe = "The bits of this packet that begin a superframe that was never finished: no packet followed to finish it, or the superframe failed.";
-    public const string UnreadBits = "Bits of the packet that the walk did not read: bits a late resync skipped, bits after a failure or after the superframes the header counted, or bits the decoder's cache refused.";
+    public const string UnreadBits = "Bits of the packet that the walk did not read: bits a late resync skipped, bits after a failure or after the superframes the header counted, or spillover bits the packet does not hold whole.";
 
     public const string Superframes = "The superframes the analysis read, each of three frames and 480 samples or fewer.";
     public const string Superframe = "480 samples of speech in three frames of 160. A superframe states no size: it ends where its last frame and its additional data end.";

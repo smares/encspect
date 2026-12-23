@@ -8580,7 +8580,7 @@
                         },
                         {
                           "name": "Average Superframe Bitrate",
-                          "value": 9.175666666666666,
+                          "value": 9.154833333333334,
                           "unit": "kbps",
                           "offset": 4943,
                           "length": 7994
@@ -8710,7 +8710,7 @@
                         },
                         {
                           "name": "Bits After the Last Superframe",
-                          "value": 2266,
+                          "value": 2119,
                           "unit": "bits",
                           "offset": 4943,
                           "length": 7994
@@ -8724,7 +8724,7 @@
                           "children": [
                             {
                               "name": "Type 1 (hardcoded codebook, 2 blocks, no adaptive codebook)",
-                              "value": "88 frames (29.3%)",
+                              "value": "89 frames (29.7%)",
                               "offset": 4943,
                               "length": 7994
                             },
@@ -8736,7 +8736,7 @@
                             },
                             {
                               "name": "Type 12 (pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                              "value": "41 frames (13.7%)",
+                              "value": "40 frames (13.3%)",
                               "offset": 4943,
                               "length": 7994
                             },
@@ -8769,13 +8769,13 @@
                           "children": [
                             {
                               "name": "Hardcoded codebook",
-                              "value": "88 frames (29.3%)",
+                              "value": "89 frames (29.7%)",
                               "offset": 4943,
                               "length": 7994
                             },
                             {
                               "name": "Pulse sets",
-                              "value": "212 frames (70.7%)",
+                              "value": "211 frames (70.3%)",
                               "offset": 4943,
                               "length": 7994
                             }
@@ -8790,13 +8790,13 @@
                           "children": [
                             {
                               "name": "No adaptive codebook",
-                              "value": "88 frames (29.3%)",
+                              "value": "89 frames (29.7%)",
                               "offset": 4943,
                               "length": 7994
                             },
                             {
                               "name": "Pitch per block",
-                              "value": "212 frames (70.7%)",
+                              "value": "211 frames (70.3%)",
                               "offset": 4943,
                               "length": 7994
                             }
@@ -8811,13 +8811,13 @@
                           "children": [
                             {
                               "name": "2 blocks",
-                              "value": "88 frames (29.3%)",
+                              "value": "89 frames (29.7%)",
                               "offset": 4943,
                               "length": 7994
                             },
                             {
                               "name": "4 blocks",
-                              "value": "116 frames (38.7%)",
+                              "value": "115 frames (38.3%)",
                               "offset": 4943,
                               "length": 7994
                             },
@@ -10858,13 +10858,22 @@
                               "bitLength": 111
                             },
                             {
-                              "name": "Unread Bits",
-                              "value": 2266,
+                              "name": "Superframe Start",
+                              "value": 147,
                               "unit": "bits",
                               "offset": 12649,
-                              "length": 284,
+                              "length": 20,
                               "bitOffset": 6,
-                              "bitLength": 2266
+                              "bitLength": 147
+                            },
+                            {
+                              "name": "Padding",
+                              "value": 2119,
+                              "unit": "bits",
+                              "offset": 12668,
+                              "length": 265,
+                              "bitOffset": 1,
+                              "bitLength": 2119
                             }
                           ]
                         }
@@ -36817,72 +36826,70 @@
                           "kind": "Frame",
                           "value": "3 frames, 480 samples",
                           "offset": 12649,
-                          "length": 0,
+                          "length": 20,
                           "children": [
                             {
                               "name": "Is Speech",
                               "value": true,
                               "offset": 12649,
-                              "length": 0
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
                             },
                             {
                               "name": "Has Sample Count",
                               "value": false,
                               "offset": 12649,
-                              "length": 0
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             },
                             {
                               "name": "LSPs",
                               "value": "10 LSPs for the three frames",
-                              "offset": 12649,
-                              "length": 0
+                              "offset": 12650,
+                              "length": 6
                             },
                             {
                               "name": "Frame",
-                              "value": "Type 12: pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses",
-                              "offset": 12649,
-                              "length": 0,
+                              "value": "Type 1: hardcoded codebook, 2 blocks, no adaptive codebook",
+                              "offset": 12656,
+                              "length": 4,
                               "children": [
                                 {
                                   "name": "Frame Type",
-                                  "value": 12,
-                                  "offset": 12649,
-                                  "length": 0
+                                  "value": 1,
+                                  "offset": 12656,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 4
                                 },
                                 {
                                   "name": "Blocks",
-                                  "value": 4,
+                                  "value": 2,
                                   "unit": "blocks",
-                                  "offset": 12649,
-                                  "length": 0,
+                                  "offset": 12656,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 28,
                                   "children": [
                                     {
                                       "name": "Block 1",
-                                      "value": 41,
+                                      "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12656,
+                                      "length": 3,
+                                      "bitOffset": 4,
+                                      "bitLength": 14
                                     },
                                     {
                                       "name": "Block 2",
-                                      "value": 38,
+                                      "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
-                                    },
-                                    {
-                                      "name": "Block 3",
-                                      "value": 38,
-                                      "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
-                                    },
-                                    {
-                                      "name": "Block 4",
-                                      "value": 38,
-                                      "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12658,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 14
                                     }
                                   ]
                                 }
@@ -36891,35 +36898,43 @@
                             {
                               "name": "Frame",
                               "value": "Type 1: hardcoded codebook, 2 blocks, no adaptive codebook",
-                              "offset": 12649,
-                              "length": 0,
+                              "offset": 12660,
+                              "length": 4,
                               "children": [
                                 {
                                   "name": "Frame Type",
                                   "value": 1,
-                                  "offset": 12649,
-                                  "length": 0
+                                  "offset": 12660,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 4
                                 },
                                 {
                                   "name": "Blocks",
                                   "value": 2,
                                   "unit": "blocks",
-                                  "offset": 12649,
-                                  "length": 0,
+                                  "offset": 12660,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 28,
                                   "children": [
                                     {
                                       "name": "Block 1",
                                       "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12660,
+                                      "length": 3,
+                                      "bitOffset": 4,
+                                      "bitLength": 14
                                     },
                                     {
                                       "name": "Block 2",
                                       "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12662,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 14
                                     }
                                   ]
                                 }
@@ -36928,35 +36943,43 @@
                             {
                               "name": "Frame",
                               "value": "Type 1: hardcoded codebook, 2 blocks, no adaptive codebook",
-                              "offset": 12649,
-                              "length": 0,
+                              "offset": 12664,
+                              "length": 4,
                               "children": [
                                 {
                                   "name": "Frame Type",
                                   "value": 1,
-                                  "offset": 12649,
-                                  "length": 0
+                                  "offset": 12664,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 4
                                 },
                                 {
                                   "name": "Blocks",
                                   "value": 2,
                                   "unit": "blocks",
-                                  "offset": 12649,
-                                  "length": 0,
+                                  "offset": 12664,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 28,
                                   "children": [
                                     {
                                       "name": "Block 1",
                                       "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12664,
+                                      "length": 3,
+                                      "bitOffset": 4,
+                                      "bitLength": 14
                                     },
                                     {
                                       "name": "Block 2",
                                       "value": 14,
                                       "unit": "bits",
-                                      "offset": 12649,
-                                      "length": 0
+                                      "offset": 12666,
+                                      "length": 2,
+                                      "bitOffset": 2,
+                                      "bitLength": 14
                                     }
                                   ]
                                 }
@@ -36965,8 +36988,10 @@
                             {
                               "name": "Additional Data",
                               "value": "none",
-                              "offset": 12649,
-                              "length": 0
+                              "offset": 12668,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
                             }
                           ]
                         }
@@ -37213,7 +37238,7 @@
               7.6,
               7.966666666666667,
               4.533333333333333,
-              4.533333333333333
+              2.45
             ]
           },
           {
@@ -37236,7 +37261,7 @@
               8.1,
               8.2,
               8.3,
-              6.5
+              6.4
             ]
           },
           {
@@ -37455,8 +37480,7 @@
               12522,
               12522,
               12522,
-              12581,
-              12649
+              12581
             ],
             "values": [
               53,
@@ -37669,7 +37693,6 @@
               76,
               78,
               80,
-              86,
               86
             ]
           }
@@ -37691,7 +37714,7 @@
               },
               {
                 "name": "Type 1 (hardcoded codebook, 2 blocks, no adaptive codebook)",
-                "count": 88
+                "count": 89
               },
               {
                 "name": "Type 2 (pitch-adaptive window pulses, 2 blocks, pitch per frame)",
@@ -37735,7 +37758,7 @@
               },
               {
                 "name": "Type 12 (pulse sets, 4 blocks, pitch per block, 2 pulse pairs and 3 single pulses)",
-                "count": 41
+                "count": 40
               },
               {
                 "name": "Type 13 (pulse sets, 4 blocks, pitch per block, 5 pulse pairs)",
@@ -38039,37 +38062,13 @@
               ],
               [
                 1,
-                2
-              ],
-              [
-                12,
-                1
-              ],
-              [
-                1,
-                2
+                5
               ]
             ]
           }
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "wma.voice-cache-overflow",
-        "message": "A packet starts or finishes a superframe that does not fit the 256 bytes a decoder keeps of one that goes on in the next packet, or whose spillover bits are not in the packet; FFmpeg's decoder copies none of the bits that do not fit, so it reads the cache's old bytes in their place.",
-        "offset": 12633,
-        "length": 300,
-        "path": [
-          0,
-          1,
-          7,
-          2,
-          23
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]
