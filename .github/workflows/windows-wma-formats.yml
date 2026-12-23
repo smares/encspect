@@ -97,7 +97,7 @@ jobs:
         shell: bash
         run: |
           cp sdk/encodes.jsonl out/
-          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl $(ls -d sdk/none sdk/again sdk/third sdk/cbr sdk/quality 2>/dev/null) 2>&1 | tee out/compare-sdk.txt | tail -30
+          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl $(for f in none again third cbr quality; do if [ -d sdk/$f ]; then echo sdk/$f; fi; done) 2>&1 | tee out/compare-sdk.txt | tail -30
           if [ -d sink ]; then
             python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sink.jsonl sink/none/wma sink/cbr/wma sink/quality/wma 2>&1 | tee out/compare-sink.txt | tail -30
           fi
