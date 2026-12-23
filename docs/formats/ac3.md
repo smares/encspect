@@ -123,7 +123,8 @@ The decoders (`src/Encspect.Formats.Ac3/Decoding`) are written from ATSC A/52:20
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
 
 - **`dialnorm`** (and `dialnorm2` for dual mono): Dialogue Level in dBFS, the code 0 read as -31 dBFS as A/52 has it; a range where the frames differ.
-- The statistic "Dialogue Normalization 2" counts the second program's values.
+- The statistic "Dialogue Normalization 2" lists the second program's values.
+- A frame whose crc1 or crc2 fails is left out of the entry; the statistics still list its value.
 - **Not yet:** the values in E-AC-3's EMDF payloads.
 
 ## Channel layout

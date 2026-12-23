@@ -132,6 +132,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
 | MP4, `ludt` with `tlou` and `alou` | ISO/IEC 14496-12:2022 12.2.7, as cited by 23003-4 | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
 | Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
+| TrueHD, the channel meaning's dialogue normalization | no specification at hand; FFmpeg's encoder writes one | not established | not established | none | the 64 bits, raw | none yet |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
 
 - **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment stay nodes; the maxima are entries.
@@ -340,6 +341,16 @@ Sizes are estimates in lines of code and tests, without goldens and fixtures.
 4. **MP4 and Sound Check** (about 700): `LoudnessInfoTables` moved, `ludt`, iTunNORM's words in MP4 and ID3v2 with the peak entry, the `sound-check` article.
 5. **E-AC-3's EMDF payloads 1 and 4** (about 500).
 6. **Matroska and ASF** (about 400; [decision 6](#decisions)).
+
+Which pull request brings each carrier:
+
+- **1:** the DTS extension substream's `nuDRCCode` ("DRC Gain").
+- **2:** the LAME tag, Musepack, `bext`, AC-3 and E-AC-3 dialnorm, DTS dialogue normalization, `prog_ref_level`, loudnessInfoSet, Opus's output gain.
+- **3:** ReplayGain in APEv2, Vorbis comments and TXXX, the R128 tags, RVA2 and RVAD.
+- **4:** MP4's `ludt` and iTunNORM.
+- **5:** E-AC-3's EMDF payloads 1 and 4.
+- **6:** Matroska's and ASF's tags.
+- **None yet:** TrueHD's dialogue normalization, whose coding needs a source to cite first.
 
 Pull request 1 can run beside 2. After 2, the others are independent of each other but for 4, which needs 3's route for iTunNORM in ID3v2.
 
