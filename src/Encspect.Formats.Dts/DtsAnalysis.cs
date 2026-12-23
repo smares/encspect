@@ -273,8 +273,13 @@ internal sealed class DtsAnalysis
                     $"The extension's size field gives the distance itself, not one less, which 6.4.2's note accepts for legacy streams: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.CrcMismatch:
+                string covered = field == "Chunk CRC" ? "chunk" : "header";
                 Findings.AddInFile(Severity.Warning, "dts.crc-mismatch", Field, count =>
-                    $"{detail}. A decoder that checks it does not trust the header. First in {at} ({Times(count)}).");
+                    $"{detail}. A decoder that checks it does not trust the {covered}. First in {at} ({Times(count)}).");
+                break;
+            case Issue.Rev2Overrun:
+                Findings.AddInFile(Severity.Warning, "dts.rev2-overrun", Field, count =>
+                    $"The fields of a Rev2 auxiliary data chunk run past its size: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubstreamOverrun:
                 Findings.AddInFile(Severity.Warning, "dts.substream-overrun", Field, count =>

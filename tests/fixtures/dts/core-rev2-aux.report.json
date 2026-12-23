@@ -170,7 +170,7 @@
                 },
                 {
                   "name": "Dialogue Normalization",
-                  "value": "0 dB",
+                  "value": "0 dB, -4 dB",
                   "offset": 0,
                   "length": 3584
                 },
@@ -6059,7 +6059,7 @@
       {
         "severity": "Warning",
         "code": "dts.crc-mismatch",
-        "message": "The Rev2 auxiliary data chunk's CRC-16 (5.8.3) fails, so its dynamic range values are not used. A decoder that checks it does not trust the header. First in the frame at 0xA00 (once).",
+        "message": "The Rev2 auxiliary data chunk's CRC-16 (5.8.3) fails, so its dynamic range values are not used. A decoder that checks it does not trust the chunk. First in the frame at 0xA00 (once).",
         "offset": 3068,
         "length": 2,
         "path": [
