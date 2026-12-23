@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
+using Encspect.Core;
 using Encspect.Formats.Wma;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Wma;
 
@@ -88,6 +90,79 @@ public class ProLowRateTests
     {
         (LowRateRefusal refusal, _) = Read(Header + "1" + "0000000" + "1", final: false);
         Assert.NotEqual(LowRateRefusal.None, refusal);
+    }
+
+    private static readonly string[] Files = ["mbands", "iclicks", "sangle"];
+
+    // Bytes of the data packets overwritten or flipped, and files cut short: findings, never a decoder or parser that throws.
+    [Fact]
+    public void DamagedAndCutFilesAreReportedNotThrown()
+    {
+        foreach (string name in Files)
+        {
+            byte[] original = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", $"external-windows-wma10pro-cbr-32k-{name}.wma"));
+            var random = new Random(name.Sum(c => c));
+            for (int round = 0; round < 120; round++)
+            {
+                byte[] data = [.. original];
+                int from = random.Next(1700, data.Length - 64);
+                switch (round % 4)
+                {
+                    case 0:
+                        data[from] ^= (byte)(1 << random.Next(8));
+                        break;
+                    case 1:
+                        random.NextBytes(data.AsSpan(from, 64));
+                        break;
+                    case 2:
+                        data.AsSpan(from, 64).Clear();
+                        break;
+                    default:
+                        data = data[..from];
+                        break;
+                }
+
+                Report report = Decode(data, out _);
+                Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+            }
+        }
+    }
+
+    // A lost packet takes the frames up to the next superframe header, at most 12 frames of 2,048 samples beyond what the packet held, and no more.
+    [Fact]
+    public void AfterALostPacketOutputResumesAtTheNextSuperframeHeader()
+    {
+        byte[] original = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma10pro-cbr-32k-sangle.wma"));
+        Decode(original, out long whole);
+        byte[] damaged = [.. original];
+        // The data of the fourth packet of 1,536 bytes.
+        new Random(3).NextBytes(damaged.AsSpan(original.Length - (7 * 1536) + 100, 1200));
+        Report report = Decode(damaged, out long rest);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+        Assert.InRange(rest, 1, whole - 2048);
+    }
+
+    private static Report Decode(byte[] data, out long samples)
+    {
+        var counting = new Counting();
+        using var stream = new MemoryStream(data);
+        Report report = Analyzer.CreateDefault().Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => counting } });
+        samples = counting.Samples;
+        return report;
+    }
+
+    private sealed class Counting : IPcmSink
+    {
+        public long Samples { get; private set; }
+
+        public void Write(PcmBlock block)
+        {
+            Samples += block.Length;
+        }
+
+        public void End(long samples)
+        {
+        }
     }
 
     [Fact]

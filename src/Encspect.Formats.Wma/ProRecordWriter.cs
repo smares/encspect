@@ -25,7 +25,7 @@ internal sealed class ProRecordWriter
     // Set in a frame's first position to write where media objects are missing or short before the frame, which a frame that failed to read is not.
     public const int AfterMissingInput = 1 << 30;
 
-    // Set in a frame's end position where no frame and no flush record follows it, so the 32 kbit/s mode's reconstruction writes what it holds with it.
+    // Set in a frame's end position where no frame with values and no flush record follows it, so the 32 kbit/s mode's reconstruction writes what it holds with it.
     public const int IsLastFrame = 1 << 30;
 
     // Set in a subframe's size index where it has an extended header whose bits are not rebuilt.

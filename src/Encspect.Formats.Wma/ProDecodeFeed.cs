@@ -214,7 +214,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0 && _isLastValid && _next <= _tailFrame);
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0);
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {
