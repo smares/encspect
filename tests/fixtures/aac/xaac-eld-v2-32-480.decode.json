@@ -1,0 +1,17 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 32640,
+      "pcmSha256": "47d8b7db2a07064bf5b8271039e71d95f65c16f4a19717fce5cb6d709c720963"
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.mps-not-applied",
+      "severity": "Info",
+      "count": 1,
+      "message": "The stream holds low-delay MPEG Surround 2-1-2, which Encspect reads but does not apply yet: the mono core is decoded, and the measurements are of it."
+    }
+  ]
+}
