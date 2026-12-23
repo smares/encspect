@@ -106,6 +106,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly int _mpsBands;
     private MpsTrust _mpsGap;
     private MpsTrust _mpsFail;
+
+    // A stream whose first unit codes parameters against a unit before it (a cut stream): written, and left out of the measurements as after a loss.
+    private MpsTrust _mpsStart;
+    private bool _mpsStarted;
     private long _mpsAligned;
     private readonly int _sbrLines;
     private readonly ushort[] _longOffsets;
@@ -365,6 +369,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
             Array.Clear(_failEnvelope);
             _mpsFail = default;
+            _mpsStart = default;
             if (_isMps)
             {
                 _mpsGap.Lose(_mps!);
@@ -489,6 +494,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         bool mpsFailed = false;
+        bool mpsStarting = false;
         if (_isMps)
         {
             if (!_isSbr)
@@ -496,7 +502,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 AnalyzeForMps();
             }
 
-            (bool isAfterLoss, mpsFailed) = Upmix(record);
+            (bool isAfterLoss, mpsFailed, mpsStarting) = Upmix(record);
             sbrWithheld |= isAfterLoss;
             count = _mpsPlanar.Length / 2;
             pcm = _mpsPlanar;
@@ -550,6 +556,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         {
             _context.WithholdFromMeasurements(frame.FirstSample, count, WithholdReason.NoSbrHeader);
         }
+        else if (mpsStarting)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, count, WithholdReason.StartUpFilter);
+        }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
         _sink.Write(new PcmBlock(frame.FirstSample, count, _outputChannels, stride, pcm));
@@ -573,8 +583,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     }
 
     // The two channels of the block's upmix. Returns whether it is withheld as after a gap (its upmix data are missing or broken, so the matrices of the unit before are kept, or depend on
-    // ones that were) and whether it follows a unit whose checksum failed too closely to be measured.
-    private (bool IsAfterLoss, bool IsAfterFailure) Upmix(ReadOnlySpan<int> record)
+    // ones that were), whether it follows a unit whose checksum failed too closely to be measured, and whether it still depends on units before the stream's first one.
+    private (bool IsAfterLoss, bool IsAfterFailure, bool IsAtStart) Upmix(ReadOnlySpan<int> record)
     {
         ReadOnlySpan<int> data = default;
         int first = record[BlockRecord.Slots] + record[BlockRecord.SbrSlots];
@@ -596,9 +606,16 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             _mpsGap.Lose(_mps!);
         }
 
+        if (!_mpsStarted && !missing && !UsacMpsDecoder.CodesAcrossFrequency(data))
+        {
+            _mpsStart.Lose(_mps!);
+        }
+
+        _mpsStarted = true;
         _mpsGap.Read(data);
         _mpsFail.Read(data);
-        if (_mpsGap.IsParameterLost || _mpsFail.IsParameterLost)
+        _mpsStart.Read(data);
+        if (_mpsGap.IsParameterLost || _mpsFail.IsParameterLost || _mpsStart.IsParameterLost)
         {
             _mps!.Distrust();
         }
@@ -615,13 +632,14 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         int slots = _config.LdMps!.TimeSlots;
         bool afterLoss = _mpsGap.Step(slots, _mps);
         bool afterFailure = _mpsFail.Step(slots, _mps);
+        bool atStart = _mpsStart.Step(slots, _mps);
         int count = _mpsPlanar.Length / 2;
         for (int c = 0; c < 2; c++)
         {
             _mps.SynthesizeSamples(c, _mpsPlanar.AsSpan(c * count, count));
         }
 
-        return (afterLoss, afterFailure);
+        return (afterLoss, afterFailure, atStart);
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).

@@ -194,9 +194,10 @@ ELD_MPS_480 = ("low-delay SBR over a core of 480 samples: the same blocks differ
 ELD_MPS_APPLE = ("Apple's AudioConverter ends some MPEG Surround payloads before their smoothing data, which the analyzer reads as not smoothed (aac.ld-mps-smoothing-missing); libxaac writes no "
                  "output for some of those units (in dual-b32 for 11 of the 16, and for no other unit), so its samples fall out of step")
 ELD_MPS_MONO = "the analyzer does not apply this configuration's upmix (decode.mps-not-applied) and writes the mono core, where libxaac writes two channels"
-# ELD v2 without SBR: FFmpeg's decoder writes the mono core. libxaac's test decoder writes the upmix at about a third of the level of the analyzer's on these two files, so they are not in
-# the libxaac comparison; FDK AAC 2.0.2, run as a black box by hand, has the analyzer's output to 1 LSB for the smoothing file and applies temporal processing from hybrid band numbers where
-# ISO/IEC 23003-1 6.7 states filter bank subbands (docs/design/eld-mps.md).
+# ELD v2 without SBR. FFmpeg's decoder writes the mono core (ELD_MPS_NO_SBR). libxaac's test decoder writes the upmix at about a third of the level of the analyzer's on these two files, cause
+# open, so they are not in the libxaac comparison (ELD_MPS_LIBXAAC_LEVEL); FDK AAC 2.0.2, run as a black box by hand, has the analyzer's output to 1 LSB for the smoothing file, and on temporal
+# processing differs from the analyzer and from libxaac (docs/design/eld-mps.md).
+ELD_MPS_LIBXAAC_LEVEL = "without SBR libxaac's test decoder writes the upmix at about a third of the level of the analyzer's (cause open), and reads these MP4 files in its MP4 mode only, where the run does not take them"
 ELD_MPS_NO_SBR = "low-delay MPEG Surround without SBR, which FFmpeg's decoder does not apply: it writes the mono core"
 # The ELD v2 files libxaac's output cannot be compared with by position or channel, each with the reason. An entry whose channels and length agree fails the run.
 LIBXAAC_ER_NOT_COMPARED = {
@@ -354,7 +355,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
-    **{name: "an MP4 file of ER AAC ELD with no SBR, which libxaac's test decoder reads in its MP4 mode only, where the run does not take it (ELD_MPS_NO_SBR)" for name in ("eld-mps-smoothing-480.m4a", "eld-mps-temporal-shaping-512.m4a")},
+    **{name: ELD_MPS_LIBXAAC_LEVEL for name in ("eld-mps-smoothing-480.m4a", "eld-mps-temporal-shaping-512.m4a")},
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",

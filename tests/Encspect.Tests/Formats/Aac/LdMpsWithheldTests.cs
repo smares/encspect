@@ -95,11 +95,11 @@ public class LdMpsWithheldTests
 
     // ER AAC ELD of one channel at the rate of the index (Table 1.18), with low-delay SBR (dual-rate or downsampled, with the header of eld-sbr-mono-fixfix) or without, and
     // low-delay MPEG Surround at rateIndex with the slots.
-    private static byte[] Config(int rateIndex, int frame, bool? isDualRate, int slots)
+    private static byte[] Config(int rateIndex, int frame, bool? isDualRate, int slots, int explicitRate = 0, int resolution = 2, int shaping = 0, int decorrelation = 0)
     {
         string bits = "11111" + "000111" + "0110" + "0001" + (frame == 480 ? "1" : "0") + "000";
         bits += isDualRate is { } dual ? "1" + (dual ? "1" : "0") + "0" + "1010101100100000" : "0";
-        bits += "0010" + "0100" + Binary(rateIndex, 4) + Binary(slots - 1, 5) + "010" + "0111" + "00" + "0" + "000" + "00" + "00" + "000000";
+        bits += "0010" + (rateIndex == 15 ? "0111" : "0100") + Binary(rateIndex, 4) + (rateIndex == 15 ? Binary(explicitRate, 24) : "") + Binary(slots - 1, 5) + Binary(resolution, 3) + "0111" + "00" + "0" + "000" + Binary(shaping, 2) + Binary(decorrelation, 2) + "000000";
         bits += "0000" + "00";
         byte[] data = new byte[(bits.Length + 7) / 8];
         for (int i = 0; i < bits.Length; i++)
@@ -126,7 +126,12 @@ public class LdMpsWithheldTests
         byte[] specific = [0x05, (byte)config.Length, .. config];
         byte[] decoder = [0x04, (byte)(13 + specific.Length), 0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, .. specific];
         byte[] esds = Mp4Builder.FullBox("esds", [0x03, (byte)(3 + decoder.Length + 3), 0, 1, 0, .. decoder, 0x06, 1, 2]);
-        byte[] entry = Mp4Builder.Box("mp4a", new byte[6], [0, 1], new byte[8], [0, 1, 0, 16, 0, 0, 0, 0, 0x5D, 0xC0, 0, 0], esds);
+        return MovieOf(Mp4Builder.Box("mp4a", new byte[6], [0, 1], new byte[8], [0, 1, 0, 16, 0, 0, 0, 0, 0x5D, 0xC0, 0, 0], esds), units, frame);
+    }
+
+    // The file of the units under a sample entry.
+    private static byte[] MovieOf(byte[] entry, List<byte[]> units, int frame)
+    {
         return Mp4Builder.FileWithMoov(
             offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(units.Count, frame), Mp4Builder.Stsc(units.Count), Mp4Builder.Sizes(units.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),
             Unpooled.Join([.. units]));
@@ -151,6 +156,23 @@ public class LdMpsWithheldTests
         Assert.Equal(1, report.Streams.Single().Channels);
     }
 
+    // A stream cut so that its first frame codes against frames before it is written whole, and left out of the measurements until the upmix has what it needs; a whole stream is not.
+    [Fact]
+    public void AStreamThatBeginsWithADependentFrameIsNotMeasuredAtItsStart()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-eld-v2-48-512.m4a"));
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+
+        Report whole = Analyze(MovieOf(entry, units, 1024));
+        Report cut = Analyze(MovieOf(entry, [.. units.Skip(1)], 1024));
+
+        Assert.Equal(0, whole.Streams.Single().Measurements!.WithheldByReason.StartUpFilter);
+        var measured = cut.Streams.Single().Measurements!;
+        Assert.True(measured.WithheldByReason.StartUpFilter > 0);
+        Assert.Equal(measured.WithheldByReason.StartUpFilter, measured.WithheldByReason.Total);
+        Assert.Equal((units.Count - 1) * 1024, cut.Streams.Single().Verification!.DecodedSamples);
+    }
+
     // Every combination that the configuration can state of the upmix's rate, the core's length, SBR and the slots, on real access units.
     [Theory]
     [InlineData(512, null, "eld-mps-temporal-shaping-512.m4a", "aac")]
@@ -171,5 +193,27 @@ public class LdMpsWithheldTests
                 Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
             }
         }
+
+        // Explicit rates on both sides of the limits of the classes of bands, and each parameter resolution, decorrelator configuration and temporal shaping at the slots that fill a unit.
+        int fill = frame / 32;
+        foreach (int slots in new[] { fill, fill / 2 })
+        {
+            foreach (int rate in new[] { 27712, 27713, 55425, 55426 })
+            {
+                Clean(Config(15, frame, isDualRate, slots, rate));
+            }
+
+            for (int resolution = 1; resolution <= 7; resolution++)
+            {
+                for (int decorrelation = 0; decorrelation <= 2; decorrelation++)
+                {
+                    Clean(Config(6, frame, isDualRate, slots, resolution: resolution, decorrelation: decorrelation));
+                    Clean(Config(6, frame, isDualRate, slots, resolution: resolution, shaping: 1, decorrelation: decorrelation));
+                }
+            }
+        }
+
+        void Clean(byte[] config) =>
+            Assert.DoesNotContain(Analyze(Mp4(config, units, isDualRate == true ? 2 * frame : frame)).Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 }

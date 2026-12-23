@@ -239,7 +239,6 @@ internal sealed class UsacMpsDecoder
 
     public ReadOnlySpan<float> Imaginary(int channel) => _qmfIm[channel].AsSpan(0, _slots * QmfBands);
 
-    // Everything that crosses frames, as at the start of a stream (ixheaacd_mps_create).
     // The parameters the matrices are smoothed from are not those of the stream (a loss): what is smoothed keeps a part of them, which SmoothingResidue tells.
     public void Distrust()
     {
@@ -266,6 +265,7 @@ internal sealed class UsacMpsDecoder
         }
     }
 
+    // Everything that crosses frames, as at the start of a stream (ixheaacd_mps_create).
     public void Reset()
     {
         for (int k = 0; k < 3; k++)
@@ -2227,6 +2227,7 @@ internal sealed class UsacMpsDecoder
             _isTemporalStarted = true;
         }
 
+        // As libxaac: the held energies are renewed in slot 32 and every 32nd after it, one slot later than 6.7.4's counter, raised before use, has it.
         if (_updateCount == 32)
         {
             _updateCount = 1;

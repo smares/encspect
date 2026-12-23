@@ -156,7 +156,7 @@ SHAPING = [(1, 0), (0, 1), (1, 1), (0, 0), (1, 1), (1, 1)]
 
 
 def hand_frame(i, smoothing, shaping):
-    """extension_payload EXT_LDSAC_DATA of one whole frame: LowDelayMpsFrame (ISO/IEC 23003-2 Table B.3)."""
+    """extension_payload EXT_LDSAC_DATA of one whole frame: LowDelayMpsFrame (ISO/IEC 23003-2 Table B.2)."""
     w = Bits()
     w.put(9, 4).put(0, 2).put(1, 1).put(1, 1)                        # EXT_LDSAC_DATA, ancType 0, IsStart, IsStop
     w.put(0, 1).put(0, 1).put(1, 1)                                  # no framing, one set, independent
