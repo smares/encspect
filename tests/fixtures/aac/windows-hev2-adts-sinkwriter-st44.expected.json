@@ -193,20 +193,12 @@
    ""
   ],
   [
-   "aac.sbr-data-sparse",
-   ""
-  ],
-  [
-   "aac.sbr-inconsistent",
-   ""
-  ],
-  [
    "aac.section-overrun",
    ""
   ]
  ],
  "crosscheck": {
-  "ffprobe": false,
+  "ffprobe": true,
   "mp4box": false,
   "mp4box_samples": false,
   "faad": null,

@@ -110,7 +110,7 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 | Time-warped MDCT | libxaac refuses it; no conformance stream codes it (no column of the FD sheets names it); no encoder in reach writes it (**unverified** for Fraunhofer's) | `decode.not-possible` with the reason; the walk reads tw_data so the rest of the unit is read |
 | DRC gains, loudness normalization, the peak limiter | decision 9 of [lossy-decoders.md](lossy-decoders.md#decisions): no decoder-side gains but Opus's output gain; libxaac applies none by default (its test decoder turns DRC on only on request, `mpeg_d_drc_on`) | nothing; the stated loudness and the DRC sets are reported (decision 8) |
 | MPEG Surround and SAOC extension elements | MPEG Surround beyond 2-1-2 is left out ([lossy-decoders.md](lossy-decoders.md#what-each-decoder-covers)) | read by length; their channels are not output, as a coupling channel element's are not |
-| The stream ID configuration extension | a label | shown |
+| The stream ID configuration extension | it tells the configurations of associated streams apart (6.1.15); nothing to reconstruct | shown, and part of what a pre-roll's configuration is compared with |
 
 ### Not checked
 
@@ -240,7 +240,7 @@ These rows join the AAC table of [the survey](coding-graphs.md#aac-adts-adif-mp4
 
 - **exhale 1.2.2** (`exhale_tool.py`, already in use): FD only, with and without eSBR, every bitrate mode; the existing `exhale.m4a` and `exhale-sbr.m4a` decode in the FD and eSBR pull requests.
 - **libxaac's encoder** (Apache 2.0, the pinned commit; its README lists more than the "64 and 96 kbps only" of [lossy-decoders.md](lossy-decoders.md#usac-encoders-and-what-their-files-show), which this change corrects): FD, LPD (`-usac:2`) and switched (`-usac:0`) modes, every coreSbrFrameLengthIndex (`-ccfl_idx:0` to `4`), complex prediction, noise filling, TNS, harmonic SBR, `-esbr_hq`, inter-TES, MPEG Surround 2-1-2 (`-mps:1`), DRC (`-drc:1`), random access with pre-roll (`-rap:`) and the stream ID. It writes elementary streams, which a script wraps into MP4 with MP4Box (**unverified** how it frames them).
-- **Fraunhofer's xHE-AAC encoder,** a black box: fdk-aac v3.0.0's `libfdk-xhe-aac` with the front end `fdk_tool.py` is to build ([lossy-decoders.md](lossy-decoders.md#usac-encoders-and-what-their-files-show)); no one who writes the decoder reads its source, and the source is not read at all (the lead's rule for this item: FDK stays out, its encoder used only as a black box). It is meant to cover the switched core at low rates, MPEG Surround 2-1-2, loudness modes 0 to 2 and the pre-roll layout of its sync samples (**unverified** which of these its front end exposes).
+- **Fraunhofer's xHE-AAC encoder,** a black box: fdk-aac v3.0.0's `libfdk-xhe-aac`, run through FFmpeg 9.1's `libfdk_xhe_aac` (`ffmpeg91_tool.py`; [lossy-decoders.md](lossy-decoders.md#usac-encoders-and-what-their-files-show)); no one who writes the decoder reads its source, and the source is not read at all (the lead's rule for this item: FDK stays out, its encoder used only as a black box). The committed `xhe-fdk-*` files cover the switched core at low rates, MPEG Surround 2-1-2, stated loudness and the pre-roll at sync samples ([aac.md](../formats/aac.md#what-ffmpeg-91s-encoders-write)).
 - **Apple's afconvert** refused every xHE-AAC encode on macOS 15.7 ([aac.md](../formats/aac.md#what-apples-encoder-writes)); a later macOS is tried once per release of the runners.
 
 ### Downloaded, never committed

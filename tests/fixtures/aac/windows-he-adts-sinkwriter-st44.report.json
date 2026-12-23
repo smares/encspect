@@ -1761,15 +1761,7 @@
       {
         "severity": "Warning",
         "code": "aac.header-rate-not-core",
-        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 16 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, with SBR data. The frame and coding figures here, read at the stated rate, are not the audio's.",
-        "offset": 0,
-        "length": 328,
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 4 of 4 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 88200 Hz. the faad CLI doubles only a core rate of up to 24 kHz, so it plays this one at 44100 Hz. Decoders without SBR play the AAC LC core at 44100 Hz.",
+        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 16 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, 16 of them with SBR data. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
         "offset": 0,
         "length": 328,
         "count": 1

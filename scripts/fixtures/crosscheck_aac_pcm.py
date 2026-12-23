@@ -89,6 +89,8 @@ NOISE = {
     "faac-adts.aac": "codes noise substitution",
     "faac.m4a": "codes noise substitution",
     "ffmpeg-adts.aac": "codes noise substitution",
+    "ffmpeg91-nmr-mono.m4a": "codes noise substitution",
+    "ffmpeg91-twoloop-ms-all.aac": "codes noise substitution",
     "er-lc-twin-plain.m4a": "codes noise substitution",
     "er-ld-twin-plain.m4a": "codes noise substitution",
     "er-ld-window-sequence.m4a": "codes noise substitution",
@@ -156,6 +158,9 @@ LIBXAAC_DIFFERENCES = {
                           "intensity stereo inverts bands by the pair before's flags, where the standard transmits none and inverts nothing", [10], 8111),
     "stereo-tool-order.aac": ("intensity bands under ms_mask_present 2 and noise substitution, as for FFmpeg's decoder (DIFFERENCES): libxaac's output differs from the analyzer's in the same stretches, "
                               "block 1 (and 2, the overlap) and blocks 5 to 14, up to 993 LSB; each decoder draws its own noise, and the cause of the rest is not established", [1, 2, 5, 6, 9, 10, 11, 12, 13, 14], 993),
+    "ffmpeg91-twoloop-ms-all.aac": ("intensity bands under ms_mask_present 2: libxaac inverts them by ms_used, which that mask sets for every band (ixheaacd_intensity_stereo_process in "
+                                    "ixheaacd_stereo.c), where 4.6.8.2.3 inverts under mask 1 alone; the source's right channel is its left at 0.8, and the analyzer's output keeps them in phase. The noise "
+                                    "bands differ sample by sample as each decoder draws its own (their energies agree within 0.05 dB), the bands below them agree", list(range(66)), 3801),
     "sbr-in-one-block.aac": (LIBXAAC_SBR_SPARSE.format(11154), [6, 7, 8, 9], 961),
     "sbr-in-three-blocks.aac": (LIBXAAC_SBR_SPARSE.format(13202), [4, 5, 6, 7, 8, 9], 8479),
     "sbr-in-all-but-first-block.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
@@ -313,6 +318,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    "windows-hev2-adts-sinkwriter-st44.aac": "the headers state the output rate, so libxaac reads the blocks with the wrong tables (aac.header-rate-not-core)",
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
@@ -333,7 +339,7 @@ LIBXAAC_NOTHING = {
 # in what the specification leaves to the decoder and the hand-built files exercise.
 
 DIFFERENCES = {
-    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses every one (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
+    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses 27 of its 32 blocks and reads the other five with the wrong tables (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
@@ -584,6 +590,25 @@ def libxaac_difference(mine, values, channels, lag, first=0, runs=None):
 USAC_UNIT_PAD = 4
 
 
+def decoder_specific_info(stsd):
+    """The DecoderSpecificInfo of the sample entry's esds box, by walking its descriptors (ISO/IEC 14496-1 7.2.6): a tag byte, a length of seven bits a byte, then the body. A search for
+    the tag bytes would stop at a bit rate of the DecoderConfigDescriptor that holds them."""
+    at = stsd.index(b"esds") + 8
+    for tag, fixed in ((3, 3), (4, 13), (5, 0)):
+        if stsd[at] != tag:
+            raise SystemExit(f"esds: descriptor {stsd[at]} where {tag} belongs")
+        at += 1
+        length = 0
+        while True:
+            length = length << 7 | stsd[at] & 0x7F
+            at += 1
+            if not stsd[at - 1] & 0x80:
+                break
+        if tag == 5:
+            return stsd[at:at + length]
+        at += fixed
+
+
 def er_inputs(path, base):
     """What xaacdec's MP4 mode reads for an MP4 file of one error resilient track: the AudioSpecificConfig followed by the access units, and the metadata file that lists their sizes
     (xaacdec takes no ADTS for these types, which have no ADTS form). The boxes are walked here, not by the analyzer."""
@@ -605,10 +630,7 @@ def er_inputs(path, base):
     start, end = find(0, len(data), ["moov", "trak", "mdia", "minf", "stbl"])
     tables = {name: (a, b) for name, a, b in children(start, end)}
     esds = data[tables["stsd"][0] + 8:tables["stsd"][1]]
-    marker = esds.index(b"\x05", esds.index(b"\x04"))
-    length = esds[marker + 1] if esds[marker + 1] < 0x80 else esds[marker + 4]
-    body = marker + 5 if esds[marker + 1] >= 0x80 else marker + 2
-    config = esds[body:body + length]
+    config = decoder_specific_info(esds)
     at = tables["stsz"][0]
     count = int.from_bytes(data[at + 8:at + 12], "big")
     sizes = [int.from_bytes(data[at + 12 + 4 * i:at + 16 + 4 * i], "big") for i in range(count)]
