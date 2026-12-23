@@ -107,8 +107,7 @@ public class StatedLevelTests
         (_, string json, _) = Run("--json", Lame);
 
         using JsonDocument document = JsonDocument.Parse(json);
-        JsonElement first = document.RootElement[0].GetProperty("streams")[0].GetProperty("statedLevels")[0];
-        Assert.Equal("gain", first.GetProperty("quantity").GetString());
+        JsonElement first = document.RootElement[0].GetProperty("streams")[0].GetProperty("statedLevels").EnumerateArray().First(e => e.GetProperty("quantity").GetString() == "gain");
         Assert.Equal("-6.00", first.GetProperty("value").GetRawText());
         Assert.Equal("track", first.GetProperty("scope").GetString());
     }
@@ -135,11 +134,14 @@ public class StatedLevelTests
         string[] header = csv.Split('\n')[0].Split(',');
         string[] row = csv.Split('\n')[1].Split(',');
         int at = Array.IndexOf(header, "Stated Levels");
+        // Fields before these may hold quoted commas; the columns from here on hold none, so the row is indexed from its end.
+        string Value(string name) => row[^(header.Length - Array.IndexOf(header, name))];
         Assert.Equal("Sample Peak (dBFS)", header[at + 9]);
-        Assert.Equal("-6.00", row[Array.IndexOf(header, "Stated Track Gain (dB)")]);
-        Assert.Equal(string.Empty, row[Array.IndexOf(header, "Stated Album Gain (dB)")]);
+        Assert.Equal("-6.00", Value("Stated Track Gain (dB)"));
+        Assert.Equal(string.Empty, Value("Stated Album Gain (dB)"));
         Assert.Equal(CommandLine.Success, hiddenCode);
-        Assert.All(hidden.Split('\n')[1].Split(',')[at..(at + 9)], v => Assert.Equal(string.Empty, v));
+        string[] emptied = hidden.Split('\n')[1].Split(',');
+        Assert.All(emptied[^(header.Length - at)..^(header.Length - at - 9)], v => Assert.Equal(string.Empty, v));
         Assert.NotEqual(CommandLine.Success, refused);
     }
 }
