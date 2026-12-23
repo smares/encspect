@@ -89,7 +89,7 @@ Back to the [index of the folders](../README.md).
   - The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).
   - Alongside: [manifest](external-libopus-ambisonics-o3-stereo.expected.json), [report](external-libopus-ambisonics-o3-stereo.report.json), [decode golden](external-libopus-ambisonics-o3-stereo.decode.json).
 - [`external-libopus-mono-mode-switches.opus`](external-libopus-mono-mode-switches.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 1.2 s of synthetic music, the bitrate changed from 12 to 32 kbit/s after 1 s: SILK-only, one hybrid frame and CELT-only, with a redundant CELT frame.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 1.25 s of synthetic music, the bitrate changed from 12 to 32 kbit/s after 1 s: SILK-only, one hybrid frame and CELT-only, with a redundant CELT frame.
   - Alongside: [manifest](external-libopus-mono-mode-switches.expected.json).
 - [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.

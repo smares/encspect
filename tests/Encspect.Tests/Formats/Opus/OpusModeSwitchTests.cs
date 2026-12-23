@@ -10,7 +10,7 @@ public class OpusModeSwitchTests
     [InlineData("external-opusenc-wideband-silk-to-celt.opus", "SILK-only 84, CELT-only 47", 1)]
     [InlineData("external-opusenc-wideband-celt-to-silk.opus", "CELT-only 148, SILK-only 11", 1)]
     [InlineData("external-opusenc-hard-cbr-celt-to-silk.opus", "CELT-only 147, SILK-only 54", 0)]
-    [InlineData("external-libopus-mono-mode-switches.opus", "SILK-only 50, Hybrid 1, CELT-only 10", 1)]
+    [InlineData("external-libopus-mono-mode-switches.opus", "SILK-only 50, Hybrid 1, CELT-only 12", 1)]
     public void TheModesChangeAsTheEncoderChangedThem(string name, string runs, int redundant)
     {
         Report report = Fixtures.AnalyzeMpeg("ogg/" + name);

@@ -144,7 +144,7 @@ FIXTURES = {
     "external-opusenc-wideband-silk-to-celt": ("opusenc", 48000, 1, 2.6, ["--bitrate", "17", "--vbr", "--set-ctl-int", "4004=1103", "--serial", "1"], OPUSENC, []),
     "external-opusenc-wideband-celt-to-silk": ("opusenc", 48000, 2, 3.16, ["--bitrate", "14", "--vbr", "--set-ctl-int", "4004=1103", "--serial", "2"], OPUSENC, []),
     "external-opusenc-hard-cbr-celt-to-silk": ("opusenc", 48000, 2, 4.0, ["--bitrate", "14", "--hard-cbr", "--serial", "3"], OPUSENC, []),
-    "external-libopus-mono-mode-switches": ("libopus", 48000, 1, 1.2, ["voip", "24000", "20", "0", "auto", "auto", "alternate:12000:32000:1"], LIBOPUS_152, []),
+    "external-libopus-mono-mode-switches": ("libopus", 48000, 1, 1.25, ["voip", "24000", "20", "0", "auto", "auto", "alternate:12000:32000:1"], LIBOPUS_152, []),
 }
 
 
@@ -168,7 +168,7 @@ DESCRIPTIONS = {
     "external-opusenc-wideband-silk-to-celt": "opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, one of the frames at the change carrying a redundant CELT frame (RFC 6716, section 4.5.1).",
     "external-opusenc-wideband-celt-to-silk": "The same encoder at 14 kbit/s VBR with the same cap, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only with a redundant CELT frame at the change.",
     "external-opusenc-hard-cbr-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, on 4 s of the same speech and pink noise: CELT-only and then SILK-only without a redundant frame.",
-    "external-libopus-mono-mode-switches": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 1.2 s of synthetic music, the bitrate changed from 12 to 32 kbit/s after 1 s: SILK-only, one hybrid frame and CELT-only, with a redundant CELT frame.",
+    "external-libopus-mono-mode-switches": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 1.25 s of synthetic music, the bitrate changed from 12 to 32 kbit/s after 1 s: SILK-only, one hybrid frame and CELT-only, with a redundant CELT frame.",
     "external-libopus-mono-silk-dtx": "libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.",
     "external-libopus-ambisonics-o1": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.",
     "external-libopus-ambisonics-o1-stereo": "The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.",
