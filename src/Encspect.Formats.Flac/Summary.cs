@@ -15,7 +15,7 @@ internal static partial class Summary
     private static partial Regex LibFlacWords();
 
     // The vendor strings the other encoders of Encspect's fixtures write (docs/formats/flac.md, "Other encoders"): the name before the version, or alone.
-    [GeneratedRegex(@"^(flaco |FlacGPU )(\d+\.\d+\.\d+)$|^(Flake)(\d+\.\d+)$|^(FLACCL)$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(flaco |FlacGPU |CUETools )(\d+\.\d+\.\d+)$|^(Flake)(\d+\.\d+)$|^(FLACCL)$", RegexOptions.CultureInvariant)]
     private static partial Regex OtherVendor();
 
     // ffmpeg's ENCODER comment when its native encoder writes the audio: "Lavc61.19.101 flac".

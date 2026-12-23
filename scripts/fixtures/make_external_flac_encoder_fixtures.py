@@ -25,7 +25,7 @@ import flac_signal as sig
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "flac"
 
-WINDOWS_ONLY = ("flacout", "cuetools-2.2.6")
+WINDOWS_ONLY = ("flacout", "cuetools-2.1.6")
 
 
 def wav_of(frames, rate, channels, bits=16):
@@ -54,10 +54,10 @@ def transitions(count, rate=44100):
         yield frame
 
 
-def even_span():
+def even_span(silence=2048, even=4096, rest=2048):
     """Silence, a span of even samples (one wasted bit) and samples as they come: the input of CUETools.Flake's variable block size modes (cuetools.net issue 220)."""
-    music = list(sig.samples("music", 44100, 2, 12288, 16))
-    return [[0, 0]] * 4096 + [[v >> 1 << 1 for v in f] for f in music[:4096]] + music[4096:8192]
+    music = list(sig.samples("music", 44100, 2, even + rest, 16))
+    return [[0, 0]] * silence + [[v >> 1 << 1 for v in f] for f in music[:even]] + music[even:]
 
 
 def signal(spec):
@@ -75,7 +75,7 @@ def describe(spec):
     if kind == "transitions":
         return {"kind": kind, "rate": 44100, "channels": 2, "bits": 16, "samples": rest[0]}
     if kind == "even-span":
-        return {"kind": kind, "rate": 44100, "channels": 2, "bits": 16, "samples": 12288}
+        return {"kind": kind, "rate": 44100, "channels": 2, "bits": 16, "samples": 8192}
     rate, channels, count, *shift = rest
     return {"kind": kind, "rate": rate, "channels": channels, "bits": 16, "samples": count, **({"shift": shift[0]} if shift else {})}
 
@@ -106,8 +106,8 @@ FIXTURES = {
                          "flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder."),
     "flacout-default": ("flacout", ("transitions", 24576), [],
                         "flacout (2014) with its defaults: STREAMINFO alone with the block sizes 16 to 65,535 and no frame sizes, variable block sizes; nothing names the encoder."),
-    "cuetools-flake-vbr": ("cuetools-2.2.6", ("even-span",), ["-5", "--vbr", "4"],
-                           "CUETools.Flake of CUETools 2.2.6 with --vbr 4 on silence followed by even samples: every frame's CRC holds, the decoded audio does not match the MD5 (cuetools.net issue 220)."),
+    "cuetools-flake-vbr": ("cuetools-2.1.6", ("even-span",), ["-5", "--vbr", "4"],
+                           "CUETools.Flake of CUETools 2.1.6 with --vbr 4 (2.2.6 has the modes disabled) on silence followed by even samples: every frame's CRC holds, the decoded audio does not match the MD5 (cuetools.net issue 220)."),
 }
 
 
@@ -138,8 +138,9 @@ def encode(name, encoder, spec, arguments, work):
     if result.returncode != 0 or not out.exists() or out.stat().st_size == 0:
         raise SystemExit(f"{encoder} failed for {name}: {result.returncode} {result.stdout[-2000:]} {result.stderr[-2000:]}")
     target.write_bytes(out.read_bytes())
-    versions = {"flaccid": "flaccid at commit 777a62f with its libFLAC fork at b614eb6", "flacout": "flacout.exe of 2014", "cuetools-2.2.6": "CUETools.Flake.exe of CUETools 2.2.6"}
-    tool = versions.get(encoder, encoder.rsplit("-", 1)[0] + " " + encoder.rsplit("-", 1)[1])
+    versions = {"flaco-0.1.0": "flaco 0.1.0", "flaco-0.1.1": "flaco 0.1.1", "flake-0.11": "Flake 0.11", "flacgpu-0.2.1": "FlacGPU 0.2.1", "flaccl-1.0.0": "FLACCL 1.0.0",
+                "flaccid": "flaccid at commit 777a62f with its libFLAC fork at b614eb6", "flacout": "flacout.exe of 2014", "cuetools-2.1.6": "CUETools.Flake.exe of CUETools 2.1.6"}
+    tool = versions[encoder]
     how = "unpacked from its pinned release" if encoder in WINDOWS_ONLY else "built from its pinned sources"
     return {"tool": f"{tool} ({how} by flac_encoders_tool.py)", "arguments": arguments, "input": describe(spec)}
 
