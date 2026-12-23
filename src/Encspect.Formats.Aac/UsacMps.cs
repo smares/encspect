@@ -270,7 +270,8 @@ internal static class UsacMps
                 second[MpsRecord.Bands] = dataBands;
             }
 
-            string? error = PairData(ref bits, type, dataBands, coarse, (!(frameIndependent && i == 0)) || setIndex > 0, first, second);
+            // ISO/IEC 23003-3 Table 63: the direction across time is allowed by the index of the coded data set, not of the parameter set, so a frame coded on its own has none in its first one.
+            string? error = PairData(ref bits, type, dataBands, coarse, !frameIndependent || setIndex > 0, first, second);
             if (error is not null)
             {
                 return error;

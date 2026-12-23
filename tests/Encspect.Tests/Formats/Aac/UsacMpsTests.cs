@@ -117,6 +117,37 @@ public class UsacMpsTests
         Assert.NotNull(Run(new Writer().Put(0, 2).Put(0, 2), Config(phaseBands: MpsRecord.MaxBands + 1, phase: true), independent: true).Error);
     }
 
+    // ISO/IEC 23003-3 Table 63: allowDiffTimeBack follows the index of the coded data set. A frame coded on its own whose first parameter set sends nothing has no direction bit in the data of its
+    // second one, which is the first coded set.
+    [Fact]
+    public void TheFirstCodedDataSetOfAnIndependentFrameHasNoDifferenceAcrossTime()
+    {
+        var writer = new Writer().Put(0, 1).Put(1, 3);
+        writer.Put(0, 2).Put(3, 2);
+        writer.Put(0, 1).Put(0, 1).Put(0, 2);
+        writer.Put(0, 1).Put(0, 1);
+        int[] symbols = [1, 0, 2, 0, 1];
+        writer.Symbol(UsacMpsTableData.CldFirstBand, symbols[0]);
+        for (int i = 1; i < symbols.Length; i++)
+        {
+            writer.Symbol(UsacMpsTableData.CldOneDimensional[0], symbols[i]);
+            if (symbols[i] != 0)
+            {
+                writer.Put(0, 1);
+            }
+        }
+
+        writer.Put(0, 2).Put(0, 2);
+        writer.Put(0, 2).Put(0, 2);
+
+        (string? error, int[] record, _, int bits) = Run(writer, Config(highRate: true), independent: true);
+
+        Assert.Null(error);
+        Assert.Equal(writer.Length, bits);
+        Assert.Equal(1, record[MpsRecord.KindAt(MpsRecord.Cld) + MpsRecord.DataSets]);
+        Assert.Equal(MpsRecord.CodingFrequency, Field(record, MpsRecord.Cld, 0, MpsRecord.Coding));
+    }
+
     [Fact]
     public void PcmValuesAreStoredWithTheirQuantizationOffsetTakenOff()
     {

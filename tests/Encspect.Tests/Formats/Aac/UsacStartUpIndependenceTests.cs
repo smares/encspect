@@ -14,20 +14,26 @@ public class UsacStartUpIndependenceTests
 {
     // Files that start at a unit without a pre-roll, at a frame without lpc0: linear prediction alone and with eSBR, with chains of ACELP frames after the start.
     [Theory]
-    [InlineData("xaac-lpd-random-access", 43)]
-    [InlineData("xaac-lpd-random-access", 53)]
-    [InlineData("xaac-switched-random-access", 42)]
-    [InlineData("xaac-switched-random-access", 43)]
-    [InlineData("xaac-switched-random-access", 53)]
-    // MPEG Surround 2-1-2 on linear prediction: the upmix carries a dependent unit further (MpsUntrusted).
-    [InlineData("xaac-mps212-lpd", 43)]
-    [InlineData("xaac-mps212-lpd", 44)]
-    public void NoMeasuredSampleDependsOnTheStandInFilter(string name, int unit)
+    [InlineData("xaac-lpd-random-access", 43, 0)]
+    [InlineData("xaac-lpd-random-access", 53, 0)]
+    [InlineData("xaac-switched-random-access", 42, 0)]
+    [InlineData("xaac-switched-random-access", 43, 0)]
+    [InlineData("xaac-switched-random-access", 53, 0)]
+    // MPEG Surround 2-1-2 on linear prediction: the upmix carries a dependent unit further (MpsUntrusted). The other mean vector changes the fourth and fifth unit by less than the limit, so these
+    // rows also name the samples left out: five units of 2,048.
+    [InlineData("xaac-mps212-lpd", 43, 10240)]
+    [InlineData("xaac-mps212-lpd", 44, 10240)]
+    public void NoMeasuredSampleDependsOnTheStandInFilter(string name, int unit, long leftOut)
     {
         byte[] data = From(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name + ".m4a")), unit);
         float[] mean = (float[])typeof(UsacLpd).GetField("MeanLsf", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
         float[] stated = [.. mean];
         (Dictionary<long, float[]> blocks, List<(long First, long Length)> held) = Decode(data);
+        if (leftOut > 0)
+        {
+            Assert.Equal(leftOut, held.Sum(h => h.Length));
+        }
+
         Dictionary<long, float[]> other;
         try
         {
