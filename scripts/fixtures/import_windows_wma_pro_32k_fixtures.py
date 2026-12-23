@@ -26,7 +26,7 @@ FILES = {
     "mbands": ("pro-2ch-32000-16-mbands-32k.wma", "tones in separate bands", 6,
                "superframe headers, stereo parameters, tiles of 128 lines, the upper band, and coding-domain copies, copies with noise, noise bands and both other exponents"),
     "iclicks": ("pro-2ch-32000-16-iclicks-32k.wma", "clicks", 12, "coding-domain bands at a level of 2 dB or less, silent stretches and short tiles"),
-    "sangle": ("pro-2ch-32000-16-sangle-32k.wma", "a tone whose channels change their phase", 12, "stereo parameters that change phase and correlation from frame to frame"),
+    "sangle": ("pro-2ch-32000-16-sangle-32k.wma", "a tone whose channels change their phase", 10, "stereo parameters that change phase and correlation from frame to frame"),
 }
 
 
