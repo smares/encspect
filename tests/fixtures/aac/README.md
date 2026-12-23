@@ -4,17 +4,17 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 131.
-- With a manifest: 131, of which without a description: 0.
+- Fixtures: 141.
+- With a manifest: 141, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (131)
+## Written by an encoder (141)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -268,6 +268,36 @@ Back to the [index of the folders](../README.md).
 - [`mp4box-mux.m4a`](mp4box-mux.m4a): MP4; encoder: `MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out}`.
   - MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
+- [`windows-he-adts-sinkwriter-st44.aac`](windows-he-adts-sinkwriter-st44.aac): AAC; encoder: `aac-fixtures windows-he-adts-sinkwriter-st44`.
+  - HE-AAC, stereo 44.1 kHz (48 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz where the core runs at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-adts-sinkwriter-st44.expected.json), [report](windows-he-adts-sinkwriter-st44.report.json), [decode golden](windows-he-adts-sinkwriter-st44.decode.json), [provenance](windows-he-adts-sinkwriter-st44.provenance.json).
+- [`windows-he-m4a-cbr-eight44.m4a`](windows-he-m4a-cbr-eight44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-eight44`.
+  - HE-AAC, 7.1 at 44.1 kHz (channel configuration 7), constant bitrate (64 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-eight44.expected.json), [report](windows-he-m4a-cbr-eight44.report.json), [decode golden](windows-he-m4a-cbr-eight44.decode.json), [provenance](windows-he-m4a-cbr-eight44.provenance.json).
+- [`windows-he-m4a-cbr-six44.m4a`](windows-he-m4a-cbr-six44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-six44`.
+  - HE-AAC, 5.1 at 44.1 kHz, constant bitrate (128 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-six44.expected.json), [report](windows-he-m4a-cbr-six44.report.json), [decode golden](windows-he-m4a-cbr-six44.decode.json), [provenance](windows-he-m4a-cbr-six44.provenance.json).
+- [`windows-he-m4a-cbr-st44.m4a`](windows-he-m4a-cbr-st44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-st44`.
+  - HE-AAC, stereo 44.1 kHz, constant bitrate (the offered type of 64 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-st44.expected.json), [report](windows-he-m4a-cbr-st44.report.json), [decode golden](windows-he-m4a-cbr-st44.decode.json), [provenance](windows-he-m4a-cbr-st44.provenance.json).
+- [`windows-he-m4a-vbr-st44.m4a`](windows-he-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-vbr-st44`.
+  - HE-AAC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-vbr-st44.expected.json), [report](windows-he-m4a-vbr-st44.report.json), [decode golden](windows-he-m4a-vbr-st44.decode.json), [provenance](windows-he-m4a-vbr-st44.provenance.json).
+- [`windows-hev2-adts-sinkwriter-st44.aac`](windows-hev2-adts-sinkwriter-st44.aac): AAC; encoder: `aac-fixtures windows-hev2-adts-sinkwriter-st44`.
+  - HE-AAC v2, stereo 44.1 kHz (24 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz and channel configuration 2 where the core is mono at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-adts-sinkwriter-st44.expected.json), [report](windows-hev2-adts-sinkwriter-st44.report.json), [decode golden](windows-hev2-adts-sinkwriter-st44.decode.json), [provenance](windows-hev2-adts-sinkwriter-st44.provenance.json).
+- [`windows-hev2-m4a-cbr-st44.m4a`](windows-hev2-m4a-cbr-st44.m4a): MP4; encoder: `aac-fixtures windows-hev2-m4a-cbr-st44`.
+  - HE-AAC v2, stereo 44.1 kHz, constant bitrate (24 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-m4a-cbr-st44.expected.json), [report](windows-hev2-m4a-cbr-st44.report.json), [decode golden](windows-hev2-m4a-cbr-st44.decode.json), [provenance](windows-hev2-m4a-cbr-st44.provenance.json).
+- [`windows-hev2-m4a-vbr-st44.m4a`](windows-hev2-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-hev2-m4a-vbr-st44`.
+  - HE-AAC v2, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-m4a-vbr-st44.expected.json), [report](windows-hev2-m4a-vbr-st44.report.json), [decode golden](windows-hev2-m4a-vbr-st44.decode.json), [provenance](windows-hev2-m4a-vbr-st44.provenance.json).
+- [`windows-lc-adts-vbr-st44.aac`](windows-lc-adts-vbr-st44.aac): AAC; encoder: `aac-fixtures windows-lc-adts-vbr-st44`.
+  - AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), ADTS from the encoder transform by itself; every header states a buffer fullness of 0x7FF. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-lc-adts-vbr-st44.expected.json), [report](windows-lc-adts-vbr-st44.report.json), [decode golden](windows-lc-adts-vbr-st44.decode.json), [provenance](windows-lc-adts-vbr-st44.provenance.json).
+- [`windows-lc-m4a-vbr-st44.m4a`](windows-lc-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-lc-m4a-vbr-st44`.
+  - AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-lc-m4a-vbr-st44.expected.json), [report](windows-lc-m4a-vbr-st44.report.json), [decode golden](windows-lc-m4a-vbr-st44.decode.json), [provenance](windows-lc-m4a-vbr-st44.provenance.json).
 - [`xaac-drc-mono.m4a`](xaac-drc-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
   - Alongside: [manifest](xaac-drc-mono.expected.json), [report](xaac-drc-mono.report.json), [decode golden](xaac-drc-mono.decode.json).

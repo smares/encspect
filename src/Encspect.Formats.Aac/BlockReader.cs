@@ -708,6 +708,9 @@ internal sealed partial class BlockReader
         }
     }
 
+    // ER AAC LD predicts from a half window further back than the coded lag (ISO/IEC 14496-3 4.6.7.3: x_rec(i - M - ltp_lag), M = N/2 for ER AAC LD, else 0).
+    private int AppliedLag(Ics ics) => ics.LtpLag + (_setup.ObjectType == 23 ? _setup.LongLines : 0);
+
     // A predictor reset group is used in a frame when a band that uses prediction holds one of its lines (Table 63: line k is in group k mod 30 + 1); it must be reset within 240 frames in
     // which it is used (13818-7 13.3.3), and an eight-short block resets every group. The reset follows the frame's processing.
     private void TrackPredictorGroups(Ics ics, int stream)
@@ -848,6 +851,11 @@ internal sealed partial class BlockReader
             tally.LongTermPrediction++;
             tally.LongTermPredictionBands += System.Numerics.BitOperations.PopCount(ics.LtpUsed);
             tally.LongTermPredictionBandsAvailable += Math.Min(ics.MaxSfb, 40);
+            if (!ics.LagLost)
+            {
+                tally.LtpLagMin = Math.Min(tally.LtpLagMin, AppliedLag(ics));
+                tally.LtpLagMax = Math.Max(tally.LtpLagMax, AppliedLag(ics));
+            }
         }
 
         if (_groupActivity is not null && stream < BlockRecord.MaxSlots)
@@ -856,7 +864,8 @@ internal sealed partial class BlockReader
         }
 
         _recorder?.Prediction(ics.Predictor, ics.Ltp, predictionUsed, predictionAvailable,
-            ics.Ltp ? System.Numerics.BitOperations.PopCount(ics.LtpUsed) : 0, ics.Ltp ? Math.Min(ics.MaxSfb, 40) : 0);
+            ics.Ltp ? System.Numerics.BitOperations.PopCount(ics.LtpUsed) : 0, ics.Ltp ? Math.Min(ics.MaxSfb, 40) : 0,
+            ics.Ltp && !ics.LagLost ? AppliedLag(ics) : -1);
         if (ics.WindowSequence == 2)
         {
             tally.MaxSfbShort[ics.MaxSfb]++;

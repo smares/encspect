@@ -104,7 +104,7 @@ internal readonly record struct FrameHeader
     private static readonly int[] FixedRates = [0, 88200, 176400, 192000, 8000, 16000, 22050, 24000, 32000, 44100, 48000, 96000];
 
     // Reads the header at the start of data. On Crc8 the header is complete and the fields are those it states.
-    public static HeaderFault TryRead(ReadOnlySpan<byte> data, out FrameHeader header)
+    public static HeaderFault TryRead(ReadOnlySpan<byte> data, out FrameHeader header, bool isWideNumberAllowed = false)
     {
         header = default;
         if ((data.Length >= 1 && data[0] != 0xFF) || (data.Length >= 2 && !HasSync(data)))
@@ -148,7 +148,7 @@ internal readonly record struct FrameHeader
         }
 
         int at = 4;
-        HeaderFault fault = ReadNumber(data, isVariable, ref at, out long number, out int numberLength);
+        HeaderFault fault = ReadNumber(data, isVariable || isWideNumberAllowed, ref at, out long number, out int numberLength);
         if (fault != HeaderFault.None)
         {
             return fault;
@@ -239,7 +239,7 @@ internal readonly record struct FrameHeader
     }
 
     // The number is coded as UTF-8 is, extended to seven bytes for 36 bits (RFC 9639, section 9.1.5), in its shortest form.
-    private static HeaderFault ReadNumber(ReadOnlySpan<byte> data, bool isVariable, ref int at, out long number, out int length)
+    private static HeaderFault ReadNumber(ReadOnlySpan<byte> data, bool isWide, ref int at, out long number, out int length)
     {
         number = 0;
         length = 0;
@@ -311,7 +311,7 @@ internal readonly record struct FrameHeader
             return HeaderFault.Number;
         }
 
-        if (!isVariable && number > int.MaxValue)
+        if (!isWide && number > int.MaxValue)
         {
             return HeaderFault.Number;
         }

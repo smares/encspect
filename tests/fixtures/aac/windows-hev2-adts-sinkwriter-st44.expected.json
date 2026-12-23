@@ -1,0 +1,215 @@
+{
+ "description": "HE-AAC v2, stereo 44.1 kHz (24 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz and channel configuration 2 where the core is mono at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-hev2-adts-sinkwriter-st44"
+  ]
+ },
+ "length": 4761,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": false,
+   "lost_samples": 27648,
+   "samples": 32768
+  }
+ ],
+ "units": [
+  [
+   0,
+   190
+  ],
+  [
+   190,
+   187
+  ],
+  [
+   377,
+   224
+  ],
+  [
+   601,
+   201
+  ],
+  [
+   802,
+   174
+  ],
+  [
+   976,
+   142
+  ],
+  [
+   1118,
+   157
+  ],
+  [
+   1275,
+   191
+  ],
+  [
+   1466,
+   168
+  ],
+  [
+   1634,
+   171
+  ],
+  [
+   1805,
+   171
+  ],
+  [
+   1976,
+   153
+  ],
+  [
+   2129,
+   157
+  ],
+  [
+   2286,
+   155
+  ],
+  [
+   2441,
+   156
+  ],
+  [
+   2597,
+   164
+  ],
+  [
+   2761,
+   125
+  ],
+  [
+   2886,
+   51
+  ],
+  [
+   2937,
+   26
+  ],
+  [
+   2963,
+   21
+  ],
+  [
+   2984,
+   145
+  ],
+  [
+   3129,
+   197
+  ],
+  [
+   3326,
+   186
+  ],
+  [
+   3512,
+   174
+  ],
+  [
+   3686,
+   165
+  ],
+  [
+   3851,
+   159
+  ],
+  [
+   4010,
+   135
+  ],
+  [
+   4145,
+   147
+  ],
+  [
+   4292,
+   134
+  ],
+  [
+   4426,
+   156
+  ],
+  [
+   4582,
+   153
+  ],
+  [
+   4735,
+   26
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.header-rate-not-core",
+   "read to their end at 22050 Hz"
+  ],
+  [
+   "aac.block-trailing-bytes",
+   ""
+  ],
+  [
+   "aac.codebook-reserved",
+   ""
+  ],
+  [
+   "aac.element-past-end",
+   ""
+  ],
+  [
+   "aac.elements-mismatch",
+   ""
+  ],
+  [
+   "aac.ics-reserved-bit",
+   ""
+  ],
+  [
+   "aac.max-sfb-too-large",
+   ""
+  ],
+  [
+   "aac.prediction-not-allowed",
+   ""
+  ],
+  [
+   "aac.sbr-before-header",
+   ""
+  ],
+  [
+   "aac.section-overrun",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": false,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "faad": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+   "faad_trace": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+   "mediainfo": "MediaInfo reads the headers, which state the output rate."
+  }
+ },
+ "golden_hides": [
+  "frames",
+  "side-info"
+ ]
+}

@@ -181,6 +181,9 @@ internal sealed class Records
 
     public int StreamBits { get; set; }
 
+    // Variable block sizes in headers that say fixed, as written before July 2007 (RFC 9639, Appendix B.1): the coded numbers count samples.
+    public bool IsNumberedBySample { get; set; }
+
     // The sample rate of the frame, which its header states or STREAMINFO does.
     public int RateOf(in Entry e) => e.RateCode switch
     {

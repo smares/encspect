@@ -1,0 +1,29 @@
+{
+ "description": "A file of Windows' AAC encoder, written by the windows-aac-fixtures workflow with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "tool": "Microsoft AAC Audio Encoder (mfAACEnc.dll)",
+  "version": "6.2.26100.7309",
+  "settings": {
+   "route": "Sink Writer, MPEG-4 container",
+   "profileLevelIndication": "0x52",
+   "sampleRate": 44100,
+   "channels": 8,
+   "bytesPerSecondOfTheOfferedType": 8000,
+   "variableBitrateSwitch": false
+  }
+ },
+ "runner": {
+  "image": "win25-vs2026",
+  "imageVersion": "20261213.340.1",
+  "windowsBuild": "26100.34034"
+ },
+ "input": {
+  "signal": "make_signals.py of the tool: 0.4 s tones, 0.4 s clicks, 0.2 s silence, 0.4 s noise (wma_signals.py), 16-bit, 8 channels",
+  "sha256": "d79563a977cef66f06af8de2bf23188eff323e1f247c9a2e343a89b9dca94a34"
+ },
+ "file": {
+  "bytes": 13640,
+  "sha256": "d313e08aa66118fc6a1cd3fc179d749b296b8b62cd0bde43cb54704a9bcd79a2"
+ },
+ "reproducible": false
+}

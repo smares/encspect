@@ -1,32 +1,49 @@
 {
  "goldens": [
-  "tests/fixtures/ogg/bad-crc.decode.json",
-  "tests/fixtures/ogg/continuation-errors.decode.json",
-  "tests/fixtures/ogg/damaged-units/external-libopus-stereo-hybrid-20ms-repaged-page-crc-changed.decode.json",
-  "tests/fixtures/ogg/damaged-units/external-oggenc-q10-page-crc-changed.decode.json",
-  "tests/fixtures/ogg/damaged-units/external-speexenc-wb-repaged-page-crc-changed.decode.json",
-  "tests/fixtures/ogg/eos-inside-packet.decode.json",
-  "tests/fixtures/ogg/frames-corrupt.decode.json",
-  "tests/fixtures/ogg/huge-lacing.decode.json",
-  "tests/fixtures/ogg/opus-cut-last-packet.decode.json",
-  "tests/fixtures/ogg/opus-packets-corrupt.decode.json",
-  "tests/fixtures/ogg/opus-toc-configs.decode.json",
-  "tests/fixtures/ogg/sequence-gap.decode.json",
-  "tests/fixtures/ogg/speex-wideband-layer-skip.decode.json",
-  "tests/fixtures/ogg/truncated-page-empty-packet.decode.json",
-  "tests/fixtures/ogg/truncated-page.decode.json",
-  "tests/fixtures/ogg/vorbis-cut-last-packet.decode.json",
-  "tests/fixtures/ogg/vorbis-end-page-repeated.decode.json"
+  "tests/fixtures/ogg/external-libopus-ambisonics-o1-stereo.report.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o1.report.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o2-stereo.report.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o2.report.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o3-stereo.report.json",
+  "tests/fixtures/ogg/external-libopus-ambisonics-o3.report.json",
+  "tests/fixtures/ogg/external-libopus-mono-mode-switches.report.json",
+  "tests/fixtures/ogg/external-libopus-mono-silk-60ms-fec.report.json",
+  "tests/fixtures/ogg/external-libopus-mono-silk-dtx.report.json",
+  "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.report.json",
+  "tests/fixtures/ogg/external-libopus-stereo-silk-20ms-fec.report.json",
+  "tests/fixtures/ogg/external-libopus-stereo-silk-40ms-fec.report.json",
+  "tests/fixtures/ogg/external-libopus-stereo-silk-60ms-fec.report.json",
+  "tests/fixtures/ogg/external-opusenc-bandlimited-speech-24-4-hard-cbr.report.json",
+  "tests/fixtures/ogg/external-opusenc-hard-cbr-celt-to-silk.report.json",
+  "tests/fixtures/ogg/external-opusenc-speech.report.json",
+  "tests/fixtures/ogg/external-opusenc-varied-24-4-hard-cbr.report.json",
+  "tests/fixtures/ogg/external-opusenc-wideband-celt-to-silk.report.json",
+  "tests/fixtures/ogg/external-opusenc-wideband-silk-to-celt.report.json",
+  "tests/fixtures/ogg/hydrogenaudio/07_channels-7_1.report.json"
  ],
- "changed": [
+ "added": [
   {
-   "scope": "decode",
-   "fields": [
-    "lostSamples",
-    "withheldSamples",
-    "withheldReasons",
-    "gaps"
-   ]
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Ogg",
+    "Logical Stream",
+    "Statistics"
+   ],
+   "name": "Longest Pitch"
   }
  ]
 }

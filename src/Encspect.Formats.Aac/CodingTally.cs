@@ -50,6 +50,11 @@ internal sealed class CodingTally
 
     public long LongTermPredictionBandsAvailable { get; set; }
 
+    // The lags of long-term prediction that are known (a lag that ER AAC LD repeats from a lost block is not).
+    public int LtpLagMin { get; set; } = int.MaxValue;
+
+    public int LtpLagMax { get; set; } = -1;
+
     // Scalefactor bands coded (window groups times max_sfb), per codebook.
     public long[] Codebooks { get; } = new long[32];
 

@@ -2335,6 +2335,36 @@
             ]
           },
           {
+            "name": "Escaped Partitions",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escaped Partitions",
+            "declaredRange": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "x": [
+              42,
+              214,
+              714,
+              1609,
+              1716,
+              8122,
+              8712,
+              8756
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
             "name": "Block Size",
             "unit": "samples",
             "axis": "frameOffset",

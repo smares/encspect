@@ -1,0 +1,420 @@
+{
+ "length": 64301,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 21,
+   "type": "VORBIS_COMMENT",
+   "is_last": false,
+   "body_length": 17
+  },
+  {
+   "offset": 63,
+   "length": 4100,
+   "type": "PADDING",
+   "is_last": true,
+   "body_length": 4096
+  }
+ ],
+ "frames": [
+  {
+   "offset": 4163,
+   "length": 4309,
+   "variable": false,
+   "block_size": 3456,
+   "sample_rate": 44100,
+   "channel_code": 10,
+   "bits": 16,
+   "number": 0,
+   "crc8": "0d",
+   "status": [],
+   "crc16": "ef55",
+   "subframes": [
+    [
+     "lpc",
+     7,
+     0,
+     4
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 8472,
+   "length": 4309,
+   "variable": false,
+   "block_size": 3456,
+   "sample_rate": 44100,
+   "channel_code": 10,
+   "bits": 16,
+   "number": 0,
+   "crc8": "0d",
+   "status": [],
+   "crc16": "ef55",
+   "subframes": [
+    [
+     "lpc",
+     7,
+     0,
+     4
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 12781,
+   "length": 1519,
+   "variable": false,
+   "block_size": 576,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 3456,
+   "crc8": "35",
+   "status": [],
+   "crc16": "1ff9",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     5
+    ],
+    [
+     "lpc",
+     7,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 14300,
+   "length": 2328,
+   "variable": false,
+   "block_size": 576,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 4032,
+   "crc8": "93",
+   "status": [],
+   "crc16": "fa7d",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 16628,
+   "length": 17700,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 4608,
+   "crc8": "1c",
+   "status": [],
+   "crc16": "e017",
+   "subframes": [
+    [
+     "lpc",
+     1,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     1,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 34328,
+   "length": 1255,
+   "variable": false,
+   "block_size": 576,
+   "sample_rate": 44100,
+   "channel_code": 9,
+   "bits": 16,
+   "number": 9216,
+   "crc8": "a7",
+   "status": [],
+   "crc16": "410e",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     5
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 35583,
+   "length": 4297,
+   "variable": false,
+   "block_size": 4032,
+   "sample_rate": 44100,
+   "channel_code": 10,
+   "bits": 16,
+   "number": 9792,
+   "crc8": "c4",
+   "status": [],
+   "crc16": "7b91",
+   "subframes": [
+    [
+     "lpc",
+     6,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     6,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 39880,
+   "length": 4712,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 44100,
+   "channel_code": 10,
+   "bits": 16,
+   "number": 13824,
+   "crc8": "f6",
+   "status": [],
+   "crc16": "f64d",
+   "subframes": [
+    [
+     "lpc",
+     7,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     7,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 44592,
+   "length": 13578,
+   "variable": false,
+   "block_size": 4608,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 18432,
+   "crc8": "8f",
+   "status": [],
+   "crc16": "1b12",
+   "subframes": [
+    [
+     "lpc",
+     8,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     8,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 58170,
+   "length": 6131,
+   "variable": false,
+   "block_size": 1536,
+   "sample_rate": 44100,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 23040,
+   "crc8": "5e",
+   "status": [],
+   "crc16": "0668",
+   "subframes": [
+    [
+     "lpc",
+     1,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     1,
+     0,
+     0
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 0,
+  "max_block": 4608,
+  "min_frame": 0,
+  "max_frame": 19024,
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "total": 24576,
+  "md5": "36c8f0e050eeeab8f14d9bcf9d5e6be0"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 28032,
+   "duration": 0.6356462585034014,
+   "bits_per_sample": 16,
+   "average_bitrate": 756.873801369863,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "code": "flac.sample-number-discontinuity"
+  },
+  {
+   "code": "flac.unmarked-variable-block-size"
+  },
+  {
+   "code": "flac.total-samples-mismatch"
+  },
+  {
+   "code": "flac.streaminfo-invalid"
+  }
+ ],
+ "decoded_samples": 28032,
+ "decoded_pcm_md5": "6f11493f61e6db85147664eb49385745",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 10,
+     "checked": 10,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": false,
+     "stored": 10,
+     "checked": 10,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": null,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 10,
+     "checked": 10,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": false,
+     "stored": 10,
+     "checked": 10,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 64301
+  }
+ ],
+ "description": "Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with the first frame twice: the numbers are still read as sample numbers.",
+ "crosscheck": {
+  "flac_test": false,
+  "decodes": true,
+  "ffmpeg": false
+ },
+ "golden_hides": [
+  "frames"
+ ]
+}

@@ -346,8 +346,9 @@ internal sealed class BlockLog
     // The findings of what the stream's blocks hold as a whole: SBR and PS that the configuration
     // does not signal, or signals absent. node is the configuration's node, or the stream's; where
     // names the configuration ("The AudioSpecificConfig", "ADTS"). Implicit SBR and PS rest on the
-    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload.
-    public void ReportSignaling(AacConfig config, Node node, string where)
+    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload. isRateContradicted leaves out what would name the rate or explain the codec from blocks read
+    // at a rate they contradict.
+    public void ReportSignaling(AacConfig config, Node node, string where, bool isRateContradicted = false)
     {
         CodingTally tally = Tally;
         if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
@@ -405,6 +406,12 @@ internal sealed class BlockLog
         {
             findings.AddNow(Severity.Warning, "aac.ps-signaled-absent",
                 $"{where} signals PS absent, but {tally.PsBlocks} of {tally.Blocks} raw data blocks carry the parametric stereo extension; ffmpeg's decoder warns and ignores it, as the report does.", node);
+        }
+
+        // Where the header's rate contradicts the blocks (aac.header-rate-not-core) the figures these rest on are not the audio's.
+        if (isRateContradicted)
+        {
+            return;
         }
 
         string units = $"{tally.SbrEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks";

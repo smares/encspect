@@ -39,6 +39,7 @@ internal static partial class CodingStatistics
         Node? predictionBandsNode = null;
         Node? ltpNode = null;
         Node? ltpBandsNode = null;
+        Node? ltpPitchNode = null;
         Node? pulseNode = null;
         Node? sbrNode = null;
         Node? psNode = null;
@@ -188,6 +189,12 @@ internal static partial class CodingStatistics
                 {
                     ltpBandsNode = ltpNode.Add(cover("Long-Term Prediction Bands", Percent(tally.LongTermPredictionBands, tally.LongTermPredictionBandsAvailable), Explain.StatLtpBands, Topics.LongTermPrediction));
                 }
+            }
+
+            if (tally.LtpLagMax >= 0)
+            {
+                statistics.Add(cover("Shortest Pitch", NodeValue.Integer(tally.LtpLagMin, "samples"), Explain.StatShortestLtpPitch, Topics.LongTermPrediction));
+                ltpPitchNode = statistics.Add(cover("Longest Pitch", NodeValue.Integer(tally.LtpLagMax, "samples"), Explain.StatLongestLtpPitch, Topics.LongTermPrediction));
             }
 
             Node codebooks = statistics.Add(cover("Codebooks", NodeValue.Integer(tally.Bands, "bands", "band"), Explain.StatCodebooks, Topics.Codebooks));
@@ -345,6 +352,7 @@ internal static partial class CodingStatistics
             PredictionBands = predictionBandsNode,
             LongTermPrediction = ltpNode,
             LongTermPredictionBands = ltpBandsNode,
+            LtpPitchLag = ltpPitchNode,
             Pulses = pulseNode,
             Sbr = sbrNode,
             ParametricStereo = psNode,

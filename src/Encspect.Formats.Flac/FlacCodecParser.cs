@@ -47,6 +47,42 @@ public sealed class FlacCodecParser : ICodecParser
         reader.Finish();
     }
 
+    private struct GranuleTally
+    {
+        private long? _base;
+
+        public long Mismatches { get; private set; }
+
+        public Node? First { get; private set; }
+
+        public long FirstGranule { get; private set; }
+
+        public long FirstCounted { get; private set; }
+
+        // counted: the samples of the stream up to the end of the packet's frame.
+        public void Check(MappedBytes packet, long counted, State s)
+        {
+            if (packet.EndPosition is not { } granule)
+            {
+                return;
+            }
+
+            // RFC 9639, section 10.1: the first audio page of a stream that is joined mid-way may state more than the samples counted;
+            // that excess is the base the other pages count from.
+            _base ??= Math.Max(0, granule - counted);
+            if (granule - _base != counted)
+            {
+                Mismatches++;
+                if (First is null)
+                {
+                    First = packet.EndPositionField ?? s.Stream;
+                    FirstGranule = granule;
+                    FirstCounted = counted;
+                }
+            }
+        }
+    }
+
     private sealed class PacketReader(State s, bool isMapped)
     {
         private readonly SubframeFacts[] _facts = new SubframeFacts[8];
@@ -62,11 +98,11 @@ public sealed class FlacCodecParser : ICodecParser
         private long _moreEnd;
         private int _more;
         private Node? _further;
-        private long? _granuleBase;
-        private long _granuleMismatches;
-        private Node? _firstMismatch;
-        private long _firstMismatchGranule;
-        private long _firstMismatchCounted;
+        // The page granule positions against the frames' positions. While what the frame numbers count is open (State.IsNumberingOpen), the pages are checked
+        // under both readings, sample numbers in _granules and frame numbers in _asFrames, and the settled one is kept: two tallies, whatever the stream's length.
+        private GranuleTally _granules;
+        private GranuleTally _asFrames;
+        private bool _isGranuleReadingOpen;
         private long _start = -1;
         private long _end;
 
@@ -107,6 +143,8 @@ public sealed class FlacCodecParser : ICodecParser
         public void Finish()
         {
             AddFurther();
+            s.FinishNumbering();
+            SettleGranules();
             if (_inHeaders && _blocks > 0 && !_isBroken)
             {
                 s.Findings.Add(Severity.Warning, "flac.metadata-no-last-block", s.Stream, _ => "The stream's header packets end without a metadata block that has the last-block flag.");
@@ -120,11 +158,11 @@ public sealed class FlacCodecParser : ICodecParser
                     $"The mapping header says {Counts.Of(expected, "header packet", "header packets")} follow the first, but {found} hold metadata blocks.");
             }
 
-            if (_granuleMismatches > 0 && _firstMismatch is { } at)
+            if (_granules.Mismatches > 0 && _granules.First is { } at)
             {
-                long mismatches = _granuleMismatches;
-                long granule = _firstMismatchGranule;
-                long counted = _firstMismatchCounted;
+                long mismatches = _granules.Mismatches;
+                long granule = _granules.FirstGranule;
+                long counted = _granules.FirstCounted;
                 s.Findings.Add(Severity.Warning, "flac.ogg-granule-mismatch", at, _ =>
                     $"A page's granule position is {granule}, but the frames up to its last packet hold {Counts.Of(counted, "sample", "samples")}{(mismatches > 1 ? $"; {mismatches - 1} more pages differ" : string.Empty)}.");
             }
@@ -277,7 +315,7 @@ public sealed class FlacCodecParser : ICodecParser
         private void Frame(MappedBytes packet)
         {
             ReadOnlySpan<byte> data = packet.Span;
-            HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header);
+            HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header, FrameScanner.MayCountSamples(s.Info));
             if (fault is not (HeaderFault.None or HeaderFault.Crc8))
             {
                 Invalid(packet, "does not start with a frame header");
@@ -314,23 +352,27 @@ public sealed class FlacCodecParser : ICodecParser
             }
 
             s.AddFrame(bytes, header, walk, _facts, status, _logs, packet.FollowsGap, packet.FailsChecksum);
-            if (packet.EndPosition is { } stated)
+            if (s.IsNumberingOpen)
             {
-                // RFC 9639, section 10.1: the first audio page of a stream that is joined mid-way may state more than the samples counted;
-                // that excess is the base the other pages count from.
-                _granuleBase ??= Math.Max(0, stated - s.NextSample);
+                _isGranuleReadingOpen = true;
+                _granules.Check(packet, header.Number + header.BlockSize, s);
+                _asFrames.Check(packet, (header.IsVariable ? header.Number : header.Number * s.FixedBlockSize) + header.BlockSize, s);
+            }
+            else
+            {
+                SettleGranules();
+                _granules.Check(packet, s.NextSample, s);
+            }
+        }
+
+        private void SettleGranules()
+        {
+            if (_isGranuleReadingOpen && !s.Records.IsNumberedBySample)
+            {
+                _granules = _asFrames;
             }
 
-            if (packet.EndPosition is { } granule && granule - (_granuleBase ?? 0) != s.NextSample)
-            {
-                _granuleMismatches++;
-                if (_firstMismatch is null)
-                {
-                    _firstMismatch = packet.EndPositionField ?? s.Stream;
-                    _firstMismatchGranule = granule;
-                    _firstMismatchCounted = s.NextSample;
-                }
-            }
+            _isGranuleReadingOpen = false;
         }
 
         private void Invalid(MappedBytes packet, string reason)
