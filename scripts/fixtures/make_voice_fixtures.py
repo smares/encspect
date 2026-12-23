@@ -588,7 +588,8 @@ def cache_overflow():
 fixture("voice-cache-overflow", "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: Microsoft's decoder and the analyzer keep the whole end, FFmpeg copies none of the bits that do not fit and reads what its buffer held before.",
         cache_overflow,
         [finding("wma.voice-superframe-padding", "ignores them")],
-        {"ffprobe": True, "decode": "errors", "messages": ["WMAPro-in-WMAVoice"], "ffmpeg": {"samples": 5280, "superframes": 11}})
+        # The analyzer keeps the whole ends and reads all 20 superframes, which FFmpeg's 256 bytes lose.
+        {"ffprobe": True, "decode": "errors", "messages": ["WMAPro-in-WMAVoice"], "ffmpeg": {"samples": 5280, "superframes": 11}, "analyzer": {"samples": 9600, "superframes": 20}})
 
 
 def main():

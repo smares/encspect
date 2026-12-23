@@ -17,6 +17,8 @@ import subprocess
 import sys
 import tempfile
 
+from import_windows_wma_fixtures import stream_format
+
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT.parents[1] / "tests" / "fixtures" / "asf"
 RUN = 51221369025
@@ -58,6 +60,8 @@ def main():
                         "format_tag": f["Tag"], "mode": "cbr"},
             "input": {"signal": record["Kind"], "channels": f["Channels"], "rate": f["Rate"], "bits": f["Bits"], "seconds": int(f["Seconds"]) if f["Seconds"] == int(f["Seconds"]) else f["Seconds"],
                       "generator": "wma_signals.py", "pcm_sha256": pcm_hash(record["Kind"], f, f["Seconds"])},
+            # What the file's own header states, as the run's writer wrote it.
+            "actual": dict(zip(("format_tag", "channels", "rate", "bytes_per_second", "bits"), stream_format(data))),
             "run": RUN,
             "runner": RUNNER,
             "bytes": len(data),

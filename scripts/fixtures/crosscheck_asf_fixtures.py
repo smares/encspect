@@ -162,6 +162,15 @@ MICROSOFT_STANDARD_SAMPLES = {
     "external-windows-wma92-cbr-stereo-44k-128-cut-30": 60160, "external-windows-wma92-cbr-stereo-44k-128-cut-36": 72448,
     "external-remux-ffmpeg-wma92-cbr-stereo-22k-32": 66816,
     "external-windows-wma92-cbr-stereo-44k-128-complexity0": 90112, "external-windows-wma92-cbr-stereo-44k-128-complexity50": 90112,
+    # windows-wma-decode.yml run 51256457114.
+    "external-windows-wma92-cbr-mono-22k-20-clicks": 66816, "external-windows-wma92-cbr-mono-22k-16-av-tones": 66816,
+}
+
+# The Voice files of Microsoft's writer whose counts differ from FFmpeg's (docs/development.md, "Where our samples differ from Microsoft's"): the analyzer's samples and superframes, then
+# FFmpeg's samples and frames. An entry that no longer matches, equal counts among them, fails.
+VOICE_COUNT_DIFFERENCES = {
+    # FFmpeg's decoder keeps 256 bytes of a packet's end and loses the superframes of longer ones; Microsoft's decoder outputs 33,075 samples (run 51256457114).
+    "external-windows-wmavoice-cbr-mono-11k-10-noise": ((33075, 69), (29760, 62)),
 }
 
 
@@ -612,9 +621,16 @@ def check_windows(name, provenance, path, problems):
         if code != 0 or errors:
             problems.append(f"ffmpeg decoding: {errors or code}")
         elif stream["codec_name"] == "wmavoice":
-            if analyzer_samples(path) != len(pcm) // 2:
-                problems.append(f"the analyzer's golden report has {analyzer_samples(path)} samples, ffmpeg decodes {len(pcm) // 2}")
-            check_voice_frames(path, problems)
+            listed = VOICE_COUNT_DIFFERENCES.get(name)
+            if listed is None:
+                if analyzer_samples(path) != len(pcm) // 2:
+                    problems.append(f"the analyzer's golden report has {analyzer_samples(path)} samples, ffmpeg decodes {len(pcm) // 2}")
+                check_voice_frames(path, problems)
+            else:
+                (samples, superframes), (ffmpeg_samples, ffmpeg_frames) = listed
+                if (analyzer_samples(path), len(pcm) // 2) != (samples, ffmpeg_samples):
+                    problems.append(f"the analyzer's golden report has {analyzer_samples(path)} samples and ffmpeg decodes {len(pcm) // 2}, the listed difference is {samples} and {ffmpeg_samples}")
+                check_voice_frames(path, problems, ffmpeg_frames, superframes)
     if stream["codec_name"] in ("wmapro", "wmalossless"):
         check_wma_frames(path, {"wmapro": "Windows Media Audio Professional", "wmalossless": "Windows Media Audio Lossless"}[stream["codec_name"]], problems)
     check_mediainfo(name, path, stream, problems, golden_report(path))
