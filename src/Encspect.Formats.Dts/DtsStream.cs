@@ -362,11 +362,23 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         foreach (((int Substream, int Asset) id, Node node) in _assetDialnormNodes)
         {
-            levels.Add(Level(_assetDialnorms[id], "nuDialNormCode", "DTS extension substream", node, Explain.StatedAssetDialnorm));
+            // Several assets are told apart by their carrier, numbered as the tree numbers them.
+            string carrier = _assetDialnorms.Count == 1 ? "DTS extension substream" : $"DTS extension substream {id.Substream}, asset {id.Asset + 1}";
+            levels.Add(Level(_assetDialnorms[id], "nuDialNormCode", carrier, node, Explain.StatedAssetDialnorm));
         }
 
         static StatedLevel Level(List<int> gains, string field, string carrier, Node node, string description) =>
-            new(StatedQuantity.Gain, 100 * gains.Min(), 100 * gains.Max(), "dB", null, null, field, carrier, node, description);
+            new()
+            {
+                Quantity = StatedQuantity.Gain,
+                Lowest = 100 * gains.Min(),
+                Highest = 100 * gains.Max(),
+                Unit = "dB",
+                Field = field,
+                Carrier = carrier,
+                Source = node,
+                Description = description,
+            };
     }
 
     public Node Statistics(Func<string, NodeValue?, NodeKind, string, string?, Node> cover, out Node bitrate)
@@ -441,7 +453,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         _assetDialnormNodes.Clear();
         foreach (((int Substream, int Asset) id, List<int> gains) in _assetDialnorms)
         {
-            string name = _assetDialnorms.Count == 1 ? "Asset Dialogue Normalization" : $"Asset Dialogue Normalization (substream {id.Substream}, asset {id.Asset})";
+            string name = _assetDialnorms.Count == 1 ? "Asset Dialogue Normalization" : $"Asset Dialogue Normalization (substream {id.Substream}, asset {id.Asset + 1})";
             _assetDialnormNodes.Add((id, Add(name, string.Join(", ", gains.Select(d => $"{d} dB")), Explain.StatAssetDialnorm, Topics.DialogueNormalization)));
         }
 
