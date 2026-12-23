@@ -621,6 +621,7 @@ internal static class AudioSpecificConfig
 
             usac.Add(f.Span("UsacDecoderConfig", decoderStart, NodeValue.Integer(elements, "elements"), Explain.UsacDecoderConfig, decoder));
             var extensionLayouts = new List<UsacExtensionLayout>();
+            long? streamId = null;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -633,6 +634,12 @@ internal static class AudioSpecificConfig
                     long length = f.Escaped(extensions, "Extension Length", Explain.ConfigExtensionLength, 4, 8, 16);
                     LoudnessInfoSet? loudness = null;
                     int bodyStart = f.Position;
+                    if (extensionType == 7 && length >= 2)
+                    {
+                        // streamId() of ID_CONFIG_EXT_STREAM_ID (ISO/IEC 23003-3 5.2): streamIdentifier.
+                        streamId ??= f.Read(extensions, "Stream ID", 16, Explain.StreamId);
+                    }
+
                     if (extensionType == 2 && length > 0)
                     {
                         // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in Annex C.5.1, Table C.4).
@@ -657,7 +664,7 @@ internal static class AudioSpecificConfig
                 report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate, StreamId = streamId };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);

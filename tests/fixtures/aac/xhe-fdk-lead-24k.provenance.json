@@ -1,0 +1,18 @@
+{
+ "description": "FFmpeg 9.1: ffmpeg -i lead-44100-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a on the 3 s stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), whatever the name's 1.5 says (make_ffmpeg91_aac_fixtures.py).",
+ "encoder": {
+  "tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py",
+  "sources_sha256": {
+   "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "fdk-aac-3.0.0.tar.gz": "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82"
+  },
+  "command": "ffmpeg -i lead-44100-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a"
+ },
+ "input": {
+  "name": "lead-44100-1.5.wav",
+  "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"
+ },
+ "bytes": 10393,
+ "sha256": "3ca99a430d5822499466eec896633ed069433f512493a05ce6e938a71ebaedf0",
+ "reproducible": true
+}

@@ -326,6 +326,30 @@ Encoder:
 - FAAC 3.0 cannot be named by the stream in Encspect's test files: its HE-AAC and HE-AAC v2 files (`faac-3.0-he*`) do not match the SBR layout rule of 2.x and are not named, and what its LC streams write (KBD long windows, `--drc` in fill elements as dynamic range payloads, intensity stereo and noise substitution as the signal and the stereo mode lead to) is not a signature that the analyzer applies. Only the ©too claim in MP4 names the writer.
 - Noise substitution by encoder (an observation without a fixture check of encoder versions and settings, moved here from the article `pns`): FFmpeg's native encoder has the tool on by default (visible in `ffmpeg -h encoder=aac`), the FAAC files of the test files use it and the fdk-aac files show none. It is not a detection rule.
 
+## What FFmpeg 9.1's encoders write
+
+Observed in Encspect's test files made with FFmpeg 9.1 (`ffmpeg91-*` and `xhe-fdk-*`, `make_ffmpeg91_aac_fixtures.py`) and in the same build's other settings, which are not committed. The older `ffmpeg-*` files and the other statements about FFmpeg in this document are FFmpeg 6.1.1's. Nothing here is a detection rule, except the version text.
+
+### Its own encoder (AAC LC)
+
+- **Version:** "Lavc63.24.100" in a fill element of the first access unit and every 256th, as 6.1.1 writes "Lavc60.31.102"; the encoder is named from it, and the muxer writes "Lavf63.16.100".
+- **Profiles:** AAC LC only. 9.1 offers no AAC Main and no AAC LTP, which 6.1.1 does (`ffmpeg-main*`, `ffmpeg-ltp`).
+- **Coder:** the default is `nmr` (6.1.1: `twoloop`). On the signals of the `ffmpeg-*` files at 96 and 128 kbit/s it uses far less intensity stereo than 6.1.1 did and no noise substitution; noise substitution, on by default in both, shows at low bit rates (`ffmpeg91-nmr-mono`, 32 kbit/s).
+- **As in 6.1.1:** Kaiser-Bessel derived window shape in long and stop windows and sine in start and short windows; no pulse data; ADTS buffer fullness 0x7FF also at a constant bit rate; a priming of 1,024 samples in the M4A edit list.
+- **Mid/side forced** (`-aac_ms 1`) with the `twoloop` and `fast` coders can set ms_mask_present 2 in a pair that also uses intensity stereo (`ffmpeg91-twoloop-ms-all`, `aac.ms-mask-all-with-intensity`).
+
+### libfdk_xhe_aac (xHE-AAC, fdk-aac 3.0.0)
+
+- **Encoder:** no text in the stream names it, and Encspect names none; the writer is FFmpeg's muxer.
+- **Elements:** an audio pre-roll element, an MPEG-D DRC element, one single channel or channel pair element and a fill element.
+- **Configuration extensions:** a stream ID, then loudness information. Without `-stream_id` the ID is the bit rate in kbit/s at a constant bit rate and the VBR mode's number at a variable one, so it is not unique.
+- **DRC:** four DRC sets (noisy; night, limited and dialog; two general ones by target loudness), and for stereo a downmix to mono.
+- **Loudness stated:** the program loudness is the value of `-live_loudness_level` (-24 where the option is not given), with measurement system ITU-R BS.1770-4 and reliability "measured and accurate", whatever the audio. The sample peak is that value plus 20 dB, and is absent at -10 and -16. The level of the decoded audio follows the option: the same source read -27.6, -20.6 and -7.0 LUFS at -31, -24 (the default) and -10, and -18 itself.
+- **Coding by bit rate at 48 kHz:** SBR 4:1 at 12 to 16 kbit/s, 8:3 for stereo at 24 to 32, 2:1 for mono at 24 to 48 and stereo at 48 to 64, none above; stereo uses MPEG Surround 2-1-2 up to 64 kbit/s (stereoConfigIndex 1 up to 32, 3 with residual coding at 48 to 64) and a channel pair with complex prediction from 96; the linear prediction core at 12 kbit/s mono and on tones at 24.
+- **Pre-roll:** two access units with SBR, one without; an independent access unit every `-rap_interval`.
+- **Edit list:** media time 0 and the source's length, with no priming stated.
+- **Start of decoding:** some files start with a linear prediction pre-roll that does not rebuild the filter it starts from (`xhe-fdk-stereo-16k`, `-tones-24k`, `-lead-24k`; `decode.preroll-state-unknown`).
+
 ## What the sample kit's encoders write
 
 Observed in Encspect's test files (`tests/fixtures/aac/sample-kit`, 41 AAC files of encoders CI does not run, from the private sample kit; [development](../development.md#sample-kit-fixtures)). The analyzer names none of them an encoder: the MP4 tool atom names the writer, as for any other software, and nothing below is a detection rule.

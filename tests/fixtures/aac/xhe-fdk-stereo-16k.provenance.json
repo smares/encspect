@@ -1,0 +1,18 @@
+{
+ "description": "FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).",
+ "encoder": {
+  "tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py",
+  "sources_sha256": {
+   "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "fdk-aac-3.0.0.tar.gz": "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82"
+  },
+  "command": "ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a"
+ },
+ "input": {
+  "name": "mix2-48000-1.5.wav",
+  "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"
+ },
+ "bytes": 4701,
+ "sha256": "58991ffd731f7202ec4380b0de33d947f176bae794672f295a9f6eb9dc44cdd9",
+ "reproducible": true
+}

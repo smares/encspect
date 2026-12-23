@@ -1,0 +1,306 @@
+{
+ "description": "FFmpeg 9.1: ffmpeg -i mix1-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 12k xhe-fdk-mono-12k.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 1.5 s (make_ffmpeg91_aac_fixtures.py).",
+ "encoder": {
+  "command": [
+   "ffmpeg",
+   "-i",
+   "mix1-48000-1.5.wav",
+   "-c:a",
+   "libfdk_xhe_aac",
+   "-b:a",
+   "12k",
+   "xhe-fdk-mono-12k.m4a"
+  ]
+ },
+ "length": 3708,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   28
+  ],
+  [
+   "free",
+   null,
+   8
+  ],
+  [
+   "mdat",
+   null,
+   2752
+  ],
+  [
+   "moov",
+   null,
+   920
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   706
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/edts",
+   null,
+   36
+  ],
+  [
+   "moov/trak/edts/elst",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   570
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   485
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   425
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   171
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   155
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   119
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/sgpd",
+   null,
+   26
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/sbgp",
+   null,
+   28
+  ],
+  [
+   "moov/udta",
+   null,
+   98
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   90
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   33
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   45
+  ],
+  [
+   "moov/udta/meta/ilst/©too",
+   null,
+   37
+  ],
+  [
+   "moov/udta/meta/ilst/©too/data",
+   null,
+   29
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "xHE-AAC",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "is_vbr": true,
+   "writer": [
+    "FFmpeg (Lavf63.16.100)",
+    "Low"
+   ],
+   "samples": 73728
+  }
+ ],
+ "units": [
+  [
+   null,
+   430
+  ],
+  [
+   null,
+   147
+  ],
+  [
+   null,
+   148
+  ],
+  [
+   null,
+   141
+  ],
+  [
+   null,
+   142
+  ],
+  [
+   null,
+   140
+  ],
+  [
+   null,
+   144
+  ],
+  [
+   null,
+   139
+  ],
+  [
+   null,
+   140
+  ],
+  [
+   null,
+   144
+  ],
+  [
+   null,
+   141
+  ],
+  [
+   null,
+   140
+  ],
+  [
+   null,
+   132
+  ],
+  [
+   null,
+   129
+  ],
+  [
+   null,
+   138
+  ],
+  [
+   null,
+   129
+  ],
+  [
+   null,
+   143
+  ],
+  [
+   null,
+   77
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "48000 units per second",
+  "MP4/moov/mvhd/Duration": "72000 (1.500 s)",
+  "MP4/moov/trak/tkhd/Track ID": "1",
+  "MP4/moov/trak/tkhd/Duration": "72000 (1.500 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "48000 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "72000 (1.500 s)",
+  "MP4/moov/trak/edts/elst/Edit/Segment Duration": "72000 (1.500 s)",
+  "MP4/moov/trak/edts/elst/Edit/Media Time": "0 units of the media's timescale",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "1",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "24844 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "14634 bit/s"
+ },
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   "not optimized for streaming"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "mp4box_samples": true,
+  "faad": null
+ }
+}
