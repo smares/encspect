@@ -631,6 +631,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("stereo-128k", "external-windows-wma10pro-cbr-stereo-44k-128.wma"),
             ("stereo-384k", "external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma"),
             ("stereo-q10", "external-windows-wma10pro-vbr-stereo-44k-q10.wma"),
+            ("stereo-64k-layer", "external-windows-wma10pro-cbr-stereo-44k-64.wma"),
             ("surround-384k", "external-windows-wma10pro-cbr-5.1-48k-384.wma"),
             ("surround-q50", "external-windows-wma10pro-vbr-5.1-48k-q50.wma"),
         })

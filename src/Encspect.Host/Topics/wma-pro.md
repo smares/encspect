@@ -1,7 +1,7 @@
 ---
 id: wma-pro
 title: Windows Media Audio Professional
-related: wma-packets, wma-subframes, wma-channel-transforms, wma-scale-factors, wma-coefficients, wma-standard, wma-lossless, asf-container, waveformatex
+related: wma-packets, wma-subframes, wma-upper-band-layer, wma-channel-transforms, wma-scale-factors, wma-coefficients, wma-standard, wma-lossless, asf-container, waveformatex
 references: Encspect's format description docs/design/wma-pro-format.md (Microsoft has published no specification)
 ---
 
@@ -11,6 +11,6 @@ references: Encspect's format description docs/design/wma-pro-format.md (Microso
 
 **The codec-specific data.** Eighteen bytes: the sample size, a channel mask, and decode flags that set the frame length, the most subframes a channel may have, whether frames start with their length, and whether they carry a dynamic range gain.
 
-**What you see in a file.** Encspect reads the packets, the frames in them and each frame's layout, down to how many non-zero coefficients each channel of a subframe codes. Where measurements or an output are asked for, it decodes the audio from the coefficients; the sound that low-bitrate files keep in extended headers is not decoded ([subframes](wma-subframes)). The samples it reports follow the output of Microsoft's decoder for a stream without damage: the frames' samples plus half the difference between a frame and its last subframe, less the first frame's start trim (half a frame and half its first subframe where it states none) and the last frame's end trim. For any other stream with a readable frame, a damaged one for example, they are the positions Encspect's decoder writes by the same cuts, lost frames included.
+**What you see in a file.** Encspect reads the packets, the frames in them and each frame's layout, down to how many non-zero coefficients each channel of a subframe codes. Where measurements or an output are asked for, it decodes the audio from the coefficients; the upper bands that low-bitrate files keep in extended headers are rebuilt where the codec data states the known form ([upper band layer](wma-upper-band-layer)). The samples it reports follow the output of Microsoft's decoder for a stream without damage: the frames' samples plus half the difference between a frame and its last subframe, less the first frame's start trim (half a frame and half its first subframe where it states none) and the last frame's end trim. For any other stream with a readable frame, a damaged one for example, they are the positions Encspect's decoder writes by the same cuts, lost frames included.
 
 **Where it is specified.** Microsoft has published no specification. The layout is described in the project's own format description, which was checked against files written by Microsoft's encoders.
