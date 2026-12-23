@@ -46,6 +46,7 @@ import downloads
 import dts_specs
 import faac_tool
 import ffmpeg_sources
+import ffmpeg91_tool
 import ffmpeg_tool
 import fhg_acm_tool
 import fhg_tool
@@ -183,6 +184,7 @@ def sources():
     yield from flac_tool.sources()
     yield from flac_encoders_tool.sources()
     yield from ffmpeg_tool.sources()
+    yield from ffmpeg91_tool.sources()
     yield from make_lossywav_fixtures.sources()
     yield from lossywav_tool.sources()
     yield asf_specs.NAME, asf_specs.SHA256, asf_specs.ADDRESSES
