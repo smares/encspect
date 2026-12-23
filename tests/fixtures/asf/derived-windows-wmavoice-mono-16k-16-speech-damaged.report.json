@@ -53050,7 +53050,7 @@
       {
         "severity": "Info",
         "code": "wma.voice-superframe-padding",
-        "message": "4 superframes end before the bits the packets give them (the first leaves 1092 bits); a decoder ignores them and goes on at the position the next packet's header states.",
+        "message": "4 superframes end before the bits the packets give them (the first leaves 1092 bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.",
         "offset": 6057,
         "length": 62,
         "path": [

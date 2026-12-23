@@ -255,7 +255,7 @@ For a silence frame the half passes unfiltered: y″ = y′ plus the tail kept f
 4. **Phases:** φ = DST(DCT(θ)) (below), 65 values φ_0 … φ_64.
 5. **Phase index** of a value z: n = clip(trunc(z), −255, 255) and the angle α = (|n| + 0.5) π/512; it gives cos α and a sine that is sin α for n ≥ 0 and −sin α for n < 0. FFmpeg takes them from a 511-entry table made from a sine window of 512 (sin((j + 0.5) π/512), single).
 6. **Coefficient spectrum** H, 65 bins: H_0 = G_0 cos α(φ_64); the last value Ω = G_64 cos α(φ_64 − 2 φ_63); for k = 1 to 63, H_k = G_k (cos α + i sine) of the index of (−1)^k φ_64 − 2 φ_(k−1) (so −φ_64 for odd k, +φ_64 for even k). Then the bins and the last value are placed as the readings say.
-7. **Coefficients:** c = the inverse DFT of H (below), c_n = 0 for n ≥ R. Where the tilt correction flag is set: c_(R−1) = 0, τ_2 = −1.8 × tf(c, R − 1), and c_n becomes c_n − τ_2 c_(n−1) for n = R − 1 down to 1. Then c_n is multiplied by (1/64) / sqrt(Σ_(n<R) c_n²).
+7. **Coefficients:** c = the inverse DFT of H (below), c_n = 0 for n ≥ R. FFmpeg, where the tilt correction flag is set, sets c_(R−1) = 0, τ_2 = −1.8 × tf(c, R − 1), and makes c_n into c_n − τ_2 c_(n−1) for n = R − 1 down to 1; Microsoft's decoder ignores the flag, and so does this decoder (decided by the lead on 2026-12-23; [development.md](../development.md#where-our-samples-differ-from-microsofts), rule 3). Then c_n is multiplied by (1/64) / sqrt(Σ_(n<R) c_n²).
 8. **Filtering:** y′ (80 samples) is convolved with c (R taps); the 126 outputs are scaled as the readings say. The first 80, plus the tail kept from the half before (added to its first samples), are y″; outputs 80 to 125 become the new tail. (FFmpeg multiplies the two 128-point spectra and transforms back; with 80 + 47 − 1 outputs nothing wraps around.)
 
 **FFmpeg 6.1.1's reading** (what ffmpeg 6.1.1 outputs, and FFmpeg 8.0.1, which has the same code):
@@ -275,7 +275,7 @@ For a silence frame the half passes unfiltered: y″ = y′ plus the tail kept f
 - The coefficient spectrum: H_0 … H_63 as computed and H_64 = Ω.
 - The inverse DFT with half that scale: c_n = ½ Re H_0 + ½ Re H_64 (−1)^n + Σ_(k=1..63) Re(H_k e^(2πi kn/128)); the convolution's outputs are multiplied by 64.
 
-The scale of c enters only the tilt correction's factor (tf has a 1 in its denominator); the normalization removes it otherwise. The scale of the outputs is evened out by the gain control, over its time constant of about 100 samples.
+The scale of c enters only FFmpeg's tilt correction factor (tf has a 1 in its denominator), which is not applied; the normalization removes it otherwise. The scale of the outputs is evened out by the gain control, over its time constant of about 100 samples.
 
 **The difference:** in the 6.1.1 reading the phase values are about a thousandth of the 5.1.4 reading's (the transforms' scale, 1/32 each, against unscaled), so nearly every phase index is 0 and its filter is close to zero phase; on the 5 kbit/s speech fixture the median phase index is 0 against 11, and none reaches the clip in either. On the 5 kbit/s tone fixture the two outputs differ by 13 dB signal-to-difference ratio. Microsoft's output is closer to the 6.1.1 reading ([What Microsoft's output showed](#what-microsofts-output-showed)).
 

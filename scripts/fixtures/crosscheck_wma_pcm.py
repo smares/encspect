@@ -23,17 +23,17 @@ For each file:
   files of Microsoft's own version 1 encoder), and six of the sample kit files under asf/sample-kit have one for their line spectral pairs in short blocks; so do the files of the private sample kit that have them (the block's own angles, item 1 of "Points to settle against Microsoft's decoder" in docs/design/wma-standard-decoding.md); name them on the command line to see it.
 
 WMA Voice files (`external-windows-wmavoice-*` and `voice-*` of tests/fixtures/asf; docs/design/wma-voice-decoding.md): the signal over the difference against ffmpeg must be at least 80 dB over the
-samples both write, and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only. The 11 public files (named on the command line) must reach 65 dB.
+samples both write (but for the files of VOICE_DIFFERENCES), and with --microsoft at least 14 dB against Microsoft's output at 16 bits (the committed Windows files give 15.1 to 23.2 dB); damaged-input files print their figures only. The 11 public files (named on the command line) must reach 65 dB.
 
 Professional files (the Windows files of tests/fixtures/asf, `external-windows-wma10pro-*` and `derived-windows-wma10pro-*`; docs/design/wma-pro-decoding.md):
 
 - The analyzer writes Microsoft's output rule: the timeline from the start cut (a frame in these files) to the end of the last overlap's complete part, less the end trim, so its run is one that starts at
   the frame length and has the stream's samples. FFmpeg starts at the same position and ends where its last frame does, (F - last subframe)/2 samples earlier (512 in the stereo files), and the
-  comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7 but for the two 5.1 files (below).
+  comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7 but for the three 5.1 files (below).
 - With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why (layer bits that are not
   rebuilt), with the largest difference allowed; an entry that no longer differs fails the run, as does a difference that has no entry (--strict).
   LISTED_FFMPEG lists the files that must differ from FFmpeg, with the cause (an upper band layer it does not add, frames or subframes it does not read), and FFMPEG_DIFFERENCES the two 5.1 files that differ from ffmpeg in the samples of the frames with
-  matrices sent as angles (the first 1,344 and the last 1,152), both with the same stale-entry rule.
+  matrices sent as angles (the first 1,344 and the last 1,152), both with the same stale-entry rule. FFMPEG_DIFFERENCE_FRAMES lists the third 5.1 file, whose frames with such matrices lie inside it.
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
@@ -56,12 +56,15 @@ import math
 import pathlib
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 
 import wma1_microsoft_samples
 import wma_signals
+import work_folder
+from import_windows_wma_fixtures import AUDIO_GUID
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -126,6 +129,10 @@ FFMPEG_DIFFERENCES = {
     "external-windows-wma10pro-cbr-5.1-48k-384.wma": MATRIX_ANGLES,
     "external-windows-wma10pro-vbr-5.1-48k-q50.wma": MATRIX_ANGLES,
 }
+# A 5.1 file whose matrices sent as angles lie inside it: the frames (2,048 samples, from the first compared) that differ from ffmpeg, pinned like DIFFERENCE_FRAMES.
+FFMPEG_DIFFERENCE_FRAMES = {
+    "external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma": [[0, 1], [7, 11], [14, 17], [19, 20], [21, 23], [28, 31]],
+}
 
 PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "derived-windows-wma92-stereo-22k-*.asf", "external-ffmpeg-wmav*.wma", "external-windows-wma92-[cv]*.wma", "external-remux-ffmpeg-wma92-*.wma", "derived-ffmpeg-wmav2-*.asf", "derived-ffmpeg-wmav1-noise-probe-*.asf", "external-msaudio-*.wma", "sample-kit/external-wme9-*.wma"]
 
@@ -134,6 +141,21 @@ PATTERNS = ["derived-windows-wma92-stereo-44k-128-*.asf", "derived-windows-wma92
 LIMIT = "version 1 stereo codes fewer positions (Microsoft's coefficient limit)"
 CONVERSION = "a channel not coded when exponents are sent is converted (Microsoft's rule)"
 CONVERSION_NOISE = CONVERSION + ", flat with noise substitution, and the noise generator and the exponent index of a longer block that reuses a shorter block's exponents are Microsoft's"
+TILT = "the tilt correction flag, which FFmpeg's decoder applies and Microsoft's ignores"
+TAIL = "a packet's end longer than 256 bytes, which FFmpeg's decoder does not keep and Microsoft's does"
+# WMA Voice files that differ from FFmpeg's output (docs/development.md, "Where our samples differ from Microsoft's"): the cause, whether the files are compared with FFmpeg's output of a copy
+# whose tilt correction flag is cleared (codec data byte 18, bit 6), the analyzer's and FFmpeg's sample counts, and the samples, from the first, that must then reach the file's usual bound
+# (all, where None; before the first superframe of a long end otherwise). The file as it is must still differ: an entry that no longer does fails.
+VOICE_DIFFERENCES = {
+    "external-windows-wmavoice-cbr-mono-8k-8-noise.wma": (TILT, True, (24000, 24000), None),
+    "external-windows-wmavoice-cbr-mono-8k-8-speech.wma": (TILT + ", and " + TAIL, True, (48000, 48000), 47520),
+    "voice-16k-independent.asf": (TILT, True, (9539, 9539), None),
+    "external-windows-wmavoice-cbr-mono-11k-10-noise.wma": (TAIL, False, (33075, 29760), 4320),
+    "voice-cache-overflow.asf": (TAIL, False, (9600, 5280), 2880),
+    "streaming_CBR-11K.wma": (TILT, True, (132007, 132007), None),
+    "webserv-prog_CBR-11K.wma": (TILT, True, (132007, 132007), None),
+    "streaming_CBR-19K-timecomp.wma": (TAIL, False, (232739, 232800), 232320),
+}
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
 NOISE_GENERATOR = "the analyzer draws Microsoft's noise (wma-standard-decoding.md, \"The noise generator\"), which FFmpeg's decoder does not"
 NOISE_FFMPEG = ("derived-ffmpeg-wmav1-noise-probe-mono-22k.asf", "derived-ffmpeg-wmav2-noise-control.asf", "derived-ffmpeg-wmav2-noise-flagged-band.asf", "external-ffmpeg-wmav1-mono-22k-24k.wma",
@@ -142,6 +164,8 @@ NOISE_FFMPEG = ("derived-ffmpeg-wmav1-noise-probe-mono-22k.asf", "derived-ffmpeg
 MSAUDIO_FFMPEG = "FFmpeg's decoder differs from Microsoft's on the files of Microsoft's own version 1 encoder; the analyzer equals Microsoft's"
 DIFFERENCES = {
     **{name: NOISE_GENERATOR for name in NOISE_FFMPEG},
+    "external-windows-wma92-cbr-mono-22k-16-av-tones.wma": NOISE_GENERATOR + "; the exponent of the one-line first high band is Microsoft's",
+    "external-windows-wma92-cbr-mono-22k-20-clicks.wma": NOISE_GENERATOR + "; the exponent of the one-line first high band is Microsoft's",
     **{f"external-msaudio-{v}wma1-{n}.wma": MSAUDIO_FFMPEG for v in ("", "v2-") for n in ("stereo-44k-128", "stereo-44k-48", "mono-8k-8")},
     "external-ffmpeg-wmav1-stereo-44k-128k.wma": LIMIT,
     "external-ffmpeg-wmav1-stereo-44k-48k.wma": LIMIT,
@@ -173,6 +197,8 @@ DIFFERENCES = {
 # version 1 encoder's files, line spectral pairs in short blocks); the two 22 kHz files of `-32` and the version 1 stereo files of FFmpeg's own encoder differ in few. The seven files of the
 # private sample kit (music-*) are not in the repository and are not pinned: UNPINNED_PRIVATE names them, and every entry of DIFFERENCES is in one of the two tables.
 DIFFERENCE_FRAMES = {
+    "external-windows-wma92-cbr-mono-22k-16-av-tones.wma": [[0, 64]],
+    "external-windows-wma92-cbr-mono-22k-20-clicks.wma": [[0, 64]],
     "derived-ffmpeg-wmav1-noise-probe-mono-22k.asf": [[0, 42]],
     "derived-ffmpeg-wmav2-noise-control.asf": [[0, 11], [30, 42]],
     "derived-ffmpeg-wmav2-noise-flagged-band.asf": [[0, 11], [30, 42]],
@@ -307,8 +333,16 @@ def check_professional(path, args, work):
     # FFmpeg's first output is the position the analyzer's run starts at (the start trim is a frame in these files); it ends earlier.
     count = min(len(mine), len(reference)) // channels
     known = FFMPEG_DIFFERENCES.get(path.name)
+    frames_listed = FFMPEG_DIFFERENCE_FRAMES.get(path.name)
     listed = LISTED_FFMPEG.get(path.name)
-    if listed is not None:
+    if frames_listed is not None:
+        frames_out = differing_frames(mine, reference, channels, count, 2048)
+        largest = max(f[1] for f in channel_figures(mine, reference, channels, count))
+        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, differs in the frames {frames_out}, largest {largest:.2e} (listed: {MATRIX_ANGLES})")
+        if frames_out != frames_listed or largest > FFMPEG_LARGEST:
+            messages.append(f"differs from ffmpeg in the frames {frames_out} (largest {largest:.2e}), the entry in FFMPEG_DIFFERENCE_FRAMES lists {frames_listed} and at most {FFMPEG_LARGEST:.2e}")
+            failed = True
+    elif listed is not None:
         figures = channel_figures(mine, reference, channels, count)
         rms = max(f[0] for f in figures)
         largest = max(f[1] for f in figures)
@@ -462,6 +496,20 @@ def decibels(reference, difference):
     return 10 * math.log10(float(np.sum(reference ** 2)) / max(float(np.sum(difference ** 2)), 1e-30))
 
 
+def voice_reference(path, folder, clear_tilt=False):
+    """FFmpeg's samples of a Voice file, or of a copy of it in the folder with the tilt correction flag of its codec data cleared."""
+    import numpy as np
+
+    if clear_tilt:
+        data = bytearray(path.read_bytes())
+        data[data.find(AUDIO_GUID) + 54 + 18 + 18] &= ~0x40
+        path = folder / path.name
+        path.write_bytes(data)
+    out = folder / "ffmpeg.f32"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", "f32le", "-ac", "1", str(out)], check=True, stderr=subprocess.DEVNULL)
+    return np.fromfile(out, dtype="<f4").astype(np.float64)
+
+
 def check_voice(path, args, work):
     import numpy as np
 
@@ -474,23 +522,41 @@ def check_voice(path, args, work):
     stream = streams[0]
     mine = np.fromfile(pathlib.Path(folder) / stream["pcm"], dtype="<f4").astype(np.float64)
     runs = stream["runs"]
-    out = pathlib.Path(folder) / "ffmpeg.f32"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", "f32le", "-ac", "1", str(out)], check=True, stderr=subprocess.DEVNULL)
-    reference = np.fromfile(out, dtype="<f4").astype(np.float64)
+    reference = voice_reference(path, pathlib.Path(folder))
     messages = []
     failed = False
     whole = len(runs) == 1 and runs[0][0] == 0
     if not whole:
+        if path.name in VOICE_DIFFERENCES:
+            messages.append(f"is listed in VOICE_DIFFERENCES and its output is not one run from the start (runs {runs[:4]}): the listed counts and bound are not checked")
+            failed = True
         print(f"{path.name}: runs {runs[:4]}, {len(mine)} samples, ffmpeg {len(reference)}: damaged input, the figures decide nothing")
     else:
         n = min(len(mine), len(reference))
         figure = decibels(reference[:n], mine[:n] - reference[:n])
         holds = figure >= (VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB)
-        note = "" if len(mine) == len(reference) else f" (the analyzer writes {len(mine)}, ffmpeg {len(reference)}: damaged input)"
-        print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'ok' if holds else 'differs'}")
-        if not holds:
-            messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB} dB")
-            failed = True
+        note = "" if len(mine) == len(reference) else f" (the analyzer writes {len(mine)}, ffmpeg {len(reference)})"
+        bound = VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB
+        known = VOICE_DIFFERENCES.get(path.name)
+        if known is None:
+            print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'ok' if holds else 'differs'}")
+            if not holds:
+                messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {bound} dB")
+                failed = True
+        else:
+            cause, cleared, counts, same = known
+            if cleared:
+                reference = voice_reference(path, pathlib.Path(folder), clear_tilt=True)
+            n = min(len(mine), len(reference), same or len(mine))
+            part = decibels(reference[:n], mine[:n] - reference[:n])
+            listed = (len(mine), len(reference)) == counts and part >= bound
+            print(f"{path.name}: {figure:.1f} dB against ffmpeg{note}; its first {n} samples{' with the tilt flag cleared' if cleared else ''} {part:.1f} dB: {'differs as listed' if listed and not holds else 'DOES NOT DIFFER AS LISTED'} ({cause})")
+            if holds and len(mine) == counts[1]:
+                messages.append(f"is listed as different ({cause}) and no longer differs: remove the entry")
+                failed = True
+            if not listed:
+                messages.append(f"differs from ffmpeg otherwise than listed: {len(mine)} and {len(reference)} samples (listed {counts[0]} and {counts[1]}), {part:.1f} dB over the first {n} (bound {bound} dB)")
+                failed = True
     if args.microsoft:
         pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
         if not pcm.exists():
@@ -742,8 +808,13 @@ def microsoft(path, mine, channels, args, frame):
         mine = mine[frame * channels:]
         lead = 0
     theirs = theirs[lead * channels:]
+    # The note of an earlier start is printed and does not count against --strict in the files it is expected in: those written by ffmpeg carry no start time, and the hand-built
+    # held-exponents files keep the presentation times of their template, so Microsoft's output of them begins one frame (1,024 samples) before the analyzer's. The samples are compared
+    # from the matching position and the counts are held all the same. In any other file an earlier start is a difference.
+    expected = lead == frame and (path.name.startswith(("external-ffmpeg-", "derived-ffmpeg-")) or path.name.endswith("-held-exponents.asf"))
+    started = f"Microsoft's output starts {lead} samples before the analyzer's"
     if lead:
-        note.append(f"Microsoft's output starts {lead} samples before the analyzer's")
+        note.append(started)
     if len(theirs) != len(mine):
         note.append(f"Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}")
     count = min(len(theirs), len(mine)) // channels
@@ -753,9 +824,17 @@ def microsoft(path, mine, channels, args, frame):
     source = "the decoder object's samples at 16 bits" if dmo else "Microsoft's decoder"
     print(f"  against {source}: {count} samples, RMS {rms:.2e}, largest {largest:.2e}")
     rms_bound, max_bound = (DMO_RMS_BOUND, DMO_MAX_BOUND) if dmo else (RMS_BOUND, MAX_BOUND)
-    if args.strict and (rms > rms_bound or largest > max_bound or note):
+    if args.strict and (rms > rms_bound or largest > max_bound or any(n != started or not expected for n in note)):
         note.append("failed: Microsoft's decoder differs beyond the bounds")
     return note
+
+
+def remove_decoded(args, work):
+    """Removes the decoded files of the file just checked, so that one run holds those of one file at a time; --keep leaves all of them."""
+    if not args.keep:
+        for folder in pathlib.Path(work).iterdir():
+            if folder.is_dir():
+                shutil.rmtree(folder)
 
 
 def main(argv=None):
@@ -782,10 +861,11 @@ def main(argv=None):
             print(problem + "  FAILS")
             failures += 1
     external_count = 0
-    work = args.keep or tempfile.mkdtemp()
+    work = args.keep or work_folder.temporary("wma-pcm-")
     pathlib.Path(work).mkdir(parents=True, exist_ok=True)
     for path in paths:
         messages, failed = check(path, args, work)
+        remove_decoded(args, work)
         for message in messages:
             print(f"  {path.name}: {message}")
         failures += failed
@@ -796,6 +876,7 @@ def main(argv=None):
                 print(f"{sample['file']}: not downloaded, left out")
                 continue
             messages, bad = external(path, args, work)
+            remove_decoded(args, work)
             for message in messages:
                 print(f"  {path.name}: {message}")
             failures += bool(bad)

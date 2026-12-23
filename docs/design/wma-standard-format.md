@@ -246,6 +246,7 @@ Let m be the frame count, and "a frame is in progress" mean that the reservoir h
 1. **Frames to decode:** d = m − 1 where no frame is in progress, else d = m.
 2. **d < 0** (count 0 and nothing in progress), or **d = 0 with 8 or fewer bits left after the 8 header bits** (a block alignment of 2 bytes or less): the header is invalid ("nb_frames is %d bits left %d", logged as an error). Encspect reports `wma.superframe-header` and does not read the superframe. Neither empties the reservoir.
 3. **d = 0 otherwise** (count 0 with a frame in progress, or count 1 with none): a superframe inside a frame.
+   - **Corrected by Microsoft's PCM, built:** in the stream's last superframe, with a count of 0 and a frame in progress, the bit offset is there and states where the frame ends ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 1); the frame is read to that bit. Whether superframes of count 0 before the end, and a count of 1 with nothing in progress, have the field is not determined: they are read as the lines below say, which give FFmpeg's reading.
    - There is no bit offset. All A − 1 bytes after the first byte are appended to the reservoir, and nothing is decoded ("nb_frames is 0 bits left %d", logged as a warning).
    - Encspect appends them, and so continues the frame in progress (see [FFmpeg's implementation choices](#ffmpegs-implementation-choices) for how FFmpeg differs).
    - Where the count is 1 and no frame was in progress, the bytes appended start with what would have been the bit offset, and the frame read from the reservoir later starts there (start bit 0); the hand-built fixtures have this case.
@@ -266,7 +267,7 @@ Consequences:
 
 - A frame may span any number of superframes inside a frame: its bits are the tail of the superframe it began in, then A − 1 bytes of each superframe inside a frame after its first byte, then the bit-offset bits of the superframe where it ends.
 - Encspect keeps the reservoir up to 65,536 bytes; appending past that empties it silently (no finding), and the superframe leaves no reservoir. FFmpeg rejects a superframe inside a frame that would take its reservoir past 32,768 of its units (see below) and empties it.
-- In the fixtures two of Microsoft's files end with a superframe inside a frame (quality 25 and quality 90): the last frame announced is whole in the last full superframe and that one together.
+- In the fixtures the last superframe of two of Microsoft's files counts no frame and ends the frame in progress (quality 25 and quality 90): that frame, announced by the superframe before it, is whole in the last full superframe and the bit offset's bits of the last one.
 
 ### The end of the stream
 
@@ -463,7 +464,7 @@ Under the container's codec data node: the fields of [The codec-specific data](#
 
 ### Superframe nodes
 
-A "Superframe" node (kind Frame) over the superframe's A bytes (a media object holds one or more; its ranges where it spans packets). Its value: "not read" (short object or invalid header), "middle of a frame" (inside a frame) or "n frames", n being the frames read in it, the straddling one and a failed one included. Its children, each over its bits:
+A "Superframe" node (kind Frame) over the superframe's A bytes (a media object holds one or more; its ranges where it spans packets). Its value: "not read" (short object or invalid header), "middle of a frame" (inside a frame), "end of a frame" (the stream's last superframe, counting no frame and ending one in progress) or "n frames", n being the frames read in it, the straddling one and a failed one included. Its children, each over its bits:
 
 | Node | Bits | When |
 | --- | --- | --- |
@@ -471,6 +472,7 @@ A "Superframe" node (kind Frame) over the superframe's A bytes (a media object h
 | "Last Frame Bit Offset" | 8 to 8 + w_o | where the bit offset was read |
 | "Frame End" (value: the bit offset) | 8 + w_o for the bit offset's length | bit offset above 0 that fits in the superframe, even where no frame was in progress |
 | "Frame Middle" (value: 8 × (A − 1) bits) | 8 to the end | superframe inside a frame |
+| "Unused Bits" | after "Frame End" to the end | "end of a frame", where bits are left |
 | "Frame Data" ("n blocks", or "invalid") | each frame that begins in the superframe, from its first to its last bit | the frames read here, the one spanning superframes excluded |
 | "Bit Reservoir" (value: its bytes) | from the byte the last frame ends in to the end | with the bit reservoir, a reservoir above 0 bytes left by step 7 (not for a superframe inside a frame) |
 | "Padding" (value: bytes) | from the byte after the frame's last byte to the end | without the bit reservoir, where bytes are left |
@@ -628,7 +630,7 @@ Observed behavior of the encoders behind the fixtures; none of it is a rule the 
 - **ffmpeg's wmav1 and wmav2 encoders** (the 9 external files): options 0x0001 (scale factor exponents only), no reservoir, one block per frame, 'N' bytes after the byte the frame ends in, codec data of 4 bytes (version 1) or 10 with only the options set (version 2). Mid/side is set in every block of every stereo file.
 - **Microsoft's encoders** (the 15 Windows files, wmvcore 12.0.26100.7309): the bit reservoir and variable block lengths in every file, "Samples Per Block" 17 × F (34,816 or 17,408), "Super Block Align" 0, options 0x000F, 0x001F or 0x0017; all five block sizes (four at 22.05 kHz) occur; the superframe index counts up from 0; the first superframe's bit offset is 0 (as in ffmpeg's files); at most 15 frames begin in one superframe.
 - **Filler:** seven of the Windows files have bits after a frame spanning superframes up to the bit offset, all seven zero bits and five of them also bits that are not zero ([asf-wma.md](../formats/asf-wma.md#observed-in-microsofts-files)).
-- **End of stream:** every Windows file ends with bits in the reservoir that no frame uses, and they are not zero; the quality 25 and 90 files end with a superframe inside a frame.
+- **End of stream:** every Windows file ends with bits in the reservoir that no frame uses, and they are not zero; the last superframe of the quality 25 and 90 files counts no frame and states by its bit offset where the frame in progress ends.
 - **Exponent reuse** occurs in 11 of the 15 Windows files (28 to 50 blocks each); the four constant bitrate files at 128 and 192 kbit/s have none.
 - **Never seen:** line spectral pair exponents, version 1 from Microsoft's encoders, a frame that fails, a short or long media object in a real file, a superframe inside a frame in the middle of a stream.
 
