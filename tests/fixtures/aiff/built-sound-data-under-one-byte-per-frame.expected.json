@@ -1,0 +1,51 @@
+{
+ "description": "A Common Chunk of 201 sample frames over a whole Sound Data Chunk of 200 bytes, fewer bytes than frames: no layout has a frame below one byte, so the count is wrong and the 50 frames the chunk holds are counted and decoded.",
+ "length": 254,
+ "container": {
+  "id": "FORM",
+  "form": "AIFF",
+  "size": 246,
+  "end": 254
+ },
+ "chunks": [
+  {
+   "id": "COMM",
+   "offset": 12,
+   "end": 38,
+   "size": 18,
+   "length": 18
+  },
+  {
+   "id": "SSND",
+   "offset": 38,
+   "end": 254,
+   "size": 208,
+   "length": 208
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "samples": 50,
+  "duration": 0.0011337868480725624,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 1411.2,
+  "type": "NONE",
+  "pcm": {
+   "samples": 50,
+   "md5": "254940fbc6031eb537e4204652581f99",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": [
+  {
+   "code": "aiff.sound-data-short"
+  }
+ ]
+}
