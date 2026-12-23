@@ -129,7 +129,7 @@ FIXTURES = {
     "external-ffmpeg-libopus-ambisonics": ("ffmpeg", 48000, 4, 0.5, ["-c:a", "libopus", "-mapping_family", "2"], FFMPEG_LIBOPUS, []),
     "external-ffmpeg-opus": ("ffmpeg", 48000, 2, 1.5, ["-strict", "-2", "-c:a", "opus", "-b:a", "96k"], FFMPEG_OPUS, []),
     # Mapping family 3 (RFC 8486), written by libopus 1.5.2's projection encoder (opus_enc.c, the last argument "ambisonics"): an ambisonic signal of order 1 to 3, with and without the non-diegetic
-    # stereo pair, 16 kbit/s a channel. These come after every other entry because the serial number of a libopus fixture is its index.
+    # stereo pair, 16 kbit/s a channel.
     "external-libopus-ambisonics-o1": ("libopus", 48000, 4, 0.5, ["audio", "64000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o1-stereo": ("libopus", 48000, 6, 0.5, ["audio", "96000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o2": ("libopus", 48000, 9, 0.5, ["audio", "144000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
@@ -141,7 +141,7 @@ FIXTURES = {
     "external-libopus-mono-silk-nb-10ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "16000", "10", "0", "nb", "silk"], LIBOPUS_152, []),
     "external-libopus-mono-silk-wb-10ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "24000", "10", "0", "wb", "silk"], LIBOPUS_152, []),
     # Discontinuous transmission (the last argument "dtx"): SILK frames of 20 ms in voice-like bursts with digital silence between them, where the encoder sends packets of no frame data. The
-    # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md). After the ambisonics entries, whose serial numbers are their indexes.
+    # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md).
     "external-libopus-mono-silk-dtx": ("libopus", 48000, 1, 7.5, ["voip", "16000", "20", "0", "wb", "silk", "dtx"], LIBOPUS_152, []),
     # Changes between SILK-only and CELT-only (switch_signal). With the default bandwidth and nothing changed in mid-stream, libopus 1.5.2 and 1.6.1 (trial encodes) made no direct change
     # between the two. opusenc (libopus 1.4) made them with the bandwidth capped at wideband (--set-ctl-int 4004=1103, OPUS_SET_MAX_BANDWIDTH) and, once, at hard CBR 14 kbit/s.
@@ -169,6 +169,27 @@ SERIALS = {
     "external-libvorbis-1.2.3-q5": 2055767113,
 }
 
+# The serial number of each libopus fixture (opus_enc's argument), by name, so that its place in FIXTURES does not change its bytes; a new fixture takes one of its own here.
+LIBOPUS_SERIALS = {
+    "external-libopus-stereo-silk-40ms-fec": 0x4F505300 + 35,
+    "external-libopus-stereo-silk-60ms-fec": 0x4F505300 + 36,
+    "external-libopus-stereo-silk-20ms-fec": 0x4F505300 + 37,
+    "external-libopus-mono-silk-60ms-fec": 0x4F505300 + 38,
+    "external-libopus-stereo-hybrid-20ms": 0x4F505300 + 39,
+    "external-libopus-stereo-celt-lowdelay": 0x4F505300 + 40,
+    "external-libopus-ambisonics-o1": 0x4F505300 + 46,
+    "external-libopus-ambisonics-o1-stereo": 0x4F505300 + 47,
+    "external-libopus-ambisonics-o2": 0x4F505300 + 48,
+    "external-libopus-ambisonics-o2-stereo": 0x4F505300 + 49,
+    "external-libopus-ambisonics-o3": 0x4F505300 + 50,
+    "external-libopus-ambisonics-o3-stereo": 0x4F505300 + 51,
+    "external-libopus-mono-silk-nb-20ms-pitched": 0x4F505300 + 58,
+    "external-libopus-mono-silk-nb-10ms-pitched": 0x4F505300 + 59,
+    "external-libopus-mono-silk-wb-10ms-pitched": 0x4F505300 + 60,
+    "external-libopus-mono-silk-dtx": 0x4F505300 + 58,
+    "external-libopus-mono-mode-switches": 0x4F505300 + 62,
+}
+
 DESCRIPTIONS = {
     "external-opusenc-wideband-silk-to-celt": "opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, the last SILK-only frame carrying a redundant CELT frame (RFC 6716, section 4.5.1).",
     "external-opusenc-wideband-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).",
@@ -182,8 +203,8 @@ DESCRIPTIONS = {
     "external-libopus-ambisonics-o3": "libopus 1.5.2's projection encoder (mapping family 3) on a third-order ambisonic scene of 16 channels at 48 kHz, 0.5 s, with the same two sources as the first-order file.",
     "external-libopus-ambisonics-o3-stereo": "The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).",
     "external-libopus-mono-silk-nb-20ms-pitched": "libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 20 ms at 12 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames at SILK's 8 kHz rate.",
-    "external-libopus-mono-silk-nb-10ms-pitched": "The same signal and encoder in narrowband SILK frames of 10 ms at 16 kbit/s: voiced frames of two subframes at 8 kHz.",
-    "external-libopus-mono-silk-wb-10ms-pitched": "The same signal and encoder in wideband SILK frames of 10 ms at 24 kbit/s: voiced frames of two subframes at 16 kHz.",
+    "external-libopus-mono-silk-nb-10ms-pitched": "libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 10 ms at 16 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 8 kHz rate.",
+    "external-libopus-mono-silk-wb-10ms-pitched": "libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 16 kHz rate.",
     "external-opusenc-16-pink-side-12-db": "opusenc at 16 kbit/s on 4 s of stereo pink noise with a side signal 12 dB lower, at 48 kHz, a source for CELT's folded high bands (the replicated bands figure).",
     "external-opusenc-32-pink-side-12-db": "opusenc at 32 kbit/s on the same 4 s of stereo pink noise, again with a side signal 12 dB lower.",
     "external-opusenc-16-harmonic": "opusenc at 16 kbit/s on 4 s of stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s, at 48 kHz, a source for CELT's folded high bands on content that is not noise alone.",
@@ -418,7 +439,7 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
         return {"tool": f"{aotuv_tool.WINDOWS[tool[5:]][0]} (Rarewares) under Wine", "arguments": arguments, "rate": rate, "channels": channels,
                 "seconds": seconds}
     elif tool == "libopus":
-        serial = 0x4F505300 + list(FIXTURES).index(name)
+        serial = LIBOPUS_SERIALS[name]
         subprocess.run([str(opus_tool.build_enc(work)), str(source), str(target), str(serial), *arguments], check=True)
         result = {"tool": "opus_enc.c (opus_tool.py) with libopus 1.5.2", "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
         if name in SWITCH_SIGNALS:

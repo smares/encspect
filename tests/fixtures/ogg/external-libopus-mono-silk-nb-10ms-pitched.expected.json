@@ -1114,5 +1114,5 @@
  "crosscheck": {
   "valid": true
  },
- "description": "The same signal and encoder in narrowband SILK frames of 10 ms at 16 kbit/s: voiced frames of two subframes at 8 kHz."
+ "description": "libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 10 ms at 16 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 8 kHz rate."
 }

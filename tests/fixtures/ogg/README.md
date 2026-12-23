@@ -98,13 +98,13 @@ Back to the [index of the folders](../README.md).
   - libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.
   - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json), [report](external-libopus-mono-silk-dtx.report.json), [decode golden](external-libopus-mono-silk-dtx.decode.json).
 - [`external-libopus-mono-silk-nb-10ms-pitched.opus`](external-libopus-mono-silk-nb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - The same signal and encoder in narrowband SILK frames of 10 ms at 16 kbit/s: voiced frames of two subframes at 8 kHz.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 10 ms at 16 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 8 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-nb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-nb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-nb-10ms-pitched.decode.json).
 - [`external-libopus-mono-silk-nb-20ms-pitched.opus`](external-libopus-mono-silk-nb-20ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 20 ms at 12 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames at SILK's 8 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-nb-20ms-pitched.expected.json), [report](external-libopus-mono-silk-nb-20ms-pitched.report.json), [decode golden](external-libopus-mono-silk-nb-20ms-pitched.decode.json).
 - [`external-libopus-mono-silk-wb-10ms-pitched.opus`](external-libopus-mono-silk-wb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
-  - The same signal and encoder in wideband SILK frames of 10 ms at 24 kbit/s: voiced frames of two subframes at 16 kHz.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, wideband SILK frames of 10 ms at 24 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames of two subframes at SILK's 16 kHz rate.
   - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json), [report](external-libopus-mono-silk-wb-10ms-pitched.report.json), [decode golden](external-libopus-mono-silk-wb-10ms-pitched.decode.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
