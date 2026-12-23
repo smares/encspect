@@ -412,7 +412,8 @@ def default_files():
     # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
     # with "lc-960-" and "ltp-960".
     mp4 = [p for pattern in ("er-*", "eld*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
-    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
+    # ELD v2: the analyzer writes the mono core and the references apply low-delay MPEG Surround; they are compared when the decoder applies it (docs/design/eld-mps.md).
+    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS and not p.name.startswith(("xaac-eld-v2-", "apple-aacg-"))] + mp4)
 
 
 def decode_ffmpeg(ffmpeg, path):
