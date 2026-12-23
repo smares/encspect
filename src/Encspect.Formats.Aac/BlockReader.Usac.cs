@@ -17,9 +17,10 @@ internal sealed partial class BlockReader
     private bool _usacIndependent;
     private bool _usacFirstUnit = true;
 
-    // The UsacConfig of the last audio pre-roll element (libxaac's preroll_config_prev), and whether the unit read now rebuilds the decoder with one: the first pre-roll's and
-    // every one that differs from the one before.
+    // The bytes of the last audio pre-roll element's UsacConfig, which is not looked at again, the bits of the active one (UsacLayout.ComparedBits; null while it is the stream's), and
+    // whether the unit read now rebuilds the decoder with a pre-roll's.
     private byte[]? _prerollConfig;
+    private byte[]? _activeUsacConfig;
     private bool _prerollSwitch;
 
     // Set where an audio pre-roll element carries a UsacConfig that is read but cannot be walked (no element, or more channel streams than the walk takes): libxaac rebuilds the decoder
