@@ -373,11 +373,76 @@ The decoder of `src/Encspect.Formats.Wma/Decoding` follows this text; Microsoft'
   - **No step value changes any upper band** (largest change 0.00 dB over the 62 values that decode): the base level of the upper bands is not in the step.
   - **The gain list is constrained:** of the 1,176 pairs of flipped bits 598 decode, and 481 of those zero the coded part; 116 keep it and change only coded bands, and one (bits 5 and 6) also moves the upper bands by up to 4.9 dB along with a coded change. So the list does not hold the upper bands' base level either (single flips of bits 4 to 52 had shown the same: only five decode).
   - **What the base level follows instead** (from the earlier flips, not from a crafted probe): upper-band norms are equal in the first and second channel of frame 4, and over the flips that change the coded part the dB change of the band from bin 393 correlates by 0.7 to 0.8 with that of the coded bins 292 to 328 in both channels (and 0.2 to 0.6 for bins 200 to 328). In frame 4's control each upper band's per-bin level lies 9, 6, 9, 0 and 9 dB below the one before, which is half of the steps 18, 12, 18, 0 and 18 dB of round 5: the flag chooses a rise or a fall of half the step, and the band at 717 has no flag because its step is 0. If that holds, a band's level is the one below it plus or minus half a step, starting from the coded bins below it; the table of steps (6, 18, 12, 18, 0, 18 dB) and the start level are not found.
-- **Proposal for the lead (not applied; nothing in `src/` changed):** do not implement from this yet. The shape rule, the gain steps and the step's scale match Microsoft's output where tested, but the steps' table, the start level of the chain, the field of bits 734 to 737, the first channel's and the second channel's start, the noise shape and the 011 variant are not known, so no frame can be rebuilt from the bits. To rebuild frames an implementation would need: the header grammar (the gain list's syntax, which most single flips break), the second channel's coded start, the 9-bit group's decoding (copy start from the 6- or 5-bit position, sign, noise) normalized to the band level, and the level chain with its flags; each is checked against Microsoft's output by the offline fit of the earlier rounds. The probes that remain need a stream writer for the coded part (to change the coded energy at a known place and read the upper levels), which is more than flips can give.
+- **Round 7 (2026-12-23; runs 51207005540 and 51211318134 of `windows-wma-pro-variants.yml` with the input `layer`, sets `r1` and `r2`): the layer of the 64 kbit/s and quality 10 files is solved.** Its text is in [The layer of low-bitrate files](#the-layer-of-low-bitrate-files) below; the readings of rounds 1 to 6 that differ from it are superseded there.
+  - **Method:** `wma_pro_stream.py` writes whole frames from chosen values, `make_wma_pro_layer_probes.py` the crafted streams, and the workflow's input `lowrate` encodes at every low bitrate of Microsoft's encoder. The syntax was guessed from a public patent (below) and each element then confirmed or corrected against Microsoft's output.
+  - **The check on files not used to find the rules:** the rules were frozen before run 51211318134 made 56 fresh encodes (44.1 and 48 kHz, 48 to 96 kbit/s with six new signals, quality 10 with eight). Of their 8,172 subframes with a layer, 233 were not read: 221 for level codes not seen before, which the same run's crafted files and these encodes then gave, and 12 with a silent channel, which gave the rule for it. Every subframe read was right.
+  - **The rebuilt samples** (`wma_pro_layer.py`, all rules in place): the committed 64 kbit/s and quality 10 files equal Microsoft's to 6.0 x 10^-7 and 1.1 x 10^-6 of full scale over all 132,300 samples (0.40 and 0.41 without the layer), and the 81 different encodes of both runs to at most 2.4 x 10^-6, every subframe read. From the two committed files came only level codes and the rule for levels below 1.
+- **Proposal for the lead after round 6 (superseded by round 7):** do not implement from this yet. The shape rule, the gain steps and the step's scale match Microsoft's output where tested, but the steps' table, the start level of the chain, the field of bits 734 to 737, the first channel's and the second channel's start, the noise shape and the 011 variant are not known, so no frame can be rebuilt from the bits. To rebuild frames an implementation would need: the header grammar (the gain list's syntax, which most single flips break), the second channel's coded start, the 9-bit group's decoding (copy start from the 6- or 5-bit position, sign, noise) normalized to the band level, and the level chain with its flags; each is checked against Microsoft's output by the offline fit of the earlier rounds. The probes that remain need a stream writer for the coded part (to change the coded energy at a known place and read the upper levels), which is more than flips can give.
+
+### The layer of low-bitrate files
+
+What Microsoft's decoder does with the extended header's bits where the codec data's last word is `42 C0` (bytes 16 and 17), found by black-box runs (round 7). `scripts/fixtures/windows/wma_pro_layer.py` carries it out and is the exact form of this text.
+
+**Patent, a decision for the lead.** The syntax follows Tables 35, 37, 38 and 44 (version 1) of Microsoft's patent [US 7,885,819 B2](https://patents.google.com/patent/US7885819B2/en), "Bitstream syntax for multi-process audio decoding", which was listed as active until 2029-12-08 when read. Its text is a public source for the format; whether an implementation needs a license is a separate question that this text does not answer. No Microsoft binary was inspected beyond running it, and no other decoder's source was read.
+
+**Which files have it** (Windows Server 2025's encoder):
+
+- 48, 64, 80 and 96 kbit/s at 44.1 and 48 kHz, and quality 10 at 44.1 kHz: this layer.
+- 128 kbit/s and up, qualities 25 and 50, and 5.1 at the bitrates the encoder offers: the last word is 0 and no subframe has a layer.
+- 32 kbit/s at 32 kHz: the word is `C6 20` and the syntax another one, not covered here.
+- The encoder refuses mono and the rates of 22.05 and 16 kHz for Professional.
+
+**Header of a subframe's layer.** Fields in this order; "fixed" is the only value in the 77 encoded files, and others are not covered:
+
+1. Base plus layer, 1 bit, fixed 0.
+2. Layer coded, 1 bit; 0 ends the bits' use.
+3. In the frame's first subframe with a coded layer: the end index, 5 bits; one vector for both channels, 1 bit, fixed 0, only where two channels take part; two band multipliers, 1 bit each, fixed 0.
+4. Split subframe, 1 bit, fixed 0.
+5. Per channel three flags: exponents, copies with noise, signs.
+6. In the frame's first subframe where a channel has the second flag: random noise vectors, 1 bit, fixed 0; the threshold, 2 bits, fixed 3.
+7. Vector range, 2 bits, and two prediction flags, all fixed 0.
+8. Per channel the implicit start, 1 bit, fixed 1; after the frame's first one also the overlay flag, fixed 0.
+9. Uniform and arbitrary bands, 1 bit each, fixed 0; the number of bands less 1, 4 bits; where two channels take part, one configuration for both, 1 bit, fixed 1.
+
+A channel that codes no line in a subframe without a channel transform takes no part: it has no flags and no bands, and its output stays silent. Where no channel codes a line the bits are not read.
+
+**Where the layer lies.**
+
+- **Start:** the line after the channel's last nonzero coded line. In a group with the channel transform it is the largest over the pair, taken before the transform.
+- **End:** with F the frame length, L the subframe's and v the end index: low = 8,000 x F / rate; end = floor((low + (v + 0.5) x (F - low) / 32) x L / F).
+- **Edges:** the bands' weights are the first n of 1, 1, 2, 2, 4, 4, 4, 4, 8, 8, 8, 8, 8, 8, 8, 8. The unit is (end - start) / (sum of the weights) rounded down to 16 fractional bits, and each edge is start + floor(unit x sum of the weights before it); the last edge is the end. Any precision from 11 bits on fits what was measured.
+
+**A band**, all bands of the first channel, then all of the second:
+
+1. **Level code.** The first band of the first channel takes its level from the first-level code. Every other band has a difference d: level = reference + 2d - 1, the reference being the band before or, for the second channel's first band, the first channel's first band. The level is not let below -0.5, and the limited value is the next reference. The band's RMS is (level + 0.5) x 0.703125 dB in the scale of the dequantized lines of a 16-bit stream (24-bit streams: 256 times that).
+2. **A level below 1 (-0.5, 0 or 0.5) ends the band's bits.** The band is filled with the noise table from its first value on.
+3. **Kind:** 1 noise; 0 copy. With the flag for copies with noise, a 0 is followed by a bit: 0 copy, 1 copy with noise.
+4. **Resolution,** 2 bits, once per subframe, after the first band that is not noise.
+5. **Exponent,** with its flag and not for copies with noise: 0 for 0.5, 10 for 1, 11 for 2. Without it 1.
+6. **Sign,** 1 bit with its flag; 1 inverts the band.
+7. **Vector:** 6 bits for noise. For a copy, with R = start - width + 1 possible places: 0 bits where R is at most 1, otherwise min(6, ceil(log2 R)).
+8. **Copy with noise:** a noise vector, 6 bits, and a noise level as a difference from the band's own level (level + 2d - 1), which is no reference for the next band.
+
+**The lines of a band.**
+
+- **Copy:** the channel's own output lines from position p. For R up to 64, p is the vector. Otherwise W is R for resolution 0; max(R - floor(R / 2), min(R, 64)) for 1; min(R, 128) for 2; min(R, 256) for 3; and p = R - W + floor((vector + 0.5) x W / 64 + 0.5), or R - W + vector where W is 64 or less. Lines past the start count as 0.
+- **Noise:** the noise table from 4 x vector + 2 on, at most 769 lines; the rest of a wider band is 0 and does not count in the RMS.
+- **Shape and level:** each line x becomes sign(x) x |x|^exponent, and the band is scaled to its RMS.
+- **Copy with noise:** the source lines that are exactly 0 (threshold 3) take the noise table's lines at the same places, scaled to the noise level N as their RMS; no sign applies to them. With z their share, the kept lines get the RMS (T - z x N) / (1 - z), T being the band's level as an amplitude; this can be negative. Thresholds 0 to 2, seen in crafted files only, replace the lines below 1/2, 1/4 and 1/8 of the source's largest.
+
+**The tables** are in `scripts/fixtures/windows/wma_pro_layer_tables.json`, all measured:
+
+- **First level:** 170 codes for the levels 0 to 168 and 170, a complete prefix code. `01001010110000` and 4 bits is a level from 0 to 15.
+- **Differences:** 202 codes for -84 to 117. The rare ones start with `0001010110100101`: after it `100001` and 6 bits is 54 + n, `110011` and 5 bits is -84 + n. The one leaf without a meaning is `0001010110100101110010`.
+- **Noise:** 1,023 values, scaled here to an RMS of 1, to about 10^-6. They match none of the eight common congruential generators tried, the noise generator of WMA versions 1 and 2 included, so the table has no rule to generate it from.
+
+**Sources of error in this check:** of the 1,023 noise values the first two rest on quiet bands (to about 10^-3). Codes for the rarest levels were read from one crafted file each.
+
+**Not covered:** the header values marked fixed (other encoders may use them; run 51207005540 decoded crafted files with the other vector ranges and predictions, not analyzed), a frame whose first coded layer has one channel, and the syntaxes of `C6 20` and of the public `v3c` files.
 
 ## Not determined
 
-- What the extended header carries, and how Microsoft's decoder uses it in the WMFSDKVersion 11 files: rounds 4 to 6 above give the shape rule of the copy shapes (exact for 0 1 0; the other shapes leave residuals or are not found), the per-band gain steps and the step's scale, and leave the bands' base level, the second channel's start, the field after the gains, the gain list's grammar and the noise shape.
+- The extended header of the public `v3c` files and of the encoder's 32 kbit/s mode at 32 kHz (codec data word `C6 20`); the 64 kbit/s and quality 10 files are [solved](#the-layer-of-low-bitrate-files). For the `v3c` files rounds 4 to 6 above give the shape rule of the copy shapes (exact for 0 1 0; the other shapes leave residuals or are not found), the per-band gain steps and the step's scale, and leave the bands' base level, the second channel's start, the field after the gains, the gain list's grammar and the noise shape.
 - The default matrices of groups above six channels.
 - The postprocessing transform and the dynamic range gain.
 - Microsoft's arithmetic: whether it rounds anywhere this text does not (its PCM will tell how far it is from this text's output).

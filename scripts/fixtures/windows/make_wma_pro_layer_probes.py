@@ -331,7 +331,66 @@ def set_r2(mk, out):
         one(f"c-{name}-one1", [(a, b, single + "1" + bands, {})] * 2)
 
 
-SETS = {"r1": set_r1, "r2": set_r2}
+def set_r3(mk, out):
+    """Silent channels in every place of a frame, and channels that are sent with no line (the tables of wma_pro_layer.py)."""
+    from wma_pro_layer import TABLES, vector_bits, layer_edges, layer_end
+
+    r = random.Random(13)
+
+    def text(first, starts, size, flags=(0, 0, 0), bands=5):
+        """The layer of the channels whose start is not 0, with bands of all kinds the flags allow."""
+        parts = [c for c in (0, 1) if starts[c]]
+        ex, nf, sg = flags
+        t = ["01", (ub(26, 5) + ("0" if len(parts) > 1 else "") + "00") if first else "", "0", "".join(map(str, flags)) * len(parts)]
+        t.append("011" if nf and first else "")
+        t += ["0000", "1" + ("0" if first else ""), "1" * (len(parts) - 1), "00", ub(bands - 1, 4), "1" * (len(parts) - 1)]
+        sent = False
+        for i, c in enumerate(parts):
+            edges = layer_edges(starts[c], layer_end(26, mk.par.rate, mk.par.f, size), bands)
+            for b in range(bands):
+                t.append(TABLES["first"]["120"] if (i, b) == (0, 0) else TABLES["difference"][str(r.choice((-3, -1, 0, 1, 2)))])
+                kind = r.choice((0, 1, 2) if nf else (0, 1))
+                t.append("1" if kind == 1 else "0" + (str(kind // 2) if nf else ""))
+                if kind != 1 and not sent:
+                    t.append(ub(r.randrange(3), 2))
+                    sent = True
+                if ex and kind != 2:
+                    t.append(r.choice(list(EXP.values())))
+                if sg:
+                    t.append(r.choice("01"))
+                n = 6 if kind == 1 else vector_bits(starts[c] - edges[b + 1] + edges[b] + 1)
+                t.append(ub(r.randrange(1 << n), n) if n else "")
+                if kind == 2:
+                    t.append(ub(r.randrange(64), 6) + TABLES["difference"][str(r.choice((-4, -2, 0)))])
+        return "".join(t)
+
+    def make(name, plan, flags=(0, 0, 0), sent=None):
+        """plan: per subframe (size, share of left, share of right) coded; the frame twice."""
+        frames, notes = [], []
+        for _ in range(2):
+            tiles, first = [], True
+            for size, a, b in plan:
+                starts = [int(size * a), int(size * b)]
+                # vectors stay inside the source: only R's own bits are random
+                has = any(starts)
+                ext = text(first, starts, size, flags) if has else None
+                first = first and not has
+                tiles.append(mk.tile(size, [signs(r, starts[0]), signs(r, starts[1])], ext, sent=sent))
+            frames.append(mk.frame(tiles))
+            notes.append([{} for _ in plan])
+        mk.add(out, name, frames, notes)
+
+    for f, flags in {"000": (0, 0, 0), "111": (1, 1, 1)}.items():
+        make(f"left-{f}", [(2048, 0.4, 0)], flags)
+        make(f"right-{f}", [(2048, 0, 0.4)], flags)
+        make(f"left-both-{f}", [(1024, 0.4, 0), (1024, 0.4, 0.3)], flags)
+        make(f"both-right-{f}", [(1024, 0.4, 0.4), (1024, 0, 0.3)], flags)
+        make(f"none-left-both-{f}", [(1024, 0, 0), (512, 0.5, 0), (512, 0.3, 0.5)], flags)
+        # sent with no line: the layer written for the one channel that has lines
+        make(f"empty-right-{f}", [(2048, 0.4, 0)], flags, sent=[1, 1])
+
+
+SETS = {"r1": set_r1, "r2": set_r2, "r3": set_r3}
 
 
 def main():

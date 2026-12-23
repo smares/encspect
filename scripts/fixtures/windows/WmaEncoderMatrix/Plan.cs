@@ -159,7 +159,7 @@ public static class Plan
             {
                 string[] signals =
                 {
-                    "speech", "noise", "clicks", "tones", "quiet", "arnoise-mid-corr", "arnoise-mid-same", "arnoise-mid-anti", "switch-full-indep",
+                    "speech", "noise", "clicks", "tones", "quiet", "arnoise-mid-corr", "arnoise-mid-same", "arnoise-mid-anti", "switch-full-indep", "arnoise-mid-left", "switch-full-left",
                 };
                 foreach (string signal in signals)
                 {

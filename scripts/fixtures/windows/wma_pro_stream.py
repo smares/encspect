@@ -322,7 +322,8 @@ def read_subframe(r, par, size, members, sets, at):
     s["scale"] = []
     for i in members:
         first = not sets[i]
-        if not first and not r.u(1):
+        # the channel's first subframe in the frame has no flag; frame 0, whose first subframes code nothing, has one before a first set
+        if at and not r.u(1):
             s["scale"].append(None)
             continue
         if first:
@@ -394,7 +395,7 @@ def write_subframe(s, par, sets):
             out.append("0")
         elif first:
             run = 45 // sf["step"]
-            out.append(ub(sf["step"] - 1, 2))
+            out.append(("1" if s["at"] else "") + ub(sf["step"] - 1, 2))
             if len(sf["values"]) != bands:
                 raise ValueError("scale factor count")
             for v in sf["values"]:
@@ -454,15 +455,32 @@ def write_frame(frame, par):
 
 
 def frame_bits(pro):
-    """The bits of every whole frame of a file, as strings."""
-    texts = ["".join(f"{b:08b}" for b in pro.data[o:o + n]) for o, n in pro.payloads]
-    out = []
-    for s_index, s_pos, s_len, e_index, e_pos in pro.walk():
-        if s_index == e_index:
-            out.append(texts[s_index][s_pos:s_pos + s_len])
-        else:
-            head = texts[s_index][s_pos:]
-            out.append(head + texts[e_index][6 + pro.w:6 + pro.w + s_len - len(head)])
+    """The bits of every whole frame of a file, as strings. A frame may start with fewer bits than its length field has left
+    in a packet (the trailer bit of the frame before says that it does); the count of the next packet says how many follow."""
+    out, begun, w = [], None, pro.w
+    for o, n in pro.payloads:
+        text = "".join(f"{b:08b}" for b in pro.data[o:o + n])
+        count, pos = int(text[6:6 + w], 2), 6 + w
+        if begun is not None:
+            whole = begun + text[pos:pos + count]
+            length = int(whole[:w], 2) if len(whole) >= w else 0
+            if 0 < length <= len(whole):
+                out.append(whole[:length])
+            begun = None
+            if count >= len(text) - pos:
+                continue
+        pos += count
+        while pos < len(text):
+            length = int(text[pos:pos + w], 2) if len(text) - pos >= w else None
+            if length == 0:
+                break
+            if length is None or pos + length > len(text):
+                begun = text[pos:]
+                break
+            out.append(text[pos:pos + length])
+            pos += length
+            if text[pos - 1] == "0":
+                break
     return out
 
 

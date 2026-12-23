@@ -20,7 +20,8 @@ the Windows Media Format SDK on a Windows runner encode the same audio.
   could win on. Types: intnoise (integrated noise, 6 dB per octave tilt), int2noise (twice integrated, 12 dB), arnoise (noise through two resonators with poles at radius 0.998 near
   0.5 and 2 percent of the sampling rate's half), lftone (20 Hz tone), lfstack (five tones from 20 to 109 Hz), dc (a large offset with faint noise), ramp (a triangle of 0.7 Hz with faint
   noise) and switch (the other types in turn, a new one every three frames of the encoder's frame length). Levels: full (0.98 of full scale), mid (0.3), quiet (1.2e-4, a few steps of 16 bits).
-  Relations between the channels: same, anti (odd channels inverted), indep (other seeds and tone frequencies) and corr (0.7 of a common signal plus 0.3 of an own one).
+  Relations between the channels: same, anti (odd channels inverted), indep (other seeds and tone frequencies) and corr (0.7 of a common signal plus 0.3 of an own one) and left (silence in the
+  other channels).
 
 Bits are 16 or 24. The noise is a linear congruential generator, so the files do not depend on the
 interpreter. The WAV is a plain PCM one (the wave module), which the Windows script reads.
@@ -112,7 +113,7 @@ def speech(rate, seconds):
 
 TARGETED_TYPES = ("intnoise", "int2noise", "arnoise", "lftone", "lfstack", "dc", "ramp", "switch")
 LEVELS = {"full": 0.98, "mid": 0.3, "quiet": 1.2e-4}
-RELATIONS = ("same", "anti", "indep", "corr")
+RELATIONS = ("same", "anti", "indep", "corr", "left")
 SWITCH_ORDER = ("intnoise", "lftone", "dc", "ramp", "arnoise", "lfstack", "int2noise")
 
 
@@ -200,6 +201,8 @@ def targeted(rate, channels, bits, seconds, kind):
     for ch in range(channels):
         if relation == "same":
             x = common
+        elif relation == "left":
+            x = [0.0] * n if ch else common
         elif relation == "anti":
             x = common if ch % 2 == 0 else [-v for v in common]
         else:
