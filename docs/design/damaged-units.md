@@ -94,6 +94,8 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
     - mp3PRO and SBR in AAC: 962; 481 with downsampled SBR.
     - xHE-AAC's eSBR: 962 at the ratio 2:1, 963 at 8:3 and 1,348 at 4:1; harmonic SBR adds 2,048 (4,096 at 4:1) and SBR behind the MPEG Surround upmix (stereoConfigIndex 3) adds 384, so the reach can be longer than a frame.
     - Low delay SBR (AAC-ELD): 192, 96 downsampled.
+    - The reach is a bound, not a measure of the damage: after a lost unit, eSBR without MPEG Surround needs none of it (the units a gap withholds for the QMF histories already cover the harmonic transposer's core delay: 0 to 3 LSB of 16 bits without the rule), so up to 5,444 good samples are left out per loss; after a failed checksum, whose span is shorter, the rule is needed.
+    - `SbrDelayTests` pins the delays (4:1 with the harmonic transposer: 5,444, on the decoder's banks; an impulse through `xaac-esbr-4-1.m4a` comes out there too) and `SbrReachTests` holds that what is written after a lost unit is the undamaged decode's.
   - For recursive state (Opus, Speex) the span is the same estimate as after a gap. Its PCM cross-check on a damaged fixture holds it.
 
 ### Units with no check
