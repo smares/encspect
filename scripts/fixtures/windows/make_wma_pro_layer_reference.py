@@ -16,21 +16,24 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import wma_pro_layer  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-FILES = [
-    "external-windows-wma10pro-cbr-stereo-44k-64.wma", "external-windows-wma10pro-vbr-stereo-44k-q10.wma", "external-windows-wma10pro-cbr-stereo-48k-48-left.wma",
-    "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma", "derived-windows-wma10pro-layer-copy-noise.asf",
-    "derived-windows-wma10pro-layer-exponents.asf", "derived-windows-wma10pro-layer-transform.asf",
-]
+# The files and the samples per channel that the analyzer writes of each, past which the reference's output holds positions it does not.
+FILES = {
+    "external-windows-wma10pro-cbr-stereo-44k-64.wma": 132_300, "external-windows-wma10pro-vbr-stereo-44k-q10.wma": 132_300,
+    "external-windows-wma10pro-cbr-stereo-48k-48-left.wma": 144_000, "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma": 132_300,
+    "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma": 132_300, "derived-windows-wma10pro-layer-copy-noise.asf": 34_816,
+    "derived-windows-wma10pro-layer-exponents.asf": 18_432, "derived-windows-wma10pro-layer-transform.asf": 8_192,
+}
 STRETCHES = 16
 
 
 def main():
     rows = []
-    for name in FILES:
+    for name, samples in FILES.items():
         path = ROOT / "tests" / "fixtures" / "asf" / name
         with_layer, unread, _ = wma_pro_layer.decode(path, True)
         without, _, _ = wma_pro_layer.decode(path, False)
         assert not unread
+        with_layer, without = with_layer[:samples], without[:samples]
         change = np.abs(with_layer - without)
         length = len(with_layer)
         picked = []

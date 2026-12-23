@@ -306,7 +306,7 @@ public class WmaProDecoderTests
     {
         ProParameters parameters = Stereo();
         int bands = parameters.BandEdges[0].Length - 1;
-        var record = new List<int> { 0, 2048, 1, 3, ProRecordWriter.HasLayer, 0, 0, 3, 1, 0 };
+        var record = new List<int> { 0, 2048, 1, 3, ProRecordWriter.HasLayer, 0, 0, 3, 1, 0, 0 };
         record.AddRange([0, 1]);
         record.AddRange(Enumerable.Repeat(0, bands));
         record.AddRange([0, 1]);
@@ -317,9 +317,10 @@ public class WmaProDecoderTests
         int at = record.Count;
         record.AddRange([100, 1, 100, 1000, 1, 100, 1, 0, 2, 0, 0, 0, 0]);
         record[at + place] = value;
+        int[] values = [.. record];
 
         var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
-        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new RunSink(), _ => { }, () => new SampleBuffers([.. record], [], 1, record.Count));
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new RunSink(), _ => { }, () => new SampleBuffers(values, [], 1, values.Length));
         IFrameDecoder decoder = new WmaProDecoder().Open(context);
 
         Assert.Throws<InvalidDataException>(() => decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true }));
