@@ -43,7 +43,13 @@ internal static class ProReport
         new("Without reused scale factors", ProExplain.CategoryWithoutReusedScaleFactors) { Topic = Topics.WmaScaleFactors },
     ];
 
-    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse)
+    public static readonly Category[] LayerCategories =
+    [
+        new("With an upper band layer", ProExplain.CategoryWithLayer) { Topic = Topics.WmaUpperBand },
+        new("Without an upper band layer", ProExplain.CategoryWithoutLayer) { Topic = Topics.WmaUpperBand },
+    ];
+
+    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse, CategorySeriesBuilder? layers)
     {
         var categories = new List<CategorySeries>();
         if (series.Count == 0 || series[0].Name != "Bitrate")
@@ -66,6 +72,11 @@ internal static class ProReport
         if (statistics?.Children.FirstOrDefault(c => c.Name == "Channel Subframes Reusing Scale Factors") is { } reuseNode && reuse.Count == series[0].X.Length)
         {
             categories.Add(reuse.Build(series[0].X, series[0], reuseNode, ProExplain.ScaleFactorReuseSeries, Topics.WmaScaleFactors));
+        }
+
+        if (layers is not null && statistics?.Children.FirstOrDefault(c => c.Name == "Subframes with an Upper Band Layer") is { } layerNode && layers.Count == series[0].X.Length)
+        {
+            categories.Add(layers.Build(series[0].X, series[0], layerNode, ProExplain.LayerSeries, Topics.WmaUpperBand));
         }
 
         return categories;
@@ -166,6 +177,23 @@ internal static class ProReport
 
         Add("Trimmed Frames", NodeValue.Integer(reader.TrimmedFrames), ProExplain.StatTrimmedFrames);
         Add("Subframes with an Extended Header", NodeValue.Integer(tally.ExtendedHeaders), ProExplain.StatExtendedHeaders, Topics.WmaSubframes);
+        if (p.HasUpperBandLayer)
+        {
+            Add("Subframes with an Upper Band Layer", NodeValue.Text(WmaText.Share(tally.LayerSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLayerSubframes, Topics.WmaUpperBand);
+        }
+
+        if (tally.LayerSubframes > 0)
+        {
+            Node bands = Add("Upper Band Layer Bands", NodeValue.Integer(tally.LayerCopies + tally.LayerNoise + tally.LayerCopiesWithNoise + tally.LayerQuiet, "bands", "band"), ProExplain.StatLayerBands, Topics.WmaUpperBand);
+            void Kind(string name, long count, string description) => bands.Add(name, parent.Offset, parent.Length, NodeValue.Integer(count, "bands", "band"), description, Topics.WmaUpperBand);
+            Kind("Copies", tally.LayerCopies, ProExplain.StatLayerCopies);
+            Kind("Noise", tally.LayerNoise, ProExplain.StatLayerNoise);
+            Kind("Copies with Noise", tally.LayerCopiesWithNoise, ProExplain.StatLayerCopiesWithNoise);
+            Kind("Quiet", tally.LayerQuiet, ProExplain.StatLayerQuiet);
+            Node end = Add("Upper Band Layer End", NodeValue.Integer(tally.LayerHighestEnd, "Hz"), ProExplain.StatLayerEnd, Topics.WmaUpperBand);
+            end.Add("Lowest", parent.Offset, parent.Length, NodeValue.Integer(tally.LayerLowestEnd, "Hz"), ProExplain.StatLayerLowestEnd, Topics.WmaUpperBand);
+            end.Add("Highest", parent.Offset, parent.Length, NodeValue.Integer(tally.LayerHighestEnd, "Hz"), ProExplain.StatLayerHighestEnd, Topics.WmaUpperBand);
+        }
         Add("Subframes with Vector Counts", NodeValue.Integer(tally.VectorCounted), ProExplain.StatVectorCounts, Topics.WmaCoefficients);
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.ChannelSubframes, "channel subframe", "channel subframes")), ProExplain.StatCodedChannels, Topics.WmaCoefficients);
         Add("Scale Factors Sent", NodeValue.Text(WmaText.Share(tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorsSent, Topics.WmaScaleFactors);

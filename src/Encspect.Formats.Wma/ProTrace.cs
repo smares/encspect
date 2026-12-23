@@ -26,6 +26,7 @@ internal static class Tag
     public const int QuantizationStep = 6;
     public const int ScaleFactors = 7;
     public const int Coefficients = 8;
+    public const int Layer = 9;
 }
 
 internal sealed class TraceWriter

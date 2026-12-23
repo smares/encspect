@@ -48,7 +48,10 @@ internal static class ProExplain
 
     // Subframes.
     public const string Subframe = "A stretch of the frame's samples in one or more channels: the channels whose next subframes start at the same sample and have the same length are coded together.";
-    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow and are skipped. In low-bitrate files they code sound that Microsoft's decoder adds to that of the coefficients; how is only partly known, so it is not decoded.";
+    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow. In low-bitrate files they code an upper band layer that Microsoft's decoder adds to the coefficients; Encspect rebuilds it for the form Microsoft's encoder writes.";
+    public const string LayerHeader = "The header of the upper band layer: where the layer ends, how many bands each channel has and which shapes they use (Tables 35 and 37 of Microsoft's patent US 7,885,819 B2).";
+    public const string LayerChannel = "The bands of the upper band layer of one channel, from the line after its last coded line to the end of the layer: each band copies lower lines or takes noise and is scaled to its level.";
+    public const string LayerNotRebuilt = "The extended header's bits hold header options or codes that Microsoft's encoder was not seen to write, so they are not rebuilt.";
     public const string ReservedBit = "A bit that reads 0 in every file seen; a set bit makes the frame invalid.";
     public const string ChannelTransform = "How the channels of the subframe are grouped for a channel transform such as mid/side coding, and where in the spectrum each group's transform applies.";
     public const string ChannelGroup = "A group of channels that share a transform, and the scale factor bands the transform applies in.";
@@ -95,7 +98,19 @@ internal static class ProExplain
     public const string StatPostprocessingFrames = "How many frames set the postprocessing bit.";
     public const string StatDynamicRangeFrames = "How many frames carry a dynamic range gain.";
     public const string StatTrimmedFrames = "How many frames state a trim at the start or the end.";
-    public const string StatExtendedHeaders = "How many subframes have an extended header, whose bits are not decoded.";
+    public const string StatExtendedHeaders = "How many subframes have an extended header, which in low-bitrate files holds the upper band layer.";
+    public const string StatLayerSubframes = "The subframes whose upper band layer is read: the bands that Microsoft's decoder adds above the coded coefficients, which Encspect rebuilds.";
+    public const string StatLayerBands = "How many bands of the upper band layer there are of each kind.";
+    public const string StatLayerCopies = "Bands that copy lines below the layer.";
+    public const string StatLayerNoise = "Bands filled with noise.";
+    public const string StatLayerCopiesWithNoise = "Bands that copy lines below the layer and fill the lines that are 0 with noise.";
+    public const string StatLayerQuiet = "Bands whose level is below 1, which take the noise table from its start.";
+    public const string StatLayerEnd = "The frequency the upper band layer reaches: the upper edge of its highest band.";
+    public const string StatLayerLowestEnd = "The lowest end of the layer of any channel of a subframe.";
+    public const string StatLayerHighestEnd = "The highest end of the layer of any channel of a subframe.";
+    public const string LayerSeries = "Whether each subframe codes an upper band layer, a frame being the unit and its subframes the values.";
+    public const string CategoryWithLayer = "A subframe whose extended header codes an upper band layer.";
+    public const string CategoryWithoutLayer = "A subframe without an upper band layer, or with one that is not rebuilt.";
     public const string StatVectorCounts = "How many subframes state how many coefficients are coded as vectors.";
     public const string StatCodedChannels = "How many channels of subframes send coefficients, and their share of all channels of subframes.";
     public const string StatScaleFactorsSent = "Of the channels of subframes that send coefficients, those whose scale factors are sent in the subframe.";
@@ -116,7 +131,7 @@ internal static class ProExplain
     public const string BandwidthLowest = "The lowest coded bandwidth of any subframe of a valid frame that has one.";
     public const string BandwidthMostCommon = "The coded bandwidth most subframes have; the lowest of them where several are equally common.";
     public const string BandwidthHighest = "The highest coded bandwidth of any subframe of a valid frame.";
-    public const string CodedBandwidthSeries = "The coded bandwidth of each subframe of a valid frame in whole hertz: the upper edge of the last non-zero coefficient that any channel of the subframe codes. It is a value read from the codes, not a bound the stream states and not the encoder's lowpass setting; content that a subframe's extended header codes is not counted. A subframe with no non-zero coefficient has none; the subframes of a frame lie at the frame's first byte, so they share an x value.";
+    public const string CodedBandwidthSeries = "The coded bandwidth of each subframe of a valid frame in whole hertz: the upper edge of the last non-zero coefficient that any channel of the subframe codes. It is a value read from the codes, not a bound the stream states and not the encoder's lowpass setting; the upper band layer of a subframe's extended header is not counted. A subframe with no non-zero coefficient has none; the subframes of a frame lie at the frame's first byte, so they share an x value.";
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the subframes of the valid frames that start in each second of audio.";
     public const string StatReusedScaleFactors = "The channel subframes that code coefficients and send no scale factors, so the channel's last set is carried over to the subframe's size.";
     public const string ScaleFactorReuseSeries = "Whether each channel subframe that codes coefficients sends scale factors or reuses its channel's last set, a frame being the unit and its channel subframes the values.";

@@ -168,6 +168,67 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         return node;
     }
 
+    // The layer's header and the bands of each channel, as children of the extended header whose fill bits hold them.
+    private void AddLayer(ref TraceReader trace, Node extended, long start, Func<string, long, long, NodeValue, string, string?, Node> place)
+    {
+        var result = (LayerResult)trace.GetInt();
+        long fill = trace.Get();
+        if (result == LayerResult.NotRebuilt)
+        {
+            extended.Add(place("Upper Band Layer", start, fill, NodeValue.Text("not rebuilt"), ProExplain.LayerNotRebuilt, Topics.WmaUpperBand));
+            return;
+        }
+
+        if (result == LayerResult.None)
+        {
+            extended.Add(place("Upper Band Layer", start, Math.Min(fill, 2), NodeValue.Text("none"), ProExplain.LayerHeader, Topics.WmaUpperBand));
+            return;
+        }
+
+        long header = trace.Get();
+        long count = trace.Get();
+        extended.Add(place("Upper Band Layer Header", start, header, NodeValue.Text(Counts.Of(count, "channel", "channels")), ProExplain.LayerHeader, Topics.WmaUpperBand));
+        long at = start + header;
+        for (long i = 0; i < count; i++)
+        {
+            int member = trace.GetInt();
+            long bits = trace.Get();
+            long bands = trace.Get();
+            var kinds = new long[4];
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                kinds[k] = trace.Get();
+            }
+
+            long from = trace.Get();
+            long to = trace.Get();
+            var names = new List<string>(4);
+            if (kinds[(int)LayerBandKind.Copy] > 0)
+            {
+                names.Add(Counts.Of(kinds[(int)LayerBandKind.Copy], "copy", "copies"));
+            }
+
+            if (kinds[(int)LayerBandKind.Noise] > 0)
+            {
+                names.Add($"{kinds[(int)LayerBandKind.Noise]} noise");
+            }
+
+            if (kinds[(int)LayerBandKind.CopyWithNoise] > 0)
+            {
+                names.Add(Counts.Of(kinds[(int)LayerBandKind.CopyWithNoise], "copy with noise", "copies with noise"));
+            }
+
+            if (kinds[(int)LayerBandKind.Quiet] > 0)
+            {
+                names.Add($"{kinds[(int)LayerBandKind.Quiet]} quiet");
+            }
+
+            string text = $"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}";
+            extended.Add(place($"Upper Band Layer (channel {member + 1})", at, bits, NodeValue.Text(text), ProExplain.LayerChannel, Topics.WmaUpperBand));
+            at += bits;
+        }
+    }
+
     private long ReadSubframe(ref TraceReader trace, Subframe sub, long cursor, Func<string, long, long, NodeValue, string, string?, bool, Node> place)
     {
         var members = new List<int>();
@@ -184,6 +245,8 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         var coefficients = new Dictionary<int, Node>();
         uint sent = 0;
         var nodes = new List<Node>();
+        Node? extended = null;
+        long extendedAt = cursor;
         Node N(string name, long start, long bits, NodeValue value, string description, string? topic = null) => place(name, start, bits, value, description, topic, true);
         while (!trace.IsEnd)
         {
@@ -198,7 +261,9 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 case Tag.ExtendedHeader:
                     long bits = trace.Get();
                     long fill = trace.Get();
-                    nodes.Add(N("Extended Header", cursor, bits, NodeValue.Text(fill == 0 ? "none" : $"{Counts.Of(fill, "fill bit", "fill bits")}"), ProExplain.ExtendedHeader, Topics.WmaSubframes));
+                    extended = N("Extended Header", cursor, bits, NodeValue.Text(fill == 0 ? "none" : $"{Counts.Of(fill, "fill bit", "fill bits")}"), ProExplain.ExtendedHeader, Topics.WmaSubframes);
+                    extendedAt = cursor + bits - fill;
+                    nodes.Add(extended);
                     cursor += bits;
                     break;
                 case Tag.ReservedBit:
@@ -296,6 +361,9 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     string codeText = $"{nonZero} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
                     coefficients[owner] = N($"Coefficients (channel {members[owner] + 1})", cursor, codeBits, NodeValue.Text(codeText), ProExplain.Coefficients, Topics.WmaCoefficients);
                     cursor += codeBits;
+                    break;
+                case Tag.Layer:
+                    AddLayer(ref trace, extended!, extendedAt, N);
                     break;
                 default:
                     break;
