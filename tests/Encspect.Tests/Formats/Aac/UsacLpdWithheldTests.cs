@@ -141,6 +141,7 @@ public class UsacLpdWithheldTests
     {
         StreamMeasurements m = Measurements(WithConfigBitChanged(141));
         Assert.Equal((0L, 0L), (m.WithheldByReason.StartUpFilter, (long)m.Gaps));
+        Assert.DoesNotContain(Analyze(WithConfigBitChanged(141), "xaac-lpd-random-access.m4a").Findings, f => f.Code == "aac.usac-preroll-config-differs");
     }
 
     // Two starts in mid-stream: unit 45 carries the cut file's pre-roll unit with another stream ID, unit 60 the same pre-roll unit unchanged, which is another configuration again. The finding

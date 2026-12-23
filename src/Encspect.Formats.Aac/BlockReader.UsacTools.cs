@@ -897,7 +897,8 @@ internal sealed partial class BlockReader
         // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension.
         byte[] active = _activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits;
         bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active);
-        StreamSetup? next = layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
+        // A configuration that has not changed in the compared bits rebuilds nothing but at the start of decoding, so it cannot fail a running stream either.
+        StreamSetup? next = (!changed && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
         if (changed)
         {
             Soft("aac.usac-preroll-config-differs", DiffersInStreamIdOnly(active, layout.ComparedBits, layout.StreamIdBit)
