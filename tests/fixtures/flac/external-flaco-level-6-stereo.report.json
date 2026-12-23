@@ -355,7 +355,7 @@
             },
             {
               "name": "Compression Level",
-              "value": "flaco 5 to 9",
+              "value": "flaco 5 to 8",
               "offset": 0,
               "length": 32008,
               "children": [
@@ -367,7 +367,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "The block size is 4,096 samples in every frame but the last; levels 2 to 9 use it.",
+                  "value": "The block size is 4,096 samples in every frame but the last; levels 2 to 8 use it.",
                   "offset": 0,
                   "length": 32008
                 },
@@ -391,7 +391,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Levels 5 to 9 set differing highest linear predictor orders, a highest partition order of 6 and a block size of 4,096 samples.",
+                  "value": "Levels 5 to 8 set differing highest linear predictor orders, a highest partition order of 6 and a block size of 4,096 samples.",
                   "offset": 0,
                   "length": 32008
                 },
@@ -617,7 +617,7 @@
                 },
                 {
                   "name": "Compression Level",
-                  "value": "flaco 5 to 9",
+                  "value": "flaco 5 to 8",
                   "offset": 0,
                   "length": 32008
                 },

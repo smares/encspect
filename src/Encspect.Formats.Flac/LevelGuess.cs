@@ -181,7 +181,9 @@ internal static partial class LevelGuess
 
         // Every frame but the last has STREAMINFO's block size; the one exception is flaco, whose two highest levels write headers of variable block sizes and may cut blocks.
         bool isFlaco = FlacoName().IsMatch(encoder ?? string.Empty);
-        bool isVariable = isFlaco && s.VariableFrames == s.Frames && info is { Channels: 2, BitsPerSample: < 32 } && info.MinBlockSize <= info.MaxBlockSize;
+        // With two channels below 32 bits, flaco's levels 9 and 10 write every header as of variable block sizes, cut or not (setup in src/flaco.c).
+        bool canCut = isFlaco && info is { Channels: 2, BitsPerSample: < 32 };
+        bool isVariable = canCut && s.VariableFrames == s.Frames && info.MinBlockSize <= info.MaxBlockSize;
         if (!isVariable && (info.MinBlockSize != info.MaxBlockSize || s.VariableFrames != 0 || s.FirstBlockSize != info.MaxBlockSize || s.DifferentBlockFrames != (s.IsLatestBlockDifferent ? 1 : 0)))
         {
             return null;
@@ -195,7 +197,7 @@ internal static partial class LevelGuess
         long adaptiveBreaks = 0;
         if (isFlaco)
         {
-            levels = FlacoLevels(rate, info is { Channels: 2, BitsPerSample: < 32 });
+            levels = FlacoLevels(rate, canCut);
             family = "flaco";
             block = l => l.Block;
         }
@@ -250,7 +252,7 @@ internal static partial class LevelGuess
         }
 
         bool Fits(Level l) =>
-            (isVariable ? l.Number >= 9 && s.MaxBlockSize <= block(l) : block(l) == s.FirstBlockSize)
+            (isVariable ? l.Number >= 9 && s.MaxBlockSize <= block(l) : block(l) == s.FirstBlockSize && !(canCut && l.Number >= 9))
             && highestOrder <= l.MaxLpcOrder + l.OrderSlack
             && highestPartition <= l.MaxPartitionOrder
             && (isFfmpeg || info.Channels != 2 || l.Decorrelates || decorrelated == 0)
@@ -280,7 +282,7 @@ internal static partial class LevelGuess
         bool isOneGroup = fitting.All(l => l.Block == fitting[0].Block && l.MaxLpcOrder == fitting[0].MaxLpcOrder && l.MaxPartitionOrder == fitting[0].MaxPartitionOrder && l.MaxFixedOrder == fitting[0].MaxFixedOrder);
         int[] numbers = [.. named.Select(l => l.Number)];
 
-        int[] blockLevels = [.. levels.Where(l => block(l) == s.FirstBlockSize).Select(l => l.Number)];
+        int[] blockLevels = [.. levels.Where(l => block(l) == s.FirstBlockSize && !(canCut && l.Number >= 9)).Select(l => l.Number)];
         var evidence = new List<string>
         {
             isVariable

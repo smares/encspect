@@ -135,6 +135,23 @@ public class FlacCompressionLevelTests
     [InlineData("flac/external-ffmpeg-16-in-24-mid-side-b512.flac")]
     public void SettingsOfTheirOwnAreNotNamed(string name) => Assert.Null(LevelNode(Fixtures.AnalyzeMpeg(name)));
 
+    // flaco's fixtures, by the exact levels named: fixed block sizes with two channels rule levels 9 and 10 out, whose headers say variable block sizes.
+    [Theory]
+    [InlineData("flac/external-flaco-level-0-stereo.flac", "flaco 0 or 1")]
+    [InlineData("flac/external-flaco-level-1-stereo.flac", "flaco 1")]
+    [InlineData("flac/external-flaco-level-2-stereo.flac", "flaco 2, 5, 6, 7 or 8")]
+    [InlineData("flac/external-flaco-level-3-stereo.flac", "flaco 3 to 8")]
+    [InlineData("flac/external-flaco-level-4-stereo.flac", "flaco 4 to 8")]
+    [InlineData("flac/external-flaco-level-5-stereo.flac", "flaco 5 to 8")]
+    [InlineData("flac/external-flaco-level-6-stereo.flac", "flaco 5 to 8")]
+    [InlineData("flac/external-flaco-level-7-stereo.flac", "flaco 7 or 8")]
+    [InlineData("flac/external-flaco-level-8-stereo.flac", "flaco 7 or 8")]
+    [InlineData("flac/external-flaco-level-10-stereo.flac", "flaco 10")]
+    [InlineData("flac/external-flaco-level-9-stereo.flac", "flaco 9 or 10")]
+    [InlineData("flac/external-flaco-level-9-music.flac", "flaco 9 or 10")]
+    [InlineData("flac/external-flaco-level-9-stereo-96000.flac", "flaco 9 or 10")]
+    public void NamesExactlyTheFlacoLevelsThatFit(string name, string levels) => Assert.Equal(levels, LevelNode(Fixtures.AnalyzeMpeg(name))!.Value!.ToString());
+
     // Frames of a higher level that do not use its extra room look like a lower level's: the higher levels stay named. The files are committed measurement signals
     // coded again (make_external_flac_fixtures.py, RECODES); the rule that named only the levels whose limits the frames reach named "5" and "4" alone here, at medium.
     [Theory]
