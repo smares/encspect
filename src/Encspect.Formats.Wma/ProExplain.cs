@@ -48,7 +48,7 @@ internal static class ProExplain
 
     // Subframes.
     public const string Subframe = "A stretch of the frame's samples in one or more channels: the channels whose next subframes start at the same sample and have the same length are coded together.";
-    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow and are skipped. In low-bitrate files they code sound that Microsoft's decoder adds to that of the coefficients; how is not known, so it is not decoded.";
+    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow and are skipped. In low-bitrate files they code sound that Microsoft's decoder adds to that of the coefficients; how is only partly known, so it is not decoded.";
     public const string ReservedBit = "A bit that reads 0 in every file seen; a set bit makes the frame invalid.";
     public const string ChannelTransform = "How the channels of the subframe are grouped for a channel transform such as mid/side coding, and where in the spectrum each group's transform applies.";
     public const string ChannelGroup = "A group of channels that share a transform, and the scale factor bands the transform applies in.";

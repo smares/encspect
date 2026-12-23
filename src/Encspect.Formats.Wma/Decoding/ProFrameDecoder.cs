@@ -70,7 +70,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
     // The subframes decoded, and those of them with an extended header (Finish).
     private long _decodedSubframes;
-    private int _extendedSubframes;
+    private long _extendedSubframes;
     private long _firstExtendedOffset;
 
     public ProFrameDecoder(DecodeContext context, ProParameters parameters)
@@ -177,8 +177,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header, in the frame at 0x{_firstExtendedOffset:X}; its bits are not decoded."
                 : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header, first in the frame at 0x{_firstExtendedOffset:X}; their bits are not decoded.";
             _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
-                which + " Microsoft's decoder rebuilds sound from such bits, mostly above the coded bandwidth. The decoded audio and its measurements, the spectral cutoff among them, cover the coded coefficients only.",
-                null, _extendedSubframes);
+                which + " Microsoft's decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, cover the coefficients only.",
+                null, (int)Math.Min(_extendedSubframes, int.MaxValue));
         }
 
         return [];

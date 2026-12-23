@@ -196,10 +196,49 @@ public class WmaProDecoderTests
         Finding finding = Assert.Single(found);
         Assert.Equal(Severity.Info, finding.Severity);
         Assert.Equal(headers.Count(n => n.Value.ToString() != "none"), finding.Count);
-        Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header, first in the frame at 0x", finding.Message, StringComparison.Ordinal);
+        Node first = All(report.Root).First(n => n.Name == "Frame" && n.Children.SelectMany(All).Any(c => c.Name == "Extended Header" && c.Value.ToString() != "none"));
+        Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header, first in the frame at 0x{first.Offset:X};", finding.Message, StringComparison.Ordinal);
 
         using var file = new FileStream(Path.Combine(Fixtures.FixtureDirectory, name), FileMode.Open, FileAccess.Read);
         Assert.DoesNotContain(Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions()).Findings, f => f.Code == Code);
+    }
+
+    // Only subframes that are decoded count: in a damaged file fewer than its valid and invalid frames hold.
+    [Fact]
+    public void ALostFramesExtendedHeadersAreNotCounted()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-64.wma"));
+        new Random(1).NextBytes(data.AsSpan(12_000, 700));
+
+        (Report report, _) = Decode(data);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
+
+        Assert.True(Assert.Single(report.Streams).LostSamples > 0);
+        Assert.InRange(finding.Count, 1, 156);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
+
+    [Fact]
+    public void OneExtendedHeaderIsWordedAsOne()
+    {
+        var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
+        byte[] codec = new byte[18];
+        codec[0] = 16;
+        codec[2] = 3;
+        codec[14] = 0x20;
+        ProParameters parameters = ProParameters.Create(format, codec);
+        int[] record = [0, 2048, 1, 3, ProRecordWriter.ExtendedHeader, 0, 0, 0];
+        var findings = new List<(string Code, string Message, int Count)>();
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var context = new DecodeContext(setup, CancellationToken.None, (_, code, message, _, count) => findings.Add((code, message, count)), _ => new RunSink(), _ => { }, () => new SampleBuffers(record, [], 1, record.Length));
+        IFrameDecoder decoder = new WmaProDecoder().Open(context);
+
+        Assert.Equal(2048, decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0x40), "Frame", 0, 2048) { IsWalked = true }));
+        decoder.Finish(default);
+
+        (string found, string text, int times) = Assert.Single(findings);
+        Assert.Equal(("decode.extended-header-not-decoded", 1), (found, times));
+        Assert.StartsWith("1 of 1 decoded subframe has an extended header, in the frame at 0x40; its bits are not decoded.", text, StringComparison.Ordinal);
     }
 
     // The format allows a channel group with no member; the decoder skips it and the frame decodes.
