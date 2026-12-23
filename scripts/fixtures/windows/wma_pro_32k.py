@@ -171,7 +171,7 @@ def read_coding(r, start, size, first):
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
     edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
     for i, n in zip(firsts, firsts[1:] + [count]):
-        if not any(levels[i:n]):  # silent, and nothing follows for it
+        if max(levels[i:n]) <= 1:  # silent, and nothing follows for it
             continue
         band = {"level": levels[i], "levels": list(zip(edges[i:n], edges[i + 1:n + 1], levels[i:n])), "from": edges[i], "to": edges[n],
                 "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
@@ -181,12 +181,17 @@ def read_coding(r, start, size, first):
             band["exponent"] = (0.5, 1, 2)[kind(r)]
         if sign:
             band["sign"] = r.u(1)
-        band["vector"] = r.u(6)
+        band["vector"] = r.u(vector_bits(band["noise"], start - edges[n] + edges[i] + 1))
         if band["mixed"]:
             band["noise vector"] = r.u(6)
             band["noise level"] = levels[i] + code(r, NOISE_LEVEL, "noise level")
         bands.append(band)
     return bands
+
+
+def vector_bits(noise, starts):
+    """starts: the number of lines a copy can start from"""
+    return 6 if noise else min(6, max(0, starts - 1).bit_length())
 
 
 def copy_from(vector, starts):
@@ -241,7 +246,10 @@ def upper_code(r, group):
     """(run, value) of one code; None, None: all that is left of the group"""
     if group == OWN and r.b.startswith(ESCAPE, r.p):
         r.p += len(ESCAPE)
-        run, value = r.u(4), r.u(3)
+        run = r.u(4)
+        if run == 15:
+            run += r.u(4)
+        value = r.u(3)
         if value == 7:
             value += r.u(3)
             if value == 14:
@@ -285,17 +293,24 @@ def upper_tiles(r, coded):
     return tiles[:at] if ends else tiles[at:]
 
 
-def upper_vector(r):
+def upper_vector(r, starts):
     band = {"noise": r.u(1), "mixed": 0, "exponent": 1}
     if not band["noise"]:
         band["exponent"] = (0.5, 1, 2)[kind(r)]
-    band["sign"], band["vector"] = r.u(1), r.u(6)
+    band["sign"] = r.u(1)
+    band["vector"] = r.u(vector_bits(band["noise"], starts))
     return band
 
 
-def read_upper(r, coded, state):
+def upper_starts(start, size):
+    """For each band of a tile the number of lines a copy can start from."""
+    start = start * size // TILE
+    return start + 1 - np.diff(layer_edges(start, UPPER_END * size // TILE, 6))
+
+
+def read_upper(r, coded, sizes, state):
     """The levels of the upper band's six bands (dB) and the bands' vectors by the first tile they hold for, for the tiles that no coding-domain extension covers.
-    coded: per tile whether one does."""
+    coded: per tile whether one does; sizes: of the tiles."""
     out = {"tiles": upper_tiles(r, coded)}
     if not out["tiles"]:
         raise Unreadable("no tile for the upper band")
@@ -346,7 +361,7 @@ def read_upper(r, coded, state):
             while more == 7:
                 more = r.u(3)
                 count += more
-        out["bands"][at] = [upper_vector(r) for _ in range(6)]
+        out["bands"][at] = [upper_vector(r, int(n)) for n in upper_starts(out["start"], sizes[out["tiles"][0]])]
         at += count
     return out
 
@@ -395,15 +410,15 @@ def read_extension(frames, par):
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
                     got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
                 if final and "1" in r.b[r.p:]:
-                    region = waiting + [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) == k]
-                    got["upper"] = read_upper(r, region, state)
+                    region = waiting + [(j in got["coding"], size) for at, size, j in tiles if upper_owner(at, size) == k]
+                    got["upper"] = read_upper(r, *zip(*region), state)
                 if "1" in r.b[r.p:]:
                     raise Unreadable(f"{len(r.b) - r.p} bits left")
             except (Unreadable, IndexError, ValueError) as problem:
                 got["problem"] = f"subframe {j}: {problem}"
                 if "stereo" not in got:
                     last = None
-        waiting = [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) > k]
+        waiting = [(j in got["coding"], size) for at, size, j in tiles if upper_owner(at, size) > k]
     return out
 
 
@@ -580,9 +595,9 @@ def add_upper(real, upper, region, tiles):
         size = tiles[i][1]
         start = upper["start"] * size // TILE
         edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
-        widths = np.diff(layer_edges(upper["start"] * first // TILE, UPPER_END * first // TILE, 6))
+        starts = upper_starts(upper["start"], first)
         for b, band in enumerate(bands):
-            position = copy_from(band["vector"], upper["start"] * first // TILE - widths[b] + 1) * size // first
+            position = copy_from(band["vector"], starts[b]) * size // first
             fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, passed[b])
         passed += np.diff(edges)
         real[i][edges[-1]:] = 0
