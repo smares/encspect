@@ -298,7 +298,8 @@ def build_substream_drc():
     parts = [m.core_frame(size=512) + m.exss(assets, index=1, presentations=2, active=(1, 2)) for _ in range(3)]
     fixture("exss-drc-presentations", ".dts", "Three units of a core frame and an extension substream of index 1 with three LBR assets (dynamic range codes -5, -10 and -30 dB) and two audio "
             "presentations that activate the first and the second.", b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, "2/0", 3 * 512)], [],
-            fields={"DTS/Statistics/Audio Assets": "3 assets"}, crosscheck=cc())
+            fields={"DTS/Statistics/Audio Assets": "3 assets"},
+            crosscheck=cc(ffprobe_profile=False, skip={"ffprobe_profile": "ffmpeg names the core's profile (DTS): it decodes none of the substream's LBR stubs"}))
 
 
 def build_component_cores():
@@ -317,12 +318,12 @@ def build_component_cores():
     parts.append(with_component(mono[:16], joinx=[0, 1]))
     fixture("exss-core-component-mono", ".dts", "Four units of a stereo core frame with joint intensity coding and an extension substream whose core component is mono without it; "
             "the last unit's component is cut inside its header.", b"".join(parts), rows(parts), [stream("DTS", 48000, STEREO, "2/0", 4 * 512, lost=512, vbr=True)], [("dts.header-overrun", "core frame ends inside its header")],
-            fields={}, crosscheck=cc(ffprobe=False, decode=False, libdca=False))
+            fields={}, crosscheck=cc())
 
     five = dict(size=1024, amode=9, nch=5, subs=[30] * 5, vqsub=[31] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)])
     parts = [m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], joinx=[0, 0, 0, 1, 2], **five) for _ in range(4)]
     fixture("core-joint-xch", ".dts", "Four 3/2 core frames with joint intensity coding and the XCh extension, whose own audio header has none.", b"".join(parts), rows(parts),
-            [stream("DTS-ES", 48000, ["front center", "front left", "front right", "side left", "side right", "back center"], "3/2", 4 * 512)], [], fields={}, crosscheck=cc())
+            [stream("DTS-ES", 48000, ["front center", "front left", "front right", "side left", "side right", "back center"], "3/2", 4 * 512)], [], fields={}, crosscheck=cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core's 5 channels without the XCh channel"}))
 
 
 def build_damage():

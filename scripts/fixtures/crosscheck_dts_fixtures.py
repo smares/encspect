@@ -327,6 +327,10 @@ MEDIAINFO_READS_OTHERWISE = {
         ["commercial name", "bitrate", "bitrate mode"],
         "MediaInfo reads each asset descriptor's static fields in turn and never skips to the next descriptor by its size (as for exss-two-assets), so the second asset is read from the first "
         "one's dynamic fields, and it does not name the lossless extension of this file"),
+    "exss-drc-late-static": {"bitrate": "MediaInfo derives it from the first substream's size, which lacks the static fields that the later, longer headers state (measured with MediaInfo 26.01)"},
+    "exss-drc-presentations": dict.fromkeys(
+        ["sampling rate", "channels", "channel layout", "bit depth", "bitrate", "samples per frame"],
+        "MediaInfo reads the descriptors of this substream of index 1 with two audio presentations wrongly (74 channels at 8,000 Hz, measured with MediaInfo 26.01), where the analyzer reads the core and three assets"),
     "rate-code": {"bitrate": "MediaInfo gives no bitrate where RATE is not one of the 25 codes of Table 5-7, 29 for open or Unknown (File_Dts.cpp, Streams_Fill_Core: bit_rate<25)"},
     "reserved-values": dict.fromkeys(
         ["commercial name", "channels", "channel layout", "bit depth"],

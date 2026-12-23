@@ -44,6 +44,9 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": true,
-  "libdca": true
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core's 5 channels without the XCh channel"
+  }
  }
 }

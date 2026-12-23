@@ -38,6 +38,10 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": true,
-  "libdca": true
+  "libdca": true,
+  "ffprobe_profile": false,
+  "skip": {
+   "ffprobe_profile": "ffmpeg names the core's profile (DTS): it decodes none of the substream's LBR stubs"
+  }
  }
 }
