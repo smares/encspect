@@ -93,7 +93,7 @@ internal sealed partial class UnitSyntax
 
             ReadSync(baseBit, inSubstream);
             ReadFrameHeader(header, inSubstream);
-            ReadAudioHeader(true, header);
+            ReadAudioHeader(true, header, inSubstream);
             headerEnd = _pos;
             if (!inSubstream)
             {
@@ -127,7 +127,17 @@ internal sealed partial class UnitSyntax
                 facts.CoreDataEnd = dataEnd;
             }
 
-            AddCoreData(headerEnd, dataEnd);
+            if (!_isBuilding && facts.HasAudioHeader)
+            {
+                _layout.Rev2Aux = FindRev2Aux(headerEnd, dataEnd);
+            }
+
+            Node? coreData = AddCoreData(headerEnd, dataEnd);
+            if (_layout.Rev2Aux > 0)
+            {
+                ReadRev2Aux(header, coreData, dataEnd);
+            }
+
             if (extension is { } present)
             {
                 ReadExtension(header, present, endBit);

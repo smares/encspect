@@ -1,0 +1,56 @@
+{
+ "description": "Five units of a core frame with a dynamic range coefficient of -5.75 dB and an extension substream of two assets with dynamic range codes; the last unit's audio presentation activates the first asset only, so the second's code of -30 dB does not count.",
+ "length": 3736,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   748
+  ],
+  [
+   748,
+   748
+  ],
+  [
+   1496,
+   748
+  ],
+  [
+   2244,
+   744
+  ],
+  [
+   2988,
+   748
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2560,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Frames With Dynamic Range Coefficients": "5 frames",
+  "DTS/Statistics/Audio Assets": "2 assets"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_profile": false,
+  "skip": {
+   "ffprobe_profile": "ffmpeg's decoder sets the profile itself when it has decoded a frame (as ffprobe shows), and DTS-HD Master Audio or DTS-HD High Resolution Audio only after it has decoded the extension, which the stub components do not allow"
+  }
+ }
+}
