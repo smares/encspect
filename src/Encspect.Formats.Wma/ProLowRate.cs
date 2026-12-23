@@ -15,6 +15,9 @@ internal enum LowRateStatus
 
     // Not read because a header holds a form that is not read, here or since the last superframe header, or because the stream began without one.
     Refused,
+
+    // Read but for the upper band, whose syntax needs the tiles of frames that are not there: the first frame with a superframe header after a loss.
+    Incomplete,
 }
 
 // Why a header was not read; the value of the node and the finding name it.
@@ -173,6 +176,9 @@ internal sealed class ProLowRateReader
     private bool _hasLast;
     private int _start;
 
+    // Whether the waiting tiles and their coding flags are those of the stream: not after a loss until a frame's parts have been read, and true at the start of a stream.
+    private bool _isRegionKnown = true;
+
     private Bits _bits = null!;
     private int _end;
 
@@ -191,6 +197,9 @@ internal sealed class ProLowRateReader
     public bool HasUpper { get; private set; }
 
     public bool HasSuperframeHeader => _hasHeader;
+
+    // Whether the frame's upper band was left unread because its region is not known.
+    public bool IsIncomplete { get; private set; }
 
     // Where the last subframe read left off, for the nodes: the lengths in bits of its superframe part, stereo part, coding-domain extension and upper band.
     public int SuperframeBits { get; private set; }
@@ -213,6 +222,7 @@ internal sealed class ProLowRateReader
         HasUpper = false;
         IsSuperframeStart = false;
         HasBitsAfterUpper = false;
+        IsIncomplete = false;
     }
 
     // A frame was lost or could not be read: what follows depends on it until the next superframe header.
@@ -220,6 +230,7 @@ internal sealed class ProLowRateReader
     {
         _hasHeader = false;
         _hasLast = false;
+        _isRegionKnown = false;
         _waiting.Clear();
     }
 
@@ -227,6 +238,7 @@ internal sealed class ProLowRateReader
     // coding-domain extension.
     public void EndFrame(ReadOnlySpan<(int At, int Size, bool Coded)> tiles)
     {
+        _isRegionKnown = _hasHeader;
         _waiting.Clear();
         foreach ((int at, int size, bool coded) in tiles)
         {
@@ -319,6 +331,12 @@ internal sealed class ProLowRateReader
 
         CodingBits = bits.Position - at;
         at = bits.Position;
+        if (final && HasOne(at) && !_isRegionKnown)
+        {
+            IsIncomplete = true;
+            return SkipUpper() ? LowRateRefusal.None : LowRateRefusal.UpperBand;
+        }
+
         if (final && HasOne(at))
         {
             _region.Clear();
@@ -787,20 +805,9 @@ internal sealed class ProLowRateReader
             }
         }
 
-        // A parameter update is not read.
-        if (upper.Count == 0 || bits.ReadBit() != 0)
+        if (upper.Count == 0 || !ReadStartLine())
         {
             return false;
-        }
-
-        if (bits.ReadBit() != 0)
-        {
-            int step = 2 << (int)bits.Read(2);
-            _start += bits.ReadBit() != 0 ? -step : step;
-            if (_start is < 0 or > LargestStart)
-            {
-                return false;
-            }
         }
 
         upper.Start = _start;
@@ -847,6 +854,44 @@ internal sealed class ProLowRateReader
         }
 
         return bits.Position <= _end;
+    }
+
+    // A parameter update is not read; a change of the start line is kept, as it holds for the frames that follow.
+    private bool ReadStartLine()
+    {
+        Bits bits = _bits;
+        if (bits.ReadBit() != 0)
+        {
+            return false;
+        }
+
+        if (bits.ReadBit() != 0)
+        {
+            int step = 2 << (int)bits.Read(2);
+            _start += bits.ReadBit() != 0 ? -step : step;
+        }
+
+        return _start is >= 0 and <= LargestStart;
+    }
+
+    // Where the region is not known, what can still be read of the upper band: its tile list and start line. The list of one bit per tile has no known length, so the start line is
+    // lost with it and the parts wait for the next superframe header.
+    private bool SkipUpper()
+    {
+        Bits bits = _bits;
+        if (bits.ReadBit() != 0 && bits.ReadBit() != 0)
+        {
+            if (bits.ReadBit() != 0)
+            {
+                _hasHeader = false;
+                _hasLast = false;
+                return true;
+            }
+
+            bits.Read(4);
+        }
+
+        return ReadStartLine();
     }
 
     private int FirstLevel()

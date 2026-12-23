@@ -464,7 +464,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
 
         // The output of the frames around depends on this one's input and parameters.
-        if (_lowStatus == LowRateStatus.Refused)
+        if (_lowStatus is LowRateStatus.Refused or LowRateStatus.Incomplete)
         {
             _lowRate.MarkNeighbors(1);
         }
@@ -846,7 +846,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int Value(ReadOnlySpan<int> values) => (uint)at < (uint)values.Length ? values[at++] : throw new InvalidDataException("the walk's values end inside a frame's parts");
 
         int status = Value(r);
-        if ((uint)status > (uint)LowRateStatus.Refused)
+        if ((uint)status > (uint)LowRateStatus.Incomplete)
         {
             throw new InvalidDataException("a frame's parts have an unknown state");
         }
@@ -854,7 +854,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         _lowStatus = (LowRateStatus)status;
         parsed.HasStereo = false;
         parsed.HasUpper = false;
-        if (_lowStatus != LowRateStatus.Read)
+        if (_lowStatus is not (LowRateStatus.Read or LowRateStatus.Incomplete))
         {
             return;
         }

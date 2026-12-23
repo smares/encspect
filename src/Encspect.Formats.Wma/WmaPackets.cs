@@ -465,6 +465,12 @@ internal sealed class WmaPacketReader
             _isFirstPacketContinued = true;
         }
 
+        // A stream that does not begin at its start: the frames before are not there.
+        if (!_hasSequence && (stated > 0 || sequence != 0))
+        {
+            _reader.Lose();
+        }
+
         bool isListed = p.HasLengthPrefix || _isLossless;
         record.Kind = isListed ? PacketKind.Read : PacketKind.HeaderOnly;
         record.HasHeader = true;

@@ -983,8 +983,8 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     // Closes a frame of the 32 kbit/s mode: the decoder's record of the stereo part and the upper band, the tallies, and the tiles that wait for the next frame.
     private void EndLowRateFrame(ProLowRateReader state, ProRecordWriter? writer)
     {
-        LowRateStatus status = state.Refusal != LowRateRefusal.None ? LowRateStatus.Refused : state.Status;
-        if (state.Refusal != LowRateRefusal.None || status != LowRateStatus.Read)
+        LowRateStatus status = state.Refusal != LowRateRefusal.None ? LowRateStatus.Refused : state.IsIncomplete ? LowRateStatus.Incomplete : state.Status;
+        if (status != LowRateStatus.Read)
         {
             tally.RefusedFrames++;
             if (tally.FirstRefusal == LowRateRefusal.None)
@@ -995,7 +995,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         tally.BitsAfterUpper += state.HasBitsAfterUpper ? 1 : 0;
         writer?.Add((int)status);
-        if (status == LowRateStatus.Read)
+        if (status is LowRateStatus.Read or LowRateStatus.Incomplete)
         {
             LowRateStereo stereo = state.Stereo;
             writer?.Add(stereo.IsPresent ? 1 : 0);
