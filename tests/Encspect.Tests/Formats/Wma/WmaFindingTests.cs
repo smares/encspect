@@ -360,6 +360,30 @@ public class WmaFindingTests
         return Run(new WmaVoiceParser(), s.Objects, s);
     }
 
+    // A whole tail is kept whatever its length: a block of 40,000 bytes with a tail of more than 65,535 bits, and a spillover into it that the next packet does not hold, or states
+    // as long as the field can. The bytes are the packets' own, so none of this reads or writes past them.
+    [Theory]
+    [InlineData(0x00)]
+    [InlineData(0xFF)]
+    [InlineData(0x5A)]
+    public void ALongVoiceTailAndSpilloverNeverThrow(int fill)
+    {
+        IReadOnlyList<Finding> findings = VoiceRun(s =>
+        {
+            s.Format = s.Format with { BlockAlign = 40_000 };
+            byte[] long1 = new byte[40_000];
+            byte[] long2 = new byte[80_000];
+            Array.Fill(long1, (byte)fill);
+            Array.Fill(long2, (byte)fill);
+            SetBits(long1, 5, 6, 1);
+            SetBits(long2, 5, 6, 1);
+            SetBits(long2, 11, 19, (1u << 19) - 1);
+            s.Objects = [long1, long2, long1, long1];
+        });
+
+        Assert.DoesNotContain(findings, f => f.Code is "parse.failed" or "decode.failed");
+    }
+
     // The Voice stream node of a damaged copy of the 8 kHz fixture, in a parent that starts at offset 0; the media objects lie at 200 + 10,000 * index.
     private static Node VoiceNodeOf(Action<Stream> change)
     {
