@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from wma_pro_layer import NOISE, coded_lines, cosines, extra_data, layer_edges, rms, window  # noqa: E402
+from wma_pro_layer import NOISE, coded_lines, extra_data, layer_edges, rms, window  # noqa: E402
 from wma_pro_stream import Params, ProFile, Reader, Unreadable, frame_bits, read_frame  # noqa: E402
 
 TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tables.json").read_text())
@@ -318,7 +318,7 @@ def read_extension(frames, par):
     out, last, started, state = [], None, False, {"start": START}
     waiting = []
     for k, frame in enumerate(frames):
-        got = {"coding": {}}
+        got, begins = {"coding": {}}, False
         tiles = recon_tiles(k, frame)
         out.append(got)
         for j, s in enumerate(frame["subframes"]):
@@ -329,7 +329,7 @@ def read_extension(frames, par):
                 if j == 0 and r.u(1):
                     r.p = 0
                     read_header(r)
-                    started, state["start"] = True, START
+                    started = begins = True
                 if not started or r.p == len(r.b):
                     continue
                 final = j == len(frame["subframes"]) - 1
@@ -342,6 +342,8 @@ def read_extension(frames, par):
                     got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
                 if final and "1" in r.b[r.p:]:
                     region = waiting + [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) == k]
+                    if begins:
+                        state["start"] = START
                     got["upper"] = read_upper(r, region, state)
                 if "1" in r.b[r.p:]:
                     raise Unreadable(f"{len(r.b) - r.p} bits left")
@@ -358,9 +360,8 @@ def transforms(before, size, after):
     """windowed cosine and sine transforms of a tile, one row per line"""
     n, k = np.arange(2 * size), np.arange(size)[:, None]
     c, s = (f(np.pi / size * (n + 0.5 + size / 2) * (k + 0.5)) for f in (np.cos, np.sin))
-    sign = np.sign(cosines(size)[3, 5] * c[3, 5])
     w = window(before, size, after)
-    return sign * np.abs(cosines(size)).max() * c * w, sign * np.abs(cosines(size)).max() * s * w
+    return c * w, s * w
 
 
 def places(tiles):
