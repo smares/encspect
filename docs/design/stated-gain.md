@@ -344,7 +344,7 @@ Pull request 1 can run beside 2. After 2, the others are independent of each oth
 
 ## Decisions
 
-Open, each with a recommendation.
+Decisions 1 to 5 and 7 to 9 are taken as recommended by the lead on 2026-12-23. Decision 6 is open.
 
 1. **The unit of the record.**
    - (a) Hundredths of a dB for stated values.
