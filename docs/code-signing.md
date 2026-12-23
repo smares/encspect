@@ -21,7 +21,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 How changes are made:
 
 - Most changes are written by AI coding agents (Claude Code) working under the maintainer's direction.
-- Every change is reviewed by an independent AI review agent and must pass the full CI pipeline on every platform before it is merged into `main` under the maintainer's account.
+- Every change is reviewed by an independent AI review agent and must pass the CI pipeline (on Linux x64) before it is merged into `main` under the maintainer's account; the commit of a release passes it on all six platforms first.
 - Signing requests are approved only by the maintainer.
 
 ## Privacy policy
