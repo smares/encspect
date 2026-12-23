@@ -51,10 +51,18 @@ namespace AacFixtures
                 byte[] bytes = File.ReadAllBytes(path);
                 files.Add(new JsonObject
                 {
-                    ["name"] = c.Name, ["file"] = file, ["route"] = c.Route.ToString(), ["profileLevelIndication"] = $"0x{c.Profile:X2}",
-                    ["channels"] = c.Channels, ["sampleRate"] = Rate, ["kbps"] = c.Kbps, ["variableBitrateSwitch"] = c.Vbr,
-                    ["signal"] = Path.GetFileName(signal), ["signalSha256"] = Hash(File.ReadAllBytes(signal)),
-                    ["bytes"] = bytes.Length, ["sha256"] = Hash(bytes),
+                    ["name"] = c.Name,
+                    ["file"] = file,
+                    ["route"] = c.Route.ToString(),
+                    ["profileLevelIndication"] = $"0x{c.Profile:X2}",
+                    ["channels"] = c.Channels,
+                    ["sampleRate"] = Rate,
+                    ["kbps"] = c.Kbps,
+                    ["variableBitrateSwitch"] = c.Vbr,
+                    ["signal"] = Path.GetFileName(signal),
+                    ["signalSha256"] = Hash(File.ReadAllBytes(signal)),
+                    ["bytes"] = bytes.Length,
+                    ["sha256"] = Hash(bytes),
                 });
                 Console.WriteLine($"{file}: {bytes.Length} bytes");
             }
