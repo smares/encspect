@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Encspect.Formats.Flac;
 
-// The compression level of the encoder whose settings the frames of a stream fit: what each level of libFLAC (1.1.0 to 1.5.0) and of FFmpeg's native
+// The compression level of the encoder whose settings the frames of a stream fit: what each level of libFLAC (1.1.0 to 1.5.0), of flaco 0.1.1 and of FFmpeg's native
 // encoder (libavcodec 54 to 62) sets is in docs/formats/flac.md, taken from the encoders' own help text and from the files they write. The frames do not
 // store the level, so a level is named by the figures it limits (the block size, the highest linear predictor order and partition order, whether
 // channels are decorrelated), and levels that limit the same figures are named together.
@@ -23,6 +23,9 @@ internal static partial class LevelGuess
 
     [GeneratedRegex(@"^libFLAC (\d+)\.(\d+)\.(\d+)\b", RegexOptions.CultureInvariant)]
     private static partial Regex LibFlacName();
+
+    [GeneratedRegex(@"^flaco 0\.1\.1$", RegexOptions.CultureInvariant)]
+    private static partial Regex FlacoName();
 
     // FFmpeg names itself in two places: the Vorbis comment of an Ogg stream names its encoder (Lavc, libavcodec's version), the vendor string of a native file its muxer
     // (Lavf, libavformat's). Only the versions of the releases that were run are known (ffmpeg_tool.py, and the ffmpeg package of Ubuntu 24.04).
@@ -99,6 +102,22 @@ internal static partial class LevelGuess
         new(12, Large, 32, 8, true, IsTopPartitionRare: true),
     ];
 
+    // flaco 0.1.1's levels 0 to 10, from the table `levels` in its src/flaco.c (MIT) and confirmed by the files it writes (docs/formats/flac.md, "Compression level").
+    // Levels 0 to 2 use fixed predictors, level 0 never decorrelates. Levels 9 and 10 cut blocks of two channels of fewer than 32 bits into frames of 512 samples or
+    // more; level 10's blocks are then 16,384 samples, and above 48 kHz level 9 has level 10's settings. Block is the block size a level codes without cutting.
+    private static Level[] FlacoLevels(int rate, bool canCut)
+    {
+        int[] blocks = [1152, 1152, 4096, 4096, 4096, 4096, 4096, 4096, 4096, 4096, canCut ? 16384 : 4096];
+        int[] orders = [0, 0, 0, 6, 8, 8, 8, 12, 12, 12, 32];
+        int[] partitions = [3, 4, 6, 5, 5, 6, 6, 6, 6, 6, 8];
+        if (rate > 48000)
+        {
+            (blocks[9], orders[9], partitions[9]) = (blocks[10], orders[10], partitions[10]);
+        }
+
+        return [.. Enumerable.Range(0, 11).Select(n => new Level(n, blocks[n], orders[n], partitions[n], n > 0))];
+    }
+
     // FFmpeg's block sizes by sample rate (small, large), as the files of every release run show; only the rates that have a committed fixture at level 0 and at level 5
     // (tests/fixtures/flac/external-ffmpeg-level-<n>-mono-<rate>) are guessed.
     private static readonly Dictionary<int, (int Small, int Large)> FfmpegBlocks = new()
@@ -152,10 +171,18 @@ internal static partial class LevelGuess
     // of the person's own, a block size that is not a level's).
     public static Guess? Of(State s, string? encoder, string? writer)
     {
-        if (encoder is null && writer is null || s.Info is not { } info || info.MinBlockSize != info.MaxBlockSize || s.VariableFrames != 0
+        if (encoder is null && writer is null || s.Info is not { } info
             || s.Frames - s.CutFrames < MinimumFrames || s.ResidualSubframes < MinimumResiduals
-            // Every frame but the last has STREAMINFO's block size, and the frames agree with STREAMINFO on the rate and the channels the guess reads.
-            || s.FirstBlockSize != info.MaxBlockSize || s.DifferentBlockFrames != (s.IsLatestBlockDifferent ? 1 : 0) || s.FirstRate != info.SampleRate || s.FirstChannels != info.Channels)
+            // The frames agree with STREAMINFO on the rate and the channels the guess reads.
+            || s.FirstRate != info.SampleRate || s.FirstChannels != info.Channels)
+        {
+            return null;
+        }
+
+        // Every frame but the last has STREAMINFO's block size; the one exception is flaco, whose two highest levels write headers of variable block sizes and may cut blocks.
+        bool isFlaco = FlacoName().IsMatch(encoder ?? string.Empty);
+        bool isVariable = isFlaco && s.VariableFrames == s.Frames && info is { Channels: 2, BitsPerSample: < 32 } && info.MinBlockSize <= info.MaxBlockSize;
+        if (!isVariable && (info.MinBlockSize != info.MaxBlockSize || s.VariableFrames != 0 || s.FirstBlockSize != info.MaxBlockSize || s.DifferentBlockFrames != (s.IsLatestBlockDifferent ? 1 : 0)))
         {
             return null;
         }
@@ -166,7 +193,13 @@ internal static partial class LevelGuess
         int rate = info.SampleRate;
         bool isFromWriter = false;
         long adaptiveBreaks = 0;
-        if (LibFlacName().Match(encoder ?? string.Empty) is { Success: true } flac)
+        if (isFlaco)
+        {
+            levels = FlacoLevels(rate, info is { Channels: 2, BitsPerSample: < 32 });
+            family = "flaco";
+            block = l => l.Block;
+        }
+        else if (LibFlacName().Match(encoder ?? string.Empty) is { Success: true } flac)
         {
             var version = (int.Parse(flac.Groups[1].Value, CultureInfo.InvariantCulture), int.Parse(flac.Groups[2].Value, CultureInfo.InvariantCulture), int.Parse(flac.Groups[3].Value, CultureInfo.InvariantCulture));
             // 1.1.1 does not build with a current toolchain, so no run confirms its table (which its source gives as 1.1.0's and 1.1.2's).
@@ -206,6 +239,7 @@ internal static partial class LevelGuess
 
         long decorrelated = s.AssignmentFrames[(int)ChannelAssignment.LeftSide] + s.AssignmentFrames[(int)ChannelAssignment.SideRight] + s.AssignmentFrames[(int)ChannelAssignment.MidSide];
         bool isLibFlac = family == "libFLAC";
+        bool isFfmpeg = family == "FFmpeg";
         int highestFixed = 0;
         for (int order = 0; order < s.FixedOrders.Length; order++)
         {
@@ -216,12 +250,12 @@ internal static partial class LevelGuess
         }
 
         bool Fits(Level l) =>
-            block(l) == s.FirstBlockSize
+            (isVariable ? l.Number >= 9 && s.MaxBlockSize <= block(l) : block(l) == s.FirstBlockSize)
             && highestOrder <= l.MaxLpcOrder + l.OrderSlack
             && highestPartition <= l.MaxPartitionOrder
-            && (!isLibFlac || info.Channels != 2 || l.Decorrelates || decorrelated == 0)
+            && (isFfmpeg || info.Channels != 2 || l.Decorrelates || decorrelated == 0)
             && (!l.IsAdaptive || info.Channels != 2 || adaptiveBreaks == 0)
-            && (isLibFlac || s.SubframeTypes[(int)SubframeType.Lpc] == 0 || (s.LpcPrecisionMin == FfmpegPrecision && s.LpcPrecisionMax == FfmpegPrecision))
+            && (!isFfmpeg || s.SubframeTypes[(int)SubframeType.Lpc] == 0 || (s.LpcPrecisionMin == FfmpegPrecision && s.LpcPrecisionMax == FfmpegPrecision))
             && highestFixed <= l.MaxFixedOrder;
         List<Level> fitting = [.. levels.Where(Fits)];
         if (fitting.Count == 0)
@@ -249,24 +283,26 @@ internal static partial class LevelGuess
         int[] blockLevels = [.. levels.Where(l => block(l) == s.FirstBlockSize).Select(l => l.Number)];
         var evidence = new List<string>
         {
-            $"The block size is {Format(s.FirstBlockSize)} samples in every frame but the last; {Noun(blockLevels.Length)} {Join(blockLevels)} {(blockLevels.Length == 1 ? "uses" : "use")} it.",
+            isVariable
+                ? $"The frame headers state variable block sizes, up to {Format(s.MaxBlockSize)} samples, which of flaco's levels only 9 and 10 write."
+                : $"The block size is {Format(s.FirstBlockSize)} samples in every frame but the last; {Noun(blockLevels.Length)} {Join(blockLevels)} {(blockLevels.Length == 1 ? "uses" : "use")} it.",
         };
         long lpc = s.SubframeTypes[(int)SubframeType.Lpc];
         evidence.Add(lpc == 0
             ? "No subframe is a linear predictor, so the highest linear predictor order is 0."
             : $"The highest linear predictor order is {highestOrder}; {Format(lpc)} of {Format(s.Subframes)} subframes {(lpc == 1 ? "is a linear predictor" : "are linear predictors")}.");
-        if (!isLibFlac && lpc > 0)
+        if (isFfmpeg && lpc > 0)
         {
             evidence.Add($"Every linear predictor has a coefficient precision of {FfmpegPrecision} bits, the precision every FFmpeg release run wrote in every level fixture of Encspect's tests."
                 + (info.BitsPerSample > 16 ? " At more than 16 bits per sample libFLAC also writes it, so here only the block size tells the two encoders apart." : string.Empty));
         }
 
         evidence.Add($"The highest partition order is {highestPartition}.");
-        if (isLibFlac && info.Channels == 2)
+        if (!isFfmpeg && info.Channels == 2)
         {
             evidence.Add(decorrelated == 0
                 ? "Every frame codes the channels as left and right."
-                : $"{Format(decorrelated)} of {Format(s.AssignmentFrames.Sum())} frames code the channels as left/side, side/right or mid/side, which levels 0 and 3 never do.");
+                : $"{Format(decorrelated)} of {Format(s.AssignmentFrames.Sum())} frames code the channels as left/side, side/right or mid/side, which {(isLibFlac ? "levels 0 and 3 never do" : "level 0 never does")}.");
         }
 
         if (isLibFlac && info.Channels == 2 && adaptiveBreaks > 0)
@@ -274,7 +310,7 @@ internal static partial class LevelGuess
             evidence.Add($"{Format(adaptiveBreaks)} {(adaptiveBreaks == 1 ? "frame has" : "frames have")} a stereo assignment that the adaptive choice of levels 1 and 4 does not write in this release, which rules those levels out.");
         }
 
-        evidence.Add($"{Noun(named.Count, true)} {Join(numbers)} {(named.Count == 1 ? "sets" : "set")} {Settings(named, s.FirstBlockSize)}.");
+        evidence.Add($"{Noun(named.Count, true)} {Join(numbers)} {(named.Count == 1 ? "sets" : "set")} {Settings(named, isVariable ? s.MaxBlockSize : s.FirstBlockSize, isVariable)}.");
         evidence.Add(isOneGroup
             ? "Every level the frames fit sets the same figures: the frames exceed the limits of all the others, or, with two channels, their stereo coding rules the others out."
             : isReached
@@ -295,13 +331,13 @@ internal static partial class LevelGuess
         return count;
     }
 
-    private static string Settings(List<Level> named, int size)
+    private static string Settings(List<Level> named, int size, bool isVariable)
     {
         // Levels named together share these figures (they may differ in settings the frames do not show).
         Level first = named[0];
         string order = named.Select(l => l.MaxLpcOrder).Distinct().Count() == 1 ? (first.MaxLpcOrder == 0 ? "no linear predictor" : $"a highest linear predictor order of {first.MaxLpcOrder}") : "differing highest linear predictor orders";
         string partition = named.Select(l => l.MaxPartitionOrder).Distinct().Count() == 1 ? $"a highest partition order of {first.MaxPartitionOrder}" : "differing highest partition orders";
-        return $"{order}, {partition} and a block size of {Format(size)} samples";
+        return isVariable ? $"{order}, {partition} and frames of variable block sizes" : $"{order}, {partition} and a block size of {Format(size)} samples";
     }
 
     private static string Noun(int count, bool isCapital = false) => count == 1 ? (isCapital ? "Level" : "level") : (isCapital ? "Levels" : "levels");

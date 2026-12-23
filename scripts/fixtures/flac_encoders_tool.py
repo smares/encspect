@@ -2,7 +2,7 @@
 """FLAC encoders other than libFLAC and FFmpeg's, built from sources pinned by SHA-256, for the fixtures that show what they write (docs/formats/flac.md, "Other encoders").
 
 flaco (MIT) 0.1.0 and 0.1.1, Flake 0.11 (LGPL 2.1), flaccid at a commit with its libFLAC fork (GPL 2.0), FlacGPU 0.2.1 (LGPL 2.1 or later) and FLACCL 1.0.0
-(LGPL 2.1 or later). The LGPL and GPL ones are built and run as black boxes: their sources are never read by anyone who writes the analyzer. flacout (no source,
+(LGPL 2.1 or later), and CUETools' Flake of CUETools 2.1.6 and 2.2.6 (LGPL 2.1 or later; a release package, Windows only). The LGPL and GPL ones are built and run as black boxes: their sources are never read by anyone who writes the analyzer. flacout (no source,
 no stated license for it) runs on Windows only and its binary is never committed.
 
 The programs run as black boxes on the GitHub runner that .github/workflows/flac-encoder-fixtures.yml starts; this module builds them there into .cache/encoders.
@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import zipfile
 
 import downloads
 
@@ -33,6 +34,8 @@ SOURCES = {
     "flaccid-libflac": ("flaccid-libflac-b614eb6.tar.gz", "fa0cfaca7f55a317a0ba41bb6fd7ae4a38a85f14e977ece3dffd4fcd9e759b41", [GITHUB + "chocolate42/flac/tar.gz/b614eb62bf8d1061b9b66184df4384a455deea7a"]),
     "flacgpu-0.2.1": ("flacgpu-0.2.1.tar.gz", "5f3d7d14ac9afa123d8964ccde956bcfe3e326e2c8e26dedfd72eb575bf3036c", [GITHUB + "Selur/FlacGPU/tar.gz/refs/tags/0.2.1"]),
     "flaccl-1.0.0": ("flaccl-1.0.0.tar.gz", "1f3a47bfda5e2acbbd7e3e919ce651f30bfea2a1fdc2a7bb7f50b1525cc74e8e", [GITHUB + "LasmGratel/FLACCL/tar.gz/refs/tags/v1.0.0"]),
+    "cuetools-2.1.6": ("CUETools_2.1.6.zip", "1c4dbaab7bbfbc111f2c2c73321e67a3e948ca60e1e1e04f7381dbad1d75d273", ["https://github.com/gchudov/cuetools.net/releases/download/v2.1.6/CUETools_2.1.6.zip"]),
+    "cuetools-2.2.6": ("CUETools_2.2.6.zip", "103b209502935c911f2162a5babfb21550476413aee13d88187e39783a2a2e32", ["https://github.com/gchudov/cuetools.net/releases/download/v2.2.6/CUETools_2.2.6.zip"]),
     "flacout": ("flacout.exe", "e7c5bc1f416b2463b51a8c5d70f2880c2aae8a074d1013b2e49a39beb27abe47", ["http://advsys.net/ken/util/flacout.exe"]),
 }
 
@@ -102,6 +105,12 @@ def build(name):
         if not program.exists():
             unpack(name, tree)
             run(["dotnet", "build", "-c", "Release", "-o", "out", "-p:PublishAot=false", "FLACCL.csproj"], tree)
+    elif name.startswith("cuetools-"):
+        # CUETools' Flake command line (CUETools.Flake.exe), a .NET Framework program of the release package: Windows only, run as a black box.
+        program = tree / f"CUETools_{name.split('-')[1]}" / "CUETools.Flake.exe"
+        if not program.exists():
+            with zipfile.ZipFile(fetch(name)) as files:
+                files.extractall(tree)
     elif name == "flacout":
         return fetch(name)
     else:
