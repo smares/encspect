@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 229.
-- With a manifest: 229, of which without a description: 0.
+- Fixtures: 239.
+- With a manifest: 239, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (222)
+## Origin not recorded (232)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -128,6 +128,9 @@ Back to the [index of the folders](../README.md).
 - [`core-crc-words.dts`](core-crc-words.dts): DTS; origin not recorded.
   - Four stereo core frames with CPF set, so the header, audio header and subframe CRC words follow their fields.
   - Alongside: [manifest](core-crc-words.expected.json), [report](core-crc-words.report.json).
+- [`core-joint-xch.dts`](core-joint-xch.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with joint intensity coding and the XCh extension, whose own audio header has none.
+  - Alongside: [manifest](core-joint-xch.expected.json), [report](core-joint-xch.report.json).
 - [`core-mono-11k.dts`](core-mono-11k.dts): DTS; origin not recorded.
   - Eight mono core frames of 256 samples at 11.025 kHz.
   - Alongside: [manifest](core-mono-11k.expected.json), [report](core-mono-11k.report.json).
@@ -146,6 +149,15 @@ Back to the [index of the folders](../README.md).
 - [`core-padded.dts`](core-padded.dts): DTS; origin not recorded.
   - Three stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits.
   - Alongside: [manifest](core-padded.expected.json), [report](core-padded.report.json).
+- [`core-rev2-aux.dts`](core-rev2-aux.dts): DTS; origin not recorded.
+  - Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.
+  - Alongside: [manifest](core-rev2-aux.expected.json), [report](core-rev2-aux.report.json).
+- [`core-rev2-aux-edges.dts`](core-rev2-aux-edges.dts): DTS; origin not recorded.
+  - Two core frames with a Rev2 auxiliary data chunk of 3 bytes, too short for broadcast metadata, and one whose dynamic range codes run past its size.
+  - Alongside: [manifest](core-rev2-aux-edges.expected.json), [report](core-rev2-aux-edges.report.json).
+- [`core-rev2-sync-in-audio.dts`](core-rev2-sync-in-audio.dts): DTS; origin not recorded.
+  - Two core frames, the second with the sync word of a Rev2 auxiliary data chunk and a size that fits inside its audio data: not a chunk.
+  - Alongside: [manifest](core-rev2-sync-in-audio.expected.json), [report](core-rev2-sync-in-audio.report.json).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
@@ -218,12 +230,27 @@ Back to the [index of the folders](../README.md).
 - [`exss-component-header-overrun.dts`](exss-component-header-overrun.dts): DTS; origin not recorded.
   - Two units whose lossless component is its sync word and four bytes, so the data ends inside its header.
   - Alongside: [manifest](exss-component-header-overrun.expected.json), [report](exss-component-header-overrun.report.json).
+- [`exss-core-component-mono.dts`](exss-core-component-mono.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame with joint intensity coding and an extension substream whose core component is mono without it; the last unit's component is cut inside its header.
+  - Alongside: [manifest](exss-core-component-mono.expected.json), [report](exss-core-component-mono.report.json).
 - [`exss-core-header-overrun.dts`](exss-core-header-overrun.dts): DTS; origin not recorded.
   - Four units whose extension substream holds a core component of 20 bytes, so the core frame ends inside its header.
   - Alongside: [manifest](exss-core-header-overrun.expected.json), [report](exss-core-header-overrun.report.json).
 - [`exss-descriptor-overrun.dts`](exss-descriptor-overrun.dts): DTS; origin not recorded.
   - Four units whose asset descriptor gives a size of 4 bytes, less than its fields take.
   - Alongside: [manifest](exss-descriptor-overrun.expected.json), [report](exss-descriptor-overrun.report.json).
+- [`exss-drc-late-static.dts`](exss-drc-late-static.dts): DTS; origin not recorded.
+  - Four extension substreams alone, each with an LBR asset and a dynamic range code (-5, -10, 0 and -15 dB); the first two do not state the static fields, so their duration is not known.
+  - Alongside: [manifest](exss-drc-late-static.expected.json), [report](exss-drc-late-static.report.json).
+- [`exss-drc-presentations.dts`](exss-drc-presentations.dts): DTS; origin not recorded.
+  - Three units of a core frame and an extension substream of index 1 with three LBR assets (dynamic range codes -5, -10 and -30 dB) and two audio presentations that activate the first and the second.
+  - Alongside: [manifest](exss-drc-presentations.expected.json), [report](exss-drc-presentations.report.json).
+- [`exss-drc-revision-2.dts`](exss-drc-revision-2.dts): DTS; origin not recorded.
+  - Five units of a core frame and an extension substream whose asset has revision 2 dynamic range codes (lowest -10 and 0 dB), codes of a version other than 1, a dynamic range code alone (-10 dB) and none.
+  - Alongside: [manifest](exss-drc-revision-2.expected.json), [report](exss-drc-revision-2.report.json).
+- [`exss-drc-two-assets.dts`](exss-drc-two-assets.dts): DTS; origin not recorded.
+  - Five units of a core frame with a dynamic range coefficient of -5.75 dB and an extension substream of two assets with dynamic range codes; the last unit's audio presentation activates the first asset only, so the second's code of -30 dB does not count.
+  - Alongside: [manifest](exss-drc-two-assets.expected.json), [report](exss-drc-two-assets.report.json).
 - [`exss-high-resolution.dts`](exss-high-resolution.dts): DTS; origin not recorded.
   - Four units of a core frame and an extension substream with XBR, X96 and XXCH components.
   - Alongside: [manifest](exss-high-resolution.expected.json), [report](exss-high-resolution.report.json).
@@ -245,6 +272,9 @@ Back to the [index of the folders](../README.md).
 - [`exss-only.dts`](exss-only.dts): DTS; origin not recorded.
   - Four extension substreams alone, each with an LBR asset: no core frame.
   - Alongside: [manifest](exss-only.expected.json), [report](exss-only.report.json).
+- [`exss-only-drc.dts`](exss-only-drc.dts): DTS; origin not recorded.
+  - Five extension substreams alone, each with an LBR asset whose dynamic range code changes from unit to unit (0, -5, -10, +5 and 0 dB): no core frame.
+  - Alongside: [manifest](exss-only-drc.expected.json), [report](exss-only-drc.report.json).
 - [`exss-only-static-first-only.dts`](exss-only-static-first-only.dts): DTS; origin not recorded.
   - Four extension substreams alone, each with an LBR asset, of which only the first states the static fields: no core frame.
   - Alongside: [manifest](exss-only-static-first-only.expected.json), [report](exss-only-static-first-only.report.json).
