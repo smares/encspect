@@ -56,6 +56,27 @@ public class UsacLpdWithheldTests
         Assert.False(lpd.IsTainted);
     }
 
+    // A frame of 768 lines: three TCX20 frames, of which the first has no known filter, leave 288 samples built without it; the ACELP frame after them has lags of 140. The postfilter's window before
+    // the frame reaches lag / 2 + 96 samples back, further than the lag, so the frame depends on the unknown filter and so does the unit after it.
+    [Fact]
+    public void ThePostfiltersReachBeforeAnAcelpFrameCountsForTheMemory()
+    {
+        var lpd = new UsacLpd(768, 12800);
+        uint seed = 0x3039;
+        var output = new float[768];
+        var tail = new float[768];
+        int[] slot = Slot([1, 1, 1, 0], [192, 192, 192, 0], 0, isFirst: false);
+        int acelp = BlockRecord.LpdAcelp + (3 * BlockRecord.AcelpFrameInts) + 1;
+        slot[acelp] = 400; // 128 + (400 - 376) / 2
+        slot[acelp + BlockRecord.AcelpSubframeInts] = 32; // 132 + 32 / 4
+        slot[acelp + (2 * BlockRecord.AcelpSubframeInts)] = 32;
+
+        lpd.Decode(slot, ref seed, true, tail, false, output);
+        Assert.True(lpd.IsTainted);
+        lpd.Decode(Slot([3, 3, 3, 3], [768, 0, 0, 0], 0, isFirst: false), ref seed, true, tail, false, output);
+        Assert.True(lpd.IsTainted);
+    }
+
     // usac-lpd-tcx.m4a with the bits of every unit that say "the previous core is LPD, no forward aliasing cancellation data": a stream that starts mid-way. The first unit has no lpc0 and is
     // decoded with the stand-in filter; its half frame and tail lag into the second unit, the third rests on nothing unknown: 2,048 samples written and left out of the measurements, no gap.
     [Fact]

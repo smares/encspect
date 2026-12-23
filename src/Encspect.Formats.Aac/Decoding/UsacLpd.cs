@@ -219,12 +219,13 @@ internal sealed class UsacLpd
     private int _cleanSamples;
 
     // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation
-    // and the postfilter's window.
+    // and the postfilter's window. The postfilter also reads lag / 2 + 96 samples back from the two subframes before the frame, which take its first lag (the reach of a lag below 192).
     private bool ReachesBack(int pitchAt)
     {
         for (int sub = 0; sub < _subframes; sub++)
         {
-            if (_pitch[pitchAt + sub] + (2 * SubframeLength) > _cleanSamples + (sub * SubframeLength))
+            int lag = _pitch[pitchAt + sub];
+            if (Math.Max(lag, (lag / 2) + 96) + (2 * SubframeLength) > _cleanSamples + (sub * SubframeLength))
             {
                 return true;
             }
