@@ -191,7 +191,7 @@ The reader keeps this state across packets and media objects (it is never reset)
 - F, the residual flag of the last header read;
 - M, the superframes left of the last header's count (it may become negative);
 - the cache: 256 bytes, all zero at the start, whose bytes stay until written again; its put position W (bits written); and C, the size in bits of the superframe start it holds (0 for none);
-  - Microsoft's decoder has no such limit for the end of a packet: with zero padding after the last superframe the end can be longer than 256 bytes, and it must be kept whole ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 2; not built yet);
+  - Microsoft's decoder has no such limit for the end of a packet: with zero padding after the last superframe the end can be longer than 256 bytes, and it must be kept whole ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 2);
 - K, the bits to skip at the start of the next headerless packet;
 - the pitch state.
 
