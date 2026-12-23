@@ -4,21 +4,30 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 113.
-- With a manifest: 113, of which without a description: 0.
+- Fixtures: 141.
+- With a manifest: 141, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (113)
+## Written by an encoder (141)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
   - Alongside: [manifest](apple-aace-m4a-cbr-mono44.expected.json), [report](apple-aace-m4a-cbr-mono44.report.json), [decode golden](apple-aace-m4a-cbr-mono44.decode.json), [provenance](apple-aace-m4a-cbr-mono44.provenance.json).
+- [`apple-aacg-m4a-default-b24-st44.m4a`](apple-aacg-m4a-default-b24-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-default-b24-st44.expected.json), [report](apple-aacg-m4a-default-b24-st44.report.json), [decode golden](apple-aacg-m4a-default-b24-st44.decode.json), [provenance](apple-aacg-m4a-default-b24-st44.provenance.json).
+- [`apple-aacg-m4a-default-b64-st44.m4a`](apple-aacg-m4a-default-b64-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 0 2 64000 default encoded/aacg-m4a-default-b64-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 0 2 64000 default encoded/aacg-m4a-default-b64-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-default-b64-st44.expected.json), [report](apple-aacg-m4a-default-b64-st44.report.json), [decode golden](apple-aacg-m4a-default-b64-st44.decode.json), [provenance](apple-aacg-m4a-default-b64-st44.provenance.json).
+- [`apple-aacg-m4a-dual-b32-st44.m4a`](apple-aacg-m4a-dual-b32-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 44100 2 32000 default encoded/aacg-m4a-dual-b32-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 44100 2 32000 default encoded/aacg-m4a-dual-b32-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-dual-b32-st44.expected.json), [report](apple-aacg-m4a-dual-b32-st44.report.json), [decode golden](apple-aacg-m4a-dual-b32-st44.decode.json), [provenance](apple-aacg-m4a-dual-b32-st44.provenance.json).
 - [`apple-aacl-m4a-cbr-mono44.m4a`](apple-aacl-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aacl -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aacl -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
   - Alongside: [manifest](apple-aacl-m4a-cbr-mono44.expected.json), [report](apple-aacl-m4a-cbr-mono44.report.json), [decode golden](apple-aacl-m4a-cbr-mono44.decode.json), [provenance](apple-aacl-m4a-cbr-mono44.provenance.json).
@@ -259,6 +268,36 @@ Back to the [index of the folders](../README.md).
 - [`mp4box-mux.m4a`](mp4box-mux.m4a): MP4; encoder: `MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out}`.
   - MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
+- [`windows-he-adts-sinkwriter-st44.aac`](windows-he-adts-sinkwriter-st44.aac): AAC; encoder: `aac-fixtures windows-he-adts-sinkwriter-st44`.
+  - HE-AAC, stereo 44.1 kHz (48 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz where the core runs at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-adts-sinkwriter-st44.expected.json), [report](windows-he-adts-sinkwriter-st44.report.json), [decode golden](windows-he-adts-sinkwriter-st44.decode.json), [provenance](windows-he-adts-sinkwriter-st44.provenance.json).
+- [`windows-he-m4a-cbr-eight44.m4a`](windows-he-m4a-cbr-eight44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-eight44`.
+  - HE-AAC, 7.1 at 44.1 kHz (channel configuration 7), constant bitrate (64 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-eight44.expected.json), [report](windows-he-m4a-cbr-eight44.report.json), [decode golden](windows-he-m4a-cbr-eight44.decode.json), [provenance](windows-he-m4a-cbr-eight44.provenance.json).
+- [`windows-he-m4a-cbr-six44.m4a`](windows-he-m4a-cbr-six44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-six44`.
+  - HE-AAC, 5.1 at 44.1 kHz, constant bitrate (128 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-six44.expected.json), [report](windows-he-m4a-cbr-six44.report.json), [decode golden](windows-he-m4a-cbr-six44.decode.json), [provenance](windows-he-m4a-cbr-six44.provenance.json).
+- [`windows-he-m4a-cbr-st44.m4a`](windows-he-m4a-cbr-st44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-cbr-st44`.
+  - HE-AAC, stereo 44.1 kHz, constant bitrate (the offered type of 64 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-cbr-st44.expected.json), [report](windows-he-m4a-cbr-st44.report.json), [decode golden](windows-he-m4a-cbr-st44.decode.json), [provenance](windows-he-m4a-cbr-st44.provenance.json).
+- [`windows-he-m4a-vbr-st44.m4a`](windows-he-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-he-m4a-vbr-st44`.
+  - HE-AAC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-he-m4a-vbr-st44.expected.json), [report](windows-he-m4a-vbr-st44.report.json), [decode golden](windows-he-m4a-vbr-st44.decode.json), [provenance](windows-he-m4a-vbr-st44.provenance.json).
+- [`windows-hev2-adts-sinkwriter-st44.aac`](windows-hev2-adts-sinkwriter-st44.aac): AAC; encoder: `aac-fixtures windows-hev2-adts-sinkwriter-st44`.
+  - HE-AAC v2, stereo 44.1 kHz (24 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz and channel configuration 2 where the core is mono at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-adts-sinkwriter-st44.expected.json), [report](windows-hev2-adts-sinkwriter-st44.report.json), [decode golden](windows-hev2-adts-sinkwriter-st44.decode.json), [provenance](windows-hev2-adts-sinkwriter-st44.provenance.json).
+- [`windows-hev2-m4a-cbr-st44.m4a`](windows-hev2-m4a-cbr-st44.m4a): MP4; encoder: `aac-fixtures windows-hev2-m4a-cbr-st44`.
+  - HE-AAC v2, stereo 44.1 kHz, constant bitrate (24 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-m4a-cbr-st44.expected.json), [report](windows-hev2-m4a-cbr-st44.report.json), [decode golden](windows-hev2-m4a-cbr-st44.decode.json), [provenance](windows-hev2-m4a-cbr-st44.provenance.json).
+- [`windows-hev2-m4a-vbr-st44.m4a`](windows-hev2-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-hev2-m4a-vbr-st44`.
+  - HE-AAC v2, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-hev2-m4a-vbr-st44.expected.json), [report](windows-hev2-m4a-vbr-st44.report.json), [decode golden](windows-hev2-m4a-vbr-st44.decode.json), [provenance](windows-hev2-m4a-vbr-st44.provenance.json).
+- [`windows-lc-adts-vbr-st44.aac`](windows-lc-adts-vbr-st44.aac): AAC; encoder: `aac-fixtures windows-lc-adts-vbr-st44`.
+  - AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), ADTS from the encoder transform by itself; every header states a buffer fullness of 0x7FF. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-lc-adts-vbr-st44.expected.json), [report](windows-lc-adts-vbr-st44.report.json), [decode golden](windows-lc-adts-vbr-st44.decode.json), [provenance](windows-lc-adts-vbr-st44.provenance.json).
+- [`windows-lc-m4a-vbr-st44.m4a`](windows-lc-m4a-vbr-st44.m4a): MP4; encoder: `aac-fixtures windows-lc-m4a-vbr-st44`.
+  - AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.
+  - Alongside: [manifest](windows-lc-m4a-vbr-st44.expected.json), [report](windows-lc-m4a-vbr-st44.report.json), [decode golden](windows-lc-m4a-vbr-st44.decode.json), [provenance](windows-lc-m4a-vbr-st44.provenance.json).
 - [`xaac-drc-mono.m4a`](xaac-drc-mono.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
   - Alongside: [manifest](xaac-drc-mono.expected.json), [report](xaac-drc-mono.report.json), [decode golden](xaac-drc-mono.decode.json).
@@ -268,6 +307,51 @@ Back to the [index of the folders](../README.md).
 - [`xaac-drc-stereo.m4a`](xaac-drc-stereo.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
   - Alongside: [manifest](xaac-drc-stereo.expected.json), [report](xaac-drc-stereo.report.json), [decode golden](xaac-drc-stereo.decode.json).
+- [`xaac-eld-v2-32-480.m4a`](xaac-eld-v2-32-480.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-32-480`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-32-480: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-32-480.expected.json), [report](xaac-eld-v2-32-480.report.json), [decode golden](xaac-eld-v2-32-480.decode.json).
+- [`xaac-eld-v2-44-512.m4a`](xaac-eld-v2-44-512.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-44-512`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-44-512: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-44-512.expected.json), [report](xaac-eld-v2-44-512.report.json), [decode golden](xaac-eld-v2-44-512.decode.json).
+- [`xaac-eld-v2-48-480.m4a`](xaac-eld-v2-48-480.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-480`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-480: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-48-480.expected.json), [report](xaac-eld-v2-48-480.report.json), [decode golden](xaac-eld-v2-48-480.decode.json).
+- [`xaac-eld-v2-48-512.m4a`](xaac-eld-v2-48-512.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-512`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-512: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-48-512.expected.json), [report](xaac-eld-v2-48-512.report.json), [decode golden](xaac-eld-v2-48-512.decode.json).
+- [`xaac-eld-v2-decorr-1.m4a`](xaac-eld-v2-decorr-1.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive decorr-1`.
+  - xaac-eld-v2-48-512.m4a with bsDecorrConfig 1 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-decorr-1.expected.json), [report](xaac-eld-v2-decorr-1.report.json), [decode golden](xaac-eld-v2-decorr-1.decode.json).
+- [`xaac-eld-v2-decorr-2.m4a`](xaac-eld-v2-decorr-2.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive decorr-2`.
+  - xaac-eld-v2-48-512.m4a with bsDecorrConfig 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-decorr-2.expected.json), [report](xaac-eld-v2-decorr-2.report.json), [decode golden](xaac-eld-v2-decorr-2.decode.json).
+- [`xaac-eld-v2-frame-length.m4a`](xaac-eld-v2-frame-length.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive frame-length`.
+  - xaac-eld-v2-48-512.m4a with bsFrameLength 14, 15 time slots for an access unit of 16 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-frame-length.expected.json), [report](xaac-eld-v2-frame-length.report.json), [decode golden](xaac-eld-v2-frame-length.decode.json).
+- [`xaac-eld-v2-header-differs.m4a`](xaac-eld-v2-header-differs.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive header-differs`.
+  - xaac-eld-v2-48-512.m4a with a header of ancType 1 in two access units: one whose bsDecorrConfig differs, and one with the stream's own configuration, a time alignment and an escaped length (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-header-differs.expected.json), [report](xaac-eld-v2-header-differs.report.json), [decode golden](xaac-eld-v2-header-differs.decode.json).
+- [`xaac-eld-v2-no-configuration.m4a`](xaac-eld-v2-no-configuration.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive no-configuration`.
+  - xaac-eld-v2-48-512.m4a without the ELDEXT_LDSAC extension of its ELDSpecificConfig (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-no-configuration.expected.json), [report](xaac-eld-v2-no-configuration.report.json), [decode golden](xaac-eld-v2-no-configuration.decode.json).
+- [`xaac-eld-v2-payload-cut.m4a`](xaac-eld-v2-payload-cut.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payload-cut`.
+  - xaac-eld-v2-48-512.m4a with the last 8 bytes of its 21st access unit cut off (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payload-cut.expected.json), [report](xaac-eld-v2-payload-cut.report.json), [decode golden](xaac-eld-v2-payload-cut.decode.json).
+- [`xaac-eld-v2-payloads.m4a`](xaac-eld-v2-payloads.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payloads`.
+  - xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data), an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payloads.expected.json), [report](xaac-eld-v2-payloads.report.json), [decode golden](xaac-eld-v2-payloads.decode.json).
+- [`xaac-eld-v2-reserved-resolution.m4a`](xaac-eld-v2-reserved-resolution.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive reserved-resolution`.
+  - xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-reserved-resolution.expected.json), [report](xaac-eld-v2-reserved-resolution.report.json), [decode golden](xaac-eld-v2-reserved-resolution.decode.json).
+- [`xaac-eld-v2-split-frame.m4a`](xaac-eld-v2-split-frame.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive split-frame`.
+  - xaac-eld-v2-48-512.m4a with IsStart 0 in its 21st access unit: a segment of a split MPEG Surround frame (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-split-frame.expected.json), [report](xaac-eld-v2-split-frame.report.json), [decode golden](xaac-eld-v2-split-frame.decode.json).
+- [`xaac-eld-v2-tree-5151.m4a`](xaac-eld-v2-tree-5151.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive tree-5151`.
+  - xaac-eld-v2-48-512.m4a with bsTreeConfig 0, a tree whose frames are not read (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-tree-5151.expected.json), [report](xaac-eld-v2-tree-5151.report.json), [decode golden](xaac-eld-v2-tree-5151.decode.json).
+- [`xaac-eld-v2-unit-lost.m4a`](xaac-eld-v2-unit-lost.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive unit-lost`.
+  - xaac-eld-v2-48-512.m4a without its 21st access unit (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-unit-lost.expected.json), [report](xaac-eld-v2-unit-lost.report.json), [decode golden](xaac-eld-v2-unit-lost.decode.json).
 - [`xaac-esbr-2-1.m4a`](xaac-esbr-2-1.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-esbr-2-1.expected.json), [report](xaac-esbr-2-1.report.json), [decode golden](xaac-esbr-2-1.decode.json).

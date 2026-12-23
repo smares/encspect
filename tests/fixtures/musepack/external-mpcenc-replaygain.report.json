@@ -663,6 +663,78 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -3.18,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Title Gain",
+            "carrier": "Musepack SV8",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              3
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "track",
+            "value": -6.18,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Title Peak",
+            "carrier": "Musepack SV8",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              4
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -3.18,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Album Gain",
+            "carrier": "Musepack SV8",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              5
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "album",
+            "value": -6.18,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Album Peak",
+            "carrier": "Musepack SV8",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              6
+            ]
+          }
+        ],
         "encoder": "mpcenc 1.30.1",
         "encoderConfidence": "High",
         "series": [

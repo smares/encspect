@@ -182,6 +182,51 @@ public class FlacFindingTests
         }
     }
 
+    // Variable block sizes of before July 2007 in Ogg: the second packet is missing, so only a later pair of frames can say that the numbers count samples.
+    [Fact]
+    public void OldVariableBlockSizesAreReadThroughALostPacket()
+    {
+        byte[] info = FlacBuilder.StreamInfo(4096, 44100, 2, 16, 16384);
+        info[0] = 0;
+        info[1] = 16;
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. FlacBuilder.Block(0, info, isLast: true)];
+        byte[] file = OggFlac(first: first, frames: [.. new long[] { 0, 8192, 12288 }.Select(n => FlacBuilder.ConstantFrame(n, 4096, 44100, 2, 16))]);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Assert.Single(report.Findings, f => f.Code == "flac.unmarked-variable-block-size");
+        Finding gap = Assert.Single(report.Findings, f => f.Code == "flac.sample-number-discontinuity");
+        Assert.Equal(1, gap.Count);
+        Assert.Contains("4,096 samples are missing", gap.Message.Replace("4096", "4,096", StringComparison.Ordinal));
+    }
+
+    // A fixed Ogg FLAC stream whose STREAMINFO block sizes differ, joined at frame 5: the pages are judged once the numbers are known to count frames.
+    [Fact]
+    public void PagesAreJudgedOnceTheNumberingIsSettled()
+    {
+        byte[] file = UnequalSizesOgg([.. Enumerable.Range(5, 3).Select(i => FlacBuilder.ConstantFrame(i, 4096, 44100, 2, 16))], granuleOffset: 5 * 4096);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "flac.ogg-granule-mismatch" or "flac.sample-number-discontinuity");
+    }
+
+    // Old variable block sizes, where the second page's granule position counts 4,096 samples for a frame of 2,048, before two pairs have settled the numbering.
+    [Fact]
+    public void APageThatDiffersWhileTheNumberingIsOpenIsReported()
+    {
+        byte[] file = UnequalSizesOgg([.. new (long Number, int Size)[] { (0, 4096), (4096, 2048), (6144, 4096) }.Select(f => FlacBuilder.ConstantFrame(f.Number, f.Size, 44100, 2, 16))]);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.ogg-granule-mismatch");
+        Assert.StartsWith("A page's granule position is 8192, but the frames up to its last packet hold 6144 samples", finding.Message);
+    }
+
+    // Ogg FLAC whose STREAMINFO gives 16 and 4,096 as the smallest and largest block size.
+    private static byte[] UnequalSizesOgg(byte[][] frames, long granuleOffset = 0)
+    {
+        byte[] info = FlacBuilder.StreamInfo(4096, 44100, 2, 16, 0);
+        info[0] = 0;
+        info[1] = 16;
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. FlacBuilder.Block(0, info, isLast: true)];
+        return OggFlac(first: first, frames: frames, granuleOffset: granuleOffset);
+    }
+
     [Fact]
     public void ACodecHandedOnePayloadIsNotAnalyzed()
     {

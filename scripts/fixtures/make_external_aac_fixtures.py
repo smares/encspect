@@ -76,8 +76,9 @@ STATS = "ADTS/Statistics"
 
 
 # The speakers of one and two channels: AAC's channel configurations 1 and 2 (ISO/IEC 14496-3 Table
-# 1.19), parametric stereo's output, and MPEG audio's mono and stereo.
-SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front center", "front left", "front right", "back left", "back right", "LFE"]}
+# 1.23), parametric stereo's output, and MPEG audio's mono and stereo.
+SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front center", "front left", "front right", "back left", "back right", "LFE"],
+            8: ["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"]}
 
 
 # ffprobe's profile of a raw ADTS stream is the profile of the ADTS header, whatever SBR the frames hold: FFmpeg 8.0's parser sets it for every
@@ -96,6 +97,21 @@ def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, write
     entry.update(extra)
     return entry
 
+
+WINDOWS_DURATION = ["mp4.duration-mismatch", ""]
+SMALL_GOLDEN = {"golden_hides": ["frames", "side-info"]}
+WRONG_RATE = ["aac.header-rate-not-core", "read to their end at 22050 Hz"]
+# What reading the blocks at the stated rate breaks, besides.
+WRONG_RATE_HE = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("codebook-reserved", "sbr-before-header", "section-overrun")]
+WRONG_RATE_HEV2 = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("block-trailing-bytes", "codebook-reserved", "element-past-end", "elements-mismatch", "ics-reserved-bit", "max-sfb-too-large",
+                                                                  "prediction-not-allowed", "sbr-before-header", "section-overrun")]
+# FFmpeg's layout of channel configuration 7 without -strict 1: not the standard's pairs.
+FFMPEG_7_1 = ["front left", "front right", "front center", "LFE", "back left", "back right", "side left", "side right"]
+WINDOWS_BROKEN = {
+    "faad": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+    "faad_trace": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+    "mediainfo": "MediaInfo reads the headers, which state the output rate.",
+}
 
 # name, extension, command (with {in}, {mono}, {out}, {fdkaac}, {exhale}), streams, fields, findings, crosscheck
 FIXTURES = [
@@ -412,6 +428,65 @@ FIXTURES = [
     ("mp4box-mux", ".m4a", ["MP4Box", "-quiet", "-add", "{fixture ffmpeg-adts.aac}", "-new", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC", writer=("GPAC-2.2.1-rev2.2.1+dfsg1-3.1build2", "Low"))], {},
      [], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    # ELD v2 (low-delay MPEG Surround) of libxaac's encoder (make_eld_mps_fixtures.py) and of Apple's AudioConverter (scripts/fixtures/macos/eld_encode.c): committed once, these entries only write the manifests
+    # (--manifests-only). ffmpeg 8.0.1 does not decode low-delay SBR, so the access units come from MP4Box.
+    ("xaac-eld-v2-48-512", ".m4a", ["make_eld_mps_fixtures.py", "--encoder", "xaacenc", "xaac-eld-v2-48-512"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-48-480", ".m4a", ["make_eld_mps_fixtures.py", "--encoder", "xaacenc", "xaac-eld-v2-48-480"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 960, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-44-512", ".m4a", ["make_eld_mps_fixtures.py", "--encoder", "xaacenc", "xaac-eld-v2-44-512"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 44100, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-32-480", ".m4a", ["make_eld_mps_fixtures.py", "--encoder", "xaacenc", "xaac-eld-v2-32-480"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 32000, 1, "Mono", 960, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-split-frame", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "split-frame"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-data-not-read", "segment of a split"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-header-differs", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "header-differs"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-header-differs", "differs from the one"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-frame-length", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "frame-length"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-frame-length", "15 time slots"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-payloads", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "payloads"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-data-not-read", "undefined ancillary type"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-decorr-1", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "decorr-1"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-decorr-2", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "decorr-2"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-reserved-resolution", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "reserved-resolution"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-config-invalid", "bsFreqRes 0"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-tree-5151", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "tree-5151"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-no-configuration", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "no-configuration"],
+     [stream("ER AAC ELD with SBR", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-missing", "47 of 47"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-unit-lost", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "unit-lost"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-payload-cut", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "payload-cut"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-data-invalid", "runs past its payload"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("apple-aacg-m4a-default-b24-st44", ".m4a", ["eld_encode", "encode", "pcm/st44h.wav", "aacg", "0", "2", "24000", "default", "encoded/aacg-m4a-default-b24-st44"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 24000, 1, "Mono", 512, True, None, "ELD", writer=(APPLE, "Low"))],
+     {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "352 samples", GAPLESS + "Samples (iTunSMPB)": "24000 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "736 samples"},
+     [["aac.ld-mps-smoothing-missing", "ends before its smoothing data"]], {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("apple-aacg-m4a-default-b64-st44", ".m4a", ["eld_encode", "encode", "pcm/st44h.wav", "aacg", "0", "2", "64000", "default", "encoded/aacg-m4a-default-b64-st44"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 24000, 1, "Mono", 512, True, None, "ELD", writer=(APPLE, "Low"))],
+     {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "352 samples", GAPLESS + "Samples (iTunSMPB)": "24000 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "736 samples"},
+     [["aac.ld-mps-smoothing-missing", "ends before its smoothing data"]], {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("apple-aacg-m4a-dual-b32-st44", ".m4a", ["eld_encode", "encode", "pcm/st44h.wav", "aacg", "44100", "2", "32000", "default", "encoded/aacg-m4a-dual-b32-st44"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 44100, 1, "Mono", 1024, True, None, "ELD", writer=(APPLE, "Low"))],
+     {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "355 samples", GAPLESS + "Samples (iTunSMPB)": "45090 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "635 samples"},
+     [["aac.ld-mps-smoothing-missing", "ends before its smoothing data"], ["mp4.itunsmpb-total", "add up to 46080"]], {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
     # Apple's AudioToolbox, through afconvert on the macOS 15.7 runners (import_macos_aac_fixtures.py, scripts/fixtures/macos): macOS only, so
     # the files are committed once and these entries only write the manifests (--manifests-only); "pcm/..." is a source file of wma_signals.py.
     ("apple-aace-m4a-cbr-mono44", ".m4a", ["afconvert", "-f", "m4af", "-d", "aace", "-s", "0", "-b", "32000", "pcm/mono44.wav", "{out}"],
@@ -446,6 +521,28 @@ FIXTURES = [
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (APPLE_ENCODER, "Medium"), "LC", writer=(APPLE, "Low"))],
      {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "2112 samples", GAPLESS + "Samples (iTunSMPB)": "22050 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "414 samples"},
      [], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    # Windows' encoder (import_windows_aac_fixtures.py): the files are committed once and these entries only write the manifests. faad2 -i prints the core's "LC AAC" for explicit hierarchical signaling,
+    # and 7 channels for channel configuration 7. Three goldens keep their frames, for the faad2 trace; the others hide them.
+    ("windows-he-m4a-cbr-st44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-st44"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-hev2-m4a-cbr-st44", ".m4a", ["aac-fixtures", "windows-hev2-m4a-cbr-st44"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2")], {}, [MOOV_AFTER, WINDOWS_DURATION], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-m4a-cbr-six44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-six44"],
+     [stream("HE-AAC", 44100, 6, "5.1", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 6, "rate": 44100}}),
+    ("windows-he-m4a-cbr-eight44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-eight44"],
+     [stream("HE-AAC", 44100, 8, "7.1", 2048, True, None, "HE-AAC", ffprobe_channel_layout=FFMPEG_7_1)], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 7, "rate": 44100}}),
+    ("windows-lc-adts-vbr-st44", ".aac", ["aac-fixtures", "windows-lc-adts-vbr-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("windows-lc-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-lc-m4a-vbr-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-he-m4a-vbr-st44"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-hev2-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-hev2-m4a-vbr-st44"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2")], {}, [MOOV_AFTER, WINDOWS_DURATION], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-he-adts-sinkwriter-st44"],
+     [stream("HE-AAC", 88200, 2, "Stereo", 2048, False, None, lost_samples=57344)], {}, WRONG_RATE_HE, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
+    ("windows-hev2-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-hev2-adts-sinkwriter-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, lost_samples=27648)], {}, WRONG_RATE_HEV2, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
 ]
 
 
@@ -558,6 +655,22 @@ def run(command, values, library):
     subprocess.run(resolved, check=True, capture_output=True, env=environment)
 
 
+# The files of Windows' AAC encoder (import_windows_aac_fixtures.py), committed once: what each was asked for. The signal is make_signals.py's of scripts/fixtures/windows/AacFixtures.
+WINDOWS_ENCODES = {
+    "windows-he-m4a-cbr-st44": "HE-AAC, stereo 44.1 kHz, constant bitrate (the offered type of 64 kbit/s), M4A through the Sink Writer.",
+    "windows-hev2-m4a-cbr-st44": "HE-AAC v2, stereo 44.1 kHz, constant bitrate (24 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-cbr-six44": "HE-AAC, 5.1 at 44.1 kHz, constant bitrate (128 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-cbr-eight44": "HE-AAC, 7.1 at 44.1 kHz (channel configuration 7), constant bitrate (64 kbit/s), M4A through the Sink Writer.",
+    "windows-lc-adts-vbr-st44": "AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), ADTS from the encoder transform by itself; every header states a buffer fullness of 0x7FF.",
+    "windows-lc-m4a-vbr-st44": "AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-vbr-st44": "HE-AAC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer.",
+    "windows-hev2-m4a-vbr-st44": "HE-AAC v2, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer.",
+    "windows-he-adts-sinkwriter-st44": "HE-AAC, stereo 44.1 kHz (48 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz where the core runs at 22050 Hz (aac.header-rate-not-core).",
+    "windows-hev2-adts-sinkwriter-st44": ("HE-AAC v2, stereo 44.1 kHz (24 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz and channel configuration 2 where the core is mono at 22050 Hz "
+                                          "(aac.header-rate-not-core)."),
+}
+
+
 def description(command, name=None):
     if command[0] == "xaacenc" and "-drc:1" in command and name == "xaac-drc-sets":
         return (f"{' '.join(command)} on the synthetic two-second stereo signal of make_usac_fixtures.py, with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned "
@@ -598,6 +711,27 @@ def description(command, name=None):
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
+    if command[0] == "aac-fixtures":
+        return WINDOWS_ENCODES[command[1]] + " Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures."
+    if command[0] == "make_eld_mps_fixtures.py" and command[1] == "--encoder":
+        return (f"{' '.join(command)}: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.")
+    if command[0] == "make_eld_mps_fixtures.py":
+        return {
+            "split-frame": "xaac-eld-v2-48-512.m4a with IsStart 0 in its 21st access unit: a segment of a split MPEG Surround frame (make_eld_mps_fixtures.py --derive).",
+            "header-differs": "xaac-eld-v2-48-512.m4a with a header of ancType 1 in two access units: one whose bsDecorrConfig differs, and one with the stream's own configuration, a time alignment and an escaped length (make_eld_mps_fixtures.py --derive).",
+            "frame-length": "xaac-eld-v2-48-512.m4a with bsFrameLength 14, 15 time slots for an access unit of 16 (make_eld_mps_fixtures.py --derive).",
+            "payloads": "xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data), an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).",
+            "decorr-1": "xaac-eld-v2-48-512.m4a with bsDecorrConfig 1 (make_eld_mps_fixtures.py --derive).",
+            "decorr-2": "xaac-eld-v2-48-512.m4a with bsDecorrConfig 2 (make_eld_mps_fixtures.py --derive).",
+            "reserved-resolution": "xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).",
+            "tree-5151": "xaac-eld-v2-48-512.m4a with bsTreeConfig 0, a tree whose frames are not read (make_eld_mps_fixtures.py --derive).",
+            "no-configuration": "xaac-eld-v2-48-512.m4a without the ELDEXT_LDSAC extension of its ELDSpecificConfig (make_eld_mps_fixtures.py --derive).",
+            "unit-lost": "xaac-eld-v2-48-512.m4a without its 21st access unit (make_eld_mps_fixtures.py --derive).",
+            "payload-cut": "xaac-eld-v2-48-512.m4a with the last 8 bytes of its 21st access unit cut off (make_eld_mps_fixtures.py --derive).",
+        }[command[-1]]
+    if command[0] == "eld_encode":
+        return (f"{' '.join(command)} (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox "
+                "(macOS 15.8.3, the provenance beside the file).")
     if command[0] == "afconvert":
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
     if "{silent_lead}" in command:
@@ -616,14 +750,15 @@ def manifest_for(name, path, command, streams, fields, findings, check, values):
     data = path.read_bytes()
     is_mp4 = path.suffix != ".aac"
     usac = streams[0]["codec"].startswith("xHE")
-    units = [[None, s] for s in mp4box_sample_sizes(path)] if usac else ffprobe_packets(path)
+    no_ffprobe = usac or streams[0]["codec"].startswith("ER AAC ELD with SBR")
+    units = [[None, s] for s in mp4box_sample_sizes(path)] if no_ffprobe else ffprobe_packets(path)
     boxes = [[p, None, s] for p, s in with_unlisted(path, mp4box_boxes(path))] if is_mp4 else []
     out = []
     for entry in streams:
         entry = dict(entry)
         entry["samples"] = len(units) * entry.pop("frame")
         out.append(entry)
-    crosscheck = {"ffprobe": not usac, "mp4box": is_mp4, "mp4box_samples": usac}
+    crosscheck = {"ffprobe": not no_ffprobe, "mp4box": is_mp4, "mp4box_samples": no_ffprobe}
     faad = check.get("faad")
     if faad == "adts":
         faad = {"seconds": f"{len(units) * 1024 / streams[0]['sample_rate']:.3f}", "rate": streams[0]["sample_rate"]}
@@ -642,6 +777,8 @@ def manifest_for(name, path, command, streams, fields, findings, check, values):
         "findings": findings,
         "crosscheck": crosscheck,
     }
+    if "golden_hides" in check:
+        manifest["golden_hides"] = check["golden_hides"]
     if name == "fdkaac-crc-mono" and values is not None:
         manifest["fdk_crc_errors"] = fdk_tool.crc_errors(values["checker"], values["library"], path)
     return manifest
@@ -678,7 +815,7 @@ def main(names):
         rewrite_manifests(names[1:])
         return
     check_versions()
-    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py")]
+    selected = [f for f in FIXTURES if (not names or f[0] in names) and f[2][0] not in ("afconvert", "xaacenc", "make_usac_fixtures.py", "make_eld_mps_fixtures.py", "eld_encode")]
     commands = [" ".join(f[2]) for f in selected]
     # FAAC's releases and the other encoders are built only for the fixtures that use them.
     versions = sorted({m for c in commands for m in re.findall(r"\{faa[cm] ([^}]+)\}", c)})

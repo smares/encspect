@@ -73,6 +73,13 @@ Musepack SV8, SV7, and SV4 to SV6.
 - bitrates per frame or packet, and per second;
 - the subbands coded mid/side.
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **SV7:** Track and Album Gain (reference 89 dB SPL), their peaks and the Max Level (a sample peak); 0 means not stated.
+- **SV8:** Track and Album Gain (64.82 dB minus the stored value / 256) and the peaks (stored / 256 dB against 16-bit full scale); 0 means not stated.
+
 ## SV4 and SV5 particulars
 
 - The encoders write whole 32-bit words only, so the last frame can run up to 31 bits past the end of the data.

@@ -1361,6 +1361,25 @@
         "averageBitrate": 16.4,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              1,
+              0,
+              6
+            ]
+          }
+        ],
         "writer": "encspect fixtures",
         "writerConfidence": "Low",
         "series": [

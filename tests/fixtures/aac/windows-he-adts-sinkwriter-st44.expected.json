@@ -1,0 +1,191 @@
+{
+ "description": "HE-AAC, stereo 44.1 kHz (48 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz where the core runs at 22050 Hz (aac.header-rate-not-core). Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-he-adts-sinkwriter-st44"
+  ]
+ },
+ "length": 9467,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 88200,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": false,
+   "lost_samples": 57344,
+   "samples": 65536
+  }
+ ],
+ "units": [
+  [
+   0,
+   328
+  ],
+  [
+   328,
+   346
+  ],
+  [
+   674,
+   462
+  ],
+  [
+   1136,
+   412
+  ],
+  [
+   1548,
+   336
+  ],
+  [
+   1884,
+   243
+  ],
+  [
+   2127,
+   317
+  ],
+  [
+   2444,
+   414
+  ],
+  [
+   2858,
+   297
+  ],
+  [
+   3155,
+   299
+  ],
+  [
+   3454,
+   297
+  ],
+  [
+   3751,
+   240
+  ],
+  [
+   3991,
+   288
+  ],
+  [
+   4279,
+   310
+  ],
+  [
+   4589,
+   327
+  ],
+  [
+   4916,
+   311
+  ],
+  [
+   5227,
+   282
+  ],
+  [
+   5509,
+   50
+  ],
+  [
+   5559,
+   24
+  ],
+  [
+   5583,
+   130
+  ],
+  [
+   5713,
+   297
+  ],
+  [
+   6010,
+   379
+  ],
+  [
+   6389,
+   356
+  ],
+  [
+   6745,
+   332
+  ],
+  [
+   7077,
+   379
+  ],
+  [
+   7456,
+   289
+  ],
+  [
+   7745,
+   352
+  ],
+  [
+   8097,
+   350
+  ],
+  [
+   8447,
+   365
+  ],
+  [
+   8812,
+   333
+  ],
+  [
+   9145,
+   298
+  ],
+  [
+   9443,
+   24
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.header-rate-not-core",
+   "read to their end at 22050 Hz"
+  ],
+  [
+   "aac.codebook-reserved",
+   ""
+  ],
+  [
+   "aac.sbr-before-header",
+   ""
+  ],
+  [
+   "aac.section-overrun",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": false,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "faad": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+   "faad_trace": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+   "mediainfo": "MediaInfo reads the headers, which state the output rate."
+  }
+ },
+ "golden_hides": [
+  "frames",
+  "side-info"
+ ]
+}

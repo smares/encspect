@@ -756,8 +756,11 @@ internal sealed class Ac3Analysis
         List<Series> gains = program.GainSeries();
         IReadOnlyList<CategorySeries> categories = program.Recorder.Build(series.Count > 0 ? series[0].X : Array.Empty<double>(), series.Count > 0 ? series[0] : null,
             program.Figures.Time, coding, series, Cancellation);
+        var stated = new StatedLevelList();
+        program.AddStatedLevels(stated);
         _context.AddStream(new StreamInfo
         {
+            StatedLevels = stated.Items,
             Nodes = [.. Regions.Where(r => program.Regions.Contains(r)).Select(r => r.Node!)],
             Codec = program.Codec,
             SampleRate = program.Key.SampleRate,

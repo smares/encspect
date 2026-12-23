@@ -71,6 +71,7 @@ internal static partial class Explain
     public const string DseData = "data_stream_byte: the element's bytes (ISO/IEC 14496-3 4.5.2).";
     public const string FillElement = "A fill element (FIL): padding that keeps a constant bitrate, and extension payloads such as SBR data and dynamic range control (ISO/IEC 14496-3 4.4.2.7).";
     public const string ExtensionPayload = "extension_payload: one payload of the fill element, by its extension type (ISO/IEC 14496-3 4.4.2.7, 4.5.2).";
+    public const string PayloadDataLength = "The length in bytes of the extension payload that EXT_DATA_LENGTH wraps, with 8 more bits where the first 4 are 15 and 16 more where those are 255 (ISO/IEC 14496-3 4.4.2.7).";
     public const string FillNibble = "fill_nibble of EXT_FILL_DATA, which must be 0000 (ISO/IEC 14496-3 4.5.2).";
     public const string FillBytes = "fill_byte of EXT_FILL_DATA, each of which must be 10100101 (0xA5) (ISO/IEC 14496-3 4.5.2).";
     public const string OtherBits = "other_bits: the payload of EXT_FILL or of a type the analyzer does not read, which decoders skip (ISO/IEC 14496-3 4.4.2.7).";
@@ -123,6 +124,8 @@ internal static partial class Explain
     public const string StatPredictionBands = "The share of the scalefactor bands that use prediction, of those up to the highest band prediction can use (ISO/IEC 13818-7 Table 62) in channel streams with predictor data.";
     public const string StatLtpBands = "The share of the scalefactor bands that use long-term prediction, of those up to min(max_sfb, 40) in channel streams with long-term prediction data (ISO/IEC 14496-3 4.6.7.2).";
     public const string StatLtp = "Channel streams with AAC LTP long-term prediction data.";
+    public const string StatShortestLtpPitch = "The shortest long-term prediction lag (ltp_lag) any channel stream of the stream sends, or repeats in ER AAC LD, as the number of samples the prediction reaches back at the core's rate (ISO/IEC 14496-3 4.6.7.2); in ER AAC LD a frame length more than the coded ltp_lag (4.6.7.3).";
+    public const string StatLongestLtpPitch = "The longest long-term prediction lag (ltp_lag) of any channel stream, counted as the shortest pitch is.";
     public const string StatCodebooks = "The scalefactor bands of all channel streams by their codebook: 0 zero, 1 to 11 Huffman codebooks, 13 noise substitution, 14 and 15 intensity stereo. A short window group counts its bands once.";
     public const string StatCodebook = "The bands of this codebook, with their share of all coded bands.";
     public const string StatMaxSfbLong = "How often each max_sfb occurs in long windows: how many scalefactor bands, from the lowest, are coded, which sets the coded bandwidth.";

@@ -106,17 +106,47 @@
                   "length": 64
                 },
                 {
+                  "name": "Integrated Loudness",
+                  "value": "not set",
+                  "offset": 432,
+                  "length": 2
+                },
+                {
+                  "name": "Loudness Range",
+                  "value": "not set",
+                  "offset": 434,
+                  "length": 2
+                },
+                {
+                  "name": "Maximum True Peak Level",
+                  "value": "not set",
+                  "offset": 436,
+                  "length": 2
+                },
+                {
+                  "name": "Maximum Momentary Loudness",
+                  "value": "not set",
+                  "offset": 438,
+                  "length": 2
+                },
+                {
+                  "name": "Maximum Short-Term Loudness",
+                  "value": "not set",
+                  "offset": 440,
+                  "length": 2
+                },
+                {
                   "name": "Reserved",
                   "value": 180,
                   "unit": "bytes",
-                  "offset": 432,
+                  "offset": 442,
                   "length": 180
                 },
                 {
                   "name": "Coding History",
-                  "value": "����������A=PCM,F=44100,W=16,M=stereo,T=Fixture\r\n",
-                  "offset": 612,
-                  "length": 49
+                  "value": "A=PCM,F=44100,W=16,M=stereo,T=Fixture\r\n",
+                  "offset": 622,
+                  "length": 39
                 },
                 {
                   "name": "Pad Byte",

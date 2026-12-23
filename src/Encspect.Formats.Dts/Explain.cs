@@ -362,6 +362,9 @@ internal static class Explain
     public const string StatExtensionRate = "The highest sampling frequency the extensions give, from X96 or from an asset's nuMaxSampleRate; the core's output is at the core's frequency.";
     public const string StatNominalBitrate = "The targeted bit rates the frames name (5.4.2, RATE).";
     public const string StatRevisions = "The encoder revisions the frames name (5.4.2, VERNUM).";
+    public const string StatedDialnorm = "DNG: the gain the core frames ask a player to apply for dialog normalization, from DIALNORM and VERNUM 6 or 7, or DIALNORM_rev2aux where a frame states it (TS 102 114 5.4.2, Table 5-20, 5.8.3.3); 0 dB means no change. Written by the file's creator, not checked here.";
+    public const string StatedAssetDialnorm = "nuDialNormCode: the dialog normalization gain an asset of the extension substream states (TS 102 114 7.5.3.3); 0 dB means no change. Written by the file's creator, not checked here.";
+    public const string StatAssetDialnorm = "The dialog normalization gains (nuDialNormCode) the descriptors of one asset of the extension substream carry (TS 102 114 7.5.3.3).";
     public const string StatDialnorm = "The dialog normalization gains that count for the frames: DIALNORM_rev2aux where a frame's Rev2 auxiliary data chunk states it with a CRC-16 that holds, else DIALNORM (5.4.2, 5.8.3.3).";
     public const string StatResolution = "The resolution of the source PCM the frames state (5.4.2, PCMR).";
     public const string StatExtensions = "How many frames hold each core extension: XCh, X96 or XXCH (6).";

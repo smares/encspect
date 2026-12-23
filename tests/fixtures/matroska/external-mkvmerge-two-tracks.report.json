@@ -53643,6 +53643,26 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -31.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              1,
+              11
+            ]
+          }
+        ],
         "writer": "mkvmerge v82.0 ('I'm The President') 64-bit",
         "writerConfidence": "Low",
         "series": [
@@ -53838,6 +53858,25 @@
         "averageBitrate": 148.67368421052632,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              3,
+              0,
+              6
+            ]
+          }
+        ],
         "writer": "mkvmerge v82.0 ('I'm The President') 64-bit",
         "writerConfidence": "Low",
         "series": [

@@ -1,0 +1,1019 @@
+{
+ "length": 51154,
+ "metadata": [
+  {
+   "offset": 4,
+   "length": 38,
+   "type": "STREAMINFO",
+   "is_last": false,
+   "body_length": 34
+  },
+  {
+   "offset": 42,
+   "length": 23,
+   "type": "VORBIS_COMMENT",
+   "is_last": false,
+   "body_length": 19
+  },
+  {
+   "offset": 65,
+   "length": 22,
+   "type": "SEEKTABLE",
+   "is_last": false,
+   "body_length": 18
+  },
+  {
+   "offset": 87,
+   "length": 8196,
+   "type": "PADDING",
+   "is_last": true,
+   "body_length": 8192
+  }
+ ],
+ "frames": [
+  {
+   "offset": 8283,
+   "length": 1049,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 0,
+   "crc8": "c7",
+   "status": [],
+   "crc16": "34c8",
+   "subframes": [
+    [
+     "lpc",
+     6,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 9332,
+   "length": 761,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 1024,
+   "crc8": "68",
+   "status": [],
+   "crc16": "c894",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 10093,
+   "length": 747,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 2048,
+   "crc8": "d9",
+   "status": [],
+   "crc16": "1b27",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 10840,
+   "length": 439,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 3072,
+   "crc8": "d8",
+   "status": [],
+   "crc16": "97e7",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 11279,
+   "length": 567,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 3584,
+   "crc8": "70",
+   "status": [],
+   "crc16": "200f",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 11846,
+   "length": 1512,
+   "variable": true,
+   "block_size": 2048,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 4096,
+   "crc8": "2e",
+   "status": [],
+   "crc16": "0e9e",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     4
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     4
+    ]
+   ]
+  },
+  {
+   "offset": 13358,
+   "length": 807,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 6144,
+   "crc8": "b2",
+   "status": [],
+   "crc16": "37ad",
+   "subframes": [
+    [
+     "fixed",
+     3,
+     0,
+     2
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 14165,
+   "length": 556,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 7168,
+   "crc8": "b3",
+   "status": [],
+   "crc16": "1ccc",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 14721,
+   "length": 403,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 7680,
+   "crc8": "1b",
+   "status": [],
+   "crc16": "67db",
+   "subframes": [
+    [
+     "fixed",
+     3,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 15124,
+   "length": 6346,
+   "variable": true,
+   "block_size": 8192,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 8192,
+   "crc8": "3f",
+   "status": [],
+   "crc16": "92bb",
+   "subframes": [
+    [
+     "lpc",
+     16,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     15,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 21470,
+   "length": 772,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 16384,
+   "crc8": "dc",
+   "status": [],
+   "crc16": "7236",
+   "subframes": [
+    [
+     "fixed",
+     2,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     4
+    ]
+   ]
+  },
+  {
+   "offset": 22242,
+   "length": 1220,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 17408,
+   "crc8": "8b",
+   "status": [],
+   "crc16": "c051",
+   "subframes": [
+    [
+     "lpc",
+     6,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     9,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 23462,
+   "length": 1526,
+   "variable": true,
+   "block_size": 2048,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 18432,
+   "crc8": "40",
+   "status": [],
+   "crc16": "1515",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 24988,
+   "length": 396,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 20480,
+   "crc8": "e1",
+   "status": [],
+   "crc16": "fd82",
+   "subframes": [
+    [
+     "fixed",
+     3,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 25384,
+   "length": 664,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 20992,
+   "crc8": "49",
+   "status": [],
+   "crc16": "9808",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 26048,
+   "length": 952,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 21504,
+   "crc8": "e0",
+   "status": [],
+   "crc16": "bdc7",
+   "subframes": [
+    [
+     "fixed",
+     3,
+     0,
+     2
+    ],
+    [
+     "lpc",
+     3,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 27000,
+   "length": 777,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 22528,
+   "crc8": "19",
+   "status": [],
+   "crc16": "64bf",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 27777,
+   "length": 962,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 23552,
+   "crc8": "4e",
+   "status": [],
+   "crc16": "2073",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     6
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 28739,
+   "length": 4173,
+   "variable": true,
+   "block_size": 4096,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 24576,
+   "crc8": "a6",
+   "status": [],
+   "crc16": "737e",
+   "subframes": [
+    [
+     "lpc",
+     14,
+     0,
+     5
+    ],
+    [
+     "lpc",
+     10,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 32912,
+   "length": 1616,
+   "variable": true,
+   "block_size": 2048,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 28672,
+   "crc8": "53",
+   "status": [],
+   "crc16": "1a30",
+   "subframes": [
+    [
+     "lpc",
+     6,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     4
+    ]
+   ]
+  },
+  {
+   "offset": 34528,
+   "length": 987,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 30720,
+   "crc8": "cf",
+   "status": [],
+   "crc16": "61bd",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     2
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 35515,
+   "length": 670,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 31744,
+   "crc8": "ce",
+   "status": [],
+   "crc16": "83ae",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     2
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 36185,
+   "length": 405,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 32256,
+   "crc8": "66",
+   "status": [],
+   "crc16": "0f7b",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 36590,
+   "length": 7147,
+   "variable": true,
+   "block_size": 8192,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 32768,
+   "crc8": "b8",
+   "status": [],
+   "crc16": "0a3b",
+   "subframes": [
+    [
+     "lpc",
+     13,
+     0,
+     6
+    ],
+    [
+     "lpc",
+     11,
+     0,
+     6
+    ]
+   ]
+  },
+  {
+   "offset": 43737,
+   "length": 790,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 40960,
+   "crc8": "f0",
+   "status": [],
+   "crc16": "c9cf",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 44527,
+   "length": 1215,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 41984,
+   "crc8": "a7",
+   "status": [],
+   "crc16": "292f",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     2
+    ]
+   ]
+  },
+  {
+   "offset": 45742,
+   "length": 1534,
+   "variable": true,
+   "block_size": 2048,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 43008,
+   "crc8": "6c",
+   "status": [],
+   "crc16": "3500",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 47276,
+   "length": 466,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 45056,
+   "crc8": "cd",
+   "status": [],
+   "crc16": "ccef",
+   "subframes": [
+    [
+     "lpc",
+     3,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     3,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 47742,
+   "length": 677,
+   "variable": true,
+   "block_size": 512,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 45568,
+   "crc8": "65",
+   "status": [],
+   "crc16": "e4d9",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     0
+    ],
+    [
+     "lpc",
+     9,
+     0,
+     0
+    ]
+   ]
+  },
+  {
+   "offset": 48419,
+   "length": 889,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 46080,
+   "crc8": "cc",
+   "status": [],
+   "crc16": "f6e1",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     3
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "offset": 49308,
+   "length": 867,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 47104,
+   "crc8": "35",
+   "status": [],
+   "crc16": "99f0",
+   "subframes": [
+    [
+     "lpc",
+     4,
+     0,
+     5
+    ],
+    [
+     "fixed",
+     3,
+     0,
+     5
+    ]
+   ]
+  },
+  {
+   "offset": 50175,
+   "length": 979,
+   "variable": true,
+   "block_size": 1024,
+   "sample_rate": 96000,
+   "channel_code": 1,
+   "bits": 16,
+   "number": 48128,
+   "crc8": "62",
+   "status": [],
+   "crc16": "7aaf",
+   "subframes": [
+    [
+     "lpc",
+     5,
+     0,
+     3
+    ],
+    [
+     "lpc",
+     5,
+     0,
+     3
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_info": {
+  "min_block": 512,
+  "max_block": 8192,
+  "min_frame": 396,
+  "max_frame": 7147,
+  "sample_rate": 96000,
+  "channels": 2,
+  "bits": 16,
+  "total": 49152,
+  "md5": "ee0a7e9b02bf65426a053a3410db7880"
+ },
+ "stream_infos": [
+  {
+   "codec": "FLAC",
+   "sample_rate": 96000,
+   "channels": 2,
+   "samples": 49152,
+   "duration": 0.512,
+   "bits_per_sample": 16,
+   "average_bitrate": 669.859375,
+   "lost_samples": 0,
+   "layout": [
+    "front left",
+    "front right"
+   ]
+  }
+ ],
+ "findings": [],
+ "decoded_samples": 49152,
+ "decoded_pcm_md5": "ee0a7e9b02bf65426a053a3410db7880",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 32,
+     "checked": 32,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 32,
+     "checked": 32,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "frame header CRC-8",
+     "covers": "header",
+     "coversAllAudio": false,
+     "stored": 32,
+     "checked": 32,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-16",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 32,
+     "checked": 32,
+     "failed": 0
+    },
+    {
+     "name": "STREAMINFO MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "regions": [
+  {
+   "name": "FLAC",
+   "offset": 0,
+   "length": 51154
+  }
+ ],
+ "encoder": {
+  "tool": "flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py)",
+  "arguments": [
+   "-9"
+  ],
+  "input": {
+   "kind": "levels",
+   "rate": 96000,
+   "channels": 2,
+   "bits": 16,
+   "samples": 49152
+  }
+ },
+ "description": "flaco 0.1.1 at level 9 above 48 kHz, where it has level 10's settings: blocks cut from 16,384 samples.",
+ "crosscheck": {
+  "flac_test": true
+ },
+ "golden_hides": [
+  "frames"
+ ]
+}

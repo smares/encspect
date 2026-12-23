@@ -617,7 +617,7 @@ LAYERS = {"I": "1", "II": "2", "III": "3"}
 MEDIAINFO_FORMATS = {"Dolby TrueHD": ("MLP FBA", None), "AAC LC": ("AAC", "LC"), "HE-AAC": ("AAC", "LC SBR"), "HE-AAC v2": ("AAC", "LC SBR PS"), "AAC Main": ("AAC", "Main"),
                      "AAC LTP": ("AAC", "LTP"), "AAC SSR": ("AAC", "SSR"), "xHE-AAC (USAC)": ("USAC", None), "ER AAC LC": ("ER AAC", "LC"),
                      "ER AAC LTP": ("ER AAC", "LTP"), "ER AAC ELD": ("ER AAC ELD", None),
-                     "ER AAC ELD with SBR": ("ER AAC ELD", None)}
+                     "ER AAC ELD with SBR": ("ER AAC ELD", None), "ER AAC ELD with MPEG Surround": ("ER AAC ELD", None), "ER AAC ELD with SBR and MPEG Surround": ("ER AAC ELD", None)}
 # MediaInfo's format of the streams whose frames the analyzer does not read; the analyzer's name for the others is MediaInfo's.
 ENCRYPTED_FORMATS = {"MPEG-1 audio": "MPEG Audio", "HE-AAC": "AAC", "HE-AAC v2": "AAC", "AAC Main": "AAC", "Apple Lossless": "ALAC"}
 # MediaInfo counts the samples that stts gives a duration (File_Mpeg4.cpp lines 774, 799 and 852
@@ -646,6 +646,7 @@ LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfi
                     "and reports the core rate; with dual-rate low-delay SBR the output is twice that rate (ISO/IEC 14496-3, 4.6.19), which the analyzer reports")
 SBR_UNREADABLE = "observed with MediaInfo 26.01: it leaves out of its access unit count the frames whose SBR data breaks a rule or runs past its fill element (one fewer for each such frame in these files); it counts the frames of a bad SBR header"
 MEDIAINFO_READS_OTHERWISE = {
+    "aac/windows-he-m4a-cbr-eight44": {"channel layout": "MediaInfo 26.01 gives no channel layout for channel configuration 7 with explicit SBR, where the analyzer names the pairs as ISO/IEC 14496-3 Table 1.23 does"},
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480-fixfix4": {"sample rate": LD_SBR_DUAL_RATE},
@@ -654,6 +655,22 @@ MEDIAINFO_READS_OTHERWISE = {
     "mp4/eld-sbr-stereo": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-truncated": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-unfilled-bands": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-payloads": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/apple-aacg-m4a-dual-b32-st44": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-32-480": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-44-512": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-48-480": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-48-512": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-decorr-1": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-decorr-2": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-frame-length": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-header-differs": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-no-configuration": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-payload-cut": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-reserved-resolution": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-split-frame": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-tree-5151": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-unit-lost": {"sample rate": LD_SBR_DUAL_RATE},
     "adts/fill-sbr-with-other-payload": dict.fromkeys(["format", "sample rate", "SBR signaling"], "MediaInfo 26.01 finds no SBR in a fill element whose first extension payload is another type, which 4.5.2.1.5.2 does not allow next to SBR data: it names the stream AAC LC at the core rate, where the analyzer reads the SBR data and reports aac.fill-sbr-with-other-payload"),
     "mp4/ffmpeg-cenc-mp3": {"channels": NO_CHANNELS},
     "mp4/cenc-ac3": {"channels": NO_CHANNELS},

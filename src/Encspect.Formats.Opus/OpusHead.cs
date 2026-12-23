@@ -70,7 +70,7 @@ internal sealed record OpusHead(int Version, int Channels, int PreSkip, uint Inp
         }
         header.Add(Node.FromMapped("Pre-skip", packet, 10, 12, NodeValue.Integer(PreSkip, "samples", "sample"), description: Explain.PreSkip, topic: Topics.OpusPreSkip));
         header.Add(Node.FromMapped("Input Sample Rate", packet, 12, 16, InputRate == 0 ? "0 (not given)" : NodeValue.Integer(InputRate, "Hz"), description: Explain.InputSampleRate));
-        header.Add(Node.FromMapped("Output Gain", packet, 16, 18, NodeValue.Decimal(OutputGain / 256.0, 2, "dB", showsSign: true), description: Explain.OutputGain,
+        header.Add(Node.FromMapped("Output Gain", packet, 16, 18, NodeValue.Decimal(StatedLevel.Shown(OutputGain / 256.0), 2, "dB", showsSign: true), description: Explain.OutputGain,
             topic: Topics.OpusPreSkip));
         header.Add(Node.FromMapped("Mapping Family", packet, 18, 19, FamilyText, description: Explain.MappingFamily, topic: Topics.OpusChannelMapping));
         if (Family != 0)

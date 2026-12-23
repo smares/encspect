@@ -7449,6 +7449,65 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "peak",
+            "scope": null,
+            "value": -6.02,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Peak",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -3.40,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Radio Replay Gain",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": 1.20,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Audiophile Replay Gain",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              6
+            ]
+          }
+        ],
         "encoder": "LAME 3.99.x",
         "encoderConfidence": "High",
         "series": [

@@ -911,13 +911,15 @@ internal static class Sv8Parser
             ("Title Gain", Explain.TitleGain), ("Title Peak", Explain.TitlePeak), ("Album Gain", Explain.AlbumGain), ("Album Peak", Explain.AlbumPeak),
         ];
         var values = new int[4];
+        var nodes = new Node[4];
         for (int i = 0; i < 4; i++)
         {
             values[i] = BinaryPrimitives.ReadUInt16BigEndian(f.Data.AsSpan(1 + (2 * i)));
             Node node = f.Bytes(fields[i].Name, 1 + (2 * i), 2, NodeValue.Decimal(values[i] / 256.0, 2, "dB"), fields[i].Description, Topics.ReplayGain);
+            nodes[i] = node;
             if (i % 2 == 0 && values[i] != 0)
             {
-                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(64.82 - (values[i] / 256.0), 2, "dB", showsSign: true))
+                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(IsHalf(values[i]) ? PlayerGain(values[i]) / 100.0 : 64.82 - (values[i] / 256.0), 2, "dB", showsSign: true))
                 {
                     Description = Explain.PlayerGain,
                 });
@@ -925,7 +927,50 @@ internal static class Sv8Parser
         }
 
         state.ReplayGain = values;
+        state.ReplayGainNodes = nodes;
         f.Padding(state, 9, "RG");
+    }
+
+    // The gain in hundredths of a dB that players apply: 64.82 dB minus the stored loudness (Q8.8), worked out in integers so that halves round up exactly:
+    // 6482 - 100 * L / 256 = (6482 * 64 - 25 * L) / 64.
+    private static int PlayerGain(int loudness) => ((6482 * 64) - (25 * loudness) + 32) >> 6;
+
+    // The gain lies halfway between two hundredths, where formatting the node's value could round the other way.
+    private static bool IsHalf(int loudness) => (((6482 * 64) - (25 * loudness)) & 63) == 32;
+
+    // What the ReplayGain packet states (docs/design/stated-gain.md): a value of 0 means not computed.
+    private static StatedLevelList StatedLevels(State state)
+    {
+        var levels = new StatedLevelList();
+        if (state.ReplayGain is not { } values || state.ReplayGainNodes is not { } nodes)
+        {
+            return levels;
+        }
+
+        var reference = new LevelReference(8900, "dB SPL");
+        double fullScale = 20 * DetMath.Log10(32768);
+        for (int i = 0; i < 4; i++)
+        {
+            if (values[i] == 0)
+            {
+                continue;
+            }
+
+            StatedScope scope = i < 2 ? StatedScope.Track : StatedScope.Album;
+            string field = nodes[i].Name;
+            if (i % 2 == 0)
+            {
+                levels.Add(StatedLevel.Single(StatedQuantity.Gain, PlayerGain(values[i]), "dB", reference, scope, field, "Musepack SV8", nodes[i],
+                    i < 2 ? Explain.StatedSv8TitleGain : Explain.StatedSv8AlbumGain));
+            }
+            else
+            {
+                levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.Hundredths((values[i] / 256.0) - fullScale), "dBFS", null, scope, field, "Musepack SV8", nodes[i],
+                    i < 2 ? Explain.StatedSv8TitlePeak : Explain.StatedSv8AlbumPeak));
+            }
+        }
+
+        return levels;
     }
 
     private static void EncoderInfo(State state, Fields f)
@@ -1434,9 +1479,12 @@ internal static class Sv8Parser
             : [];
         StreamVerification? verification = state.Feed?.Finish(checksums);
         int channels = header?.Channels ?? 0;
+        StatedLevelList stated = StatedLevels(state);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
+            StatedLevels = stated.Items,
+            StatedLevelsOmitted = stated.Omitted,
             Codec = "Musepack SV8",
             SampleRate = rate,
             Channels = channels,
@@ -1642,6 +1690,8 @@ internal static class Sv8Parser
         public bool HasReplayGain { get; set; }
 
         public int[]? ReplayGain { get; set; }
+
+        public Node[]? ReplayGainNodes { get; set; }
 
         public double? Profile { get; set; }
 

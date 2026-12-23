@@ -51,6 +51,7 @@ import ffmpeg_tool
 import fhg_acm_tool
 import fhg_tool
 import flac_tool
+import flac_encoders_tool
 import gogo_tool
 import hz8_mp3_tool
 import lamex_tool
@@ -181,6 +182,7 @@ def sources():
     yield from optimfrog_tool.sources()
     yield from tak_tool.sources()
     yield from flac_tool.sources()
+    yield from flac_encoders_tool.sources()
     yield from ffmpeg_tool.sources()
     yield from ffmpeg91_tool.sources()
     yield from make_lossywav_fixtures.sources()

@@ -1579,7 +1579,7 @@ def eld_ld_sbr():
         samples = [bytes([((i * 7) % 30 + 40) & 0xFC]) for i in range(20)]
         asc = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
         fields = {asc + "/Channel Configuration": f"{configuration} ({ELD_NAMES[configuration]})", asc + "/HasLowDelaySbr": "true",
-                  asc + "/ELD Extension": "1 byte", asc + "/ELD Extension Terminator": "", asc + "/Error Protection Config": "0"}
+                  asc + "/ELD Extension": "ELDEXT_SAOC, 1 byte", asc + "/ELD Extension Terminator": "", asc + "/Error Protection Config": "0"}
         fields = {k: v for k, v in fields.items() if v != ""}
         entry = stream("ER AAC ELD with SBR", 48000, len(layout), mode, 20 * 512, vbr=True, layout=layout, lost_samples=20 * 512 if headers else 0)
         out.append(('mp4',) + mp4_only(

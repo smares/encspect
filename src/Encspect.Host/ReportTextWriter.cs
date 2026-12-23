@@ -125,6 +125,21 @@ public static class ReportTextWriter
             }
         }
 
+        Dictionary<Node, List<(int Stream, IReadOnlyList<StatedLine> Lines, string? Omitted)>> stated = new(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < report.Streams.Count; i++)
+        {
+            StreamInfo stream = report.Streams[i];
+            if (filter.ShowsStated && stream.Nodes.Count > 0 && stream.StatedLevels.Count > 0)
+            {
+                if (!stated.TryGetValue(stream.Nodes[0], out List<(int, IReadOnlyList<StatedLine>, string?)>? list))
+                {
+                    stated[stream.Nodes[0]] = list = [];
+                }
+
+                list.Add((i + 1, StatedText.Lines(stream), StatedText.Omitted(stream)));
+            }
+        }
+
         // The coding line, with the evidence about a file's history beside it: the processor claim and, where measured, the spectral cutoff and the low
         // bits unused, which then leave the measurements' lines.
         Dictionary<Node, List<(int Stream, string Text, List<(string Name, string Text, string Description, string? Topic)> Beside)>> coded = new(ReferenceEqualityComparer.Instance);
@@ -167,7 +182,7 @@ public static class ReportTextWriter
             }
         }
 
-        WriteNode(only ?? report.Root, writer, new Options(showOffsets, explain, filter, verified, shares) { Measured = measured, Corrections = corrections, Coded = coded }, 0, anchored);
+        WriteNode(only ?? report.Root, writer, new Options(showOffsets, explain, filter, verified, shares) { Measured = measured, Corrections = corrections, Coded = coded, Stated = stated }, 0, anchored);
         if (only is not null)
         {
             return;
@@ -270,6 +285,39 @@ public static class ReportTextWriter
                 Indent(writer, depth + 1);
                 writer.Write(pairings.Count > 1 ? $"Correction file (stream {stream}): " : "Correction file: ");
                 writer.WriteLine(Escape(pairing));
+            }
+        }
+
+        if (options.Stated.TryGetValue(node, out List<(int Stream, IReadOnlyList<StatedLine> Lines, string? Omitted)>? claims))
+        {
+            foreach ((int stream, IReadOnlyList<StatedLine> lines, string? omitted) in claims)
+            {
+                Indent(writer, depth + 1);
+                writer.Write(claims.Count > 1 ? $"Stated (stream {stream}): " : "Stated: ");
+                writer.WriteLine(StatedText.Heading);
+                if (options.Explain)
+                {
+                    WriteExplanation(StatedText.Description, StatedText.Topic, writer, depth + 1);
+                }
+
+                foreach (StatedLine line in lines)
+                {
+                    Indent(writer, depth + 2);
+                    writer.Write(line.Name);
+                    writer.Write(": ");
+                    writer.WriteLine(Escape(line.Text));
+                    if (options.Explain)
+                    {
+                        WriteExplanation(line.Description, line.Topic, writer, depth + 2);
+                    }
+                }
+
+                if (omitted is not null)
+                {
+                    Indent(writer, depth + 2);
+                    writer.Write("Left Out: ");
+                    writer.WriteLine(omitted);
+                }
             }
         }
 
@@ -454,6 +502,8 @@ public static class ReportTextWriter
         public Dictionary<Node, List<(int Stream, IReadOnlyList<MeasurementLine> Lines)>> Measured { get; init; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<Node, List<(int Stream, string Text)>> Corrections { get; init; } = new(ReferenceEqualityComparer.Instance);
+
+        public Dictionary<Node, List<(int Stream, IReadOnlyList<StatedLine> Lines, string? Omitted)>> Stated { get; init; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<Node, List<(int Stream, string Text, List<(string Name, string Text, string Description, string? Topic)> Beside)>> Coded { get; init; } = new(ReferenceEqualityComparer.Instance);
     }

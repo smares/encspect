@@ -44,8 +44,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 FIXTURES = ROOT.parents[1] / "tests" / "fixtures"
 LARGE = 600_000
 
-CODECS = {"aac": "AAC LC", "aach": "HE-AAC", "aacp": "HE-AAC v2", "alac": "Apple Lossless", "aacl": "AAC LD", "aace": "AAC ELD", "aacf": "AAC ELD v2",
-          "aacg": "AAC ELD SBR", "usac": "xHE-AAC (USAC)"}
+CODECS = {"aac": "AAC LC", "aach": "HE-AAC", "aacp": "HE-AAC v2", "alac": "Apple Lossless", "aacl": "AAC LD", "aace": "AAC ELD", "aacf": "AAC ELD SBR",
+          "aacg": "AAC ELD v2", "usac": "xHE-AAC (USAC)"}
 MODES = {"cbr": "constant bitrate (-s 0)", "abr": "average bitrate (-s 1)", "constrained-vbr": "constrained variable bitrate (-s 2)",
          "vbr": "variable bitrate (-s 3)", "lossless": "lossless", "default": "afconvert's default strategy"}
 # Containers by file type; the analyzer's format name for the manifest.
@@ -64,6 +64,7 @@ CHOSEN = [
     "he-m4a-cbr-st44-32", "he-m4a-cbr-mono22", "lc-m4a-music-st44", "lc-m4b-cbr-st44",
     "passthru-m4a-from-fdkaac-he-adts", "passthru-adts-from-fdkaac-m4a", "passthru-m4a-from-fdkaac-m4a", "passthru-m4a-from-ffmpeg-adts",
     "passthru-m4a-from-faac-m4a", "passthru-adts-from-ffmpeg-adts",
+    "aacg-m4a-default-b24-st44", "aacg-m4a-default-b64-st44", "aacg-m4a-dual-b32-st44",
 ]
 
 
@@ -163,6 +164,7 @@ def runner(environment):
 GOLDEN = {
     "lc-m4a-cbr-st44", "lc-adts-cbr-st44", "he-m4a-cbr-st44", "he-m4a-cbr-mono44", "hev2-m4a-cbr-st44", "hev2-adts-cbr-st44",
     "aacl-m4a-cbr-mono44", "aace-m4a-cbr-mono44",
+    "aacg-m4a-default-b24-st44", "aacg-m4a-default-b64-st44", "aacg-m4a-dual-b32-st44",
 }
 
 
@@ -191,14 +193,17 @@ def import_encode(artifact, encode, sources, environment, force, allow_large, pr
     source = sources[encode["source"]]
     afinfo = read_afinfo((artifact / encode["afinfo"]).read_text(encoding="utf-8", errors="replace"), encode["format"])
     container = CONTAINERS.get(encode["file_type"], encode["file_type"])
-    if source.get("foreign"):
+    converter = encode["command"].startswith("eld_encode ")
+    if converter:
+        describe = f"{encode['command']} (scripts/fixtures/macos/eld_encode.c, AudioConverter) on {source['seconds']} s of the {source['signal']} signal of {source.get('generator', 'wma_signals.py')}."
+    elif source.get("foreign"):
         describe = f"afconvert {' '.join(encode['command'].split()[1:])}: the packets of {source['from']} copied (-d 0), not encoded."
     else:
         describe = f"afconvert {' '.join(encode['command'].split()[1:])} on {source['seconds']} s of the {source['signal']} signal of {source.get('generator', 'wma_signals.py')}."
     provenance = {
         "description": describe,
         "encoder": {
-            "tool": "afconvert (Apple AudioToolbox)",
+            "tool": "eld_encode, AudioConverter (Apple AudioToolbox)" if converter else "afconvert (Apple AudioToolbox)",
             "command": encode["command"],
             "file_type": encode["file_type"],
             "format_id": encode["format"],
@@ -211,6 +216,7 @@ def import_encode(artifact, encode, sources, environment, force, allow_large, pr
         "input": {k: source[k] for k in ("name", "from", "channels", "rate", "bits", "seconds", "signal", "generator", "channel_mask", "channel_layout_tag", "info_tags", "sha256") if k in source},
         "runner": runner(environment),
         "identical_on": identical or [],
+        **({"reference_decode": encode["reference"]} if "reference" in encode else {}),
         "bytes": len(data),
         "sha256": sha256(data),
         "reproducible": False,

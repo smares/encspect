@@ -59,7 +59,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private readonly float[][] _rise;
     private readonly int[][][] _carry;
     private readonly float[] _gains = new float[MaxExponent - MinExponent + 1];
-    private readonly float[] _angleSines = new float[33];
+    private readonly double[] _angleSines = new double[33];
     private readonly float[] _matrix = new float[MaxMembers * MaxMembers];
     private readonly float[] _values = new float[MaxMembers];
     private readonly bool[] _isNonZero = new bool[MaxMembers];
@@ -144,7 +144,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         for (int i = 0; i <= 32; i++)
         {
             DetMath.SinCos(i, 128, out double sin, out _);
-            _angleSines[i] = (float)sin;
+            _angleSines[i] = sin;
         }
 
         _carry = new int[_sizes][][];
@@ -1021,11 +1021,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         if (s.GroupKind[group] == ProRecordWriter.OnMatrix)
         {
             ReadOnlySpan<int> data = r.Slice(s.GroupMatrixAt[group], (n * (n - 1) / 2) + n);
-            Array.Clear(t, 0, n * n);
+            Span<double> d = stackalloc double[MaxMembers * MaxMembers];
             int angles = n * (n - 1) / 2;
             for (int j = 0; j < n; j++)
             {
-                t[(j * n) + j] = data[angles + j] != 0 ? 1f : -1f;
+                d[(j * n) + j] = data[angles + j] != 0 ? 1 : -1;
             }
 
             for (int i = 1; i < n; i++)
@@ -1033,8 +1033,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 for (int x = 0; x < i; x++)
                 {
                     int angle = data[(i * (i - 1) / 2) + x] & 63;
-                    float sin;
-                    float cos;
+                    double sin;
+                    double cos;
                     if (angle < 32)
                     {
                         sin = _angleSines[angle];
@@ -1048,23 +1048,23 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
                     for (int y = 0; y <= i; y++)
                     {
-                        float a = t[(x * n) + y];
-                        float b = t[(i * n) + y];
-                        float first = sin * a;
-                        float second = cos * b;
-                        float third = cos * a;
-                        float fourth = sin * b;
-                        t[(x * n) + y] = first - second;
-                        t[(i * n) + y] = third + fourth;
+                        double a = d[(x * n) + y];
+                        double b = d[(i * n) + y];
+                        double first = sin * a;
+                        double second = cos * b;
+                        double third = cos * a;
+                        double fourth = sin * b;
+                        d[(x * n) + y] = first - second;
+                        d[(i * n) + y] = third + fourth;
                     }
                 }
             }
 
-            // Microsoft's decoder holds the matrices in steps of 1/256 (found against its output, docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the finished matrix is
-            // rounded to the nearest multiple, halves away from zero.
+            // Microsoft's decoder holds the matrices in steps of 1/256 (found against its output, docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the finished matrix, computed in
+            // double precision (single precision makes an entry of 184.4999925/256 a tie; rounding that tie to even would give Microsoft's 184 as well), is rounded to the nearest multiple, halves away from zero.
             for (int i = 0; i < n * n; i++)
             {
-                t[i] = MathF.Round(t[i] * 256f, MidpointRounding.AwayFromZero) / 256f;
+                t[i] = (float)(Math.Round(d[i] * 256, MidpointRounding.AwayFromZero) / 256);
             }
 
             return;

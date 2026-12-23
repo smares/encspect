@@ -38,6 +38,9 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
 
     public static FrameHeader Resolve(in FrameHeader header, StreamInfoBlock? info) => header.Resolve(info?.SampleRate ?? 0, info?.BitsPerSample ?? 0);
 
+    // STREAMINFO's block sizes differ, so a header that says fixed block sizes may still number samples (before July 2007), with up to 36 bits.
+    public static bool MayCountSamples(StreamInfoBlock? info) => info is { } stream && stream.MinBlockSize != stream.MaxBlockSize;
+
     // Whether a header agrees with STREAMINFO where it states the same things; without STREAMINFO any header does.
     public bool IsConsistent(in FrameHeader header)
     {
@@ -56,7 +59,7 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
     {
         var attempt = new Attempt();
         ReadOnlySpan<byte> head = source.Window(position, FrameHeader.MaxLength);
-        attempt.Fault = FrameHeader.TryRead(head, out FrameHeader header);
+        attempt.Fault = FrameHeader.TryRead(head, out FrameHeader header, MayCountSamples(Info));
         if (!attempt.HasHeader)
         {
             return attempt;
@@ -102,7 +105,7 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
     public bool IsHeaderAt(long position)
     {
         ReadOnlySpan<byte> head = source.Window(position, FrameHeader.MaxLength);
-        return FrameHeader.TryRead(head, out FrameHeader header) == HeaderFault.None && IsConsistent(Resolve(header, Info));
+        return FrameHeader.TryRead(head, out FrameHeader header, MayCountSamples(Info)) == HeaderFault.None && IsConsistent(Resolve(header, Info));
     }
 
     // Whether a frame that is chained to its successor starts at position: see the class comment.
@@ -110,7 +113,7 @@ internal sealed class FrameScanner(Source source, StreamInfoBlock? info, long pr
     {
         // The header is checked before any walk, and every walk counts against the budget whether or not the candidate holds.
         ReadOnlySpan<byte> head = source.Window(position, FrameHeader.MaxLength);
-        if (FrameHeader.TryRead(head, out FrameHeader candidate) != HeaderFault.None)
+        if (FrameHeader.TryRead(head, out FrameHeader candidate, MayCountSamples(Info)) != HeaderFault.None)
         {
             ProbedBytes += FrameHeader.MinLength;
             return false;

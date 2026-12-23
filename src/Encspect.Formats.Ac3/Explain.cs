@@ -288,6 +288,7 @@ internal static partial class Explain
     public const string MaximumBitrate = "The highest bitrate of a program frame.";
     public const string StatDependentFrames = "Frames of dependent substreams, which add channels to the program (A/52 Annex E 2.3.1.1). The count leaves out the dependent frames after a repeated dependent substream ID in a program frame (Annex E 2.3.1.2).";
     public const string StatNominalBitrate = "The bitrates frmsizecod names (A/52 Table 5.18); AC-3 holds one bitrate in every frame unless the stream switches it.";
+    public const string StatedDialnorm = "dialnorm: how far below full scale the frames say the average dialogue lies (A/52 5.4.2.8, 7.6); a decoder plays dialogue at -31 dBFS, and the reserved code 0 reads as -31. Written by the file's creator, not checked here.";
     public const string StatDialnorm = "The dialogue normalization values the frames carry (A/52 5.4.2.8).";
     public const string StatBsmod = "The services the frames name (A/52 Table 5.7).";
     public const string StatCompression = "Program frames that state a heavy compression gain word, compr (A/52 5.4.2.10): in the independent frame or, with dependent substreams, in the last one (Annex E 3.8.5).";

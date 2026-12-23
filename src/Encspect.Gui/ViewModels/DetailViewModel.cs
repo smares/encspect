@@ -336,6 +336,9 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
                 Raise(nameof(StreamsText));
                 Raise(nameof(EvidenceText));
                 Raise(nameof(HasEvidenceText));
+                Raise(nameof(StatedSummaryText));
+                Raise(nameof(HasStatedSummaryText));
+                Raise(nameof(StatedHoverText));
             }
         }
     }
@@ -366,6 +369,34 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
     }
 
     public bool HasEvidenceText => EvidenceText.Length > 0;
+
+    // One line per stream that states its gain or loudness, up to four entries each, labeled with the stream where the file has several audio streams.
+    public string StatedSummaryText => StatedLines(StatedText.Summary);
+
+    public bool HasStatedSummaryText => StatedSummaryText.Length > 0;
+
+    // Each entry with its field, carrier and reference, for the line's hover text.
+    public string StatedHoverText => StatedLines(StatedText.Hover);
+
+    private string StatedLines(Func<StreamInfo, string?> write)
+    {
+        if (_isLoading)
+        {
+            return string.Empty;
+        }
+
+        bool several = _streams.Count(s => s.Stream.Kind == StreamKind.Audio) > 1;
+        var result = new List<string>();
+        for (int i = 0; i < _streams.Count; i++)
+        {
+            if (write(_streams[i].Stream) is { Length: > 0 } text)
+            {
+                result.Add((several ? $"Stream {i + 1}: " : string.Empty) + text);
+            }
+        }
+
+        return string.Join(Environment.NewLine, result);
+    }
 
     public string StreamsText => _isLoading ? "Analyzing…" : _streams.Count > 0 ? string.Join(Environment.NewLine, _streams.Select(s => s.Text)) : (_report?.Root.Value?.ToString() ?? string.Empty);
 
@@ -1078,6 +1109,9 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
         Raise(nameof(StreamsText));
         Raise(nameof(EvidenceText));
         Raise(nameof(HasEvidenceText));
+        Raise(nameof(StatedSummaryText));
+        Raise(nameof(HasStatedSummaryText));
+        Raise(nameof(StatedHoverText));
         Graphs.Load(report, showAudio);
         Raise(nameof(HasNoGraphs));
         RaiseDetection();

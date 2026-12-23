@@ -39,6 +39,17 @@ internal static class CodingCategories
     public const byte UsacComplexPrediction = 2;
     public const byte UsacMps212 = 3;
 
+    // The one code of an ER AAC ELD stream with low-delay MPEG Surround, whose core is mono and has no channel pair: an access unit with a frame.
+    public const byte LdMps212 = 0;
+
+    public static readonly Category[] LdMpsStereoCodings = [new("MPEG Surround 2-1-2", Explain.CodingLdMps212) { Topic = Topics.Mps212 }];
+
+    public static readonly Category[] LdMpsIndependent =
+    [
+        new("Independent", Explain.FlagLdMpsIndependent) { Topic = Topics.Mps212 },
+        new("Dependent", Explain.FlagLdMpsDependent) { Topic = Topics.Mps212 },
+    ];
+
     public static readonly Category[] WindowShapes =
     [
         new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
@@ -257,6 +268,9 @@ internal static class CodingCategories
 // The statistics nodes the coding series are anchored to.
 internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node? StereoCoding, Node? CodedBandwidth, Node? IntensityBound = null)
 {
+    // What the stream's statistics state about its gain and loudness (docs/design/stated-gain.md), with the statistics nodes as their sources.
+    public StatedLevelList Stated { get; init; } = new();
+
     public Node? Shapes { get; init; }
 
     public Node? MidSideBands { get; init; }
@@ -274,6 +288,8 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
     public Node? LongTermPrediction { get; init; }
 
     public Node? LongTermPredictionBands { get; init; }
+
+    public Node? LtpPitchLag { get; init; }
 
     public Node? Sbr { get; init; }
 
@@ -307,6 +323,11 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
     public Node? DrcGain { get; init; }
 
     public Node? CompressionGain { get; init; }
+
+    // Low-delay MPEG Surround of ER AAC ELD.
+    public Node? LdMpsSets { get; init; }
+
+    public Node? LdMpsIndependent { get; init; }
 }
 
 // The statistics nodes of USAC's series.
@@ -446,6 +467,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly CategorySeriesBuilder? _harmonicSeries = setup.IsUsac ? new("Harmonic Transposer", CodingCategories.WithHarmonicTransposer, "SBR frame") : null;
     private readonly CategorySeriesBuilder? _pvcSeries = setup.IsUsac ? new("PVC", CodingCategories.WithPvc, "SBR frame") : null;
     private readonly CategorySeriesBuilder? _mpsSetSeries = setup.IsUsac ? new("MPEG Surround Parameter Sets", CodingCategories.MpsParameterSets, "frame") : null;
+    private readonly List<byte> _ldMpsSets = [];
+    private readonly List<byte> _ldMpsIndependent = [];
+    private readonly CategorySeriesBuilder? _ldMpsSetSeries = setup.LdMps is not null ? new("MPEG Surround Parameter Sets", CodingCategories.MpsParameterSets, "frame") : null;
+    private readonly CategorySeriesBuilder? _ldMpsIndependentSeries = setup.LdMps is not null ? new("Independent MPEG Surround Frames", CodingCategories.LdMpsIndependent, "frame") : null;
     private readonly CategorySeriesBuilder? _preRollSeries = setup.IsUsac ? new("Pre-Roll Access Units", CodingCategories.WithPreRoll, "access unit") : null;
     private readonly CategorySeriesBuilder? _independentSeries = setup.IsUsac ? new("Independent Access Units", CodingCategories.IndependentUnits, "access unit") : null;
     private readonly ChunkedList<short> _complexShare = new();
@@ -518,6 +543,13 @@ internal sealed class CodingRecorder(StreamSetup setup)
 
     public void Pair(byte code) => _pairs.Add(code);
 
+    // A low-delay MPEG Surround frame of ER AAC ELD: its parameter sets and whether it is independent.
+    public void LdMpsFrame(ReadOnlySpan<int> figures, bool independent)
+    {
+        _ldMpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
+        _ldMpsIndependent.Add(independent ? (byte)0 : (byte)1);
+    }
+
     // The MPEG Surround 2-1-2 frame of a pair of USAC: its parameter sets.
     public void UsacMpsFrame(ReadOnlySpan<int> figures) => _mpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
 
@@ -573,12 +605,18 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _unitTcxNoise += figures.NoiseSum;
         for (int i = 0; i < figures.Subframes && i < LagBuffer.Length; i++)
         {
-            if (_lagTotal < BlockFigures.MaxSeriesUnits && _unitLags < ushort.MaxValue)
-            {
-                _lags.Add((short)figures.Lags[i]);
-                _lagTotal++;
-                _unitLags++;
-            }
+            AddLag(figures.Lags[i]);
+        }
+    }
+
+    // A pitch lag of the unit, in quarters of a sample: ACELP's, or long-term prediction's whole sample lags.
+    private void AddLag(int quarters)
+    {
+        if (_lagTotal < BlockFigures.MaxSeriesUnits && _unitLags < ushort.MaxValue)
+        {
+            _lags.Add((short)quarters);
+            _lagTotal++;
+            _unitLags++;
         }
     }
 
@@ -615,7 +653,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
     }
 
     // The prediction of the channel stream: whether it has predictor data (AAC Main) and ltp_data (AAC LTP), and the bands of Main's that use it of those it can.
-    public void Prediction(bool hasPrediction, bool hasLtp, int used, int available, int ltpUsed = 0, int ltpAvailable = 0)
+    public void Prediction(bool hasPrediction, bool hasLtp, int used, int available, int ltpUsed = 0, int ltpAvailable = 0, int ltpLag = -1)
     {
         if (setup.ObjectType == 1)
         {
@@ -628,6 +666,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _ltp.Add(hasLtp ? (byte)0 : (byte)1);
             _unitLtpUsed += ltpUsed;
             _unitLtpAvailable += ltpAvailable;
+            if (ltpLag >= 0)
+            {
+                AddLag(ltpLag * 4);
+            }
         }
     }
 
@@ -754,6 +796,12 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _predictionShareUnits += _unitPredictionAvailable == 0 ? 0 : 1;
         _ltpShare.Add(_unitLtpAvailable == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitLtpUsed * 1000, _unitLtpAvailable));
         _ltpShareUnits += _unitLtpAvailable == 0 ? 0 : 1;
+        if (setup.IsUsac || _ltpSeries is not null)
+        {
+            _lagCounts.Add((ushort)_unitLags);
+            _unitLags = 0;
+        }
+
         if (setup.IsUsac)
         {
             _coreModeSeries!.Add(CollectionsMarshal.AsSpan(_coreModes));
@@ -764,8 +812,6 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _tcxGain.Add(_unitTcxFrames == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitTcxGain * 100, _unitTcxFrames));
             _tcxNoise.Add(_unitTcxFrames == 0 ? (short)-1 : (short)CodingStatistics.RoundHalfEven(_unitTcxNoise * 100, _unitTcxFrames));
             _tcxGainUnits += _unitTcxFrames == 0 ? 0 : 1;
-            _lagCounts.Add((ushort)_unitLags);
-            _unitLags = 0;
             _unitTcxFrames = 0;
             _unitTcxGain = _unitTcxNoise = 0;
             _acelpModes.Clear();
@@ -797,6 +843,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _unitInterTesEnvelopes = 0;
         }
 
+        if (setup.LdMps is not null)
+        {
+            _ldMpsSetSeries!.Add(CollectionsMarshal.AsSpan(_ldMpsSets));
+            _ldMpsIndependentSeries!.Add(CollectionsMarshal.AsSpan(_ldMpsIndependent));
+            _ldMpsSets.Clear();
+            _ldMpsIndependent.Clear();
+        }
+
         AddSbr();
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
@@ -811,7 +865,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
         if (_pairs.Count > 0 && _pairSeries is null)
         {
             // The first pair: the units before it have no pair and get empty units, so that a stream without pairs keeps nothing.
-            _pairSeries = new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
+            _pairSeries = setup.LdMps is not null
+                ? new("Stereo Coding", CodingCategories.LdMpsStereoCodings, "access unit", concept: GraphConcept.StereoCoding)
+                : new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
             for (; _pairUnits < Count; _pairUnits++)
             {
                 _pairSeries.Add([]);
@@ -944,6 +1000,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_ltpSeries, nodes.LongTermPrediction, Explain.LtpSeries, Topics.LongTermPrediction);
         Add(_pulseSeries, nodes.Pulses, Explain.PulseSeries, Topics.PulseData);
         Add(_noiseSeries, nodes.Noise, Explain.NoiseSeries, Topics.Pns);
+        Add(_ldMpsSetSeries, nodes.LdMpsSets, Explain.MpsSetsSeries, Topics.Mps212);
+        Add(_ldMpsIndependentSeries, nodes.LdMpsIndependent, Explain.LdMpsIndependentSeries, Topics.Mps212);
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
         Add(_sbrEnvelopes.Builder, nodes.SbrEnvelopes, Explain.SbrEnvelopesSeries, Topics.Sbr);
         Add(_sbrDecisions.Builder, nodes.SbrDecisions, Explain.SbrDecisionsSeries, Topics.Sbr);
@@ -981,7 +1039,11 @@ internal sealed class CodingRecorder(StreamSetup setup)
             AddPitch(offsets, usac.Pitch, series, cancellation);
             AddHundredths(_tcxGain, _tcxGainUnits, "TCX Global Gain", "steps", Explain.TcxGlobalGainSeries, offsets, usac.TcxGlobalGain, series, cancellation);
             AddHundredths(_tcxNoise, _tcxGainUnits, "TCX Noise Factor", "steps", Explain.TcxNoiseFactorSeries, offsets, usac.TcxNoiseFactor, series, cancellation);
-            AddPitchSeries(offsets, usac.AcelpPitchLag, series, cancellation);
+            BlockReader.AcelpPitchBounds(setup.Usac?.CoreSampleRate ?? 0, out int pitchMin, out int pitchFr2, out int pitchMax);
+            BlockReader.AcelpLag(511, true, 0, pitchMin, pitchFr2, pitchMax, out int highest);
+            double top = Math.Max(pitchMax + 1, (highest / 4.0) + 1);
+            AddPitchSeries(offsets, usac.AcelpPitchLag, Explain.AcelpPitchLagSeries,
+                pitchMin >= 1 && top <= BlockReader.MaxAcelpLag + 1 ? ValueRange.Between(pitchMin, top) : null, series, cancellation);
         }
 
         AddDrcGain(offsets, setup.IsUsac ? nodes.Usac?.DrcGain : nodes.DrcGain, series, cancellation, setup.IsUsac);
@@ -989,6 +1051,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddMidSideBands(offsets, nodes.MidSideBands, series, cancellation);
         AddPredictionBands(offsets, nodes.PredictionBands, series, cancellation);
         AddShare(_ltpShare, _ltpShareUnits, "Long-Term Prediction Bands", Explain.LtpBandsSeries, offsets, nodes.LongTermPredictionBands, series, cancellation);
+        // ltp_lag has 11 bits, 10 in ER AAC LD (Table 4.57).
+        AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, setup.ObjectType == 23 ? ValueRange.Between(setup.LongLines, setup.LongLines + 1023) : ValueRange.Between(0, 2047), series, cancellation);
         AddBound(offsets, nodes.IntensityBound, series, cancellation);
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
         AddHertz(_valueHertz, "Last Non-Zero Coefficient", Explain.LastCoefficientSeries, Explain.LastCoefficientOverTimeSeries, offsets, nodes.LastCoefficient, time, series, cancellation);
@@ -1141,8 +1205,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         });
     }
 
-    // "Pitch" as Speex's and WMA Voice's: the adaptive codebook lag of each ACELP subframe in samples (with its quarter), at its unit's offset, which the subframes of a unit share.
-    private void AddPitchSeries(ReadOnlyMemory<double> offsets, Node? anchor, List<Series> series, CancellationToken cancellation)
+    // "Pitch" as Speex's and WMA Voice's: the lag of each ACELP subframe (with its quarter) or of each channel stream's long-term prediction, in samples, at its unit's offset, which the lags of a unit share.
+    private void AddPitchSeries(ReadOnlyMemory<double> offsets, Node? anchor, string description, ValueRange? range, List<Series> series, CancellationToken cancellation)
     {
         if (_lagTotal == 0 || anchor is null)
         {
@@ -1165,14 +1229,11 @@ internal sealed class CodingRecorder(StreamSetup setup)
             }
         }
 
-        BlockReader.AcelpPitchBounds(setup.Usac?.CoreSampleRate ?? 0, out int pitchMin, out int pitchFr2, out int pitchMax);
-        BlockReader.AcelpLag(511, true, 0, pitchMin, pitchFr2, pitchMax, out int highest);
-        double top = Math.Max(pitchMax + 1, (highest / 4.0) + 1);
         series.Add(new Series("Pitch", "samples", SeriesAxis.FrameOffset, x, y, anchor)
         {
-            Description = Explain.AcelpPitchLagSeries,
+            Description = description,
             Quantity = "Pitch",
-            DeclaredRange = pitchMin >= 1 && top <= BlockReader.MaxAcelpLag + 1 ? ValueRange.Between(pitchMin, top) : null,
+            DeclaredRange = range,
         });
     }
 

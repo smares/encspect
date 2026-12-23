@@ -66,7 +66,7 @@ public sealed partial class GraphView
         return colors;
     }
 
-    private static bool IsAudio(Graph graph) => graph is AudioGraph and not FiguresGraph;
+    private static bool IsAudio(Graph graph) => graph is AudioGraph;
 
     // The row of the cell the pointer or the cursor is on in the spectrogram, or -1; exposed for tests.
     public int HoverRow => _audioRow;

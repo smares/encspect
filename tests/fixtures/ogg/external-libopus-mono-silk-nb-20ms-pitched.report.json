@@ -1,0 +1,3922 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-libopus-mono-silk-nb-20ms-pitched.opus",
+    "root": {
+      "name": "File",
+      "value": "Ogg",
+      "offset": 0,
+      "length": 1312,
+      "children": [
+        {
+          "name": "Ogg",
+          "value": 3,
+          "unit": "pages",
+          "offset": 0,
+          "length": 1312,
+          "children": [
+            {
+              "name": "Logical Stream",
+              "kind": "Stream",
+              "value": "Opus",
+              "offset": 0,
+              "length": 1312,
+              "children": [
+                {
+                  "name": "Serial Number",
+                  "value": 1330664250,
+                  "offset": 14,
+                  "length": 4
+                },
+                {
+                  "name": "Codec",
+                  "value": "Opus",
+                  "offset": 28,
+                  "length": 8
+                },
+                {
+                  "name": "Chain Link",
+                  "value": 1,
+                  "offset": 5,
+                  "length": 1
+                },
+                {
+                  "name": "Page Count",
+                  "value": 3,
+                  "unit": "pages",
+                  "offset": 0,
+                  "length": 1312
+                },
+                {
+                  "name": "Verified Page Checksums",
+                  "value": 3,
+                  "unit": "pages",
+                  "offset": 0,
+                  "length": 1312
+                },
+                {
+                  "name": "Packet Count",
+                  "value": 43,
+                  "unit": "packets",
+                  "offset": 0,
+                  "length": 1312
+                },
+                {
+                  "name": "Last Granule Position",
+                  "value": 38712,
+                  "offset": 110,
+                  "length": 8
+                },
+                {
+                  "name": "HasEndOfStream",
+                  "value": true,
+                  "offset": 109,
+                  "length": 1
+                },
+                {
+                  "name": "Opus Head",
+                  "value": "1 channel, pre-skip 312",
+                  "offset": 28,
+                  "length": 19,
+                  "children": [
+                    {
+                      "name": "Magic Signature",
+                      "value": "OpusHead",
+                      "offset": 28,
+                      "length": 8
+                    },
+                    {
+                      "name": "Version",
+                      "value": 1,
+                      "offset": 36,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 1,
+                      "offset": 37,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "Mono: front center",
+                      "offset": 37,
+                      "length": 1
+                    },
+                    {
+                      "name": "Pre-skip",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 38,
+                      "length": 2
+                    },
+                    {
+                      "name": "Input Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 40,
+                      "length": 4
+                    },
+                    {
+                      "name": "Output Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 44,
+                      "length": 2
+                    },
+                    {
+                      "name": "Mapping Family",
+                      "value": "0 (mono or stereo)",
+                      "offset": 46,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Magic Signature",
+                  "value": "OpusTags",
+                  "offset": 75,
+                  "length": 8
+                },
+                {
+                  "name": "Vorbis Comment",
+                  "kind": "Tag",
+                  "value": 0,
+                  "unit": "comments",
+                  "offset": 83,
+                  "length": 21,
+                  "children": [
+                    {
+                      "name": "Vendor Length",
+                      "value": 13,
+                      "unit": "bytes",
+                      "offset": 83,
+                      "length": 4
+                    },
+                    {
+                      "name": "Vendor",
+                      "value": "libopus 1.5.2",
+                      "offset": 87,
+                      "length": 13
+                    },
+                    {
+                      "name": "Comment Count",
+                      "value": 0,
+                      "offset": 100,
+                      "length": 4
+                    },
+                    {
+                      "name": "Detection",
+                      "value": "High",
+                      "offset": 83,
+                      "length": 21,
+                      "children": [
+                        {
+                          "name": "Evidence",
+                          "value": "The vendor string and 0 comments fit the data",
+                          "offset": 83,
+                          "length": 21
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Encoder",
+                  "value": "libopus 1.5.2",
+                  "offset": 87,
+                  "length": 13,
+                  "children": [
+                    {
+                      "name": "Confidence",
+                      "value": "Medium",
+                      "offset": 87,
+                      "length": 13
+                    },
+                    {
+                      "name": "Evidence",
+                      "value": "Vorbis comment vendor string \"libopus 1.5.2\", which names libopus' version",
+                      "offset": 87,
+                      "length": 13
+                    }
+                  ]
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "value": "41 packets, 0.800 s",
+                  "offset": 172,
+                  "length": 1140,
+                  "children": [
+                    {
+                      "name": "Packets",
+                      "value": 41,
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Frames",
+                      "value": 41,
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 39360,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Start Trimming",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Start Offset",
+                      "value": 0,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "End Trimming",
+                      "value": 648,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 38400,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.8,
+                      "unit": "s",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 11.121951219512194,
+                      "unit": "kbps",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Minimum Bitrate",
+                      "value": 7.6,
+                      "unit": "kbps",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Maximum Bitrate",
+                      "value": 16.8,
+                      "unit": "kbps",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Bitrate Mode",
+                      "value": "variable",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Bitrate Distribution",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "0 to 31 kbps",
+                          "value": "41 packets (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Sizes",
+                      "value": "19 to 42 bytes, 27.8 on average",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Modes",
+                      "value": "1 mode",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "SILK-only",
+                          "value": "41 frames (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Bandwidths",
+                      "value": "1 bandwidth",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "Narrowband (4 kHz)",
+                          "value": "41 frames (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Coded Bandwidth",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 4000,
+                          "unit": "Hz",
+                          "offset": 172,
+                          "length": 1140
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 4000,
+                          "unit": "Hz",
+                          "offset": 172,
+                          "length": 1140
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 4000,
+                          "unit": "Hz",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Sizes",
+                      "value": "1 size",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "20 ms",
+                          "value": "41 frames (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel Coding",
+                      "value": 0,
+                      "unit": "stereo packets",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "Stereo",
+                          "value": "0 packets (0.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        },
+                        {
+                          "name": "Mono",
+                          "value": "41 packets (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Packing",
+                      "value": "1 code",
+                      "offset": 172,
+                      "length": 1140,
+                      "children": [
+                        {
+                          "name": "Code 0 (one frame)",
+                          "value": "41 packets (100.0%)",
+                          "offset": 172,
+                          "length": 1140
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Shortest Pitch",
+                      "value": 96,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    },
+                    {
+                      "name": "Longest Pitch",
+                      "value": 480,
+                      "unit": "samples",
+                      "offset": 172,
+                      "length": 1140
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Packets",
+                  "kind": "Stream",
+                  "value": 41,
+                  "unit": "packets",
+                  "offset": 172,
+                  "length": 1140,
+                  "children": [
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "24 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 172,
+                      "length": 24,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 172,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 172,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 172,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 172,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 23,
+                          "unit": "bytes",
+                          "offset": 173,
+                          "length": 23
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "34 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 196,
+                      "length": 34,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 196,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 196,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 196,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 196,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 33,
+                          "unit": "bytes",
+                          "offset": 197,
+                          "length": 33
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "21 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 230,
+                      "length": 21,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 230,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 230,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 230,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 230,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 231,
+                          "length": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "25 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 251,
+                      "length": 25,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 251,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 251,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 251,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 251,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 252,
+                          "length": 24
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "21 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 276,
+                      "length": 21,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 276,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 276,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 276,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 276,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 277,
+                          "length": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "19 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 297,
+                      "length": 19,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 297,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 297,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 297,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 297,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 298,
+                          "length": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "26 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 316,
+                      "length": 26,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 316,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 316,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 316,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 316,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 317,
+                          "length": 25
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "22 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 342,
+                      "length": 22,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 342,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 342,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 342,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 342,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 21,
+                          "unit": "bytes",
+                          "offset": 343,
+                          "length": 21
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "23 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 364,
+                      "length": 23,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 364,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 364,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 364,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 364,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 22,
+                          "unit": "bytes",
+                          "offset": 365,
+                          "length": 22
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "28 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 387,
+                      "length": 28,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 387,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 387,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 387,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 387,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 27,
+                          "unit": "bytes",
+                          "offset": 388,
+                          "length": 27
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "27 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 415,
+                      "length": 27,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 415,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 415,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 415,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 415,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 26,
+                          "unit": "bytes",
+                          "offset": 416,
+                          "length": 26
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "29 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 442,
+                      "length": 29,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 442,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 442,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 442,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 442,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 28,
+                          "unit": "bytes",
+                          "offset": 443,
+                          "length": 28
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "30 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 471,
+                      "length": 30,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 471,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 471,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 471,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 471,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 472,
+                          "length": 29
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "33 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 501,
+                      "length": 33,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 501,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 501,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 501,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 501,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 32,
+                          "unit": "bytes",
+                          "offset": 502,
+                          "length": 32
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "35 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 534,
+                      "length": 35,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 534,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 534,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 534,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 534,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 535,
+                          "length": 34
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "24 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 569,
+                      "length": 24,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 569,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 569,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 569,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 569,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 23,
+                          "unit": "bytes",
+                          "offset": 570,
+                          "length": 23
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "32 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 593,
+                      "length": 32,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 593,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 593,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 593,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 593,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 31,
+                          "unit": "bytes",
+                          "offset": 594,
+                          "length": 31
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "35 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 625,
+                      "length": 35,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 625,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 625,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 625,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 625,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 626,
+                          "length": 34
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "28 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 660,
+                      "length": 28,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 660,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 660,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 660,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 660,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 27,
+                          "unit": "bytes",
+                          "offset": 661,
+                          "length": 27
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "25 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 688,
+                      "length": 25,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 688,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 688,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 688,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 688,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 689,
+                          "length": 24
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "21 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 713,
+                      "length": 21,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 713,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 713,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 713,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 713,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 714,
+                          "length": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "19 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 734,
+                      "length": 19,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 734,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 734,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 734,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 734,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 735,
+                          "length": 18
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "31 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 753,
+                      "length": 31,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 753,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 753,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 753,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 753,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 754,
+                          "length": 30
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "29 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 784,
+                      "length": 29,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 784,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 784,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 784,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 784,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 28,
+                          "unit": "bytes",
+                          "offset": 785,
+                          "length": 28
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "23 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 813,
+                      "length": 23,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 813,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 813,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 813,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 813,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 22,
+                          "unit": "bytes",
+                          "offset": 814,
+                          "length": 22
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "25 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 836,
+                      "length": 25,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 836,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 836,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 836,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 836,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 837,
+                          "length": 24
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "23 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 861,
+                      "length": 23,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 861,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 861,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 861,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 861,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 22,
+                          "unit": "bytes",
+                          "offset": 862,
+                          "length": 22
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "37 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 884,
+                      "length": 37,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 884,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 884,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 884,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 884,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 885,
+                          "length": 36
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "30 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 921,
+                      "length": 30,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 921,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 921,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 921,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 921,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 922,
+                          "length": 29
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "25 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 951,
+                      "length": 25,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 951,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 951,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 951,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 951,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 952,
+                          "length": 24
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "20 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 976,
+                      "length": 20,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 976,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 976,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 976,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 976,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 977,
+                          "length": 19
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "27 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 996,
+                      "length": 27,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 996,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 996,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 996,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 996,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 26,
+                          "unit": "bytes",
+                          "offset": 997,
+                          "length": 26
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "33 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1023,
+                      "length": 33,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1023,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1023,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1023,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1023,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 32,
+                          "unit": "bytes",
+                          "offset": 1024,
+                          "length": 32
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "35 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1056,
+                      "length": 35,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1056,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1056,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1056,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1056,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 1057,
+                          "length": 34
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "42 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1091,
+                      "length": 42,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1091,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1091,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1091,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1091,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 1092,
+                          "length": 41
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "35 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1133,
+                      "length": 35,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1133,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1133,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1133,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1133,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 1134,
+                          "length": 34
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "32 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1168,
+                      "length": 32,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1168,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1168,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1168,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1168,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 31,
+                          "unit": "bytes",
+                          "offset": 1169,
+                          "length": 31
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "35 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1200,
+                      "length": 35,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1200,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1200,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1200,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1200,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 1201,
+                          "length": 34
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "31 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1235,
+                      "length": 31,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1235,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1235,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1235,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1235,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 1236,
+                          "length": 30
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "26 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1266,
+                      "length": 26,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1266,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1266,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1266,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1266,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 1267,
+                          "length": 25
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "20 bytes, SILK-only, narrowband, 20 ms, mono, 1 frame",
+                      "offset": 1292,
+                      "length": 20,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "SILK-only, narrowband, 20 ms, mono, code 0",
+                          "offset": 1292,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "1: SILK-only, narrowband, 20 ms",
+                              "offset": 1292,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1292,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1292,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 1293,
+                          "length": 19
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Container Duration",
+                  "value": 0.8065,
+                  "unit": "s",
+                  "offset": 110,
+                  "length": 8
+                },
+                {
+                  "name": "Container Samples",
+                  "value": 38712,
+                  "unit": "samples",
+                  "offset": 110,
+                  "length": 8
+                }
+              ]
+            },
+            {
+              "name": "Pages",
+              "kind": "Stream",
+              "value": 3,
+              "unit": "pages",
+              "offset": 0,
+              "length": 1312,
+              "children": [
+                {
+                  "name": "Page",
+                  "kind": "Frame",
+                  "value": "serial 0x4F50533A, sequence 0, granule 0, beginning of stream",
+                  "offset": 0,
+                  "length": 47,
+                  "children": [
+                    {
+                      "name": "Capture Pattern",
+                      "value": "OggS",
+                      "offset": 0,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 4,
+                      "length": 1
+                    },
+                    {
+                      "name": "Header Type",
+                      "value": 2,
+                      "offset": 5,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "IsContinued",
+                          "value": false,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsBeginningOfStream",
+                          "value": true,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsEndOfStream",
+                          "value": false,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule Position",
+                      "value": 0,
+                      "offset": 6,
+                      "length": 8
+                    },
+                    {
+                      "name": "Serial Number",
+                      "value": 1330664250,
+                      "offset": 14,
+                      "length": 4
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 0,
+                      "offset": 18,
+                      "length": 4
+                    },
+                    {
+                      "name": "CRC",
+                      "value": 2536071304,
+                      "offset": 22,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "Computed",
+                          "value": 2536071304,
+                          "offset": 22,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Segments",
+                      "value": 1,
+                      "offset": 26,
+                      "length": 1
+                    },
+                    {
+                      "name": "Segment Table",
+                      "value": 1,
+                      "unit": "lacing values",
+                      "offset": 27,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Lacing Value",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 27,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "19 bytes, packet 0",
+                      "offset": 28,
+                      "length": 19
+                    }
+                  ]
+                },
+                {
+                  "name": "Page",
+                  "kind": "Frame",
+                  "value": "serial 0x4F50533A, sequence 1, granule 0",
+                  "offset": 47,
+                  "length": 57,
+                  "children": [
+                    {
+                      "name": "Capture Pattern",
+                      "value": "OggS",
+                      "offset": 47,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 51,
+                      "length": 1
+                    },
+                    {
+                      "name": "Header Type",
+                      "value": 0,
+                      "offset": 52,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "IsContinued",
+                          "value": false,
+                          "offset": 52,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsBeginningOfStream",
+                          "value": false,
+                          "offset": 52,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsEndOfStream",
+                          "value": false,
+                          "offset": 52,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule Position",
+                      "value": 0,
+                      "offset": 53,
+                      "length": 8
+                    },
+                    {
+                      "name": "Serial Number",
+                      "value": 1330664250,
+                      "offset": 61,
+                      "length": 4
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 1,
+                      "offset": 65,
+                      "length": 4
+                    },
+                    {
+                      "name": "CRC",
+                      "value": 3064736639,
+                      "offset": 69,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "Computed",
+                          "value": 3064736639,
+                          "offset": 69,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Segments",
+                      "value": 1,
+                      "offset": 73,
+                      "length": 1
+                    },
+                    {
+                      "name": "Segment Table",
+                      "value": 1,
+                      "unit": "lacing values",
+                      "offset": 74,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Lacing Value",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 74,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "29 bytes, packet 1",
+                      "offset": 75,
+                      "length": 29
+                    }
+                  ]
+                },
+                {
+                  "name": "Page",
+                  "kind": "Frame",
+                  "value": "serial 0x4F50533A, sequence 2, granule 38712, end of stream",
+                  "offset": 104,
+                  "length": 1208,
+                  "children": [
+                    {
+                      "name": "Capture Pattern",
+                      "value": "OggS",
+                      "offset": 104,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 108,
+                      "length": 1
+                    },
+                    {
+                      "name": "Header Type",
+                      "value": 4,
+                      "offset": 109,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "IsContinued",
+                          "value": false,
+                          "offset": 109,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsBeginningOfStream",
+                          "value": false,
+                          "offset": 109,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsEndOfStream",
+                          "value": true,
+                          "offset": 109,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule Position",
+                      "value": 38712,
+                      "offset": 110,
+                      "length": 8
+                    },
+                    {
+                      "name": "Serial Number",
+                      "value": 1330664250,
+                      "offset": 118,
+                      "length": 4
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 2,
+                      "offset": 122,
+                      "length": 4
+                    },
+                    {
+                      "name": "CRC",
+                      "value": 3262571532,
+                      "offset": 126,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "Computed",
+                          "value": 3262571532,
+                          "offset": 126,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Segments",
+                      "value": 41,
+                      "offset": 130,
+                      "length": 1
+                    },
+                    {
+                      "name": "Segment Table",
+                      "value": 41,
+                      "unit": "lacing values",
+                      "offset": 131,
+                      "length": 41,
+                      "children": [
+                        {
+                          "name": "Lacing Value",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 131,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 132,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 21,
+                          "unit": "bytes",
+                          "offset": 133,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 134,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 21,
+                          "unit": "bytes",
+                          "offset": 135,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 136,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 26,
+                          "unit": "bytes",
+                          "offset": 137,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 22,
+                          "unit": "bytes",
+                          "offset": 138,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 23,
+                          "unit": "bytes",
+                          "offset": 139,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 28,
+                          "unit": "bytes",
+                          "offset": 140,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 27,
+                          "unit": "bytes",
+                          "offset": 141,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 142,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 143,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 33,
+                          "unit": "bytes",
+                          "offset": 144,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 35,
+                          "unit": "bytes",
+                          "offset": 145,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 146,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 32,
+                          "unit": "bytes",
+                          "offset": 147,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 35,
+                          "unit": "bytes",
+                          "offset": 148,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 28,
+                          "unit": "bytes",
+                          "offset": 149,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 150,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 21,
+                          "unit": "bytes",
+                          "offset": 151,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 152,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 31,
+                          "unit": "bytes",
+                          "offset": 153,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 154,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 23,
+                          "unit": "bytes",
+                          "offset": 155,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 156,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 23,
+                          "unit": "bytes",
+                          "offset": 157,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 37,
+                          "unit": "bytes",
+                          "offset": 158,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 159,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 160,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 161,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 27,
+                          "unit": "bytes",
+                          "offset": 162,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 33,
+                          "unit": "bytes",
+                          "offset": 163,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 35,
+                          "unit": "bytes",
+                          "offset": 164,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 42,
+                          "unit": "bytes",
+                          "offset": 165,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 35,
+                          "unit": "bytes",
+                          "offset": 166,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 32,
+                          "unit": "bytes",
+                          "offset": 167,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 35,
+                          "unit": "bytes",
+                          "offset": 168,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 31,
+                          "unit": "bytes",
+                          "offset": 169,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 26,
+                          "unit": "bytes",
+                          "offset": 170,
+                          "length": 1
+                        },
+                        {
+                          "name": "Lacing Value",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 171,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "24 bytes, packet 2",
+                      "offset": 172,
+                      "length": 24
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "34 bytes, packet 3",
+                      "offset": 196,
+                      "length": 34
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "21 bytes, packet 4",
+                      "offset": 230,
+                      "length": 21
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "25 bytes, packet 5",
+                      "offset": 251,
+                      "length": 25
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "21 bytes, packet 6",
+                      "offset": 276,
+                      "length": 21
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "19 bytes, packet 7",
+                      "offset": 297,
+                      "length": 19
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "26 bytes, packet 8",
+                      "offset": 316,
+                      "length": 26
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "22 bytes, packet 9",
+                      "offset": 342,
+                      "length": 22
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "23 bytes, packet 10",
+                      "offset": 364,
+                      "length": 23
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "28 bytes, packet 11",
+                      "offset": 387,
+                      "length": 28
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "27 bytes, packet 12",
+                      "offset": 415,
+                      "length": 27
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "29 bytes, packet 13",
+                      "offset": 442,
+                      "length": 29
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "30 bytes, packet 14",
+                      "offset": 471,
+                      "length": 30
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "33 bytes, packet 15",
+                      "offset": 501,
+                      "length": 33
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "35 bytes, packet 16",
+                      "offset": 534,
+                      "length": 35
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "24 bytes, packet 17",
+                      "offset": 569,
+                      "length": 24
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "32 bytes, packet 18",
+                      "offset": 593,
+                      "length": 32
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "35 bytes, packet 19",
+                      "offset": 625,
+                      "length": 35
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "28 bytes, packet 20",
+                      "offset": 660,
+                      "length": 28
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "25 bytes, packet 21",
+                      "offset": 688,
+                      "length": 25
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "21 bytes, packet 22",
+                      "offset": 713,
+                      "length": 21
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "19 bytes, packet 23",
+                      "offset": 734,
+                      "length": 19
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "31 bytes, packet 24",
+                      "offset": 753,
+                      "length": 31
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "29 bytes, packet 25",
+                      "offset": 784,
+                      "length": 29
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "23 bytes, packet 26",
+                      "offset": 813,
+                      "length": 23
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "25 bytes, packet 27",
+                      "offset": 836,
+                      "length": 25
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "23 bytes, packet 28",
+                      "offset": 861,
+                      "length": 23
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "37 bytes, packet 29",
+                      "offset": 884,
+                      "length": 37
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "30 bytes, packet 30",
+                      "offset": 921,
+                      "length": 30
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "25 bytes, packet 31",
+                      "offset": 951,
+                      "length": 25
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "20 bytes, packet 32",
+                      "offset": 976,
+                      "length": 20
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "27 bytes, packet 33",
+                      "offset": 996,
+                      "length": 27
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "33 bytes, packet 34",
+                      "offset": 1023,
+                      "length": 33
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "35 bytes, packet 35",
+                      "offset": 1056,
+                      "length": 35
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "42 bytes, packet 36",
+                      "offset": 1091,
+                      "length": 42
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "35 bytes, packet 37",
+                      "offset": 1133,
+                      "length": 35
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "32 bytes, packet 38",
+                      "offset": 1168,
+                      "length": 32
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "35 bytes, packet 39",
+                      "offset": 1200,
+                      "length": 35
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "31 bytes, packet 40",
+                      "offset": 1235,
+                      "length": 31
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "26 bytes, packet 41",
+                      "offset": 1266,
+                      "length": 26
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "20 bytes, packet 42",
+                      "offset": 1292,
+                      "length": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            0
+          ]
+        ],
+        "codec": "Opus",
+        "codingClass": "lossy",
+        "sampleRate": 48000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 38400,
+        "duration": 0.8,
+        "averageBitrate": 11.121951219512194,
+        "isVbr": true,
+        "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              6
+            ]
+          }
+        ],
+        "encoder": "libopus 1.5.2",
+        "encoderConfidence": "Medium",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              172,
+              196,
+              230,
+              251,
+              276,
+              297,
+              316,
+              342,
+              364,
+              387,
+              415,
+              442,
+              471,
+              501,
+              534,
+              569,
+              593,
+              625,
+              660,
+              688,
+              713,
+              734,
+              753,
+              784,
+              813,
+              836,
+              861,
+              884,
+              921,
+              951,
+              976,
+              996,
+              1023,
+              1056,
+              1091,
+              1133,
+              1168,
+              1200,
+              1235,
+              1266,
+              1292
+            ],
+            "values": [
+              9.6,
+              13.6,
+              8.4,
+              10,
+              8.4,
+              7.6,
+              10.4,
+              8.8,
+              9.2,
+              11.2,
+              10.8,
+              11.6,
+              12,
+              13.2,
+              14,
+              9.6,
+              12.8,
+              14,
+              11.2,
+              10,
+              8.4,
+              7.6,
+              12.4,
+              11.6,
+              9.2,
+              10,
+              9.2,
+              14.8,
+              12,
+              10,
+              8,
+              10.8,
+              13.2,
+              14,
+              16.8,
+              14,
+              12.8,
+              14,
+              12.4,
+              10.4,
+              8
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              11.1
+            ]
+          },
+          {
+            "name": "Pitch",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "quantity": "Pitch",
+            "declaredRange": {
+              "minimum": 96,
+              "maximum": 864
+            },
+            "x": [
+              196,
+              196,
+              196,
+              196,
+              230,
+              230,
+              230,
+              230,
+              251,
+              251,
+              251,
+              251,
+              276,
+              276,
+              276,
+              276,
+              297,
+              297,
+              297,
+              297,
+              316,
+              316,
+              316,
+              316,
+              342,
+              342,
+              342,
+              342,
+              364,
+              364,
+              364,
+              364,
+              387,
+              387,
+              387,
+              387,
+              471,
+              471,
+              471,
+              471,
+              501,
+              501,
+              501,
+              501,
+              534,
+              534,
+              534,
+              534,
+              569,
+              569,
+              569,
+              569,
+              593,
+              593,
+              593,
+              593,
+              625,
+              625,
+              625,
+              625,
+              660,
+              660,
+              660,
+              660,
+              688,
+              688,
+              688,
+              688,
+              713,
+              713,
+              713,
+              713,
+              734,
+              734,
+              734,
+              734,
+              753,
+              753,
+              753,
+              753,
+              784,
+              784,
+              784,
+              784,
+              884,
+              884,
+              884,
+              884,
+              921,
+              921,
+              921,
+              921,
+              951,
+              951,
+              951,
+              951,
+              976,
+              976,
+              976,
+              976,
+              996,
+              996,
+              996,
+              996,
+              1023,
+              1023,
+              1023,
+              1023,
+              1056,
+              1056,
+              1056,
+              1056,
+              1091,
+              1091,
+              1091,
+              1091,
+              1133,
+              1133,
+              1133,
+              1133,
+              1200,
+              1200,
+              1200,
+              1200,
+              1266,
+              1266,
+              1266,
+              1266
+            ],
+            "values": [
+              336,
+              330,
+              330,
+              330,
+              330,
+              330,
+              330,
+              330,
+              336,
+              336,
+              342,
+              342,
+              354,
+              360,
+              360,
+              366,
+              372,
+              378,
+              378,
+              384,
+              384,
+              384,
+              384,
+              378,
+              378,
+              372,
+              366,
+              360,
+              342,
+              336,
+              330,
+              324,
+              312,
+              306,
+              300,
+              294,
+              306,
+              312,
+              318,
+              324,
+              348,
+              354,
+              360,
+              366,
+              444,
+              444,
+              438,
+              438,
+              462,
+              468,
+              474,
+              480,
+              468,
+              462,
+              456,
+              450,
+              408,
+              402,
+              396,
+              390,
+              318,
+              312,
+              306,
+              300,
+              276,
+              270,
+              264,
+              258,
+              252,
+              252,
+              246,
+              246,
+              252,
+              258,
+              264,
+              270,
+              288,
+              294,
+              300,
+              306,
+              408,
+              402,
+              396,
+              390,
+              420,
+              420,
+              414,
+              414,
+              294,
+              288,
+              282,
+              276,
+              246,
+              240,
+              234,
+              228,
+              222,
+              222,
+              222,
+              222,
+              228,
+              234,
+              240,
+              246,
+              270,
+              276,
+              282,
+              288,
+              456,
+              456,
+              456,
+              462,
+              96,
+              96,
+              96,
+              102,
+              120,
+              120,
+              114,
+              114,
+              468,
+              468,
+              462,
+              462,
+              222,
+              216,
+              210,
+              204
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              172,
+              196,
+              230,
+              251,
+              276,
+              297,
+              316,
+              342,
+              364,
+              387,
+              415,
+              442,
+              471,
+              501,
+              534,
+              569,
+              593,
+              625,
+              660,
+              688,
+              713,
+              734,
+              753,
+              784,
+              813,
+              836,
+              861,
+              884,
+              921,
+              951,
+              976,
+              996,
+              1023,
+              1056,
+              1091,
+              1133,
+              1168,
+              1200,
+              1235,
+              1266,
+              1292
+            ],
+            "values": [
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000,
+              4000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              4000
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Modes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "SILK-only",
+                "count": 41
+              },
+              {
+                "name": "Hybrid",
+                "count": 0
+              },
+              {
+                "name": "CELT-only",
+                "count": 0
+              }
+            ],
+            "total": 41,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                41
+              ]
+            ]
+          },
+          {
+            "name": "Frame Sizes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "2.5 ms",
+                "count": 0
+              },
+              {
+                "name": "5 ms",
+                "count": 0
+              },
+              {
+                "name": "10 ms",
+                "count": 0
+              },
+              {
+                "name": "20 ms",
+                "count": 41
+              },
+              {
+                "name": "40 ms",
+                "count": 0
+              },
+              {
+                "name": "60 ms",
+                "count": 0
+              }
+            ],
+            "total": 41,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                3,
+                41
+              ]
+            ]
+          },
+          {
+            "name": "Channel Coding",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 41
+              }
+            ],
+            "total": 41,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                41
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]
