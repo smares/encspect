@@ -16,8 +16,10 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
     private const int Frame = 1152;
     private const int Committed = 300;
 
-    // In 16-bit steps. Past a correct span the two decodes differ by less than 1 (the noise floor's phase after a gap, round-off), and an output that still depends on a fault by 16 and more.
+    // In 16-bit steps. Past a correct span the two decodes nearly always differ by less than 1 (round-off), and most outputs that still depend on a fault by 16 and more; 20,000
+    // sequences also hold a few from 8 to 16, among the known differences of docs/plan.md.
     private const double Bound = 8;
+
     // The first samples of the first measured frame after frames that are not still hold what the last of those processed: the output's delay is part of it.
     private const int CarriedOver = 704;
 

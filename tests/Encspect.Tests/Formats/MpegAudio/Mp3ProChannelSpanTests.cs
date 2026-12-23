@@ -225,8 +225,8 @@ public class Mp3ProChannelSpanTests
         return [.. result];
     }
 
-    // A failed element CRC of a stereo frame before mono ones: the second channel's references descend from the failed values until a stereo frame codes across frequency, so the
-    // the next stereo frame coded across frequency and the one after it are left out: the failed frame, itself coded across frequency, does not stand for it.
+    // A failed element CRC of a stereo frame before mono ones: the second channel's references descend from the failed values until a stereo frame codes across frequency. The next stereo
+    // frame coded across frequency and the one after it are left out, since the failed frame, itself coded across frequency, does not stand for it.
     [Fact]
     public void AFailedStereoElementBeforeMonoFramesAlsoLeavesOutTheNextStereoFrames()
     {
