@@ -278,7 +278,7 @@ public class AsfFixtureTests
     }
 
     // A codec parser that keeps the media objects it is handed.
-    private sealed class CollectingCodec(string id, List<(int Stream, MappedBytes Object)> collected) : ICodecParser
+    internal sealed class CollectingCodec(string id, List<(int Stream, MappedBytes Object)> collected) : ICodecParser
     {
         public string Id => id;
 
