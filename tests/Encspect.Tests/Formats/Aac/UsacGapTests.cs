@@ -28,7 +28,7 @@ public class UsacGapTests
     [InlineData("xaac-esbr-2-1.m4a", 10, 6144 + 3010)]
     [InlineData("xaac-random-access.m4a", 10, 6144 + 962)]
     [InlineData("xaac-esbr-copy-up-mono.m4a", 10, 6144 + 962)]
-    [InlineData("xaac-mps212.m4a", 10, 26624 + 3394)]
+    [InlineData("xaac-mps212.m4a", 10, 26624 + 3010)]
     public void AnEsbrStreamWhoseOnlyIndependentUnitIsBeforeTheGapIsMeasuredAgain(string name, int lostSample, long withheld)
     {
         StreamInfo info = AnalyzeLosing(name, lostSample, out _);

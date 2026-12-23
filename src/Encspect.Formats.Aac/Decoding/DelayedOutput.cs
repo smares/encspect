@@ -34,7 +34,8 @@ internal struct DelayedOutput(int reach)
             context.WithholdFromMeasurements(first + skip, Math.Min(_failed, count) - skip);
         }
 
-        if (!unheaded && Math.Min(_unheaded, count) > skip)
+        // A failed checksum comes first, as for the block itself.
+        if (!failed && !unheaded && Math.Min(_unheaded, count) > skip)
         {
             context.WithholdFromMeasurements(first + skip, Math.Min(_unheaded, count) - skip, WithholdReason.NoSbrHeader);
         }

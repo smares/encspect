@@ -92,8 +92,8 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - In MPEG audio each channel of the frames keeps its own state, so mono frames use up the span for the first channel only. The second channel's span counts two-channel frames: after a lost or failed stereo frame and a mono stretch, it is still withheld at the first stereo frames. Positions cannot be withheld for one channel alone, so both channels are. mp3PRO counts its spans the same way ([mp3pro.md](mp3pro.md#what-is-withheld)).
   - Band replication delays the output against the core's, so the start of a frame is the output of the frame before it. After a left-out frame that part is left out the same way, not written after a frame that is not written. The reach, in samples at the output rate:
     - mp3PRO and SBR in AAC: 962; 481 with downsampled SBR.
-    - xHE-AAC's eSBR: 962 at the ratio 2:1, 963 at 8:3 and 1,348 at 4:1; harmonic SBR adds 2,048 (4,096 at 4:1) and MPEG Surround 2-1-2 adds 384, so the reach can be longer than a frame.
-    - Low delay SBR (AAC-ELD): not applied yet.
+    - xHE-AAC's eSBR: 962 at the ratio 2:1, 963 at 8:3 and 1,348 at 4:1; harmonic SBR adds 2,048 (4,096 at 4:1) and SBR behind the MPEG Surround upmix (stereoConfigIndex 3) adds 384, so the reach can be longer than a frame.
+    - Low delay SBR (AAC-ELD): 192, 96 downsampled.
   - For recursive state (Opus, Speex) the span is the same estimate as after a gap. Its PCM cross-check on a damaged fixture holds it.
 
 ### Units with no check

@@ -4,8 +4,9 @@ namespace Encspect.Formats.Aac.Decoding;
 // ones before), the slots of the tail of the decorrelator and the filter banks, and with smoothing on the smoothed matrices' memory of the unknown ones. With no such frame it lasts.
 internal struct MpsTrust
 {
-    // Time slots after a loss until the tail of the decorrelator and the filter banks is gone (the bound the USAC upmix uses: 4 frames of 32 slots; the decorrelator alone is at -34 dB).
-    public const int SettleSlots = 128;
+    // Time slots after a loss until the tail of the decorrelator and the filter banks is gone. Measured on libxaac's streams with one unit lost: up to 290 LSB of 16 bits are left after 128 slots
+    // (the decorrelator alone is at -34 dB), 11 after 256, 6 after 320.
+    public const int SettleSlots = 320;
 
     // The part of the unknown state of the parameter smoothing that may be left for the matrices to count as rebuilt.
     private const float Residue = 0.01f;

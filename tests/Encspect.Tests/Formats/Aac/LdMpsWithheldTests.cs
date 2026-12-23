@@ -61,10 +61,10 @@ public class LdMpsWithheldTests
         return units;
     }
 
-    // 128 slots, counted in slots and not in units: 16 units of 8 slots, 8 of 16.
+    // 320 slots, counted in slots and not in units: 40 units of 8 slots, 20 of 16.
     [Theory]
-    [InlineData(8, 16)]
-    [InlineData(16, 8)]
+    [InlineData(8, 40)]
+    [InlineData(16, 20)]
     public void TheSpanAfterALossIsCountedInSlots(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true)));
 
@@ -80,8 +80,8 @@ public class LdMpsWithheldTests
 
     // Smoothing keeps a part of the lost matrices: the span lasts until less than a hundredth is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
-    [InlineData(8, 34)]
-    [InlineData(16, 16)]
+    [InlineData(8, 40)]
+    [InlineData(16, 20)]
     public void WithSmoothingTheSpanLastsUntilItsStateIsRebuilt(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true, smoothing: "1000")));
 

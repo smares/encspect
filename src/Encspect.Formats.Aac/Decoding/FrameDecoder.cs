@@ -227,8 +227,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _isDownsampledSbr = _isSbr && config.IsDownsampled;
         _sbrLines = _isDownsampledSbr ? _lines : 2 * _lines;
         _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
-        // Table 1.34's delays of the standard SBR. Low delay SBR is left to its own decoder.
-        _delayed = new DelayedOutput(!_isSbr || _isEld ? 0 : _isDownsampledSbr ? 481 : 962);
+        // Table 1.34's delays of the standard SBR. Low delay SBR's bank delays by 64.5 samples (32 downsampled) and rings on: after a lost unit, more than 4 LSB of 16 bits were left for up to 181
+        // samples of the conformance streams, so three times the delay is left out.
+        _delayed = new DelayedOutput(!_isSbr ? 0 : _isEld ? (_isDownsampledSbr ? 96 : 192) : _isDownsampledSbr ? 481 : 962);
         if (_isMps)
         {
             LdMpsConfig mps = config.LdMps!;

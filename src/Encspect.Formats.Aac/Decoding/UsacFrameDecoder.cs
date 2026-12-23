@@ -275,14 +275,15 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
-        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _hasMps));
+        // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
+        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3)));
     }
 
     // The delay of eSBR's banks and buffers at the output rate, rounded up (SbrDelayTests): 6 slots of 64 samples behind the analysis at the ratios 2:1 and 8:3, 12 at 4:1; harmonic SBR adds the
-    // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and MPEG Surround 2-1-2 the 6 slots of its hybrid filter.
-    internal static int SbrReach(int ratioIndex, bool isHarmonic, bool hasMps) =>
+    // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and SBR behind MPEG Surround 2-1-2 (stereoConfigIndex 3) the 6 slots of its hybrid filter.
+    internal static int SbrReach(int ratioIndex, bool isHarmonic, bool isBehindMps) =>
         ratioIndex == 0 ? 0
-        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (hasMps ? 384 : 0);
+        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (isBehindMps ? 384 : 0);
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
     internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
