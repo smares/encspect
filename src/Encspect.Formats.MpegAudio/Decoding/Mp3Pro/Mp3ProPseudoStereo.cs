@@ -44,38 +44,33 @@ internal sealed class Mp3ProPseudoStereo
         _widthRise = 1 - DetMath.Exp(-frameSamples / (0.07 * outputRate));
     }
 
-    // Whether the width is still ramping up after a restart, so that the side signal is lower than that of a decode that kept its state.
+    // Whether the width may still differ from that of a decode that kept its state: after a restart this one starts at 0, and _high follows the same recursion from the widest width, so the unknown
+    // one lies between the two until they agree.
     private bool _isSettling;
+    private double _high;
+    private double _highTarget;
 
     // Starts again from silence, as after a gap.
     public void Reset()
     {
         _isSettling = true;
+        Unknown();
         Array.Clear(_line);
         (_linePosition, _previousInput, _low, _d1, _d2, _width, _side, _target) = (0, 0, 0, 0, 0, 0, 1, 0);
     }
 
-    // Splits one frame of mono samples into left and right, with the header's width index; returns whether the frame belongs to the ramp after a restart, which the measurements leave out. The
-    // ramp ends with the frame that brings the width up to within 1/1,024 of its target.
+    private void Unknown() => (_high, _highTarget) = (Targets[3], Targets[3]);
+
+    // Splits one frame of mono samples into left and right, with the header's width index; returns whether the width may differ from an undamaged decode's after a restart, which the measurements
+    // leave out. That ends with the frame that brings the two ends within 1/1,024 of each other. isStated is false for a frame whose width is 0 only because the decoder could not use its element:
+    // an undamaged decode may have another, so the frame ends nothing.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public bool Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right)
+    public bool Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right, bool isStated = true)
     {
         Flush();
         int count = input.Length;
         double target = Targets[width & 3];
-        double c;
-        if (width == 0)
-        {
-            c = 0;
-        }
-        else
-        {
-            c = (_widthB * (target + _target)) - (_widthA * _width);
-            if (c < target)
-            {
-                c += (target - c) * _widthRise;
-            }
-        }
+        double c = width == 0 ? 0 : Ramp(target, _target, _width);
 
         double s = Math.Sqrt(Math.Max(0, 1 - (c * c)));
         for (int n = 0; n < count; n++)
@@ -98,10 +93,25 @@ internal sealed class Mp3ProPseudoStereo
             right[n] = common - (cn * d);
         }
 
-        (_width, _side, _target) = (c, s, target);
         bool isSettling = _isSettling;
-        _isSettling &= target - c > target / 1024;
+        if (!isStated)
+        {
+            Unknown();
+        }
+        else if (isSettling)
+        {
+            (_high, _highTarget) = (width == 0 ? 0 : Ramp(target, _highTarget, _high), target);
+            _isSettling = _high - c > 1.0 / 1024;
+        }
+
+        (_width, _side, _target) = (c, s, target);
         return isSettling;
+    }
+
+    private double Ramp(double target, double previousTarget, double width)
+    {
+        double c = (_widthB * (target + previousTarget)) - (_widthA * width);
+        return c < target ? c + ((target - c) * _widthRise) : c;
     }
 
     private void Flush()

@@ -301,7 +301,17 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
   - **Frames after them, of the core's state:** a two-channel frame withheld for the second channel's core state is itself wrong to its last sample, and what follows depends on it: the first such frame also withholds the next two frames, the second the next one, the third none, whatever their channels.
   - **Mono frames after them, of the coded references:** a mono frame right after a two-channel frame withheld for the second channel's after-gap span, element CRC or settling is withheld for the same reason, since the 962-sample delay carries that frame's output into it; not after the last frame of a span, and flush frames never.
 - **A frame without a usable header inside a span** (a failed header CRC in the frames a gap withholds): the next header restarts band replication, and the mono frames after it are left out of the measurements as "no SBR header" through the frame after the first one coded across frequency. Two-channel frames are not: they decode as in the undamaged file.
-- **The pseudo-stereo's width** restarts at 0 after a reset. Its frames are written and left out of the measurements ("after a gap") through the one that brings the width within 1/1,024 of the header's target, about 20 frames after the gap. No clause defines the tool and the black-box comparison with Musicmatch 10 did not cover what it keeps over a gap, so the state is not kept.
+- **The pseudo-stereo's width** restarts at 0 after a reset, and the width an undamaged decode has there can be anything up to the widest, 0.7071. The decoder runs the width's recursion from both ends and leaves the frames out of the measurements ("after a gap", written all the same) until the two are within 1/1,024 of each other; it has no other cap. A frame whose element the decoder cannot use (a level out of range, no usable header) states no width and ends nothing. No clause defines the tool and the black-box comparison with Musicmatch 10 did not cover what it keeps over a gap, so the state is not kept.
+  - How long that is while the headers keep one width index (the figures are frames of 1,152 samples at 32 to 48 kHz, so seconds hardly depend on the rate):
+
+    | Width index | Target | Frames (32 / 44.1 / 48 kHz) | Seconds |
+    |---|---|---|---|
+    | 0 | 0, set at once | 1 / 1 / 1 | 0.03 |
+    | 1 | 0, approached | 583 / 803 / 874 | 21 |
+    | 2 | 0.448 | 494 / 681 / 741 | 18 |
+    | 3 | 0.7071 | 13 / 18 / 19 | 0.5 |
+
+  - Encspect's pseudo-stereo files change the index as they go, and a frame with index 0 ends the span: with one frame lost at 30 places of each, at most 73 frames (1.9 s) were left out at 44.1 kHz and 81 (1.9 s) at 48 kHz, the core's own spans included.
 - **The delayed output** of a frame that is left out, the band replication's 962 samples at the start of the frame after it, is left out the same way: not written after a frame that is not written (`AfterGap`), left out of the measurements after one the measurements leave out ("checksum failed" or "no SBR header"). The frame's other samples are written and measured as the rules above say. The output rate is twice the core's at every sampling frequency, so the figure is the same for all of them.
 - **After a parser gap** the core stage resets itself before it decodes the next frame, and the band replication restarts with it, once: the core keeps the state that frame gives it.
 - **Not withheld** (but for the delayed output of a left-out frame before them): flush frames (off frames at the end of every encode, neither lost nor withheld), re-bordered frames, frames decoded as read after a continuity mismatch, and gated streams.
@@ -309,7 +319,7 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
 Step 3 checks the spans on derived files: past each span, the output equals the undamaged file's decode, but for two things after a gap:
 
 - the noise floor's phase;
-- in a mono stream with pseudo-stereo, the width, which restarts at 0: the side signal is lower than the undamaged decode's until it has ramped up, and the measurements leave those frames out (below).
+- in a mono stream with pseudo-stereo, the width, which restarts at 0: the side signal differs from the undamaged decode's until the widths agree, and the measurements leave those frames out (above).
 
 For a stream cut mid-way, the output equals the uncut file's decode at the same positions, but for the same two things.
 

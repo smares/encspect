@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
-// The pseudo-stereo's width after a restart (docs/design/mp3pro.md, "What is withheld"): the frames until it is within 1/1,024 of its target are reported, and left out of the measurements.
+// The pseudo-stereo's width after a restart (docs/design/mp3pro.md, "What is withheld"): the frames until it is within 1/1,024 of any width a kept state could have are reported, and left out of the measurements.
 public class Mp3ProPseudoStereoTests
 {
     [Fact]
@@ -25,6 +25,47 @@ public class Mp3ProPseudoStereoTests
 
         Assert.InRange(frames, 10, 25);
         Assert.False(pseudo.Process(input, 3, left, right));
+    }
+
+    // The narrower targets are reached from the widest width slowly (about 21 seconds for index 1, whose target is 0), and at once from 0: only the two ends agreeing tells.
+    [Theory]
+    [InlineData(0, 1, 1)]
+    [InlineData(1, 750, 850)]
+    [InlineData(2, 640, 720)]
+    [InlineData(3, 10, 25)]
+    public void The_span_after_a_restart_lasts_until_both_ends_agree(int width, int fewest, int most)
+    {
+        var pseudo = new Mp3ProPseudoStereo(44100, 1152);
+        var input = new double[1152];
+        var left = new double[1152];
+        var right = new double[1152];
+        pseudo.Reset();
+        int frames = 0;
+        while (pseudo.Process(input, width, left, right))
+        {
+            frames++;
+            Assert.True(frames < 1000, "the width does not settle");
+        }
+
+        Assert.InRange(frames, fewest, most);
+    }
+
+    // A frame whose element the decoder could not use has width 0 only for want of it: it ends nothing.
+    [Fact]
+    public void A_frame_whose_width_is_not_stated_does_not_end_the_span()
+    {
+        var pseudo = new Mp3ProPseudoStereo(44100, 1152);
+        var input = new double[1152];
+        var left = new double[1152];
+        var right = new double[1152];
+        pseudo.Reset();
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.True(pseudo.Process(input, 0, left, right, isStated: false));
+        }
+
+        Assert.True(pseudo.Process(input, 3, left, right));
+        Assert.True(pseudo.Process(input, 3, left, right));
     }
 
     [Fact]

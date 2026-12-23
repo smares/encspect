@@ -254,7 +254,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         if (isRangeLost)
         {
-            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1], isStated: false);
             _leftOut = WithholdReason.AfterGap;
             return 0;
         }
@@ -341,7 +341,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         bool isWidthSettling = _pseudo is not null
-            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1]);
+            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1], isStated: isActive);
 
         ToPlanar(samples);
 

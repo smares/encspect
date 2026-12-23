@@ -112,7 +112,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 ### Contract (Core.Abstractions)
 
 - `CodedFrame.FailsChecksum`: the parser compared a counting check over the unit and it failed (or is missing where stated). It is set beside `IsDamaged`, whose comment is rewritten to "cut or syntax damage".
-- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `AfterGap` (mp3PRO's pseudo-stereo width after a restart), `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
+- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `AfterGap` (mp3PRO's pseudo-stereo width after a restart, up to about 21 s: [mp3pro.md](mp3pro.md#what-is-withheld)), `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
   - It is for a check over decoded audio, and for the dependent span after a failed unit.
   - Spans come before the `Write` of their first position, as `Withhold`'s do (which also come in stream order); a span may start before one already reported (it is inserted in order and merged with the ones it meets).
 - `WithholdReason.ChecksumFailed`, the fifth reason: text "checksum failed", JSON `checksumFailed`, with a field in `WithheldCounts`.
