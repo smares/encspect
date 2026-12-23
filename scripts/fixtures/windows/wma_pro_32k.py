@@ -283,7 +283,7 @@ def read_upper(r, coded, state):
                     signs += f"{value:0{past + 1}b}"[-past - 1:]
                     unsent = value == 0
                 else:
-                    signs += "1" * past + str(min(value, 1))
+                    signs += "1" * past + str(value & 1)
             cells = cells[run + 1:]
     signed = [cell for cell, value in values.items() if value]
     signs += r.text(max(0, len(signed) - len(signs) - unsent))
