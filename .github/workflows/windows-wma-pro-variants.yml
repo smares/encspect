@@ -123,6 +123,7 @@ jobs:
         shell: bash
         timeout-minutes: 40
         run: |
+          python -m pip install --quiet numpy
           python scripts/fixtures/windows/make_wma_pro_layer_probes.py "$LAYER_SET" tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.wma layer
           mkdir -p out/pcm
           (cd layer && sha256sum *.wma | sha256sum) | tee out/streams.sha256
