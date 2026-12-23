@@ -72,7 +72,7 @@ def check(path):
         result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a", "-c:a", f"pcm_s{info['bits']}le", "-f", "md5", "-"], capture_output=True, text=True)
         if result.stdout.strip() != f"MD5={info['md5']}":
             said.append("FFmpeg's audio differs from the MD5")
-    return ", ".join(said) or "ok"
+    return ", ".join(said) or ("ok" if shutil.which("flac") and shutil.which("ffmpeg") else "written, not checked")
 
 
 def main():
