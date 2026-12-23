@@ -71,12 +71,19 @@ def level_step(r):
     return m if r.u(1) else -m
 
 
+LEVEL_FROM_6 = {"1": 6, "00": 7, "011": 9, "0100": 8, "01010": 10, "010110": 11, "010111": 12}
+
+
 def level_alone(r):
     if r.u(1):
         return 0
     m = 1
-    while r.u(1):
+    while m < 6 and r.u(1):
         m += 1
+    if m == 6:
+        m = code(r, LEVEL_FROM_6, "stereo level")
+        if m == 12:
+            m += r.u(5)
     return m if r.u(1) else -m
 
 
@@ -94,21 +101,19 @@ def correlation_step(r, at):
 
 
 def read_stereo(r, tiles, last):
-    """The parameters of a frame: the tile position they hold at (in tiles) and, per band, level, correlation index, phase."""
+    """The frame's sets of parameters: each the position it holds at (in tiles of the frame) and, per band, level, correlation
+    index and phase."""
     if not r.u(1):
         return None
     anchors = []
     for i in range(tiles):
         if r.u(1):
-            if anchors:
-                raise Unreadable("more than one tile with stereo parameters")
-            even = r.u(1)
-            if even != (tiles % 2 == 0) or i != tiles // 2:
-                raise Unreadable("stereo parameters at another tile")
-            anchors.append(read_parameters(r, last))
+            at = i if r.u(1) else i + 0.5
+            last = read_parameters(r, last)
+            anchors.append((at, last))
     if not anchors:
         raise Unreadable("no stereo parameters")
-    return anchors[0]
+    return anchors
 
 
 def read_parameters(r, last):
@@ -249,7 +254,7 @@ def upper_tiles(r, coded):
         return tiles
     if r.u(1):
         return [i for i in tiles if r.u(1)]
-    ends, at = r.u(1), r.u(max(1, (len(coded) - 1).bit_length())) + 1
+    ends, at = r.u(1), r.u(max(1, (len(coded) - 2).bit_length())) + 1
     return tiles[:at] if ends else tiles[at:]
 
 
@@ -345,7 +350,7 @@ def read_extension(frames, par):
                 final = j == len(frame["subframes"]) - 1
                 if final:
                     got["stereo"] = read_stereo(r, len(tiles), last)
-                    last = got["stereo"] or last
+                    last = got["stereo"][-1][1] if got["stereo"] else last
                 if not final or got["stereo"] and r.u(1):
                     coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
@@ -420,8 +425,9 @@ def stereo_track(frames, extension, tiles, owners):
     for k, got in enumerate(extension):
         own = [i for i, o in enumerate(owners) if o == k]
         if got.get("stereo") and own:
-            level, index, phase = map(np.array, got["stereo"])
-            points.append((own[0] + len(own) / 2, 10 ** (level / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
+            for at, parameters in got["stereo"]:
+                level, index, phase = map(np.array, parameters)
+                points.append((own[0] + at, 10 ** (level / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
     level, correlation, phase = np.ones((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
     if not points:
         return level, correlation, phase
