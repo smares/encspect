@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Encspect.Core;
 
@@ -258,6 +259,7 @@ internal sealed partial class UnitSyntax
                 {
                     start = _pos;
                     int mask = (int)Read(8);
+                    facts.ActiveAssetMasks[substream] |= mask;
                     _tree?.Field($"Presentation {i + 1}, Substream {substream}", start, _pos, NodeValue.Hex(mask, 2), Explain.ActiveAssets, Topics.ExtensionSubstream);
                 }
             }
@@ -333,7 +335,7 @@ internal sealed partial class UnitSyntax
         asset.HasEmbeddedStereo = embeddedStereo;
         asset.HasEmbeddedSixChannel = embeddedSix;
 
-        ReadDynamicAssetFields(channels, embeddedStereo, embeddedSix, out bool mixPresent);
+        ReadDynamicAssetFields(asset, channels, embeddedStereo, embeddedSix, out bool mixPresent);
         ReadNavigation(asset, oneToOne, mixPresent);
         if (_pos > end)
         {
@@ -451,12 +453,13 @@ internal sealed partial class UnitSyntax
     }
 
     // 7.5.3 Table 7-6: the dynamic metadata.
-    private void ReadDynamicAssetFields(int channels, bool embeddedStereo, bool embeddedSix, out bool mixPresent)
+    private void ReadDynamicAssetFields(AssetFacts asset, int channels, bool embeddedStereo, bool embeddedSix, out bool mixPresent)
     {
         bool drc = Flag("HasDynamicRange", Explain.DrcPresent, Topics.DynamicRange);
         if (drc)
         {
-            Num("Dynamic Range Code", 8, Explain.DrcCode, v => NodeValue.Decimal(-32 + ((v + 1) * 0.25), 2, "dB", showsSign: true), Topics.DynamicRange);
+            asset.HasDrc = true;
+            asset.DrcLowest = Num("Dynamic Range Code", 8, Explain.DrcCode, v => NodeValue.Decimal(-32 + ((v + 1) * 0.25), 2, "dB", showsSign: true), Topics.DynamicRange) - 127;
         }
 
         if (Flag("HasDialogueNormalization", Explain.DialNormPresent, Topics.DialogueNormalization))
@@ -636,12 +639,22 @@ internal sealed partial class UnitSyntax
         Flag("IsDecodedInSecondaryDecoder", Explain.SecondaryDecoder, Topics.ExtensionSubstream);
         if (Flag("HasDynamicRangeRevision2", Explain.DrcRev2Present, Topics.DynamicRange))
         {
-            Num("Dynamic Range Revision 2 Version", 4, Explain.DrcRev2Version, Topics.DynamicRange);
+            int version = Num("Dynamic Range Revision 2 Version", 4, Explain.DrcRev2Version, Topics.DynamicRange);
             int count = _frameDurationCycles / 256;
             int first = _pos;
-            Advance(count * 8);
+            int lowest = SubframeWalk.NoRange;
+            for (int i = 0; i < count; i++)
+            {
+                lowest = Math.Min(lowest, (int)Read(8) - 127);
+            }
 
-            _tree?.Field("Dynamic Range Revision 2 Codes", first, _pos, NodeValue.Integer(count, "codes", "code"), Explain.DrcRev2Codes, Topics.DynamicRange);
+            // 7.5.3.4: these codes replace the asset's nuDRCCode, and those of a version other than 1 are to be ignored with no compression applied.
+            asset.HasDrc = true;
+            asset.HasRevision2 = true;
+            asset.DrcLowest = version == 1 ? lowest : SubframeWalk.NoRange;
+
+            string used = version != 1 ? "not used" : lowest == SubframeWalk.NoRange ? "none known" : string.Create(CultureInfo.InvariantCulture, $"lowest {(lowest > 0 ? "+" : string.Empty)}{lowest * 0.25:0.00} dB");
+            _tree?.Field("Dynamic Range Revision 2 Codes", first, _pos, $"{Counts.Of(count, "code", "codes")}, {used}", Explain.DrcRev2Codes, Topics.DynamicRange);
         }
     }
 

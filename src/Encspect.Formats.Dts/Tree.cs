@@ -31,6 +31,17 @@ internal sealed class Tree(Locator locator)
         return node;
     }
 
+    // Closes the open group as a child of parent, a node that was made before it.
+    public void CloseInto(Node? parent, int end, NodeValue value)
+    {
+        Node node = Close(end, value);
+        if (parent is not null)
+        {
+            (_open.Count > 0 ? _open[^1].Children : Nodes).Remove(node);
+            parent.Add(node);
+        }
+    }
+
     // Closes the groups opened after depth groups were open, at end.
     public void CloseTo(int depth, int end)
     {

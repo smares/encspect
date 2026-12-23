@@ -212,7 +212,7 @@
                 },
                 {
                   "name": "Frames With Dynamic Range Coefficients",
-                  "value": 0,
+                  "value": 3,
                   "unit": "frames",
                   "offset": 0,
                   "length": 2928
@@ -8898,6 +8898,26 @@
             ],
             "values": [
               549
+            ]
+          },
+          {
+            "name": "DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "DRC Gain",
+            "declaredRange": {
+              "minimum": -31.75,
+              "maximum": 32
+            },
+            "x": [
+              0,
+              1472,
+              2200
+            ],
+            "values": [
+              -21.75,
+              -21.75,
+              -21.75
             ]
           }
         ],
