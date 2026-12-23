@@ -454,7 +454,7 @@ A channel that codes no line in a subframe without a channel transform takes no 
 
 ### The 32 kbit/s mode
 
-Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samples. **Work in progress**; each item says whether it is established, inferred or open. Evidence: the 11 encodes of run 51215581066 (R0) and the 13 encodes of run 51319813073 (R1, signals of `scripts/fixtures/windows/wma_pro_32k_signals.py`), each compared with Microsoft's float output line by line. The names of the parts are those of US 7,885,819 B2, whose bitstream version 2 (Tables 1 to 4, 22 to 34, 41 to 47 and 52 to 56) the syntax follows.
+Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samples. **Work in progress**; each item says whether it is established, inferred or open. Evidence: the 11 encodes of run 51215581066 (R0) and the 13 encodes of run 51319813073 (R1, signals of `scripts/fixtures/windows/wma_pro_32k_signals.py`), each compared with Microsoft's float output line by line, and the crafted streams of run 51323908117 (R2, `scripts/fixtures/windows/make_wma_pro_32k_probes.py`). The names of the parts are those of US 7,885,819 B2, whose bitstream version 2 (Tables 1 to 4, 22 to 34, 41 to 47 and 52 to 56) the syntax follows.
 
 **Order of the parts**
 
@@ -469,8 +469,11 @@ Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samp
 - Established (R1): the start line S in units of a 256-line tile: `0` unchanged; `1 nn s` changes it by 2, 4, 8 or 16 lines (nn = 0 to 3), s = 1 downward. A superframe sets 128. Tiles of 128 lines use S/2.
 - Established (R0, R1): six bands from S to line 248 with the weights 1, 1, 2, 2, 4, 4, edges by the rule of the [layer of low-bitrate files](#the-layer-of-low-bitrate-files). The base's own lines from S on are replaced.
 - Established (R1): **levels.** A bit 1, then the first level, then a type per further tile: `0` from the tile before, `10` and a first level for a tile of its own, `11` interpolated. A first level is 5 bits; 31 adds 3 bits more. The band's RMS is 3 dB times the level in the scale of the dequantized lines of a 16-bit stream, exactly.
-- Established (R1): then the differences as absolute values, in the order all tiles of their own (five values each, every band from the band before), all tiles from the tile before (six values each), all interpolated tiles; then one sign bit (1 negative) for every value that is not 0. A code stands for a run of ones and the value that ends it (0, or 2 and up); a run that passes the end of a group goes on in the next one. The first two groups have different codes.
-- Open: the full code tables; how an interpolated tile's differences act (0 leaves the level on the straight line, in dB, between the neighbors that are set).
+- Established (R1, R2): then the differences as absolute values, in the order all tiles of their own (five values each, every band from the band before), all tiles from the tile before (six values each), all interpolated tiles (six values each); then one sign bit (1 negative) for every value that is not 0. Each group has its own code table: `scripts/fixtures/windows/wma_pro_32k_tables.json`, keys "run,value".
+  - The first two tables: a code stands for a run of ones and the value that ends it (0, or 2 and up). The third: for a run of tiles' bands left on the line and the value of the one that is set (0 and up). A run that passes the end of a group goes on in the next one.
+  - Interpolated tiles: a band that is not in a run is a set point, its level that of the band's last set point (or tile of another type) plus the value. The levels between two set points lie on a straight line in dB; after the last one the level stays. 403 of 403 random frames parse so, no other prediction (rounded line to the next tile, whole steps) does.
+  - The first table's escape is `10101011`, 4 bits run minus the first run the table does not hold for that value (13, 10, 8, 7, 5, 4, 4, 4 for the values 0, 2, 3, 4, 5, 6, 7, 8), 3 bits value (0 for 0, else value minus 1; 7 is followed by 3 bits for 8 and up, there 7 again by 3 more).
+- Open: some codes longer than 10 bits and the escapes of the other two tables (the tables hold 99.8, 99.8 and 99.1 percent of the code space).
 - Established (R0, R1): one bit 0 (one set of vectors for all tiles of the frame), then per band: `0` copy, exponent (`0` 0.5, `10` 1, `11` 2), sign bit, 6-bit vector; or `1` noise, sign bit, 6-bit vector. 648 of 649 frames end exactly so.
 - Established (R0): noise starts at line 4 x vector + 2 of the noise table in the first tile and moves on by the band's width with every tile.
 - Copies are lines of mid in the reconstruction domain below S, shaped and scaled as in the other layer; tiles of 128 lines use half the position.
@@ -479,7 +482,9 @@ Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samp
 
 - Established (R0): `0` where the first channel is silent; else `1`, then per reconstruction tile of the frame a bit that says whether it carries parameters. In all files one tile does, number floor(N/2) of N, followed by a bit that is 1 where N is even.
 - Established (R0): the parameters are three prediction types (level, correlation, phase), then for each of 20 bands a code for each of the three.
-- Open: their codes and steps, the band edges, the rule from parameters to the two channels, the second signal.
+- Established (R1): the sum of the output channels is twice the coded channel, whatever the parameters. The level parameter q is the ratio left to right in steps of 2 dB. Between the tiles that carry parameters they are interpolated linearly, q in dB; for even N the parameters hold at the boundary before tile N/2.
+- Established (R1): a phase difference turns both outputs by half of it, with a gain of 1/cos(half); at 180 degrees the gains are limited to 5 (left) and -5 (right).
+- Open: codes and steps of correlation and phase, the band edges, the second signal.
 
 **Coding-domain extension:** present in some tiles (a flag before the reconstruction part; in other subframes the whole extended header); open.
 
