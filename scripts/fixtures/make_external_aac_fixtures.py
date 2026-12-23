@@ -401,6 +401,10 @@ FIXTURES = [
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
+    ("xaac-mps212-lpd", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-mps:1", "-ccfl_idx:3", "-br:24000", "-rap:1000"],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+               "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"],
      [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
@@ -574,20 +578,23 @@ def description(command, name=None):
     if command[0] == "xaacenc" and name == "xaac-lpd-random-access":
         return (f"{' '.join(command)} on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so "
                 "the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.")
+    if command[0] == "xaacenc" and name == "xaac-mps212-lpd":
+        return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access "
+                "point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.")
     if command[0] == "xaacenc" and name == "xaac-switched-random-access":
         return (f"{' '.join(command)} on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th "
                 "access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two "
                 "xaac-switched-cut-preroll files derive from it.")
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll":
         return ("xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with the pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1), 2 (a frequency domain "
-                "unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.")
+                "unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the last pre-roll unit starts from its own filter; what may depend on unit 43's filter reaches the first access unit only through the eSBR delay, and is left out of the measurements (start-up filter).")
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll-one":
         return ("xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): "
-                "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld as after a gap (decode.preroll-state-unknown).")
+                "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).")
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-lpd-random-access":
         return ("xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it "
                 "(make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first "
-                "access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld (decode.preroll-state-unknown).")
+                "access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).")
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")

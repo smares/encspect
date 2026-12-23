@@ -138,16 +138,29 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
     private bool _isLpdTainted;
+    // The same for a unit whose samples may depend on the stand-in filter of 7.13.12: written, and left out of the measurements.
+    private bool _isStartUpTainted;
 
-    // Per channel: what the audio pre-roll units left behind that the carry of UsacLpd does not follow (the adaptive codebook, the synthesis and the bass postfilter memories of a frame that
-    // started from an lpc0 it did not know), kept while the pre-roll's last frame is of the linear prediction core and ended by a frame of the other core. The first unit after the pre-roll
-    // depends on it (a cut of a stream at a unit with its pre-roll differs from the continuous decode by up to 28 LSB of 16 bits in the first 256 samples of the first unit, and 2 LSB after
-    // about 1,500 samples: docs/design/usac.md), so it is withheld, and decode.preroll-state-unknown says so.
+    // eSBR delays the core's samples and its transposer reads back over them, so the units after one that depends on an unknown filter depend on it too (LeakUnits of them).
+    private bool _isUnitGapTainted;
+    private bool _isUnitStartTainted;
+    private int _sbrGapLeak;
+    private int _sbrStartLeak;
+    // Per channel: whether it has decoded no frame since the start of the stream.
+    private readonly bool[] _isAtStart;
+
+    // Per channel: whether the audio pre-roll units left memories built with an unknown filter (the adaptive codebook, the synthesis and the bass postfilter), kept while the pre-roll's last frame is of
+    // the linear prediction core and ended by a frame of the other core. UsacLpd follows those memories itself; this is a cautious rule beside it, which marks the first unit after the pre-roll
+    // (a cut of a stream at a unit with its pre-roll differs from the continuous decode by up to 28 LSB of 16 bits in the first 256 samples of the first unit, and 2 LSB after about 1,500
+    // samples: docs/design/usac.md). Where decoding starts the unit is written and left out of the measurements (7.13.12), after a gap it is withheld, and decode.preroll-state-unknown says so.
     private readonly bool[] _preTaint;
     private int _preTaintUnits;
     private long _firstPreTaintOffset;
     private long _unitOffset;
     private bool _isPreTainted;
+    private bool _isStartPreTainted;
+    private int _startPreTaintUnits;
+    private long _firstStartPreTaintOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
@@ -199,6 +212,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
         _preTaint = new bool[_channels];
+        _isAtStart = new bool[_channels];
         _tail = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -284,6 +298,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
     private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
 
+    // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
+    private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
+
     internal struct FailSpan
     {
         private bool _isUntrusted;
@@ -322,15 +339,43 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
-        if (_preTaintUnits > 0)
-        {
-            long at = _firstPreTaintOffset;
-            _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", _preTaintUnits == 1
-                ? $"The access unit at 0x{at:X} follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
-                : $"{_preTaintUnits} access units follow audio pre-roll units whose linear prediction frames start from a filter that is not in the stream, first the one at 0x{at:X}: their samples are withheld (after a gap).", null, _preTaintUnits);
-        }
+        AddPrerollFinding();
 
         return [];
+    }
+
+    // The units that follow pre-roll units whose filter before them is not in the stream: those where decoding starts (7.13.12) and those after a gap.
+    private void AddPrerollFinding()
+    {
+        int count = _preTaintUnits + _startPreTaintUnits;
+        if (count == 0)
+        {
+            return;
+        }
+
+        const string Cause = "audio pre-roll units whose linear prediction frames start from a filter that is not in the stream";
+        const string StartUp = "the stand-in filter of ISO/IEC 23003-3 7.13.12 is used; the samples are written, and those that may depend on it are left out of the measurements (start-up filter)";
+        string message;
+        if (_startPreTaintUnits == 0)
+        {
+            message = count == 1
+                ? $"The access unit at 0x{_firstPreTaintOffset:X} follows {Cause} (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+                : $"{count} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
+        }
+        else if (count == 1)
+        {
+            message = $"The access unit at 0x{_firstStartPreTaintOffset:X}, where decoding starts, follows {Cause} (its Previous Core is linear prediction): {StartUp}.";
+        }
+        else if (_preTaintUnits == 0)
+        {
+            message = $"{count} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
+        }
+        else
+        {
+            message = $"{count} access units follow {Cause}. At the {_startPreTaintUnits} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
+        }
+
+        _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", message, null, count);
     }
 
     public int Decode(in CodedFrame frame)
@@ -364,12 +409,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             return 0;
         }
 
+        // Decoding starts at the first unit, and again where a change of configuration re-initializes the decoder (ISO/IEC 23003-3 4.4.1.2 and 7.18.3.3); 7.13.12's stand-in applies at both.
+        bool isStart = (_isFirst || rebuild) && !follows;
         _lostBefore = false;
         _unitOffset = frame.Bytes.FileStart;
         Array.Clear(_preTaint);
         if (primes)
         {
             Reset(record);
+            Array.Fill(_isAtStart, isStart);
+            _sbrGapLeak = 0;
+            _sbrStartLeak = 0;
         }
 
         if (follows)
@@ -434,8 +484,20 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isPreTainted = false;
         }
 
+        if (_isStartPreTainted)
+        {
+            if (_startPreTaintUnits++ == 0)
+            {
+                _firstStartPreTaintOffset = _unitOffset;
+            }
+
+            _isStartPreTainted = false;
+        }
+
         bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
+        bool isStartUp = _isStartUpTainted;
+        _isStartUpTainted = false;
         _isLpdTainted = false;
         bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
@@ -449,6 +511,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (isFailWithheld)
         {
             _context.WithholdFromMeasurements(frame.FirstSample, _outputLines);
+        }
+
+        if (isStartUp)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines, WithholdReason.StartUpFilter);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _outChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
@@ -748,6 +815,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 _prevLpd[ch] = false;
             }
 
+            _isAtStart[ch] = false;
+            bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
+            _isUnitStartTainted |= isTainted && isFromStartUp;
+            _isUnitGapTainted |= isTainted && !isFromStartUp;
             if (unit != 0)
             {
                 _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
@@ -757,17 +828,30 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             if (_preTaint[ch])
             {
                 _preTaint[ch] = false;
-                _isPreTainted = true;
+                _isPreTainted |= !isFromStartUp;
+                _isStartPreTainted |= isFromStartUp;
                 isTainted = true;
             }
 
-            _isLpdTainted |= isTainted;
+            _isStartUpTainted |= isTainted && isFromStartUp;
+            _isLpdTainted |= isTainted && !isFromStartUp;
         }
 
         if (_isSbr)
         {
             RunSbr(record, unit);
+            if (unit == 0)
+            {
+                _isStartUpTainted |= _sbrStartLeak > 0;
+                _isLpdTainted |= _sbrGapLeak > 0;
+            }
+
+            _sbrStartLeak = _isUnitStartTainted ? LeakUnits : Math.Max(0, _sbrStartLeak - 1);
+            _sbrGapLeak = _isUnitGapTainted ? LeakUnits : Math.Max(0, _sbrGapLeak - 1);
         }
+
+        _isUnitStartTainted = false;
+        _isUnitGapTainted = false;
     }
 
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
@@ -956,7 +1040,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);
-        lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output);
+        lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
         for (int i = 0; i < output.Length; i++)
         {
             output[i] *= 1f / 32768f;
