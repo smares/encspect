@@ -167,6 +167,55 @@ public class UsacLayoutTests
 
     private static string? Child(Node node, string name) => node.Children.FirstOrDefault(c => c.Name == name)?.Value?.ToString();
 
+    // ISO/IEC 23003-3 6.1.15.2: a stream ID extension holds 2 bytes, and there is one at the most. Each has its node, and the next extension is read where it ends.
+    [Theory]
+    [InlineData(1, null, "too short to hold an identifier")]
+    [InlineData(2, 0x1234L, null)]
+    [InlineData(3, 0x1234L, null)]
+    public void AStreamIdOfAnyLengthHasItsNodeAndLeavesTheNextExtensionInPlace(int length, long? identifier, string? text)
+    {
+        byte[] payload = [0x12, 0x34, 0x56];
+        var findings = new List<string>();
+        (Node node, AacConfig? config) = Read(Build(new Spec { StreamIds = [payload[..length]] }), findings);
+
+        Assert.Equal(new[] { 7L, 2L }, config!.UsacLayout!.ConfigExtensions.Select(e => e.Type));
+        Node id = Assert.Single(Named(node, "Stream ID"));
+        Assert.Equal(text ?? identifier.ToString(), id.Value?.ToString());
+        Assert.Equal(length == 2 ? [] : ["aac.usac-stream-id-length"], findings.Where(c => c.StartsWith("aac.usac-stream-id", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void ARepeatedStreamIdHasItsNodesAndOneFinding()
+    {
+        var findings = new List<string>();
+        (Node node, AacConfig? config) = Read(Build(new Spec { StreamIds = [[0x00, 0x01], [0x00, 0x02]], Loudness = false }), findings);
+
+        Assert.Equal(new[] { "1", "2" }, Named(node, "Stream ID").Select(n => n.Value?.ToString()));
+        Assert.Equal(new[] { 7L, 7L }, config!.UsacLayout!.ConfigExtensions.Select(e => e.Type));
+        Assert.Equal(new[] { "aac.usac-stream-id-repeated" }, findings);
+    }
+
+    [Fact]
+    public void ACutStreamIdLeavesTheConfigurationCutShort()
+    {
+        byte[] whole = Build(new Spec { StreamId = true, Loudness = false });
+        (Node node, AacConfig? config) = Read(whole[..^2], null);
+
+        Assert.Null(config?.UsacLayout);
+        Assert.Equal("cut short", Assert.Single(Named(node, "UsacConfig")).Value?.ToString());
+        Assert.Empty(Named(node, "Stream ID"));
+    }
+
+    private static (Node Node, AacConfig? Config) Read(byte[] bytes, List<string>? findings)
+    {
+        var node = new Node("AudioSpecificConfig", 0, 0);
+        AacConfig? config = AudioSpecificConfig.Parse(new MappedBytes(bytes, 0), node, (_, code, _, _) => findings?.Add(code));
+        return (node, config);
+    }
+
+    private static IEnumerable<Node> Named(Node node, string name) =>
+        (node.Name == name ? [node] : Array.Empty<Node>()).Concat(node.Children.SelectMany(c => Named(c, name)));
+
     private static (Node? Encoder, AacConfig Config) Detect(Spec spec, List<string>? findings = null)
     {
         var node = new Node("AudioSpecificConfig", 0, 0);
@@ -277,6 +326,11 @@ public class UsacLayoutTests
             extensions.Add((7, [0x00, 0x80]));
         }
 
+        foreach (byte[] payload in spec.StreamIds)
+        {
+            extensions.Add((7, payload));
+        }
+
         if (spec.Loudness)
         {
             extensions.Add((2, LoudnessInfo(spec.LoudnessLength, spec.Measurements)));
@@ -370,6 +424,9 @@ public class UsacLayoutTests
         public bool SecondLoudness { get; init; }
 
         public bool StreamId { get; init; }
+
+        // Further stream ID extensions, each with these bytes.
+        public byte[][] StreamIds { get; init; } = [];
     }
 
     private sealed class BitWriter

@@ -622,6 +622,7 @@ internal static class AudioSpecificConfig
             usac.Add(f.Span("UsacDecoderConfig", decoderStart, NodeValue.Integer(elements, "elements"), Explain.UsacDecoderConfig, decoder));
             var extensionLayouts = new List<UsacExtensionLayout>();
             long? streamId = null;
+            int streamIds = 0;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -634,10 +635,12 @@ internal static class AudioSpecificConfig
                     long length = f.Escaped(extensions, "Extension Length", Explain.ConfigExtensionLength, 4, 8, 16);
                     LoudnessInfoSet? loudness = null;
                     int bodyStart = f.Position;
+                    Node lengthNode = extensions.Children[^1];
                     if (extensionType == 7 && length >= 2)
                     {
                         // streamId() of ID_CONFIG_EXT_STREAM_ID (ISO/IEC 23003-3 5.2): streamIdentifier.
-                        streamId ??= f.Read(extensions, "Stream ID", 16, Explain.StreamId);
+                        long identifier = f.Read(extensions, "Stream ID", 16, Explain.StreamId);
+                        streamId ??= identifier;
                     }
 
                     if (extensionType == 2 && length > 0)
@@ -647,6 +650,27 @@ internal static class AudioSpecificConfig
                     }
 
                     f.Skip(bodyStart + (length * 8) - f.Position);
+                    if (extensionType == 7)
+                    {
+                        if (length < 2)
+                        {
+                            extensions.Add(f.Span("Stream ID", bodyStart, "too short to hold an identifier", Explain.StreamId, null));
+                        }
+
+                        // ISO/IEC 23003-3 6.1.15.2: usacConfigExtLength of a stream ID extension shall be 2, and a stream shall not have more than one.
+                        if (length != 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-length",
+                                $"A stream ID extension declares a length of {length} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
+                        }
+
+                        if (++streamIds == 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-repeated",
+                                "The configuration holds more than one stream ID extension, where ISO/IEC 23003-3 6.1.15.2 allows one; the statistic shows the first identifier.", lengthNode);
+                        }
+                    }
+
                     extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, loudness?.IsSingleMeasurement ?? false) { Loudness = loudness });
                 }
 
