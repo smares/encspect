@@ -1,0 +1,183 @@
+{
+ "description": "12 bits per sample.",
+ "length": 35974,
+ "blocks": [
+  {
+   "offset": 0,
+   "length": 35974,
+   "index": 0,
+   "samples": 22050,
+   "flags": "14ac9831",
+   "version": "410",
+   "total": 22050,
+   "crc": "3aa89937",
+   "verifies": true,
+   "checksum": "valid",
+   "status": [],
+   "sub_blocks": [
+    [
+     32,
+     104,
+     4
+    ],
+    [
+     38,
+     33,
+     68
+    ],
+    [
+     108,
+     2,
+     10
+    ],
+    [
+     120,
+     3,
+     20
+    ],
+    [
+     142,
+     4,
+     8
+    ],
+    [
+     152,
+     5,
+     12
+    ],
+    [
+     166,
+     101,
+     4
+    ],
+    [
+     172,
+     42,
+     0
+    ],
+    [
+     174,
+     138,
+     35790
+    ],
+    [
+     35968,
+     47,
+     4
+    ]
+   ]
+  }
+ ],
+ "skipped": [],
+ "stream_infos": [
+  {
+   "codec": "WavPack lossless",
+   "layout": [
+    "front left",
+    "front right"
+   ],
+   "sample_rate": 44100,
+   "channels": 2,
+   "samples": 22050,
+   "lost_samples": 0,
+   "duration": 0.5,
+   "bits_per_sample": 12,
+   "average_bitrate": 574.464,
+   "hybrid": false,
+   "correction": false,
+   "lossless": true,
+   "sets": 1,
+   "declared": 22050
+  }
+ ],
+ "decoded_samples": 22050,
+ "pcm_samples": 22050,
+ "decoded_pcm_md5": "3b7983f75bbed2e42102985ffaf43b86",
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "block checksum",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "block header CRC",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    },
+    {
+     "name": "extended CRC",
+     "covers": "decodedAudio",
+     "coversAllAudio": false,
+     "stored": 0,
+     "checked": 0,
+     "failed": 0
+    },
+    {
+     "name": "MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 0,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "block checksum",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "block header CRC",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "extended CRC",
+     "covers": "decodedAudio",
+     "coversAllAudio": false,
+     "stored": 0,
+     "checked": 0,
+     "failed": 0
+    },
+    {
+     "name": "MD5",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 0,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [],
+ "regions": [
+  {
+   "name": "WavPack",
+   "offset": 0,
+   "length": 35974
+  }
+ ],
+ "findings": []
+}

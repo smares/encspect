@@ -1,0 +1,17 @@
+{
+ "description": "Vorbis with three channels (left, center, right).",
+ "bytes": 33509,
+ "sha256": "0d8fba34f0db7fbb1d993b666e55c3d8b83921b4330dd89d164249a5529f336f",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "encoder": "libvorbis 1.3.7",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio Vorbis decoder test pack",
+ "test": "03_channels-3_0_l_c_r",
+ "author": "the author of the Hydrogenaudio decoder test packs",
+ "license": "MIT",
+ "licenseStatement": "the author of the Hydrogenaudio decoder test packs, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightNotice": "Copyright (c) 2026 HydrogenAudio",
+ "copyrightHolderSource": "the footer of Hydrogenaudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\""
+}

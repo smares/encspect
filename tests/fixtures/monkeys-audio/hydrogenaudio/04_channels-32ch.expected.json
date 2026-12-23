@@ -1,0 +1,111 @@
+{
+ "description": "32 channels, the most the format allows.",
+ "length": 244300,
+ "descriptor": {
+  "version": 3990,
+  "program": 13720,
+  "descriptor_bytes": 52,
+  "header_bytes": 24,
+  "seek_table_bytes": 4,
+  "header_data_bytes": 68,
+  "frame_data_bytes": 244152,
+  "terminating_bytes": 0,
+  "md5": "06ace1b6de8e3215b4516693bda15506",
+  "md5_computed": "06ace1b6de8e3215b4516693bda15506"
+ },
+ "header": {
+  "level": 2000,
+  "flags": 0,
+  "blocks_per_frame": 73728,
+  "final_frame_blocks": 6000,
+  "total_frames": 1,
+  "bits_per_sample": 16,
+  "channels": 32,
+  "sample_rate": 48000
+ },
+ "seek_entries": 1,
+ "frames": [
+  {
+   "index": 0,
+   "offset": 148,
+   "length": 244152,
+   "samples": 6000,
+   "crc": "0x1C44A053",
+   "special": null,
+   "start": 0,
+   "end": 244152
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Monkey's Audio",
+   "layout": null,
+   "sample_rate": 48000,
+   "channels": 32,
+   "channel_mode": "Multichannel",
+   "samples": 6000,
+   "lost_samples": 0,
+   "duration": 0.125,
+   "bits_per_sample": 16,
+   "average_bitrate": 15625.728,
+   "encoder": "Monkey's Audio 13.72"
+  }
+ ],
+ "decoded_samples": 6000,
+ "pcm_samples": 6000,
+ "verification": {
+  "default": {
+   "isVerified": null,
+   "decoding": "notRequested",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 0,
+     "failed": 0
+    }
+   ]
+  },
+  "verify": {
+   "isVerified": true,
+   "decoding": "decoded",
+   "checksums": [
+    {
+     "name": "descriptor MD5",
+     "covers": "codedData",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    },
+    {
+     "name": "frame CRC-32",
+     "covers": "decodedAudio",
+     "coversAllAudio": true,
+     "stored": 1,
+     "checked": 1,
+     "failed": 0
+    }
+   ]
+  }
+ },
+ "decode_findings": [],
+ "regions": [
+  {
+   "name": "Monkey's Audio",
+   "offset": 0,
+   "length": 244300
+  }
+ ],
+ "findings": []
+}
