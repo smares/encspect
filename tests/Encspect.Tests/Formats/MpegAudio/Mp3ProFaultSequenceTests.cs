@@ -18,7 +18,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
     // In 16-bit steps. Past a correct span the two decodes differ by less than 1 (the noise floor's phase after a gap, round-off), and an output that still depends on a fault by 16 and more.
     private const double Bound = 8;
-    // The delay between the core's samples and the output's: the first samples of the first measured frame after frames that are not are those the last of them processed.
+    // The first samples of the first measured frame after frames that are not still hold what the last of those processed: the output's delay is part of it.
     private const int CarriedOver = 704;
 
     private enum Fault { Lost, ElementChecksum, CoreChecksum, LevelOutOfRange }
@@ -146,6 +146,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
     private static readonly Dictionary<(bool, int, bool), byte[]?> OutOfRange = [];
     private static readonly int[] Histogram = new int[23];
+    private static double CarriedSeen;
 
     private static string Headers(Source source) => string.Join(" ", source.Frames.Select((f, i) => source.Element[i].Length == 0 ? "none" : Header(f, source.Element[i], source.IsMono)).GroupBy(h => h).Select(g => $"{g.Count()}x[{g.Key}]"));
 
@@ -215,15 +216,47 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
             at[first + 1 + random.Next(random.Next(2) == 0 ? 3 : 10)] = (Fault)random.Next(4);
         }
 
+        int stereoAt = 3 + random.Next(Stereo.Value.Frames.Length - 60);
+        int monoAt = 3 + random.Next(Mono.Value.Frames.Length - 60);
+        return Materialize($"seed {seed} {(sparse ? "sparse " : "")}", sparse, kinds.ToString(), at, random, stereoAt, monoAt, int.MaxValue);
+    }
+
+    // The sequence a spec describes: a letter per frame, S (stereo) or M (mono), each followed by its fault in brackets where it has one. The stereo frames are the file's from its second on,
+    // and from its 41st after a |, the mono frames from the 41st.
+    private static Sequence Build(string spec)
+    {
+        var kinds = new StringBuilder();
+        var at = new SortedDictionary<int, Fault>();
+        int jump = int.MaxValue;
+        foreach (Match match in Regex.Matches(spec, @"\||([SM])(?:\[(\w+)\])?"))
+        {
+            if (match.Value == "|")
+            {
+                jump = kinds.Length;
+                continue;
+            }
+
+            if (match.Groups[2].Success)
+            {
+                at[kinds.Length] = Enum.Parse<Fault>(match.Groups[2].Value);
+            }
+
+            kinds.Append(match.Groups[1].Value);
+        }
+
+        return Materialize("", sparse: false, kinds.ToString(), at, new Random(0), stereoAt: 1, monoAt: 40, jump);
+    }
+
+    private static Sequence Materialize(string title, bool sparse, string kinds, SortedDictionary<int, Fault> at, Random random, int stereoAt, int monoAt, int jump)
+    {
         var intact = new List<byte[]>();
         var damaged = new List<byte[]>();
         var lost = new List<int>();
-        int stereoAt = 3 + random.Next(Stereo.Value.Frames.Length - 60);
-        int monoAt = 3 + random.Next(Mono.Value.Frames.Length - 60);
-        var name = new StringBuilder($"seed {seed} {(sparse ? "sparse " : "")}");
+        var name = new StringBuilder(title);
         for (int i = 0; i < kinds.Length; i++)
         {
             Source source = kinds[i] == 'M' ? Mono.Value : Stereo.Value;
+            stereoAt = i == jump ? 40 : stereoAt;
             int k = kinds[i] == 'M' ? monoAt++ : stereoAt++;
             // With sparse headers, a header in the first two frames of each run of one kind (the two kinds' headers differ) and in every seventh frame.
             bool hasHeader = !sparse || i < 2 || kinds[i - 1] != kinds[i] || kinds[i - 2] != kinds[i] || i % 7 == 0;
@@ -317,7 +350,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         public bool Skipped { get; init; }
     }
 
-    private static Outcome Run(Sequence sequence)
+    private static Outcome Run(Sequence sequence, double carriedBound)
     {
         Decoded expected = Decode(sequence.Intact);
         Decoded actual = Decode(sequence.Damaged);
@@ -355,9 +388,13 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
             double difference = 0;
             for (int c = 0; c < want.Length; c++)
             {
-                for (int n = afterLeftOut && !actual.Unmeasured.Contains(position) ? CarriedOver : 0; n < Math.Min(want[c].Length, got[c].Length); n++)
+                for (int n = 0; n < Math.Min(want[c].Length, got[c].Length); n++)
                 {
-                    difference = Math.Max(difference, Math.Abs(want[c][n] - got[c][n]) * 32768.0);
+                    double apart = Math.Abs(want[c][n] - got[c][n]) * 32768.0;
+                    bool inCarry = afterLeftOut && n < CarriedOver && !actual.Unmeasured.Contains(position);
+                    CarriedSeen = inCarry ? Math.Max(CarriedSeen, apart) : CarriedSeen;
+                    bool carried = inCarry && apart <= carriedBound;
+                    difference = Math.Max(difference, carried ? 0 : apart);
                 }
             }
 
@@ -389,13 +426,29 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         return new Outcome(miss, largest, unwritten, unmeasured, within, pastSpan);
     }
 
+    // Sequences found by hand, which the random ones are unlikely to hit: two mono frames that depend on a two-channel frame after the damage, and a level out of range right after a lost
+    // frame.
+    [Theory]
+    [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]|MMMMSMMMMMM")]
+    [InlineData("SSSSSSSSSSSSSSSSSSSS[CoreChecksum]|MMMMSMMMMMM")]
+    [InlineData("SSSSSSSSSSSSSSSSSSSMM[Lost]M[LevelOutOfRange]MMMMMM")]
+    public void Sequences_found_by_hand_withhold_what_depends_on_the_damage(string spec)
+    {
+        Sequence sequence = Build(spec);
+        // Here the carried samples are bounded too: what the fixed decoder leaves there is under 80 steps, and each of these sequences left more than 100 before.
+        Outcome outcome = Run(sequence, carriedBound: 100);
+
+        Assert.False(outcome.Skipped);
+        Assert.Null(outcome.Miss);
+    }
+
     [Fact]
     public void Every_written_and_measured_sample_of_a_damaged_sequence_is_the_undamaged_one()
     {
         if (int.TryParse(Environment.GetEnvironmentVariable("MP3PRO_FAULT_SEED"), out int one))
         {
             Sequence sequence = Build(one);
-            var lines = new List<string> { sequence.Name, Run(sequence).Miss ?? "no miss" };
+            var lines = new List<string> { sequence.Name, Run(sequence, double.PositiveInfinity).Miss ?? "no miss" };
             foreach (byte[][] stream in new[] { sequence.Intact, sequence.Damaged })
             {
                 var sink = new VorbisStreams.RecordingSink();
@@ -422,7 +475,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         {
             try
             {
-                outcomes[seed] = Run(Build(seed));
+                outcomes[seed] = Run(Build(seed), double.PositiveInfinity);
             }
             catch (Exception e)
             {
@@ -435,7 +488,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         output.WriteLine(summary);
         if (Environment.GetEnvironmentVariable("MP3PRO_FAULT_REPORT") is { } report)
         {
-            File.WriteAllLines(report, [summary, Headers(Stereo.Value), Headers(Mono.Value), "differences by power of two from 1/128: " + string.Join(" ", Histogram), .. outcomes.Where(o => o.Miss is not null).Select(o => o.Miss!)]);
+            File.WriteAllLines(report, [summary, Headers(Stereo.Value), Headers(Mono.Value), "differences by power of two from 1/128: " + string.Join(" ", Histogram) + $" carried {CarriedSeen}", .. outcomes.Where(o => o.Miss is not null).Select(o => o.Miss!)]);
         }
 
         Assert.True(outcomes.All(o => o.Miss is null), summary + "\n" + string.Join("\n", outcomes.Where(o => o.Miss is not null).Take(10).Select(o => o.Miss)));
