@@ -129,6 +129,42 @@ public class WmaProLongFrameTests
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
     }
 
+    // The forms of a lossless subframe that are not determined: the frame is not decoded, which the report says in a finding of its own, not that it is invalid.
+    [Fact]
+    public void ALosslessSubframeOfA24BitStreamIsNotDecoded()
+    {
+        byte[] data = Read(Lossless);
+        // The codec-specific data follows the WAVEFORMATEX's 18 bytes; its first word is the bits of a sample.
+        int at = data.AsSpan().IndexOf(new byte[] { 0x62, 0x01, 0x02, 0x00 }) + 18;
+        Assert.Equal(16, data[at]);
+        data[at] = 24;
+        (Report report, _) = Decode(data);
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.lossless-subframe-not-decoded");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
+
+    // A Rice parameter of 31 gives residuals past what a decoder holds.
+    [Fact]
+    public void ALosslessSampleOutOfRangeIsAnInvalidFrame()
+    {
+        byte[] data = Read(Lossless);
+        (Report whole, _) = Decode(data);
+        Node head = WmaStandardStreams.FindAll(whole.Root, "Lossless Head").First();
+        // The 5 bits of the first channel's parameter follow the head's 20.
+        long first = (head.Offset * 8) + head.BitOffset!.Value + 20;
+        for (long bit = first; bit < first + 5; bit++)
+        {
+            data[bit / 8] |= (byte)(0x80 >> (int)(bit % 8));
+        }
+
+        (Report report, _) = Decode(data);
+
+        Finding invalid = Assert.Single(report.Findings, f => f.Code == "wma.frame-invalid");
+        Assert.Contains("leave the range", invalid.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+    }
+
     // Packets of 16 bytes that each give their whole payload to one frame: the held run grows to the frame buffer's 32,768 bytes over some 2,300 of them, is refused, and the
     // packets that continue the lost frame are skipped. No frame is read from their bits.
     [Fact]
