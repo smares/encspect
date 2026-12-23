@@ -443,6 +443,45 @@ public class MeasurementDamagedUnitsTests
     }
 
     [Fact]
+    public void TheStartUpFilterReasonIsOneOfWrittenOutput()
+    {
+        var context = new DecodeContext(new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 1, BitsPerSample = 16 }, CancellationToken.None, (_, _, _, _, _) => { }, _ => throw new InvalidOperationException(), _ => { });
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => context.Withhold(0, 10, WithholdReason.StartUpFilter));
+        context.WithholdFromMeasurements(0, 10, WithholdReason.StartUpFilter);
+        Assert.Equal("start-up filter", WithholdReasons.Text(WithholdReason.StartUpFilter));
+        Assert.Equal("startUpFilter", WithholdReasons.Key(WithholdReason.StartUpFilter));
+    }
+
+    // A start of decoding at the first unit (leading) or where the decoder is re-initialized in mid-stream (inner): the output is written and follows on, so neither is a gap.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(400)]
+    public void AStartUpFilterSpanIsNoGap(int at)
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(at, 300, WithholdReason.StartUpFilter);
+        Write(measurer, 0, 400);
+        Write(measurer, 400, 600);
+        measurer.SetCodedRange(0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((700L, 300L, 0L, 0), (m.Samples, m.WithheldByReason[WithholdReason.StartUpFilter], m.LostSamples, m.Gaps));
+    }
+
+    [Fact]
+    public void AStartUpFilterSpanNextToAFailedUnitIsAGap()
+    {
+        StreamMeasurer measurer = Measurer();
+        measurer.WithholdWritten(400, 100, WithholdReason.StartUpFilter);
+        measurer.WithholdWritten(500, 100);
+        Write(measurer, 0, 1000);
+        StreamMeasurements m = measurer.Result(MeasurementStatus.Complete, null);
+
+        Assert.Equal((800L, 1), (m.Samples, m.Gaps));
+    }
+
+    [Fact]
     public void TheNoSbrHeaderReasonHasItsTextAndKey()
     {
         Assert.Equal("no SBR header", WithholdReasons.Text(WithholdReason.NoSbrHeader));

@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by the Windows Media Format SDK's writer as Windows Media Audio 10 Professional, constant bitrate of 256 kbit/s at 48 kHz, of signal types that change every three frames, at middle level and independent between the channels. One subframe of 128 samples is coded losslessly.",
+ "format": "ASF",
+ "encoder": "Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll)",
+ "encoder_path": "windows-media-format-sdk",
+ "mode": "cbr",
+ "sha256": "f0291b1499425a26ee8617162475f23ff0fe37da4e98d5aa54f3735e762fd6cd",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 48000,
+  "block_align": null,
+  "bit_rate": 256008,
+  "extradata_size": 18,
+  "packets": 11,
+  "packet_sizes": [
+   10923
+  ],
+  "decoded_samples": 141056,
+  "file_bytes": 125527
+ }
+}

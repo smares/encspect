@@ -9,7 +9,8 @@ difference from them. Stereo files with the length prefix, on top of wma_pro_str
 
 - A frame longer than a packet: the encoder states no more than the block alignment's bits in the length prefix. The frame ends where the next
   packet's count of bits that finish the frame before says. A count of the packet's whole room or more, in a packet that another follows, gives the
-  whole packet to the frame, which goes on in the packet after. In the last packet such a count covers the padding, and the prefix holds.
+  whole packet to the frame, which goes on in the packet after. In the last packet such a count covers the padding: the prefix holds, except where it
+  states the packet's size, and then the frame is read over all the bits and ends where they say (none is read after it).
 - A lossless block (the bit that was taken as reserved is 1): 20 bits, the same in every block seen, then per channel u(5) = k, the first sample
   s(17), and a Rice code with k remainder bits for each further sample (1 bits up to a 0 bit, then the remainder; even u: u / 2, odd u:
   -(u + 1) / 2), added to (61 x the sample before + 32) >> 6. The samples are the block's folded samples (windowed and aliased, before the
@@ -17,6 +18,7 @@ difference from them. Stereo files with the length prefix, on top of wma_pro_str
 """
 
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -42,8 +44,10 @@ def frames(pro):
                 if i + 1 < len(pro.payloads):
                     begun = whole
                     continue
-                whole = whole[:int(whole[:w], 2)]
-            out.append(whole)
+                stated = int(whole[:w], 2)
+                whole = read_to_its_end(whole, Params(pro)) if stated == pro.block_align * 8 and len(whole) > stated else whole[:stated]
+            if whole:
+                out.append(whole)
             begun = None
         pos += count
         while pos < len(text):
@@ -78,6 +82,18 @@ def read_subframe(r, par, size, members, sets, at):
             samples.append((61 * samples[-1] + 32 >> 6) + (-(u + 1 >> 1) if u & 1 else u >> 1))
         folded.append(samples)
     return {"size": size, "at": at, "channels": members, "ext": None, "sent": [0] * len(members), "transform": None, "folded": folded, "bits": r.p - start}
+
+
+def read_to_its_end(text, par):
+    """The frame at the start of text, whose length only its syntax says; nothing where the bits do not finish it."""
+    try:
+        read_frame(text, par)
+    except Unreadable as problem:
+        off = re.match(r"(\d+) bits off", str(problem))
+        return text[:-int(off.group(1))] if off else ""
+    except IndexError:
+        return ""
+    return text
 
 
 def read_frame(text, par):
