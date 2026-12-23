@@ -764,9 +764,10 @@ internal static class MpegDrcReader
         int at = b.Position;
         var one = new Node("LoudnessInfo", 0, 0);
         int drcSet = (int)b.Read(one, "DRC Set ID", 6, Explain.LoudnessDrcSetId);
+        int? eqSet = null;
         if (isV1)
         {
-            b.Read(one, "EQ Set ID", 6, Explain.LoudnessEqSetId);
+            eqSet = (int)b.Read(one, "EQ Set ID", 6, Explain.LoudnessEqSetId);
         }
 
         int downmix = (int)b.Read(one, "Downmix ID", 7, Explain.LoudnessDownmixId);
@@ -785,6 +786,11 @@ internal static class MpegDrcReader
             long coded = b.Read(one, "True Peak Level", 12, Explain.LoudnessTruePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(20 - v / 32.0, 5, "dBTP"));
             truePeak = coded == 0 ? null : 20 - coded / 32.0;
             truePeakSystem = (int)b.Read(one, "True Peak Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
+            if (truePeakSystem > 6)
+            {
+                found.Add(("aac.loudness-reserved-system", "A true peak states a measurement system that Table A.51 reserves or does not permit."));
+            }
+
             truePeakReliability = (int)b.Read(one, "True Peak Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
         }
 
@@ -796,7 +802,7 @@ internal static class MpegDrcReader
         }
 
         n.Add(b.Span(isV1 ? "LoudnessInfoV1" : "LoudnessInfo", at, $"DRC set {drcSet}, downmix {downmix}{(isAlbum ? ", album" : string.Empty)}", isAlbum ? Explain.LoudnessInfoAlbum : Explain.LoudnessInfo, one));
-        return new LoudnessInfo(isAlbum, isV1, drcSet, downmix, samplePeak, truePeak, list) { TruePeakSystem = truePeakSystem, TruePeakReliability = truePeakReliability };
+        return new LoudnessInfo(isAlbum, isV1, drcSet, downmix, samplePeak, truePeak, list) { TruePeakSystem = truePeakSystem, TruePeakReliability = truePeakReliability, EqSetId = eqSet };
     }
 
     private static LoudnessMeasurement ReadMeasurement(Bits b, Node n, List<(string, string)> found)

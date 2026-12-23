@@ -53,7 +53,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | `AnchorLoudness` | Anchor Loudness | LUFS | MPEG-D, `ludt` |
 | `SpeechGatedLoudness` | Speech-Gated Loudness | LUFS | EMDF |
 | `LoudnessRange` | Loudness Range | LU | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
-| `MaximumLoudnessRange` | Maximum of the Loudness Range | LUFS (the value is coded as a loudness level, -57.75 dB upward) | MPEG-D, `ludt` |
+| `MaximumLoudnessRange` | Maximum of Loudness Range | LUFS (the value is coded as a loudness level, -57.75 dB upward) | MPEG-D, `ludt` |
 | `MaximumMomentaryLoudness` | Maximum Momentary Loudness | LUFS | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
 | `MaximumShortTermLoudness` | Maximum Short-Term Loudness | LUFS | the same |
 | `DialogueLevel` | Dialogue Level | dBFS | AC-3 and E-AC-3 dialnorm |
@@ -271,7 +271,7 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, rounded to 1 dB, is not dialnorm's | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
 
-- **A value with a finding gives no entry,** since the player that follows the specification ignores it. The two exceptions are `opus.replaygain-tags`, whose values are valid, and the dialnorm mismatch, where both entries stay.
+- **A value with a finding gives no entry,** since the player that follows the specification ignores it. The three exceptions are `opus.replaygain-tags`, whose values are valid, the dialnorm mismatch, where both entries stay, and a reserved measurement system, whose entry states the system as reserved with its code ("7 (reserved, not permitted)").
 - **Repeated frames:** a second RVA2 with the same identification string and a second RVAD are `id3v2.frame-duplicate` already.
 - **LAME tag:** a reserved name or originator code is shown as "Reserved" today and gives no entry; a name that contradicts the field ("Audiophile" in the radio field) is left without a finding, because the tag's page states no rule for it.
 - **Existing findings stay:** `ac-3.dialnorm-reserved` (its entry is -31 dBFS, as the clause has a decoder read it), `musepack.replaygain-version` and `musepack.replaygain-missing`.

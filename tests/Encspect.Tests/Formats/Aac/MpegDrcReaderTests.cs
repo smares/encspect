@@ -243,6 +243,19 @@ public class MpegDrcReaderTests
     }
 
     [Fact]
+    public void AVersionOneEntryKeepsItsEqSetAndItsTruePeaksReservedSystemIsReported()
+    {
+        // No entries of version 0, then extension type 1 of 55 bits: one track entry of DRC set 0, EQ set 5 and downmix 0 with a true peak of system 9 and no measurement.
+        BitWriter w = new BitWriter().Put(6, 0).Put(6, 0).Put(1, 1).Put(4, 1).Put(4, 4).Put(8, 54)
+            .Put(6, 0).Put(6, 1).Put(6, 0).Put(6, 5).Put(7, 0).Put(1, 0).Put(1, 1).Put(12, 640).Put(4, 9).Put(2, 1).Put(4, 0).Put(4, 0);
+        var (set, _, findings) = ReadLoudness(w.ToBytes(), w.Count);
+
+        LoudnessInfo info = Assert.Single(set.Infos);
+        Assert.Equal((5, 9, 0.0), (info.EqSetId, info.TruePeakSystem, info.TruePeak));
+        Assert.Equal([(Severity.Warning, "aac.loudness-reserved-system")], findings);
+    }
+
+    [Fact]
     public void ATruncatedLoudnessSetIsReportedNotThrown()
     {
         BitWriter w = Loudness(1);

@@ -166,7 +166,7 @@ internal static partial class CodingStatistics
     private static StatedLevel Stated(LoudnessInfo info, StatedQuantity quantity, int value, string unit, string field, Node source, string? system, string? reliability) =>
         StatedLevel.Single(quantity, value, unit, null, info.IsAlbum ? StatedScope.Album : StatedScope.Track, field, "loudnessInfoSet", source, Explain.StatedLoudness) with
         {
-            Context = new LoudnessContext(info.DrcSetId, info.DownmixId, null, system, reliability),
+            Context = new LoudnessContext(info.DrcSetId, info.DownmixId, info.EqSetId, system, reliability),
         };
 
     private static string MethodLabel(int method) => method switch

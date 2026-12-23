@@ -39,6 +39,9 @@ internal sealed record LoudnessInfo(bool IsAlbum, bool IsV1, int DrcSetId, int D
     public int TruePeakSystem { get; init; }
 
     public int TruePeakReliability { get; init; }
+
+    // The equalization set a loudnessInfoV1() is for; null for a loudnessInfo(), which has none.
+    public int? EqSetId { get; init; }
 }
 
 // A loudnessInfoSet(): the album entries, then the track entries, with the entries of the V1 extension (Table 61) after the others.

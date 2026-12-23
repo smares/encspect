@@ -237,7 +237,8 @@ Cross-checks: `crosscheck_mp4_fixtures.py` holds the series of every golden repo
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
 
 - **`prog_ref_level`:** Program Reference Level in dBFS.
-- **loudnessInfoSet** (MPEG-D, in USAC and AAC): the loudness and peak values of each entry, with its track or album scope, DRC set, downmix, measurement system and reliability.
+- **loudnessInfoSet** (MPEG-D, in USAC and AAC): the loudness and peak values of each entry, with its track or album scope, DRC set, downmix, EQ set, measurement system and reliability. A reserved measurement system is listed with its code.
+- **A set that changes:** in AAC's `EXT_UNI_DRC` payloads, only the last loudnessInfoSet of the stream is listed, so an earlier one that differs is neither in the list nor part of a range.
 
 ## Channel layout
 

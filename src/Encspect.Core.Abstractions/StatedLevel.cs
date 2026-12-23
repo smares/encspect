@@ -74,7 +74,7 @@ public enum StatedScope
 // The level a gain aims at, in hundredths of its unit: -2300 LUFS, 8900 dB SPL.
 public sealed record LevelReference(int Level, string Unit);
 
-// What MPEG-D's loudnessInfo() and ludt state beside a value: the DRC set and downmix it describes, the EQ set (ludt only) and, per measurement, its system and reliability in the words
+// What MPEG-D's loudnessInfo() and ludt state beside a value: the DRC set and downmix it describes, the EQ set (loudnessInfoV1() and ludt) and, per measurement, its system and reliability in the words
 // of the tree's nodes.
 public sealed record LoudnessContext(int DrcSetId, int DownmixId, int? EqSetId = null, string? MeasurementSystem = null, string? Reliability = null);
 

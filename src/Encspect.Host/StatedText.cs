@@ -68,7 +68,7 @@ public static class StatedText
             StatedQuantity.AnchorLoudness => "Anchor Loudness",
             StatedQuantity.SpeechGatedLoudness => "Speech-Gated Loudness",
             StatedQuantity.LoudnessRange => "Loudness Range",
-            StatedQuantity.MaximumLoudnessRange => "Maximum of the Loudness Range",
+            StatedQuantity.MaximumLoudnessRange => "Maximum of Loudness Range",
             StatedQuantity.MaximumMomentaryLoudness => "Maximum Momentary Loudness",
             StatedQuantity.MaximumShortTermLoudness => "Maximum Short-Term Loudness",
             StatedQuantity.DialogueLevel => "Dialogue Level",
@@ -120,6 +120,11 @@ public static class StatedText
             if (context.DrcSetId != 0)
             {
                 parts.Add(context.DrcSetId == 63 ? "any DRC set" : $"DRC set {context.DrcSetId.ToString(CultureInfo.InvariantCulture)}");
+            }
+
+            if (context.EqSetId is { } eqSet && eqSet != 0)
+            {
+                parts.Add($"EQ set {eqSet.ToString(CultureInfo.InvariantCulture)}");
             }
 
             if (context.DownmixId != 0)
