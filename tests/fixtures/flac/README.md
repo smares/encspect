@@ -4,10 +4,10 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 FLAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 243.
-- With a manifest: 243, of which without a description: 173.
+- Fixtures: 266.
+- With a manifest: 266, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
@@ -206,7 +206,7 @@ Back to the [index of the folders](../README.md).
   - Every frame header counts samples instead of frames (variable block size); the blocks keep their sizes.
   - Alongside: [manifest](built-variable-block-strategy.expected.json), [report](built-variable-block-strategy.report.json), [decode golden](built-variable-block-strategy.decode.json).
 
-## Written by an encoder (180)
+## Written by an encoder (203)
 
 - [`external-11025-stereo.flac`](external-11025-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
@@ -337,6 +337,9 @@ Back to the [index of the folders](../README.md).
 - [`external-96000-stereo.flac`](external-96000-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-96000-stereo.expected.json), [report](external-96000-stereo.report.json), [decode golden](external-96000-stereo.decode.json).
+- [`external-cuetools-flake-vbr.flac`](external-cuetools-flake-vbr.flac): FLAC; encoder: CUETools.Flake.exe of CUETools 2.1.6 (unpacked from its pinned release by flac_encoders_tool.py).
+  - CUETools.Flake of CUETools 2.1.6 with --vbr 4 (2.2.6 has the modes disabled) on silence followed by even samples: every frame's CRC holds, the decoded audio does not match the MD5 (cuetools.net issue 220).
+  - Alongside: [manifest](external-cuetools-flake-vbr.expected.json), [report](external-cuetools-flake-vbr.report.json), [decode golden](external-cuetools-flake-vbr.decode.json).
 - [`external-ffmpeg-16-in-24-mid-side-b512.flac`](external-ffmpeg-16-in-24-mid-side-b512.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-16-in-24-mid-side-b512.expected.json), [report](external-ffmpeg-16-in-24-mid-side-b512.report.json), [decode golden](external-ffmpeg-16-in-24-mid-side-b512.decode.json).
@@ -556,6 +559,72 @@ Back to the [index of the folders](../README.md).
 - [`external-ffmpeg-right-side.flac`](external-ffmpeg-right-side.flac): FLAC; encoder: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers (ffmpeg package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ffmpeg-right-side.expected.json), [report](external-ffmpeg-right-side.report.json), [decode golden](external-ffmpeg-right-side.decode.json).
+- [`external-flaccid-preset-9.flac`](external-flaccid-preset-9.flac): FLAC; encoder: flaccid at commit 777a62f with its libFLAC fork at b614eb6 (built from its pinned sources by flac_encoders_tool.py).
+  - flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder.
+  - Alongside: [manifest](external-flaccid-preset-9.expected.json), [report](external-flaccid-preset-9.report.json), [decode golden](external-flaccid-preset-9.decode.json).
+- [`external-flaccl-level-8-stereo.flac`](external-flaccl-level-8-stereo.flac): FLAC; encoder: FLACCL 1.0.0 (built from its pinned sources by flac_encoders_tool.py).
+  - FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string "FLACCL", no frame sizes in STREAMINFO.
+  - Alongside: [manifest](external-flaccl-level-8-stereo.expected.json), [report](external-flaccl-level-8-stereo.report.json), [decode golden](external-flaccl-level-8-stereo.decode.json).
+- [`external-flaccl-wasted-bits.flac`](external-flaccl-wasted-bits.flac): FLAC; encoder: FLACCL 1.0.0 (built from its pinned sources by flac_encoders_tool.py).
+  - FLACCL 1.0.0 at level 8 on a signal whose three low bits are 0: the file's CRCs hold, but the decoded audio leaves the 16-bit range and does not match the MD5 (flac 1.5.0 refuses it).
+  - Alongside: [manifest](external-flaccl-wasted-bits.expected.json), [report](external-flaccl-wasted-bits.report.json), [decode golden](external-flaccl-wasted-bits.decode.json).
+- [`external-flacgpu-level-8-stereo.flac`](external-flacgpu-level-8-stereo.flac): FLAC; encoder: FlacGPU 0.2.1 (built from its pinned sources by flac_encoders_tool.py).
+  - FlacGPU 0.2.1 at level 8, its CPU path: the vendor string "FlacGPU 0.2.1".
+  - Alongside: [manifest](external-flacgpu-level-8-stereo.expected.json), [report](external-flacgpu-level-8-stereo.report.json), [decode golden](external-flacgpu-level-8-stereo.decode.json).
+- [`external-flaco-0.1.0-stereo.flac`](external-flaco-0.1.0-stereo.flac): FLAC; encoder: flaco 0.1.0 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.0 at level 9: the frames of 0.1.1 without a Vorbis comment, so nothing names the encoder.
+  - Alongside: [manifest](external-flaco-0.1.0-stereo.expected.json), [report](external-flaco-0.1.0-stereo.report.json), [decode golden](external-flaco-0.1.0-stereo.decode.json).
+- [`external-flaco-level-0-stereo.flac`](external-flaco-level-0-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 0: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-0-stereo.expected.json), [report](external-flaco-level-0-stereo.report.json), [decode golden](external-flaco-level-0-stereo.decode.json).
+- [`external-flaco-level-1-stereo.flac`](external-flaco-level-1-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 1: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-1-stereo.expected.json), [report](external-flaco-level-1-stereo.report.json), [decode golden](external-flaco-level-1-stereo.decode.json).
+- [`external-flaco-level-10-stereo.flac`](external-flaco-level-10-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 10: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-10-stereo.expected.json), [report](external-flaco-level-10-stereo.report.json), [decode golden](external-flaco-level-10-stereo.decode.json).
+- [`external-flaco-level-2-stereo.flac`](external-flaco-level-2-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 2: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-2-stereo.expected.json), [report](external-flaco-level-2-stereo.report.json), [decode golden](external-flaco-level-2-stereo.decode.json).
+- [`external-flaco-level-3-stereo.flac`](external-flaco-level-3-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 3: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-3-stereo.expected.json), [report](external-flaco-level-3-stereo.report.json), [decode golden](external-flaco-level-3-stereo.decode.json).
+- [`external-flaco-level-4-stereo.flac`](external-flaco-level-4-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 4: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-4-stereo.expected.json), [report](external-flaco-level-4-stereo.report.json), [decode golden](external-flaco-level-4-stereo.decode.json).
+- [`external-flaco-level-5-stereo.flac`](external-flaco-level-5-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 5: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-5-stereo.expected.json), [report](external-flaco-level-5-stereo.report.json), [decode golden](external-flaco-level-5-stereo.decode.json).
+- [`external-flaco-level-6-stereo.flac`](external-flaco-level-6-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 6: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-6-stereo.expected.json), [report](external-flaco-level-6-stereo.report.json), [decode golden](external-flaco-level-6-stereo.decode.json).
+- [`external-flaco-level-7-stereo.flac`](external-flaco-level-7-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 7: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-7-stereo.expected.json), [report](external-flaco-level-7-stereo.report.json), [decode golden](external-flaco-level-7-stereo.decode.json).
+- [`external-flaco-level-8-stereo.flac`](external-flaco-level-8-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 8: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-8-stereo.expected.json), [report](external-flaco-level-8-stereo.report.json), [decode golden](external-flaco-level-8-stereo.decode.json).
+- [`external-flaco-level-9-music.flac`](external-flaco-level-9-music.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 9 on a signal it cuts no block of: every frame header says variable block sizes while STREAMINFO's two block sizes are equal.
+  - Alongside: [manifest](external-flaco-level-9-music.expected.json), [report](external-flaco-level-9-music.report.json), [decode golden](external-flaco-level-9-music.decode.json).
+- [`external-flaco-level-9-stereo.flac`](external-flaco-level-9-stereo.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 9: the reference file of its settings for the compression level guess.
+  - Alongside: [manifest](external-flaco-level-9-stereo.expected.json), [report](external-flaco-level-9-stereo.report.json), [decode golden](external-flaco-level-9-stereo.decode.json).
+- [`external-flaco-level-9-stereo-96000.flac`](external-flaco-level-9-stereo-96000.flac): FLAC; encoder: flaco 0.1.1 (built from its pinned sources by flac_encoders_tool.py).
+  - flaco 0.1.1 at level 9 above 48 kHz, where it has level 10's settings: blocks cut from 16,384 samples.
+  - Alongside: [manifest](external-flaco-level-9-stereo-96000.expected.json), [report](external-flaco-level-9-stereo-96000.report.json), [decode golden](external-flaco-level-9-stereo-96000.decode.json).
+- [`external-flacout-default.flac`](external-flacout-default.flac): FLAC; encoder: flacout.exe of 2014 (unpacked from its pinned release by flac_encoders_tool.py).
+  - flacout (2014) with its defaults: STREAMINFO alone with the block sizes 16 to 65,535 and no frame sizes, variable block sizes; nothing names the encoder.
+  - Alongside: [manifest](external-flacout-default.expected.json), [report](external-flacout-default.report.json), [decode golden](external-flacout-default.decode.json).
+- [`external-flake-level-5-stereo.flac`](external-flake-level-5-stereo.flac): FLAC; encoder: Flake 0.11 (built from its pinned sources by flac_encoders_tool.py).
+  - Flake 0.11 at level 5 in fixed blocks of 4,608 samples: the vendor string "Flake0.11" and no seek table.
+  - Alongside: [manifest](external-flake-level-5-stereo.expected.json), [report](external-flake-level-5-stereo.report.json), [decode golden](external-flake-level-5-stereo.decode.json).
+- [`external-flake-vbr1.flac`](external-flake-vbr1.flac): FLAC; encoder: Flake 0.11 (built from its pinned sources by flac_encoders_tool.py).
+  - Flake 0.11 with variable block size method 1: the format before July 2007, headers that say fixed block sizes and count samples, STREAMINFO's smallest block size 0.
+  - Alongside: [manifest](external-flake-vbr1.expected.json), [report](external-flake-vbr1.report.json), [decode golden](external-flake-vbr1.decode.json).
+- [`external-flake-vbr2.flac`](external-flake-vbr2.flac): FLAC; encoder: Flake 0.11 (built from its pinned sources by flac_encoders_tool.py).
+  - Flake 0.11 with variable block size method 2, the same old format.
+  - Alongside: [manifest](external-flake-vbr2.expected.json), [report](external-flake-vbr2.report.json), [decode golden](external-flake-vbr2.decode.json).
 - [`external-level-0-mono.flac`](external-level-0-mono.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-level-0-mono.expected.json), [report](external-level-0-mono.report.json), [decode golden](external-level-0-mono.decode.json).

@@ -86,7 +86,8 @@ LEVELS_LONG = ("levels", 44100, 2, 49152)
 
 # name (without "external-"): (encoder, input, arguments before the files, description).
 FIXTURES = {
-    **{f"flaco-level-{n}-stereo": ("flaco-0.1.1", LEVELS_LONG if n == 10 else LEVELS, [f"-{n}"], None) for n in range(11)},
+    **{f"flaco-level-{n}-stereo": ("flaco-0.1.1", LEVELS_LONG if n == 10 else LEVELS, [f"-{n}"],
+                                     f"flaco 0.1.1 at level {n}: the reference file of its settings for the compression level guess.") for n in range(11)},
     "flaco-level-9-stereo-96000": ("flaco-0.1.1", ("levels", 96000, 2, 49152), ["-9"],
                                    "flaco 0.1.1 at level 9 above 48 kHz, where it has level 10's settings: blocks cut from 16,384 samples."),
     "flaco-level-9-music": ("flaco-0.1.1", ("music", 44100, 2, 24576), ["-9"],
@@ -146,8 +147,7 @@ def encode(name, encoder, spec, arguments, work):
 def manifest(path, encoder, description):
     data = path.read_bytes()
     result = m.manifest(data, 0, len(data), {"regions": [{"name": "FLAC", "offset": 0, "length": len(data)}], "encoder": encoder})
-    if description:
-        result["description"] = description
+    result["description"] = description
     # The model judges no STREAMINFO field on its own; Flake 0.11 and CUETools.Flake 2.1.6 write a smallest block size of 0 with variable block sizes.
     if result["stream_info"]["min_block"] < 16:
         result["findings"].append({"code": "flac.streaminfo-invalid"})
