@@ -9,8 +9,9 @@ difference at most 2^-15 / sqrt(12) of full scale and its largest magnitude at m
 
 The manifest's "structure" streams (ISO's second edition's ELD v2 streams, which its portal holds only inside one ZIP) are fetched one member at a time by byte range and
 analyzed with the encspect CLI: each must be ER AAC ELD with MPEG Surround, give exactly the AAC findings the manifest lists and the figures it pins (access units, frames read, one for
-each unit, parameter bands and sets, and no payload that leaves a byte or a set bit after its frame). They are kept in the download cache; the private repository holds no copy. Their
-references are for the decoder's check.
+each unit, parameter bands and sets, and no payload that leaves a byte or a set bit after its frame). Their decoded PCM (PcmDump) is compared with their references of 16 bits, within
+2 LSB and an RMS of 1 LSB; `er_eld_ldmps_ldqmf_2`, whose SBR sinusoids have another phase than the reference's, by its band energies. They are kept in the download cache; the private
+repository holds no copy.
 
     python3 scripts/fixtures/check_aac_conformance.py [--pcmdump CMD] [--cli PATH] [cache directory]
 
@@ -37,6 +38,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "aac-conformance.json"
 STRUCTURE_ZIP = "https://standards.iso.org/iso-iec/14496/-26/ed-2/en/compressedMp4.zip"
+REFERENCE_ZIP = "https://standards.iso.org/iso-iec/14496/-26/ed-2/en/referencesWav.zip"
 DEFAULT_CLI = str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect")
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
 
@@ -114,11 +116,39 @@ def figures(report):
     }
 
 
-def check_structure(entries, cli, cache):
-    """Fetches each stream (from the download cache, else out of ISO's ZIP by byte range), checks its SHA-256, the analyzer's findings and the figures the manifest pins, and returns
-    how many failed."""
+def compare_reference(entry, path, found, pcmdump):
+    """Decodes a stream with PcmDump and compares it with its reference waveform (16 bits, so within 2 LSB and an RMS of 1; the band energies where the manifest says so, for the
+    stream whose SBR sinusoids may have another phase, ISO/IEC 14496-26 7.26.2.3). Returns whether it holds, and the figures."""
+    reference = entry["reference"]
+    data = usac_conformance.stream_bytes(found, reference, REFERENCE_ZIP)
+    if hashlib.sha256(data).hexdigest() != reference["sha256"]:
+        return False, "the reference does not have the pinned SHA-256"
+    with tempfile.TemporaryDirectory() as temporary:
+        dump = pathlib.Path(temporary)
+        result = subprocess.run([*shlex.split(pcmdump), str(dump), str(path)], capture_output=True, text=True)
+        if result.returncode != 0:
+            return False, f"PcmDump exits {result.returncode}: {result.stderr[-300:]}"
+        position = 12
+        while data[position:position + 4] != b"data":
+            position += 8 + struct.unpack("<I", data[position + 4:position + 8])[0]
+        raw = dump / "reference.s16"
+        raw.write_bytes(data[position + 8:position + 8 + struct.unpack("<I", data[position + 4:position + 8])[0]])
+        command = [sys.executable, str(HERE / "compare_pcm.py"), str(next(dump.glob("*.pcm.json"))), "--reference", str(raw), "--reference-format", "int16", "--reference-channels", "2", "--json"]
+        command += reference.get("compare", [])
+        outcome = subprocess.run(command, capture_output=True, text=True)
+        if outcome.returncode == 2:
+            return False, outcome.stderr.strip()
+        figures = json.loads(outcome.stdout)
+        text = "band energies compared" if "--no-sample-bounds" in command else f"largest {max(c['max'] for c in figures['channels']):.3f} LSB"
+        return outcome.returncode == 0, f"{text} over {figures['compared']} positions"
+
+
+def check_structure(entries, cli, cache, pcmdump):
+    """Fetches each stream (from the download cache, else out of ISO's ZIP by byte range), checks its SHA-256, the analyzer's findings and the figures the manifest pins, and compares
+    its decoded PCM with the reference where the manifest names one. Returns how many failed."""
     failed = 0
     found_members = []
+    found_references = []
     unreachable = False
     for entry in entries:
         path = cache / entry["file"]
@@ -147,8 +177,13 @@ def check_structure(entries, cli, cache):
         if not any("MPEG Surround" in c for c in codecs) or found != entry["findings"] or read != entry["figures"] or read["frames"] != read["access_units"]:
             failed += 1
             print(f"FAIL {entry['file']}: codecs {codecs}, findings {found} (expected {entry['findings']}), figures {read} (expected {entry['figures']})")
+            continue
+        holds, text = (True, "not compared") if "reference" not in entry else compare_reference(entry, path, found_references, pcmdump)
+        if not holds:
+            failed += 1
+            print(f"FAIL {entry['file']}: {text}")
         else:
-            print(f"ok   {entry['file']}: {read['frames']} frames")
+            print(f"ok   {entry['file']}: {read['frames']} frames, {text}")
     print(f"{len(entries)} structure streams, {failed} failed")
     return failed
 
@@ -210,7 +245,7 @@ def main(argv):
             else:
                 print(f"ok   {name}: {text}")
     print(f"{len(manifest['samples'])} streams, {failed} failed")
-    failed += check_structure(manifest.get("structure", []), cli, cache)
+    failed += check_structure(manifest.get("structure", []), cli, cache, pcmdump)
     return 1 if failed else 0
 
 
