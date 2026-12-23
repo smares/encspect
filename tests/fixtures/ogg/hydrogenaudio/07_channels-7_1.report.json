@@ -728,6 +728,25 @@
         "averageBitrate": 507.1128712871287,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              6
+            ]
+          }
+        ],
         "encoder": "libopus 1.6.1",
         "encoderConfidence": "Medium",
         "writer": "src.hydrogenaudio.org opus test generator",
