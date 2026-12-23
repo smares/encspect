@@ -13283,6 +13283,56 @@
         "averageBitrate": 102.75852272727272,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "integratedLoudness",
+            "scope": "track",
+            "value": -15.50,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "Program Loudness",
+            "carrier": "loudnessInfoSet",
+            "isFileLevel": false,
+            "isApplied": false,
+            "drcSetId": 0,
+            "downmixId": 0,
+            "measurementSystem": "2 (ITU-R BS.1770-4)",
+            "reliability": "3 (measured and accurate)",
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              0,
+              28,
+              0,
+              0
+            ]
+          },
+          {
+            "quantity": "samplePeak",
+            "scope": "track",
+            "value": -3.12,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Sample Peak",
+            "carrier": "loudnessInfoSet",
+            "isFileLevel": false,
+            "isApplied": false,
+            "drcSetId": 0,
+            "downmixId": 0,
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              0,
+              28,
+              0,
+              1
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",
