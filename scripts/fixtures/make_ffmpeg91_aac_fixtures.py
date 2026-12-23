@@ -59,7 +59,7 @@ def native(rate, channels, mode, extension):
 
 
 def xhe(rate, channels, mode, frame):
-    return external.stream("xHE-AAC", rate, channels, mode, frame, True, None, writer=LAVF)
+    return external.stream("xHE-AAC (USAC)", rate, channels, mode, frame, True, None, writer=LAVF)
 
 
 def fdk(*arguments):
@@ -74,9 +74,9 @@ FIXTURES = [
     ("ffmpeg91-twoloop-ms-all", ".aac", "mix2-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "twoloop", "-b:a", "64k", "-aac_ms", "1"], [native(44100, 2, "Stereo", ".aac")], {},
      [["aac.ms-mask-all-with-intensity", ""]], "adts"),
     ("xhe-fdk-stereo-64k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {}, [external.MOOV_AFTER, ["decode.preroll-state-unknown", ""]], None),
-    ("xhe-fdk-tones-24k", ".m4a", "tone2-48000-1.5.wav", fdk("-b:a", "24k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER, ["decode.preroll-state-unknown", ""]], None),
-    ("xhe-fdk-lead-24k", ".m4a", "lead-44100-1.5.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER, ["decode.preroll-state-unknown", ""]], None),
+    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-tones-24k", ".m4a", "tone2-48000-1.5.wav", fdk("-b:a", "24k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-lead-24k", ".m4a", "lead-44100-1.5.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-mono-12k", ".m4a", "mix1-48000-1.5.wav", fdk("-b:a", "12k"), [xhe(48000, 1, "Mono", 4096)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-mono-rap1", ".m4a", "mix1-48000-10.wav", fdk("-b:a", "12k", "-rap_interval", "1"), [xhe(48000, 1, "Mono", 4096)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-loudness-10", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-live_loudness_level", "-10"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),

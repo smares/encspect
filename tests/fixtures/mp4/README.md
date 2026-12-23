@@ -4,7 +4,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
 
 - Fixtures: 356.
 - With a manifest: 356, of which without a description: 0.

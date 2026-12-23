@@ -4,7 +4,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
 
 - Fixtures: 114.
 - With a manifest: 114, of which without a description: 0.
@@ -249,13 +249,13 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](ffmpeg-no-tools.expected.json), [report](ffmpeg-no-tools.report.json), [decode golden](ffmpeg-no-tools.decode.json).
 - [`ffmpeg91-nmr-default.aac`](ffmpeg91-nmr-default.aac): AAC; encoder: `ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac`.
   - FFmpeg 9.1: ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](ffmpeg91-nmr-default.expected.json), [provenance](ffmpeg91-nmr-default.provenance.json).
+  - Alongside: [manifest](ffmpeg91-nmr-default.expected.json), [report](ffmpeg91-nmr-default.report.json), [decode golden](ffmpeg91-nmr-default.decode.json), [provenance](ffmpeg91-nmr-default.provenance.json).
 - [`ffmpeg91-nmr-mono.m4a`](ffmpeg91-nmr-mono.m4a): MP4; encoder: `ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](ffmpeg91-nmr-mono.expected.json), [provenance](ffmpeg91-nmr-mono.provenance.json).
+  - Alongside: [manifest](ffmpeg91-nmr-mono.expected.json), [report](ffmpeg91-nmr-mono.report.json), [decode golden](ffmpeg91-nmr-mono.decode.json), [provenance](ffmpeg91-nmr-mono.provenance.json).
 - [`ffmpeg91-twoloop-ms-all.aac`](ffmpeg91-twoloop-ms-all.aac): AAC; encoder: `ffmpeg -i mix2-44100-1.5.wav -c:a aac -aac_coder twoloop -b:a 64k -aac_ms 1 ffmpeg91-twoloop-ms-all.aac`.
   - FFmpeg 9.1: ffmpeg -i mix2-44100-1.5.wav -c:a aac -aac_coder twoloop -b:a 64k -aac_ms 1 ffmpeg91-twoloop-ms-all.aac on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](ffmpeg91-twoloop-ms-all.expected.json), [provenance](ffmpeg91-twoloop-ms-all.provenance.json).
+  - Alongside: [manifest](ffmpeg91-twoloop-ms-all.expected.json), [report](ffmpeg91-twoloop-ms-all.report.json), [decode golden](ffmpeg91-twoloop-ms-all.decode.json), [provenance](ffmpeg91-twoloop-ms-all.provenance.json).
 - [`mp4box-mux.m4a`](mp4box-mux.m4a): MP4; encoder: `MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out}`.
   - MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
@@ -336,28 +336,28 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xaac-switched-random-access.expected.json), [report](xaac-switched-random-access.report.json), [decode golden](xaac-switched-random-access.decode.json).
 - [`xhe-fdk-lead-24k.m4a`](xhe-fdk-lead-24k.m4a): MP4; encoder: `ffmpeg -i lead-44100-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a`.
   - FFmpeg 9.1: ffmpeg -i lead-44100-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a on the 3 s stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), whatever the name's 1.5 says (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-lead-24k.expected.json), [provenance](xhe-fdk-lead-24k.provenance.json).
+  - Alongside: [manifest](xhe-fdk-lead-24k.expected.json), [report](xhe-fdk-lead-24k.report.json), [decode golden](xhe-fdk-lead-24k.decode.json), [provenance](xhe-fdk-lead-24k.provenance.json).
 - [`xhe-fdk-loudness-10.m4a`](xhe-fdk-loudness-10.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -live_loudness_level -10 xhe-fdk-loudness-10.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -live_loudness_level -10 xhe-fdk-loudness-10.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-loudness-10.expected.json), [provenance](xhe-fdk-loudness-10.provenance.json).
+  - Alongside: [manifest](xhe-fdk-loudness-10.expected.json), [report](xhe-fdk-loudness-10.report.json), [decode golden](xhe-fdk-loudness-10.decode.json), [provenance](xhe-fdk-loudness-10.provenance.json).
 - [`xhe-fdk-mono-12k.m4a`](xhe-fdk-mono-12k.m4a): MP4; encoder: `ffmpeg -i mix1-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 12k xhe-fdk-mono-12k.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix1-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 12k xhe-fdk-mono-12k.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-mono-12k.expected.json), [provenance](xhe-fdk-mono-12k.provenance.json).
+  - Alongside: [manifest](xhe-fdk-mono-12k.expected.json), [report](xhe-fdk-mono-12k.report.json), [decode golden](xhe-fdk-mono-12k.decode.json), [provenance](xhe-fdk-mono-12k.provenance.json).
 - [`xhe-fdk-mono-rap1.m4a`](xhe-fdk-mono-rap1.m4a): MP4; encoder: `ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 10 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-mono-rap1.expected.json), [provenance](xhe-fdk-mono-rap1.provenance.json).
+  - Alongside: [manifest](xhe-fdk-mono-rap1.expected.json), [report](xhe-fdk-mono-rap1.report.json), [decode golden](xhe-fdk-mono-rap1.decode.json), [provenance](xhe-fdk-mono-rap1.provenance.json).
 - [`xhe-fdk-stereo-16k.m4a`](xhe-fdk-stereo-16k.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-stereo-16k.expected.json), [provenance](xhe-fdk-stereo-16k.provenance.json).
+  - Alongside: [manifest](xhe-fdk-stereo-16k.expected.json), [report](xhe-fdk-stereo-16k.report.json), [decode golden](xhe-fdk-stereo-16k.decode.json), [provenance](xhe-fdk-stereo-16k.provenance.json).
 - [`xhe-fdk-stereo-64k.m4a`](xhe-fdk-stereo-64k.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k xhe-fdk-stereo-64k.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k xhe-fdk-stereo-64k.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-stereo-64k.expected.json), [provenance](xhe-fdk-stereo-64k.provenance.json).
+  - Alongside: [manifest](xhe-fdk-stereo-64k.expected.json), [report](xhe-fdk-stereo-64k.report.json), [decode golden](xhe-fdk-stereo-64k.decode.json), [provenance](xhe-fdk-stereo-64k.provenance.json).
 - [`xhe-fdk-stream-id.m4a`](xhe-fdk-stream-id.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -stream_id 65535 xhe-fdk-stream-id.m4a`.
   - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -stream_id 65535 xhe-fdk-stream-id.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-stream-id.expected.json), [provenance](xhe-fdk-stream-id.provenance.json).
+  - Alongside: [manifest](xhe-fdk-stream-id.expected.json), [report](xhe-fdk-stream-id.report.json), [decode golden](xhe-fdk-stream-id.decode.json), [provenance](xhe-fdk-stream-id.provenance.json).
 - [`xhe-fdk-tones-24k.m4a`](xhe-fdk-tones-24k.m4a): MP4; encoder: `ffmpeg -i tone2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-tones-24k.m4a`.
   - FFmpeg 9.1: ffmpeg -i tone2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-tones-24k.m4a on a 440 Hz tone in the left channel and a 660 Hz tone in the right, 1.5 s (make_ffmpeg91_aac_fixtures.py).
-  - Alongside: [manifest](xhe-fdk-tones-24k.expected.json), [provenance](xhe-fdk-tones-24k.provenance.json).
+  - Alongside: [manifest](xhe-fdk-tones-24k.expected.json), [report](xhe-fdk-tones-24k.report.json), [decode golden](xhe-fdk-tones-24k.decode.json), [provenance](xhe-fdk-tones-24k.provenance.json).
 
 ## Other files
 

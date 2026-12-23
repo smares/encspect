@@ -188,7 +188,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC",
+   "codec": "xHE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 2,
    "channel_mode": "Stereo",
@@ -484,10 +484,6 @@
   [
    "mp4.moov-after-mdat",
    "not optimized for streaming"
-  ],
-  [
-   "decode.preroll-state-unknown",
-   ""
   ]
  ],
  "crosscheck": {
