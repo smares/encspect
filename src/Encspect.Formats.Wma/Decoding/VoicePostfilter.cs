@@ -336,7 +336,7 @@ internal sealed class VoicePostfilter
 
         Phases();
         BuildSpectrum();
-        BuildTaps(n, _p.HasDenoiseTiltCorrection);
+        BuildTaps();
 
         // The convolution of y' with the filter, scaled by 128; the first 80 outputs plus the tail of the half before are the result, the rest the new tail.
         Span<float> tail = stackalloc float[TailLength];
@@ -525,9 +525,10 @@ internal sealed class VoicePostfilter
         _imaginaryBins[64] = 0;
     }
 
-    // The filter's taps: the inverse transform of H, the tilt correction where the flag is set, and the normalization.
+    // The filter's taps: the inverse transform of H and the normalization. The codec data's tilt correction flag, under which FFmpeg's decoder
+    // tilts the taps, is ignored, as Microsoft's decoder ignores it (docs/development.md, "Where our samples differ from Microsoft's", rule 3).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void BuildTaps(int n, bool tilt)
+    private void BuildTaps()
     {
         const int R = TailLength;
         Span<double> c = stackalloc double[R];
@@ -536,29 +537,6 @@ internal sealed class VoicePostfilter
             double sum = _realBins[0] + (_realBins[64] * ((m & 1) == 0 ? 1 : -1));
             sum += 2 * (Dot(_tapCosines, (m * 64) + 1, _realBins, 1, 63) - Dot(_tapSines, (m * 64) + 1, _imaginaryBins, 1, 63));
             c[m] = sum;
-        }
-
-        if (tilt)
-        {
-            c[R - 1] = 0;
-            double tau = 0;
-            double numerator = c[0];
-            for (int k = 0; k < R - 2; k++)
-            {
-                numerator += c[k] * c[k + 1];
-            }
-
-            double denominator = 1;
-            for (int k = 0; k < R - 1; k++)
-            {
-                denominator += c[k] * c[k];
-            }
-
-            tau = -1.8 * (numerator / denominator);
-            for (int m = R - 1; m >= 1; m--)
-            {
-                c[m] -= tau * c[m - 1];
-            }
         }
 
         double energy = 0;

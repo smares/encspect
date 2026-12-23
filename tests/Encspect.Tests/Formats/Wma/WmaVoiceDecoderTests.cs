@@ -76,6 +76,21 @@ public class WmaVoiceDecoderTests
         Assert.All(sink.Samples, s => Assert.True(float.IsFinite(s)));
     }
 
+    // Microsoft's decoder ignores the tilt correction flag of the codec data, and so does this one: a file that sets it decodes as with it cleared.
+    [Fact]
+    public void TheTiltCorrectionFlagDoesNotChangeTheSamples()
+    {
+        byte[] data = Read("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma");
+        // The flags are bytes 18 to 21 of the codec data, after the 18 bytes of the WAVEFORMATEX in the stream's properties; bit 6 is the flag.
+        int stream = data.AsSpan().IndexOf(new Guid("f8699e40-5b4d-11cf-a8fd-00805f5c442b").ToByteArray());
+        int flags = stream + 54 + 18 + 18;
+        Assert.True((data[flags] & 0x40) != 0);
+        byte[] cleared = [.. data];
+        cleared[flags] &= 0xBF;
+
+        Assert.Equal(Hash(Decode(data).Sink.Samples), Hash(Decode(cleared).Sink.Samples));
+    }
+
     // One decoder instance serves every analysis: the second decoding of a file gives the first's samples.
     [Fact]
     public void ADecodingKeepsNothingForTheNext()

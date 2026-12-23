@@ -110,7 +110,7 @@ internal static class VoiceExplain
     public const string FlagPostfilter = "Whether the decoder's postfilter is on. It shapes the audio only.";
     public const string FlagUnread = "A bit of the flags that FFmpeg's decoder does not read.";
     public const string FlagDenoiseStrength = "The strength of the decoder's denoise filter, 0 to 11. FFmpeg's decoder refuses 12 to 15.";
-    public const string FlagDenoiseTilt = "Whether the decoder's denoise filter corrects the tilt of the spectrum. It shapes the audio only.";
+    public const string FlagDenoiseTilt = "A flag asking the denoise filter to correct the tilt of the spectrum. It shapes the audio only. Microsoft's decoder ignores it, and so does this analysis; FFmpeg's decoder applies it.";
     public const string FlagDcLevel = "The DC level that the decoder's denoise filter uses. It shapes the audio only.";
     public const string FlagLspCount = "How many line spectral pairs describe each frame: 16 where the bit is set, else 10. It sets the width of the LSP fields.";
     public const string FlagLspQuantizerMode = "Which set of quantizer tables the LSP values use. It does not change any width.";
