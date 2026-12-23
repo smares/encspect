@@ -360,28 +360,48 @@ public class WmaFindingTests
         return Run(new WmaVoiceParser(), s.Objects, s);
     }
 
-    // A whole tail is kept whatever its length: a block of 40,000 bytes with a tail of more than 65,535 bits, and a spillover into it that the next packet does not hold, or states
-    // as long as the field can. The bytes are the packets' own, so none of this reads or writes past them.
-    [Theory]
-    [InlineData(0x00)]
-    [InlineData(0xFF)]
-    [InlineData(0x5A)]
-    public void ALongVoiceTailAndSpilloverNeverThrow(int fill)
+    // A tail of more than 65,535 bits: the last packet of the 8 kbit/s speech fixture, whose last superframe (147 bits at bit 134 of 300 bytes) is whole in its packet, in a block
+    // of 8,196 bytes filled with zeros, and a next packet with 111 spillover bits that the superframe does not need. The tail is 65,540 bits, which is 4 in 16 bits: a length or
+    // a position kept in 16 bits would give the next packet's first 143 bits to the superframe.
+    [Fact]
+    public void ASuperframeInATailLongerThan65535BitsDoesNotTakeTheSpillover()
     {
-        IReadOnlyList<Finding> findings = VoiceRun(s =>
+        const int align = 8196;
+        Stream source = Load("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", 0x000A);
+        byte[] last = source.Objects[^1];
+
+        // The packet header at this block alignment: a 4-bit sequence number, 1 bit, a 6-bit count and a spillover field of 17 bits (12 at 300 bytes).
+        byte[] first = new byte[align];
+        CopyBits(last, 0, first, 0, 5);
+        SetBits(first, 5, 6, 1);
+        CopyBits(last, 134, first, 28, 147);
+        byte[] second = new byte[align];
+        SetBits(second, 0, 4, (uint)(((last[0] >> 4) + 1) & 15));
+        CopyBits(last, 4, second, 4, 1);
+        SetBits(second, 11, 17, 111);
+
+        Node voice = VoiceNodeOf(s =>
         {
-            s.Format = s.Format with { BlockAlign = 40_000 };
-            byte[] long1 = new byte[40_000];
-            byte[] long2 = new byte[80_000];
-            Array.Fill(long1, (byte)fill);
-            Array.Fill(long2, (byte)fill);
-            SetBits(long1, 5, 6, 1);
-            SetBits(long2, 5, 6, 1);
-            SetBits(long2, 11, 19, (1u << 19) - 1);
-            s.Objects = [long1, long2, long1, long1];
+            s.Data = (byte[])source.Data.Clone();
+            s.Format = source.Format with { BlockAlign = align };
+            s.Objects = [first, second];
         });
 
-        Assert.DoesNotContain(findings, f => f.Code is "parse.failed" or "decode.failed");
+        Node[] packets = [.. voice.Children.Single(c => c.Name == "Packets").Children];
+        Assert.Equal(147, packets[0].Children.Single(c => c.Name == "Superframe Start").Value!.AsInteger());
+        Assert.DoesNotContain(packets[1].Children, c => c.Name == "Superframe End");
+        Assert.Equal(111, packets[1].Children.Single(c => c.Name == "Padding").Value!.AsInteger());
+        Node superframe = Assert.Single(voice.Children.Single(c => c.Name == "Superframes").Children);
+        Assert.Equal("3 frames, 480 samples", superframe.Value!.ToString());
+    }
+
+    private static void CopyBits(byte[] source, int sourceBit, byte[] target, int targetBit, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            int at = sourceBit + i;
+            SetBits(target, targetBit + i, 1, (uint)((source[at / 8] >> (7 - (at % 8))) & 1));
+        }
     }
 
     // The Voice stream node of a damaged copy of the 8 kHz fixture, in a parent that starts at offset 0; the media objects lie at 200 + 10,000 * index.
