@@ -637,10 +637,10 @@ internal sealed class VoiceStream
     }
 
     private static string OverflowMessage(int count) => count == 1
-        ? "A packet states more spillover bits than it holds after its header; a decoder copies none of them, so it reads the cache's old bytes in their place."
-        : $"{count} packets state more spillover bits than they hold after their headers; a decoder copies none of them, so it reads the cache's old bytes in their place.";
+        ? "A packet states more spillover bits than it holds after its header; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place."
+        : $"{count} packets state more spillover bits than they hold after their headers; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place.";
 
-    // Makes the cache hold that many bits. Both a tail and a spillover copied to it lie in a packet, so it stays within two packets' size.
+    // Makes the cache hold that many bits. A tail and a spillover copied to it each lie in a packet, and the array at least doubles when it grows, so it stays below four packets' size.
     private void Reserve(int bits)
     {
         int bytes = (bits + 7) / 8;
@@ -661,17 +661,25 @@ internal sealed class VoiceStream
 
     private static void CopyBits(ReadOnlySpan<byte> source, int sourceBit, byte[] target, int targetBit, int count)
     {
-        for (int i = 0; i < count; i++)
+        // Up to 8 bits at a time: they lie in at most two bytes of the source and of the target.
+        for (int i = 0; i < count; i += 8)
         {
-            int s = sourceBit + i;
-            int t = targetBit + i;
-            if (((source[s >> 3] >> (7 - (s & 7))) & 1) != 0)
+            int n = Math.Min(8, count - i);
+            int from = sourceBit + i;
+            int to = targetBit + i;
+            int word = source[from >> 3] << 8;
+            if ((from & 7) + n > 8)
             {
-                target[t >> 3] |= (byte)(1 << (7 - (t & 7)));
+                word |= source[(from >> 3) + 1];
             }
-            else
+
+            int value = (word >> (16 - (from & 7) - n)) & ((1 << n) - 1);
+            int shift = 16 - (to & 7) - n;
+            int mask = ((1 << n) - 1) << shift;
+            target[to >> 3] = (byte)((target[to >> 3] & ~(mask >> 8)) | ((value << shift) >> 8));
+            if ((mask & 0xFF) != 0)
             {
-                target[t >> 3] &= (byte)~(1 << (7 - (t & 7)));
+                target[(to >> 3) + 1] = (byte)((target[(to >> 3) + 1] & ~mask) | (value << shift));
             }
         }
     }

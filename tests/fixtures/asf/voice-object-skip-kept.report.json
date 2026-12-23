@@ -3512,7 +3512,7 @@
       {
         "severity": "Info",
         "code": "wma.voice-cache-overflow",
-        "message": "A packet states more spillover bits than it holds after its header; a decoder copies none of them, so it reads the cache's old bytes in their place.",
+        "message": "A packet states more spillover bits than it holds after its header; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place.",
         "offset": 699,
         "length": 120,
         "path": [
