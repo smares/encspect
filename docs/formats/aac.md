@@ -338,7 +338,7 @@ In the committed files:
 - **Rate control:** `-b:a` is the constant bit rate mode: the build's `ffmpeg -h encoder=aac` gives `cbr` as the default of `-aac_rc` (no file shows the mode).
 - **Tools:** the default coder, `nmr`, at 128 kbit/s stereo uses intensity stereo in 65 of 66 channel pairs and no noise substitution (`ffmpeg91-nmr-default`), and at 32 kbit/s mono noise substitution in 88% of the channel streams (`ffmpeg91-nmr-mono`).
 - **Windows:** Kaiser-Bessel derived shape in long and stop windows and sine in start and short windows; no pulse data; ADTS buffer fullness 0x7FF also at a constant bit rate (the two ADTS files); a priming of 1,024 samples in the M4A edit list (`ffmpeg91-nmr-mono`).
-- **Mid/side forced** (`-aac_ms 1`) with the `twoloop` coder sets ms_mask_present 2 in pairs that also use intensity stereo (`ffmpeg91-twoloop-ms-all`, `aac.ms-mask-all-with-intensity`).
+- **Mid/side forced** (`-aac_ms 1`) with the `twoloop` coder sets ms_mask_present 2 in pairs that also use intensity stereo (`ffmpeg91-twoloop-ms-all`, `aac.ms-mask-all-with-intensity`). Encspect decodes those bands in phase, as ISO/IEC 14496-3 4.6.8.2.3 has it and as the file's source is; FFmpeg's and libxaac's decoders invert them.
 
 Seen in uncommitted encodes:
 

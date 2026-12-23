@@ -156,6 +156,9 @@ LIBXAAC_DIFFERENCES = {
                           "intensity stereo inverts bands by the pair before's flags, where the standard transmits none and inverts nothing", [10], 8111),
     "stereo-tool-order.aac": ("intensity bands under ms_mask_present 2 and noise substitution, as for FFmpeg's decoder (DIFFERENCES): libxaac's output differs from the analyzer's in the same stretches, "
                               "block 1 (and 2, the overlap) and blocks 5 to 14, up to 993 LSB; each decoder draws its own noise, and the cause of the rest is not established", [1, 2, 5, 6, 9, 10, 11, 12, 13, 14], 993),
+    "ffmpeg91-twoloop-ms-all.aac": ("intensity bands under ms_mask_present 2: libxaac inverts them by ms_used, which that mask sets for every band (ixheaacd_intensity_stereo_process in "
+                                    "ixheaacd_stereo.c), where 4.6.8.2.3 inverts under mask 1 alone; the source's right channel is its left at 0.8, and the analyzer's output keeps them in phase. The noise "
+                                    "bands differ sample by sample as each decoder draws its own (their energies agree within 0.05 dB), the bands below them agree", list(range(66)), 3801),
     "sbr-in-one-block.aac": (LIBXAAC_SBR_SPARSE.format(11154), [6, 7, 8, 9], 961),
     "sbr-in-three-blocks.aac": (LIBXAAC_SBR_SPARSE.format(13202), [4, 5, 6, 7, 8, 9], 8479),
     "sbr-in-all-but-first-block.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
