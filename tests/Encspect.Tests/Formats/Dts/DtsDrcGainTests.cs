@@ -35,7 +35,7 @@ public class DtsDrcGainTests
     private static double[] Gains(string name) => Assert.Single(Read(name).Series, s => s.Name == "DRC Gain").Values.ToArray();
 
     private static string? DynamicRangeFrames(string name) =>
-        WmaStandardStreams.Find(Analyze(name).Root, "Frames With Dynamic Range Coefficients").Value.ToString();
+        WmaStandardStreams.Find(Analyze(name).Root, "Frames With Dynamic Range Coefficients").Value?.ToString();
 
     [Fact]
     public void A_stream_without_a_core_takes_the_series_from_its_assets_codes()
