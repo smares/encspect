@@ -212,24 +212,24 @@ The classification of a channel pair, per pair and independent of its window:
 An AAC stream in MP4 or Matroska states no mode (a nonzero avgBitrate is an average, which a constant rate has too), and a constant-rate encoder's access units differ in size, because the bit reservoir moves bits between them. So the sizes alone read as variable.
 
 - **Rule:** where neither the stream nor its container states a mode, a stream of at least 200 access units is **Bitrate Mode** constant when some mean number of bits per unit lets the decoder's bit reservoir run through all of them (ISO/IEC 14496-3 4.5.3.1 and 4.5.3.2): the input buffer is 6,144 bits for each channel but the LFE (parametric stereo's mono core counts as one), and the reservoir stays between empty and the buffer less the mean. The arithmetic is exact, in integers. Otherwise the stream stays variable, as does a shorter one, and the value's description says which of the two it is.
-- **What "constant" says:** that the frame sizes fit a constant rate, not what the encoder was set to. An average-bitrate or variable encode can fit too, and a steady signal (noise, silence) can at any length. With FFmpeg 6.1.1's `-q:a`, a variable mode, on 60 s of synthetic signals (2,585 access units), pink and white noise, silence, and at q 0.3 sines and a percussive pattern fit; chords at q 1 and 2 did not. MediaInfo names these files VBR, from the esds' maximum bitrate above the average.
+- **What "constant" says:** that the frame sizes fit a constant rate, not what the encoder was set to. An average-bitrate or variable encode can fit too, and a steady signal (noise, silence) can at any length. With FFmpeg 6.1.1's `-q:a`, a variable mode, on 60 s of synthetic signals (2,585 access units), these fit: stereo pink and white noise and silence at q 0.3, 1 and 2, and mono noise, sines and a percussive pattern at q 0.3; chords at q 1 and 2 did not. MediaInfo names these files VBR, from the esds' maximum bitrate above the average.
 - **Why 200:** the buffer is a fixed 6,144 bits per channel, so its share of a stream falls with the length. Ten of Encspect's average and variable bitrate test files, cut into windows starting every 20 units, fit in 55 of 131 windows of 50 units, 15 of 102 of 100, 2 of 81 of 150, and none of 52 of 200, 22 of 300 or 6 of 400. The windows overlap and come from few files, so this is an indication, not a rate.
-- **Stated modes stay:** ADTS (its buffer fullness), ADIF (bitstream_type), ASF (its flag), an esds avgBitrate of 0 (variable) and Encoding Params' acbf. Where ADTS frames in a container all signal a variable bitrate (0x7FF) and the container states a constant one, the frames win.
+- **Stated modes stay:** ADTS (its buffer fullness), ADIF (bitstream_type), an esds avgBitrate of 0 (variable) and Encoding Params' acbf.
 - **Covered:** AAC Main, LC, SSR and LTP, HE-AAC and HE-AAC v2 on them (the core's channels), and ER AAC LC, LTP, LD and ELD. Other object types have other buffer rules or none and are left alone; xHE-AAC was not measured. An encrypted stream and a stream with a lost, empty or cut access unit are not decided. Matroska marks no lost packet, so a gap there is not noticed. The buffer's additions for independently switched coupling channel elements (6,144 bits each) and for error protection are not counted, which errs toward variable.
 
-Test encodes of at least 200 access units, the same output counted once (so two files or runs with identical unit sizes are one). The Apple, Nero and Winamp files are committed fixtures; of the Windows encodes (mfAACEnc.dll 6.2.26100.7309 and the two sample-kit files) only the latter two are, and FFmpeg 9.1's are not:
+Encodes of at least 200 access units, each encoder output counted once (files with identical access unit sizes, such as the M4A and the ADTS file of one encode, are one). The Apple (afconvert, qaac, iTunes), Nero and Winamp files are committed fixtures. Of Windows' (mfAACEnc.dll 6.2.26100.7309) only the sample-kit file is; the four others are one signal at 96 kHz stereo, 320 kbit/s, 394 units, from probe runs on GitHub's Windows Server 2025 and Windows 11 ARM images (2026-12-23). FFmpeg 9.1's three are not committed: pink noise with a 440 Hz tone, 30 s at 44.1 kHz stereo (1,293 units), from a measurement run of its native encoder, at `-b:a 128k` (constant), with `-aac_rc abr` (average) and at `-q:a 1` (variable). The variable one fits because the signal is steady ([what "constant" says](#constant-or-variable-where-no-mode-is-stated)).
 
 | Encoder | Constant bitrate, fits | Average bitrate, fits | Variable bitrate, fits |
 | --- | --- | --- | --- |
-| Windows | 4 of 6 | | |
-| Apple (qaac, afconvert) | 5 of 5 | | 0 of 1 |
+| Windows | 4 of 5 | | |
+| Apple (afconvert, qaac, iTunes) | 4 of 4 | 0 of 4 | 0 of 1 |
 | FFmpeg 9.1 | 1 of 1 | 0 of 1 | 1 of 1 |
-| Nero | 9 of 12 | 0 of 1 | 0 of 3 |
-| Winamp (FhG and aacPlus) | 6 of 6 | | 0 of 1 |
+| Nero | 11 of 14 | 0 of 1 | 0 of 3 |
+| Winamp (FhG and aacPlus) | 5 of 5 | | 0 of 1 |
 
 The known misses, all of which stay variable:
 
-- Windows' encoder writes some files below the rate asked for (many nearly empty frames), the two sample-kit files at 96 kbit/s among them.
+- Windows' encoder writes some files below the rate asked for (many nearly empty frames), the sample-kit file at 96 kbit/s among them.
 - FFmpeg 9.1's constant-rate mode does not pad a silent start, so a signal that begins with silence stays variable (seen in encodes shorter than 200 units).
 - Nero's HE-AAC v2 1.0.0.2 and 1.0.7.0 exceed the buffer by 840 bits, 1.1.34.2 by 336; 1.3.3.0, 1.5.3.0 and 1.5.4.0 fit.
 

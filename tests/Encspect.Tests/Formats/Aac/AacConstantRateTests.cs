@@ -237,7 +237,7 @@ public class AacConstantRateTests
     }
 
     [Theory]
-    [InlineData("a gap")]
+    [InlineData("a missing sample")]
     [InlineData("an empty packet")]
     [InlineData("a cut packet")]
     [InlineData("encryption")]
@@ -247,7 +247,7 @@ public class AacConstantRateTests
             Mp4Builder.Box("schi", Mp4Builder.FullBox("tenc", [0, 0, 1, 8], new byte[16])));
         byte[] file = what switch
         {
-            "a gap" => Movie(Fitting, isFirstUnitMissing: true),
+            "a missing sample" => Movie(Fitting, isFirstUnitMissing: true),
             "an empty packet" => Movie([.. Fitting[..100], 0, .. Fitting[100..]]),
             "a cut packet" => Movie(Fitting, isLastUnitCut: true),
             _ => Movie(Fitting, Entry("enca", protection)),
@@ -278,22 +278,6 @@ public class AacConstantRateTests
             Mp4Builder.Box("data", Mp4Builder.U32(0), Mp4Builder.U32(0), parameters));
         byte[] userData = Mp4Builder.Box("udta", Mp4Builder.FullBox("meta", Mp4Builder.FullBox("hdlr", new byte[4], "mdir"u8.ToArray(), new byte[13]), Mp4Builder.Box("ilst", item)));
         Assert.False(Analyze(Movie(NotFitting, userData: userData)).IsVbr);
-    }
-
-    // Containers give ADTS frames no configuration today; a container that states a constant rate over frames that all signal a variable one does not hide them.
-    [Theory]
-    [InlineData(StreamFigures.Variable, true)]
-    [InlineData(100, false)]
-    public void AdtsFramesThatAllSignalAVariableRateWinOverAStatedConstantOne(int fullness, bool isVbr)
-    {
-        var figures = new StreamFigures(44100) { StatedVariable = false };
-        for (int i = 0; i < 3; i++)
-        {
-            figures.Add(i * 200, 200, 1024);
-            figures.SetFullness(fullness);
-        }
-
-        Assert.Equal(isVbr, figures.IsVariable);
     }
 
     [Fact]
