@@ -34,8 +34,6 @@ internal sealed class VoiceParameters
 
     public int DenoiseStrength { get; private init; }
 
-    public bool HasDenoiseTiltCorrection { get; private init; }
-
     public int DcLevel { get; private init; }
 
     public int LspCount { get; private init; }
@@ -158,7 +156,6 @@ internal sealed class VoiceParameters
             Flags = flags,
             HasPostfilter = (flags & 1) != 0,
             DenoiseStrength = denoise,
-            HasDenoiseTiltCorrection = (flags & 0x40) != 0,
             DcLevel = (int)((flags >> 7) & 15),
             LspCount = lsp16 ? 16 : 10,
             LspQuantizerMode = (int)((flags >> 13) & 1),
