@@ -3,9 +3,9 @@
     {
       "decoding": "Decoded",
       "decodedSamples": 49152,
-      "withheldSamples": 2048,
+      "withheldSamples": 12288,
       "withheldReasons": {
-        "startUpFilter": 2048
+        "startUpFilter": 12288
       },
       "pcmSha256": "6f4283fb21a69ee46e9eaa1bea922922839fdd6a4df63ecf77cd797abb7eaf9c"
     }
@@ -15,7 +15,7 @@
       "code": "decode.preroll-state-unknown",
       "severity": "Info",
       "count": 1,
-      "message": "The access unit at 0x2C8, where decoding starts, follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction): the stand-in filter of ISO/IEC 23003-3 7.13.12 is used, and its samples are written and left out of the measurements (start-up filter)."
+      "message": "The access unit at 0x2C8, where decoding starts, follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction): the stand-in filter of ISO/IEC 23003-3 7.13.12 is used; the samples are written, and those that may depend on it are left out of the measurements (start-up filter)."
     }
   ]
 }

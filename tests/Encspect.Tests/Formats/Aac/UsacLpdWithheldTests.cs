@@ -285,7 +285,7 @@ public class UsacLpdWithheldTests
         Assert.Equal(hasFinding, finding is not null);
         if (finding is not null)
         {
-            Assert.Contains("written and left out of the measurements (start-up filter)", finding.Message);
+            Assert.Contains("those that may depend on it are left out of the measurements (start-up filter)", finding.Message);
         }
     }
 
