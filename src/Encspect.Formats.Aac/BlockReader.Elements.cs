@@ -589,8 +589,15 @@ internal sealed partial class BlockReader
 
         if (length > 0)
         {
-            ExtensionPayload(ref bits, n, length, out _, isNested: true);
+            ExtensionPayload(ref bits, n, length, out int inner, isNested: true);
             bits.MoveTo(start + ((header + length) * 8));
+
+            // What follows wrapped MPEG Surround data is stuffing that is no payload: ISO's ELD v2 conformance streams have some such units, and libxaac reads nothing after that data.
+            if (inner == 9 && count > header + length)
+            {
+                Payload(ref bits, n, (count - header - length) * 8, "Other Bits", Explain.OtherBits, inBytes: false);
+                return count;
+            }
         }
 
         return header + length;
