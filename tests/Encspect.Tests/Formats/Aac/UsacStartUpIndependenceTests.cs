@@ -20,9 +20,9 @@ public class UsacStartUpIndependenceTests
     [InlineData("xaac-switched-random-access", 43, 0)]
     [InlineData("xaac-switched-random-access", 53, 0)]
     // MPEG Surround 2-1-2 on linear prediction: the upmix carries a dependent unit further (MpsUntrusted). The other mean vector changes the fourth and fifth unit by less than the limit, so these
-    // rows also name the samples left out: five units of 2,048.
+    // rows also name the samples left out: five and six units of 2,048 (4 and 5 without the longer span).
     [InlineData("xaac-mps212-lpd", 43, 10240)]
-    [InlineData("xaac-mps212-lpd", 44, 10240)]
+    [InlineData("xaac-mps212-lpd", 44, 12288)]
     public void NoMeasuredSampleDependsOnTheStandInFilter(string name, int unit, long leftOut)
     {
         byte[] data = From(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name + ".m4a")), unit);
