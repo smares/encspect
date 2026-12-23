@@ -238,6 +238,7 @@ def build_substreams():
             crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg's parser reads the sampling frequency and the profile (DTS Express) from the LBR header, but its decoder rejects the substream ('No valid DCA sub-stream found', dcadec.c), so ffprobe gets no channels", "decode": "ffmpeg rejects the LBR stub, whose component is a header followed by filler", "libdca": "libdca reads core frames only."}))
     build_substream_drc()
     build_component_cores()
+    build_rev2_edges()
     return build_damage()
 
 
@@ -282,7 +283,7 @@ def build_substream_drc():
     fixture("core-rev2-aux", ".dts", "Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version "
             "other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.", b"".join(parts), rows(parts),
             [stream("DTS", 48000, STEREO, "2/0", 7 * 512)], [("dts.crc-mismatch", "Rev2 auxiliary data chunk's CRC-16")],
-            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "7 frames", "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"},
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "7 frames", "DTS/Statistics/Dialogue Normalization": "0 dB, -4 dB", "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"},
             crosscheck=cc())
 
 
@@ -300,6 +301,20 @@ def build_substream_drc():
             "presentations that activate the first and the second.", b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, "2/0", 3 * 512)], [],
             fields={"DTS/Statistics/Audio Assets": "3 assets"},
             crosscheck=cc(ffprobe_profile=False, skip={"ffprobe_profile": "ffmpeg names the core's profile (DTS): it decodes none of the substream's LBR stubs"}))
+
+
+def build_rev2_edges():
+    """A sync word of the Rev2 auxiliary data chunk that is audio data, a chunk without broadcast metadata and one whose fields run past its size."""
+    clean = dict(size=1024, nblks=15, subs=[30, 30], vqsub=[0, 0], dynf=1, range=104)
+    planted = bytearray(m.core_frame(**clean))
+    planted[116:121] = bytes.fromhex("7004c07020")  # inside the vector quantization addresses, where every value is valid; size 17 fits, the CRC-16 fails
+    parts = [m.core_frame(**clean), bytes(planted)]
+    fixture("core-rev2-sync-in-audio", ".dts", "Two core frames, the second with the sync word of a Rev2 auxiliary data chunk and a size that fits inside its audio data: not a chunk.",
+            b"".join(parts), rows(parts), [stream("DTS", 48000, STEREO, "2/0", 2 * 512)], [], fields={"DTS/Statistics/Failed Frame Checksums": "0 frames"}, crosscheck=cc())
+    parts = [m.core_frame(size=512, dynf=1, range=104, extensions=[chunk]) for chunk in (m.rev2aux(), m.rev2aux(drc=[7, 7], short=5))]
+    fixture("core-rev2-aux-edges", ".dts", "Two core frames with a Rev2 auxiliary data chunk of 3 bytes, too short for broadcast metadata, and one whose dynamic range codes run past its size.",
+            b"".join(parts), rows(parts), [stream("DTS", 48000, STEREO, "2/0", 2 * 512)], [("dts.rev2-overrun", "run past its 5 bytes")],
+            fields={}, crosscheck=cc())
 
 
 def build_component_cores():

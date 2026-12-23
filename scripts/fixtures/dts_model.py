@@ -246,7 +246,7 @@ def to_form(frame, form):
 
 
 
-def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False):
+def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False, short=None):
     """The core's Rev2 auxiliary data chunk (5.8.3, Table 5-33), padded to a whole number of 4 bytes so that it stays DWORD aligned at the end of a frame:
     drc the 8-bit codes, one per 256 samples (version 1), dialnorm the 5-bit value, es the ES downmix scale index."""
     broadcast = drc is not None or dialnorm is not None
@@ -266,6 +266,8 @@ def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False):
     body = bytearray(bits.align().bytes())
     if broadcast and len(body) + 2 <= 4:
         body += bytes(3)
+    if short is not None:
+        body = body[:short - 2]
     size = len(body) + 2
     body[0] = (body[0] & 1) | ((size - 1) << 1)
     crc = crc16(body) ^ (0x55 if bad_crc else 0)

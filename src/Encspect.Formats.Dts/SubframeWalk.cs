@@ -110,6 +110,9 @@ internal sealed class SubframeWalk
 
     public string ProblemDetail { get; set; } = string.Empty;
 
+    // Where the last subframe read ends, in bits of the data walked; 0 where the walk did not read every subframe.
+    public int EndBit { get; set; }
+
     // Subframes read whole.
     public int Subframes { get; set; }
 

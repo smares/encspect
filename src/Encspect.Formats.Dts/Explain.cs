@@ -72,7 +72,7 @@ internal static class Explain
     public const string Es = "ES: whether the surround channels of the source were mastered in the DTS-ES format (5.4.2, Table 5-17).";
     public const string Sumf = "SUMF: whether the front left and right channels were sum/difference encoded before coding and need decoding afterward (5.4.2, Table 5-18).";
     public const string Sums = "SUMS: whether the surround left and right channels were sum/difference encoded before coding (5.4.2, Table 5-19).";
-    public const string Dialnorm = "DNG: the dialog normalization gain in dB, from DIALNORM and VERNUM 6 or 7, which scales the decoder's output samples (5.4.2, Table 5-20).";
+    public const string Dialnorm = "DNG: the dialog normalization gain in dB, from DIALNORM and VERNUM 6 or 7, which scales the decoder's output samples (5.4.2, Table 5-20). Where the frame's Rev2 auxiliary data chunk states DIALNORM_rev2aux with a CRC-16 that holds, that one counts instead (5.8.3.3).";
     public const string Unspec = "UNSPEC: a field a decoder reads and ignores for every VERNUM but 6 and 7, where it holds DIALNORM (5.4.2).";
 
     public const string AudioHeader = "The primary audio coding header: how the subframes are packed, per channel, the number of subbands, the codebooks of the side information and the quantizers (5.4.3, Table 5-21).";
@@ -189,7 +189,7 @@ internal static class Explain
     public const string Rev2DialnormFlag = "bDialnormMetadata: whether a dialogue normalization follows, which a decoder uses instead of DIALNORM (5.8.3.3).";
     public const string Rev2Version = "DRCversion_Rev2AUX: the version of the dynamic range values; version 1 is the only one defined, and a decoder ignores the values of a version it does not read and applies no compression (5.8.3.3).";
     public const string Rev2DrcCode = "subsubFrameDRC_Rev2AUX: the gain of one subsubframe of 256 samples, -32 dB plus 0.25 dB times the code plus one, used instead of RANGE (5.8.3.3).";
-    public const string Rev2Dialnorm = "DIALNORM_rev2aux: the dialogue normalization gain, the code with its sign inverted, from 0 to -31 dB, which takes priority over DIALNORM (5.8.3.3). The statistics show DIALNORM's.";
+    public const string Rev2Dialnorm = "DIALNORM_rev2aux: the dialogue normalization gain, the code with its sign inverted, from 0 to -31 dB, which counts instead of DIALNORM where the chunk's CRC-16 holds, in the statistics too (5.8.3.3).";
     public const string Rev2Reserved = "Bits reserved for more metadata, up to the CRC-16 (5.8.3.2).";
     public const string Rev2Crc = "nRev2AUXCRC16: the CRC-16 of Annex B over the chunk from its size field (5.8.3.1).";
     public const string DrcCode = "nuDRCCode: a gain of -32 dB plus 0.25 dB times the code plus one, that a decoder may apply to compress the dynamic range (7.5.3.3). Where the asset has revision 2 metadata, its codes replace this one (7.5.3.4).";
@@ -362,7 +362,7 @@ internal static class Explain
     public const string StatExtensionRate = "The highest sampling frequency the extensions give, from X96 or from an asset's nuMaxSampleRate; the core's output is at the core's frequency.";
     public const string StatNominalBitrate = "The targeted bit rates the frames name (5.4.2, RATE).";
     public const string StatRevisions = "The encoder revisions the frames name (5.4.2, VERNUM).";
-    public const string StatDialnorm = "The dialog normalization gains the frames carry (5.4.2, DIALNORM).";
+    public const string StatDialnorm = "The dialog normalization gains that count for the frames: DIALNORM_rev2aux where a frame's Rev2 auxiliary data chunk states it with a CRC-16 that holds, else DIALNORM (5.4.2, 5.8.3.3).";
     public const string StatResolution = "The resolution of the source PCM the frames state (5.4.2, PCMR).";
     public const string StatExtensions = "How many frames hold each core extension: XCh, X96 or XXCH (6).";
     public const string StatStereoCoding = "How the core frames with two or more primary channels code their channels: with sum/difference channels (Tables 5-18 and 5-19; the arrangement AMODE 3 always, Table 5-4), with joint intensity coding (a JOINX above 0, 5.4.3), both, or neither.";

@@ -201,7 +201,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             {
                 _revisions.Add(facts.EncoderRevision);
                 _resolutions.Add(Tables.SourceResolution(facts.Pcmr));
-                if (facts.DialogNormalization is { } gain && !_dialnorms.Contains(gain))
+                if ((facts.Rev2DialogNormalization ?? facts.DialogNormalization) is { } gain && !_dialnorms.Contains(gain))
                 {
                     _dialnorms.Add(gain);
                 }

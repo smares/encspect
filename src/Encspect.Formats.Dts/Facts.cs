@@ -32,6 +32,9 @@ internal sealed class UnitFacts
     // The dialog normalization gain in dB, or null where VERNUM carries none.
     public int? DialogNormalization { get; set; }
 
+    // DIALNORM_rev2aux of a Rev2 auxiliary data chunk whose CRC-16 holds, which takes priority over DIALNORM (5.8.3.3); null where there is none.
+    public int? Rev2DialogNormalization { get; set; }
+
     // The primary audio coding header was read to its end.
     public bool HasAudioHeader { get; set; }
 

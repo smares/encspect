@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 237.
-- With a manifest: 237, of which without a description: 0.
+- Fixtures: 239.
+- With a manifest: 239, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -36,7 +36,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (230)
+## Origin not recorded (232)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -152,6 +152,12 @@ Back to the [index of the folders](../README.md).
 - [`core-rev2-aux.dts`](core-rev2-aux.dts): DTS; origin not recorded.
   - Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.
   - Alongside: [manifest](core-rev2-aux.expected.json), [report](core-rev2-aux.report.json).
+- [`core-rev2-aux-edges.dts`](core-rev2-aux-edges.dts): DTS; origin not recorded.
+  - Two core frames with a Rev2 auxiliary data chunk of 3 bytes, too short for broadcast metadata, and one whose dynamic range codes run past its size.
+  - Alongside: [manifest](core-rev2-aux-edges.expected.json), [report](core-rev2-aux-edges.report.json).
+- [`core-rev2-sync-in-audio.dts`](core-rev2-sync-in-audio.dts): DTS; origin not recorded.
+  - Two core frames, the second with the sync word of a Rev2 auxiliary data chunk and a size that fits inside its audio data: not a chunk.
+  - Alongside: [manifest](core-rev2-sync-in-audio.expected.json), [report](core-rev2-sync-in-audio.report.json).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).

@@ -9,8 +9,8 @@ internal sealed partial class UnitSyntax
 {
     private const uint Rev2AuxSync = 0x7004C070;
 
-    // The byte the chunk starts at: the last aligned sync word whose size (3 to 128 bytes) fits before dataEnd and whose CRC-16 holds, else the last that only fits; 0 where
-    // there is none.
+    // The byte the chunk starts at: the last aligned sync word whose size (3 to 128 bytes) fits before dataEnd and whose CRC-16 holds (the check 5.8.3.1 makes part of the
+    // detection), else the last that only fits where it lies after the subframes, read to their end, and so is a damaged chunk rather than audio data; 0 where there is none.
     private int FindRev2Aux(int headerEnd, int dataEnd)
     {
         int first = (((headerEnd + 7) / 8) + 3) & ~3;
@@ -43,7 +43,19 @@ internal sealed partial class UnitSyntax
             failing = failing == 0 ? at : failing;
         }
 
-        return failing;
+        return failing > 0 && IsAfterSubframes(failing, headerEnd, dataEnd) ? failing : 0;
+    }
+
+    // The walk the entropy pass makes later, run here only for a candidate that fails its CRC-16.
+    private bool IsAfterSubframes(int at, int headerEnd, int dataEnd)
+    {
+        if (Facts.Audio is not { } audio || _view.CoreArray() is not { } data)
+        {
+            return false;
+        }
+
+        SubframeWalk walk = new SubframeWalker().Walk(data, headerEnd, dataEnd, audio, default, CancellationToken.None);
+        return walk.EndBit > 0 && at * 8 >= walk.EndBit;
     }
 
     // 5.8.3.2 Table 5-33.
@@ -68,14 +80,13 @@ internal sealed partial class UnitSyntax
             int verdict = CrcVerdict(at + 4, size);
             _limit = crcBit;
             bool isValid = verdict == 1;
-            bool drc = false;
             try
             {
-                drc = ReadRev2Fields(header, size, isValid);
+                ReadRev2Fields(header, size, isValid);
             }
             catch (EndOfStreamException)
             {
-                ReportGroup(Issue.ReservedValue, "Rev2 Auxiliary Data Chunk", at * 8, end, $"the Rev2 auxiliary data chunk's fields run past its {size} bytes");
+                ReportGroup(Issue.Rev2Overrun, "Rev2 Auxiliary Data Chunk", at * 8, end, $"the Rev2 auxiliary data chunk's fields run past its {size} bytes");
                 if (isValid)
                 {
                     Facts.Rev2DrcLowest = SubframeWalk.NoRange;
@@ -105,8 +116,8 @@ internal sealed partial class UnitSyntax
         _pos = position;
     }
 
-    // The fields between the chunk's size and its CRC-16; returns whether the chunk states dynamic range values.
-    private bool ReadRev2Fields(CoreHeader header, int size, bool isValid)
+    // The fields between the chunk's size and its CRC-16.
+    private void ReadRev2Fields(CoreHeader header, int size, bool isValid)
     {
         if (Flag("HasEsMetadata", Explain.Rev2EsFlag, Topics.CoreExtensions))
         {
@@ -116,7 +127,7 @@ internal sealed partial class UnitSyntax
         // The broadcast flag is there only in a chunk of more than 4 bytes.
         if (size <= 4 || !Flag("HasBroadcastMetadata", Explain.Rev2Broadcast, Topics.DynamicRange))
         {
-            return false;
+            return;
         }
 
         bool drc = Flag("HasDynamicRange", Explain.Rev2DrcFlag, Topics.DynamicRange);
@@ -134,7 +145,7 @@ internal sealed partial class UnitSyntax
         _pos = Aligned(_pos);
         if (drc && version != 1)
         {
-            return true;
+            return;
         }
 
         if (drc)
@@ -154,9 +165,11 @@ internal sealed partial class UnitSyntax
 
         if (dialnorm)
         {
-            Num("Dialogue Normalization", 5, Explain.Rev2Dialnorm, v => NodeValue.Integer(-v, "dB"), Topics.DialogueNormalization);
+            int gain = -Num("Dialogue Normalization", 5, Explain.Rev2Dialnorm, v => NodeValue.Integer(-v, "dB"), Topics.DialogueNormalization);
+            if (isValid)
+            {
+                Facts.Rev2DialogNormalization = gain;
+            }
         }
-
-        return drc;
     }
 }

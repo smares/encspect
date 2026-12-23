@@ -11,6 +11,7 @@ Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull reques
 - **New to read:** `R128_TRACK_GAIN` and `R128_ALBUM_GAIN`, RVA2 and RVAD, the iTunNORM words, MP4's `ludt`, E-AC-3's EMDF payloads 1 and 4; the "DRC Gain" series for DTS's extension substream.
 - **Two weak spots:** no public source defines iTunNORM, so its gain is not stated in dB until a check confirms it ([decision 5](#decisions)); ISO/IEC 14496-12, which defines `ludt`, was not at hand ([what cannot be verified](#what-cannot-be-verified)).
 - **Six pull requests,** the DTS series on its own and free to go first.
+- **The core's Rev2 auxiliary data chunk** (ETSI TS 102 114 5.8.3) was added with pull request 1: its dynamic range values replace RANGE in the "DRC Gain" series, and its DIALNORM_rev2aux replaces DIALNORM in the "Dialogue Normalization" statistic ([dts.md](../formats/dts.md)).
 
 ## The record
 
