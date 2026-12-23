@@ -16,6 +16,7 @@ internal static class HostText
 internal static class Topics
 {
     public const string TagPlacement = "tag-placement";
+    public const string StatedGainAndLoudness = "stated-gain-and-loudness";
     public const string Measurements = "measurements";
     public const string CodingClass = "coding-class";
     public const string Spectrogram = "spectrogram";

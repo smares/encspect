@@ -135,6 +135,11 @@ internal static class Explain
     public const string BextTimeReference = "The time code of the first sample: the number of samples since midnight, a 64-bit number.";
     public const string BextVersion = "The version of the Broadcast Wave Format: 1 adds the UMID, 2 the loudness values.";
     public const string BextUmid = "The SMPTE Unique Material Identifier, 64 bytes; present from version 1, and a basic UMID takes the first 32.";
+    public const string StatedBextIntegrated = "The integrated loudness the bext chunk states, in LUFS (EBU Tech 3285, section 2.4). Written by the file's creator, not checked here.";
+    public const string StatedBextRange = "The loudness range the bext chunk states, in LU (EBU Tech 3285, section 2.4). Written by the file's creator, not checked here.";
+    public const string StatedBextTruePeak = "The maximum true peak level the bext chunk states, in dBTP (EBU Tech 3285, section 2.4). Written by the file's creator, not checked here.";
+    public const string StatedBextMomentary = "The maximum momentary loudness the bext chunk states, in LUFS (EBU Tech 3285, section 2.4). Written by the file's creator, not checked here.";
+    public const string StatedBextShortTerm = "The maximum short-term loudness the bext chunk states, in LUFS (EBU Tech 3285, section 2.4). Written by the file's creator, not checked here.";
     public const string BextLoudnessValue = "The integrated loudness of the file, in LUFS, stored times 100 (EBU Tech 3285, section 2.4); version 2 and later.";
     public const string BextLoudnessRange = "The loudness range of the file, in LU, stored times 100; version 2 and later.";
     public const string BextMaxTruePeak = "The maximum true peak level of the file, in dBTP, stored times 100; version 2 and later.";

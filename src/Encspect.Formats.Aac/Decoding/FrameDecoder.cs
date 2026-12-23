@@ -275,7 +275,17 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        if (_config.LdMps is { } mps)
+        {
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", mps.TreeConfig == LdMpsConfig.Tree212
+                ? "The stream holds low-delay MPEG Surround 2-1-2, which Encspect reads but does not apply yet: the mono core is decoded, and the measurements are of it."
+                : $"The stream holds low-delay MPEG Surround of tree configuration {mps.TreeConfig}, which Encspect does not apply: the mono core is decoded, and the measurements are of it.");
+        }
+
+        return [];
+    }
 
     public int Decode(in CodedFrame frame)
     {

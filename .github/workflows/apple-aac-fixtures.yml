@@ -5,6 +5,7 @@ name: AAC and ALAC fixtures from Apple's encoders
 # files with their source PCM and a record of the macOS version, the AudioToolbox and CoreAudio
 # versions, afconvert's help and the exact command lines. Run by hand (Actions, "AAC and ALAC
 # fixtures from Apple's encoders", Run workflow) or by pushing the branch fixtures/apple-aac.
+# AAC-ELD v2 is written by scripts/fixtures/macos/eld_encode.c through AudioConverter, which afconvert cannot steer.
 # Nothing is released and no build is uploaded: only the fixture files, for seven days.
 # scripts/fixtures/import_macos_aac_fixtures.py takes them into tests/fixtures/aac and
 # tests/fixtures/alac.

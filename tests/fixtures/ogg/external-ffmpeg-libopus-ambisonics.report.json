@@ -7392,6 +7392,25 @@
         "averageBitrate": 348.7692307692308,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              5
+            ]
+          }
+        ],
         "encoder": "FFmpeg (Lavc60.31.102 libopus)",
         "encoderConfidence": "Medium",
         "writer": "FFmpeg (Lavf60.16.100)",

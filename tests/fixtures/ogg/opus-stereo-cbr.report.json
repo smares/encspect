@@ -7417,6 +7417,25 @@
         "averageBitrate": 60.4,
         "isVbr": false,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": -1.50,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              6
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

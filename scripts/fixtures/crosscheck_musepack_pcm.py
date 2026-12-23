@@ -36,6 +36,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import musepack_tool  # noqa: E402
+import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "musepack"
@@ -161,7 +162,7 @@ def main(argv=None):
     parser.add_argument("--work", type=pathlib.Path, help="build libmpcdec in this folder")
     args = parser.parse_args(argv)
     files = args.files or sorted(FIXTURES.glob("*.mpc"))
-    work = args.work or pathlib.Path(tempfile.mkdtemp(prefix="musepack-"))
+    work = args.work or work_folder.temporary("musepack-")
     work.mkdir(parents=True, exist_ok=True)
     binaries = {8: musepack_tool.build_pcm(work / "r495"), 6: musepack_tool.build_pcm_126(work / "126")}
     binaries[7] = binaries[8]

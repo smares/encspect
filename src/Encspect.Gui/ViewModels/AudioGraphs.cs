@@ -556,20 +556,47 @@ public sealed class LoudnessGraph : AudioGraph
         string.Join(" · ", Figures.Where(f => isShort ? f.Figure is MeasurementFigure.IntegratedLoudness or MeasurementFigure.LoudnessRange : true).Select(f => $"{f.Name}: {f.Text}"));
 }
 
-// The measured figures as lines of text ("Spectral Cutoff: …", "Sample Peak: …"), each with its description; drawn by the window's list.
-public sealed class FiguresGraph : AudioGraph
+// What the file states about its gain and loudness, then the measured figures, as lines of text ("Track Gain: …", "Spectral Cutoff: …"), each with its description; drawn by the
+// window's list. The stated group shows before anything is measured.
+public sealed class FiguresGraph : Graph
 {
-    public FiguresGraph(StreamInfo stream, StreamMeasurements measurements)
-        : base("Figures", string.Empty, stream, measurements)
+    public FiguresGraph(StreamInfo stream, StreamMeasurements? measurements)
+        : base("Figures", string.Empty)
     {
-        Lines = MeasurementText.Lines(measurements, stream.Verification?.IsLossy == true);
+        ArgumentNullException.ThrowIfNull(stream);
+
+        var lines = new List<MeasurementLine>();
+        if (stream.StatedLevels.Count > 0)
+        {
+            lines.Add(new MeasurementLine(MeasurementFigure.Stated, "Stated", StatedText.Heading, StatedText.Description, StatedText.Topic));
+            lines.AddRange(StatedText.Lines(stream).Select(l => new MeasurementLine(MeasurementFigure.Stated, l.Name, l.Text, l.Description, l.Topic)));
+            if (StatedText.Omitted(stream) is { } omitted)
+            {
+                lines.Add(new MeasurementLine(MeasurementFigure.Stated, "Left Out", omitted, StatedText.Description, StatedText.Topic));
+            }
+        }
+
+        IsMeasured = measurements is not null;
+        if (measurements is not null)
+        {
+            lines.AddRange(MeasurementText.Lines(measurements, stream.Verification?.IsLossy == true));
+        }
+
+        Lines = lines;
     }
 
     public IReadOnlyList<MeasurementLine> Lines { get; }
 
-    public override string? Description => "The figures measured from the decoded audio: the spectral cutoff, the levels, the loudness and the true peak, each worded as the command line prints it.";
+    // Whether the list holds measured figures beside what the file states.
+    public bool IsMeasured { get; }
 
-    public override string? Topic => MeasurementText.MeasuredTopic;
+    public override string Heading => GraphHeadings.Audio;
+
+    public override string? Description => IsMeasured
+        ? "What the file states about its gain and loudness, and the figures measured from the decoded audio: the spectral cutoff, the levels, the loudness and the true peak, each worded as the command line prints it."
+        : "What the file states about its gain and loudness, worded as the command line prints it.";
+
+    public override string? Topic => IsMeasured ? MeasurementText.MeasuredTopic : StatedText.Topic;
 
     // The list is no chart: it has no points.
     public override int Count => 0;
@@ -605,8 +632,10 @@ public static class AudioPanels
         ArgumentNullException.ThrowIfNull(stream);
 
         var entries = new List<GraphChoice>();
-        if (stream.Measurements is not { } m || m.Status == MeasurementStatus.Failed)
+        StreamMeasurements? figures = stream.Measurements is { Status: not MeasurementStatus.Failed } measured ? measured : null;
+        if (figures is not { } m)
         {
+            AddFigures(null);
             return entries;
         }
 
@@ -655,13 +684,19 @@ public static class AudioPanels
             entries.Add(new GraphChoice(LoudnessTitle, GraphHeadings.Audio, graph.Description, [new GraphFormChoice(GraphForm.Audio, LoudnessTitle, graph.Description!, graph)]));
         }
 
-        if (m.Spectrum is not null || m.Levels is not null || m.Loudness is not null || m.TruePeak is not null)
+        AddFigures(m.Spectrum is not null || m.Levels is not null || m.Loudness is not null || m.TruePeak is not null ? m : null);
+        return entries;
+
+        void AddFigures(StreamMeasurements? shown)
         {
-            Graph graph = new FiguresGraph(stream, m);
+            if (shown is null && stream.StatedLevels.Count == 0)
+            {
+                return;
+            }
+
+            Graph graph = new FiguresGraph(stream, shown);
             entries.Add(new GraphChoice(FiguresTitle, GraphHeadings.Audio, graph.Description, [new GraphFormChoice(GraphForm.Audio, FiguresTitle, graph.Description!, graph)]));
         }
-
-        return entries;
     }
 
     // The line under the heading "Audio" for a stream, or null where the panels say it all (an audio stream measured completely).
@@ -684,7 +719,7 @@ public static class AudioPanels
                 // A coding without a decoder, or a stream its container does not hand to the codec's parser: the text claims neither.
                 null or DecodeStatus.NoDecoder => new AudioCaption(NotDecodedHere(stream.Codec), false),
                 DecodeStatus.NotPossible => new AudioCaption(Cannot("the stream cannot be decoded"), false),
-                DecodeStatus.Failed => new AudioCaption("Decoding failed, so the audio has no figures.", false),
+                DecodeStatus.Failed => new AudioCaption("Decoding failed, so the audio has no measured figures.", false),
                 DecodeStatus.Stopped => new AudioCaption("Decoding stopped before any audio was measured.", false),
                 _ => new AudioCaption("The audio was decoded, but not measured.", false),
             };
@@ -697,7 +732,7 @@ public static class AudioPanels
             MeasurementStatus.Complete when m.Samples == 0 && m.WithheldSamples > 0 => new AudioCaption($"No audio was measured: {MeasurementText.WithheldText(m)}.", false),
             MeasurementStatus.Complete => m.Reason is { Length: > 0 } note ? new AudioCaption($"{char.ToUpperInvariant(note[0])}{note[1..].TrimEnd('.')}.", false) : null,
             MeasurementStatus.NotPossible => new AudioCaption(Cannot(m.Reason ?? "the stream cannot be measured"), false),
-            MeasurementStatus.Failed => new AudioCaption("The measuring failed, so the audio has no figures.", false),
+            MeasurementStatus.Failed => new AudioCaption("The measuring failed, so the audio has no measured figures.", false),
             MeasurementStatus.FormatChanged => new AudioCaption("Measuring stopped where the format of the decoded blocks changed; the figures cover what came before.", false),
             MeasurementStatus.Incomplete => new AudioCaption($"{(m.Reason is { Length: > 0 } why ? char.ToUpperInvariant(why[0]) + why[1..] : "Frames were not decoded")}; the figures cover what the decoder delivered.", false),
             _ => new AudioCaption(StoppedText(m), false),

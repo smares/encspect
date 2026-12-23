@@ -1564,6 +1564,24 @@
         "duration": 0.192,
         "averageBitrate": 32,
         "isVbr": false,
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -27.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              10
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

@@ -219,11 +219,7 @@ internal sealed class VoiceNodes
                 Unread(at, start);
             }
 
-            if (packet.Tail == VoiceTail.Refused)
-            {
-                Unread(start, end);
-            }
-            else if (packet.TailSuperframe < 0)
+            if (packet.TailSuperframe < 0)
             {
                 Part("Unfinished Superframe", start, end, NodeValue.Integer(packet.TailLength, "bits"), VoiceExplain.UnfinishedSuperframe, Topics.WmaVoiceSuperframes);
             }

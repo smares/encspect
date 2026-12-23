@@ -83,12 +83,12 @@ internal static class VoiceExplain
     public const string SuperframesInPacket = "How many superframes begin in the packet: the sum of the 6-bit values of the header, where a value of 63 means that another follows. The last one continues into the next packet.";
     public const string SpilloverBits = "How many bits after the header finish the superframe that the packet before ended in.";
     public const string SuperframeEnd = "The spillover bits that the superframe from the packet before used to its end.";
-    public const string Padding = "Bits that a superframe did not use. A decoder ignores them and goes on at the position the next packet's header states.";
+    public const string Padding = "Bits that a superframe did not use. The analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.";
     public const string SkippedSpillover = "Spillover bits for which no start is left, the start in the packet before having been lost or never cached. A decoder skips them.";
     public const string SuperframeData = "A superframe read in this packet, with its three frames.";
     public const string SuperframeStart = "The bits of this packet that begin the superframe it ends in; the next packet's spillover finishes it.";
     public const string UnfinishedSuperframe = "The bits of this packet that begin a superframe that was never finished: no packet followed to finish it, or the superframe failed.";
-    public const string UnreadBits = "Bits of the packet that the walk did not read: bits a late resync skipped, bits after a failure or after the superframes the header counted, or bits the decoder's cache refused.";
+    public const string UnreadBits = "Bits of the packet that the walk did not read: bits a late resync skipped, bits after a failure or after the superframes the header counted, or spillover bits the packet does not hold whole.";
 
     public const string Superframes = "The superframes the analysis read, each of three frames and 480 samples or fewer.";
     public const string Superframe = "480 samples of speech in three frames of 160. A superframe states no size: it ends where its last frame and its additional data end.";
@@ -110,7 +110,7 @@ internal static class VoiceExplain
     public const string FlagPostfilter = "Whether the decoder's postfilter is on. It shapes the audio only.";
     public const string FlagUnread = "A bit of the flags that FFmpeg's decoder does not read.";
     public const string FlagDenoiseStrength = "The strength of the decoder's denoise filter, 0 to 11. FFmpeg's decoder refuses 12 to 15.";
-    public const string FlagDenoiseTilt = "Whether the decoder's denoise filter corrects the tilt of the spectrum. It shapes the audio only.";
+    public const string FlagDenoiseTilt = "A flag asking the denoise filter to correct the tilt of the spectrum. It shapes the audio only. Microsoft's decoder ignores it, and so does this analysis; FFmpeg's decoder applies it.";
     public const string FlagDcLevel = "The DC level that the decoder's denoise filter uses. It shapes the audio only.";
     public const string FlagLspCount = "How many line spectral pairs describe each frame: 16 where the bit is set, else 10. It sets the width of the LSP fields.";
     public const string FlagLspQuantizerMode = "Which set of quantizer tables the LSP values use. It does not change any width.";

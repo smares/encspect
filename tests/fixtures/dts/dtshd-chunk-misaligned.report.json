@@ -9347,6 +9347,25 @@
         "duration": 0.042666666666666665,
         "averageBitrate": 552,
         "isVbr": true,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "DIALNORM",
+            "carrier": "DTS core",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              2,
+              1,
+              0,
+              19
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

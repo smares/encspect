@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, \"16 kbps, 22 kHz, mono (A/V) CBR\", from the tones signal.",
+ "format": "ASF",
+ "encoder": "the Windows Media Format SDK writer (wmvcore.dll)",
+ "encoder_path": "wmf-sdk",
+ "mode": "cbr",
+ "sha256": "5d031537ab81b44b5d3dc03591ef86154f21186b3b4aacd4a0888f2413d7c783",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmav2",
+  "channels": 1,
+  "rate": 22050,
+  "block_align": null,
+  "bit_rate": 16024,
+  "extradata_size": 10,
+  "packets": 13,
+  "packet_sizes": [
+   651
+  ],
+  "decoded_samples": 66560,
+  "file_bytes": 13855
+ }
+}

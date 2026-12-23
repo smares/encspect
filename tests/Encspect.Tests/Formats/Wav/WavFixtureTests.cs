@@ -169,6 +169,19 @@ public class WavFixtureTests
         Assert.Equal(0, Field(name, "RIFF/Broadcast Extension Chunk/Version").Value?.AsInteger());
     }
 
+    // Versions 0 and 1 reserve the room of the loudness values, which has a fixed size whatever its bytes hold.
+    [Theory]
+    [InlineData("wav/built-bext-v0-reserved-not-zero.wav")]
+    [InlineData("wav/built-bext-v1-loudness-area-not-zero.wav")]
+    public void TheReservedBytesOfAnOldVersionAreSkippedByTheirSize(string name)
+    {
+        const string path = "RIFF/Broadcast Extension Chunk";
+        long start = Field(name, $"{path}/Integrated Loudness").Offset;
+        Assert.Equal(start + 2, Field(name, $"{path}/Loudness Range").Offset);
+        Assert.Equal(start + 8, Field(name, $"{path}/Maximum Short-Term Loudness").Offset);
+        Assert.Equal(start + 10, Field(name, $"{path}/Reserved").Offset);
+    }
+
     [Fact]
     public void InfoTextIsShownAndTheSoftwareNamesTheWriter()
     {

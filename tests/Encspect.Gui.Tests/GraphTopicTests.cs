@@ -61,7 +61,7 @@ public class GraphTopicTests
     public void A_numeric_series_and_the_coding_summary_have_no_link()
     {
         DetailWindow window = AudioPanelTests.Open(Fixtures.Mpeg(Mpeg), decode: false);
-        GraphChoice[] numeric = [.. window.Model.Graphs.Choices.Where(c => c.Forms.All(f => f.Graph is not CategoryGraph and not CodingSummaryGraph))];
+        GraphChoice[] numeric = [.. window.Model.Graphs.Choices.Where(c => c.Forms.All(f => f.Graph is not CategoryGraph and not CodingSummaryGraph and not FiguresGraph))];
         Assert.NotEmpty(numeric);
         foreach (GraphChoice choice in numeric)
         {

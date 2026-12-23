@@ -100,4 +100,23 @@ public class OpusModeSwitchTests
     // The statistics stand near the top of the tree, so the packets are not walked.
     private static Node? Find(Node node, string name, int depth = 0) =>
         node.Name == name ? node : depth == 4 ? null : node.Children.Select(c => Find(c, name, depth + 1)).FirstOrDefault(found => found is not null);
+
+    // Every subframe's lag as a local build of libopus 1.5.2 prints it from silk_decode_pitch (decode_pitch.c; docs/development.md has the repeatable check): this file changes its SILK rate, its first 60 subframes at 12 kHz and the other 164 at
+    // 16 kHz, and each lag is shown at 48 kHz: times 4, then times 3.
+    [Fact]
+    public void ThePitchIsTheLagOfEachSilkSubframeAt48kHz()
+    {
+        Report report = Fixtures.AnalyzeMpeg("ogg/external-libopus-mono-silk-60ms-fec.opus");
+        StreamInfo stream = report.Streams.Single();
+        Series pitch = stream.Series.Single(s => s.Name == "Pitch");
+        double[] values = pitch.Values.ToArray();
+
+        Assert.Equal(224, values.Length);
+        Assert.Equal((38 * 60 * 4) + ((10635 - (38 * 60)) * 3), values.Sum());
+        Assert.All(values[..60], v => Assert.Equal(38 * 4, v));
+        Assert.Equal(51 * 3, values[60]);
+        Assert.Equal("samples", pitch.Unit);
+        Assert.Equal("138 samples", Find(report.Root, "Shortest Pitch")?.Value?.ToString());
+        Assert.Equal("156 samples", Find(report.Root, "Longest Pitch")?.Value?.ToString());
+    }
 }

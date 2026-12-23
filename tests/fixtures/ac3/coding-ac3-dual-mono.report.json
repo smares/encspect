@@ -114,6 +114,13 @@
                   "length": 1536
                 },
                 {
+                  "name": "Dialogue Normalization 2",
+                  "value": -27,
+                  "unit": "dB",
+                  "offset": 0,
+                  "length": 1536
+                },
+                {
                   "name": "Bit Stream Mode",
                   "value": "0 (main audio service: complete main)",
                   "offset": 0,
@@ -2661,6 +2668,40 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -27.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              11
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -27.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm2",
+            "carrier": "AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              12
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

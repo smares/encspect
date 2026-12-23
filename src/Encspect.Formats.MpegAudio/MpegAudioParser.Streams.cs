@@ -142,13 +142,18 @@ public sealed partial class MpegAudioParser
         (List<Series> series, List<CategorySeries> categories) = Series(state, start, end, audio, regions, hasTwoChannels, hasJointStereo);
         long vbrxStored = 0;
         long vbrxFailed = 0;
+        var stated = new StatedLevelList();
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
-            if (frames[i].IsVbrHeader && ReadVbrHeader(state.Build, frames[i]) is { IsVbrxReadable: true } vbrx)
+            if (frames[i].IsVbrHeader && ReadVbrHeader(state.Build, frames[i]) is { } vbr)
             {
-                vbrxStored++;
-                vbrxFailed += vbrx.IsTagCrcValid ? 0 : 1;
+                vbr.AddStatedLevels(frames[i].Offset, stated);
+                if (vbr.IsVbrxReadable)
+                {
+                    vbrxStored++;
+                    vbrxFailed += vbr.IsTagCrcValid ? 0 : 1;
+                }
             }
         }
 
@@ -179,6 +184,8 @@ public sealed partial class MpegAudioParser
             WriterConfidence = writerConfidence,
             Series = series,
             CategorySeries = categories,
+            StatedLevels = stated.Items,
+            StatedLevelsOmitted = stated.Omitted,
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
                 ? session.Finish(Checksums(pro, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed))
                 : null,

@@ -777,8 +777,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(kept < frames * 200L, $"The report keeps {kept / frames} bytes per frame.");
         Assert.True(peak < frames * 260L, $"The live heap grew by {peak / frames} bytes per frame.");
 
-        // The coding series of the subframes (docs/design/coding-graphs.md, "Memory budget"): about 48 bytes for a stereo frame at most, recorded while reading,
-        // with the numeric series' values and the codes and count bytes of the category series.
+        // The coding series of the subframes (docs/design/coding-graphs.md, "Memory budget"): at most 64 bytes for a stereo frame. Here, without the compression ratio and the escaped
+        // partitions, the values recorded while reading and the codes and count bytes of the category series stay within 48.
         StreamInfo stream = Assert.Single(report.Streams);
         long index = stream.CategorySeries.Count * 4L * ((frames / 1024) + 1);
         long categories = stream.CategorySeries.Sum(c => c.StorageBytes);
@@ -791,7 +791,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
     // Frames of two linear predictor subframes, which have every series of the subframes: the codes and count bytes of five category series (at most 15
     // bytes), and the numeric series of the order and the precision, whose values take 8 bytes each and whose x values are the bitrate series' where every frame has
-    // a predictor, and the compression ratio, which takes 8 bytes more with the bitrate series' x values, so that the series keep 39 bytes for a stereo frame, within the design's 48 (docs/design/coding-graphs.md, "Memory budget").
+    // a predictor, and the compression ratio and the share of escaped partitions, which take 8 bytes each with the bitrate series' x values (every frame has a residual), so that
+    // the series keep 45 bytes for a stereo frame (measured), within the design's 64, whose worst case is a stream that needs own x values (docs/design/coding-graphs.md, "Memory budget").
     [Fact]
     public void ManyFlacFramesOfLinearPredictorsKeepTheirCodingSeriesWithinTheBudget()
     {
@@ -821,9 +822,10 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         arrays.Remove(shared.Array!);
         long numeric = arrays.Values.Sum();
         Assert.Contains(stream.Series, s => s.Name == "Highest Predictor Order");
+        Assert.Contains(stream.Series, s => s.Name == "Escaped Partitions");
         Assert.Contains(stream.CategorySeries, c => c.Name == "Partition Orders");
         Output.WriteLine($"{categories / frames} bytes of category series and {numeric / frames} of numeric series per frame");
-        Assert.True(categories + numeric <= (frames * 39L) + index, $"The coding series keep {(categories + numeric) / (double)frames} bytes per frame.");
+        Assert.True(categories + numeric <= (frames * 47L) + index, $"The coding series keep {(categories + numeric) / (double)frames} bytes per frame.");
         CheckCompressionRatio(report.Streams.Single(s => s.Series.Any(x => x.Name == "Bitrate")));
         GC.KeepAlive(report);
     }
@@ -2356,6 +2358,32 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         long toc = stream.CategorySeries.Where(c => c.Name is "Modes" or "Frame Sizes" or "Channel Coding").Sum(c => c.StorageBytes);
         Assert.Equal(3, stream.CategorySeries.Count(c => c.Name is "Modes" or "Frame Sizes" or "Channel Coding"));
         Assert.True(toc <= packets * 3L, $"The TOC series keep {toc / (double)packets} bytes per packet.");
+        GC.KeepAlive(report);
+    }
+
+    // A voiced SILK packet keeps the lags of its subframes besides: four points of 16 bytes in the "Pitch" series of a 20 ms mono packet (a narrowband packet of
+    // external-libopus-mono-silk-nb-20ms-pitched, repeated; each packet starts its lags anew, so every copy is voiced): 128 bytes a packet in all on linux-x64, and a peak of 160
+    // (measured 2026-12-23).
+    [Fact]
+    public void ManyVoicedOpusPacketsStayCompact()
+    {
+        const int packets = 100_000;
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var builder = new OggBuilder()
+            .Page(6, 0, 2, head)
+            .Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]);
+        byte[] packet = [0x08, 0xA2, 0x76, 0xA7, 0x2B, 0x17, 0xB1, 0x95, 0x31, 0xE1, 0x15, 0x84, 0xFB, 0x66, 0x05, 0x37, 0xEC, 0xF2, 0xFB, 0x7F, 0x20];
+        for (int done = 0; done < packets; done += 200)
+        {
+            builder.Page(6, (done + 200) * 960L, done + 200 == packets ? (byte)4 : (byte)0, [.. Enumerable.Repeat(packet, 200)]);
+        }
+
+        (Report report, long kept, long peak) = Measure("opus-voiced.opus", builder.Bytes);
+
+        Assert.Equal(packets * 4, report.Streams.Single().Series.Single(s => s.Name == "Pitch").Values.Length);
+        Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet");
+        Assert.True(kept < packets * 160L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(peak < packets * 210L, $"The live heap grew by {peak / packets} bytes per packet.");
         GC.KeepAlive(report);
     }
 

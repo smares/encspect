@@ -3974,6 +3974,25 @@
         "averageBitrate": 64.84615384615384,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              6
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",
@@ -4478,6 +4497,25 @@
         "averageBitrate": 19.133333333333333,
         "isVbr": true,
         "playbackGroup": 2,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              1,
+              8,
+              6
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

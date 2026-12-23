@@ -112,6 +112,7 @@ internal static class Explain
     public const string SyncCode = "The 15-bit sync code 0b111111111111100 that starts every frame (RFC 9639, section 9.1); the blocking strategy bit follows it.";
     public const string ReservedBit = "A bit the specification reserves; it is 0.";
     public const string StrategyFixed = "The stream uses one block size, so the header counts frames (RFC 9639, section 9.1).";
+    public const string StrategyUnmarked = "The bit says one block size, but this stream's blocks differ and its headers count samples, as written before July 2007, when there was no bit for it (RFC 9639, Appendix B.1).";
     public const string StrategyVariable = "The stream uses blocks of different sizes, so the header counts samples (RFC 9639, section 9.1).";
     public const string BlockSize192 = "The number of samples in each channel of the frame: 192, which the code 1 names.";
     public const string BlockSizeLong = "The number of samples in each channel of the frame: 576 times a power of two, which the codes 2 to 5 name.";
@@ -198,6 +199,7 @@ internal static class Explain
     public const string StatPartitionOrders = "How many residuals use each partition order.";
     public const string StatPartitionOrder = "The residuals that use this partition order.";
     public const string StatRice2 = "The residuals coded with 5-bit Rice parameters instead of 4-bit ones.";
+    public const string EscapedPartitionsSeries = "The share of each frame's residual partitions, over its subframes, that are stored with a fixed width instead of Rice coded (RFC 9639, section 9.2.7), in percent; a frame without a residual, only constant and verbatim subframes, has none.";
     public const string EscapedPartitionsStat = "The partitions that are stored with a fixed width instead of Rice coded, over all the residuals.";
     public const string StatHeaderChecksums = "The frames whose header CRC-8 equals the one computed over the header.";
     public const string StatHeaderChecksumsFailed = "The frames whose header CRC-8 differs from the one computed.";
@@ -261,9 +263,9 @@ internal static class Explain
     ];
 
     public const string Encoder = "The encoder that wrote the stream, as far as the Vorbis comment names it, with the evidence and the confidence in it.";
-    public const string Confidence = "How sure the analyzer is: high where the vendor string has the form libFLAC writes, medium where only an ENCODER comment names ffmpeg's encoder or the vendor string is in libFLAC's form but of no release the analyzer knows.";
+    public const string Confidence = "How sure the analyzer is: high where the vendor string has the form libFLAC, flaco, Flake, FlacGPU, CUETools or FLACCL writes, medium where only an ENCODER comment names ffmpeg's encoder or the vendor string is in libFLAC's form but of no release the analyzer knows.";
     public const string Evidence = "Something in the file that points to the encoder.";
-    public const string CompressionLevel = "Every compression level of the named encoder (libFLAC or FFmpeg, as the value says) whose settings the frames fit: the block size, the highest linear predictor order, the highest partition order and whether the channels are decorrelated. The frames do not store the level, so levels that set the same figures are named together.";
+    public const string CompressionLevel = "Every compression level of the named encoder (libFLAC, flaco or FFmpeg, as the value says) whose settings the frames fit: the block size, the highest linear predictor order, the highest partition order and whether the channels are decorrelated. The frames do not store the level, so levels that set the same figures are named together.";
     public const string LevelConfidence = "How sure the analyzer is: medium where the frames reach the highest linear predictor order and partition order of the lowest level they fit, or where the frames exceed the limits of every level but one group that sets the same limits; low where they only fit, which says nothing against the levels above the lowest. Never above the confidence in the encoder.";
     public const string LevelEvidence = "A figure of the frames, or a setting of the levels named, that the claim rests on.";
     public const string StatCompressionLevel = "The compression levels of the encoder whose settings the frames fit, as the Compression Level node states with its evidence.";

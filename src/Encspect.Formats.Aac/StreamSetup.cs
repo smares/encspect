@@ -44,6 +44,8 @@ internal sealed class StreamSetup
         LowDelaySbrHeaders = config.LowDelaySbrHeaders;
         HasLowDelaySbrCrc = config.HasLowDelaySbrCrc;
         LowDelaySbrTimeSlots = HasLowDelaySbr ? config.CoreFrameLength / 32 : 0;
+        LdMps = config.ObjectType == 39 ? config.LdMps : null;
+        HasReadableLdMps = LdMps is { CanReadFrames: true } && config.ChannelConfiguration == 1;
         SbrSampleRate = 2 * config.CoreSampleRate;
         IsSbrSignaled = config.Sbr == true;
         if (config.IsUsac && UsacSetup.CanRead(config))
@@ -138,6 +140,11 @@ internal sealed class StreamSetup
     public bool HasScalefactorResilience { get; }
 
     public bool HasSpectralResilience { get; }
+
+    // Low-delay MPEG Surround of ER AAC ELD: its configuration, and whether its frames can be read (a 2-1-2 tree over a mono core).
+    public LdMpsConfig? LdMps { get; }
+
+    public bool HasReadableLdMps { get; }
 
     public int[] ErElements { get; }
 

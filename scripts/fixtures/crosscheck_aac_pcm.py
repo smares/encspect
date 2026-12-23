@@ -60,6 +60,8 @@ def band_edges(rate):
 
 # The files that code noise substitution (each decoder draws its own noise, so the samples cannot match): compared by the energy of each band over windows of frames.
 NOISE = {
+    "windows-lc-adts-vbr-st44.aac": "codes noise substitution",
+    "windows-lc-m4a-vbr-st44.m4a": "codes noise substitution",
     "faac-1.31.1-adts.aac": "codes noise substitution",
     "faac-1.31.1.m4a": "codes noise substitution",
     "faac-1.40-adts.aac": "codes noise substitution",
@@ -316,6 +318,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    "windows-hev2-adts-sinkwriter-st44.aac": "the headers state the output rate, so libxaac reads the blocks with the wrong tables (aac.header-rate-not-core)",
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
@@ -336,6 +339,7 @@ LIBXAAC_NOTHING = {
 # in what the specification leaves to the decoder and the hand-built files exercise.
 
 DIFFERENCES = {
+    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses 27 of its 32 blocks and reads the other five with the wrong tables (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
@@ -417,7 +421,8 @@ def default_files():
     # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
     # with "lc-960-" and "ltp-960".
     mp4 = [p for pattern in ("er-*", "eld*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
-    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
+    # ELD v2: the analyzer writes the mono core and the references apply low-delay MPEG Surround; they are compared when the decoder applies it (docs/design/eld-mps.md).
+    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS and not p.name.startswith(("xaac-eld-v2-", "apple-aacg-"))] + mp4)
 
 
 # Channel configuration 7 has two front pairs; FFmpeg takes such a stream for a wrongly labeled 7.1 with side speakers and reorders its channels unless told to follow the specification.

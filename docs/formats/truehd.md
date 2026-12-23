@@ -153,6 +153,8 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Not covered
 
+- **Dialogue normalization:** the value FFmpeg's encoder writes into the channel meaning is shown with the raw 64 bits and is not in the stream's Stated block ([stated gain](../design/stated-gain.md)).
+
 - The coding of presentations of more than two channels: no category describes how a matrix over more channels combines them, and no committed file has such matrices (FFmpeg's encoder writes none; the real 5.1 file `TrueHD.raw` has them, and is not committed). A committed file whose larger presentation carries matrices, or a user's request, would bring it back (the plan's "Not planned").
 - A protected Dolby TrueHD track in MP4 is named by its sample entry and not analyzed. Matroska routes `A_TRUEHD` and `A_MLP` to the codec parser (`truehd` and `mlp`), which reads the packets, one access unit each; a track whose frames are zlib-compressed or header-stripped is not routed (`matroska.track-encoding-not-read`).
 - A per-unit check for the fourth (Atmos) substream, which is neither compared nor counted, and for a substream without check data: their units are never withheld.

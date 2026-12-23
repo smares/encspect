@@ -285,11 +285,13 @@ internal static class Chunks
         // Version 1 reserves 190 bytes, the room of the loudness values and the 180 below, and version 0 the 254 that include the UMID (Tech 3285
         // section 1.1); the finding points to the first of them that is not zero.
         Node? used = version < 1 && umid.Any(x => x != 0) ? umidNode : null;
-        used ??= Loudness(f, "Integrated Loudness", Explain.BextLoudnessValue, "LUFS", false, version);
-        used ??= Loudness(f, "Loudness Range", Explain.BextLoudnessRange, "LU", true, version);
-        used ??= Loudness(f, "Maximum True Peak Level", Explain.BextMaxTruePeak, "dBTP", false, version);
-        used ??= Loudness(f, "Maximum Momentary Loudness", Explain.BextMaxMomentary, "LUFS", false, version);
-        used ??= Loudness(f, "Maximum Short-Term Loudness", Explain.BextMaxShortTerm, "LUFS", false, version);
+        // Every value is read whatever the earlier ones hold: the fields are at fixed places.
+        Node? loudness = Loudness(s, f, "Integrated Loudness", Explain.BextLoudnessValue, "LUFS", false, version);
+        Node? range = Loudness(s, f, "Loudness Range", Explain.BextLoudnessRange, "LU", true, version);
+        Node? truePeak = Loudness(s, f, "Maximum True Peak Level", Explain.BextMaxTruePeak, "dBTP", false, version);
+        Node? momentary = Loudness(s, f, "Maximum Momentary Loudness", Explain.BextMaxMomentary, "LUFS", false, version);
+        Node? shortTerm = Loudness(s, f, "Maximum Short-Term Loudness", Explain.BextMaxShortTerm, "LUFS", false, version);
+        used ??= loudness ?? range ?? truePeak ?? momentary ?? shortTerm;
         long reservedAt = f.Position;
         byte[] reserved = f.Reader.ReadBytes(180);
         Node reservedNode = f.Node.Add("Reserved", reservedAt, 180, NodeValue.Integer(180, "bytes"), Explain.BextReserved, Topics.Bext);
@@ -316,13 +318,35 @@ internal static class Chunks
         chunk.Value = description.Length == 0 ? NodeValue.Integer(length, "bytes", "byte") : description;
     }
 
+    // Gives every audio stream of the file the bext chunks' loudness values. With several audio streams they are the file's, not one stream's, and the host lists them after each
+    // stream's own; with one they are that stream's, in file order with its own.
+    public static void AttachStatedLevels(State s)
+    {
+        if (s.Stated.Items.Count == 0)
+        {
+            return;
+        }
+
+        List<StreamInfo> audio = [.. s.Context.Streams.Where(x => x.Kind == StreamKind.Audio)];
+        IReadOnlyList<StatedLevel> levels = audio.Count > 1 ? [.. s.Stated.Items.Select(l => l with { IsFileLevel = true })] : s.Stated.Items;
+        foreach (StreamInfo stream in audio)
+        {
+            s.Context.UpdateStream(stream, stream with
+            {
+                StatedLevels = [.. stream.StatedLevels, .. levels],
+                StatedLevelsOmitted = stream.StatedLevelsOmitted + s.Stated.Omitted,
+            });
+        }
+    }
+
     // A loudness field of the bext chunk (EBU Tech 3285 section 2.4): the value times 100 in a 16-bit integer, 0x7FFF where unused, and
     // ignored when outside the valid range. Returns the node when the bytes are reserved in this version (before version 2) and not zero.
-    private static Node? Loudness(Fields f, string name, string description, string unit, bool isRange, int version)
+    private static Node? Loudness(State s, Fields f, string name, string description, string unit, bool isRange, int version)
     {
         long at = f.Position;
         short raw = unchecked((short)f.ReadWord());
         NodeValue value;
+        bool isOutOfRange = false;
         if (version < 2)
         {
             value = raw == 0 ? NodeValue.Text("not set") : NodeValue.Integer(raw);
@@ -334,6 +358,7 @@ internal static class Chunks
         else if (isRange ? raw is < 0 or > 9999 : raw is < -9999 or > 9999)
         {
             value = NodeValue.Text($"{raw} (out of range, ignored)");
+            isOutOfRange = true;
         }
         else
         {
@@ -341,6 +366,26 @@ internal static class Chunks
         }
 
         Node field = f.Node.Add(name, at, 2, value, description, Topics.Bext);
+        if (isOutOfRange)
+        {
+            int stated = raw;
+            s.Findings.Add(Severity.Warning, "wav.bext-loudness-out-of-range", field, count => count == 1
+                ? $"The {name} of the bext chunk is {stated}, outside its valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), so it is ignored."
+                : $"{count} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {stated}; they are ignored.");
+        }
+        else if (version >= 2 && raw != 0x7FFF)
+        {
+            (StatedQuantity quantity, string text) = name switch
+            {
+                "Integrated Loudness" => (StatedQuantity.IntegratedLoudness, Explain.StatedBextIntegrated),
+                "Loudness Range" => (StatedQuantity.LoudnessRange, Explain.StatedBextRange),
+                "Maximum True Peak Level" => (StatedQuantity.TruePeak, Explain.StatedBextTruePeak),
+                "Maximum Momentary Loudness" => (StatedQuantity.MaximumMomentaryLoudness, Explain.StatedBextMomentary),
+                _ => (StatedQuantity.MaximumShortTermLoudness, Explain.StatedBextShortTerm),
+            };
+            s.Stated.Add(StatedLevel.Single(quantity, raw, unit, null, null, name, "bext", field, text));
+        }
+
         return version < 2 && raw != 0 ? field : null;
     }
 

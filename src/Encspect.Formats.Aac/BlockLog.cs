@@ -119,7 +119,7 @@ internal sealed class BlockLog
         }
 
         return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
-            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false), reason is null, config.Channels ?? 1);
+            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null), reason is null, config.Channels ?? 1);
     }
 
     // The delay SBR adds to the decoded output against the core's, in samples per channel at the output rate, and what the figure says (the "SBR Delay" node); null for a stream
@@ -346,8 +346,9 @@ internal sealed class BlockLog
     // The findings of what the stream's blocks hold as a whole: SBR and PS that the configuration
     // does not signal, or signals absent. node is the configuration's node, or the stream's; where
     // names the configuration ("The AudioSpecificConfig", "ADTS"). Implicit SBR and PS rest on the
-    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload.
-    public void ReportSignaling(AacConfig config, Node node, string where)
+    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload. isRateContradicted leaves out what would name the rate or explain the codec from blocks read
+    // at a rate they contradict.
+    public void ReportSignaling(AacConfig config, Node node, string where, bool isRateContradicted = false)
     {
         CodingTally tally = Tally;
         if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
@@ -355,6 +356,15 @@ internal sealed class BlockLog
             string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "neither dynamic_range_info nor a compression_value") : "a compression_value";
             findings.AddNow(Severity.Warning, "aac.ancillary-presentation-mode-incomplete",
                 $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, where ETSI TS 101 154 C.5.4 asks for both with it; a value sent once stays in force until it is sent again (C.5.2.8).", modeOne);
+        }
+
+        if (config.ObjectType == 39 && config.LdMps is null && tally.LdMpsPayloadBlocks > 0)
+        {
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{tally.LdMpsPayloadBlocks} of {tally.Blocks} raw data blocks carry low-delay MPEG Surround data, but {where} holds no LDSpatialSpecificConfig to read it with.", node);
+        }
+        else if (config.ObjectType == 39 && config.LdMps is not null && tally.LdMpsPayloadBlocks == 0 && tally.Blocks > tally.DamagedBlocks)
+        {
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{where} configures low-delay MPEG Surround, but none of the {tally.Blocks} raw data blocks carries its data.", node);
         }
 
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))
@@ -396,6 +406,12 @@ internal sealed class BlockLog
         {
             findings.AddNow(Severity.Warning, "aac.ps-signaled-absent",
                 $"{where} signals PS absent, but {tally.PsBlocks} of {tally.Blocks} raw data blocks carry the parametric stereo extension; ffmpeg's decoder warns and ignores it, as the report does.", node);
+        }
+
+        // Where the header's rate contradicts the blocks (aac.header-rate-not-core) the figures these rest on are not the audio's.
+        if (isRateContradicted)
+        {
+            return;
         }
 
         string units = $"{tally.SbrEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks";

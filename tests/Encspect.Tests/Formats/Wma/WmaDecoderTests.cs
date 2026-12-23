@@ -183,6 +183,38 @@ public class WmaDecoderTests
         return sink.Values;
     }
 
+    // Two rules of Microsoft's decoder (docs/development.md, "Where our samples differ from Microsoft's", rules 4 and 5): one sample of each that differs by more than 4 x 10^-4 without
+    // the rule, where the output here is within 10^-6 of Microsoft's. The position is in the stream's samples.
+    [Theory]
+    [InlineData("asf/external-windows-wma92-cbr-mono-22k-20-clicks.wma", 2048 + 3458, 0, 0.021455126f)]
+    [InlineData("asf/external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma", 2048 + 29860, 1, -0.084108338f)]
+    public void ASampleThatMicrosoftsRuleDecidesIsMicrosofts(string name, long position, int channel, float expected)
+    {
+        var sink = new SampleSink(position, channel);
+        using FileStream file = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+
+        Analyzer.CreateDefault().Analyze("probe.wma", file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.InRange(Assert.NotNull(sink.Value), expected - 1e-5f, expected + 1e-5f);
+    }
+
+    private sealed class SampleSink(long position, int channel) : IPcmSink
+    {
+        public float? Value { get; private set; }
+
+        public void Write(PcmBlock block)
+        {
+            if (position >= block.Position && position < block.Position + block.Length)
+            {
+                Value = block.Floats[(channel * block.Stride) + (int)(position - block.Position)];
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+
     private sealed class ValueSink : IPcmSink
     {
         public Dictionary<long, (float, float)> Values { get; } = [];
