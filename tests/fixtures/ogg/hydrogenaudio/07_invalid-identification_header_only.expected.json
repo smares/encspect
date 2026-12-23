@@ -1,0 +1,81 @@
+{
+ "description": "A Vorbis stream that ends after its identification header.",
+ "length": 58,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 58
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 58,
+   "serial": 4200577949,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 6,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0xFA5FBB9D",
+   "codec": "Vorbis",
+   "link": 1,
+   "pages": 1,
+   "packets": 1,
+   "has_eos": true,
+   "vorbis": {
+    "header": {
+     "Packet Type": "1",
+     "Vorbis String": "vorbis",
+     "Vorbis Version": "0",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Sample Rate": "44100 Hz",
+     "Bitrate Maximum": "0 (not set)",
+     "Bitrate Nominal": "112000 bps",
+     "Bitrate Minimum": "0 (not set)",
+     "Bitrate Hint": "Only the nominal: VBR or ABR that averages it",
+     "Blocksize 0": "256 samples",
+     "Blocksize 1": "2048 samples",
+     "Framing Bit": "true"
+    },
+    "packets": [],
+    "blocks": [],
+    "statistics": null
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Vorbis",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 0,
+   "lost_samples": 0,
+   "duration": 0,
+   "average_bitrate": null,
+   "is_vbr": false,
+   "channel_mode": "Stereo",
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "vorbis.header-missing",
+   "contains": ""
+  },
+  {
+   "code": "vorbis.no-audio",
+   "contains": ""
+  }
+ ]
+}

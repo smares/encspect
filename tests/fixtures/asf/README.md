@@ -6,8 +6,8 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 247.
-- With a manifest: 247, of which without a description: 0.
+- Fixtures: 248.
+- With a manifest: 248, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
@@ -263,7 +263,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (37)
+## Derived from other files (38)
 
 - [`derived-ffmpeg-wmav1-noise-probe-mono-22k.asf`](derived-ffmpeg-wmav1-noise-probe-mono-22k.asf): ASF; derived from `external-ffmpeg-wmav1-mono-22k-24k.wma` by `scripts/fixtures/make_wma_noise_probe_fixtures.py`. Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient.
   - The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.
@@ -304,6 +304,9 @@ Back to the [index of the folders](../README.md).
 - [`derived-windows-wma92-stereo-22k-32-held-exponents.asf`](derived-windows-wma92-stereo-22k-32-held-exponents.asf): ASF; derived from `external-windows-wma92-cbr-stereo-22k-32.wma` by `scripts/fixtures/make_wma_exponent_fixtures.py`. Not an encoder's output: the source file's superframes replaced by hand-built ones, and the media objects after them removed.
   - The Windows file external-windows-wma92-cbr-stereo-22k-32.wma (no noise substitution) with its superframes replaced by hand-built ones: blocks that send exponents and leave one channel uncoded, which holds exponents of a block of the same, a shorter or a longer size, then blocks that reuse them. Not an encoder's output.
   - Alongside: [manifest](derived-windows-wma92-stereo-22k-32-held-exponents.expected.json), [report](derived-windows-wma92-stereo-22k-32-held-exponents.report.json), [decode golden](derived-windows-wma92-stereo-22k-32-held-exponents.decode.json).
+- [`derived-windows-wma92-stereo-44k-128-bufferless-object-lost.asf`](derived-windows-wma92-stereo-44k-128-bufferless-object-lost.asf): ASF; derived from `external-windows-wma92-cbr-stereo-44k-128-bufferless.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma92-cbr-stereo-44k-128-bufferless.wma, a stream without the bit reservoir, without the packet of its ninth media object: the later objects keep their numbers.
+  - Alongside: [manifest](derived-windows-wma92-stereo-44k-128-bufferless-object-lost.expected.json), [report](derived-windows-wma92-stereo-44k-128-bufferless-object-lost.report.json), [decode golden](derived-windows-wma92-stereo-44k-128-bufferless-object-lost.decode.json), [provenance](derived-windows-wma92-stereo-44k-128-bufferless-object-lost.provenance.json).
 - [`derived-windows-wma92-stereo-44k-128-damaged.asf`](derived-windows-wma92-stereo-44k-128-damaged.asf): ASF; derived from `external-windows-wma92-cbr-stereo-44k-128.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma92-cbr-stereo-44k-128.wma with 300 bytes of its fifth media object overwritten with 0xFF from byte 1,000 on.
   - Alongside: [manifest](derived-windows-wma92-stereo-44k-128-damaged.expected.json), [report](derived-windows-wma92-stereo-44k-128-damaged.report.json), [decode golden](derived-windows-wma92-stereo-44k-128-damaged.decode.json), [provenance](derived-windows-wma92-stereo-44k-128-damaged.provenance.json).

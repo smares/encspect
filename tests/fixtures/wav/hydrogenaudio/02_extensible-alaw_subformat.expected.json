@@ -1,0 +1,51 @@
+{
+ "description": "A-law named by the sub-format of an extensible format chunk.",
+ "length": 480,
+ "container": {
+  "id": "RIFF",
+  "size": 472,
+  "end": 480
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 60,
+   "size": 40,
+   "length": 40
+  },
+  {
+   "id": "fact",
+   "offset": 60,
+   "end": 72,
+   "size": 4,
+   "length": 4
+  },
+  {
+   "id": "data",
+   "offset": 72,
+   "end": 480,
+   "size": 400,
+   "length": 400
+  }
+ ],
+ "stream": {
+  "codec": "A-law",
+  "sample_rate": 8000,
+  "channels": 1,
+  "bits": 8,
+  "samples": 400,
+  "duration": 0.05,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 64.0,
+  "pcm": {
+   "samples": 400,
+   "md5": "b570a033210075e9fef9a530ebf13c69",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

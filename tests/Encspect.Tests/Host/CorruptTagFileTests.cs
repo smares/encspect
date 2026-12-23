@@ -66,11 +66,12 @@ public class CorruptVbrFileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The real files of encoders the CI cannot run (sample-kit) and the files with one stored checksum changed (damaged-units) of the MPEG audio, FLAC and WavPack folders; those of the
-// other formats are in their format's class.
+// The real files of encoders the CI cannot run (sample-kit) and the files with one stored checksum changed (damaged-units) of the MPEG audio, FLAC and WavPack folders, and the test-pack files
+// (hydrogenaudio) whose folder no format class takes; those of the other formats are in their format's class.
 public class CorruptKitFileTests
 {
-    private static readonly string[] Folders = ["mpeg-audio/sample-kit/", "mpeg-audio/damaged-units/", "flac/sample-kit/", "flac/damaged-units/", "wavpack/damaged-units/"];
+    private static readonly string[] Folders = ["mpeg-audio/sample-kit/", "mpeg-audio/damaged-units/", "flac/sample-kit/", "flac/damaged-units/", "wavpack/damaged-units/",
+        "flac/hydrogenaudio/", "monkeys-audio/hydrogenaudio/", "wavpack/hydrogenaudio/", "wav/hydrogenaudio/"];
 
     public static TheoryData<string> Names => CorruptFiles.Names(n => Folders.Any(f => n.StartsWith(f, StringComparison.Ordinal)));
 
