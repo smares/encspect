@@ -698,7 +698,10 @@ internal static class AudioSpecificConfig
 
             state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts)
             {
-                SampleRate = rate, StreamId = streamId, StreamIdBit = streamIdBit, ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
+                SampleRate = rate,
+                StreamId = streamId,
+                StreamIdBit = streamIdBit,
+                ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
             };
             if (index == 31)
             {
