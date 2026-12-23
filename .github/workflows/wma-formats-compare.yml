@@ -1,0 +1,55 @@
+name: WMA audio beside video, samples
+
+# Compares the analyzer's samples with Microsoft's for the encodes of a finished run of windows-wma-formats.yml (docs/development.md, "WMA audio beside video"). Started by a push to
+# the branch ci/wma-formats-compare; not part of ci.yml and not a check.
+on:
+  push:
+    branches: [ci/wma-formats-compare]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  RUN: 51221369025
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build --configuration Release tests/Encspect.PcmDump
+
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: wma-av-{formats,pcm}
+          merge-multiple: true
+          path: data
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+
+      - name: Compare
+        run: |
+          pip install numpy
+          mkdir -p out && cd data
+          for f in *.tgz; do tar -xzf "$f" && rm "$f"; done
+          ls . pcm | head -50
+          cd ..
+          python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl data/sdk data/pcm/* | tee out/compare-pcm.txt
+          for f in none/0162-cbr1-029-tones none-av/0162-cbr1-108-av-tones none-av/0162-cbr1-091-av-tones none-av/0162-cbr1-117-av-speech none-av/0162-cbr1-117-av-tones; do cp "data/pcm/$f.wma.f32" out/; done
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: wma-av-compare
+          path: out
+          retention-days: 7
