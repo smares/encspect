@@ -237,15 +237,17 @@ def tile_levels(kinds, firsts, values):
     return levels
 
 
-def read_upper(r, tiles, state):
-    """The levels of the upper band's six bands in every tile (dB) and the bands' vectors."""
-    out = {"first": 0}
+def read_upper(r, coded, state):
+    """The levels of the upper band's six bands (dB) and the bands' vectors, for the tiles that no coding-domain extension covers.
+    coded: per tile whether one does."""
+    out = {"tiles": [i for i, c in enumerate(coded) if not c]}
     if r.u(1):
-        out["switch"] = r.u(2)
-        if out["switch"] != 2:
-            raise Unreadable(f"tiles with an upper band {out['switch']}")
-        out["starts"], out["at"] = r.u(1), r.u(3)
-        out["first"], out["end"] = (out["at"], tiles) if out["starts"] else (0, out["at"])
+        if r.u(2) != 2:
+            raise Unreadable(f"upper band switch {r.b[r.p - 2:r.p + 4]}")
+        ends, at = r.u(1), r.u(3) + 1
+        out["tiles"] = list(range(at)) if ends else list(range(at, len(coded)))
+    if not out["tiles"]:
+        raise Unreadable("no tile for the upper band")
     if r.u(1):
         raise Unreadable("upper band parameter update")
     if r.u(1):
@@ -254,9 +256,8 @@ def read_upper(r, tiles, state):
     out["start"] = state["start"]
     if not r.u(1):
         raise Unreadable("upper band first level")
-    first, end = out["first"], out.get("end", tiles)
     kinds, firsts = [OWN], [first_level(r)]
-    for _ in range(end - first - 1):
+    for _ in out["tiles"][1:]:
         kinds.append((BEFORE, OWN, INTERPOLATED)[kind(r)])
         firsts.append(first_level(r) if kinds[-1] == OWN else 0)
     values, signs = {}, ""
@@ -291,15 +292,27 @@ def read_upper(r, tiles, state):
 
 # one stream
 
-def recon_tiles(frame):
-    return sum(max(1, s["size"] // TILE) for s in frame["subframes"])
+def recon_tiles(k, frame):
+    """first sample and size of the tiles of the reconstruction domain in one frame, and the subframe of each"""
+    out = []
+    for j, s in enumerate(frame["subframes"]):
+        n = max(1, s["size"] // TILE)
+        out += [(k * FRAME + s["at"] + i * s["size"] // n, s["size"] // n, j) for i in range(n)]
+    return out
+
+
+def upper_owner(at, size):
+    """The frame whose parameters for the upper band a tile uses: the first after which the tile's input is complete."""
+    return -(-(at + size + size // 2 - FRAME // 2) // FRAME)
 
 
 def read_extension(frames, par):
     """What the extended headers hold: per frame a dictionary, with "problem" where a header was not read."""
     out, last, started, state = [], None, False, {"start": START}
-    for frame in frames:
+    waiting = []
+    for k, frame in enumerate(frames):
         got = {"coding": {}}
+        tiles = recon_tiles(k, frame)
         out.append(got)
         for j, s in enumerate(frame["subframes"]):
             if not s["ext"]:
@@ -313,19 +326,21 @@ def read_extension(frames, par):
                 if not started or r.p == len(r.b):
                     continue
                 if j == len(frame["subframes"]) - 1:
-                    got["stereo"] = last = read_stereo(r, recon_tiles(frame), last)
+                    got["stereo"] = last = read_stereo(r, len(tiles), last)
                 if r.u(1):
                     coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
                     got["coding"][j] = start, read_coding(r, start, s["size"])
                 if j == len(frame["subframes"]) - 1 and "1" in r.b[r.p:]:
-                    got["upper"] = read_upper(r, recon_tiles(frame), state)
+                    region = waiting + [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) == k]
+                    got["upper"] = read_upper(r, region, state)
                 if "1" in r.b[r.p:]:
                     raise Unreadable(f"{len(r.b) - r.p} bits left")
             except (Unreadable, IndexError, ValueError) as problem:
                 got["problem"] = f"subframe {j}: {problem}"
                 if "stereo" not in got:
                     last = None
+        waiting = [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) > k]
     return out
 
 
@@ -446,15 +461,14 @@ def decode(path, parts=("coding", "upper", "stereo")):
     x = synthesize(lines, base, length)
     tiles, owners = [], []
     for k, frame in enumerate(frames):
-        for s in frame["subframes"]:
-            n = max(1, s["size"] // TILE)
-            tiles += [(k * FRAME + s["at"] + i * s["size"] // n, s["size"] // n) for i in range(n)]
-            owners += [k] * n
+        own = [(at, size) for at, size, _ in recon_tiles(k, frame)]
+        tiles += own
+        owners += [k] * len(own)
     if "upper" in parts:
         real = analyze(x, tiles)
         for k, got in enumerate(extension):
             if "upper" in got:
-                add_upper(real, got["upper"], [i for i, (at, _) in enumerate(tiles) if (k - 1) * FRAME + 768 <= at < k * FRAME + 768], tiles)
+                add_upper(real, got["upper"], [i for i, tile in enumerate(tiles) if upper_owner(*tile) == k], tiles)
         x = synthesize(real, tiles, length)
     if "stereo" in parts:
         # open: what the filter does in tiles shorter than 256 lines; here each line stands for two
@@ -468,14 +482,13 @@ def decode(path, parts=("coding", "upper", "stereo")):
 
 
 def add_upper(real, upper, region, tiles):
-    for t, i in enumerate(region):
-        if not upper["first"] <= t < upper.get("end", len(region)) or t - upper["first"] >= len(upper["levels"]):
-            continue
+    for n, t in enumerate(upper["tiles"]):
+        i = region[t]
         size = tiles[i][1]
         start = upper["start"] * size // TILE
         edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
         for b, band in enumerate(upper["bands"]):
-            fill(real[i], {**band, "level": upper["levels"][t - upper["first"]][b], "from": edges[b], "to": edges[b + 1]}, source, start, t)
+            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1]}, source, start, t)
 
 
 def main():
