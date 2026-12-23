@@ -107,7 +107,8 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
 
         for (int i = 0; i < subframes.Count; i++)
         {
-            children[subframes[i].Slot] = SubframeNode(subframes[i], parts, record.Fault != 0 && i == subframes.Count - 1);
+            children[subframes[i].Slot] = SubframeNode(subframes[i], parts, record.Fault == 0 || i != subframes.Count - 1 ? string.Empty
+                    : (ProFault)record.Fault == ProFault.LosslessForm ? ", not read" : ", invalid");
         }
 
         if (tileSlot >= 0)
@@ -136,7 +137,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
 
         string value = record.Fault == 0
             ? $"{Counts.Of(subframes.Count, "subframe", "subframes")}, {Counts.Of(record.Bits, "bit", "bits")}"
-            : $"invalid: {ProExplain.Reason((ProFault)record.Fault)}";
+            : $"{((ProFault)record.Fault == ProFault.LosslessForm ? "not read" : "invalid")}: {ProExplain.Reason((ProFault)record.Fault)}";
         var frame = BitNodes.Make(_table, parts, 0, total, "Frame", NodeValue.Text(value), ProExplain.Frame, Topics.WmaPro, NodeKind.Frame, false);
         foreach (Node child in children)
         {
@@ -146,7 +147,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         return frame;
     }
 
-    private Node SubframeNode(Subframe sub, FramePart[] parts, bool isInvalid)
+    private Node SubframeNode(Subframe sub, FramePart[] parts, string failure)
     {
         int length = _p.FrameLength >> sub.Size;
         var channels = new List<int>();
@@ -158,7 +159,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             }
         }
 
-        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
+        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {

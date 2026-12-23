@@ -42,7 +42,7 @@ public class WmaProTests
 
         Report report = Encspect.Host.Analyzer.CreateDefault().Analyze("damaged.wma", new MemoryStream(data));
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Contains(report.Findings, f => f.Code is "wma.frame-invalid" or "decode.lossless-subframe-not-decoded");
+        Assert.Contains(report.Findings, f => f.Code is "wma.frame-invalid" or "wma.lossless-subframe-not-read");
         Node statistics = WmaStream.Child(stream.Nodes[0], "Statistics");
         Assert.Equal(66 * 2048L, WmaStream.Child(statistics, "Coded Samples").Value!.AsInteger());
         Assert.True(stream.LostSamples > 2048);
@@ -81,7 +81,7 @@ public class WmaProTests
 
         Report report = Encspect.Host.Analyzer.CreateDefault().Analyze("damaged.asf", new MemoryStream(data));
         StreamInfo stream = Assert.Single(report.Streams);
-        Assert.Contains(report.Findings, f => f.Code is "wma.frame-invalid" or "decode.lossless-subframe-not-decoded");
+        Assert.Contains(report.Findings, f => f.Code is "wma.frame-invalid" or "wma.lossless-subframe-not-read");
         Node statistics = WmaStream.Child(stream.Nodes[0], "Statistics");
         Assert.Equal(66 * 2048L, WmaStream.Child(statistics, "Coded Samples").Value!.AsInteger());
         Assert.True(stream.LostSamples > 2048);

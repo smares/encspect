@@ -15,4 +15,4 @@ references: Encspect's format descriptions docs/design/wma-pro-format.md and wma
 
 **What you see in a file.** Encspect shows each channel's subframe lengths, and each subframe's start, length and channels, and counts and graphs the lengths.
 
-**Lossless subframes (Professional).** In a few of Encspect's test files of Windows Server 2025's encoder, a short block at a loud onset is coded without loss: the folded samples of the transform, each predicted from the one before and the difference coded with a Rice code, in place of spectral coefficients. Encspect rebuilds them for 16-bit stereo, the only form seen; FFmpeg 6.1.1 does not.
+**Lossless subframes (Professional).** In one of Encspect's test files, from Windows Server 2025's encoder, a short block at a loud onset is coded without loss: the folded samples of the transform, each predicted from the one before and the difference coded with a Rice code, in place of spectral coefficients. Encspect rebuilds them for 16-bit stereo, the only form seen; FFmpeg 6.1.1 does not.

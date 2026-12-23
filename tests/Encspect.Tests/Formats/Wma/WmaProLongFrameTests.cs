@@ -123,8 +123,9 @@ public class WmaProLongFrameTests
         data[head.Offset + 1] ^= 0x04;
         (Report report, _) = Decode(data);
 
-        Finding notRead = Assert.Single(report.Findings, f => f.Code == "decode.lossless-subframe-not-decoded");
-        Assert.Contains("form that is not decoded", notRead.Message);
+        Finding notRead = Assert.Single(report.Findings, f => f.Code == "wma.lossless-subframe-not-read");
+        Assert.Contains("form that Encspect does not read", notRead.Message);
+        Assert.Contains(WmaStandardStreams.FindAll(report.Root, "Frame"), f => f.Value!.ToString()!.StartsWith("not read: ", StringComparison.Ordinal));
         Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-invalid");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
@@ -179,7 +180,8 @@ public class WmaProLongFrameTests
     }
 
     // One data packet taken out (make_wma_long_cuts.py). Without packet 6 of the 44.1 kHz file, the first of a frame of three, the middle one states its whole payload and the last one
-    // finishes the lost frame: neither is read as a frame. The samples are Microsoft's (run 51295915811 of windows-wma-decode.yml).
+    // finishes the lost frame: neither is read as a frame. The samples are Microsoft's (run 51295915811 of windows-wma-decode.yml). The 44.1 kHz file without packet 8 is left out, the open case where
+    // Microsoft's decoder writes 4,096 samples fewer (docs/design/wma-pro-format.md, "Frames longer than their length prefix").
     [Theory]
     [InlineData(LongAt44, 6, 122_060)]
     [InlineData(LongAt44, 7, 128_204)]
@@ -215,7 +217,7 @@ public class WmaProLongFrameTests
         data[at] = 24;
         (Report report, _) = Decode(data);
 
-        Assert.Contains(report.Findings, f => f.Code == "decode.lossless-subframe-not-decoded");
+        Assert.Contains(report.Findings, f => f.Code == "wma.lossless-subframe-not-read");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 

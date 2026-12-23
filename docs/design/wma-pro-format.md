@@ -208,8 +208,11 @@ Microsoft's encoder writes a few frames that are longer than a packet, mostly in
 - **The length prefix states at most the packet's size in bits** (8 × block alignment: 8,192 for 1,024 bytes), while the frame goes on (up to 11,364 bits seen).
 - **The frame's end** is where the next packet's count of bits that finish the frame before says. A frame whose prefix states 8 × block alignment is read with the bits the packets give it, where they are more than it states.
 - **A count of the packet's whole payload or more**, where the frame is not complete (its prefix states 8 × block alignment, or more than the bits gathered), means the frame goes on into the packet after: the payload is added to the saved run and nothing else is read from the packet. In the last packet such a count covers padding, and the prefix holds, except where it states 8 × block alignment: then the frame is read over all the bits held and ends where they say, and nothing is read after it. Bits that end inside the frame leave it unfinished.
-  - Measured on Microsoft's decoder with cuts of the two long-frame fixtures (`make_wma_long_cuts.py`, run 51295915811 of `windows-wma-decode.yml` with `long_probe`): it writes the long frame at the end of the file, and a file cut inside one ends before it. Encspect writes the same number of samples, equal to 10^-4 of full scale, in 23 of the 24 files (the whole file as control).
-  - The other one, the 44.1 kHz file without packet 8, the third packet of a frame of three: Microsoft's decoder writes 4,096 samples fewer after the gap than Encspect. The cause is not determined.
+  - Measured on Microsoft's decoder with cuts of the two long-frame fixtures (`make_wma_long_cuts.py`, run 51295915811 of `windows-wma-decode.yml` with `long_probe`): it writes the long frame at the end of the file, and a file cut inside one ends before it. Encspect writes the same number of samples, in 23 of the 24 files (the whole file as control); the 16 cut files equal Microsoft's samples to 6.9 x 10^-7 of full scale.
+  - The other one, the 44.1 kHz file without packet 8, the third packet of a frame of three: Microsoft's decoder writes 4,096 samples fewer after the gap than Encspect.
+    - Encspect's extra samples are those of the undamaged file: its output equals the undamaged decode from sample 34,816 on, Microsoft's from 38,912 on (both to 6 x 10^-7).
+    - Microsoft's decoder uses neither the frame that starts in packet 9 nor the one in packet 10, and resumes at packet 11.
+    - **Hypothesis, from this one case:** after a gap that follows a packet which only continues a frame, the packet after the gap is thrown away whole, and the next packet's count bits are then read as a frame and fail. No other file has a gap there; a crafted file whose packets around the gap differ would settle it.
 - **Limits:** the saved run holds at most 32,768 bytes, as every run; a longer one is dropped. A packet lost inside the frame loses the frame, as any frame that crosses packets.
 - **The other codecs:** standard WMA and Voice frames have no length prefix, so nothing saturates. Lossless has the prefix, and no frame of this kind was seen in the Lossless files of the same runs; Encspect does not apply the rule to it.
 
@@ -352,7 +355,7 @@ u(1) after the extended header, 0 in nearly every subframe; where it is 1 the su
 
 - The value of a further sample: u = q · 2^k + the u(k) bits; the residual is u / 2 where u is even and −(u + 1) / 2 where it is odd; the sample is ((61 × the sample before + 32) >> 6) + the residual. Bits 5 to 10 of the head are 61; the meaning of the others is not known.
 - The samples are the block's folded ones (windowed and aliased, before the transform), of the subframe's channels as they are.
-- **What Encspect reads:** only the form above: the one head value, no extended header in the subframe, two channels and 16 bits. A frame with any other form is not decoded and is reported as such (`decode.lossless-subframe-not-decoded`); a sample outside ±2^23 makes the frame invalid. The rules were solved against Microsoft's decoder as a black box with the script `scripts/fixtures/windows/wma_pro_long_and_lossless.py`.
+- **What Encspect reads:** only the form above: the one head value, no extended header in the subframe, two channels and 16 bits. A frame with any other form is not decoded and is reported as such (`wma.lossless-subframe-not-read`); a sample outside ±2^23 makes the frame invalid. The rules were solved against Microsoft's decoder as a black box with the script `scripts/fixtures/windows/wma_pro_long_and_lossless.py`.
 
 ### Channel transform
 
@@ -702,16 +705,17 @@ Every finding of one code is reported once per stream with a count, pointing at 
 | `wma.packet-long` | Info | a media object longer than the block alignment | its packet |
 | `wma.packet-sequence` | Warning | a sequence number that does not follow | its packet |
 | `wma.frame-invalid` | Warning | a frame that fails, with the first one's reason | the frame |
+| `wma.lossless-subframe-not-read` | Warning | a lossless subframe in a form that was not determined, or a damaged frame that looks like one | the frame |
 | `wma.frame-unfinished` | Info, once | the last packet read ends with bits left after a frame whose trailer bit is 1 (and not after a loss), or, without the length prefix, a run that ends in a frame it cannot finish or in zero bits after a frame whose trailer bit is 1 (see [Frames without the length prefix](#frames-without-the-length-prefix)), and at least one frame was read without error | the "Frames" node |
 | `wma.records-limit` | Info, once | more than 262,144 media objects; the rest are counted and not read | the container's node for the stream |
 
-The reasons of `wma.frame-invalid` and of the "invalid: …" values:
+The reasons of `wma.frame-invalid` and `wma.lossless-subframe-not-read`, and of the "invalid: …" and "not read: …" values:
 
 | Reason text | Rule |
 | --- | --- |
 | "its tile header lays out subframes the stream cannot have" | no bit for a length, a length outside m to F, a 33rd subframe, a sum above F |
 | "an extended header skips more bits than the frame has" | fill bits past the frame's end |
-| "a lossless subframe is in a form Encspect does not decode" (its own finding, `decode.lossless-subframe-not-decoded`) | the head, an extended header, the channel count or the sample size |
+| "a lossless subframe is in a form Encspect does not read" (its own finding, `wma.lossless-subframe-not-read`) | the head, an extended header, the channel count or the sample size |
 | "a lossless subframe's samples leave the range a decoder holds" | a sample outside ±2^23 |
 | "a channel transform that FFmpeg's decoder does not support" | the channel transform bit, or `1 1` for a pair |
 | "a subframe states more vector-coded coefficients than it has coefficients" | a vector count above L |
@@ -726,7 +730,7 @@ The reasons of `wma.frame-invalid` and of the "invalid: …" values:
 
 The texts are Encspect's own prose, so they are quoted here; `{...}` is a figure, written as plain digits without separators. Whoever may not read the removed reader needs them for goldens that stay as they are.
 
-- **Collection:** `wma.packet-short`, `wma.packet-long`, `wma.packet-sequence` and `wma.frame-invalid` are reported once per stream, at the first case, with the number of cases as the finding's count; the message has the singular form for one case and the plural form for more, with the first case's figures. The others are reported once, immediately, and end with a period. Immediate findings come first, then the collected ones in the order of their first case.
+- **Collection:** `wma.packet-short`, `wma.packet-long`, `wma.packet-sequence`, `wma.frame-invalid` and `wma.lossless-subframe-not-read` are reported once per stream, at the first case, with the number of cases as the finding's count; the message has the singular form for one case and the plural form for more, with the first case's figures. The others are reported once, immediately, and end with a period. Immediate findings come first, then the collected ones in the order of their first case.
 - **Function names:** no current text names an FFmpeg function. `wma.packet-short` cites the file `wmaprodec.c` and the others say "FFmpeg's decoder" or "a decoder"; they are kept as they are, and the implementer changes no golden's message for this reason. Were a text to name a function, the implementer would drop the name, keep the file name and update the messages of the affected goldens only.
 - **Counts of things:** "{n bytes}", "{n bits}", "{n channels}" and the like follow the singular rule ("1 byte").
 - **Nodes:** `wma.codec-data-size` and `wma.format-unsupported` point to the container's "Codec Specific Data" node; `wma.payload-not-analyzed`, `wma.no-format` and `wma.records-limit` to the container's node for the stream; the packet findings to the "Packet" node of the first case; `wma.frame-invalid` to its "Frame" node; `wma.frame-unfinished` to the "Frames" node.
@@ -768,6 +772,7 @@ Packets and frames (one case / n cases; {A} is the block alignment; "0x{…}" is
 | `wma.packet-long` (Info) | A media object holds more bytes than the block alignment of {A}; a decoder reads them as further packets of {A} bytes, which this parser does not. | {n} media objects hold more bytes than the block alignment of {A}; a decoder reads them as further packets of {A} bytes, which this parser does not. |
 | `wma.packet-sequence` (Warning) | A packet's sequence number does not follow the packet before ({s} for {expected}); a decoder takes packets to be lost and drops the frame that crosses into it. | {n} packets' sequence numbers do not follow the packet before (the first is {s} for {expected}); a decoder takes packets to be lost and drops the frame that crosses into it. |
 | `wma.frame-invalid` (Warning) | A frame is invalid: {reason}; a decoder drops it and the frame that crosses into the next packet. The first is at 0x{offset of the byte that holds the frame's first bit}. | {n} frames are invalid: {reason of the first}; a decoder drops it and the frame that crosses into the next packet. The first is at 0x{offset}. |
+| `wma.lossless-subframe-not-read` (Warning) | A frame has a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; Encspect drops it and the frame that crosses into the next packet. It is at 0x{offset}. | {n} frames have a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or are damaged; Encspect drops each and the frame that crosses into the next packet. The first is at 0x{offset}. |
 
 - {s} is the sequence number found and {expected} the previous packet's plus 1, modulo 16.
 - The {reason} of `wma.frame-invalid` is one of the texts of the table of reasons above under [Findings](#findings), the same texts as in the "invalid: …" values. For n cases it is the first case's reason.
@@ -802,7 +807,7 @@ What FFmpeg does with each broken rule ("frame invalid" and "loss" as in [Sequen
 | Media object longer | the rest read as packets | `wma.packet-long`; the rest not read |
 | Sequence number does not follow | loss of the crossing frame | `wma.packet-sequence`; the same frames are lost |
 | Tile header, fill bits, channel transform, vector count, scale factor run, a lossless subframe's samples out of range | frame invalid | `wma.frame-invalid` |
-| A lossless subframe in a form that was not determined | frame invalid | `decode.lossless-subframe-not-decoded`, the frame lost |
+| A lossless subframe in a form that was not determined | frame invalid | `wma.lossless-subframe-not-read`, the frame lost |
 | Length check | frame invalid ("would have to skip") | `wma.frame-invalid` |
 | Damaged coefficient code | ignored | ", damaged" on the channel, "Damaged Coefficient Codes" |
 | Frame larger than the buffer | not read, loss; a crossing frame's bits are not skipped (see [Frames in packets](#frames-in-packets-with-the-length-prefix)) | not read, loss, without a finding of its own; a crossing frame's bits are skipped |
@@ -866,7 +871,7 @@ Observed behavior of the encoders behind the test files (Microsoft's, by the ver
 - **Tiles:** the stereo and mono files use aligned tiles in every frame; the 5.1 and 8-channel files mix aligned and non-aligned ones (64 of 72 frames not aligned in the committed 5.1 files), except `Classical_96_24_6_Q75_2_13.wma`, which has no non-aligned frame.
 - **Subframes:** from 128 to 2,048 samples at 44.1 and 48 kHz with M = 16, up to 8 per channel and frame. Half the frames of the committed stereo files (33 of 66) are one subframe of F samples, 46 of 66 at 64 kbit/s, and 8 of 72 of the 5.1 ones.
 - **Never seen:** a postprocessing transform, a dynamic range gain other than 0, the channel transform bit, a pair type `1 1`, vector counts, a damaged code, a frame above the buffer limit. A frame that spans three packets occurs in `…-44k-48-av-long-frames.wma` only.
-- **Extended headers:** in the committed files of Microsoft's encoder at 48, 64 and 96 kbit/s and VBR quality 10, stereo at 44.1 and 48 kHz (157 subframes and up to 426 fill bits at 64 kbit/s, 215 and up to 672 at quality 10, 96 to 99 in each of the other three), in every subframe of the two 22.05 kHz files of WMFSDKVersion 11 and in 346 of the 7,018 of its 16 kHz file. The committed files of 128 kbit/s and more, of the qualities 50 and 98 and of 5.1 have none. In `classical_22_16_2_16000_v3c_0_exclusive_0_29.wma` every one of the 4,314 subframes has an extended header of up to 1,391 bits and no channel sends coefficients, and ffmpeg 6.1.1 decodes it to digital silence (−91 dB): the audio is in the extended header, which FFmpeg does not read. Its mono sibling (`…_extend_…`) codes coefficients as well.
+- **Extended headers:** in the committed files of Microsoft's encoder at 48, 64 and 96 kbit/s and VBR quality 10, stereo at 44.1 and 48 kHz (157 subframes and up to 426 fill bits at 64 kbit/s, 215 and up to 672 at quality 10, 96 to 99 in each of the other three; 208 of 211 and 223 of 226 subframes in the two long-frame files at 48 kbit/s), in every subframe of the two 22.05 kHz files of WMFSDKVersion 11 and in 346 of the 7,018 of its 16 kHz file. The committed files of 128 kbit/s and more, of the qualities 50 and 98 and of 5.1 have none. In `classical_22_16_2_16000_v3c_0_exclusive_0_29.wma` every one of the 4,314 subframes has an extended header of up to 1,391 bits and no channel sends coefficients, and ffmpeg 6.1.1 decodes it to digital silence (−91 dB): the audio is in the extended header, which FFmpeg does not read. Its mono sibling (`…_extend_…`) codes coefficients as well.
 - **Run-level codes without the end symbol:** common at high bitrates (55 to 90 channels of a committed file at 256 kbit/s and above).
 - **Scale factor steps:** 1 to 4; some files use one step throughout (quality 10: 3, quality 50: 2, quality 98: 1), others mix them.
 

@@ -1533,11 +1533,10 @@ internal sealed class WmaPacketReader
         {
             InvalidFrames++;
             NotReadFrames++;
-            int fault = result.Fault;
-            _findings.Add(Severity.Warning, "decode.lossless-subframe-not-decoded", () => isRecorded ? FrameNode(index) : FramesListNode(), count =>
+            _findings.Add(Severity.Warning, "wma.lossless-subframe-not-read", () => isRecorded ? FrameNode(index) : FramesListNode(), count =>
                 count == 1
-                    ? $"A frame has a lossless subframe in a form that is not decoded (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; {DroppedFor(fault)}. It is at 0x{WmaText.Hex(offset)}."
-                    : $"{count} frames have a lossless subframe in a form that is not decoded (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; {DroppedFor(fault)}. The first is at 0x{WmaText.Hex(offset)}.");
+                    ? $"A frame has a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; Encspect drops it and the frame that crosses into the next packet. It is at 0x{WmaText.Hex(offset)}."
+                    : $"{count} frames have a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or are damaged; Encspect drops each and the frame that crosses into the next packet. The first is at 0x{WmaText.Hex(offset)}.");
         }
         else if (!result.IsValid)
         {
