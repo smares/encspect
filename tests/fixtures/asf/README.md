@@ -692,7 +692,7 @@ Back to the [index of the folders](../README.md).
   - Mono at 8 kHz with 10 LSPs sent once for the three frames of each superframe, the postfilter and a DC level of 9, all 17 frame types, sample counts of 200 and 300, additional data in three superframes, one block per media object.
   - Alongside: [manifest](voice-8k-residual.expected.json), [report](voice-8k-residual.report.json), [decode golden](voice-8k-residual.decode.json).
 - [`voice-cache-overflow.asf`](voice-cache-overflow.asf): ASF; origin not recorded.
-  - Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: Microsoft's decoder and the analyzer keep the whole end, FFmpeg copies none of the bits that do not fit and reads what its buffer held before.
+  - Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: the analyzer keeps the whole end, as Microsoft's decoder does for the ends its encoder pads; FFmpeg copies none of the bits that do not fit and reads what its buffer held before.
   - Alongside: [manifest](voice-cache-overflow.expected.json), [report](voice-cache-overflow.report.json), [decode golden](voice-cache-overflow.decode.json).
 - [`voice-config-align.asf`](voice-config-align.asf): ASF; origin not recorded.
   - A block alignment of 0 in the stream's WAVEFORMATEX, which FFmpeg's decoder rejects.

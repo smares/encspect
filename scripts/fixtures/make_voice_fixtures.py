@@ -585,7 +585,7 @@ def cache_overflow():
     return asf(config, stream.blocks, 1, stream.decoded_samples() / 16000)
 
 
-fixture("voice-cache-overflow", "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: Microsoft's decoder and the analyzer keep the whole end, FFmpeg copies none of the bits that do not fit and reads what its buffer held before.",
+fixture("voice-cache-overflow", "Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: the analyzer keeps the whole end, as Microsoft's decoder does for the ends its encoder pads; FFmpeg copies none of the bits that do not fit and reads what its buffer held before.",
         cache_overflow,
         [finding("wma.voice-superframe-padding", "ignores them")],
         # The analyzer keeps the whole ends and reads all 20 superframes, which FFmpeg's 256 bytes lose.

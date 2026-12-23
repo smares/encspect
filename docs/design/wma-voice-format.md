@@ -535,7 +535,7 @@ Packets and superframes (one case / n cases; the node is the packet or superfram
 | Spillover with no start before it | skipped | skipped, a finding |
 | Superframe in a packet fails | the rest of the media object is dropped | the same |
 | Superframe finished by the spillover fails | resync 2k bits late, the packet's own superframes are read | the same |
-| Tail or spillover too long for the cache | the old cache bytes are read in place of the refused bits | the whole tail and spillover are kept, as Microsoft's decoder does ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 2); only spillover the packet does not hold is refused, `wma.voice-cache-overflow` |
+| Tail or spillover too long for the cache | the old cache bytes are read in place of the refused bits | the whole tail and spillover are kept; Microsoft's decoder keeps a long tail, and for a tail and spillover that only together are too long this is assumed ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 2); only spillover the packet does not hold is refused, `wma.voice-cache-overflow` |
 | Media object not a whole number of packets | the bytes before the whole packets are read as the rest of a packet; a cached start is dropped | the same, `wma.packet-short` or `wma.packet-long` |
 | Count larger than the packet's superframes | the extra ones are read from a following headerless packet, if any, else lost | the same |
 | Sequence number gap | not looked at | info finding |
