@@ -984,9 +984,109 @@ public sealed class RawAacParser : IFormatParser
 
     private static Node WithoutChildren(Node node) => new(node.Name, node.Offset, node.Length, node.Value) { Kind = node.Kind };
 
+    // Whether the packed element IDs (BlockResult.Elements) hold one single_channel_element (ID 0) and no channel_pair_element (ID 1).
+    private static bool HoldsOneChannel(int elements)
+    {
+        int singles = 0;
+        for (int i = 0; i < Math.Min((elements >> 24) & 0xF, 8); i++)
+        {
+            int id = (elements >> (3 * i)) & 7;
+            if (id == 1)
+            {
+                return false;
+            }
+
+            singles += id == 0 ? 1 : 0;
+        }
+
+        return singles == 1;
+    }
+
+    // How many frames of a stream the check of the header's rate reads, and how many it needs.
+    private const int RateCheckFrames = 16;
+    private const int RateCheckMinimum = 8;
+
+    // ADTS states the sampling rate of the core (ISO/IEC 14496-3 1.A.3.2.1, 1.A.4.3 and 1.6.3.4); SBR's output rate, twice that, is not signaled in it (1.6.5.3). A writer that states the output rate instead leaves
+    // the raw data blocks read with the scalefactor bands of the wrong rate. The finding needs both: at least half of the first blocks fail at the stated rate, and all of them read
+    // to their last byte at half of it, at least one with SBR data. Damage does not do the second.
+    private static RateContradiction? CheckHeaderRate(State state, AdtsHeader header, int start, int end)
+    {
+        if (AacTables.SampleRate(header.SampleRateIndex) is not { } rate || StreamSetup.SampleRateIndex(rate / 2) < 0 || AacTables.SampleRate(StreamSetup.SampleRateIndex(rate / 2)) != rate / 2)
+        {
+            return null;
+        }
+
+        var stated = new BlockReader(new StreamSetup(header.Config), null);
+        BlockReader? halved = null;
+        var buffer = new byte[1 << 13];
+        int read = 0;
+        int failed = 0;
+        int sbr = 0;
+        bool isMono = true;
+        bool hasPs = false;
+        for (int i = start; i < end && read < RateCheckFrames; i++)
+        {
+            state.Cancellation.ThrowIfCancellationRequested();
+            Frame frame = state.Frames[i];
+            var frameHeader = new AdtsHeader(frame.Header);
+            if (frame.IsGap || frame.IsTruncated || frame.IsCut || frameHeader.RawDataBlocks != 1 || frame.Length <= frameHeader.HeaderLength)
+            {
+                continue;
+            }
+
+            Span<byte> bytes = buffer.AsSpan(0, frame.Length);
+            state.Cache.Read(frame.Offset, bytes);
+            ReadOnlySpan<byte> data = bytes[frameHeader.HeaderLength..];
+            var where = new UnitBytes(frame.Offset + frameHeader.HeaderLength, data.Length, null);
+            bool isReadable = stated.Read(data, 0, data.Length * 8, read, where).Ok;
+            // With a tally of its own: the reader looks for the parametric stereo extension only where it counts.
+            halved ??= new BlockReader(new StreamSetup(header.Config with { CoreSampleRate = rate / 2 }), new CodingTally());
+            BlockResult half = halved.Read(data, 0, data.Length * 8, read, where);
+            if (!half.Ok || (half.End + 7) / 8 != data.Length)
+            {
+                return null;
+            }
+
+            read++;
+            failed += isReadable ? 0 : 1;
+            sbr += half.HasSbr ? 1 : 0;
+            hasPs |= half.HasPs;
+            isMono &= HoldsOneChannel(half.Elements);
+        }
+
+        if (read < RateCheckMinimum || failed * 2 < read || sbr == 0)
+        {
+            return null;
+        }
+
+        return new RateContradiction(rate, read, failed, sbr, isMono && header.ChannelConfiguration == 2, hasPs);
+    }
+
+    // What CheckHeaderRate found: of the Read first blocks, Failed cannot be read at the stated Rate, all read to their end at half of it, Sbr of them with SBR data.
+    private readonly record struct RateContradiction(int Rate, int Read, int Failed, int Sbr, bool IsOneChannelAsStereo, bool HasPs)
+    {
+        public string Message
+        {
+            get
+            {
+                string channels = !IsOneChannelAsStereo ? string.Empty
+                    : HasPs ? " Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two."
+                    : " Its channel configuration 2 does not fit the blocks either: each holds one channel.";
+                return $"The ADTS header states {Rate} Hz, which is the output rate where it has to state the core's: {Failed} of the first {Read} raw data blocks cannot be read at that rate, and all {Read} read to their end at {Rate / 2} Hz, "
+                    + $"{Sbr} of them with SBR data.{channels} The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at {Rate / 2} Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.";
+            }
+        }
+    }
+
     private static void AddStream(State state, AnalysisContext context, IReadOnlyList<EncoderClaim> claims, int start, int end)
     {
         var header = new AdtsHeader(state.Frames[start].Header);
+        RateContradiction? contradiction = CheckHeaderRate(state, header, start, end);
+        if (contradiction is { } wrong)
+        {
+            state.Findings.AddNow(Severity.Warning, "aac.header-rate-not-core", wrong.Message, WithoutChildren(FrameNode(state.Records, start)));
+        }
+
         List<Region> regions = state.Regions.Where(r => r.First < end && (r.End ?? state.Frames.Count) > start).ToList();
         Region first = regions[0];
         BlockLog found = state.LogAt(start);
@@ -1050,7 +1150,7 @@ public sealed class RawAacParser : IFormatParser
                 $"{vbr} of {frames} ADTS frames signal a variable bitrate (buffer fullness 0x7FF), the others a buffer fullness.", FirstFrame());
         }
 
-        found.ReportSignaling(config, FirstFrame(), "ADTS");
+        found.ReportSignaling(config, FirstFrame(), "ADTS", isRateContradicted: contradiction is not null);
 
         // The encoder and statistics go into the stream's first region, which holds its first frame,
         // and cover it.

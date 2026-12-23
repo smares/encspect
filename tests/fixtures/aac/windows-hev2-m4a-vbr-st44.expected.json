@@ -1,0 +1,334 @@
+{
+ "description": "HE-AAC v2, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-hev2-m4a-vbr-st44"
+  ]
+ },
+ "length": 6904,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "uuid",
+   null,
+   39
+  ],
+  [
+   "mdat",
+   null,
+   6081
+  ],
+  [
+   "moov",
+   null,
+   760
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   102
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   86
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   148
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "moov/udta",
+   null,
+   69
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   53
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   33
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   8
+  ],
+  [
+   "moov/udta/Xtra",
+   null,
+   8
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "HE-AACv2",
+   "samples": 65536
+  }
+ ],
+ "units": [
+  [
+   79,
+   155
+  ],
+  [
+   234,
+   132
+  ],
+  [
+   366,
+   206
+  ],
+  [
+   572,
+   279
+  ],
+  [
+   851,
+   179
+  ],
+  [
+   1030,
+   133
+  ],
+  [
+   1163,
+   131
+  ],
+  [
+   1294,
+   256
+  ],
+  [
+   1550,
+   230
+  ],
+  [
+   1780,
+   248
+  ],
+  [
+   2028,
+   242
+  ],
+  [
+   2270,
+   202
+  ],
+  [
+   2472,
+   231
+  ],
+  [
+   2703,
+   215
+  ],
+  [
+   2918,
+   234
+  ],
+  [
+   3152,
+   250
+  ],
+  [
+   3402,
+   238
+  ],
+  [
+   3640,
+   44
+  ],
+  [
+   3684,
+   18
+  ],
+  [
+   3702,
+   14
+  ],
+  [
+   3716,
+   111
+  ],
+  [
+   3827,
+   264
+  ],
+  [
+   4091,
+   235
+  ],
+  [
+   4326,
+   239
+  ],
+  [
+   4565,
+   231
+  ],
+  [
+   4796,
+   220
+  ],
+  [
+   5016,
+   216
+  ],
+  [
+   5232,
+   224
+  ],
+  [
+   5456,
+   225
+  ],
+  [
+   5681,
+   232
+  ],
+  [
+   5913,
+   213
+  ],
+  [
+   6126,
+   18
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "44100 units per second",
+  "MP4/moov/mvhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/tkhd/Track ID": "2",
+  "MP4/moov/trak/tkhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "44100 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "2",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "40000 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "40000 bit/s"
+ },
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   "not optimized for streaming"
+  ],
+  [
+   "mp4.duration-mismatch",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "mp4box_samples": false,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ },
+ "golden_hides": [
+  "frames",
+  "side-info"
+ ]
+}

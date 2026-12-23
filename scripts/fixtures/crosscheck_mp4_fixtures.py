@@ -646,6 +646,7 @@ LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfi
                     "and reports the core rate; with dual-rate low-delay SBR the output is twice that rate (ISO/IEC 14496-3, 4.6.19), which the analyzer reports")
 SBR_UNREADABLE = "observed with MediaInfo 26.01: it leaves out of its access unit count the frames whose SBR data breaks a rule or runs past its fill element (one fewer for each such frame in these files); it counts the frames of a bad SBR header"
 MEDIAINFO_READS_OTHERWISE = {
+    "aac/windows-he-m4a-cbr-eight44": {"channel layout": "MediaInfo 26.01 gives no channel layout for channel configuration 7 with explicit SBR, where the analyzer names the pairs as ISO/IEC 14496-3 Table 1.23 does"},
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480-fixfix4": {"sample rate": LD_SBR_DUAL_RATE},

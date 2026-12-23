@@ -78,9 +78,9 @@ The code is checked by tests and review agents rather than line by line by a per
 
 Each milestone is something a user can do that they could not do before.
 
-- **Status:** each item of 0.5.5 and later reads Done (with its pull requests), In progress, Next or Planned; an item with separately tracked parts has a status per part.
+- **Status:** each item of 0.6 and later reads Done (with its pull requests), In progress, Next or Planned; an item with separately tracked parts has a status per part.
 - **Released milestones** are compacted once work on the next one starts: a few lines of summary and "Released as" with the link to the notes. Only the milestones not yet released stay in full.
-- **Item numbers** that other documents cite for a released milestone ("0.5 item 9") are those of the plan at the last tag where that milestone is in full: for 0.2 to 0.4 [the plan at v0.4.0](https://github.com/smares/encspect/blob/v0.4.0/docs/plan.md#milestones), for 0.5 [the plan at v0.5.0](https://github.com/smares/encspect/blob/v0.5.0/docs/plan.md#milestones), and for a later milestone its own release tag.
+- **Item numbers** that other documents cite for a released milestone ("0.5 item 9") are those of the plan at the last tag where that milestone is in full: for 0.2 to 0.4 [the plan at v0.4.0](https://github.com/smares/encspect/blob/v0.4.0/docs/plan.md#milestones), for 0.5 [the plan at v0.5.0](https://github.com/smares/encspect/blob/v0.5.0/docs/plan.md#milestones), for 0.5.5 [the plan at v0.5.5](https://github.com/smares/encspect/blob/v0.5.5/docs/plan.md#milestones), and for a later milestone its own release tag.
 - **0.1.0** was released from the phases that came before the milestones ([history.md](history.md)).
 
 ### 0.2: Lossless complete
@@ -105,25 +105,16 @@ Each milestone is something a user can do that they could not do before.
 
 ### 0.5.5: GUI
 
-- The GUI on Avalonia 12.2.1, with a new file list and Fluent 2, released as a NativeAOT program on every platform. The GUI changes are a release of their own (the lead, 2026-12-13); they come right after the plan for 0.6 and before its audio formats, in the order of the items below.
-- **Gate:** Done (#527). Items 1 to 3 are done; the gate passed on 2026-12-14 at 84d30d81a, with the milestone review of the GUI, the fixes of #527 and their review. 0.5.5 follows Gate 0.5.5; its notes are [releases/0.5.5.md](releases/0.5.5.md). The website's update for 0.5.5 ([encspect.org](https://encspect.org)) is the step after the release: it merges once the GitHub release with its builds exists (the lead, 2026-12-13).
-
-1. **Avalonia 12.2.1:** Done (#524). Avalonia 12.1.4 to 12.2.1, the latest on NuGet on 2026-12-13, in a pull request of its own. Of the changes in 12.2, none alters the GUI: none of its 13 two-way bindings writes a value back that 12.2 now keeps, and Tab already skipped disabled controls with 12.1.4 (a test with real key presses holds it). The DataGrid stays until item 2 replaces it, and the Fluent 2 theme comes with item 2, since the DataGrid has no Fluent 2 style (the lead, 2026-12-05 and 2026-12-13).
-2. **The file list's grid:** Done (#525). `Avalonia.Controls.DataGrid` is deprecated (bug fixes only), and its 13 trim and AOT warnings (counted with `TrimmerSingleWarn=false`, DataGrid 12.1.2 on Avalonia 12.1.4 and on 12.2.1, all inside the package) keep the GUI from NativeAOT ([development.md](development.md#the-gui)). The file list uses the TableView of Avalonia 12.2.1's own controls, decided by the lead on 2026-12-13 after a trial: it adds no dependency and gives a NativeAOT publish without warnings. With it:
-   - the Fluent 2 theme (`Avalonia.Themes.Fluent2` 12.2.1, MIT, by the Avalonia Team, which styles TableView), with Fluent 2's default row height, its pane colors and its default selection; the row grid lines stay, rows do not alternate, and the Format, Codec and Bitrate columns are wider;
-   - sorting by a column's header, and Page Up and Page Down, done by the GUI, since TableView leaves them to the application;
-   - the default window keeps its sideways scrolling; fitting the columns to the window waits for the Columns window (after 0.6);
-   - no column reordering by drag (it comes back through the Columns window) and no grouping (companion files as child rows are under [Not planned](#not-planned));
-   - a NativeAOT publish of the GUI in CI that fails on any trim or AOT warning, with its self-check.
-3. **The GUI released as NativeAOT:** Done (#526). `release.yml` publishes the GUI with NativeAOT on all six runners, in place of the self-contained single file. NativeAOT cannot bundle native libraries in the program, so Skia and HarfBuzz, and ANGLE on Windows and Avalonia.Native on macOS, are files next to the program in the archive; Skia is not linked statically (the lead, 2026-12-13). The native GUI's self-check runs on every platform, with the Wayland and X11 runs on Linux. [development.md](development.md) ("NativeAOT" and "The GUI"), [gui.md](gui.md) and the release notes say so.
+- The GUI on Avalonia 12.2.1 with the Fluent 2 theme and a new file list (Avalonia's own TableView in place of the deprecated DataGrid), released as a NativeAOT program on every platform, with its native libraries in files beside it.
+- Released as 0.5.5 ([notes](releases/0.5.5.md)).
 
 ### 0.6: Stated loudness and the MP3 extensions
 
 - What a file states about its gain and loudness, in every format under one name and unit, next to the measured loudness; mp3PRO and MP3 Surround decoded on top of the MP3 core, mp3HD named and sized and MP3+V read; and the depth items below (decided by the lead, 2026-12-09).
-- 0.5.5 (the GUI) comes first, right after the plan for 0.6; the audio formats of 0.6 follow it (the lead, 2026-12-13).
 - **Gate:** Planned. Independent reviews, their findings fixed, the push run green and a nightly or manual run of the commit green on every platform; then the v0.6.0 tag and its GitHub release. The website's update for 0.6.0 ([encspect.org](https://encspect.org)) is the step after the release: it merges once the GitHub release with its builds exists.
 
 - **Stated gain and loudness:** In progress. What a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness, and the "DRC Gain" series of DTS's extension substream from nuDRCCode ([planned.md](formats/planned.md#stated-gain-and-loudness)); the design is [stated-gain.md](design/stated-gain.md). Built: the "DRC Gain" series of DTS's extension substream.
+- **Windows' current AAC encoder as fixtures:** Done (#584). Decided by the lead on 2026-12-23. `mfAACEnc.dll` 6.2.26100 writes HE-AAC, HE-AAC v2, 7.1 and, through a switch Microsoft does not document, variable bitrate, none of which the Windows files here hold: about ten short files of it, the tool and workflow that write them ([windows/AacFixtures](../scripts/fixtures/windows/AacFixtures)), what it writes in [aac.md](formats/aac.md), and the Sink Writer's HE-AAC ADTS whose header states the output rate.
 - **FFmpeg 9.1's AAC encoders as fixtures:** Done (#578). Decided by the lead on 2026-12-10. The fixtures, the pinned build and [aac.md](formats/aac.md#what-ffmpeg-91s-encoders-write)'s observations are in; identifying `libfdk_xhe_aac` is left to the encoder detection work. FFmpeg 9.1 (2026-11-20) rebuilt its native AAC encoder, with an average bitrate mode, and adds `libfdk_xhe_aac`, an xHE-AAC encoder over Fraunhofer's library (ffmpeg.org, the 9.1 announcement):
   - encodes of the native encoder at its modes, from the project's own signals, so the observations [aac.md](formats/aac.md) states for FFmpeg's encodes (made with 6.1.1 and 8.0.1) are checked against the new encoder and restated where they change;
   - encodes of `libfdk_xhe_aac`, a second xHE-AAC encoder beside libxaac, run as a black box (its library is under the Fraunhofer FDK AAC license: the files it writes are committed, nothing of its code), with the DRC and loudness data it writes read by the stated gain and loudness item above;
