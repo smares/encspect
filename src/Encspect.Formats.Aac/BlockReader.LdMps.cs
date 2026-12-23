@@ -49,7 +49,7 @@ internal sealed partial class BlockReader
             bits.MoveTo(dataStart + length);
         }
 
-        if (n is not null && length > 0)
+        if (n is not null)
         {
             n.Add(_where.Bits("MPEG Surround Data", dataStart, dataStart + length, NodeValue.Integer(length, "bits"), Explain.LdMpsData, Topics.Mps212));
         }
