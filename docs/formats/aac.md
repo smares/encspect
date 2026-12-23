@@ -238,7 +238,7 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 - **`prog_ref_level`:** Program Reference Level in dBFS.
 - **loudnessInfoSet** (MPEG-D, in USAC and AAC): the loudness and peak values of each entry, with its track or album scope, DRC set, downmix, EQ set, measurement system and reliability. A reserved measurement system is listed with its code.
-- **A set that changes:** in AAC's `EXT_UNI_DRC` payloads, only the last loudnessInfoSet of the stream is listed, so an earlier one that differs is neither in the list nor part of a range.
+- **A set that changes:** in AAC's `EXT_UNI_DRC` payloads, only the last loudnessInfoSet of the stream is listed, so an earlier one that differs is neither in the list nor part of a range. In ADTS frames with a CRC, it is the first set of a frame whose CRC holds; a set of a failed frame is never listed.
 
 ## Channel layout
 

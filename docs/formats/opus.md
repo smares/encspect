@@ -49,6 +49,7 @@ Opus in [Ogg](ogg.md) (RFC 6716, RFC 7845), in [Matroska](matroska.md) and in [M
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
 
 - **Output Gain** of `OpusHead`: a Gain in dB, applied by the decoder (RFC 7845 section 5.1), stated also where it is 0 dB.
+- `OpusHead` is taken without a checksum check; a page whose CRC fails, the header's included, is the finding `ogg.crc-mismatch`, and the gain is listed all the same.
 - **Not yet:** the `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` comments.
 
 ## Channel layout

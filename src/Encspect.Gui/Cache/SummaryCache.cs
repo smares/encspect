@@ -25,10 +25,10 @@ namespace Encspect.Gui.Cache;
 // Format, little-endian as BinaryWriter writes it: the magic line, the format version, the
 // analyzer versions in use, the number of entries, the entries (path, fingerprint, analyzer version
 // index, schema version, when last used, the summary but its source, which is the path, then the
-// summary's correction line, its coding class, its stated values and its companions), and a SHA-256 of all that.
+// summary's correction line, its coding class and its companions), and a SHA-256 of all that.
 public sealed class SummaryCache : IDisposable
 {
-    public const int FormatVersion = 11;
+    public const int FormatVersion = 10;
 
     // Coarse file systems keep times to two seconds.
     private static readonly TimeSpan TimestampGranularity = TimeSpan.FromSeconds(2);
@@ -451,7 +451,6 @@ public sealed class SummaryCache : IDisposable
         summary = ReadProtection(reader, summary);
         string? correction = ReadText(reader);
         summary = summary with { CodingClass = reader.ReadBoolean() ? (CodingClass)reader.ReadInt32() : null };
-        summary = summary with { Stated = reader.ReadBoolean() ? ReadStated(reader) : null };
         var companions = new CompanionKey[Bounded(reader.ReadInt32(), 1 << 10)];
         for (int i = 0; i < companions.Length; i++)
         {
@@ -624,12 +623,6 @@ public sealed class SummaryCache : IDisposable
         WriteProtection(writer, summary);
         WriteText(writer, entry.Summary.Correction);
         WriteOptional(writer, (int?)summary.CodingClass, writer.Write);
-        writer.Write(summary.Stated is not null);
-        if (summary.Stated is { } stated)
-        {
-            WriteStated(writer, stated);
-        }
-
         writer.Write(entry.Companions.Count);
         foreach (CompanionKey companion in entry.Companions)
         {
@@ -666,33 +659,6 @@ public sealed class SummaryCache : IDisposable
         string[] systems = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => reader.ReadString())];
         return summary with { IsProtected = isProtected, ProtectionSchemes = schemes, DrmSystems = systems };
     }
-
-    private static void WriteStated(BinaryWriter writer, StatedSummary stated)
-    {
-        writer.Write(stated.Count);
-        WriteOptional(writer, stated.TrackGain, writer.Write);
-        WriteOptional(writer, stated.AlbumGain, writer.Write);
-        WriteText(writer, stated.GainReference);
-        WriteOptional(writer, stated.Peak, writer.Write);
-        WriteOptional(writer, stated.TruePeak, writer.Write);
-        WriteOptional(writer, stated.IntegratedLoudness, writer.Write);
-        WriteOptional(writer, stated.LoudnessRange, writer.Write);
-        WriteOptional(writer, stated.DialogueLevel, writer.Write);
-    }
-
-    // The arguments are read in the order WriteStated wrote them.
-    private static StatedSummary ReadStated(BinaryReader reader) => new()
-    {
-        Count = reader.ReadInt32(),
-        TrackGain = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        AlbumGain = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        GainReference = ReadText(reader),
-        Peak = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        TruePeak = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        IntegratedLoudness = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        LoudnessRange = reader.ReadBoolean() ? reader.ReadInt32() : null,
-        DialogueLevel = reader.ReadBoolean() ? reader.ReadInt32() : null,
-    };
 
     private static void WriteText(BinaryWriter writer, string? text)
     {

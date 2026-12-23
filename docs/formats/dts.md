@@ -85,8 +85,9 @@ A DTS core, DTS-ES, 96/24 and Express stream is lossy coding; a stream with the 
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
 
 - **Core `DIALNORM`** (revisions 6 and 7) and **`nuDialNormCode`** of each asset of an extension substream: a Gain in dB, each asset apart; a range where the frames differ.
-- The statistic "Asset Dialogue Normalization" lists an asset's values. Where there are several assets, the statistic's name and the entry's field name the substream and the asset, the asset counted from 1 as the tree's "Asset Descriptor 1" is.
-- A substream header whose CRC-16 fails is left out of the entry.
+- The statistic "Asset Dialogue Normalization" lists an asset's values. Where there are several assets, the statistic's name and the entry's carrier name the substream and the asset, the asset counted from 1 as the tree's "Asset Descriptor 1" is.
+- A substream header whose CRC-16 fails is left out of the entry and of the statistic.
+- The core's `DIALNORM` is taken without a checksum check, since the core's CRC words are not compared; a damaged core frame is `dts.frame-damaged` or `dts.frame-truncated`, and its value still counts.
 
 ## Decoding
 

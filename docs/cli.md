@@ -253,7 +253,6 @@ What a file states about its gain or loudness is listed per stream, under one na
 
 - **Read so far:** the fields of the LAME tag, Musepack's header and ReplayGain packet, WAV's `bext` chunk, AC-3's and E-AC-3's and DTS's dialogue normalization, AAC's program reference level and loudnessInfoSet, and Opus's output gain.
 - **Not read yet:** values in tags (ReplayGain and R128 items, iTunNORM, ID3v2's RVA2 and RVAD), MP4's `ludt` box, E-AC-3's EMDF payloads, Matroska and ASF ([planned](formats/planned.md#stated-gain-and-loudness)). A file that states its gain only there has no block, and `Stated Levels` is 0.
-
 - **Text tree:** a block under the stream's first node, before `Measured:`, printed with and without `--measure`, headed `Stated: what the file says about its gain and loudness, not checked here` (`Stated (stream 2): ...` for several streams): one line per value, such as `Track Gain: -6.00 dB (Radio Replay Gain, LAME tag; reference 89 dB SPL)`, with `applied by the decoder` for Opus's output gain. `--explain` adds each value's description and article.
 - **Order and limits:** the stream's own fields before the file-level ones, each group by the offset of the field; at most 256 values of a stream, and `Left Out: N more entries` (JSON `statedLevelsOmitted`) where there are more.
 - **Values left out:** a value the format gives no meaning (a reserved code, a zero that means none) or one a finding reports as out of range has no entry.

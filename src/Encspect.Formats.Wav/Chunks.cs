@@ -318,7 +318,8 @@ internal static class Chunks
         chunk.Value = description.Length == 0 ? NodeValue.Integer(length, "bytes", "byte") : description;
     }
 
-    // Gives every audio stream of the file the bext chunks' loudness values, after its own.
+    // Gives every audio stream of the file the bext chunks' loudness values. With several audio streams they are the file's, not one stream's, and the host lists them after each
+    // stream's own; with one they are that stream's, in file order with its own.
     public static void AttachStatedLevels(State s)
     {
         if (s.Stated.Items.Count == 0)
@@ -326,11 +327,13 @@ internal static class Chunks
             return;
         }
 
-        foreach (StreamInfo stream in s.Context.Streams.Where(x => x.Kind == StreamKind.Audio).ToList())
+        List<StreamInfo> audio = [.. s.Context.Streams.Where(x => x.Kind == StreamKind.Audio)];
+        IReadOnlyList<StatedLevel> levels = audio.Count > 1 ? [.. s.Stated.Items.Select(l => l with { IsFileLevel = true })] : s.Stated.Items;
+        foreach (StreamInfo stream in audio)
         {
             s.Context.UpdateStream(stream, stream with
             {
-                StatedLevels = [.. stream.StatedLevels, .. s.Stated.Items],
+                StatedLevels = [.. stream.StatedLevels, .. levels],
                 StatedLevelsOmitted = stream.StatedLevelsOmitted + s.Stated.Omitted,
             });
         }

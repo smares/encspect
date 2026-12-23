@@ -105,6 +105,71 @@ public class StatedCarrierTests
             statistics.Children.Select(c => c.Name).Where(n => n.StartsWith("Asset Dialogue", StringComparison.Ordinal)));
     }
 
+    // Three extension substreams as scripts/fixtures/dts_model.py writes them: exss([asset(index 0, dialnorm 3), asset(index 1, dialnorm 7)]), two LBR assets without a core.
+    [Fact]
+    public void TheDialogueNormalizationOfAnAssetDescriptorIsReadFromItsBits()
+    {
+        byte[] unit = Convert.FromHexString(
+            "645820250004600c7801808007c007c1005f0070823801f801045f0070827801f8009a1d0a801921020c030000011b0000fa00fa000000000000000000000000000000000a801921020c030000011b0000fa00fa00000000000000000000000000000000");
+
+        StreamInfo stream = Stream([.. unit, .. unit, .. unit], "a.dts");
+
+        Assert.Equal(
+            [("DTS extension substream 0, asset 1", -300, -300), ("DTS extension substream 0, asset 2", -700, -700)],
+            stream.StatedLevels.Select(l => (l.Carrier, l.Lowest, l.Highest)));
+    }
+
+    // In ADTS with a CRC, the loudnessInfoSet stated is the first of a frame whose CRC holds, whatever failed frames held before or after it.
+    [Theory]
+    [InlineData("F P", 1)]
+    [InlineData("F F P", 2)]
+    [InlineData("F P F P", 1)]
+    [InlineData("F F", -1)]
+    public void ALoudnessInfoSetOfAFailedFrameIsNeverStated(string frames, int stated)
+    {
+        var tally = new CodingTally();
+        LoudnessInfoSet[] sets = [.. frames.Split(' ').Select(_ => new LoudnessInfoSet([], []))];
+        string[] verdicts = frames.Split(' ');
+        for (int i = 0; i < verdicts.Length; i++)
+        {
+            tally.BeginCheckedFrame();
+            tally.UniDrcLoudness = sets[i];
+            tally.CountProgramReferenceLevel(i);
+            tally.EndCheckedFrame(verdicts[i] == "F");
+        }
+
+        Assert.Equal(stated < 0, tally.IsUniDrcLoudnessFailed);
+        Assert.Same(sets[stated < 0 ? sets.Length - 1 : stated], tally.UniDrcLoudness);
+        Assert.Equal(verdicts.Select(v => v == "P"), verdicts.Select((_, i) => tally.IsProgramReferenceLevelStated(i)));
+    }
+
+    // Two audio streams in one WAV: E-AC-3 and AC-3 data whose configuration changes, under one bext chunk.
+    [Theory]
+    [InlineData("ac3/stream-changes.ac3", true)]
+    [InlineData("ac3/external-ffmpeg-stereo-192k.ac3", false)]
+    public void ABextValueIsFileLevelWhereTheFileHoldsSeveralAudioStreams(string data, bool isFileLevel)
+    {
+        byte[] wav = Fixture("wav/built-bext-v2-loudness.wav");
+        byte[] payload = Fixture(data);
+        int at = wav.AsSpan().IndexOf("bext"u8);
+        int length = 8 + BinaryPrimitives.ReadInt32LittleEndian(wav.AsSpan(at + 4));
+        // WAVEFORMATEX with format tag 0x2000, AC-3: 2 channels, 48,000 Hz, 24,000 bytes per second, block align 1.
+        byte[] format = [.. "fmt "u8, 18, 0, 0, 0, 0, 0x20, 2, 0, 0x80, 0xBB, 0, 0, 0xC0, 0x5D, 0, 0, 1, 0, 0, 0, 0, 0];
+        var chunks = new List<byte>([.. "WAVE"u8, .. wav.AsSpan(at, length), .. format, .. "data"u8]);
+        var size = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(size, payload.Length);
+        chunks.AddRange([.. size, .. payload]);
+        BinaryPrimitives.WriteInt32LittleEndian(size, chunks.Count);
+        byte[] file = [.. "RIFF"u8, .. size, .. chunks];
+
+        Report report = Analyzer.CreateDefault().Analyze("a.wav", new MemoryStream(file));
+
+        List<StreamInfo> audio = [.. report.Streams.Where(s => s.Kind == StreamKind.Audio)];
+        Assert.Equal(isFileLevel, audio.Count > 1);
+        Assert.All(audio, s => Assert.All(s.StatedLevels.Where(l => l.Carrier == "bext"), l => Assert.Equal(isFileLevel, l.IsFileLevel)));
+        Assert.All(audio, s => Assert.Contains(s.StatedLevels, l => l.Carrier == "bext"));
+    }
+
     [Fact]
     public void ALoudnessInfoSetStatesEveryMethodWithItsScope()
     {

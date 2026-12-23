@@ -475,7 +475,7 @@ public sealed class RawAacParser : IFormatParser
         CrcState overall = CrcState.None;
         int next = headerLength;
         bool readable = true;
-        if (header.IsProtected && !damaged)
+        if (header.IsProtected)
         {
             log.Tally.BeginCheckedFrame();
         }
@@ -601,9 +601,9 @@ public sealed class RawAacParser : IFormatParser
             }
         }
 
-        if (header.IsProtected && !damaged)
+        if (header.IsProtected)
         {
-            log.Tally.EndCheckedFrame(overall == CrcState.Mismatch);
+            log.Tally.EndCheckedFrame(damaged || overall == CrcState.Mismatch);
         }
 
         int skippedBefore = log.Skipped;

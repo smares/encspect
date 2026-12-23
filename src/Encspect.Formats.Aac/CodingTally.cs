@@ -284,6 +284,8 @@ internal sealed class CodingTally
     private List<int>? _frameLevels;
     private long[]? _failedProgramReferenceLevels;
     private LoudnessInfoSet? _loudnessBeforeFrame;
+    private LoudnessInfoSet? _statedLoudness;
+    private bool _hasFailedLoudness;
 
     public void CountProgramReferenceLevel(int level)
     {
@@ -304,6 +306,21 @@ internal sealed class CodingTally
     public void EndCheckedFrame(bool failed)
     {
         _isCheckedFrame = false;
+        // Of the loudnessInfoSets, the first read in a frame that passes is the one shown and stated; while there is none, the tree shows a failed frame's.
+        bool hasSet = !ReferenceEquals(UniDrcLoudness, _loudnessBeforeFrame);
+        if (_statedLoudness is not null)
+        {
+            UniDrcLoudness = _statedLoudness;
+        }
+        else if (hasSet && !failed)
+        {
+            _statedLoudness = UniDrcLoudness;
+        }
+        else if (hasSet)
+        {
+            _hasFailedLoudness = true;
+        }
+
         if (!failed)
         {
             return;
@@ -313,18 +330,12 @@ internal sealed class CodingTally
         {
             (_failedProgramReferenceLevels ??= new long[128])[level]++;
         }
-
-        if (!ReferenceEquals(UniDrcLoudness, _loudnessBeforeFrame))
-        {
-            IsUniDrcLoudnessFailed = _loudnessBeforeFrame is null;
-            UniDrcLoudness = _loudnessBeforeFrame ?? UniDrcLoudness;
-        }
     }
 
     public bool IsProgramReferenceLevelStated(int level) => _programReferenceLevels is { } counts && counts[level] > (_failedProgramReferenceLevels?[level] ?? 0);
 
     // The loudnessInfoSet shown was read from a frame whose checksum fails, and no other was read.
-    public bool IsUniDrcLoudnessFailed { get; private set; }
+    public bool IsUniDrcLoudnessFailed => _hasFailedLoudness && _statedLoudness is null;
 
     // MPEG4_ancillary_data (Table 4.12): the data stream elements read as it, the blocks whose compression_value is on, and the elements by compression_value, drc_presentation_mode,
     // dolby_surround_mode and the mix level index (Table 4.136) of each level that is on.
