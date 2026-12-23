@@ -1,5 +1,5 @@
 {
- "goldens": ["tests/fixtures/aac/"],
+ "goldens": ["tests/fixtures/aac/", "tests/fixtures/mp4/sbr-960-crc-failed.decode.json"],
  "changed": [
   {"scope": "decode", "fields": ["decodedSamples", "withheldSamples", "withheldReasons", "afterGap", "checksumFailed", "noSbrHeader", "pcmSha256"]}
  ]
