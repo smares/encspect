@@ -448,34 +448,42 @@ def second_signal(lines):
     return out
 
 
-def stereo_track(frames, extension, tiles, owners):
-    """amplitude ratio left to right, correlation and phase (45 degrees) of every tile and band, between the frames' parameters on straight lines"""
-    points = []
+def stereo_track(extension, tiles, owners):
+    """amplitude ratio left to right, correlation and phase (45 degrees) of every tile and band:
+    on straight lines between the parameters of a run of frames that all have some, and left = right in a frame without;
+    and whether the tile's frame has parameters, since the second signal's filter stands still where it has none"""
+    level, correlation, phase = np.ones((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
+    runs, before, used = [], None, np.zeros(len(tiles), bool)
     for k, got in enumerate(extension):
         own = [i for i, o in enumerate(owners) if o == k]
-        if got.get("stereo") and own:
-            for at, parameters in got["stereo"]:
-                level, index, phase = map(np.array, parameters)
-                points.append((own[0] + at, 10 ** (np.clip(level, -LARGEST_LEVEL, LARGEST_LEVEL) / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
-    level, correlation, phase = np.ones((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
-    if not points:
-        return level, correlation, phase
-    points = [(-1e9, *points[0][1:])] + points + [(1e9, *points[-1][1:])]
-    n = 0
-    for i in range(len(tiles)):
-        while points[n + 1][0] <= i + 0.5:
-            n += 1
-        a, b = points[n], points[n + 1]
-        f = (i + 0.5 - a[0]) / (b[0] - a[0])
-        turn = b[3] - a[3]
-        turn = np.where(turn > 4, turn - 8, np.where(turn < -4, turn + 8, turn))
-        level[i], correlation[i], phase[i] = a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2]), a[3] + f * turn
-    return level, correlation, phase
+        if not got.get("stereo"):
+            before = None
+            continue
+        if before is None:
+            before = [own[0], own[-1] + 1, []]
+            runs.append(before)
+        before[1] = own[-1] + 1
+        for at, parameters in got["stereo"]:
+            steps, index, turns = map(np.array, parameters)
+            before[2].append((own[0] + at, 10 ** (np.clip(steps, -LARGEST_LEVEL, LARGEST_LEVEL) / 10), 1 - index / 10, np.where(turns > 4, turns - 8, turns).astype(float)))
+    for first, end, points in runs:
+        used[first:end] = True
+        points = [(-1e9, *points[0][1:])] + points + [(1e9, *points[-1][1:])]
+        n = 0
+        for i in range(first, end):
+            while points[n + 1][0] <= i + 0.5:
+                n += 1
+            a, b = points[n], points[n + 1]
+            f = (i + 0.5 - a[0]) / (b[0] - a[0])
+            turn = b[3] - a[3]
+            turn = np.where(turn > 4, turn - 8, np.where(turn < -4, turn + 8, turn))
+            level[i], correlation[i], phase[i] = a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2]), a[3] + f * turn
+    return level, correlation, phase, used
 
 
 def stereo(mid, track):
     """both channels' complex lines"""
-    level, c, phase = track
+    level, c, phase, used = track
     l, angle = level, -np.pi / 4 * phase
     sine, cosine = np.sin(angle), np.cos(angle)
     sine[np.abs(sine) < 1e-9] = 0
@@ -492,7 +500,8 @@ def stereo(mid, track):
     out = []
     for share, turn, sign in ((l + c, left, 1), (1 / l + c, left * np.exp(-1j * angle), -1)):
         direct = [x * per_line(scale * share * turn, i) for i, x in enumerate(mid)]
-        out.append([x + per_line(sign * second / share, i) * y for i, (x, y) in enumerate(zip(direct, second_signal(direct)))])
+        filtered = iter(second_signal([x for x, on in zip(direct, used) if on]))
+        out.append([x + per_line(sign * second / share, i) * next(filtered) if on else x for i, (x, on) in enumerate(zip(direct, used))])
     return out
 
 
@@ -529,7 +538,7 @@ def decode(path, parts=("coding", "upper", "stereo")):
                 add_upper(real, got["upper"], [i for i, tile in enumerate(tiles) if upper_owner(*tile) == k], tiles)
         x = synthesize(real, tiles, length)
     if "stereo" in parts:
-        sides = stereo(analyze(x, tiles, True), stereo_track(frames, extension, tiles, owners))
+        sides = stereo(analyze(x, tiles, True), stereo_track(extension, tiles, owners))
         out = np.stack([synthesize(side, tiles, length) for side in sides], 1)
     else:
         out = np.stack([x, x], 1)
