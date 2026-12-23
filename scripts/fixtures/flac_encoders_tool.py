@@ -2,7 +2,7 @@
 """FLAC encoders other than libFLAC and FFmpeg's, built from sources pinned by SHA-256, for the fixtures that show what they write (docs/formats/flac.md, "Other encoders").
 
 flaco (MIT) 0.1.0 and 0.1.1, Flake 0.11 (LGPL 2.1), flaccid at a commit with its libFLAC fork (GPL 2.0), FlacGPU 0.2.1 (LGPL 2.1 or later) and FLACCL 1.0.0
-(LGPL 2.1 or later), and CUETools' Flake of CUETools 2.1.6 and 2.2.6 (LGPL 2.1 or later; a release package, Windows only). The LGPL and GPL ones are built and run as black boxes: their sources are never read by anyone who writes the analyzer. flacout (no source,
+(LGPL 2.1 or later by its source files' headers; the package also holds the text of GPL 2), and CUETools' Flake of CUETools 2.1.6 and 2.2.6 (LGPL 2.1 or later; a release package, Windows only). The LGPL and GPL ones are built and run as black boxes: their sources are never read by anyone who writes the analyzer. flacout (no source,
 no stated license for it) runs on Windows only and its binary is never committed.
 
 The programs run as black boxes on the GitHub runner that .github/workflows/flac-encoder-fixtures.yml starts; this module builds them there into .cache/encoders.

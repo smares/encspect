@@ -97,7 +97,7 @@ Observed in Encspect's test files and in runs of every level or preset on the pr
 | flaccid (commit 777a62f) | STREAMINFO alone | presets 9 and 10 variable (11 to 13 wrote no file) | nothing |
 | flacout (2014) | STREAMINFO alone: block sizes 16 to 65,535, no frame sizes | variable | nothing |
 
-- **Licenses:** flaco MIT; Flake 0.11, FlacGPU 0.2.1 and CUETools.Flake LGPL 2.1 or later; flaccid GPL 2.0; FLACCL GPL 2.0 or later; flacout is a freely distributed binary without a source license.
+- **Licenses:** flaco MIT; Flake 0.11, FlacGPU 0.2.1 and CUETools.Flake LGPL 2.1 or later; flaccid GPL 2.0; FLACCL LGPL 2.1 or later by its source files' headers (the 1.0.0 package holds the texts of both LGPL 2.1 and GPL 2); flacout is a freely distributed binary without a source license.
 - **Repeating the runs:** `.github/workflows/flac-encoder-fixtures.yml`, started by hand, writes the fixtures and, with its `survey` input, encodes the signals at every level or preset (`survey_flac_encoders.py`); the runner image, the pocl version and the results are in the run's log.
 - **flaccid and flacout** write nothing that names them. flacout's STREAMINFO (16 and 65,535, no frame sizes) was seen with its defaults only, and a streaming encoder may write the same, so it is not used.
 - **Flake 0.11** writes 16 bits whatever the input (8-, 24- and 32-bit input loses its other bits before the MD5 is made), and at levels 11, 12 and 99 some residual partitions hold no more samples than the predictor order (`flac.partition-order-too-high`). FLACCL 1.0.0 does the same at levels 9 to 11 on some signals.
@@ -235,6 +235,7 @@ An `fLaC` sample entry whose `dfLa` box holds the metadata blocks goes to the co
 
 ## Not covered
 
+- Old variable block sizes in a stream that is damaged nearly to nothing: a fixed stream whose STREAMINFO block sizes differ is read as numbering samples when only two frames are left with exactly the block size less one lost between them, or with two such gaps in a row.
 - Playback and any output other than the checksum comparison (the PCM sink is for tests and a later export).
 - A protected FLAC track in MP4 (its samples are encrypted) is named by its sample entry and not analyzed (`mp4.codec-not-analyzed`). `flac.payload-not-analyzed` is the codec parser's answer to a container that hands it a whole payload, which no container does today.
 - The contents of PICTURE data and the audio of an APPLICATION block. The `riff` blocks are read for their chunk ID and size, and for the `fact` text; the other chunks' bodies are not read.
