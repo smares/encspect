@@ -203,24 +203,12 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             long from = trace.Get();
             long to = trace.Get();
             var names = new List<string>(4);
-            if (kinds[(int)LayerBandKind.Copy] > 0)
+            foreach ((LayerBandKind kind, string name) in new[] { (LayerBandKind.Copy, "copies"), (LayerBandKind.Noise, "noise"), (LayerBandKind.CopyWithNoise, "copies with noise"), (LayerBandKind.Quiet, "quiet") })
             {
-                names.Add(Counts.Of(kinds[(int)LayerBandKind.Copy], "copy", "copies"));
-            }
-
-            if (kinds[(int)LayerBandKind.Noise] > 0)
-            {
-                names.Add($"{kinds[(int)LayerBandKind.Noise]} noise");
-            }
-
-            if (kinds[(int)LayerBandKind.CopyWithNoise] > 0)
-            {
-                names.Add(Counts.Of(kinds[(int)LayerBandKind.CopyWithNoise], "copy with noise", "copies with noise"));
-            }
-
-            if (kinds[(int)LayerBandKind.Quiet] > 0)
-            {
-                names.Add($"{kinds[(int)LayerBandKind.Quiet]} quiet");
+                if (kinds[(int)kind] > 0)
+                {
+                    names.Add($"{name}: {kinds[(int)kind]}");
+                }
             }
 
             string text = $"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}";

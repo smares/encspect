@@ -10,7 +10,7 @@ Scripts of `scripts/fixtures` that write this folder (docs/development.md): `mak
 - With a manifest: 108, of which without a description: 35.
 - Without a manifest: 2.
 
-Subfolders: [`sample-kit`](sample-kit/README.md).
+Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 

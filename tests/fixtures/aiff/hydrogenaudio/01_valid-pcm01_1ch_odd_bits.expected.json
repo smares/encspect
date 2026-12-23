@@ -1,0 +1,46 @@
+{
+ "description": "A sample size of 1 bit, the smallest AIFF allows.",
+ "length": 2260,
+ "container": {
+  "id": "FORM",
+  "form": "AIFF",
+  "size": 2252,
+  "end": 2260
+ },
+ "chunks": [
+  {
+   "id": "COMM",
+   "offset": 12,
+   "end": 38,
+   "size": 18,
+   "length": 18
+  },
+  {
+   "id": "SSND",
+   "offset": 38,
+   "end": 2260,
+   "size": 2213,
+   "length": 2213
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 1,
+  "bits": 1,
+  "samples": 2205,
+  "duration": 0.05,
+  "layout": [
+   "front center"
+  ],
+  "average_bitrate": 352.8,
+  "type": "NONE",
+  "pcm": {
+   "samples": 2205,
+   "md5": "d6c3350f9dd1c4850776d402c390ff21",
+   "bits": 8,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

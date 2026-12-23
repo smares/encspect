@@ -12,6 +12,7 @@
     "Noise-Substituted Blocks": { "form": "flag", "anchor": "Noise-Substituted Blocks", "denominator": "Blocks" },
     "Blocks Reusing Exponents": { "form": "flag", "anchor": "Blocks Reusing Exponents", "denominator": "Blocks" },
     "Channel Subframes Reusing Scale Factors": { "form": "flag", "anchor": "Channel Subframes Reusing Scale Factors", "denominator": "Coded Channel Subframes", "findings": ["wma.records-limit"] },
+    "Subframes with an Upper Band Layer": { "form": "flag", "anchor": "Subframes with an Upper Band Layer", "denominator": "Subframes", "findings": ["wma.records-limit"] },
     "Subframe Sizes": { "form": "entries", "anchor": "Subframe Sizes", "denominator": "Subframes", "findings": ["wma.records-limit"] },
     "Frame Types": { "form": "entries", "anchor": "Frame Types", "denominator": "Frames" },
     "Element Coding": { "form": "entries", "anchor": "Element Coding", "denominator": "Element Coding" },
