@@ -235,7 +235,7 @@ An `fLaC` sample entry whose `dfLa` box holds the metadata blocks goes to the co
 
 ## Not covered
 
-- Old variable block sizes in a stream that is damaged nearly to nothing: a fixed stream whose STREAMINFO block sizes differ is read as numbering samples when only two frames are left with exactly the block size less one lost between them, or with two such gaps in a row.
+- Old variable block sizes in a stream that is damaged nearly to nothing: a fixed stream whose STREAMINFO block sizes differ is read as numbering samples when only two frames are left and the frames lost between them number exactly one less than the samples in a block, or when two such gaps follow each other.
 - Playback and any output other than the checksum comparison (the PCM sink is for tests and a later export).
 - A protected FLAC track in MP4 (its samples are encrypted) is named by its sample entry and not analyzed (`mp4.codec-not-analyzed`). `flac.payload-not-analyzed` is the codec parser's answer to a container that hands it a whole payload, which no container does today.
 - The contents of PICTURE data and the audio of an APPLICATION block. The `riff` blocks are read for their chunk ID and size, and for the `fact` text; the other chunks' bodies are not read.
