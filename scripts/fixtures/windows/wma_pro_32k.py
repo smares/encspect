@@ -393,7 +393,7 @@ def second_signal(x):
         y = np.zeros((len(grid), e - a), complex)
         y[1:] = grid[:-1, a:e]
         for g, n, slope in SECTIONS[:1 if a >= 140 else 2 if a >= 72 else 3]:
-            w = np.exp(1j * np.pi * (1 + slope * (a + e) / 2 / size))
+            w = np.exp(1j * np.pi * (1 + slope * ((a + e) // 2) / size))
             z = g * y
             z[n:] -= w * y[:-n]
             for t in range(n, len(z)):
