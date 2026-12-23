@@ -1576,14 +1576,14 @@
                             },
                             {
                               "name": "Shortest Pitch",
-                              "value": 100,
+                              "value": 612,
                               "unit": "samples",
                               "offset": 641,
                               "length": 2182
                             },
                             {
                               "name": "Longest Pitch",
-                              "value": 876,
+                              "value": 1388,
                               "unit": "samples",
                               "offset": 641,
                               "length": 2182
@@ -6030,8 +6030,8 @@
             "axis": "frameOffset",
             "quantity": "Pitch",
             "declaredRange": {
-              "minimum": 0,
-              "maximum": 1023
+              "minimum": 512,
+              "maximum": 1535
             },
             "x": [
               854,
@@ -6041,11 +6041,11 @@
               2600
             ],
             "values": [
-              100,
-              100,
-              488,
-              488,
-              876
+              612,
+              612,
+              1000,
+              1000,
+              1388
             ]
           },
           {

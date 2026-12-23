@@ -1010,7 +1010,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         AddPredictionBands(offsets, nodes.PredictionBands, series, cancellation);
         AddShare(_ltpShare, _ltpShareUnits, "Long-Term Prediction Bands", Explain.LtpBandsSeries, offsets, nodes.LongTermPredictionBands, series, cancellation);
         // ltp_lag has 11 bits, 10 in ER AAC LD (Table 4.57).
-        AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, ValueRange.Between(0, setup.ObjectType == 23 ? 1023 : 2047), series, cancellation);
+        AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, setup.ObjectType == 23 ? ValueRange.Between(setup.LongLines, setup.LongLines + 1023) : ValueRange.Between(0, 2047), series, cancellation);
         AddBound(offsets, nodes.IntensityBound, series, cancellation);
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
         AddHertz(_valueHertz, "Last Non-Zero Coefficient", Explain.LastCoefficientSeries, Explain.LastCoefficientOverTimeSeries, offsets, nodes.LastCoefficient, time, series, cancellation);

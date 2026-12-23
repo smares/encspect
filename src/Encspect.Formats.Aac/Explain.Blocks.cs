@@ -123,7 +123,7 @@ internal static partial class Explain
     public const string StatPredictionBands = "The share of the scalefactor bands that use prediction, of those up to the highest band prediction can use (ISO/IEC 13818-7 Table 62) in channel streams with predictor data.";
     public const string StatLtpBands = "The share of the scalefactor bands that use long-term prediction, of those up to min(max_sfb, 40) in channel streams with long-term prediction data (ISO/IEC 14496-3 4.6.7.2).";
     public const string StatLtp = "Channel streams with AAC LTP long-term prediction data.";
-    public const string StatShortestLtpPitch = "The shortest long-term prediction lag (ltp_lag) any channel stream of the stream sends, or repeats in ER AAC LD, in samples of the core's rate (ISO/IEC 14496-3 4.6.7.2); ER AAC LD's decoder adds a frame length to it (4.6.7.3).";
+    public const string StatShortestLtpPitch = "The shortest long-term prediction lag (ltp_lag) any channel stream of the stream sends, or repeats in ER AAC LD, as the number of samples the prediction reaches back at the core's rate (ISO/IEC 14496-3 4.6.7.2); in ER AAC LD a frame length more than the coded ltp_lag (4.6.7.3).";
     public const string StatLongestLtpPitch = "The longest long-term prediction lag (ltp_lag) of any channel stream, counted as the shortest pitch is.";
     public const string StatCodebooks = "The scalefactor bands of all channel streams by their codebook: 0 zero, 1 to 11 Huffman codebooks, 13 noise substitution, 14 and 15 intensity stereo. A short window group counts its bands once.";
     public const string StatCodebook = "The bands of this codebook, with their share of all coded bands.";
