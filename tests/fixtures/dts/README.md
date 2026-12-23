@@ -226,10 +226,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](exss-descriptor-overrun.expected.json), [report](exss-descriptor-overrun.report.json).
 - [`exss-drc-revision-2.dts`](exss-drc-revision-2.dts): DTS; origin not recorded.
   - Five units of a core frame and an extension substream whose asset has revision 2 dynamic range codes (lowest -10 and 0 dB), codes of a version other than 1, a dynamic range code alone (-10 dB) and none.
-  - Alongside: [manifest](exss-drc-revision-2.expected.json).
+  - Alongside: [manifest](exss-drc-revision-2.expected.json), [report](exss-drc-revision-2.report.json).
 - [`exss-drc-two-assets.dts`](exss-drc-two-assets.dts): DTS; origin not recorded.
   - Five units of a core frame with a dynamic range coefficient of -5.75 dB and an extension substream of two assets with dynamic range codes; the last unit's audio presentation activates the first asset only, so the second's code of -30 dB does not count.
-  - Alongside: [manifest](exss-drc-two-assets.expected.json).
+  - Alongside: [manifest](exss-drc-two-assets.expected.json), [report](exss-drc-two-assets.report.json).
 - [`exss-high-resolution.dts`](exss-high-resolution.dts): DTS; origin not recorded.
   - Four units of a core frame and an extension substream with XBR, X96 and XXCH components.
   - Alongside: [manifest](exss-high-resolution.expected.json), [report](exss-high-resolution.report.json).
@@ -253,7 +253,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](exss-only.expected.json), [report](exss-only.report.json).
 - [`exss-only-drc.dts`](exss-only-drc.dts): DTS; origin not recorded.
   - Five extension substreams alone, each with an LBR asset whose dynamic range code changes from unit to unit (0, -5, -10, +5 and 0 dB): no core frame.
-  - Alongside: [manifest](exss-only-drc.expected.json).
+  - Alongside: [manifest](exss-only-drc.expected.json), [report](exss-only-drc.report.json).
 - [`exss-only-static-first-only.dts`](exss-only-static-first-only.dts): DTS; origin not recorded.
   - Four extension substreams alone, each with an LBR asset, of which only the first states the static fields: no core frame.
   - Alongside: [manifest](exss-only-static-first-only.expected.json), [report](exss-only-static-first-only.report.json).
