@@ -138,26 +138,31 @@ def read_parameters(r, last):
 
 # coding-domain extension
 
+def coding_bands(v):
+    """number of bands with a level, and the first of them for each band with a vector, for the 5-bit value v"""
+    count, pairs = (v // 2 + 4, 2 * (1 - v % 2)) if v < 8 else ((v - 8) // 3 + 8, 2 - (v - 8) % 3)
+    # 0: a vector per level; 1: one per two levels in the upper half; 2: one per two levels, the first alone where the number is odd
+    joined = [0, (count // 2 + 1) // 2, count // 2][pairs]
+    return count, list(range(count - 2 * joined)) + list(range(count - 2 * joined, count, 2))
+
+
 def read_coding(r, start, size, first):
     """The bands above the coded lines of one subframe; first: whether it is the frame's first with this part."""
     if first and r.u(1):
         raise Unreadable("coding-domain parameter update")
     floor, exponent, sign = r.u(1), r.u(1), r.u(1)
-    count = r.u(5)
-    # seen: 10, 13, 16, 19, 22 for 8 to 12 bands, in shorter subframes 1 and 3 for 4 and 5
-    count, rest = divmod(count + 14, 3) if size == FRAME else divmod(count + 7, 2)
-    if rest:
-        raise Unreadable(f"coding-domain bands for {count}")
+    count, firsts = coding_bands(r.u(5))
     if not r.u(1):
         raise Unreadable("coding-domain first level")
     levels = [r.u(7)]
     while len(levels) < count:
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
     edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
-    for level, a, e in zip(levels, edges, edges[1:]):
-        if not level:  # silent, and nothing follows for it
+    for i, n in zip(firsts, firsts[1:] + [count]):
+        if not any(levels[i:n]):  # silent, and nothing follows for it
             continue
-        band = {"level": level, "from": a, "to": e, "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
+        band = {"level": levels[i], "levels": list(zip(edges[i:n], edges[i + 1:n + 1], levels[i:n])), "from": edges[i], "to": edges[n],
+                "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
         if floor and not band["noise"]:
             band["mixed"] = r.u(1)
         if exponent and not band["mixed"]:
@@ -167,7 +172,7 @@ def read_coding(r, start, size, first):
         band["vector"] = r.u(6)
         if band["mixed"]:
             band["noise vector"] = r.u(6)
-            band["noise level"] = level + code(r, NOISE_LEVEL, "noise level")
+            band["noise level"] = levels[i] + code(r, NOISE_LEVEL, "noise level")
         bands.append(band)
     return bands
 
@@ -181,22 +186,29 @@ def noise_lines(first, count):
     return np.concatenate([lines, np.zeros(count - len(lines))])
 
 
-def shaped(x, band, level):
+def shaped(x, band):
+    """the lines with the band's exponent and sign, and the level of each of its bands with a level"""
     x = np.sign(x) * np.abs(x) ** band["exponent"] * (-1 if band["sign"] else 1)
-    return x * (level / rms(x)) if rms(x) else x
+    for a, e, level in band.get("levels", [(band["from"], band["to"], band["level"])]):
+        part = slice(a - band["from"], e - band["from"])
+        if rms(x[part]):
+            x[part] *= 10 ** (level / 20) / rms(x[part]) if level or "levels" not in band else 0
+    return x
 
 
 def fill(lines, band, source, start, passed=0):
     a, e = band["from"], band["to"]
-    width, level = e - a, 10 ** (band["level"] / 20)
+    width = e - a
     if band["noise"]:
-        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + passed, width), band, level)
+        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + passed, width), band)
         return
-    p = band.get("copy", copy_from(band["vector"], start - width + 1))
-    x = np.concatenate([source[:start], np.zeros(width)])[p:p + width]
+    p = max(0, band.get("copy", copy_from(band["vector"], start - width + 1)))
+    x = np.concatenate([source[:start], np.zeros(width + 64)])[p:p + width]
     if not band["mixed"]:
-        lines[a:e] = shaped(x, band, level)
+        lines[a:e] = shaped(x, band)
         return
+    # open: a copy with noise for two bands with a level; here the first one's level counts for both
+    level = 10 ** (band["level"] / 20)
     noise, empty = noise_lines(4 * band["noise vector"] + 2, width), x == 0
     noise_level, share = 10 ** (band["noise level"] / 20), empty.mean()
     y = np.where(empty, noise * noise_level / max(math.sqrt(np.mean(noise[empty] ** 2)), 1e-30), 0) if share else noise * 0
