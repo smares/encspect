@@ -11,7 +11,7 @@
     {"scope": "node", "parent": ["RIFF", "Broadcast Extension Chunk"], "name": "Maximum Short-Term Loudness"}
   ],
   "changed": [
-    {"path": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "Loudness (Stated)", "DRC set 0, downmix 0", "Sample Peak"], "fields": ["value"], "goldens": ["tests/fixtures/aac/xaac-*.report.json"]},
+    {"path": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "Loudness (Stated)", "DRC set 0, downmix 0", "Sample Peak"], "fields": ["value"], "goldens": ["tests/fixtures/aac/xaac-esbr-copy-up-mono.report.json", "tests/fixtures/aac/xaac-esbr-pvc-mode3.report.json", "tests/fixtures/aac/xaac-esbr-pvc-mono.report.json", "tests/fixtures/aac/xaac-esbr-tools-mono.report.json", "tests/fixtures/aac/xaac-fd-mono.report.json", "tests/fixtures/aac/xaac-lpd-cut-preroll.report.json", "tests/fixtures/aac/xaac-lpd-random-access.report.json", "tests/fixtures/aac/xaac-lpd.report.json"]},
     {"path": ["RIFF", "Broadcast Extension Chunk", "Reserved"], "fields": ["offset"], "goldens": ["tests/fixtures/wav/built-bext-v0-reserved-not-zero.report.json"]},
     {"path": ["RIFF", "Broadcast Extension Chunk", "Coding History"], "fields": ["offset", "length", "value"], "goldens": ["tests/fixtures/wav/built-bext-v0-reserved-not-zero.report.json"]}
   ]
