@@ -166,7 +166,7 @@ The details of the plan's items that are not formats and have no design of their
 
 ### Stated gain and loudness
 
-- **What:** what a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness (with 0.6).
+- **What:** what a file states about its gain or loudness, under one name and unit for every format, next to the measured loudness (with 0.6). The design is [stated-gain.md](../design/stated-gain.md), a draft whose decisions are open.
 - **Today:** each format shows its own fields in its own tree and nothing applies them, apart from Opus's output gain, which RFC 7845 requires the decoder to apply. Covered:
   - AC-3 and E-AC-3: dialogue normalization, compression gain, dynamic range gain;
   - DTS: dialogue normalization, the dynamic range coefficient;

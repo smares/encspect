@@ -224,7 +224,7 @@ Measured: ...
     "carrier": "APEv2",
     "isFileLevel": true,
     "isApplied": false,
-    "path": "File/APEv2/REPLAYGAIN_TRACK_GAIN"
+    "path": [0, 5, 2]
   }
 ]
 ```
@@ -232,7 +232,7 @@ Measured: ...
 - **`value`** where the field is constant; `lowest` and `highest` instead where it varies.
 - **`scope` and `reference`** are `null` where nothing is stated.
 - **MPEG-D and `ludt`** add `drcSetId`, `downmixId`, `eqSetId` (`ludt` only), `measurementSystem` and `reliability`, the last two in the words of the tree's nodes.
-- **`path`** is written as a finding's path is.
+- **`path`** has the form of a finding's path, the child indexes from the root.
 - **`statedLevelsOmitted`** only where the limit left entries out.
 
 ### CSV
@@ -271,7 +271,7 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
 
 - **A value with a finding gives no entry,** since the player that follows the specification ignores it. The two exceptions are `opus.replaygain-tags`, whose values are valid, and the dialnorm mismatch, where both entries stay.
-- **A repeated RVA2 with the same identification string** already is `id3v2.frame-duplicate` if the frame's rule is added to its table; a second RVAD likewise.
+- **Repeated frames:** a second RVA2 with the same identification string and a second RVAD are `id3v2.frame-duplicate`, whose check learns the two rules.
 - **LAME tag:** a reserved name or originator code is shown as "Reserved" today and gives no entry; a name that contradicts the field ("Audiophile" in the radio field) is left without a finding, because the tag's page states no rule for it.
 - **Existing findings stay:** `ac-3.dialnorm-reserved` (its entry is -31 dBFS, as the clause has a decoder read it), `musepack.replaygain-version` and `musepack.replaygain-missing`.
 - **Contradiction between carriers is never a finding.**
@@ -283,3 +283,126 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 - **Extended:** `replaygain` (version 2.0, the R128 tags, RVA2), `opus-pre-skip` (the R128 tags add to the output gain), `loudness` and `sample-peak-and-true-peak` (a link to the new article), `itunes-metadata`, `iso-base-media-format` (`ludt`), `dialogue-normalization` (AC-3's level against DTS's gain), `eac3-object-audio` or a short article of its own for the EMDF loudness payload, `dts-extension-substream`.
 - **Descriptions:** one constant per field, naming the clause, the reference level and "written by the file's creator, not checked here". `R128_*` get their own texts; the generic text for an unknown Vorbis field no longer applies to them.
 - **Docs:** the format and tag pages' "what is read" and "not covered" sections, [cli.md](../cli.md) (the block, the JSON fields, the columns, `--hide stated`), [gui.md](../gui.md), and [planned.md](../formats/planned.md) emptied of the item when it is done.
+
+## Fixtures
+
+### Committed files that carry a field already
+
+- **LAME tag:** `mpeg-audio/external-lame-v0-replaygain` (gain and peak), `external-lame394b-clipdetect` (peak), `vbr/lame-every-field` (both gains, peak), `vbr/lame-old-gain-reference` (83 dB).
+- **Musepack:** `external-mpcenc-replaygain` (SV8 by `mpcgain`: loudness 68.00 dB, gain -3.18 dB, peak 84.13 dB, so -6.18 dBFS); `external-mpp-1.7.9c` (SV7 Max Level 11975, its gains 0).
+- **WAV:** `built-bext-v2-loudness` (one value not used), `built-bext-v2-out-of-range`, versions 0, 1 and unknown.
+- **AC-3:** many with a constant dialnorm, `ac3/gain-words-1plus1` (two programs), `ac3/reserved-values`; `ac3/emdf-payloads` holds an EMDF payload 1, whose bytes were made for the container and need values that mean something.
+- **DTS:** `dts/core-5-1` and `core-5-1-range` (-7 dB), 238 files with 0 dB; `dts/exss-static-embedded-stereo` and `exss-static-bad-crc` (nuDRCCode -21.75 dB, both with a core).
+- **AAC and USAC:** `aac/faac-3.0-drc` (prog_ref_level -23 dBFS), `aac/adts/drc-*`, `drc-uni-drc*`, the exhale and libxaac files and `mp4/xhe-aac-*` (loudnessInfoSet).
+- **Opus:** `ogg/opus-stereo-cbr` (output gain -1.5 dB), `ogg/external-libopus-ambisonics-o2*` (11.91 dB).
+- **MP4 `ludt` with iTunNORM:** `aac/apple/apple-lc-m4a-soundcheck-st44.m4a`, `apple-lc-m4a-music-st44.m4a`, `apple-lc-m4b-cbr-st44.m4b`.
+- **iTunNORM alone:** the four `aac/sample-kit/external-itunes-aac-*` M4A files that carry it, the three `mpeg-audio/sample-kit/external-itunes-mp3-*` files (ID3v2.2 COM), `mp4/ilst-all-types.m4a` (hand-built).
+- **TXXX:** `tags/id3v23-basic.mp3`, `tags/external-mutagen-id3v23.mp3` (track gain -6.50 dB).
+
+### Missing, and how to make each
+
+| Field | Fixture | Made by |
+| --- | --- | --- |
+| ReplayGain in a Vorbis comment, with `REPLAYGAIN_REFERENCE_LOUDNESS` | a FLAC with track and album values that differ, one gain with a `+` | `metaflac --add-replay-gain` on two files, one kept |
+| `R128_TRACK_GAIN` | the Opus file `opusenc` makes from that FLAC: it moves the album gain into the header's output gain and writes the rest as the tag | `opusenc`; a probe gave an output gain of -2.32 dB for an album gain of +2.68 dB and a tag of 0, so the two FLAC gains must differ |
+| `R128_ALBUM_GAIN`, invalid and duplicate values, `REPLAYGAIN_*` in Opus | hand-built OpusTags | the Ogg fixture generator |
+| ReplayGain in APEv2 | an MP3 and a WavPack file; two tags that contradict each other in one MP3 (ID3v2 TXXX and APEv2) | `make_tag_fixtures.py`; one by a real tagger (mp3gain 1.6.2 or rsgain 3.4, both packaged for Ubuntu, neither installed yet) |
+| RVA2 | several identification strings and channels, peaks of 0, 8, 16 and 24 bits, a cut frame | hand-built; one by mutagen, which `make_external_tag_fixtures.py` uses |
+| RVAD and RVA | hand-built, with 16 bits and with 0 bits | `make_tag_fixtures.py` |
+| SV7 gains and peaks not 0 | the header words of an existing SV7 file set | `make_musepack_fixtures.py` |
+| `alou`, version 0, several entries, truncated, extra bytes, a reserved system, `ludt` in `moov/udta` | hand-built boxes | `make_mp4_fixtures.py` |
+| two audio tracks with a file-level gain | an M4A with two tracks and an iTunes item | `make_mp4_fixtures.py` |
+| dialnorm that changes in the stream | two Aften encodes with `-dnorm 24` and `-dnorm 31`, one after the other | `make_external_ac3_fixtures.py` |
+| EMDF payloads 1 and 4 | every field present, only base fields, only extended fields, the dialnorm mismatch, a wrong version | `make_ac3_fixtures.py` |
+| nuDRCCode without a core, varying per frame; two assets; Revision 2 codes | a variant of `exss-only` | `make_dts_fixtures.py` |
+| Matroska and ASF | SimpleTags at track and album level with `TagTrackUID`; `replaygain_*` attributes | `make_matroska_fixtures.py`, the ASF generator |
+
+## Checks
+
+- **Goldens:** every AC-3, DTS and loudnessInfoSet report changes, since the block prints without `--measure`. This churn belongs to the pull request that adds the writers, with no other change to those reports in it.
+- **Tests:** the record per carrier against the manifests (`expected.json` states each entry); rounding at the halves; the routes (`ClaimRouteTests`, `RouterClaimTests`: a tag's entries on the right stream, two tracks, a chained stream); the limits; a report without entries; the descriptions, finding coverage, naming and capitalization tests; the corrupt-file tests for each new reader.
+- **Black boxes:**
+  - MediaInfo v26.01 confirms `bext`, the loudnessInfoSet of USAC and dialnorm. It printed no ReplayGain for the LAME and Musepack files, nothing of `tlou` and nothing of iTunNORM's words.
+  - `opusinfo` or `opusdec` for the output gain, `metaflac --list` for the texts, mutagen for RVA2 (adjustment and peak).
+  - FFmpeg: ffprobe 6.1.1 and 8.0.1 name a "Replay Gain" side data for the LAME file but print no values, so it confirms presence only.
+  - `ludt`: no installed tool prints it. mp4ff can be built as a command of its own for a second reader, though the syntax here comes from it; the content check is the agreement of Apple's `ludt`, its iTunNORM peak and the measured figures of the same file.
+- **Plausibility, recorded in the docs, never in a report:** the stated against the measured values of the fixtures whose audio the tagger saw. Apple's Sound Check file states -11.00 LUFS and a peak of -3.97 dBFS where the decoded audio measures -10.2 LUFS and -2.3 dBFS: the encoder measured its input, the analyzer the decoded output.
+- **Determinism:** the conversions to dBFS use `DetMath`; `MeasurementDeterminismTests` need no new hash.
+
+## The pull requests
+
+Sizes are estimates in lines of code and tests, without goldens and fixtures.
+
+1. **The DTS series** (about 200): "DRC Gain" for the extension substream, its fixtures and the survey row. It depends on nothing here.
+2. **The record and the writers** (about 1,300): `StatedLevel`, the text, JSON and CSV output, `--hide stated`, the GUI, the article, and the entries of every field already read in a format: LAME tag, Musepack, `bext` with its finding, dialnorm, DTS, prog_ref_level, loudnessInfoSet, Opus output gain. The large golden change is here.
+3. **Tags** (about 1,100): the claim route on `TagProbe` and the contexts, `StatedLevelText`, ReplayGain in APEv2, Vorbis comments and TXXX, the R128 tags, RVA2 and RVAD, their findings.
+4. **MP4 and Sound Check** (about 700): `LoudnessInfoTables` moved, `ludt`, iTunNORM's words in MP4 and ID3v2 with the peak entry, the `sound-check` article.
+5. **E-AC-3's EMDF payloads 1 and 4** (about 500).
+6. **Matroska and ASF** (about 400), if [decision 6](#decisions) takes them in.
+
+Pull request 1 can run beside 2. After 2, the others are independent of each other but for 4, which needs 3's route for iTunNORM in ID3v2.
+
+## Decisions
+
+Open, each with a recommendation.
+
+1. **The unit of the record.**
+   - (a) Hundredths of a dB for stated values.
+   - (b) Tenths, as the measured figures.
+   - **Recommended: (a).** Three carriers state hundredths exactly, and rounding a file's claim changes it.
+2. **A file-level value in a file of several audio streams.**
+   - (a) On every audio stream, marked as stated for the file.
+   - (b) On the first audio stream only.
+   - (c) In a list of the report, outside the streams.
+   - **Recommended: (a).** The CSV and the GUI then need no second place to look, and the mark keeps the fact straight.
+3. **When the block prints.**
+   - (a) Always, as the nodes do.
+   - (b) Only with `--measure`.
+   - **Recommended: (a).** Reading a claim costs nothing; (b) would hide it from the default report.
+4. **The CSV columns.**
+   - (a) The nine columns above.
+   - (b) Only track gain, album gain, their reference and integrated loudness.
+   - **Recommended: (a).** Peaks and dialogue levels are what libraries of films and broadcasts are compared by.
+5. **iTunNORM's gain.**
+   - (a) Raw words as nodes and the peak as an entry; the gain in dB only after a check: Apple's encoder run on the macOS runner of `apple-aac-fixtures.yml` with one signal at several levels (does the word fall tenfold per 10 dB, and which loudness gives 1000), and the volume Apple's Music shows for the same files, read once by the lead.
+   - (b) The gain as an entry now, by the formula from forums, described as unconfirmed.
+   - (c) Raw words only, for good.
+   - **Recommended: (a).** The project's rule asks for a source that can be cited or a check; the runner check is cheap and settles the scale, the Music check the reference.
+6. **Matroska SimpleTags and ASF attributes,** which [planned.md](../formats/planned.md#stated-gain-and-loudness) does not list.
+   - (a) In, as the last pull request.
+   - (b) Out, with a line under "not covered" in both format docs.
+   - **Recommended: (a).** "The same name for every format" is the item's goal, and both parsers show the texts already.
+7. **DTS frames with both a core RANGE and an asset's nuDRCCode.**
+   - (a) One series, the lowest of both.
+   - (b) The core's RANGE only, the substream's code where the frame has no core.
+   - (c) Two series.
+   - **Recommended: (a),** the rule every other "DRC Gain" series follows.
+8. **AC-3's dialnorm as a level, DTS's as a gain.**
+   - (a) Two quantities, as the specifications word them.
+   - (b) Both as a gain (AC-3: -31 minus dialnorm).
+   - **Recommended: (a).** (b) would state a figure the file does not hold.
+9. **Hiding the block.**
+   - (a) `--hide stated`, a section of its own.
+   - (b) With `--hide measurements`.
+   - **Recommended: (a).** The two are different kinds of figures, which is the point of the block.
+
+Monkey's Audio's old "Peak Level" field and WAV's `levl` and `dbmd` chunks are not taken in: the first is obsolete and its node shows it, the other two are not read. They would come back with a file that carries them.
+
+## What cannot be verified
+
+- **iTunNORM:** its meaning, apart from the peak words, and the level its gain aims at. Apple publishes neither.
+- **ISO/IEC 14496-12:** the text was not at hand. The layout of `ludt`, `tlou` and `alou` rests on mp4ff (MIT), on the clause number 23003-4 cites and on Apple's three files, which all hold one `tlou` of version 1 and no `alou`. Version 0 and several entries are unchecked against any real file; buying or borrowing the standard settles it.
+- **Which ReplayGain version** a tag followed, and whether its peak is a sample peak or a true peak.
+- **The unit of RVAD,** and the full scale of RVA2's peak.
+- **The reference of DTS's dialogue normalization:** the clauses give the gain and no level it aims at.
+- **EMDF payloads 1 and 4 in real files:** none is among the fixtures; the readers would rest on hand-built ones.
+- **Musepack SV7's Max Level** as a peak on a 16-bit scale rests on its name and the values in the fixtures; libmpcdec skips the field.
+
+## Sources read
+
+- **The repository** at `8416de6a4`: [CLAUDE.md](../../CLAUDE.md), [plan.md](../plan.md), [planned.md](../formats/planned.md), [drc-loudness.md](drc-loudness.md), [spectral-analysis.md](spectral-analysis.md), [coding-graphs.md](coding-graphs.md), [cli.md](../cli.md), [gui.md](../gui.md); the parsers' code for each field above, the host's router and writers, the GUI's stream and graph view models; the golden reports, for the fixtures.
+- **Public specifications:** RFC 7845; ATSC A/52:2018; ETSI TS 102 366 V1.4.1; ETSI TS 102 114 V1.6.1; EBU Tech 3285 v2; ID3v2.2, ID3v2.3.0 and ID3v2.4.0; the ReplayGain 1.0 and 2.0 specifications (wiki.hydrogenaudio.org); the Mp3 Info Tag page (gabriel.mp3-tech.org); draft-ietf-cellar-tags-25.
+- **Private copies,** cited by clause and table: ISO/IEC 23003-4:2025, ISO/IEC 14496-3:2019.
+- **Permissive source:** libmpcdec and mpcgain r495 (`streaminfo.c`, `mpcdec.h`, `mpcgain.c`), mp4ff v0.47.0 (`mp4/lou.go`, MIT).
+- **For iTunNORM only:** a thread in the Mp3tag forum (t/7853), used as a claim to test.
+- **Run as black boxes:** `metaflac`, `opusenc`, MediaInfo v26.01, ffprobe 6.1.1 and 8.0.1. No source of FFmpeg, FDK AAC, mpg123, libmad or faad2 was read.
