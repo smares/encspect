@@ -216,6 +216,27 @@ DAMAGED_WMA = {
 }
 
 
+# Files of Microsoft's encoder with a form of Professional frame that ffmpeg's decoder does not read (docs/design/wma-pro-decoding.md): the reason, and what ffmpeg then does, by a part of the
+# problem's text. Exactly these problems are expected of the file; one that does not occur fails the run, and so does any other. The analyzer's samples are held against Microsoft's decoder
+# (windows-wma-formats.yml) and, outside these frames, against ffmpeg's (crosscheck_wma_pcm.py, LISTED_FFMPEG).
+LONG_FRAMES = "ffmpeg's decoder takes a frame that is longer than its length prefix for a damaged one"
+FFMPEG_NOT_READ = {
+    "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames": (LONG_FRAMES, ["frame[4] would have to skip -2443 bits", "ffmpeg outputs 66 frames of 133836 samples"]),
+    "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames": (LONG_FRAMES, ["frame[4] would have to skip -2672 bits"]),
+    "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe": ("ffmpeg's decoder does not read a lossless subframe", ["ffmpeg outputs 69 frames of 141056 samples"]),
+}
+
+
+def without_expected(name, problems):
+    """The problems less those FFMPEG_NOT_READ expects of the file, plus one for each it expects that did not occur."""
+    if name not in FFMPEG_NOT_READ:
+        return problems
+    reason, expected = FFMPEG_NOT_READ[name]
+    print(f"  expected: {reason}")
+    return ([p for p in problems if not any(part in p for part in expected)]
+            + [f"listed in FFMPEG_NOT_READ with {part!r}, which did not occur" for part in expected if not any(part in p for p in problems)])
+
+
 def check_damaged_wma(name, path, problems):
     code, pcm, errors = decode(path, level="warning")
     for message in DAMAGED_WMA[name]:
@@ -769,6 +790,7 @@ def main():
         print(name)
         problems = []
         check_windows(name, json.loads(provenance_path.read_text(encoding="utf-8")), DIRECTORY / (name + ".wma"), problems)
+        problems = without_expected(name, problems)
         checked += 1
         for problem in problems:
             print(f"  FAIL {problem}")

@@ -26,7 +26,7 @@ public interface IMFAttributes
     void DeleteItem();
     void DeleteAllItems();
     [PreserveSig] int SetUINT32(ref Guid key, uint value);
-    void SetUINT64();
+    [PreserveSig] int SetUINT64(ref Guid key, ulong value);
     void SetDouble();
     [PreserveSig] int SetGUID(ref Guid key, ref Guid value);
     void SetString();

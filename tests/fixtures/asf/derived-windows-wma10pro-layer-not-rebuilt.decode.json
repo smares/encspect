@@ -1,0 +1,17 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 8192,
+      "pcmSha256": "17b7dc9d120d0c38b59993fdff753ef90dbf53c7905440b3bf40719f89df5139"
+    }
+  ],
+  "findings": [
+    {
+      "code": "decode.extended-header-not-decoded",
+      "severity": "Info",
+      "count": 3,
+      "message": "3 of 5 decoded subframes have an extended header that is not rebuilt, first in the frame at 0x6FE. Their header options or codes are ones Microsoft\u0027s encoder was not seen to write. Microsoft\u0027s decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, leave that sound out."
+    }
+  ]
+}

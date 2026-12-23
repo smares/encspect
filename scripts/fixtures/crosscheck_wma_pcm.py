@@ -30,9 +30,10 @@ Professional files (the Windows files of tests/fixtures/asf, `external-windows-w
 - The analyzer writes Microsoft's output rule: the timeline from the start cut (a frame in these files) to the end of the last overlap's complete part, less the end trim, so its run is one that starts at
   the frame length and has the stream's samples. FFmpeg starts at the same position and ends where its last frame does, (F - last subframe)/2 samples earlier (512 in the stereo files), and the
   comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7 but for the two 5.1 files (below).
-- With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why (the content their
-  extended headers code, which is not rebuilt: the part below 10 kHz is held to a bound in decibels); an entry that no longer differs fails the run, as does a difference that has no entry (--strict).
-  FFMPEG_DIFFERENCES lists the two 5.1 files that differ from ffmpeg in the samples of the frames with matrices sent as angles (the first 1,344 and the last 1,152), with the same stale-entry rule.
+- With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why (layer bits that are not
+  rebuilt), with the largest difference allowed; an entry that no longer differs fails the run, as does a difference that has no entry (--strict).
+  LISTED_FFMPEG lists the files that must differ from FFmpeg, with the cause (an upper band layer it does not add, frames or subframes it does not read), and FFMPEG_DIFFERENCES the two 5.1 files that differ from ffmpeg in the samples of the frames with
+  matrices sent as angles (the first 1,344 and the last 1,152), both with the same stale-entry rule.
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
 files are compared with Microsoft's Source Reader output, which is the reference: the sample counts must be equal, and the RMS and the largest difference are printed for each file.
@@ -93,15 +94,25 @@ VOICE_PATTERNS = ["external-windows-wmavoice-*.wma", "voice-*.asf", "derived-win
 
 PRO_PATTERNS = ["external-windows-wma10pro-*.wma", "derived-windows-wma10pro-*.asf"]
 
-# Professional files whose output differs from Microsoft's (docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the extended header of every coded subframe of both holds fill bits,
-# and what they code (content above the coded bandwidth, and more where the quantization step modifiers are large) is not decoded, so the analyzer and ffmpeg write the coded part only. The
-# comparison holds the part below LOW_BAND_HERTZ: the RMS of the difference over the RMS of Microsoft's output there must stay under the bound (in decibels) of the entry, and not under the
-# whole-file bounds, which the missing content breaks. The figures were -60.5 dB and -38.3 / -23.2 dB (the two channels), rounded up.
-EXTENDED_HEADER = "extended header fill bits code content the decoder does not rebuild (above the coded bandwidth, and where the quantization step modifiers are large)"
-LOW_BAND_HERTZ = 10_000
+# Professional files whose output differs from Microsoft's, each with the reason and the largest difference allowed (of full scale). The upper band layer of the other files with extended
+# headers is rebuilt, so they hold the bounds above (docs/design/wma-pro-decoding.md, "The layer of low-bitrate files"). The crafted file's largest difference was 3.46 x 10^-3.
 MICROSOFT_DIFFERENCES = {
-    "external-windows-wma10pro-cbr-stereo-44k-64.wma": (EXTENDED_HEADER, -58.0),
-    "external-windows-wma10pro-vbr-stereo-44k-q10.wma": (EXTENDED_HEADER, -20.0),
+    "derived-windows-wma10pro-layer-not-rebuilt.asf": ("its layer bits are in a form Microsoft's encoder was not seen to write, which is not rebuilt", 4.0e-3),
+}
+
+# Professional files with an upper band layer, which FFmpeg's decoder does not add: they must differ from its output, and an entry that no longer does fails the run. The crafted files'
+# layers are too quiet to break the bounds, so they are held against ffmpeg as any file.
+LAYER_FFMPEG = "FFmpeg's decoder does not add the upper band layer"
+UPPER_BAND_LAYER = (
+    "external-windows-wma10pro-cbr-stereo-44k-64.wma", "external-windows-wma10pro-vbr-stereo-44k-q10.wma", "external-windows-wma10pro-cbr-stereo-48k-48-left.wma",
+    "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma",
+)
+# Files with a form of frame that FFmpeg's decoder does not read, listed with the same rule: it fails on them and drops frames.
+LONG_FFMPEG = "FFmpeg's decoder takes a frame that is longer than its length prefix for a damaged one"
+LISTED_FFMPEG = {name: LAYER_FFMPEG for name in UPPER_BAND_LAYER} | {
+    "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma": LONG_FFMPEG,
+    "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma": LONG_FFMPEG,
+    "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma": "FFmpeg's decoder does not read a lossless subframe",
 }
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
@@ -296,7 +307,16 @@ def check_professional(path, args, work):
     # FFmpeg's first output is the position the analyzer's run starts at (the start trim is a frame in these files); it ends earlier.
     count = min(len(mine), len(reference)) // channels
     known = FFMPEG_DIFFERENCES.get(path.name)
-    if known is None:
+    listed = LISTED_FFMPEG.get(path.name)
+    if listed is not None:
+        figures = channel_figures(mine, reference, channels, count)
+        rms = max(f[0] for f in figures)
+        largest = max(f[1] for f in figures)
+        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e} (listed: {listed})")
+        if rms <= RMS_BOUND and largest <= MAX_BOUND:
+            messages.append(f"is listed as different from ffmpeg ({listed}) and no longer differs: remove the entry")
+            failed = True
+    elif known is None:
         figures = channel_figures(mine, reference, channels, count)
         rms = max(f[0] for f in figures)
         largest = max(f[1] for f in figures)
@@ -340,9 +360,6 @@ def check_professional(path, args, work):
         entry = MICROSOFT_DIFFERENCES.get(path.name)
         within = ms_rms <= RMS_BOUND and ms_largest <= MAX_BOUND
         print(f"  against Microsoft's decoder: {n} samples, RMS {ms_rms:.2e}, largest {ms_largest:.2e}{'' if entry is None else ' (listed: ' + entry[0] + ')'}")
-        if entry is not None:
-            low = low_band_db(mine, theirs, channels, stream["sampleRate"], n)
-            print(f"    below {LOW_BAND_HERTZ} Hz the difference is {max(low):.1f} dB of Microsoft's output (bound {entry[1]:.1f} dB)")
         if args.strict:
             if note:
                 note.append("failed: the sample counts differ")
@@ -350,26 +367,11 @@ def check_professional(path, args, work):
                 note.append("failed: Microsoft's decoder differs beyond the bounds")
             elif entry is not None and within:
                 note.append(f"failed: is listed as different ({entry[0]}) and no longer differs")
-            elif entry is not None and max(low) > entry[1]:
-                note.append(f"failed: the part below {LOW_BAND_HERTZ} Hz differs more than listed ({max(low):.1f} dB, bound {entry[1]:.1f} dB)")
+            elif entry is not None and ms_largest > entry[1]:
+                note.append(f"failed: differs more than listed (largest {ms_largest:.2e}, bound {entry[1]:.2e})")
         messages += note
         failed |= any("failed" in m for m in note)
     return messages, failed
-
-
-def low_band_db(mine, theirs, channels, rate, count):
-    """Per channel, the energy of the difference below LOW_BAND_HERTZ over the energy of Microsoft's output there, in decibels."""
-    import numpy as np
-
-    a = np.frombuffer(mine, dtype="<f4")[: count * channels].reshape(-1, channels).astype(np.float64)
-    b = np.frombuffer(theirs, dtype="<f4")[: count * channels].reshape(-1, channels).astype(np.float64)
-    result = []
-    for c in range(channels):
-        low = np.fft.rfftfreq(count, 1 / rate) < LOW_BAND_HERTZ
-        x = np.fft.rfft(a[:, c])[low]
-        y = np.fft.rfft(b[:, c])[low]
-        result.append(10 * math.log10(np.sum(np.abs(x - y) ** 2) / np.sum(np.abs(y) ** 2)))
-    return result
 
 
 def read_integers(path, bits):

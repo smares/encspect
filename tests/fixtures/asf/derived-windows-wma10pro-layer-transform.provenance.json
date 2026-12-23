@@ -1,0 +1,71 @@
+{
+ "description": "Crafted frames whose pair has its channel transform on, so both channels' layers start at the later of the two last lines.",
+ "bytes": 4701,
+ "sha256": "faa6855932f9c8598cd3768df693784193d76e455f24f25adb196c2c7c97a04d",
+ "reproducible": true,
+ "note": "Written by the script from the committed source; running it again gives the same bytes.",
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-stereo-44k-64.wma",
+  "tool": "scripts/fixtures/windows/make_wma_pro_layer_fixtures.py",
+  "note": "Not an encoder's output: the source file's header and packets with frames written from chosen values.",
+  "source": {
+   "description": "Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, \"Media Foundation WMA9 at 64000 bps\". The file is stereo at 64 kbit/s, as its header states; the request was 1 channel at 64 kbit/s.",
+   "encoder": {
+    "tool": "Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma)",
+    "path": "media-foundation",
+    "codec": "Windows Media Audio (WMA9, Media Foundation)",
+    "format_index": null,
+    "achieved_bitrate": 92589,
+    "format_description": "Media Foundation WMA9 at 64000 bps",
+    "format_tag": "0x0162",
+    "mode": "cbr",
+    "requested": {
+     "requestedChannels": 1,
+     "requestedRates": [
+      44100,
+      48000
+     ],
+     "requestedBitrate": 64000
+    },
+    "format_channels": 2,
+    "format_rate": 44100,
+    "format_bits": 16,
+    "format_bitrate": 64024,
+    "config_bitrate": null,
+    "buffer_window_ms": null,
+    "title": null,
+    "author": null
+   },
+   "input": {
+    "signal": "tones",
+    "channels": 1,
+    "rate": 44100,
+    "bits": 16,
+    "seconds": 3,
+    "frames": 132300,
+    "type": "plain PCM WAV",
+    "generator": "wma_signals.py"
+   },
+   "runner": {
+    "image_os": "win25-vs2026",
+    "image_version": "20260925.250.1",
+    "windows": "Microsoft Windows Server 2025 Datacenter",
+    "windows_version": "10.0.26100",
+    "architecture": "AMD64",
+    "wmvcore_version": "12.0.26100.7309 (WinBuild.160101.0800)"
+   },
+   "requested_name": "wma10pro-cbr-mono-44k-64",
+   "actual": {
+    "format_tag": 354,
+    "channels": 2,
+    "rate": 44100,
+    "bytes_per_second": 8003,
+    "bits": 16
+   },
+   "bytes": 34721,
+   "sha256": "18867d72e1c4e13ab5dc7059594a4b14fc79c9f84337b1dd7f314e31d13a4c27",
+   "reproducible": false,
+   "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+  }
+ }
+}
