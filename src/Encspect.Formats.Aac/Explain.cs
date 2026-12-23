@@ -52,6 +52,8 @@ internal static class Topics
 // allocates.
 internal static partial class Explain
 {
+    public const string BitrateModeFitsConstantRate = "Constant: neither the stream nor its container states a mode, and the access units' sizes fit a constant rate within the decoder's bit reservoir (ISO/IEC 14496-3, 4.5.3.1 and 4.5.3.2). An average or variable bitrate encode can fit too.";
+
     public const string AudioSpecificConfig = "The AudioSpecificConfig: the object type, sample rate and channel configuration a decoder needs before the first access unit, which the container stores apart from the audio (ISO/IEC 14496-3 1.6.2.1).";
     public const string ObjectType = "The audio object type, the set of coding tools the stream uses: 2 is AAC LC, 5 SBR, 29 PS, 42 USAC. 31 escapes to six more bits for types from 32 on (ISO/IEC 14496-3 1.6.2.1, 1.5.1.1).";
     public const string CoreObjectType = "The object type of the core codec under SBR or PS, usually 2 for AAC LC (ISO/IEC 14496-3 1.6.2.1).";

@@ -1,0 +1,3671 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "windows-hev2-m4a-vbr-st44.m4a",
+    "root": {
+      "name": "File",
+      "value": "MP4",
+      "offset": 0,
+      "length": 6904,
+      "children": [
+        {
+          "name": "MP4",
+          "value": "mp42 (MP4 version 2)",
+          "offset": 0,
+          "length": 6904,
+          "children": [
+            {
+              "name": "ftyp",
+              "value": "mp42 (MP4 version 2)",
+              "offset": 0,
+              "length": 24,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 24,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "ftyp",
+                  "offset": 4,
+                  "length": 4
+                },
+                {
+                  "name": "Major Brand",
+                  "value": "mp42",
+                  "offset": 8,
+                  "length": 4
+                },
+                {
+                  "name": "Minor Version",
+                  "value": 0,
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "mp41",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "isom",
+                  "offset": 20,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "uuid",
+              "value": "User Type",
+              "offset": 24,
+              "length": 39,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 39,
+                  "unit": "bytes",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "uuid",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "User Type",
+                  "value": "5ca708fb-328e-4205-a861-650eca0a9596",
+                  "offset": 32,
+                  "length": 16
+                },
+                {
+                  "name": "Data",
+                  "value": 15,
+                  "unit": "bytes",
+                  "offset": 48,
+                  "length": 15
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 63,
+              "length": 6081,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 6081,
+                  "unit": "bytes",
+                  "offset": 63,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 67,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 6073,
+                  "unit": "bytes",
+                  "offset": 71,
+                  "length": 6073
+                },
+                {
+                  "name": "Track 2 Samples",
+                  "value": 32,
+                  "unit": "samples",
+                  "offset": 79,
+                  "length": 6065,
+                  "children": [
+                    {
+                      "name": "AAC",
+                      "kind": "Stream",
+                      "value": 32,
+                      "unit": "access units",
+                      "offset": 79,
+                      "length": 6065,
+                      "children": [
+                        {
+                          "name": "Statistics",
+                          "kind": "Statistics",
+                          "offset": 79,
+                          "length": 6065,
+                          "children": [
+                            {
+                              "name": "Access Units",
+                              "value": 32,
+                              "unit": "access units",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Samples",
+                              "value": 65536,
+                              "unit": "samples",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Duration",
+                              "value": 1.486077097505669,
+                              "unit": "s",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Average Bitrate",
+                              "value": 32.64971923828125,
+                              "unit": "kbps",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Smallest Access Unit",
+                              "value": 14,
+                              "unit": "bytes",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Largest Access Unit",
+                              "value": 279,
+                              "unit": "bytes",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Minimum Bitrate",
+                              "value": 2.41171875,
+                              "unit": "kbps",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Maximum Bitrate",
+                              "value": 48.062109375,
+                              "unit": "kbps",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Bitrate Mode",
+                              "value": "variable",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Bitrate Distribution",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "0 to 31 kbps",
+                                  "value": "10 access units (31.2%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "32 to 63 kbps",
+                                  "value": "22 access units (68.8%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "First Elements",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "SCE",
+                                  "value": 32,
+                                  "unit": "access units",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Raw Data Blocks",
+                              "value": 32,
+                              "unit": "blocks",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Elements",
+                              "value": 69,
+                              "unit": "elements",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "SCE",
+                                  "value": 32,
+                                  "unit": "elements",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "FIL",
+                                  "value": 37,
+                                  "unit": "elements",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Block Usage",
+                              "value": 32,
+                              "unit": "channel streams",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Only Long",
+                                  "value": "12 channel streams (37.5%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Long Start",
+                                  "value": "3 channel streams (9.4%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Eight Short",
+                                  "value": "13 channel streams (40.6%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Long Stop",
+                                  "value": "4 channel streams (12.5%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Block Sizes",
+                              "value": 32,
+                              "unit": "channel streams",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Long, start and stop",
+                                  "value": "19 channel streams (59.4%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Short",
+                                  "value": "13 channel streams (40.6%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Window Shapes",
+                              "value": 32,
+                              "unit": "channel streams",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Sine",
+                                  "value": "18 channel streams (56.2%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "KBD",
+                                  "value": "14 channel streams (43.8%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Noise Substitution",
+                              "value": "2 channel streams (6.2%)",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Noise Bands",
+                                  "value": 0.3,
+                                  "unit": "%",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "TNS",
+                              "value": "16 channel streams (50.0%)",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Only Long",
+                                  "value": "2 of 12 (16.7%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Long Start",
+                                  "value": "2 of 3 (66.7%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Eight Short",
+                                  "value": "11 of 13 (84.6%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Long Stop",
+                                  "value": "1 of 4 (25.0%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Filters",
+                                  "value": 47,
+                                  "unit": "filters",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Pulse Data",
+                              "value": "0 channel streams (0.0%)",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Codebooks",
+                              "value": 1280,
+                              "unit": "bands",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Codebook 0",
+                                  "value": "134 bands (10.5%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 1",
+                                  "value": "213 bands (16.6%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 2",
+                                  "value": "157 bands (12.3%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 3",
+                                  "value": "18 bands (1.4%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 4",
+                                  "value": "162 bands (12.7%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 5",
+                                  "value": "13 bands (1.0%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 6",
+                                  "value": "228 bands (17.8%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 7",
+                                  "value": "16 bands (1.2%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 8",
+                                  "value": "111 bands (8.7%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 9",
+                                  "value": "5 bands (0.4%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 10",
+                                  "value": "34 bands (2.7%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 11",
+                                  "value": "185 bands (14.5%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Codebook 13",
+                                  "value": "4 bands (0.3%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Max SFB (Long Windows)",
+                              "value": 2,
+                              "unit": "values",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "41",
+                                  "value": "16 channel streams (84.2%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "0",
+                                  "value": "3 channel streams (15.8%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Max SFB (Short Windows)",
+                              "value": 1,
+                              "unit": "values",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "12",
+                                  "value": "13 channel streams (100.0%)",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Coded Bandwidth",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 0,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 7020,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 7020,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Last Non-Zero Coefficient",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Lowest",
+                                  "value": 4587,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Most Common",
+                                  "value": 6460,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Highest",
+                                  "value": 6535,
+                                  "unit": "Hz",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Non-Zero Coefficients",
+                              "value": 8522,
+                              "unit": "coefficients",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Escape-Coded Coefficients",
+                              "value": "281 coefficients (3.3%)",
+                              "offset": 79,
+                              "length": 6065
+                            },
+                            {
+                              "name": "Global Gain",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Channel 0",
+                                  "offset": 79,
+                                  "length": 6065,
+                                  "children": [
+                                    {
+                                      "name": "Minimum",
+                                      "value": 61,
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "Maximum",
+                                      "value": 171,
+                                      "offset": 79,
+                                      "length": 6065
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "SBR",
+                              "value": "32 access units (100.0%)",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "Parametric Stereo",
+                                  "value": "32 access units (100.0%)",
+                                  "offset": 79,
+                                  "length": 6065,
+                                  "children": [
+                                    {
+                                      "name": "Parametric Stereo Envelopes",
+                                      "value": 32,
+                                      "unit": "raw data blocks",
+                                      "offset": 79,
+                                      "length": 6065,
+                                      "children": [
+                                        {
+                                          "name": "No envelopes",
+                                          "value": "8 raw data blocks (25.0%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        },
+                                        {
+                                          "name": "1 envelope",
+                                          "value": "13 raw data blocks (40.6%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        },
+                                        {
+                                          "name": "2 envelopes",
+                                          "value": "11 raw data blocks (34.4%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Parametric Stereo Bands",
+                                      "value": 32,
+                                      "unit": "raw data blocks",
+                                      "offset": 79,
+                                      "length": 6065,
+                                      "children": [
+                                        {
+                                          "name": "20 bands",
+                                          "value": "32 raw data blocks (100.0%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Parametric Stereo Mixing",
+                                      "value": 32,
+                                      "unit": "raw data blocks",
+                                      "offset": 79,
+                                      "length": 6065,
+                                      "children": [
+                                        {
+                                          "name": "Procedure Ra",
+                                          "value": "32 raw data blocks (100.0%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Parametric Stereo Phase",
+                                      "value": 32,
+                                      "unit": "raw data blocks",
+                                      "offset": 79,
+                                      "length": 6065,
+                                      "children": [
+                                        {
+                                          "name": "No phase differences",
+                                          "value": "32 raw data blocks (100.0%)",
+                                          "offset": 79,
+                                          "length": 6065
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Headers",
+                                  "value": 2,
+                                  "unit": "headers",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "SBR Frame Classes",
+                                  "value": 32,
+                                  "unit": "SBR channels",
+                                  "offset": 79,
+                                  "length": 6065,
+                                  "children": [
+                                    {
+                                      "name": "FIXFIX",
+                                      "value": "15 SBR channels (46.9%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "FIXVAR",
+                                      "value": "6 SBR channels (18.8%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "VARFIX",
+                                      "value": "6 SBR channels (18.8%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "VARVAR",
+                                      "value": "5 SBR channels (15.6%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Envelopes",
+                                  "value": 32,
+                                  "unit": "SBR channels",
+                                  "offset": 79,
+                                  "length": 6065,
+                                  "children": [
+                                    {
+                                      "name": "1 envelope",
+                                      "value": "11 SBR channels (34.4%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "2 envelopes",
+                                      "value": "9 SBR channels (28.1%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "3 envelopes",
+                                      "value": "3 SBR channels (9.4%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    },
+                                    {
+                                      "name": "4 envelopes",
+                                      "value": "9 SBR channels (28.1%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "SBR Decisions",
+                                  "value": 32,
+                                  "unit": "SBR payloads",
+                                  "offset": 79,
+                                  "length": 6065,
+                                  "children": [
+                                    {
+                                      "name": "Applied",
+                                      "value": "32 SBR payloads (100.0%)",
+                                      "offset": 79,
+                                      "length": 6065
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Start Frequency",
+                                  "value": "10 (QMF band 19, about 6546 Hz)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Stop Frequency",
+                                  "value": "9 (QMF band 47, about 16193 Hz)",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Crossover Band",
+                                  "value": 0,
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "Amplitude Resolution",
+                                  "value": "3 dB",
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "HasHeaderChanges",
+                                  "value": false,
+                                  "offset": 79,
+                                  "length": 6065
+                                },
+                                {
+                                  "name": "SBR Delay",
+                                  "value": 962,
+                                  "unit": "samples",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Fill Elements",
+                              "value": "37 elements, 901 bytes",
+                              "offset": 79,
+                              "length": 6065,
+                              "children": [
+                                {
+                                  "name": "EXT_SBR_DATA",
+                                  "value": "32 payloads, 901 bytes",
+                                  "offset": 79,
+                                  "length": 6065
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "moov",
+              "value": "Movie",
+              "offset": 6144,
+              "length": 760,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 760,
+                  "unit": "bytes",
+                  "offset": 6144,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moov",
+                  "offset": 6148,
+                  "length": 4
+                },
+                {
+                  "name": "mvhd",
+                  "value": "Movie Header",
+                  "offset": 6152,
+                  "length": 108,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 108,
+                      "unit": "bytes",
+                      "offset": 6152,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mvhd",
+                      "offset": 6156,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 6160,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 6161,
+                      "length": 3
+                    },
+                    {
+                      "name": "Creation Time",
+                      "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                      "offset": 6164,
+                      "length": 4
+                    },
+                    {
+                      "name": "Modification Time",
+                      "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                      "offset": 6168,
+                      "length": 4
+                    },
+                    {
+                      "name": "Timescale",
+                      "value": 44100,
+                      "unit": "units per second",
+                      "offset": 6172,
+                      "length": 4
+                    },
+                    {
+                      "name": "Duration",
+                      "value": "67584 (1.533 s)",
+                      "offset": 6176,
+                      "length": 4
+                    },
+                    {
+                      "name": "Rate",
+                      "value": 1,
+                      "offset": 6180,
+                      "length": 4
+                    },
+                    {
+                      "name": "Volume",
+                      "value": 1,
+                      "offset": 6184,
+                      "length": 2
+                    },
+                    {
+                      "name": "Matrix",
+                      "value": 36,
+                      "unit": "bytes",
+                      "offset": 6196,
+                      "length": 36
+                    },
+                    {
+                      "name": "Next Track ID",
+                      "value": 3,
+                      "offset": 6256,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "trak",
+                  "value": "Track",
+                  "offset": 6260,
+                  "length": 575,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 575,
+                      "unit": "bytes",
+                      "offset": 6260,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "trak",
+                      "offset": 6264,
+                      "length": 4
+                    },
+                    {
+                      "name": "tkhd",
+                      "value": "Track Header, track 2",
+                      "offset": 6268,
+                      "length": 92,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 92,
+                          "unit": "bytes",
+                          "offset": 6268,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tkhd",
+                          "offset": 6272,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 6276,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 1,
+                          "offset": 6277,
+                          "length": 3
+                        },
+                        {
+                          "name": "IsEnabled",
+                          "value": true,
+                          "offset": 6279,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Creation Time",
+                          "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                          "offset": 6280,
+                          "length": 4
+                        },
+                        {
+                          "name": "Modification Time",
+                          "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                          "offset": 6284,
+                          "length": 4
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 2,
+                          "offset": 6288,
+                          "length": 4
+                        },
+                        {
+                          "name": "Duration",
+                          "value": "67584 (1.533 s)",
+                          "offset": 6296,
+                          "length": 4
+                        },
+                        {
+                          "name": "Layer",
+                          "value": 0,
+                          "offset": 6308,
+                          "length": 2
+                        },
+                        {
+                          "name": "Alternate Group",
+                          "value": 0,
+                          "offset": 6310,
+                          "length": 2
+                        },
+                        {
+                          "name": "Volume",
+                          "value": 1,
+                          "offset": 6312,
+                          "length": 2
+                        },
+                        {
+                          "name": "Matrix",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 6316,
+                          "length": 36
+                        },
+                        {
+                          "name": "Width",
+                          "value": 0,
+                          "offset": 6352,
+                          "length": 4
+                        },
+                        {
+                          "name": "Height",
+                          "value": 0,
+                          "offset": 6356,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mdia",
+                      "value": "Media",
+                      "offset": 6360,
+                      "length": 475,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 475,
+                          "unit": "bytes",
+                          "offset": 6360,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "mdia",
+                          "offset": 6364,
+                          "length": 4
+                        },
+                        {
+                          "name": "mdhd",
+                          "value": "Media Header",
+                          "offset": 6368,
+                          "length": 32,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 32,
+                              "unit": "bytes",
+                              "offset": 6368,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "mdhd",
+                              "offset": 6372,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 6376,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 6377,
+                              "length": 3
+                            },
+                            {
+                              "name": "Creation Time",
+                              "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                              "offset": 6380,
+                              "length": 4
+                            },
+                            {
+                              "name": "Modification Time",
+                              "value": "3880867911 (2026-12-23 10:51:51 UTC)",
+                              "offset": 6384,
+                              "length": 4
+                            },
+                            {
+                              "name": "Timescale",
+                              "value": 44100,
+                              "unit": "units per second",
+                              "offset": 6388,
+                              "length": 4
+                            },
+                            {
+                              "name": "Duration",
+                              "value": "67584 (1.533 s)",
+                              "offset": 6392,
+                              "length": 4
+                            },
+                            {
+                              "name": "Language",
+                              "value": "und",
+                              "offset": 6396,
+                              "length": 2
+                            },
+                            {
+                              "name": "Quality",
+                              "value": 0,
+                              "offset": 6398,
+                              "length": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "hdlr",
+                          "value": "soun (sound)",
+                          "offset": 6400,
+                          "length": 45,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 45,
+                              "unit": "bytes",
+                              "offset": 6400,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "hdlr",
+                              "offset": 6404,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 6408,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 6409,
+                              "length": 3
+                            },
+                            {
+                              "name": "Component Type",
+                              "value": "....",
+                              "offset": 6412,
+                              "length": 4
+                            },
+                            {
+                              "name": "Handler Type",
+                              "value": "soun",
+                              "offset": 6416,
+                              "length": 4
+                            },
+                            {
+                              "name": "Name",
+                              "value": "SoundHandler",
+                              "offset": 6432,
+                              "length": 13
+                            }
+                          ]
+                        },
+                        {
+                          "name": "minf",
+                          "value": "Media Information",
+                          "offset": 6445,
+                          "length": 390,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 390,
+                              "unit": "bytes",
+                              "offset": 6445,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "minf",
+                              "offset": 6449,
+                              "length": 4
+                            },
+                            {
+                              "name": "smhd",
+                              "value": "Sound Media Header",
+                              "offset": 6453,
+                              "length": 16,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 16,
+                                  "unit": "bytes",
+                                  "offset": 6453,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "smhd",
+                                  "offset": 6457,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Version",
+                                  "value": 0,
+                                  "offset": 6461,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Flags",
+                                  "value": 0,
+                                  "offset": 6462,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "Balance",
+                                  "value": 0,
+                                  "offset": 6465,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 0,
+                                  "offset": 6467,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "dinf",
+                              "value": "Data Information",
+                              "offset": 6469,
+                              "length": 36,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 36,
+                                  "unit": "bytes",
+                                  "offset": 6469,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "dinf",
+                                  "offset": 6473,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "dref",
+                                  "value": "Data Reference",
+                                  "offset": 6477,
+                                  "length": 28,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 28,
+                                      "unit": "bytes",
+                                      "offset": 6477,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "dref",
+                                      "offset": 6481,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6485,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6486,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 6489,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "url ",
+                                      "value": "media data in this file",
+                                      "offset": 6493,
+                                      "length": 12,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 12,
+                                          "unit": "bytes",
+                                          "offset": 6493,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "url ",
+                                          "offset": 6497,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 6501,
+                                          "length": 1
+                                        },
+                                        {
+                                          "name": "Flags",
+                                          "value": 1,
+                                          "offset": 6502,
+                                          "length": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "stbl",
+                              "value": "Sample Table",
+                              "offset": 6505,
+                              "length": 330,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 330,
+                                  "unit": "bytes",
+                                  "offset": 6505,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "stbl",
+                                  "offset": 6509,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "stsd",
+                                  "value": "Sample Description",
+                                  "offset": 6513,
+                                  "length": 102,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 102,
+                                      "unit": "bytes",
+                                      "offset": 6513,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsd",
+                                      "offset": 6517,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6521,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6522,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 6525,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "mp4a",
+                                      "value": "mp4a (MPEG-4 audio)",
+                                      "offset": 6529,
+                                      "length": 86,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 86,
+                                          "unit": "bytes",
+                                          "offset": 6529,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "mp4a",
+                                          "offset": 6533,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Reserved",
+                                          "value": 6,
+                                          "unit": "bytes",
+                                          "offset": 6537,
+                                          "length": 6
+                                        },
+                                        {
+                                          "name": "Data Reference Index",
+                                          "value": 1,
+                                          "offset": 6543,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 6545,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Revision Level",
+                                          "value": 0,
+                                          "offset": 6547,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Vendor",
+                                          "value": "....",
+                                          "offset": 6549,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Channels",
+                                          "value": 2,
+                                          "offset": 6553,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Size",
+                                          "value": 16,
+                                          "unit": "bits",
+                                          "offset": 6555,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Compression ID",
+                                          "value": 0,
+                                          "offset": 6557,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Packet Size",
+                                          "value": 0,
+                                          "offset": 6559,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Rate",
+                                          "value": 44100,
+                                          "unit": "Hz",
+                                          "offset": 6561,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "esds",
+                                          "value": "Elementary Stream Descriptor",
+                                          "offset": 6565,
+                                          "length": 50,
+                                          "children": [
+                                            {
+                                              "name": "Size",
+                                              "value": 50,
+                                              "unit": "bytes",
+                                              "offset": 6565,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Type",
+                                              "value": "esds",
+                                              "offset": 6569,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Version",
+                                              "value": 0,
+                                              "offset": 6573,
+                                              "length": 1
+                                            },
+                                            {
+                                              "name": "Flags",
+                                              "value": 0,
+                                              "offset": 6574,
+                                              "length": 3
+                                            },
+                                            {
+                                              "name": "ES_Descriptor",
+                                              "offset": 6577,
+                                              "length": 38,
+                                              "children": [
+                                                {
+                                                  "name": "Tag",
+                                                  "value": 3,
+                                                  "offset": 6577,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "Length",
+                                                  "value": 33,
+                                                  "unit": "bytes",
+                                                  "offset": 6578,
+                                                  "length": 4
+                                                },
+                                                {
+                                                  "name": "ES ID",
+                                                  "value": 0,
+                                                  "offset": 6582,
+                                                  "length": 2
+                                                },
+                                                {
+                                                  "name": "Flags",
+                                                  "value": 0,
+                                                  "offset": 6584,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "DecoderConfigDescriptor",
+                                                  "value": "0x40 (MPEG-4 audio)",
+                                                  "offset": 6585,
+                                                  "length": 27,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 4,
+                                                      "offset": 6585,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 22,
+                                                      "unit": "bytes",
+                                                      "offset": 6586,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Object Type Indication",
+                                                      "value": "0x40 (MPEG-4 audio)",
+                                                      "offset": 6590,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Stream Type",
+                                                      "value": "5 (audio)",
+                                                      "offset": 6591,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Buffer Size",
+                                                      "value": 6144,
+                                                      "unit": "bytes",
+                                                      "offset": 6592,
+                                                      "length": 3
+                                                    },
+                                                    {
+                                                      "name": "Maximum Bitrate",
+                                                      "value": 40000,
+                                                      "unit": "bit/s",
+                                                      "offset": 6595,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Average Bitrate",
+                                                      "value": 40000,
+                                                      "unit": "bit/s",
+                                                      "offset": 6599,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "DecoderSpecificInfo",
+                                                      "value": 4,
+                                                      "unit": "bytes",
+                                                      "offset": 6603,
+                                                      "length": 9,
+                                                      "children": [
+                                                        {
+                                                          "name": "Tag",
+                                                          "value": 5,
+                                                          "offset": 6603,
+                                                          "length": 1
+                                                        },
+                                                        {
+                                                          "name": "Length",
+                                                          "value": 4,
+                                                          "unit": "bytes",
+                                                          "offset": 6604,
+                                                          "length": 4
+                                                        },
+                                                        {
+                                                          "name": "AudioSpecificConfig",
+                                                          "value": "HE-AAC v2",
+                                                          "offset": 6608,
+                                                          "length": 4,
+                                                          "children": [
+                                                            {
+                                                              "name": "Audio Object Type",
+                                                              "value": "29 (PS)",
+                                                              "offset": 6608,
+                                                              "length": 1,
+                                                              "bitOffset": 0,
+                                                              "bitLength": 5
+                                                            },
+                                                            {
+                                                              "name": "Sample Rate",
+                                                              "value": 22050,
+                                                              "unit": "Hz",
+                                                              "offset": 6608,
+                                                              "length": 2,
+                                                              "bitOffset": 5,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Channel Configuration",
+                                                              "value": "1 (mono)",
+                                                              "offset": 6609,
+                                                              "length": 1,
+                                                              "bitOffset": 1,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Extension Sample Rate",
+                                                              "value": 44100,
+                                                              "unit": "Hz",
+                                                              "offset": 6609,
+                                                              "length": 2,
+                                                              "bitOffset": 5,
+                                                              "bitLength": 4
+                                                            },
+                                                            {
+                                                              "name": "Core Audio Object Type",
+                                                              "value": "2 (AAC LC)",
+                                                              "offset": 6610,
+                                                              "length": 1,
+                                                              "bitOffset": 1,
+                                                              "bitLength": 5
+                                                            },
+                                                            {
+                                                              "name": "Frame Length",
+                                                              "value": 1024,
+                                                              "unit": "samples",
+                                                              "offset": 6610,
+                                                              "length": 1,
+                                                              "bitOffset": 6,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "DependsOnCoreCoder",
+                                                              "value": false,
+                                                              "offset": 6610,
+                                                              "length": 1,
+                                                              "bitOffset": 7,
+                                                              "bitLength": 1
+                                                            },
+                                                            {
+                                                              "name": "HasExtension",
+                                                              "value": false,
+                                                              "offset": 6611,
+                                                              "length": 1,
+                                                              "bitOffset": 0,
+                                                              "bitLength": 1
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "name": "SLConfigDescriptor",
+                                                  "offset": 6612,
+                                                  "length": 3,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 6,
+                                                      "offset": 6612,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 1,
+                                                      "unit": "bytes",
+                                                      "offset": 6613,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Predefined",
+                                                      "value": "2 (MP4 files)",
+                                                      "offset": 6614,
+                                                      "length": 1
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stts",
+                                  "value": "32 samples, 65536 (1.486 s)",
+                                  "offset": 6615,
+                                  "length": 24,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 24,
+                                      "unit": "bytes",
+                                      "offset": 6615,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stts",
+                                      "offset": 6619,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6623,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6624,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 6627,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry",
+                                      "value": "32 × 2048",
+                                      "offset": 6631,
+                                      "length": 8,
+                                      "children": [
+                                        {
+                                          "name": "Sample Count",
+                                          "value": 32,
+                                          "offset": 6631,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Sample Delta",
+                                          "value": 2048,
+                                          "offset": 6635,
+                                          "length": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsc",
+                                  "value": "Sample to Chunk",
+                                  "offset": 6639,
+                                  "length": 28,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 28,
+                                      "unit": "bytes",
+                                      "offset": 6639,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsc",
+                                      "offset": 6643,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6647,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6648,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 6651,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry",
+                                      "value": "from chunk 1: 32 samples, description 1",
+                                      "offset": 6655,
+                                      "length": 12,
+                                      "children": [
+                                        {
+                                          "name": "First Chunk",
+                                          "value": 1,
+                                          "offset": 6655,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Samples Per Chunk",
+                                          "value": 32,
+                                          "offset": 6659,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Sample Description Index",
+                                          "value": 1,
+                                          "offset": 6663,
+                                          "length": 4
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsz",
+                                  "value": 32,
+                                  "unit": "samples",
+                                  "offset": 6667,
+                                  "length": 148,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 148,
+                                      "unit": "bytes",
+                                      "offset": 6667,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsz",
+                                      "offset": 6671,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6675,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6676,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Sample Size",
+                                      "value": 0,
+                                      "unit": "bytes",
+                                      "offset": 6679,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Sample Count",
+                                      "value": 32,
+                                      "offset": 6683,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 155,
+                                      "unit": "bytes",
+                                      "offset": 6687,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 132,
+                                      "unit": "bytes",
+                                      "offset": 6691,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 206,
+                                      "unit": "bytes",
+                                      "offset": 6695,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 279,
+                                      "unit": "bytes",
+                                      "offset": 6699,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 179,
+                                      "unit": "bytes",
+                                      "offset": 6703,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 133,
+                                      "unit": "bytes",
+                                      "offset": 6707,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 131,
+                                      "unit": "bytes",
+                                      "offset": 6711,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 256,
+                                      "unit": "bytes",
+                                      "offset": 6715,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 230,
+                                      "unit": "bytes",
+                                      "offset": 6719,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 248,
+                                      "unit": "bytes",
+                                      "offset": 6723,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 242,
+                                      "unit": "bytes",
+                                      "offset": 6727,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 202,
+                                      "unit": "bytes",
+                                      "offset": 6731,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 231,
+                                      "unit": "bytes",
+                                      "offset": 6735,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 215,
+                                      "unit": "bytes",
+                                      "offset": 6739,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 234,
+                                      "unit": "bytes",
+                                      "offset": 6743,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 250,
+                                      "unit": "bytes",
+                                      "offset": 6747,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 238,
+                                      "unit": "bytes",
+                                      "offset": 6751,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 44,
+                                      "unit": "bytes",
+                                      "offset": 6755,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 18,
+                                      "unit": "bytes",
+                                      "offset": 6759,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 14,
+                                      "unit": "bytes",
+                                      "offset": 6763,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 111,
+                                      "unit": "bytes",
+                                      "offset": 6767,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 264,
+                                      "unit": "bytes",
+                                      "offset": 6771,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 235,
+                                      "unit": "bytes",
+                                      "offset": 6775,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 239,
+                                      "unit": "bytes",
+                                      "offset": 6779,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 231,
+                                      "unit": "bytes",
+                                      "offset": 6783,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 220,
+                                      "unit": "bytes",
+                                      "offset": 6787,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 216,
+                                      "unit": "bytes",
+                                      "offset": 6791,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 224,
+                                      "unit": "bytes",
+                                      "offset": 6795,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 225,
+                                      "unit": "bytes",
+                                      "offset": 6799,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 232,
+                                      "unit": "bytes",
+                                      "offset": 6803,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 213,
+                                      "unit": "bytes",
+                                      "offset": 6807,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Entry Size",
+                                      "value": 18,
+                                      "unit": "bytes",
+                                      "offset": 6811,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stco",
+                                  "value": 1,
+                                  "unit": "chunks",
+                                  "offset": 6815,
+                                  "length": 20,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 20,
+                                      "unit": "bytes",
+                                      "offset": 6815,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stco",
+                                      "offset": 6819,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 6823,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 6824,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 6827,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Chunk Offset",
+                                      "value": 79,
+                                      "offset": 6831,
+                                      "length": 4
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Gapless",
+                      "kind": "Statistics",
+                      "offset": 6260,
+                      "length": 575,
+                      "children": [
+                        {
+                          "name": "Container Duration",
+                          "value": 1.5325170068027212,
+                          "unit": "s",
+                          "offset": 6260,
+                          "length": 575
+                        },
+                        {
+                          "name": "Container Samples",
+                          "value": 67584,
+                          "unit": "samples",
+                          "offset": 6260,
+                          "length": 575
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "udta",
+                  "value": "User Data",
+                  "offset": 6835,
+                  "length": 69,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 69,
+                      "unit": "bytes",
+                      "offset": 6835,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "udta",
+                      "offset": 6839,
+                      "length": 4
+                    },
+                    {
+                      "name": "meta",
+                      "value": "Metadata",
+                      "offset": 6843,
+                      "length": 53,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 53,
+                          "unit": "bytes",
+                          "offset": 6843,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "meta",
+                          "offset": 6847,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 6851,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 6852,
+                          "length": 3
+                        },
+                        {
+                          "name": "hdlr",
+                          "value": "mdir (iTunes metadata)",
+                          "offset": 6855,
+                          "length": 33,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 33,
+                              "unit": "bytes",
+                              "offset": 6855,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "hdlr",
+                              "offset": 6859,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 6863,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 6864,
+                              "length": 3
+                            },
+                            {
+                              "name": "Component Type",
+                              "value": "....",
+                              "offset": 6867,
+                              "length": 4
+                            },
+                            {
+                              "name": "Handler Type",
+                              "value": "mdir",
+                              "offset": 6871,
+                              "length": 4
+                            },
+                            {
+                              "name": "Name",
+                              "value": "",
+                              "offset": 6887,
+                              "length": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "iTunes Metadata",
+                          "kind": "Tag",
+                          "value": 0,
+                          "unit": "items",
+                          "offset": 6888,
+                          "length": 8,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 6888,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "ilst",
+                              "offset": 6892,
+                              "length": 4
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Xtra",
+                      "offset": 6896,
+                      "length": 8,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 8,
+                          "unit": "bytes",
+                          "offset": 6896,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "Xtra",
+                          "offset": 6900,
+                          "length": 4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            2,
+            3,
+            0
+          ]
+        ],
+        "codec": "HE-AAC v2",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Parametric stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 65536,
+        "duration": 1.486077097505669,
+        "averageBitrate": 32.64971923828125,
+        "isVbr": true,
+        "playbackGroup": 1,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              79,
+              234,
+              366,
+              572,
+              851,
+              1030,
+              1163,
+              1294,
+              1550,
+              1780,
+              2028,
+              2270,
+              2472,
+              2703,
+              2918,
+              3152,
+              3402,
+              3640,
+              3684,
+              3702,
+              3716,
+              3827,
+              4091,
+              4326,
+              4565,
+              4796,
+              5016,
+              5232,
+              5456,
+              5681,
+              5913,
+              6126
+            ],
+            "values": [
+              26.701171875,
+              22.7390625,
+              35.48671875,
+              48.062109375,
+              30.835546875,
+              22.911328125,
+              22.566796875,
+              44.1,
+              39.62109375,
+              42.721875,
+              41.68828125,
+              34.79765625,
+              39.793359375,
+              37.037109375,
+              40.31015625,
+              43.06640625,
+              40.99921875,
+              7.5796875,
+              3.10078125,
+              2.41171875,
+              19.121484375,
+              45.478125,
+              40.482421875,
+              41.171484375,
+              39.793359375,
+              37.8984375,
+              37.209375,
+              38.5875,
+              38.759765625,
+              39.965625,
+              36.692578125,
+              3.10078125
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              31,
+              35
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              79,
+              234,
+              366,
+              572,
+              851,
+              1030,
+              1163,
+              1294,
+              1550,
+              1780,
+              2028,
+              2270,
+              2472,
+              2703,
+              2918,
+              3152,
+              3402,
+              3640,
+              3684,
+              3702,
+              3716,
+              3827,
+              4091,
+              4326,
+              4565,
+              4796,
+              5016,
+              5232,
+              5456,
+              5681,
+              5913,
+              6126
+            ],
+            "values": [
+              7020,
+              7020,
+              6546,
+              6546,
+              7020,
+              7020,
+              7020,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              6546,
+              7020,
+              0,
+              0,
+              6546,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              7020,
+              0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              7020,
+              7020
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              79,
+              234,
+              366,
+              572,
+              851,
+              1030,
+              1163,
+              1294,
+              1550,
+              1780,
+              2028,
+              2270,
+              2472,
+              2703,
+              2918,
+              3152,
+              3402,
+              3716,
+              3827,
+              4091,
+              4326,
+              4565,
+              4796,
+              5016,
+              5232,
+              5456,
+              5681,
+              5913
+            ],
+            "values": [
+              4587,
+              5857,
+              6374,
+              6460,
+              6481,
+              5879,
+              5609,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6460,
+              6535,
+              6535,
+              6535,
+              6535,
+              6535,
+              6514,
+              6535,
+              6535,
+              6535,
+              6449
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              6535,
+              6535
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              79,
+              234,
+              366,
+              572,
+              851,
+              1030,
+              1163,
+              1294,
+              1550,
+              1780,
+              2028,
+              2270,
+              2472,
+              2703,
+              2918,
+              3152,
+              3402,
+              3716,
+              3827,
+              4091,
+              4326,
+              4565,
+              4796,
+              5016,
+              5232,
+              5456,
+              5681,
+              5913
+            ],
+            "values": [
+              15.3,
+              9,
+              10.1,
+              4.3,
+              0.9,
+              5.6,
+              9.8,
+              6.7,
+              5.7,
+              6.2,
+              7.7,
+              5.4,
+              4.4,
+              5.1,
+              6.3,
+              4.9,
+              4.1,
+              38.4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 12
+              },
+              {
+                "name": "Long Start",
+                "count": 3
+              },
+              {
+                "name": "Eight Short",
+                "count": 13
+              },
+              {
+                "name": "Long Stop",
+                "count": 4
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                10
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                10
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 19
+              },
+              {
+                "name": "Short",
+                "count": 13
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 18
+              },
+              {
+                "name": "KBD",
+                "count": 14
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 16
+              },
+              {
+                "name": "Without TNS",
+                "count": 16
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                8
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 32
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 2
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 30
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                25
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                5
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR Frame Classes",
+            "valueLabel": "SBR channel",
+            "categories": [
+              {
+                "name": "FIXFIX",
+                "count": 15
+              },
+              {
+                "name": "FIXVAR",
+                "count": 6
+              },
+              {
+                "name": "VARFIX",
+                "count": 6
+              },
+              {
+                "name": "VARVAR",
+                "count": 5
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                9
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR Envelopes",
+            "valueLabel": "SBR channel",
+            "categories": [
+              {
+                "name": "1 envelope",
+                "count": 11
+              },
+              {
+                "name": "2 envelopes",
+                "count": 9
+              },
+              {
+                "name": "3 envelopes",
+                "count": 3
+              },
+              {
+                "name": "4 envelopes",
+                "count": 9
+              },
+              {
+                "name": "5 envelopes",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 32
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Parametric Stereo Envelopes",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "No envelopes",
+                "count": 8
+              },
+              {
+                "name": "1 envelope",
+                "count": 13
+              },
+              {
+                "name": "2 envelopes",
+                "count": 11
+              },
+              {
+                "name": "3 envelopes",
+                "count": 0
+              },
+              {
+                "name": "4 envelopes",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Parametric Stereo Bands",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "No parameters",
+                "count": 0
+              },
+              {
+                "name": "10 bands",
+                "count": 0
+              },
+              {
+                "name": "20 bands",
+                "count": 32
+              },
+              {
+                "name": "34 bands",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Parametric Stereo Mixing",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "Procedure Ra",
+                "count": 32
+              },
+              {
+                "name": "Procedure Rb",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Parametric Stereo Phase",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "No phase differences",
+                "count": 32
+              },
+              {
+                "name": "Phase differences",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "SBR",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "With SBR",
+                "count": 32
+              },
+              {
+                "name": "Without SBR",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          },
+          {
+            "name": "Parametric Stereo",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "With parametric stereo",
+                "count": 32
+              },
+              {
+                "name": "Without parametric stereo",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0,
+              22
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mp4.moov-after-mdat",
+        "message": "The moov box follows the mdat box, so a player must read to the end of the file before it can play it (not optimized for streaming, no fast start).",
+        "offset": 6144,
+        "length": 760,
+        "path": [
+          0,
+          3
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "mp4.duration-mismatch",
+        "message": "The mdhd box of track 2 gives a duration of 67584 (1.533 s), but its samples' durations in stts add up to 65536 (1.486 s).",
+        "offset": 6368,
+        "length": 32,
+        "path": [
+          0,
+          3,
+          3,
+          3,
+          2
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

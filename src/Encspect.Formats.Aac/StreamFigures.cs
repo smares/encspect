@@ -117,6 +117,9 @@ internal sealed class StreamFigures(int sampleRate)
     // The bitrate mode the stream states (true for variable), or null when it states none.
     public bool? StatedVariable { get; set; }
 
+    // What "Bitrate Mode" rests on, where it is not the statement or the units' own bitrates; null for those.
+    public string? ModeBasis { get; set; }
+
     // The decision "Bitrate Mode" shows, which the stream's IsVbr follows.
     public bool IsVariable => _distribution.IsVariable(StatedVariable ?? (VariableSignaling > 0 ? true : _fullnessCount > 0 ? false : null));
 
@@ -331,7 +334,7 @@ internal sealed class StreamFigures(int sampleRate)
             statistics.Add(cover("Minimum Bitrate", NodeValue.Decimal(MinimumBitrate, 1, "kbps"), NodeKind.Detail, Explain.MinimumBitrate));
             statistics.Add(cover("Maximum Bitrate", NodeValue.Decimal(MaximumBitrate, 1, "kbps"), NodeKind.Detail, Explain.MaximumBitrate));
             StatedVariable ??= VariableSignaling > 0 ? true : _fullnessCount > 0 ? false : null;
-            _distribution.AddTo(statistics, (name, value, description) => cover(name, value, NodeKind.Detail, description), unitName, unitPlural, StatedVariable);
+            _distribution.AddTo(statistics, (name, value, description) => cover(name, value, NodeKind.Detail, description), unitName, unitPlural, StatedVariable, ModeBasis);
         }
 
         if (_fullnessCount > 0)

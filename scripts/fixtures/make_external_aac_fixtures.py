@@ -77,7 +77,8 @@ STATS = "ADTS/Statistics"
 
 # The speakers of one and two channels: AAC's channel configurations 1 and 2 (ISO/IEC 14496-3 Table
 # 1.19), parametric stereo's output, and MPEG audio's mono and stereo.
-SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front center", "front left", "front right", "back left", "back right", "LFE"]}
+SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front center", "front left", "front right", "back left", "back right", "LFE"],
+            8: ["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"]}
 
 
 # ffprobe's profile of a raw ADTS stream is the profile of the ADTS header, whatever SBR the frames hold: FFmpeg 8.0's parser sets it for every
@@ -96,6 +97,21 @@ def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, write
     entry.update(extra)
     return entry
 
+
+WINDOWS_DURATION = ["mp4.duration-mismatch", ""]
+SMALL_GOLDEN = {"golden_hides": ["frames", "side-info"]}
+WRONG_RATE = ["aac.header-rate-not-core", "read to their end at 22050 Hz"]
+# What reading the blocks at the stated rate breaks, besides.
+WRONG_RATE_HE = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("codebook-reserved", "implicit-sbr", "sbr-before-header", "section-overrun")]
+WRONG_RATE_HEV2 = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("block-trailing-bytes", "codebook-reserved", "element-past-end", "elements-mismatch", "ics-reserved-bit", "max-sfb-too-large",
+                                                                  "prediction-not-allowed", "sbr-before-header", "sbr-data-sparse", "sbr-inconsistent", "section-overrun")]
+# FFmpeg's layout of channel configuration 7 without -strict 1: not the standard's pairs.
+FFMPEG_7_1 = ["front left", "front right", "front center", "LFE", "back left", "back right", "side left", "side right"]
+WINDOWS_BROKEN = {
+    "faad": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+    "faad_trace": "The ADTS headers state the output rate, so faad2 reads the frames with the wrong tables.",
+    "mediainfo": "MediaInfo reads the headers, which state the output rate.",
+}
 
 # name, extension, command (with {in}, {mono}, {out}, {fdkaac}, {exhale}), streams, fields, findings, crosscheck
 FIXTURES = [
@@ -446,6 +462,28 @@ FIXTURES = [
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (APPLE_ENCODER, "Medium"), "LC", writer=(APPLE, "Low"))],
      {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "2112 samples", GAPLESS + "Samples (iTunSMPB)": "22050 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "414 samples"},
      [], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    # Windows' encoder (import_windows_aac_fixtures.py): the files are committed once and these entries only write the manifests. faad2 -i prints the core's "LC AAC" for explicit hierarchical signaling,
+    # and 7 channels for channel configuration 7. Three goldens keep their frames, for the faad2 trace; the others hide them.
+    ("windows-he-m4a-cbr-st44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-st44"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-hev2-m4a-cbr-st44", ".m4a", ["aac-fixtures", "windows-hev2-m4a-cbr-st44"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2")], {}, [MOOV_AFTER, WINDOWS_DURATION], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-m4a-cbr-six44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-six44"],
+     [stream("HE-AAC", 44100, 6, "5.1", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 6, "rate": 44100}}),
+    ("windows-he-m4a-cbr-eight44", ".m4a", ["aac-fixtures", "windows-he-m4a-cbr-eight44"],
+     [stream("HE-AAC", 44100, 8, "7.1", 2048, True, None, "HE-AAC", ffprobe_channel_layout=FFMPEG_7_1)], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 7, "rate": 44100}}),
+    ("windows-lc-adts-vbr-st44", ".aac", ["aac-fixtures", "windows-lc-adts-vbr-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [], {"faad": "adts"}),
+    ("windows-lc-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-lc-m4a-vbr-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-he-m4a-vbr-st44"],
+     [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, None, "HE-AAC")], {}, [MOOV_AFTER], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-hev2-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-hev2-m4a-vbr-st44"],
+     [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2")], {}, [MOOV_AFTER, WINDOWS_DURATION], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    ("windows-he-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-he-adts-sinkwriter-st44"],
+     [stream("HE-AAC", 88200, 2, "Stereo", 2048, False, None, lost_samples=57344)], {}, WRONG_RATE_HE, {**SMALL_GOLDEN, "ffprobe": False, "skip": WINDOWS_BROKEN}),
+    ("windows-hev2-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-hev2-adts-sinkwriter-st44"],
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, lost_samples=27648)], {}, WRONG_RATE_HEV2, {**SMALL_GOLDEN, "ffprobe": False, "skip": WINDOWS_BROKEN}),
 ]
 
 
@@ -558,6 +596,22 @@ def run(command, values, library):
     subprocess.run(resolved, check=True, capture_output=True, env=environment)
 
 
+# The files of Windows' AAC encoder (import_windows_aac_fixtures.py), committed once: what each was asked for. The signal is make_signals.py's of scripts/fixtures/windows/AacFixtures.
+WINDOWS_ENCODES = {
+    "windows-he-m4a-cbr-st44": "HE-AAC, stereo 44.1 kHz, constant bitrate (the offered type of 64 kbit/s), M4A through the Sink Writer.",
+    "windows-hev2-m4a-cbr-st44": "HE-AAC v2, stereo 44.1 kHz, constant bitrate (24 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-cbr-six44": "HE-AAC, 5.1 at 44.1 kHz, constant bitrate (128 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-cbr-eight44": "HE-AAC, 7.1 at 44.1 kHz (channel configuration 7), constant bitrate (64 kbit/s), M4A through the Sink Writer.",
+    "windows-lc-adts-vbr-st44": "AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), ADTS from the encoder transform by itself; every header states a buffer fullness of 0x7FF.",
+    "windows-lc-m4a-vbr-st44": "AAC LC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch, the offered type of 128 kbit/s), M4A through the Sink Writer.",
+    "windows-he-m4a-vbr-st44": "HE-AAC, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer.",
+    "windows-hev2-m4a-vbr-st44": "HE-AAC v2, stereo 44.1 kHz, variable bitrate (the encoder's undocumented switch), M4A through the Sink Writer.",
+    "windows-he-adts-sinkwriter-st44": "HE-AAC, stereo 44.1 kHz (48 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz where the core runs at 22050 Hz (aac.header-rate-not-core).",
+    "windows-hev2-adts-sinkwriter-st44": ("HE-AAC v2, stereo 44.1 kHz (24 kbit/s) as ADTS through the Sink Writer, whose headers state 44100 Hz and channel configuration 2 where the core is mono at 22050 Hz "
+                                          "(aac.header-rate-not-core)."),
+}
+
+
 def description(command, name=None):
     if command[0] == "xaacenc" and "-drc:1" in command and name == "xaac-drc-sets":
         return (f"{' '.join(command)} on the synthetic two-second stereo signal of make_usac_fixtures.py, with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned "
@@ -598,6 +652,8 @@ def description(command, name=None):
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
+    if command[0] == "aac-fixtures":
+        return WINDOWS_ENCODES[command[1]] + " Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures."
     if command[0] == "afconvert":
         return f"{' '.join(command)} on the deterministic signal of wma_signals.py ({command[-2]})."
     if "{silent_lead}" in command:
@@ -623,7 +679,7 @@ def manifest_for(name, path, command, streams, fields, findings, check, values):
         entry = dict(entry)
         entry["samples"] = len(units) * entry.pop("frame")
         out.append(entry)
-    crosscheck = {"ffprobe": not usac, "mp4box": is_mp4, "mp4box_samples": usac}
+    crosscheck = {"ffprobe": not usac and check.get("ffprobe", True), "mp4box": is_mp4, "mp4box_samples": usac}
     faad = check.get("faad")
     if faad == "adts":
         faad = {"seconds": f"{len(units) * 1024 / streams[0]['sample_rate']:.3f}", "rate": streams[0]["sample_rate"]}
@@ -642,6 +698,8 @@ def manifest_for(name, path, command, streams, fields, findings, check, values):
         "findings": findings,
         "crosscheck": crosscheck,
     }
+    if "golden_hides" in check:
+        manifest["golden_hides"] = check["golden_hides"]
     if name == "fdkaac-crc-mono" and values is not None:
         manifest["fdk_crc_errors"] = fdk_tool.crc_errors(values["checker"], values["library"], path)
     return manifest

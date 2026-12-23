@@ -1,0 +1,1803 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "windows-he-adts-sinkwriter-st44.aac",
+    "root": {
+      "name": "File",
+      "value": "AAC",
+      "offset": 0,
+      "length": 9467,
+      "children": [
+        {
+          "name": "ADTS",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 9467,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 9467,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 32,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Samples",
+                  "value": 65536,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Lost Samples",
+                  "value": 57344,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.7430385487528345,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 101.9274169921875,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 24,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 462,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 8.26875,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 159.1734375,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "0 to 31 kbps",
+                      "value": "3 frames (9.4%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "32 to 63 kbps",
+                      "value": "1 frame (3.1%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "64 to 95 kbps",
+                      "value": "2 frames (6.2%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "96 to 127 kbps",
+                      "value": "21 frames (65.6%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "128 to 159 kbps",
+                      "value": "5 frames (15.6%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Minimum Buffer Fullness",
+                  "value": 0,
+                  "unit": "words per channel",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Maximum Buffer Fullness",
+                  "value": 0,
+                  "unit": "words per channel",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Average Buffer Fullness",
+                  "value": 0,
+                  "unit": "words per channel",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 32,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Unreadable Blocks",
+                      "value": "28 blocks (87.5%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Elements",
+                  "value": 10,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "CPE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "FIL",
+                      "value": 6,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 36,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "14 channel streams (38.9%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Long Start",
+                      "value": "4 channel streams (11.1%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Eight Short",
+                      "value": "13 channel streams (36.1%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Long Stop",
+                      "value": "5 channel streams (13.9%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 36,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "23 channel streams (63.9%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Short",
+                      "value": "13 channel streams (36.1%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Window Shapes",
+                  "value": 36,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Sine",
+                      "value": "15 channel streams (41.7%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "KBD",
+                      "value": "21 channel streams (58.3%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Channel Pairs",
+                  "value": 4,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Common Window",
+                      "value": "4 elements (100.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Mid/Side Masks",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 9467,
+                      "children": [
+                        {
+                          "name": "None (0)",
+                          "value": "4 elements (100.0%)",
+                          "offset": 0,
+                          "length": 9467
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Mid/Side Bands",
+                      "value": 0,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Intensity Stereo",
+                      "value": "0 elements (0.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 4,
+                  "unit": "channel pairs",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "4 channel pairs (100.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Noise Substitution",
+                  "value": "13 channel streams (36.1%)",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Noise Bands",
+                      "value": 5.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "TNS",
+                  "value": "15 channel streams (41.7%)",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "3 of 14 (21.4%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Long Start",
+                      "value": "2 of 4 (50.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Eight Short",
+                      "value": "9 of 13 (69.2%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Long Stop",
+                      "value": "1 of 5 (20.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Filters",
+                      "value": 42,
+                      "unit": "filters",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Pulse Data",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Codebooks",
+                  "value": 1355,
+                  "unit": "bands",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Codebook 0",
+                      "value": "213 bands (15.7%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 1",
+                      "value": "268 bands (19.8%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 2",
+                      "value": "171 bands (12.6%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 3",
+                      "value": "44 bands (3.2%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 4",
+                      "value": "282 bands (20.8%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 5",
+                      "value": "12 bands (0.9%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 6",
+                      "value": "104 bands (7.7%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 7",
+                      "value": "9 bands (0.7%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 8",
+                      "value": "23 bands (1.7%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 10",
+                      "value": "27 bands (2.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 11",
+                      "value": "129 bands (9.5%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Codebook 13",
+                      "value": "73 bands (5.4%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Max SFB (Long Windows)",
+                  "value": 2,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "43",
+                      "value": "17 channel streams (73.9%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "0",
+                      "value": "6 channel streams (26.1%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Max SFB (Short Windows)",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "13",
+                      "value": "13 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 0,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 16538,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 19294,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Last Non-Zero Coefficient",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 15784,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 19294,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 19294,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Non-Zero Coefficients",
+                  "value": 7371,
+                  "unit": "coefficients",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Escape-Coded Coefficients",
+                  "value": "203 coefficients (2.8%)",
+                  "offset": 0,
+                  "length": 9467
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 0,
+                      "length": 9467,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 61,
+                          "offset": 0,
+                          "length": 9467
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 174,
+                          "offset": 0,
+                          "length": 9467
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel 1",
+                      "offset": 0,
+                      "length": 9467,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 61,
+                          "offset": 0,
+                          "length": 9467
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 61,
+                          "offset": 0,
+                          "length": 9467
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SBR",
+                  "value": "4 access units (12.5%)",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "Parametric Stereo",
+                      "value": "0 access units (0.0%)",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "SBR Headers",
+                      "value": 0,
+                      "unit": "headers",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "Unread SBR Data",
+                      "value": 4,
+                      "unit": "payloads",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "SBR Decisions",
+                      "value": 4,
+                      "unit": "SBR payloads",
+                      "offset": 0,
+                      "length": 9467,
+                      "children": [
+                        {
+                          "name": "Withheld",
+                          "value": "4 SBR payloads (100.0%)",
+                          "offset": 0,
+                          "length": 9467
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SBR Delay",
+                      "value": 962,
+                      "unit": "samples",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                },
+                {
+                  "name": "Fill Elements",
+                  "value": "6 elements, 165 bytes",
+                  "offset": 0,
+                  "length": 9467,
+                  "children": [
+                    {
+                      "name": "EXT_FILL",
+                      "value": "1 payload, 104 bytes",
+                      "offset": 0,
+                      "length": 9467
+                    },
+                    {
+                      "name": "EXT_SBR_DATA",
+                      "value": "4 payloads, 61 bytes",
+                      "offset": 0,
+                      "length": 9467
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "HE-AAC",
+        "codingClass": "lossy",
+        "sampleRate": 88200,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 65536,
+        "lostSamples": 57344,
+        "duration": 0.7430385487528345,
+        "averageBitrate": 101.9274169921875,
+        "isVbr": false,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              328,
+              674,
+              1136,
+              1548,
+              1884,
+              2127,
+              2444,
+              2858,
+              3155,
+              3454,
+              3751,
+              3991,
+              4279,
+              4589,
+              4916,
+              5227,
+              5509,
+              5559,
+              5583,
+              5713,
+              6010,
+              6389,
+              6745,
+              7077,
+              7456,
+              7745,
+              8097,
+              8447,
+              8812,
+              9145,
+              9443
+            ],
+            "values": [
+              113.00625,
+              119.2078125,
+              159.1734375,
+              141.946875,
+              115.7625,
+              83.72109375,
+              109.21640625,
+              142.6359375,
+              102.32578125,
+              103.01484375,
+              102.32578125,
+              82.6875,
+              99.225,
+              106.8046875,
+              112.66171875,
+              107.14921875,
+              97.1578125,
+              17.2265625,
+              8.26875,
+              44.7890625,
+              102.32578125,
+              130.57734375,
+              122.653125,
+              114.384375,
+              130.57734375,
+              99.56953125,
+              121.275,
+              120.5859375,
+              125.75390625,
+              114.72890625,
+              102.6703125,
+              8.26875
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              102
+            ]
+          },
+          {
+            "name": "Buffer Fullness",
+            "unit": "words per channel",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Buffer Fullness",
+            "x": [
+              0,
+              328,
+              674,
+              1136,
+              1548,
+              1884,
+              2127,
+              2444,
+              2858,
+              3155,
+              3454,
+              3751,
+              3991,
+              4279,
+              4589,
+              4916,
+              5227,
+              5509,
+              5559,
+              5583,
+              5713,
+              6010,
+              6389,
+              6745,
+              7077,
+              7456,
+              7745,
+              8097,
+              8447,
+              8812,
+              9145,
+              9443
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Buffer Fullness Over Time",
+            "unit": "words per channel",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Buffer Fullness",
+            "x": [
+              0
+            ],
+            "values": [
+              0
+            ]
+          },
+          {
+            "name": "Mid/Side Bands",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "stereoCoding",
+            "quantity": "Mid/Side Bands",
+            "x": [
+              5509
+            ],
+            "values": [
+              0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              328,
+              674,
+              1136,
+              1548,
+              1884,
+              2127,
+              2444,
+              2858,
+              3155,
+              3454,
+              3751,
+              3991,
+              4279,
+              4589,
+              4916,
+              5227,
+              5509,
+              5559,
+              5583,
+              5713,
+              6010,
+              6389,
+              6745,
+              7077,
+              7456,
+              7745,
+              8097,
+              8447,
+              8812,
+              9145,
+              9443
+            ],
+            "values": [
+              16538,
+              16538,
+              19294,
+              19294,
+              16538,
+              16538,
+              16538,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              16538,
+              0,
+              0,
+              19294,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              16538,
+              0
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              19294
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              328,
+              674,
+              1136,
+              1548,
+              1884,
+              2127,
+              2444,
+              2858,
+              3155,
+              3454,
+              3751,
+              3991,
+              4279,
+              4589,
+              4916,
+              5227,
+              5713,
+              6010,
+              6389,
+              6745,
+              7077,
+              7456,
+              7745,
+              8097,
+              8447,
+              8812,
+              9145
+            ],
+            "values": [
+              15784,
+              16494,
+              16365,
+              19294,
+              16365,
+              15848,
+              16473,
+              16021,
+              19121,
+              18949,
+              19294,
+              18949,
+              17399,
+              19294,
+              19294,
+              19294,
+              19294,
+              19294,
+              16538,
+              16494,
+              16387,
+              16215,
+              16171,
+              16451,
+              16408,
+              15999,
+              16494,
+              16344
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0
+            ],
+            "values": [
+              19294
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              0,
+              328,
+              674,
+              1136,
+              1548,
+              1884,
+              2127,
+              2444,
+              2858,
+              3155,
+              3454,
+              3751,
+              3991,
+              4279,
+              4589,
+              4916,
+              5227,
+              5713,
+              6010,
+              6389,
+              6745,
+              7077,
+              7456,
+              7745,
+              8097,
+              8447,
+              8812,
+              9145
+            ],
+            "values": [
+              12.3,
+              2.6,
+              5.8,
+              1.5,
+              0.8,
+              2,
+              7.7,
+              3.7,
+              1.7,
+              1.2,
+              0.4,
+              8.2,
+              4.7,
+              3.3,
+              0,
+              2,
+              0.8,
+              79,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 14
+              },
+              {
+                "name": "Long Start",
+                "count": 4
+              },
+              {
+                "name": "Eight Short",
+                "count": 13
+              },
+              {
+                "name": "Long Stop",
+                "count": 5
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                17
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                10
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                11
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 23
+              },
+              {
+                "name": "Short",
+                "count": 13
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "channel pair",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 4
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                17
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                11
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 15
+              },
+              {
+                "name": "KBD",
+                "count": 21
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                17
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 15
+              },
+              {
+                "name": "Without TNS",
+                "count": 21
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                17
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                6
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                8
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 36
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                17
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                36
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 13
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 23
+              }
+            ],
+            "total": 36,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                17
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                8
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                8
+              ],
+              [
+                0,
+                8
+              ],
+              [
+                1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR Decisions",
+            "valueLabel": "SBR payload",
+            "categories": [
+              {
+                "name": "Applied",
+                "count": 0
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              },
+              {
+                "name": "Withheld",
+                "count": 4
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                17
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                0,
+                11
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "SBR",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "With SBR",
+                "count": 4
+              },
+              {
+                "name": "Without SBR",
+                "count": 28
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                17
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                11
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Parametric Stereo",
+            "valueLabel": "raw data block",
+            "categories": [
+              {
+                "name": "With parametric stereo",
+                "count": 0
+              },
+              {
+                "name": "Without parametric stereo",
+                "count": 32
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                32
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                32
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aac.header-rate-not-core",
+        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 16 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, with SBR data. The frame and coding figures here, read at the stated rate, are not the audio's.",
+        "offset": 0,
+        "length": 328,
+        "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "aac.implicit-sbr",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 4 of 4 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 88200 Hz. the faad CLI doubles only a core rate of up to 24 kHz, so it plays this one at 44100 Hz. Decoders without SBR play the AAC LC core at 44100 Hz.",
+        "offset": 0,
+        "length": 328,
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "aac.section-overrun",
+        "message": "19 raw data blocks are not read to their end; in the first, the Section Data at 0xAF has a section that ends at band 45, past max_sfb 43.",
+        "offset": 175,
+        "length": 2,
+        "count": 19
+      },
+      {
+        "severity": "Warning",
+        "code": "aac.codebook-reserved",
+        "message": "9 raw data blocks are not read to their end; in the first, the Section Data at 0x6D4 names codebook 12, which the specification reserves.",
+        "offset": 1748,
+        "length": 2,
+        "count": 9
+      },
+      {
+        "severity": "Info",
+        "code": "aac.sbr-before-header",
+        "message": "4 raw data blocks hold SBR data before the first SBR header of its element, which decoders cannot read; the first at 0x1597.",
+        "offset": 5527,
+        "length": 31,
+        "count": 4
+      }
+    ]
+  }
+]
