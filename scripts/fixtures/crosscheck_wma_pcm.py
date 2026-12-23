@@ -805,8 +805,13 @@ def microsoft(path, mine, channels, args, frame):
         mine = mine[frame * channels:]
         lead = 0
     theirs = theirs[lead * channels:]
+    # The note of an earlier start is printed and does not count against --strict in the files it is expected in: those written by ffmpeg carry no start time, and the hand-built
+    # held-exponents files keep the presentation times of their template, so Microsoft's output of them begins one frame (1,024 samples) before the analyzer's. The samples are compared
+    # from the matching position and the counts are held all the same. In any other file an earlier start is a difference.
+    expected = lead == frame and (path.name.startswith(("external-ffmpeg-", "derived-ffmpeg-")) or path.name.endswith("-held-exponents.asf"))
+    started = f"Microsoft's output starts {lead} samples before the analyzer's"
     if lead:
-        note.append(f"Microsoft's output starts {lead} samples before the analyzer's")
+        note.append(started)
     if len(theirs) != len(mine):
         note.append(f"Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}")
     count = min(len(theirs), len(mine)) // channels
@@ -816,7 +821,7 @@ def microsoft(path, mine, channels, args, frame):
     source = "the decoder object's samples at 16 bits" if dmo else "Microsoft's decoder"
     print(f"  against {source}: {count} samples, RMS {rms:.2e}, largest {largest:.2e}")
     rms_bound, max_bound = (DMO_RMS_BOUND, DMO_MAX_BOUND) if dmo else (RMS_BOUND, MAX_BOUND)
-    if args.strict and (rms > rms_bound or largest > max_bound or note):
+    if args.strict and (rms > rms_bound or largest > max_bound or any(n != started or not expected for n in note)):
         note.append("failed: Microsoft's decoder differs beyond the bounds")
     return note
 
