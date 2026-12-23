@@ -576,6 +576,7 @@ After the last frame the time signals of steps 3 and 5 count as 0 from the end o
 
 **What Encspect refuses.** No encode has any of these (15,586 frames of R1 and V4 to V6), and all can be seen from the bits:
 
+- codec data that allows subframes of 64 samples, for which the reconstruction has no transform: the stream is not analyzed (`wma.format-unsupported`);
 - other constant bits or a start line of 240 or more in the superframe header;
 - a parameter update bit in the coding-domain extension or the upper band, and a first-level bit of 0;
 - in the stereo part: a first bit of 1 and no tile with parameters, parameters in another tile than the middle one or in more than one, a prediction from a set where there is none;
@@ -584,7 +585,9 @@ After the last frame the time signals of steps 3 and 5 count as 0 from the end o
 - a second channel that sends coefficients, or a subframe whose channel transform is not the pair's in every band;
 - a header that ends inside a part, or has bits left after a part other than the upper band. Bits after the upper band are ignored, as Microsoft's decoder ignores them (the statistics count the frames).
 
-After a refusal the frame's output is withheld, with that of the frames beside it, which depend on its input, and that of the frames that follow up to the next superframe header (`decode.extended-header-not-decoded`); from there the start line, the stereo prediction and the parts are stated anew. Nothing is guessed. The same holds up to the next superframe header after a lost or unreadable frame, without a finding of its own, and before the first one of a stream.
+After a refusal the frame's output is withheld, with that of the frames beside it, which depend on its input, and that of the frames that follow up to the next superframe header (`decode.extended-header-not-decoded`). Nothing is guessed. The same holds up to the next superframe header after a lost or unreadable frame, without a finding of its own, and before the first one of a stream.
+
+A superframe header states the start line anew, and no set is predicted from before it (none of 1,554 measured). The upper band's syntax is not stated anew: it needs the number and sizes of the tiles that wait from the frame before, and, for the form `0`, whether their subframes had a coding-domain extension. So in the first frame with a superframe header after a loss, a refusal or a cut start (a first packet that continues a frame or does not have the sequence number 0), the upper band is not decoded, and that frame and those beside it are withheld. For the forms `0`, `10` and `110` the tile list's bits, the parameter update bit and a change of the start line are still read; the list of one bit per tile (`111`) has no known length, so there the parts wait for the next superframe header.
 
 ### The 32 kbit/s mode as built
 

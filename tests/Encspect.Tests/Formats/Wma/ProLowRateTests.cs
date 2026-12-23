@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text.Json;
 using Encspect.Core;
@@ -225,6 +226,20 @@ public class ProLowRateTests
         public void End(long samples)
         {
         }
+    }
+
+    // Codec data that allows 32 subframes, so of 64 samples, for which the mode has no transform.
+    [Fact]
+    public void SubframesBelow128SamplesAreNotAnalyzed()
+    {
+        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-sangle.wma");
+        int flags = BinaryPrimitives.ReadUInt16LittleEndian(stream.Data.AsSpan(14));
+        BinaryPrimitives.WriteUInt16LittleEndian(stream.Data.AsSpan(14), (ushort)((flags & ~0x38) | (5 << 3)));
+
+        CodecContext context = stream.RunPro();
+
+        Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.format-unsupported");
+        Assert.Equal("The stream is not analyzed: subframes of 64 samples in the 32 kbit/s mode (below 128).", finding.Message);
     }
 
     [Fact]

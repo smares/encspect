@@ -95,6 +95,10 @@ internal sealed class ProParameters : IStreamParameters
         int frameLength = 1 << Math.Clamp(frameBits, 0, 30);
         int maxSubframes = 1 << subframeBits;
 
+        // The 32 kbit/s mode: the codec data word C6 20 of a stereo stream at 32 kHz with frames of 2,048 samples of 16 bits.
+        bool isLowRate = data.Length >= DataSize && data[16] == 0xC6 && data[17] == 0x20 && channels == 2 && format.SampleRate == ProLowRate.SampleRate
+            && frameLength == ProLowRate.FrameLength && sampleSize == 16;
+
         string? reason = null;
         if (blockAlignment <= 0)
         {
@@ -123,6 +127,11 @@ internal sealed class ProParameters : IStreamParameters
         else if (frameLength / maxSubframes < 64)
         {
             reason = Fail($"subframes of {Counts.Of(frameLength / maxSubframes, "sample", "samples")} (below 64)");
+        }
+        else if (isLowRate && frameLength / maxSubframes < 128)
+        {
+            // Its reconstruction has tiles of 256 and 128 lines.
+            reason = Fail($"subframes of {Counts.Of(frameLength / maxSubframes, "sample", "samples")} in the 32 kbit/s mode (below 128)");
         }
         else if (format.SampleRate <= 0)
         {
@@ -176,8 +185,7 @@ internal sealed class ProParameters : IStreamParameters
             BandEdges = bands,
             HasUpperBandLayer = data.Length >= DataSize && data[16] == 0x42 && data[17] == 0xC0 && channels == 2 && format.SampleRate is 44100 or 48000
                 && frameLength == 2048 && sampleSize is 16 or 24,
-            IsLowRate = data.Length >= DataSize && data[16] == 0xC6 && data[17] == 0x20 && channels == 2 && format.SampleRate == ProLowRate.SampleRate
-                && frameLength == ProLowRate.FrameLength && sampleSize == 16,
+            IsLowRate = isLowRate,
             Unsupported = reason,
         };
     }
