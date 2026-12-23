@@ -11,4 +11,4 @@ references: Microsoft's patent US 7,885,819 B2, Tables 35, 37, 38 and 44 (the sy
 
 **What you see in a file.** Encspect shows the header of each subframe's layer and, per channel, the bands with their kinds and the range in hertz, and counts them in the statistics. The decoder rebuilds the bands as Microsoft's decoder does, so the decoded audio and the spectral cutoff include them. Encspect rebuilds the header values that Microsoft's encoder writes; other values, and the 32 kbit/s mode at 32 kHz and some older files, whose codec data states another form, stay a finding.
 
-In Encspect's test files of Microsoft's encoder, the one of 64 kbit/s and the one of VBR quality 10 code such a layer, and those of a higher bitrate or quality have none. Encspect does not rely on this observation: the codec-specific data states the form.
+In Encspect's test files of Microsoft's encoder, those of 48 to 96 kbit/s and of VBR quality 10 code such a layer, and those of 128 kbit/s and more and of the qualities 50 and 98 have none. Encspect does not rely on this observation: the codec-specific data states the form.

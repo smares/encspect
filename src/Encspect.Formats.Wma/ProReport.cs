@@ -210,6 +210,7 @@ internal static class ProReport
             end.Add("Lowest", parent.Offset, parent.Length, NodeValue.Integer(tally.LayerLowestEnd, "Hz"), ProExplain.StatLayerLowestEnd, Topics.WmaUpperBand);
             end.Add("Highest", parent.Offset, parent.Length, NodeValue.Integer(tally.LayerHighestEnd, "Hz"), ProExplain.StatLayerHighestEnd, Topics.WmaUpperBand);
         }
+
         Add("Subframes with Vector Counts", NodeValue.Integer(tally.VectorCounted), ProExplain.StatVectorCounts, Topics.WmaCoefficients);
         Add("Coded Channel Subframes", NodeValue.Text(WmaText.Share(tally.CodedChannels, tally.ChannelSubframes, "channel subframe", "channel subframes")), ProExplain.StatCodedChannels, Topics.WmaCoefficients);
         Add("Scale Factors Sent", NodeValue.Text(WmaText.Share(tally.ScaleFactorsSent, tally.CodedChannels, "channel subframe", "channel subframes")), ProExplain.StatScaleFactorsSent, Topics.WmaScaleFactors);

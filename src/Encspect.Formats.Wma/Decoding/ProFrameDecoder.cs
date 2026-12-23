@@ -186,8 +186,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header that is not rebuilt, in the frame at 0x{_firstExtendedOffset:X}."
                 : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header that is not rebuilt, first in the frame at 0x{_firstExtendedOffset:X}.";
             string why = _p.HasUpperBandLayer
-                ? "Their header options or codes are ones Microsoft's encoder was not seen to write."
-                : "The codec-specific data does not state the form whose bits Encspect rebuilds.";
+                ? $"{(_extendedSubframes == 1 ? "Its" : "Their")} header options or codes are ones Microsoft's encoder was not seen to write."
+                : "The stream's codec-specific data, channel count, sampling rate or frame length are not those of the form Encspect rebuilds.";
             _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
                 $"{which} {why} Microsoft's decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, leave that sound out.",
                 null, (int)Math.Min(_extendedSubframes, int.MaxValue));
@@ -795,6 +795,15 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 if ((s.GroupMembers[g] & s.Sent) != 0 && on > 0)
                 {
                     transformed |= s.GroupMembers[g];
+                }
+            }
+
+            if (s.HasLayer)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    // A channel with a layer is transformed whether or not it sends lines or a group gives it any.
+                    transformed |= s.LayerCount[m] > 0 ? 1 << m : 0;
                 }
             }
 
