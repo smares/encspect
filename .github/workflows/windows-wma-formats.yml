@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [lossless, formats]
+        part: [repeats]
     env:
       PART: ${{ matrix.part }}
     steps:
@@ -97,7 +97,7 @@ jobs:
         shell: bash
         run: |
           cp sdk/encodes.jsonl out/
-          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl sdk/none sdk/cbr sdk/quality 2>&1 | tee out/compare-sdk.txt | tail -30
+          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl $(ls -d sdk/none sdk/again sdk/third sdk/cbr sdk/quality 2>/dev/null) 2>&1 | tee out/compare-sdk.txt | tail -30
           if [ -d sink ]; then
             python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sink.jsonl sink/none/wma sink/cbr/wma sink/quality/wma 2>&1 | tee out/compare-sink.txt | tail -30
           fi
@@ -107,7 +107,30 @@ jobs:
         shell: bash
         timeout-minutes: 25
         run: |
-          if [ "$PART" = formats ]; then
+          if [ "$PART" = repeats ]; then
+            # the files with frames the analyzer cannot read, with Microsoft's samples and the comparison
+            ./cli-bin/encspect.exe --hide frames --ndjson sdk/hunt/*.wma > hunt.ndjson || true
+            python - <<'EOF'
+          import json, pathlib, shutil
+          rows = [json.loads(line) for line in open("hunt.ndjson", encoding="utf-8")]
+          bad = [(r["source"].replace("\\", "/"), [f["message"] for f in r["findings"] if f["code"] == "wma.frame-invalid"]) for r in rows]
+          bad = [(name, text) for name, text in bad if text]
+          print(len(rows), "files,", len(bad), "with invalid frames")
+          pathlib.Path("out/files").mkdir(parents=True)
+          with open("out/invalid.txt", "w") as out:
+              for name, text in bad:
+                  print(name, *text, file=out)
+          with open("invalid.lst", "w", newline="\n") as out:
+              for name, _ in bad[:120]:
+                  shutil.copy(name, "out/files/")
+                  print(name, file=out)
+          EOF
+            xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/hunt < invalid.lst >> out/pcm.txt 2>&1 || true
+            dotnet build --configuration Release tests/Encspect.PcmDump
+            pip install numpy
+            python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl sdk pcm/hunt | tee out/compare-pcm.txt | tail -20
+            mkdir -p out/pcm && ls pcm/hunt/*.f32 | head -12 | xargs -r -I {} cp {} out/pcm/
+          elif [ "$PART" = formats ]; then
             tar -czf out/files.tgz sdk
             for folder in cbr quality; do
               find sdk/$folder -name '*.wma' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/$folder >> out/pcm.txt 2>&1 || true

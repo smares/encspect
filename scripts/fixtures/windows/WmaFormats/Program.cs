@@ -3,9 +3,10 @@
 // beside video"). The SDK is a black box. Runs only on Windows (windows-wma-formats.yml).
 //
 //   wma-formats list <formats.jsonl>                        one line per codec, mode and format
-//   wma-formats signals <formats.jsonl> formats|lossless    the WAVs the encodes need: kind, channels, rate, bits, seconds
+//   wma-formats signals <formats.jsonl> <part>              the WAVs the encodes need: kind, channels, rate, bits, seconds
 //   wma-formats formats <formats.jsonl> <signals> <out>     every constant bitrate format and the marked ones of the other modes, and a few with video
 //   wma-formats lossless <formats.jsonl> <signals> <out>    Lossless without video, beside constant bitrate video and beside quality-based video
+//   wma-formats repeats <formats.jsonl> <signals> <out>     the same encode three times without video, and Professional signals that go from quiet to loud
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
@@ -73,17 +74,30 @@ public static class Program
                 }
 
                 return 0;
-            case ["formats" or "lossless", var path, var signals, var output]:
+            case ["formats" or "lossless" or "repeats", var path, var signals, var output]:
                 return Run(Plan(args[0], Load(path)), signals, output);
             default:
-                Console.Error.WriteLine("usage: wma-formats list|signals|formats|lossless ...");
+                Console.Error.WriteLine("usage: wma-formats list|signals|formats|lossless|repeats ...");
                 return 2;
         }
     }
 
     private static List<Format> Load(string path) => File.ReadLines(path).Select(l => JsonSerializer.Deserialize<Format>(l)).ToList();
 
-    private static IEnumerable<Encode> Plan(string part, List<Format> all) => part == "lossless"
+    // Part "repeats": whether an encode without video repeats itself ("again" and "third" are written like "none"), for Professional at 32 kbit/s, whose codec data ends in C6 20,
+    // and two controls; and the Professional formats of 128 kbit/s and more with signals that change from quiet to loud, to find frames the analyzer cannot read.
+    private static IEnumerable<Encode> Repeats(List<Format> all) =>
+        (from f in all
+         where f.Passes == 1 && !f.IsVbr && f.Channels == 2 && (f.CodecData.EndsWith("C620", StringComparison.Ordinal) || (f.Rate == 44100 && f.Bitrate is > 60000 and < 68000 && f.Tag is "0x0161" or "0x0162"))
+         from kind in Kinds
+         from video in new[] { "none", "again", "third", "cbr", "quality" }
+         select new Encode(f, kind, video))
+            .Concat(from f in all
+                    where f.Tag == "0x0162" && f.Passes == 1 && !f.IsMarked && (f.IsVbr || f.Bitrate >= 126000)
+                    from kind in new[] { "tones", "extremes", "switch-full-same", "switch-full-anti", "switch-mid-indep", "switch-quiet-corr" }
+                    select new Encode(f, kind, "hunt"));
+
+    private static IEnumerable<Encode> Plan(string part, List<Format> all) => part == "repeats" ? Repeats(all) : part == "lossless"
         ? from f in all
           where f.Tag == "0x0163" && f.IsVbr && ((f.Channels, f.Rate, f.Bits) is (2, 44100, 16) or (2, 44100, 24) or (6, 48000, 24) || f.IsMarked)
           group f by (f.Name, f.IsMarked) into same
@@ -254,7 +268,7 @@ public static class Program
         phase = "the profile";
         manager.CreateEmptyProfile(Version9, out var profile);
         profile.AddStream(config);
-        if (video != "none")
+        if (video is "cbr" or "quality")
         {
             phase = "the video stream";
             profile.AddStream(VideoStream(info, video == "quality"));
@@ -298,7 +312,7 @@ public static class Program
         int picture = 0;
         for (int offset = 0; offset < length; offset += chunk)
         {
-            if (video != "none")
+            if (video is "cbr" or "quality")
             {
                 Sample(writer, videoInput, picture * 10_000_000L / FrameRate, Picture(picture), 0, Width * Height * 3);
                 picture++;
