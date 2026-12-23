@@ -19,6 +19,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     // Work units (docs/design/wma-pro-decoding.md, "Cost per sample").
     private const int DequantizeUnits = 2;
     private const int OverlapUnits = 2;
+    private const int LayerUnits = 4;
+
+    // The values a band of the upper band layer takes in the record, and the lowest noise level read: (level + 2 d - 1) reaches it from the lowest difference.
+    private const int BandValues = 9;
+    private const int LowestNoiseLevel = -1000;
 
     private static readonly int[][] DefaultMatrices =
     [
@@ -46,6 +51,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private readonly float[][] _lines;
     private readonly int[][] _set;
     private readonly float[] _y;
+    private readonly double[] _source;
+    private readonly double[] _band;
     private readonly float[] _planar;
     private readonly byte[] _marks;
     private readonly InverseMdct[] _transforms;
@@ -106,6 +113,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         _firstLength = new int[_channels];
         _filled = new int[_channels];
         _y = new float[2 * _frame];
+        _source = new double[_frame];
+        _band = new double[_frame];
         _planar = new float[_channels * _frame];
         _marks = new byte[2 * _frame];
         _transforms = new InverseMdct[_sizes];
@@ -174,10 +183,13 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         if (_extendedSubframes > 0)
         {
             string which = _extendedSubframes == 1
-                ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header, in the frame at 0x{_firstExtendedOffset:X}; its bits are not decoded."
-                : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header, first in the frame at 0x{_firstExtendedOffset:X}; their bits are not decoded.";
+                ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header that is not rebuilt, in the frame at 0x{_firstExtendedOffset:X}."
+                : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header that is not rebuilt, first in the frame at 0x{_firstExtendedOffset:X}.";
+            string why = _p.HasUpperBandLayer
+                ? $"{(_extendedSubframes == 1 ? "Its" : "Their")} header options or codes are ones Microsoft's encoder was not seen to write."
+                : "The stream's codec-specific data, channel count, sampling rate or frame length are not those of the form Encspect rebuilds.";
             _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
-                which + " Microsoft's decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, cover the coefficients only.",
+                $"{which} {why} Microsoft's decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, leave that sound out.",
                 null, (int)Math.Min(_extendedSubframes, int.MaxValue));
         }
 
@@ -190,6 +202,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         public int Mask;
         public int Size;
         public bool HasExtendedHeader;
+        public bool HasLayer;
+        public bool IsLossless;
+        public readonly int[] LayerStart = new int[MaxMembers];
+        public readonly int[] LayerCount = new int[MaxMembers];
+        public readonly int[] LayerAt = new int[MaxMembers];
         public int Start;
         public int Sent;
         public int Count;
@@ -492,7 +509,9 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             s.Mask = At(r, at++);
             int size = At(r, at++);
             s.HasExtendedHeader = (size & ProRecordWriter.ExtendedHeader) != 0;
-            s.Size = size & ~ProRecordWriter.ExtendedHeader;
+            s.HasLayer = (size & ProRecordWriter.HasLayer) != 0;
+            s.IsLossless = (size & ProRecordWriter.IsLossless) != 0;
+            s.Size = size & ~(ProRecordWriter.ExtendedHeader | ProRecordWriter.HasLayer | ProRecordWriter.IsLossless);
             s.Start = At(r, at++);
             if ((uint)s.Size >= (uint)_sizes || s.Mask <= 0 || (s.Mask >> _channels) != 0)
             {
@@ -517,6 +536,23 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
 
             s.GroupCount = 0;
+            s.Sent = 0;
+            if (s.IsLossless)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    s.LinesAt[m] = at;
+                    at += length;
+                }
+
+                if (at > r.Length)
+                {
+                    throw new InvalidDataException("the walk's values end inside a subframe");
+                }
+
+                continue;
+            }
+
             if (_channels > 1)
             {
                 s.GroupCount = At(r, at++);
@@ -602,6 +638,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                     throw new InvalidDataException("the walk's values end inside a subframe");
                 }
             }
+
+            if (s.HasLayer)
+            {
+                at = ParseLayer(s, r, at, length);
+            }
         }
 
         for (int c = 0; c < _channels; c++)
@@ -617,6 +658,87 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         static int At(ReadOnlySpan<int> r, int index) => (uint)index < (uint)r.Length ? r[index] : throw new InvalidDataException("the walk's values end inside a subframe");
     }
 
+    // Finds the bands of the upper band layer that follow a subframe's lines and checks them: every line, place and level in the range the walk reads them in.
+    private static int ParseLayer(Subframe s, ReadOnlySpan<int> r, int at, int length)
+    {
+        if (s.Sent == 0 || s.Count > ProLayer.Members)
+        {
+            throw new InvalidDataException("a subframe without coded lines has an upper band layer");
+        }
+
+        for (int m = 0; m < s.Count; m++)
+        {
+            if (at + 2 > r.Length)
+            {
+                throw new InvalidDataException("the walk's values end inside a subframe");
+            }
+
+            int start = r[at];
+            int count = r[at + 1];
+            at += 2;
+            if (start < 0 || start > length || count < 0 || count > ProLayer.MaxBands || at + (count * BandValues) > r.Length)
+            {
+                throw new InvalidDataException("an upper band layer is outside its subframe");
+            }
+
+            s.LayerStart[m] = start;
+            s.LayerCount[m] = count;
+            s.LayerAt[m] = at;
+            for (int b = 0; b < count; b++, at += BandValues)
+            {
+                LayerBand band = BandAt(r, at);
+                bool isNoise = band.Kind is LayerBandKind.Noise or LayerBandKind.Quiet;
+                if (band.From < start || band.To < band.From || band.To > length || (uint)band.Kind > (uint)LayerBandKind.Quiet || (uint)band.Exponent > 2
+                    || band.Level2 < -1 || band.Level2 > 2 * ProLayerReader.MaxLevel || band.SourceAt < 0 || band.SourceAt > (isNoise ? 254 : length)
+                    || (band.Kind == LayerBandKind.CopyWithNoise && (band.NoiseAt < 0 || band.NoiseAt > 254 || band.NoiseLevel2 < LowestNoiseLevel || band.NoiseLevel2 > 2 * ProLayerReader.MaxLevel)))
+                {
+                    throw new InvalidDataException("an upper band layer's band is outside its ranges");
+                }
+            }
+        }
+
+        return at;
+    }
+
+    private static LayerBand BandAt(ReadOnlySpan<int> r, int at) => new()
+    {
+        From = r[at],
+        To = r[at + 1],
+        Kind = (LayerBandKind)r[at + 2],
+        Level2 = r[at + 3],
+        Exponent = r[at + 4],
+        IsInverted = r[at + 5] != 0,
+        SourceAt = r[at + 6],
+        NoiseLevel2 = r[at + 7],
+        NoiseAt = r[at + 8],
+    };
+
+    // The upper band layer of one channel, over its dequantized lines (16 bits' scale is what the levels and the noise are in; a sample size of 24 bits has lines 256 times as large).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void RebuildLayer(Subframe s, ReadOnlySpan<int> r, int member)
+    {
+        float[] lines = _lines[member];
+        int start = s.LayerStart[member];
+        double toSixteen = DetMath.PowerOfTwo(16 - _p.SampleSize);
+        double fromSixteen = DetMath.PowerOfTwo(_p.SampleSize - 16);
+        for (int x = 0; x < start; x++)
+        {
+            _source[x] = lines[x] * toSixteen;
+        }
+
+        int at = s.LayerAt[member];
+        for (int b = 0; b < s.LayerCount[member]; b++, at += BandValues)
+        {
+            LayerBand band = BandAt(r, at);
+            Span<double> target = _band.AsSpan(0, band.To - band.From);
+            ProUpperBand.Rebuild(in band, _source.AsSpan(0, start), target);
+            for (int i = 0; i < target.Length; i++)
+            {
+                lines[band.From + i] = (float)(target[i] * fromSixteen);
+            }
+        }
+    }
+
     // The work of the frame before it is done: the floor of every output sample, and the stages of each subframe.
     private void Charge(int count)
     {
@@ -626,6 +748,20 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             Subframe s = _subframes[i];
             int length = _frame >> s.Size;
             units += (long)OverlapUnits * length * s.Count;
+            if (s.IsLossless)
+            {
+                units += (long)DequantizeUnits * length * s.Count;
+                continue;
+            }
+
+            if (s.HasLayer)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    // The copy of the coded lines below the layer and the bands above it: at most a subframe's lines in each channel that takes part.
+                    units += s.LayerCount[m] > 0 ? (long)LayerUnits * length : 0;
+                }
+            }
             if (s.Sent == 0)
             {
                 continue;
@@ -662,6 +798,15 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 }
             }
 
+            if (s.HasLayer)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    // A channel with a layer is transformed whether or not it sends lines or a group gives it any.
+                    transformed |= s.LayerCount[m] > 0 ? 1 << m : 0;
+                }
+            }
+
             int bits = BitOperations.Log2((uint)(2 * length));
             units += (long)(DequantizeUnits + (2 * bits)) * length * BitOperations.PopCount((uint)transformed);
         }
@@ -679,6 +824,17 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             {
                 _firstLength[c] = length;
             }
+        }
+
+        if (s.IsLossless)
+        {
+            for (int m = 0; m < s.Count; m++)
+            {
+                Unfold(r.Slice(s.LinesAt[m], length), _y);
+                Place(s.Channel[m], s.Size, s.Start, true);
+            }
+
+            return;
         }
 
         if (s.Sent == 0)
@@ -715,12 +871,42 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         for (int m = 0; m < s.Count; m++)
         {
             bool isNonZero = _isNonZero[m] && Dequantize(s, m, length);
+            if (s.HasLayer && s.LayerCount[m] > 0)
+            {
+                RebuildLayer(s, r, m);
+                isNonZero = true;
+            }
+
             if (isNonZero)
             {
                 _transforms[s.Size].Transform(_lines[m].AsSpan(0, length), _y);
             }
 
             Place(s.Channel[m], s.Size, s.Start, isNonZero);
+        }
+    }
+
+    // A lossless subframe's samples are its folded ones, so the transform's output is their mirroring alone: the inverse MDCT of the lines that are their DCT-IV,
+    // y = -2^(1-B) times the samples unfolded to the window (docs/design/wma-pro-decoding.md, "Lossless subframes"). The values are integers below 2^24, so exact.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Unfold(ReadOnlySpan<int> u, float[] y)
+    {
+        float scale = (float)-DetMath.PowerOfTwo(1 - _p.SampleSize);
+        int n = u.Length;
+        int quarter = n / 2;
+        for (int i = 0; i < quarter; i++)
+        {
+            y[i] = u[i + quarter] * scale;
+        }
+
+        for (int i = quarter; i < quarter + n; i++)
+        {
+            y[i] = -u[(3 * quarter) - 1 - i] * scale;
+        }
+
+        for (int i = quarter + n; i < 2 * n; i++)
+        {
+            y[i] = -u[i - (3 * quarter)] * scale;
         }
     }
 

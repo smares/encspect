@@ -6,15 +6,15 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 248.
-- With a manifest: 248, of which without a description: 0.
+- Fixtures: 258.
+- With a manifest: 258, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (82)
+## Written by an encoder (88)
 
 - [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
@@ -145,12 +145,30 @@ Back to the [index of the folders](../README.md).
 - [`external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma`](external-windows-wma10pro-cbr-stereo-44k-384-sdk.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, CBR, "384 kbps, 44 kHz, 2 channel 24 bit CBR".
   - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-384-sdk.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-384-sdk.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-384-sdk.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-384-sdk.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma`](external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma): ASF (WMA); encoder: Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll).
+  - Encoded by the Windows Media Format SDK's writer in a constant bitrate format of Windows Media Audio 10 Professional marked (A/V), 48 kbit/s at 44.1 kHz, of tones with noise bursts, without video. Four of its frames are longer than the 8,920 bits their length prefix states.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.provenance.json).
 - [`external-windows-wma10pro-cbr-stereo-44k-64.wma`](external-windows-wma10pro-cbr-stereo-44k-64.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
   - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 64000 bps". The file is stereo at 64 kbit/s, as its header states; the request was 1 channel at 64 kbit/s.
   - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-64.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-64.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-64.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-64.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-44k-96-anti.wma`](external-windows-wma10pro-cbr-stereo-44k-96-anti.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional, constant bitrate of 96 kbit/s at 44.1 kHz, of noise whose right channel is the left inverted. Its upper band layer holds copies, noise bands, copies with noise and quiet bands.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-44k-96-anti.expected.json), [report](external-windows-wma10pro-cbr-stereo-44k-96-anti.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-44k-96-anti.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-44k-96-anti.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma`](external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma): ASF (WMA); encoder: Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll).
+  - Encoded by the Windows Media Format SDK's writer as Windows Media Audio 10 Professional, constant bitrate of 256 kbit/s at 48 kHz, of signal types that change every three frames, at middle level and independent between the channels. One subframe of 128 samples is coded losslessly.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.expected.json), [report](external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma`](external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma): ASF (WMA); encoder: Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll).
+  - Encoded by the Windows Media Format SDK's writer in a constant bitrate format of Windows Media Audio 10 Professional marked (A/V), 48 kbit/s at 48 kHz, of tones with noise bursts, without video. Four of its frames are longer than the 8,192 bits their length prefix states, and end where the next packet's count says.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.expected.json), [report](external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.provenance.json).
+- [`external-windows-wma10pro-cbr-stereo-48k-48-left.wma`](external-windows-wma10pro-cbr-stereo-48k-48-left.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional, constant bitrate of 48 kbit/s at 48 kHz, of noise in the left channel and silence in the right. Its subframes code an upper band layer for the one channel, with noise bands.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-stereo-48k-48-left.expected.json), [report](external-windows-wma10pro-cbr-stereo-48k-48-left.report.json), [decode golden](external-windows-wma10pro-cbr-stereo-48k-48-left.decode.json), [provenance](external-windows-wma10pro-cbr-stereo-48k-48-left.provenance.json).
 - [`external-windows-wma10pro-vbr-5.1-48k-q50.wma`](external-windows-wma10pro-vbr-5.1-48k-q50.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 50, 48 kHz, 5.1 channel 24 bit VBR".
   - Alongside: [manifest](external-windows-wma10pro-vbr-5.1-48k-q50.expected.json), [report](external-windows-wma10pro-vbr-5.1-48k-q50.report.json), [decode golden](external-windows-wma10pro-vbr-5.1-48k-q50.decode.json), [provenance](external-windows-wma10pro-vbr-5.1-48k-q50.provenance.json).
+- [`external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma`](external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional with 24-bit samples, variable bitrate at quality 10, of noise in the left channel and silence in the right. Most bands of its upper band layer are quiet ones. The file states IsVBR false although it was encoded with variable bitrate.
+  - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-24-q10-left.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-24-q10-left.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-24-q10-left.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-24-q10-left.provenance.json).
 - [`external-windows-wma10pro-vbr-stereo-44k-q10.wma`](external-windows-wma10pro-vbr-stereo-44k-q10.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 10, 44 kHz, 2 channel 24 bit VBR".
   - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-q10.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-q10.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-q10.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-q10.provenance.json).
@@ -263,7 +281,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (38)
+## Derived from other files (42)
 
 - [`derived-ffmpeg-wmav1-noise-probe-mono-22k.asf`](derived-ffmpeg-wmav1-noise-probe-mono-22k.asf): ASF; derived from `external-ffmpeg-wmav1-mono-22k-24k.wma` by `scripts/fixtures/make_wma_noise_probe_fixtures.py`. Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient.
   - The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.
@@ -280,6 +298,18 @@ Back to the [index of the folders](../README.md).
 - [`derived-ffmpeg-wmav2-two-superframes-per-object.asf`](derived-ffmpeg-wmav2-two-superframes-per-object.asf): ASF; derived from `external-ffmpeg-wmav2-mono-44k-48k.wma`. Not an encoder's output: the source file with every two consecutive media objects joined into one.
   - The ffmpeg wmav2 file external-ffmpeg-wmav2-mono-44k-48k.wma with every two consecutive media objects joined into one of two whole superframes, as the files of Microsoft's version 1 encoder hold several in each object: both are read in order, so the samples are those of the source. Not an encoder's output.
   - Alongside: [manifest](derived-ffmpeg-wmav2-two-superframes-per-object.expected.json), [report](derived-ffmpeg-wmav2-two-superframes-per-object.report.json), [decode golden](derived-ffmpeg-wmav2-two-superframes-per-object.decode.json).
+- [`derived-windows-wma10pro-layer-copy-noise.asf`](derived-windows-wma10pro-layer-copy-noise.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-64.wma` by `scripts/fixtures/windows/make_wma_pro_layer_fixtures.py`. Not an encoder's output: the source file's header and packets with frames written from chosen values.
+  - Crafted frames whose upper band layer copies lines and fills their zeros with noise, over sources with few and many zeros.
+  - Alongside: [manifest](derived-windows-wma10pro-layer-copy-noise.expected.json), [report](derived-windows-wma10pro-layer-copy-noise.report.json), [decode golden](derived-windows-wma10pro-layer-copy-noise.decode.json), [provenance](derived-windows-wma10pro-layer-copy-noise.provenance.json).
+- [`derived-windows-wma10pro-layer-exponents.asf`](derived-windows-wma10pro-layer-exponents.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-64.wma` by `scripts/fixtures/windows/make_wma_pro_layer_fixtures.py`. Not an encoder's output: the source file's header and packets with frames written from chosen values.
+  - Crafted frames of subframes of 512 samples whose upper bands have the exponents 0.5, 1 and 2.
+  - Alongside: [manifest](derived-windows-wma10pro-layer-exponents.expected.json), [report](derived-windows-wma10pro-layer-exponents.report.json), [decode golden](derived-windows-wma10pro-layer-exponents.decode.json), [provenance](derived-windows-wma10pro-layer-exponents.provenance.json).
+- [`derived-windows-wma10pro-layer-not-rebuilt.asf`](derived-windows-wma10pro-layer-not-rebuilt.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-64.wma` by `scripts/fixtures/windows/make_wma_pro_layer_fixtures.py`. Not an encoder's output: the source file's header and packets with frames written from chosen values.
+  - Crafted frames with the right channel silent and layer bits for both channels, which Microsoft's encoder was not seen to write: the layer is not rebuilt.
+  - Alongside: [manifest](derived-windows-wma10pro-layer-not-rebuilt.expected.json), [report](derived-windows-wma10pro-layer-not-rebuilt.report.json), [decode golden](derived-windows-wma10pro-layer-not-rebuilt.decode.json), [provenance](derived-windows-wma10pro-layer-not-rebuilt.provenance.json).
+- [`derived-windows-wma10pro-layer-transform.asf`](derived-windows-wma10pro-layer-transform.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-64.wma` by `scripts/fixtures/windows/make_wma_pro_layer_fixtures.py`. Not an encoder's output: the source file's header and packets with frames written from chosen values.
+  - Crafted frames whose pair has its channel transform on, so both channels' layers start at the later of the two last lines.
+  - Alongside: [manifest](derived-windows-wma10pro-layer-transform.expected.json), [report](derived-windows-wma10pro-layer-transform.report.json), [decode golden](derived-windows-wma10pro-layer-transform.decode.json), [provenance](derived-windows-wma10pro-layer-transform.provenance.json).
 - [`derived-windows-wma10pro-stereo-44k-128-header-damaged.asf`](derived-windows-wma10pro-stereo-44k-128-header-damaged.asf): ASF; derived from `external-windows-wma10pro-cbr-stereo-44k-128.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma10pro-cbr-stereo-44k-128.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before.
   - Alongside: [manifest](derived-windows-wma10pro-stereo-44k-128-header-damaged.expected.json), [report](derived-windows-wma10pro-stereo-44k-128-header-damaged.report.json), [decode golden](derived-windows-wma10pro-stereo-44k-128-header-damaged.decode.json), [provenance](derived-windows-wma10pro-stereo-44k-128-header-damaged.provenance.json).
