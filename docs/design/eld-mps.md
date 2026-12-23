@@ -1,6 +1,6 @@
 # ELD v2: low-delay MPEG Surround 2-1-2
 
-Status: draft for the lead (plan 0.6, "ELD v2's low-delay MPEG Surround"). No code is written. Checked at `main` 8416de6a4 and libxaac `2fbadd57`.
+Status: decided by the lead on 2026-12-23, every recommendation as written ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). No code is written. Checked at `main` 8416de6a4 and libxaac `2fbadd57`.
 
 An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parameters are named and skipped.
 
