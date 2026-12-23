@@ -219,13 +219,40 @@ public class LdMpsTests
     }
 
     [Fact]
-    public void The_decoder_writes_the_mono_core_and_says_that_it_does_not_apply_the_tool()
+    public void The_decoder_applies_the_upmix_and_the_delay_is_that_of_its_filter_bank()
     {
         Report report = Fixtures.AnalyzeDecoding(Base);
 
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.mps-not-applied");
-        Assert.Equal(Severity.Info, finding.Severity);
-        Assert.Equal(1, Assert.Single(report.Streams).Channels);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "decode.mps-not-applied");
+        Assert.Equal(2, Assert.Single(report.Streams).Channels);
+        string golden = Fixtures.ToGoldenJson(Base, report);
+        Assert.Contains("256.5", golden, StringComparison.Ordinal);
+        Assert.DoesNotContain("64.5", golden, StringComparison.Ordinal);
+    }
+
+    // Without SBR the delay is the filter bank's alone, 256 samples with 64 bands and 128 with 32 (ISO/IEC 23003-2 5.4.3.1), and none is stated where the upmix is not applied.
+    [Theory]
+    [InlineData(48000, 8, 1, 256)]
+    [InlineData(24000, 16, 1, 128)]
+    [InlineData(48000, 8, 2, null)]
+    public void Without_SBR_the_delay_of_the_upmix_is_stated(int rate, int slots, int coreChannels, int? delay)
+    {
+        var config = new AacConfig
+        {
+            ObjectType = 39,
+            CoreSampleRate = rate,
+            ChannelConfiguration = coreChannels,
+            Channels = coreChannels,
+            CoreFrameLength = 512,
+            Sbr = false,
+            LdMps = new LdMpsConfig(rate, slots, 1, LdMpsConfig.Tree212, 0, false, 0, 0, 0, 0, IsCut: false),
+        };
+
+        Assert.Equal(delay is null, BlockLog.LdMpsDelay(config) is null);
+        if (delay is { } samples)
+        {
+            Assert.Equal(NodeValue.Integer(samples, "samples"), BlockLog.LdMpsDelay(config)!.Value.Value);
+        }
     }
 
     // Truncations and single flipped bits of an ELD v2 file end in findings, never in a parser or decoder failure.

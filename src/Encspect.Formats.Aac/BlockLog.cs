@@ -135,7 +135,11 @@ internal sealed class BlockLog
 
         if (config.ObjectType == 39)
         {
+            // With low delay MPEG Surround applied, SBR runs in that tool's filter bank (ISO/IEC 14496-3 4.6.20.4), which delays more than low delay SBR's own.
             return !config.HasLowDelaySbr ? null
+                : config.HasLdMpsUpmix ? config.IsLowDelaySbrDualRate
+                    ? (NodeValue.Decimal(256.5, 1, "samples"), Explain.LowDelaySbrDelayWithSurround)
+                    : (NodeValue.Integer(128, "samples"), Explain.LowDelaySbrDelayWithSurroundDownsampled)
                 : config.IsLowDelaySbrDualRate ? (NodeValue.Decimal(64.5, 1, "samples"), Explain.LowDelaySbrDelay)
                 : (NodeValue.Integer(32, "samples"), Explain.LowDelaySbrDelayDownsampled);
         }
@@ -146,6 +150,13 @@ internal sealed class BlockLog
             : Tally.HasSbrEnhancements ? (NodeValue.Integer(3010, "samples"), Explain.SbrDelayEnhanced)
             : (NodeValue.Integer(962, "samples"), Explain.SbrDelayDualRate);
     }
+
+    // The delay of low delay MPEG Surround's filter bank on a stream without SBR, in samples per channel at the output rate (the "MPEG Surround Delay" node; with SBR, the delay is part of
+    // "SBR Delay"): ISO/IEC 23003-2 5.4.3.1 states 256 for the bank of 64 bands, and that of 32 bands takes half. Null where the upmix is not applied.
+    public static (NodeValue Value, string Description)? LdMpsDelay(AacConfig config) =>
+        !config.HasSbr && config.HasLdMpsUpmix
+            ? (NodeValue.Integer(config.LdMps!.FilterBankBands == 64 ? 256 : 128, "samples"), Explain.LowDelayMpsDelay)
+            : null;
 
     public CodingTally Tally { get; } = new();
 

@@ -11,7 +11,7 @@
       "code": "decode.mps-not-applied",
       "severity": "Info",
       "count": 1,
-      "message": "The stream holds low-delay MPEG Surround 2-1-2, which Encspect reads but does not apply yet: the mono core is decoded, and the measurements are of it."
+      "message": "The stream holds low-delay MPEG Surround, which Encspect does not apply because of bsFreqRes 0, which is reserved: the core is decoded, and the measurements are of it."
     }
   ]
 }

@@ -149,7 +149,10 @@ A stream with SBR states **SBR Delay** among its SBR statistics, where mp3PRO st
 | SBR with the MPEG-4 SBR Enhancements (`EXTENSION_ID_ESBR` in the SBR data) | 3010 | Table 1.34 |
 | ER AAC ELD, low delay SBR, dual rate | 64.5 | measured on Encspect's filter banks |
 | ER AAC ELD, low delay SBR, downsampled | 32 | measured on Encspect's filter banks |
+| ER AAC ELD, low delay SBR with low delay MPEG Surround, dual rate | 256.5 | measured on Encspect's filter banks (ISO/IEC 14496-3 4.6.20.4: SBR uses the bank of ISO/IEC 23003-2) |
+| ER AAC ELD, low delay SBR with low delay MPEG Surround, downsampled | 128 | measured on Encspect's filter banks |
 
+- **Low delay MPEG Surround without SBR** states **MPEG Surround Delay** instead, under "MPEG Surround": 256 samples with a filter bank of 64 bands (ISO/IEC 23003-2 5.4.3.1) and 128 with 32. These are the figures of a stream whose upmix is applied.
 - **The audio and the measurements keep the delay.** Nothing is trimmed: the figure is for whoever aligns the output.
 - **Presentation rule:** first remove the edit list's or priming samples (ISO/IEC 14496-14 Annex A has the edit list count only the core decode), then the SBR delay, then add the silence of the Start Offset.
 - **SBR Enhancements:** Encspect's decoder does not apply them, so for such a stream its own audio is delayed by the 962 samples of dual-rate SBR; the figure is that of a decoder that applies them. No stream of Encspect's test files carries them, and the report finds the ID only in a payload's first extension or the one after `ps_data`.
