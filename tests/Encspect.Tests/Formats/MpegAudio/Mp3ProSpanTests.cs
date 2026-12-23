@@ -335,7 +335,9 @@ public class Mp3ProSpanTests
         if (spec.Crc.Any(c => c == firstWritten - 1))
         {
             // The core is reset once at a gap, so the core band of the first frame written, inside the failed element's span, already equals the undamaged decode's.
-            Assert.True(Energy(Difference(actual[0], expected[0], firstWritten * Frame, Reference(firstWritten) * Frame), 0, coreEdge) < 1.0, $"{name}: frame {firstWritten} differs in the core band");
+            double[][] difference = [.. Enumerable.Range(0, 2).Select(c => Difference(actual[c], expected[c], firstWritten * Frame, Reference(firstWritten) * Frame))];
+            Assert.All(difference, d => Assert.True(Energy(d, 0, coreEdge) < 1.0, $"{name}: frame {firstWritten} differs in the core band"));
+            Assert.Contains(difference, d => Energy(d, first, last) >= 1.0);
         }
     }
 

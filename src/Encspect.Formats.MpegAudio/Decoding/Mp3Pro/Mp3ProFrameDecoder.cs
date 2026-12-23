@@ -46,6 +46,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private Tracker _head;
     private int _coreSpan;
     private Tracker _headSecond;
+    private bool _headTail;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
     // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
     // Positions cannot be withheld for one channel alone, so both channels are (docs/design/mp3pro.md, "What is withheld").
@@ -246,6 +247,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         bool isHeadSpan = !isBeforeHeader && Span(ref _head, record, isActive);
+        isHeadSpan |= _headTail;
+        _headTail = false;
 
         bool isCoreSpan = _coreSpan > 0;
         if (isCoreSpan)
@@ -280,7 +283,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             if (Span(ref _gapSecond, record, isActive))
             {
                 isGapSpan = true;
-                _lostTail |= !IsLast(_gapSecond);
+                // Before a header the span ends with its minimum: band replication is off, and nothing later depends on it.
+                _lostTail |= isNoHeader ? _gapSecond.Count < _gapSecond.Minimum : !IsLast(_gapSecond);
             }
 
             if (Span(ref _crcSecond, record, isActive))
@@ -289,9 +293,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
                 _failedTail |= !IsLast(_crcSecond);
             }
 
-            if (!isBeforeHeader)
+            if (!isBeforeHeader && Span(ref _headSecond, record, isActive))
             {
-                isHeadSpan |= Span(ref _headSecond, record, isActive);
+                isHeadSpan = true;
+                _headTail = !IsLast(_headSecond);
             }
         }
 

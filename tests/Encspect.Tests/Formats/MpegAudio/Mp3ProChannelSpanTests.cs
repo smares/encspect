@@ -279,7 +279,7 @@ public class Mp3ProChannelSpanTests
         frames[9] = new byte[frames[9].Length];
         (_, _, bool[] written) = Decode(frames);
 
-        Assert.Equal(Enumerable.Range(9, 1 + Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
+        Assert.Equal(Enumerable.Range(9, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
     }
 
     // The frames that settle after the first accepted header are counted for the second channel on stereo frames: a header in a mono frame leaves the first stereo frames to them.
@@ -292,5 +292,9 @@ public class Mp3ProChannelSpanTests
 
         // The five frames without a header, the header's mono frame and the one after it, and two stereo frames.
         Assert.Equal((5 + 2 + 2) * 1152, Decode(frames).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
+
+        // A mono frame after the first of those two stereo frames takes its output through the band replication's delay.
+        byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 1), .. FramesOf(MonoFile, Mono)];
+        Assert.Equal((5 + 2 + 1 + 1) * 1152, Decode(tail).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
     }
 }
