@@ -119,7 +119,8 @@ internal sealed class BlockLog
         }
 
         return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
-            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null), reason is null, config.Channels ?? 1);
+            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null,
+            IsLdMpsApplied: config.HasLdMpsUpmix, LdMpsNotApplied: config.LdMpsNotApplied), reason is null, config.HasLdMpsUpmix ? 2 : config.Channels ?? 1);
     }
 
     // The delay SBR adds to the decoded output against the core's, in samples per channel at the output rate, and what the figure says (the "SBR Delay" node); null for a stream

@@ -93,6 +93,23 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly SbrElement?[] _elements;
     private readonly float[] _sbrPlanar;
     private readonly bool _isDownsampledSbr;
+
+    // Low delay MPEG Surround 2-1-2 (ISO/IEC 23003-2 Annex B): the upmix of the mono core, the analysis of the core's samples where there is no SBR, the two output channels' samples, and
+    // the units still withheld after upmix data were missing, broken or lost with a gap. The parameters coded across time stay wrong until a frame codes them across frequency, and the
+    // matrices and decorrelator filters need a few units more (the design's "at least 8 units").
+    private const int MpsUnits = 500;
+    private const int MpsSettleUnits = 8;
+    private readonly bool _isMps;
+    private readonly UsacMpsDecoder? _mps;
+    private readonly SbrQmf? _mpsAnalysis;
+    private readonly float[] _mpsRe;
+    private readonly float[] _mpsIm;
+    private readonly float[] _mpsPlanar;
+    private readonly int _mpsBands;
+    private bool _mpsUntrusted;
+    private int _mpsSettle;
+    private int _mpsAfter;
+    private long _mpsAligned;
     private readonly int _sbrLines;
     private readonly ushort[] _longOffsets;
     private readonly ushort[] _shortOffsets;
@@ -202,11 +219,23 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _outputChannels = context.Setup.Channels;
         _isSbr = config.IsSbrSignaled;
         _isPs = config.IsSbrSignaled && config.IsPsSignaled;
-        _channels = _isPs ? 1 : _outputChannels;
+        _isMps = config.IsLdMpsApplied && config.LdMps is not null;
+        _channels = _isPs || _isMps ? 1 : _outputChannels;
         _elements = new SbrElement?[_channels];
         _isDownsampledSbr = _isSbr && config.IsDownsampled;
         _sbrLines = _isDownsampledSbr ? _lines : 2 * _lines;
         _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
+        if (_isMps)
+        {
+            LdMpsConfig mps = config.LdMps!;
+            _mpsBands = mps.FilterBankBands;
+            _mps = new UsacMpsDecoder(mps, mps.TimeSlots, _mpsBands);
+            _mpsAnalysis = _isSbr ? null : new SbrQmf(analysisBands: _mpsBands, isLdMps: true);
+        }
+
+        _mpsRe = _isMps ? new float[config.LdMps!.TimeSlots * 64] : [];
+        _mpsIm = _isMps ? new float[config.LdMps!.TimeSlots * 64] : [];
+        _mpsPlanar = _isMps ? new float[2 * (_isSbr ? _sbrLines : _lines)] : [];
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);
         _rateIndex = index;
         _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], 960 => BandTables.Long960[index], _ => BandTables.Long[index] };
@@ -274,11 +303,13 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
-        if (_config.LdMps is { } mps)
+        if (_config.LdMpsNotApplied is { } reason)
         {
-            _context.AddFinding(Severity.Info, "decode.mps-not-applied", mps.TreeConfig == LdMpsConfig.Tree212
-                ? "The stream holds low-delay MPEG Surround 2-1-2, which Encspect reads but does not apply yet: the mono core is decoded, and the measurements are of it."
-                : $"The stream holds low-delay MPEG Surround of tree configuration {mps.TreeConfig}, which Encspect does not apply: the mono core is decoded, and the measurements are of it.");
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"The stream holds low-delay MPEG Surround, which Encspect does not apply because of {reason}: the core is decoded, and the measurements are of it.");
+        }
+        else if (_mpsAligned > 0)
+        {
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"{_mpsAligned} access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out.");
         }
 
         return [];
@@ -330,6 +361,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             _failSettle = 0;
 
             Array.Clear(_failEnvelope);
+            _mpsUntrusted = _isMps;
+            _mpsSettle = _isMps ? MpsSettleUnits : 0;
         }
 
         FlushStates();
@@ -449,6 +482,19 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             stride = _sbrLines;
         }
 
+        if (_isMps)
+        {
+            if (!_isSbr)
+            {
+                AnalyzeForMps();
+            }
+
+            sbrWithheld |= Upmix(record);
+            count = _mpsPlanar.Length / 2;
+            pcm = _mpsPlanar;
+            stride = count;
+        }
+
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
@@ -467,7 +513,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             _failPs = _isPs && _hadPs;
-            _failSettle = _isSbr ? SbrSettleFrames + 1 : 0;
+            _failSettle = _isMps ? MpsSettleUnits : _isSbr ? SbrSettleFrames + 1 : 0;
         }
 
         if (_predictors is not null)
@@ -498,6 +544,68 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         return count;
     }
 
+    // Without SBR the upmix works on the core's samples, through the analysis bank of low delay MPEG Surround at 16 bits' full scale.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void AnalyzeForMps()
+    {
+        Span<float> block = stackalloc float[64];
+        for (int t = 0; t < _config.LdMps!.TimeSlots; t++)
+        {
+            for (int n = 0; n < _mpsBands; n++)
+            {
+                block[n] = _planar[(t * _mpsBands) + n] * 32768f;
+            }
+
+            _mpsAnalysis!.Analyze(block[.._mpsBands], _mpsRe.AsSpan(t * 64, _mpsBands), _mpsIm.AsSpan(t * 64, _mpsBands));
+        }
+    }
+
+    // The two channels of the block's upmix. Returns whether it is withheld: its upmix data are missing or broken (the matrices of the unit before are kept), or depend on ones that were.
+    private bool Upmix(ReadOnlySpan<int> record)
+    {
+        ReadOnlySpan<int> data = default;
+        int first = record[BlockRecord.Slots] + record[BlockRecord.SbrSlots];
+        if (record[BlockRecord.MpsSlots] > 0)
+        {
+            data = record.Slice(first * BlockRecord.Stride, BlockRecord.Stride);
+        }
+
+        if (!data.IsEmpty && data[MpsRecord.TimeAlignment] != 0)
+        {
+            _mpsAligned++;
+            data = default;
+        }
+
+        bool missing = data.IsEmpty || data[MpsRecord.Valid] != 1;
+        if (missing)
+        {
+            _mpsUntrusted = true;
+            _mpsSettle = MpsSettleUnits;
+            _mps!.Hold(_mpsRe, _mpsIm, _mpsBands);
+        }
+        else
+        {
+            if (_mpsUntrusted && UsacMpsDecoder.CodesAcrossFrequency(data))
+            {
+                _mpsUntrusted = false;
+                _mpsAfter = 2;
+            }
+
+            _mps!.Process(data, _mpsRe, _mpsIm, _mpsBands, [], [], 0);
+        }
+
+        bool withheld = missing || _mpsUntrusted || _mpsSettle > 0 || _mpsAfter > 0;
+        _mpsSettle = Math.Max(0, _mpsSettle - 1);
+        _mpsAfter = Math.Max(0, _mpsAfter - 1);
+        int count = _mpsPlanar.Length / 2;
+        for (int c = 0; c < 2; c++)
+        {
+            _mps.SynthesizeSamples(c, _mpsPlanar.AsSpan(c * count, count));
+        }
+
+        return withheld;
+    }
+
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).
     // Returns whether a payload of the block cannot be used under a header whose tables cannot be built, or parametric stereo waits for its ps_data after such a header: the block is the core alone, upsampled, and its output
     // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR"); and whether an element of the block has no header yet
@@ -515,7 +623,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         {
             int kind = record[(ch * BlockRecord.Stride) + BlockRecord.Kind];
             int width = kind == BlockRecord.KindPairFirst ? 2 : 1;
-            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate, _lines, _isEld, _isDownsampledSbr);
+            SbrElement element = _elements[ch] ??= new SbrElement(2 * _config.SampleRate, _lines, _isEld, _isDownsampledSbr, isLdMps: _isMps);
             element.Configure(width);
             ReadOnlySpan<int> slot = default;
             if (kind != BlockRecord.KindLfe)
@@ -569,6 +677,15 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;
                 }
+            }
+
+            if (_isMps)
+            {
+                // The upmix works on the single channel's subbands, which have the slots of the filter bank it shares with SBR.
+                element.Real(0)[..(_mpsRe.Length)].CopyTo(_mpsRe);
+                element.Imaginary(0)[..(_mpsIm.Length)].CopyTo(_mpsIm);
+                ch += width;
+                continue;
             }
 
             if (_isPs)
@@ -670,6 +787,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         ResetCoupling();
+        _mps?.Reset();
+        _mpsAnalysis?.Reset();
 
         _seed = 0;
         if (_predictors is not null)
@@ -736,10 +855,15 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // The work of the block before it is done: the floor of every output sample, and the stages of each channel that has anything to transform.
     private void Charge(ReadOnlySpan<int> record)
     {
-        long units = DecodeWork.ForSample(4) * _lines * _outputChannels * (_isSbr && !_isDownsampledSbr ? 2 : 1);
+        long units = DecodeWork.ForSample(4) * _lines * (_isMps ? _channels : _outputChannels) * (_isSbr && !_isDownsampledSbr ? 2 : 1);
         if (_isSbr)
         {
-            units += (long)SbrUnits * _sbrLines * _outputChannels;
+            units += (long)SbrUnits * _sbrLines * (_isMps ? _channels : _outputChannels);
+        }
+
+        if (_isMps)
+        {
+            units += (long)MpsUnits * (_mpsPlanar.Length);
         }
 
         if (_isPs)

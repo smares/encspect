@@ -354,6 +354,34 @@ internal sealed class UsacMpsDecoder
         _isFirst = false;
     }
 
+    private static readonly int[] NoRecord = new int[MpsRecord.End];
+
+    // A unit of low delay MPEG Surround whose data are missing or broken: the matrices of the unit before are kept, and the state of the parameters is left as it is. Before the first
+    // data the downmix goes to both channels.
+    public void Hold(ReadOnlySpan<float> downmixRe, ReadOnlySpan<float> downmixIm, int bands0)
+    {
+        FlushStates();
+        for (int e = 0; e < Entries; e++)
+        {
+            for (int t = 0; t < _slots; t++)
+            {
+                _previous[e].AsSpan(0, Bands).CopyTo(_perSlot[e].AsSpan(t * Bands, Bands));
+                if (_isFirst && e is M1 or R00 or R10)
+                {
+                    _perSlot[e].AsSpan(t * Bands, Bands).Fill(1);
+                }
+            }
+        }
+
+        _preMix = false;
+        Analyze(downmixRe, downmixIm, bands0, default, default, 0, _subbands, 0);
+        Prepare(NoRecord, false, _subbands);
+        Decorrelate(_subbands, false);
+        Mix(_subbands, 0);
+        TemporalProcess(NoRecord, _subbands);
+        Synthesize(_subbands);
+    }
+
     // Whether the frame's parameters no longer depend on the frame before: it is independent, or in every kind of data in use its first set resets to the default (data mode 0) or carries values
     // that do not add to the previous ones (not coded across time; a pair predicted from its second set looks at the second). The sets after the first add to the frame's own.
     internal static bool CodesAcrossFrequency(ReadOnlySpan<int> r)
