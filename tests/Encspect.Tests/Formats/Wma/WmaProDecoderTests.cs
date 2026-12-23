@@ -203,7 +203,7 @@ public class WmaProDecoderTests
         Assert.DoesNotContain(Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions()).Findings, f => f.Code == Code);
     }
 
-    // Only subframes that are decoded count: in a damaged file fewer than its valid and invalid frames hold.
+    // Only the subframes of frames that decode count; the statistic also counts those read of invalid frames.
     [Fact]
     public void ALostFramesExtendedHeadersAreNotCounted()
     {
@@ -214,7 +214,12 @@ public class WmaProDecoderTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
 
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
-        Assert.InRange(finding.Count, 1, 156);
+        static IEnumerable<Node> All(Node node) => new[] { node }.Concat(node.Children.SelectMany(All));
+        static int SetHeaders(IEnumerable<Node> frames) => frames.SelectMany(All).Count(n => n.Name == "Extended Header" && n.Value?.ToString() != "none");
+        Node[] frames = [.. All(report.Root).Where(n => n.Name == "Frame")];
+        Node[] valid = [.. frames.Where(n => n.Value?.ToString()?.StartsWith("invalid", StringComparison.Ordinal) != true)];
+        Assert.True(SetHeaders(frames) > SetHeaders(valid), "The damage leaves no extended header in an invalid frame.");
+        Assert.Equal(SetHeaders(valid), finding.Count);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 
