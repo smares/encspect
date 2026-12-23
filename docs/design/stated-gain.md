@@ -82,3 +82,104 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 - **64 entries per tag and 256 per stream,** in file order. A loudnessInfoSet can hold far more (63 track and 63 album entries, each with up to 15 measurements). `StreamInfo.StatedLevelsOmitted` counts what was left out; the tree still holds every value.
 - **"Not set" gives no entry:** `bext` 0x7FFF, Musepack 0, a LAME gain with name code 0 and a LAME peak of 0, an MPEG-D peak of 0, a DTS frame whose VERNUM is neither 6 nor 7.
+
+## How a value reaches its stream
+
+### The routes
+
+- **A format's own field** (`bext`, LAME tag, Musepack, dialnorm, loudnessInfoSet, `ludt`, Opus output gain): the parser that reads it puts the entry on the `StreamInfo` it builds. A container that knows more about a codec's stream (MP4's `trak/udta/ludt`) adds its entries through `UpdateStream`, which exists.
+- **A tag's field:** `TagProbe.StatedLevels`, a list like `EncoderClaims` and `GaplessClaims`. The tag parser fills it; the host carries it.
+- **A tag held by a container or codec** (`ParseTag`): `ParserRouter.RunTag` adds the probe's entries to the calling context (`AnalysisContext.AddStatedLevel`), as it does for encoder claims. A codec's own tag (the OpusTags or Vorbis comment of a logical Ogg stream) stays in that codec's context, so its entries belong to the streams that codec reports and to no other.
+- **A tag around the file** (ID3v2, APEv2, in front or behind) and a container's file-level metadata (`moov/udta/meta`): the host attaches the entries in its last step, where it already sets `NodePaths` and `Measurements`, with `IsFileLevel` true.
+- **Tag nodes are copied for display** (`ShowTag`), so the host maps each `Source` through the same table it uses for findings before it resolves the path.
+- **Text values are read in one place:** `StatedLevelText` in `Core.Abstractions` reads a ReplayGain gain or peak, an R128 integer and the iTunNORM words. The tag and container parsers share it, as they share `FactText`.
+- **The loudnessInfo code tables** (23003-4 Tables A.47 to A.53) move from the AAC project to `Core.Abstractions` (`LoudnessInfoTables`), because the MP4 parser needs them for `ludt` and may not reference the AAC project.
+- Both new types join the lists of `Core.Abstractions` in CLAUDE.md in the pull request that adds them.
+
+### Several streams, several claims
+
+- **Several audio streams in one file:** a file-level value is attached to every audio stream, marked `IsFileLevel` ([decision 2](#decisions)). It describes the playback of the file, and no field says which stream was measured.
+- **Several programs or chained streams:** each keeps the entries of its own headers.
+- **Order:** the stream's own entries first, then the file-level ones; inside each group by the offset of the source node. The order is a fact about the file, not a ranking.
+- **The same claim twice** (a FLAC file with a Vorbis comment and an APEv2 tag that agree): two entries. Each says where it stands.
+- **Contradictory claims:** all are listed; none is chosen, and there is no finding, because a tag that was written by another tool or against another reference breaks no rule. Two findings remain, where a specification itself forbids the case: a repeated `R128_*` tag, and an EMDF loudness that does not match dialnorm ([findings](#findings)).
+- **A correction file** or another companion keeps its own tags' entries on its own stream.
+
+## The carriers
+
+"Read" means the parser shows the value today; "new" is work for this item. Sign: a gain is what a player adds, so negative means quieter.
+
+### Formats and containers
+
+| Format, field | Source | Unit and scaling | Reference level | Scope | Read today, node | New |
+| --- | --- | --- | --- | --- | --- | --- |
+| LAME tag, radio and audiophile gain | Mp3 Info Tag specification, bytes $AB to $AE | sign and 9 bits, 0.1 dB; name, originator | 89 dB SPL; 83 dB where the parser's rule for LAME before 3.95 applies | radio: Track, audiophile: Album | yes, "Radio Replay Gain", "Audiophile Replay Gain" | entry |
+| LAME tag, peak | the same, $A7; stored as a fixed-point number since LAME 3.94, not as the 32-bit float the page gives | value / 2^23 of full scale | full scale | none stated | yes, "Peak" | entry `Peak` |
+| Musepack SV7, title and album gain | libmpcdec r495 (BSD), `streaminfo.c` | signed 16 bits, 0.01 dB; 0 not computed | 89 dB SPL (ReplayGain) | Track, Album | yes, "Title Gain", "Album Gain" | entry |
+| Musepack SV7, title and album peak | the same | sample on a 16-bit scale | 32768 | Track, Album | yes, "Title Peak", "Album Peak" | entry `Peak` |
+| Musepack SV7, Max Level | the encoder's input, by its name and fixtures; libmpcdec skips it | sample on a 16-bit scale | 32768 | none | yes, "Max Level" | entry `SamplePeak` |
+| Musepack SV8, RG packet gains | SV8 specification; libmpcdec r495, `mpcdec.h` (64.82) | loudness in Q8.8 dB; gain = 64.82 dB minus it | 89 dB SPL (ReplayGain) | Track, Album | yes, "Title Gain" with "Player Gain" under it | entry `Gain` with the player gain |
+| Musepack SV8, RG packet peaks | the same; `mpcgain.c` | 20·log10 of the 16-bit sample value, Q8.8 dB | minus 90.31 dB gives dBFS | Track, Album | yes, "Title Peak", "Album Peak" | entry `Peak` |
+| WAV `bext`, version 2, five values | EBU Tech 3285 v2, 2.3 and 2.4 | signed 16 bits, 0.01; 0x7FFF not used; valid -99.99 to 99.99, the range 0 to 99.99 | absolute (LUFS, LU, dBTP) | none | yes, "Integrated Loudness" and its four neighbors | entries |
+| AC-3 and E-AC-3, dialnorm, dialnorm2 | ATSC A/52:2018 5.4.2.8, 5.4.2.16, 7.6 | 1 to 31 is -1 to -31 dB; 0 is reserved and read as -31 | full scale; a decoder plays dialogue at -31 dBFS | none | yes, "Dialogue Normalization" | entry `DialogueLevel` |
+| E-AC-3, EMDF payload 1 | ETSI TS 102 366 V1.4.1 H.3.1 | 7, 8, 10 or 11 bits in 0.5 or 0.1 steps, see below | absolute | none | named, payload bytes only | nodes, entries |
+| E-AC-3, EMDF payload 4 | the same, H.3.4 | portdrc, read as compr | none | none | named, payload bytes only | nodes, no entry |
+| DTS core, DIALNORM with VERNUM 6 or 7 | ETSI TS 102 114 V1.6.1 5.4.2, Table 5-20 | gain, 0 to -31 dB in 1 dB steps | none stated | none | yes, "Dialogue Normalization" | entry `Gain` |
+| DTS extension substream, nuDialNormCode | the same, 7.5.3.3 | gain, 0 to -31 dB | none stated | none, one per asset | yes, "Dialogue Normalization" | entry `Gain` |
+| DTS extension substream, nuDRCCode | the same, 7.5.3.3 | -32 + (code + 1) · 0.25 dB | none | none | yes, "Dynamic Range Code" | "DRC Gain" series |
+| AAC, prog_ref_level | ISO/IEC 14496-3:2019 4.5.2.7 | 7 bits, 0.25 dB steps below full scale | full scale | none | yes, "Program Reference Level" | entry |
+| USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
+| MP4, `ludt` with `tlou` and `alou` | ISO/IEC 14496-12:2022 12.2.7, as cited by 23003-4 | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
+| Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
+| WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
+
+- **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment stay nodes; the maxima are entries.
+- **AC-3 has no loudness in LUFS of its own:** dialnorm's clause names no measuring method, so the entry stays in dBFS.
+
+### Tags
+
+| Tag, field | Source | Unit and scaling | Reference level | Scope | Read today, node | New |
+| --- | --- | --- | --- | --- | --- | --- |
+| APEv2, Vorbis comment, ID3v2 TXXX: `REPLAYGAIN_TRACK_GAIN`, `_ALBUM_GAIN` | ReplayGain 1.0 and 2.0 specifications (Hydrogenaudio) | text, `[-]a.bb dB`; readers also take `+`, more or fewer digits and any key case | 89 dB SPL; version 2.0 words it as -18 LUFS | by the key | text | entry `Gain` |
+| the same, `REPLAYGAIN_TRACK_PEAK`, `_ALBUM_PEAK` | the same | text, a fraction of full scale | 1.0 | by the key | text | entry `Peak` |
+| the same, `REPLAYGAIN_REFERENCE_LOUDNESS` | an extension; `metaflac` writes `89.0 dB` | text with `dB` or `LUFS` | - | - | text | the reference of the gains in the same tag, no entry |
+| Vorbis comment in Opus: `R128_TRACK_GAIN`, `R128_ALBUM_GAIN` | RFC 7845 5.2.1 | integer text, Q7.8 dB, added to the output gain | -23 LUFS (EBU R 128) | by the key | text, no own description | entry `Gain` |
+| `R128_*` in another codec's Vorbis comment or in APEv2 | none: RFC 7845 defines them for Ogg Opus only | - | - | - | text | text, no entry |
+| ID3v2.4 RVA2 | ID3v2.4.0 frames, 4.11 | per channel signed 16 bits, 1/512 dB; the peak in 0 to 255 bits | none stated | none; Track or Album only where the identification string is "track" or "album", a convention of taggers | name only | nodes; an entry for the master volume |
+| ID3v2.3 RVAD, ID3v2.2 RVA | ID3v2.3.0 4.12, ID3v2.2 4.12 | increment bits, volume change and peak per channel; the specification gives no unit | none | none | name only | nodes with the raw numbers, no entry |
+| iTunNORM: ID3v2 COMM (COM), MP4 freeform item | none public; reverse engineering in forums only | ten hexadecimal words | unknown | none stated | text | nodes; the peak as an entry, see below |
+| Matroska SimpleTag: `REPLAYGAIN_GAIN`, `REPLAYGAIN_PEAK` | draft-ietf-cellar-tags-25 | text, dB; a fraction of full scale | 89 dB SPL | TargetTypeValue 30: Track, 50: Album | text | entries ([decision 6](#decisions)) |
+| Matroska SimpleTag: `EBU_R128_LOUDNESS` and its four neighbors | the same draft | binary float, LUFS, LU and dBTP | absolute | the same | raw bytes | entries ([decision 6](#decisions)) |
+| ASF Extended Content Description: `replaygain_*` attributes | none public for ASF; the ReplayGain texts under the same keys | text | 89 dB SPL | by the key | text | entries ([decision 6](#decisions)) |
+
+- **Which ReplayGain a tag follows is not stated.** Version 2.0 chose -18 LUFS to stay near version 1.0's 89 dB SPL, and the keys are the same. The entry's reference is 89 dB SPL; its description names both.
+- **RVA2's peak gives no entry:** the frame says how many bits the peak has, not which value is full scale.
+
+### iTunNORM
+
+- **What is public:** only forum posts that describe the ten words as five pairs of left and right. No Apple document was found.
+- **What a check here confirms:** the fourth pair (words 7 and 8) is the peak sample of each channel on a 32768 scale. In `apple-lc-m4a-soundcheck-st44.m4a` it gives -3.97 and -3.96 dBFS, and Apple's own `ludt` in the same file states a sample peak of -3.97 dBFS.
+- **What stays unconfirmed:** the first two pairs as gains, -10·log10(v / 1000) dB and the same on a base of 2500; what level the gain aims at; the third and fifth pair.
+- **The design:** all ten words are nodes with their raw numbers. The higher of the two peaks becomes a `Peak` entry. The gain becomes an entry only after the check of [decision 5](#decisions).
+
+### `ludt`
+
+- **Where:** in a track's `udta` (Apple's `afconvert` with Sound Check writes it there). A `ludt` in `moov/udta` is read the same way and is file-level.
+- **`tlou` and `alou`** are full boxes. From version 1 a byte gives the loudness info type (2 bits) and the number of entries (6 bits), and each entry starts with its EQ set ID; version 0 has one entry and neither byte.
+- **Each entry:** 3 reserved bits, downmix ID (7 bits), DRC set ID (6), sample peak (12), true peak (12), the true peak's measurement system and reliability (4 each), a count, and per measurement its method and value (8 each), system and reliability (4 each).
+- **Check here:** the syntax, taken from mp4ff v0.47.0 (MIT, `mp4/lou.go`), reads the `tlou` of Apple's file to its last byte: program loudness -11.00 LUFS (ITU-R BS.1770, "measured and accurate"), maximum momentary loudness -9.75 LUFS, true peak -2.03 dBTP.
+- **Node names** follow the loudnessInfo nodes of USAC and AAC, field by field.
+- **Precedence:** 23003-4 6.11.1 puts the box before the values in the stream. Both are listed; nothing is chosen.
+
+### DTS's extension substream: the "DRC Gain" series
+
+- **Series:** the existing "DRC Gain" of the core (unit dB, frame axis, declared range -31.75 to +32.00 dB), one point per frame.
+- **The value of a frame** is the lowest gain it states, over the core's RANGE and the coefficients of every active asset ([decision 7](#decisions)). This is the rule of [drc-loudness.md](drc-loudness.md#decisions) (decision 3), and a stream without a core gets its series from it.
+- **Revision 2 codes** (7.5.3.4) replace an asset's nuDRCCode, as that clause says; they are read today as nodes, and the lowest of them is the asset's value.
+- **Left out:** nuDRC2ChDmixCode, which applies to the embedded stereo downmix only, and the codes for mixing.
+- **Statistic:** "Frames With Dynamic Range Coefficients" counts a frame with either source, and its description says so.
+- **Survey:** the row "DRC Gain over time, DTS" of [coding-graphs.md](coding-graphs.md) is extended with the substream in the same change.
+
+### WMA Professional, later
+
+Its dynamic range gain is a gain that follows the signal, so once its mapping to dB is known (planned after 0.6) it becomes a "DRC Gain" series like the others. It needs no entry in this record and no change to it.
