@@ -30,6 +30,7 @@ STEREO_EDGES = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72,
 PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 6, "1010": 7}
 SECTIONS = ((0.7, 1, -1.2), (0.6, 2, -1.6), (0.5, 3, 1.2))
 LARGEST_POWER = 25
+LARGEST_LEVEL = 27
 BEFORE, INTERPOLATED, OWN = "before", "interpolated", "own"
 
 
@@ -439,7 +440,7 @@ def stereo_track(frames, extension, tiles, owners):
         if got.get("stereo") and own:
             for at, parameters in got["stereo"]:
                 level, index, phase = map(np.array, parameters)
-                points.append((own[0] + at, 10 ** (level / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
+                points.append((own[0] + at, 10 ** (np.clip(level, -LARGEST_LEVEL, LARGEST_LEVEL) / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
     level, correlation, phase = np.ones((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
     if not points:
         return level, correlation, phase
