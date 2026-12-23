@@ -25,7 +25,6 @@ TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tabl
 INTRA, INTER, BETWEEN = ({code: tuple(map(int, key.split(","))) for key, code in TABLES[name].items()} for name in ("intra", "inter", "between"))
 DIFFERENCE, NOISE_LEVEL = ({code: int(key) for key, code in TABLES[name].items()} for name in ("coding difference", "coding noise level"))
 ESCAPE = TABLES["intra escape"]
-ESCAPE_RUNS = {0: 13, 2: 10, 3: 8, 4: 7, 5: 5}
 FRAME, TILE, START, UPPER_END, CODING_END = 2048, 256, 128, 248, 1984
 STEREO_EDGES = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256]
 PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 6, "1010": 7}
@@ -216,7 +215,7 @@ def upper_code(r, group):
             if value == 14:
                 value += r.u(3)
         value = value + 1 if value else 0
-        return run + ESCAPE_RUNS.get(value, 4), value
+        return run + sum(1 for _, v in INTRA.values() if v == value), value
     return code(r, {OWN: INTRA, BEFORE: INTER, INTERPOLATED: BETWEEN}[group], "upper band level")
 
 
