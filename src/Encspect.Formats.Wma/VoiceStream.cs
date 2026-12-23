@@ -512,8 +512,8 @@ internal sealed class VoiceStream
                     Totals.IgnoredBits += unused;
                     _findings.Add(Severity.Info, "wma.voice-superframe-padding", () => _superframeNode(finished),
                         n => n == 1
-                            ? $"A superframe ends before the bits the packets give it ({unused} bits); a decoder ignores them and goes on at the position the next packet's header states."
-                            : $"{n} superframes end before the bits the packets give them (the first leaves {unused} bits); a decoder ignores them and goes on at the position the next packet's header states.");
+                            ? $"A superframe ends before the bits the packets give it ({unused} bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states."
+                            : $"{n} superframes end before the bits the packets give them (the first leaves {unused} bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.");
                 }
 
                 packet.Lead = copy ? VoiceLead.Finished : VoiceLead.FinishedNotCopied;

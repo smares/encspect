@@ -83,7 +83,7 @@ internal static class VoiceExplain
     public const string SuperframesInPacket = "How many superframes begin in the packet: the sum of the 6-bit values of the header, where a value of 63 means that another follows. The last one continues into the next packet.";
     public const string SpilloverBits = "How many bits after the header finish the superframe that the packet before ended in.";
     public const string SuperframeEnd = "The spillover bits that the superframe from the packet before used to its end.";
-    public const string Padding = "Bits that a superframe did not use. A decoder ignores them and goes on at the position the next packet's header states.";
+    public const string Padding = "Bits that a superframe did not use. The analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.";
     public const string SkippedSpillover = "Spillover bits for which no start is left, the start in the packet before having been lost or never cached. A decoder skips them.";
     public const string SuperframeData = "A superframe read in this packet, with its three frames.";
     public const string SuperframeStart = "The bits of this packet that begin the superframe it ends in; the next packet's spillover finishes it.";

@@ -524,6 +524,9 @@ def check_voice(path, args, work):
     failed = False
     whole = len(runs) == 1 and runs[0][0] == 0
     if not whole:
+        if path.name in VOICE_DIFFERENCES:
+            messages.append(f"is listed in VOICE_DIFFERENCES and its output is not one run from the start (runs {runs[:4]}): the listed counts and bound are not checked")
+            failed = True
         print(f"{path.name}: runs {runs[:4]}, {len(mine)} samples, ffmpeg {len(reference)}: damaged input, the figures decide nothing")
     else:
         n = min(len(mine), len(reference))
