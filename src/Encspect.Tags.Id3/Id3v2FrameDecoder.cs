@@ -305,7 +305,7 @@ internal sealed class Id3v2FrameDecoder
 
             string channel = type < ChannelTypes.Length ? ChannelTypes[type] : "Reserved Channel";
             short raw = unchecked((short)((Data[position + 1] << 8) | Data[position + 2]));
-            Node group = _frame.Add(channel, _content.OffsetOf(position), _content.FileLength(position, position + 4 + peakLength), NodeValue.Integer(type), Explain.VolumeChannel);
+            Node group = _frame.Add(channel, _content.OffsetOf(position), _content.FileLength(position, position + 4 + peakLength), NodeValue.Integer(type), Explain.VolumeChannel, Topics.ReplayGain);
             AddTo(group, "Channel Type", position, position + 1, $"{type} ({channel})", Explain.ChannelType);
             AddTo(group, "Volume Adjustment", position + 1, position + 3, NodeValue.Decimal(StatedLevel.Shown(raw / 512.0), 2, "dB", showsSign: true), Explain.VolumeAdjustment);
             AddTo(group, "Peak Bits", position + 3, position + 4, NodeValue.Integer(bits, "bits", "bit"), Explain.PeakBits);

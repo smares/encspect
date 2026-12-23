@@ -1226,8 +1226,9 @@ def opus_encoder_fields():
     f.write()
 
 
-def opus_gain_tags(name, comments, findings):
+def opus_gain_tags(name, description, comments, findings):
     f = Fixture(name, ".opus")
+    f.description = description
     audio = [v.opus_packet(28, 1, [25]) for _ in range(10)]
     serial = 0x0F0F0520 + len(comments)
     packets, granules = opus_stream(v.opus_head(2, gain=-594), audio, tags=v.opus_tags(VENDOR, comments))
@@ -1242,13 +1243,13 @@ def opus_gain_tags(name, comments, findings):
 
 def opus_r128_gains():
     # RFC 7845, section 5.2.1: the track gain, the album gain with a plus sign and leading zeros, a second album gain, which may not be there, and a REPLAYGAIN comment.
-    opus_gain_tags("opus-r128-gains", [b"R128_TRACK_GAIN=-1234", b"R128_ALBUM_GAIN=+00256", b"R128_ALBUM_GAIN=1", b"REPLAYGAIN_TRACK_GAIN=-2.00 dB"],
+    opus_gain_tags("opus-r128-gains", "An Opus stream with an output gain of -2.32 dB and comments R128_TRACK_GAIN, R128_ALBUM_GAIN (with a plus sign and leading zeros), a second album gain and a REPLAYGAIN comment (RFC 7845, section 5.2.1).", [b"R128_TRACK_GAIN=-1234", b"R128_ALBUM_GAIN=+00256", b"R128_ALBUM_GAIN=1", b"REPLAYGAIN_TRACK_GAIN=-2.00 dB"],
                    [("opus.r128-gain-duplicate", "at most once"), ("opus.replaygain-tags", "1 REPLAYGAIN comment")])
 
 
 def opus_r128_invalid():
     # A value with a space and one that is no integer.
-    opus_gain_tags("opus-r128-invalid", [b"R128_TRACK_GAIN= 12", b"R128_ALBUM_GAIN=1.5"], [("opus.r128-gain-invalid", "not an integer")])
+    opus_gain_tags("opus-r128-invalid", "An Opus stream whose R128_TRACK_GAIN holds a space and whose R128_ALBUM_GAIN is no integer.", [b"R128_TRACK_GAIN= 12", b"R128_ALBUM_GAIN=1.5"], [("opus.r128-gain-invalid", "not an integer")])
 
 
 def opus_tags_variants():
