@@ -61,6 +61,34 @@ internal sealed class UnitFacts
 
     public List<SubstreamFacts> Substreams { get; } = [];
 
+    // What the active assets of the unit's extension substreams state: whether any carries dynamic range coefficients, and the lowest gain of those in quarter dB
+    // (SubframeWalk.NoRange where none is readable). An asset is active where some audio presentation of the unit's substream headers activates it (7.5.2,
+    // nuActiveAssetMask); a header without static fields has one asset and one presentation.
+    public (bool HasDrc, int Lowest) AssetDrc()
+    {
+        bool has = false;
+        int lowest = SubframeWalk.NoRange;
+        foreach (SubstreamFacts substream in Substreams)
+        {
+            int mask = substream.HasStaticFields ? 0 : -1;
+            foreach (SubstreamFacts header in Substreams)
+            {
+                mask |= header.ActiveAssetMasks[substream.Index];
+            }
+
+            foreach (AssetFacts asset in substream.Assets)
+            {
+                if (asset.HasDrc && ((mask >> asset.Index) & 1) != 0)
+                {
+                    has = true;
+                    lowest = Math.Min(lowest, asset.DrcLowest);
+                }
+            }
+        }
+
+        return (has, lowest);
+    }
+
     // The core frame's size in bytes of the bit-packed stream (FSIZE + 1), or the substream core's.
     public int CorePackedLength { get; set; }
 
@@ -121,6 +149,9 @@ internal sealed class SubstreamFacts
 
     public bool IsCrcValid { get; set; }
 
+    // The assets this header's audio presentations activate in each substream, by the substream's index: a bit per asset index.
+    public int[] ActiveAssetMasks { get; } = new int[4];
+
     public List<AssetFacts> Assets { get; } = [];
 }
 
@@ -146,6 +177,12 @@ internal sealed class AssetFacts
 
     // bOne2OneMapChannels2Speakers (7.5.3.2): each channel is a loudspeaker feed.
     public bool IsOneToOne { get; set; }
+
+    // The asset states dynamic range coefficients: nuDRCCode, or revision 2 metadata (7.5.3.3, 7.5.3.4).
+    public bool HasDrc { get; set; }
+
+    // The lowest gain of those coefficients in quarter dB, or SubframeWalk.NoRange where the asset states none a decoder can read.
+    public int DrcLowest { get; set; } = SubframeWalk.NoRange;
 
     // The loudspeaker activity mask where the asset has one, else 0.
     public int SpeakerMask { get; set; }

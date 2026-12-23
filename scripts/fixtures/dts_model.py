@@ -503,7 +503,13 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
     if a.get("one_to_one", True) and mix_enabled:
         bits.put(0, 1)  # bOnetoOneMixingFlag
     bits.put(0, 1)  # bDecodeAssetInSecondaryDecoder
-    bits.put(0, 1)  # bDRCMetadataRev2Present
+    # "rev2": (DRCversion_Rev2, one code for each 256 reference clock cycles of the frame) (7.5.3.4).
+    bits.put(1 if "rev2" in a else 0, 1)
+    if "rev2" in a:
+        version, codes = a["rev2"]
+        bits.put(version, 4)
+        for code in codes:
+            bits.put(code, 8)
     bits.put(0, a.get("descriptor_pad", 0) * 8)
     bits.align()
     # The size: the whole descriptor in bytes, less one.
@@ -811,7 +817,7 @@ def component_bytes(name, size, sync_ok=True, **options):
 
 
 def exss(assets, index=0, wide=False, static=True, ref_clock=2, duration_code=0, presentations=1, mix=False, bc_core=False, size=None,
-         bad_crc=False, user_bits=0, timestamp=None, header_pad=None):
+         bad_crc=False, user_bits=0, timestamp=None, header_pad=None, active=1):
     """An extension substream (7.5.2): header, asset descriptors, then each asset's components with their sync words at the offsets
     the descriptors' sizes give. An asset is a dict: "components" (names of Table 7-15), "sizes", the static fields and the options of
     asset_descriptor. duration_code is the 3-bit field: the frame lasts 512 * (code + 1) reference clock cycles."""
@@ -852,7 +858,7 @@ def exss(assets, index=0, wide=False, static=True, ref_clock=2, duration_code=0,
             head.put((1 << (index + 1)) - 1, index + 1)
         for _ in range(presentations):
             for _ in range(index + 1):
-                head.put(1, 8)
+                head.put(active, 8)  # nuActiveAssetMask, a bit per asset index
         head.put(1 if mix else 0, 1)
         if mix:
             head.put(0, 2)  # nuMixMetadataAdjLevel

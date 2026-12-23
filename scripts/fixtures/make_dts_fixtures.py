@@ -236,7 +236,42 @@ def build_substreams():
     fixture("exss-only", ".dts", "Four extension substreams alone, each with an LBR asset: no core frame.", data, rows(parts),
             [stream("DTS Express", 48000, STEREO, None, 4 * 512)], [],
             crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg's parser reads the sampling frequency and the profile (DTS Express) from the LBR header, but its decoder rejects the substream ('No valid DCA sub-stream found', dcadec.c), so ffprobe gets no channels", "decode": "ffmpeg rejects the LBR stub, whose component is a header followed by filler", "libdca": "libdca reads core frames only."}))
+    build_substream_drc()
     return build_damage()
+
+
+def build_substream_drc():
+    """The extension substream's dynamic range codes (nuDRCCode and the revision 2 codes, 7.5.3.3 and 7.5.3.4), each a gain of -32 dB + 0.25 dB x (code + 1)."""
+    lbr = dict(mode=2, channels=2, mask=0x02)
+    # Without a core: codes 127, 107, 87, 147 and 127 are 0, -5, -10, +5 and 0 dB.
+    parts = [m.exss([dict(lbr, drc=code)]) for code in (127, 107, 87, 147, 127)]
+    fixture("exss-only-drc", ".dts", "Five extension substreams alone, each with an LBR asset whose dynamic range code changes from unit to unit (0, -5, -10, +5 and 0 dB): no core frame.",
+            b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, None, 5 * 512)], [],
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "5 frames", "DTS/Frame[3]/Extension Substream/Asset Descriptor 1/Dynamic Range Code": "+5.00 dB"},
+            crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg's parser reads the sampling frequency and the profile (DTS Express) from the LBR header, but its decoder rejects the substream ('No valid DCA sub-stream found', dcadec.c), so ffprobe gets no channels", "decode": "ffmpeg rejects the LBR stub, whose component is a header followed by filler", "libdca": "libdca reads core frames only."}))
+
+    # A core frame whose RANGE is -5.75 dB and two assets (both active but in the last unit, where only the first is): the lowest of all of them is the frame's gain.
+    def two(first, second, active=3):
+        assets = [dict(components=["core", "xll"], sizes={"core": 96, "xll": 64}, channels=2, mask=0x02, index=0, **first), dict(lbr, index=1, **second)]
+        return m.core_frame(size=512, dynf=1, range=104) + m.exss(assets, active=active)
+
+    parts = [two(dict(drc=127), {}), two(dict(drc=83), dict(drc=107)), two(dict(drc=127), dict(drc=67)), two({}, {}), two(dict(drc=107), dict(drc=7), active=1)]
+    fixture("exss-drc-two-assets", ".dts", "Five units of a core frame with a dynamic range coefficient of -5.75 dB and an extension substream of two assets with dynamic range codes; "
+            "the last unit's audio presentation activates the first asset only, so the second's code of -30 dB does not count.", b"".join(parts), rows(parts),
+            [stream("DTS-HD Master Audio", 48000, STEREO, "2/0", 5 * 512, vbr=True)], [],
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "5 frames", "DTS/Statistics/Audio Assets": "2 assets"},
+            crosscheck=cc(ffprobe_profile=False, skip={"ffprobe_profile": PROFILE_STUB}))
+
+    # Revision 2 codes, two per frame of 512 reference clock cycles, replace the asset's nuDRCCode; those of a version other than 1 are ignored.
+    def revised(**asset):
+        return m.core_frame(size=512) + m.exss([dict(components=["core", "xll"], sizes={"core": 96, "xll": 64}, channels=2, mask=0x02, **asset)])
+
+    parts = [revised(drc=127, rev2=(1, [107, 87])), revised(drc=7, rev2=(1, [127, 147])), revised(drc=87, rev2=(2, [7, 7])), revised(drc=87), revised()]
+    fixture("exss-drc-revision-2", ".dts", "Five units of a core frame and an extension substream whose asset has revision 2 dynamic range codes (lowest -10 and 0 dB), codes of a version "
+            "other than 1, a dynamic range code alone (-10 dB) and none.", b"".join(parts), rows(parts),
+            [stream("DTS-HD Master Audio", 48000, STEREO, "2/0", 5 * 512, vbr=True)], [],
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames", "DTS/Frame[0]/Extension Substream/Asset Descriptor 1/Dynamic Range Revision 2 Codes": "2 codes"},
+            crosscheck=cc_lossless())
 
 
 def build_damage():

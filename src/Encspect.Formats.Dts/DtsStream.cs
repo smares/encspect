@@ -153,6 +153,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     {
         // A unit the data or the container cuts counts in the samples and the lost samples only, not in the unit count, the sizes or the bitrates.
         bool isCut = layout.IsCut || layout.IsTruncated;
+        (bool hasAssetDrc, int assetRange) = facts.AssetDrc();
         if (isCut)
         {
             Figures.AddCut(samples);
@@ -162,7 +163,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         {
             if (samples != 0)
             {
-                Figures.AddCoding(offset, facts.Walk);
+                Figures.AddCoding(offset, facts.Walk, assetRange);
                 Figures.AddStereo(facts is { HasCore: true, HasAudioHeader: true, PrimaryChannels: >= 2 }
                     ? (Tables.IsSumDifferenceArrangement(facts.Core.Amode)
                         || (facts.IsSumDifferenceFront && Tables.HasFrontPair(facts.Core.Amode))
@@ -179,6 +180,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             _sizes.Add(length);
         }
 
+        DynamicRangeFrames += (facts.HasCore && facts.Core.HasDynamicRange) || hasAssetDrc ? 1 : 0;
         _componentUnion |= facts.Components;
         _profileUnion |= facts.ProfileComponents;
         if (facts.HasCore)
@@ -187,7 +189,6 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             CoreHeader core = facts.Core;
             TerminationFrames += core.IsNormalFrame ? 0 : 1;
             _nominal.Add(core.Rate);
-            DynamicRangeFrames += core.HasDynamicRange ? 1 : 0;
             TimeStampFrames += core.HasTimeStamp ? 1 : 0;
             AuxiliaryFrames += core.HasAuxiliaryData ? 1 : 0;
             CrcFrames += core.HasCrc ? 1 : 0;
@@ -398,7 +399,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             extensions.Add(cover("XCh", Counted(XchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("X96", Counted(X96Frames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
             extensions.Add(cover("XXCH", Counted(XxchFrames), NodeKind.Detail, Explain.StatExtensions, Topics.CoreExtensions));
-            Figures.RangeNode = Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatFlags, Topics.DynamicRange);
+        }
+
+        Figures.RangeNode = Add("Frames With Dynamic Range Coefficients", Counted(DynamicRangeFrames), Explain.StatDynamicRange, Topics.DynamicRange);
+        if (key.HasCore)
+        {
             Add("Frames With Time Stamps", Counted(TimeStampFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Frames With Auxiliary Data", Counted(AuxiliaryFrames), Explain.StatFlags, Topics.CoreFrames);
             Add("Stored Frame Checksums", Counted(CrcFrames), Explain.StatStoredChecksums, Topics.Crc);

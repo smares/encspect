@@ -18,7 +18,7 @@ internal sealed class StreamFigures(int sampleRate)
     private readonly ChunkedList<(long Second, byte Bands)> _bandwidthSeconds = new();
     private readonly SortedDictionary<byte, int> _bandwidthCounts = [];
 
-    // The lowest RANGE of the units whose subframes were read and carry one: where each starts and the gain in quarter dB.
+    // The lowest dynamic range gain of each unit that states one (the core's RANGE where its subframes were read, and the assets' codes): where it starts and the gain in quarter dB.
     private readonly ChunkedList<(double Offset, short Quarters)> _range = new();
 
     // The node of the dynamic range coefficient tally, which the "DRC Gain" series follows.
@@ -73,9 +73,9 @@ internal sealed class StreamFigures(int sampleRate)
 
     public Node? SwitchingNode { get; set; }
 
-    // What the walk over the subframes of the unit Add is about to count found (null for a unit without a walk, or one that did not read to its end); call it only for a unit
-    // that gets a point, before Add.
-    public void AddCoding(long offset, SubframeWalk? walk)
+    // What the walk over the subframes of the unit Add is about to count found (null for a unit without a walk, or one that did not read to its end), and the lowest gain its
+    // assets state (SubframeWalk.NoRange where none does); call it only for a unit that gets a point, before Add.
+    public void AddCoding(long offset, SubframeWalk? walk, int assetRange)
     {
         while (_switching is not null && _switching.Count < _points.Count)
         {
@@ -83,13 +83,14 @@ internal sealed class StreamFigures(int sampleRate)
         }
 
         bool isRead = walk is { IsComplete: true, Subframes: > 0 };
+        int range = isRead ? Math.Min(walk!.RangeLowest, assetRange) : assetRange;
+        if (range != SubframeWalk.NoRange)
+        {
+            _range.Add((offset, (short)range));
+        }
+
         if (isRead)
         {
-            if (walk!.RangeLowest != SubframeWalk.NoRange)
-            {
-                _range.Add((offset, (short)walk.RangeLowest));
-            }
-
             if (walk!.Subbands > 0 && sampleRate > 0)
             {
                 byte bands = (byte)walk.Subbands;
