@@ -107,6 +107,20 @@
                   "length": 3736
                 },
                 {
+                  "name": "Subframes Read",
+                  "value": 5,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 3736
+                },
+                {
+                  "name": "Subframes With Block Switching",
+                  "value": 0,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 3736
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 5,
                   "unit": "frames",
@@ -12946,13 +12960,15 @@
               0,
               748,
               1496,
+              2244,
               2988
             ],
             "values": [
-              0,
+              -5.75,
               -11,
               -15,
-              -5
+              -5.75,
+              -5.75
             ]
           }
         ],
@@ -12990,25 +13006,42 @@
             "seconds": [
               0
             ]
+          },
+          {
+            "name": "Subframes With Block Switching",
+            "concept": "blockSwitching",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "With block switching",
+                "count": 0
+              },
+              {
+                "name": "Without block switching",
+                "count": 5
+              }
+            ],
+            "total": 5,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                5
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                5
+              ]
+            ],
+            "seconds": [
+              0
+            ]
           }
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Warning",
-        "code": "dts.subframe-sync",
-        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): subframe 1: the subframe does not end with the word 0xFFFF. The frame's samples are not read. First in the frame at 0x0 (5 times).",
-        "offset": 25,
-        "length": 487,
-        "path": [
-          0,
-          1,
-          0,
-          3
-        ],
-        "count": 5
-      }
-    ]
+    "findings": []
   }
 ]
