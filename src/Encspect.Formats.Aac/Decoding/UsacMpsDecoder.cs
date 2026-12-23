@@ -21,7 +21,8 @@ internal sealed class UsacMpsDecoder
     private const int Taps = 13;
     private const int History = Taps - 1;
     private const int MaxDelay = 11;
-    private const int MaxOrder = 11;
+    // The longest decorrelator filter's coefficients, low delay's of order 15.
+    private const int MaxOrder = 16;
     private const float AbsoluteThreshold = 1e-9f * 32768f * 32768f;
 
     // The entries of a parameter set's matrices: the pre-matrix gain, the residual matrix (rows 0 and 1 of columns 0 and 1), its imaginary part of column 0 and the decorrelated column.
@@ -148,10 +149,19 @@ internal sealed class UsacMpsDecoder
     // The two output channels' QMF domains.
     private readonly float[][] _qmfRe = [new float[MaxSlots * QmfBands], new float[MaxSlots * QmfBands]];
     private readonly float[][] _qmfIm = [new float[MaxSlots * QmfBands], new float[MaxSlots * QmfBands]];
-    private readonly SbrQmf[] _synthesis = [new SbrQmf(), new SbrQmf()];
+    private readonly SbrQmf[] _synthesis;
+
+    // Low delay MPEG Surround (ISO/IEC 23003-2 Annex B): no hybrid filter bank, the 32 or 64 subbands of its own bank in place of the 71 hybrid bands, its own decorrelator and band maps.
+    private readonly bool _isLd;
+    private readonly int _subbands;
+    private readonly float[][] _numerators = DecorrelatorNumerators;
+    private readonly float[][] _denominators = DecorrelatorDenominators;
+    private readonly int[] _energyMap = MpsTableData.ProcessingBands28;
 
     public UsacMpsDecoder(UsacMpsConfig config, bool isResidual, int slots)
     {
+        _synthesis = [new SbrQmf(), new SbrQmf()];
+        _subbands = QmfBands;
         _slots = slots;
         _bands = config.ParameterBands;
         _isResidual = isResidual;
@@ -164,6 +174,41 @@ internal sealed class UsacMpsDecoder
         _envelopeQuantization = config.EnvelopeQuantizationMode;
         _inputGain = MpsTableData.FixedGainDownmix[config.FixedGainDownmix & 7];
         _map = ProcessingBands[_bands];
+        int[] regions = config.DecorrelationConfig switch { 0 => MpsTableData.DecorrelatorRegionsConfig0, 1 => MpsTableData.DecorrelatorRegionsConfig1, _ => MpsTableData.DecorrelatorRegionsConfig2 };
+        Allocate(regions, MpsTableData.HybridToQmf, MpsTableData.DecorrelatorDelay);
+    }
+
+    // The upmix of low delay MPEG Surround 2-1-2: slots time slots of subbands (32 or 64) bands each.
+    public UsacMpsDecoder(LdMpsConfig config, int slots, int subbands)
+    {
+        _isLd = true;
+        _synthesis = [new SbrQmf(isLdMps: true), new SbrQmf(isLdMps: true)];
+        _subbands = subbands;
+        _slots = slots;
+        _bands = config.ParameterBands;
+        _temporalShaping = config.TemporalShaping;
+        _envelopeQuantization = config.EnvelopeQuantizationMode;
+        _inputGain = MpsTableData.FixedGainDownmix[config.FixedGainDownmix & 7];
+        _map = _bands switch
+        {
+            4 => LdMpsTableData.ParameterBands4,
+            5 => LdMpsTableData.ParameterBands5,
+            7 => LdMpsTableData.ParameterBands7,
+            9 => LdMpsTableData.ParameterBands9,
+            12 => LdMpsTableData.ParameterBands12,
+            15 => LdMpsTableData.ParameterBands15,
+            _ => LdMpsTableData.ParameterBands23,
+        };
+        _energyMap = LdMpsTableData.ParameterBands23;
+        _numerators = [[], LdMpsTableData.DecorrelatorNumerator1, LdMpsTableData.DecorrelatorNumerator2, LdMpsTableData.DecorrelatorNumerator3];
+        _denominators = [[], LdMpsTableData.DecorrelatorDenominator1, LdMpsTableData.DecorrelatorDenominator2, LdMpsTableData.DecorrelatorDenominator3];
+        int[] regions = config.DecorrelationConfig switch { 0 => LdMpsTableData.DecorrelatorRegionsConfig0, 1 => LdMpsTableData.DecorrelatorRegionsConfig1, _ => LdMpsTableData.DecorrelatorRegionsConfig2 };
+        Allocate(regions, null, LdMpsTableData.DecorrelatorDelay);
+    }
+
+    // The matrices and the decorrelator's bands: regions are the limits (Table B.14 for low delay, whose bands are the subbands themselves, hybridToQmf null).
+    private void Allocate(int[] regions, int[]? hybridToQmf, int[] delays)
+    {
         for (int e = 0; e < Entries; e++)
         {
             _set[e] = new float[MaxSets * Bands];
@@ -171,17 +216,16 @@ internal sealed class UsacMpsDecoder
             _perSlot[e] = new float[MaxSlots * Bands];
         }
 
-        int[] regions = config.DecorrelationConfig switch { 0 => MpsTableData.DecorrelatorRegionsConfig0, 1 => MpsTableData.DecorrelatorRegionsConfig1, _ => MpsTableData.DecorrelatorRegionsConfig2 };
         for (int i = 0; i < Hybrid; i++)
         {
             int region = 0;
-            while (region < 3 && MpsTableData.HybridToQmf[i] >= regions[region] - 1)
+            while (region < 3 && (hybridToQmf is null ? i : hybridToQmf[i]) >= regions[region] - 1)
             {
                 region++;
             }
 
             _decorrelatorBin[i] = region;
-            _decorrelatorDelay[i] = MpsTableData.DecorrelatorDelay[region];
+            _decorrelatorDelay[i] = delays[region];
         }
 
         Reset();
@@ -287,7 +331,7 @@ internal sealed class UsacMpsDecoder
     {
         int hybrid0 = bands0 - 3 + 10;
         int hybrid1 = bands1 > 0 ? bands1 - 3 + 10 : 0;
-        int hybridMax = Math.Min(Hybrid, Math.Max(hybrid0, hybrid1));
+        int hybridMax = _isLd ? _subbands : Math.Min(Hybrid, Math.Max(hybrid0, hybrid1));
         FlushStates();
         FrameDecode(record);
         _preMix = _isFirst;
@@ -299,7 +343,7 @@ internal sealed class UsacMpsDecoder
         Prepare(record, isTsd, hybridMax);
         Decorrelate(hybridMax, isTsd);
         Mix(hybridMax, hybrid1);
-        if (_temporalShaping == 2)
+        if (_temporalShaping == 2 && !_isLd)
         {
             Shape(record, hybridMax);
         }
@@ -1320,6 +1364,12 @@ internal sealed class UsacMpsDecoder
         Array.Clear(_inIm);
         Array.Clear(_resRe);
         Array.Clear(_resIm);
+        if (_isLd)
+        {
+            SubbandAnalysis(downmixRe, downmixIm, Math.Min(bands0, _subbands));
+            return;
+        }
+
         HybridAnalysis(0, downmixRe, downmixIm, bands0, _inRe, _inIm);
         if (_resBands > 0 && bands1 > 0)
         {
@@ -1368,6 +1418,21 @@ internal sealed class UsacMpsDecoder
             {
                 outRe[(t * Hybrid) + band + 7] = _inputGain * qmfRe[(t * QmfBands) + band];
                 outIm[(t * Hybrid) + band + 7] = _inputGain * qmfIm[(t * QmfBands) + band];
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void SubbandAnalysis(ReadOnlySpan<float> qmfRe, ReadOnlySpan<float> qmfIm, int bands)
+    {
+        Array.Clear(_inRe);
+        Array.Clear(_inIm);
+        for (int t = 0; t < _slots; t++)
+        {
+            for (int band = 0; band < bands; band++)
+            {
+                _inRe[(t * Hybrid) + band] = _inputGain * qmfRe[(t * QmfBands) + band];
+                _inIm[(t * Hybrid) + band] = _inputGain * qmfIm[(t * QmfBands) + band];
             }
         }
     }
@@ -1619,8 +1684,8 @@ internal sealed class UsacMpsDecoder
         {
             int region = _decorrelatorBin[qs];
             int delay = _decorrelatorDelay[qs];
-            float[] numerator = DecorrelatorNumerators[region];
-            float[] denominator = DecorrelatorDenominators[region];
+            float[] numerator = _numerators[region];
+            float[] denominator = _denominators[region];
             int length = numerator.Length;
             int stateAt = qs * MaxOrder;
             for (int t = 0; t < _slots; t++)
@@ -1689,7 +1754,7 @@ internal sealed class UsacMpsDecoder
         Span<float> inEnergy = stackalloc float[Bands];
         Span<float> outEnergy = stackalloc float[Bands];
         Span<float> gain = stackalloc float[Bands];
-        int[] map = MpsTableData.ProcessingBands28;
+        int[] map = _energyMap;
         for (int t = 0; t < _slots; t++)
         {
             inEnergy.Clear();
@@ -1998,11 +2063,14 @@ internal sealed class UsacMpsDecoder
         int difference = _resBands == 0 ? 0 : MpsTableData.ResidualStartBand[_resBands];
         if (_temporalShaping == 1)
         {
+            // Low delay has the subbands the subband temporal processing is defined in (ISO/IEC 23003-1 6.7): below subband 5 the diffuse signal goes on unscaled, which the hybrid
+            // bands make 12, and subband sb is hybrid band sb + 7 above.
+            int unscaled = _isLd ? 5 : 12;
             for (int ch = 0; ch < 2; ch++)
             {
                 for (int t = 0; t < _slots; t++)
                 {
-                    for (int h = difference; h < 12 && h < hybridMax; h++)
+                    for (int h = difference; h < unscaled && h < hybridMax; h++)
                     {
                         int at = (t * Hybrid) + h;
                         _outRe[ch][at] += _outDiffRe[ch][at];
@@ -2026,6 +2094,10 @@ internal sealed class UsacMpsDecoder
                         if (noScaling)
                         {
                             temp = 1f;
+                        }
+                        else if (_isLd)
+                        {
+                            temp = n < 9 ? scale[ch] * MpsTableData.TemporalProcessingBandPass[n] : scale[ch];
                         }
                         else if (n < 10)
                         {
@@ -2103,7 +2175,7 @@ internal sealed class UsacMpsDecoder
         float direct = 0;
         for (int n = 6; n < 25; n++)
         {
-            int left = (t * Hybrid) + n + 7;
+            int left = (t * Hybrid) + n + (_isLd ? 0 : 7);
             float re = _outRe[0][left] + _outRe[1][left];
             float im = _outIm[0][left] + _outIm[1][left];
             float temp = (re * re) + (im * im);
@@ -2118,7 +2190,7 @@ internal sealed class UsacMpsDecoder
             diffuse[ch] = 0;
             for (int n = 6; n < 25; n++)
             {
-                int at = (t * Hybrid) + n + 7;
+                int at = (t * Hybrid) + n + (_isLd ? 0 : 7);
                 float temp = (_outDiffRe[ch][at] * _outDiffRe[ch][at]) + (_outDiffIm[ch][at] * _outDiffIm[ch][at]);
                 diffuse[ch] += temp * bandPass[n] * bandPass[n] * guard[n] * guard[n];
             }
@@ -2153,6 +2225,13 @@ internal sealed class UsacMpsDecoder
             {
                 int at = t * Hybrid;
                 int to = t * QmfBands;
+                if (_isLd)
+                {
+                    _outRe[c].AsSpan(at, _subbands).CopyTo(re.AsSpan(to));
+                    _outIm[c].AsSpan(at, _subbands).CopyTo(im.AsSpan(to));
+                    continue;
+                }
+
                 float sumRe = _outRe[c][at];
                 float sumIm = _outIm[c][at];
                 for (int k = 1; k < 6; k++)
@@ -2187,10 +2266,18 @@ internal sealed class UsacMpsDecoder
         Span<float> block = stackalloc float[QmfBands];
         for (int l = 0; l < _slots; l++)
         {
-            _synthesis[channel].Synthesize(re.Slice(l * QmfBands, QmfBands), im.Slice(l * QmfBands, QmfBands), block, QmfBands);
-            for (int k = 0; k < QmfBands; k++)
+            if (_isLd)
             {
-                output[(l * QmfBands) + k] = block[k] * SbrElement.OutputScale;
+                _synthesis[channel].SynthesizeMps(re.Slice(l * QmfBands, _subbands), im.Slice(l * QmfBands, _subbands), block, _subbands);
+            }
+            else
+            {
+                _synthesis[channel].Synthesize(re.Slice(l * QmfBands, QmfBands), im.Slice(l * QmfBands, QmfBands), block, QmfBands);
+            }
+
+            for (int k = 0; k < _subbands; k++)
+            {
+                output[(l * _subbands) + k] = block[k] * SbrElement.OutputScale;
             }
         }
     }

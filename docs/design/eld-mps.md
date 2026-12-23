@@ -36,7 +36,7 @@ What the first version of this design took from libxaac and the standard correct
 | A pair of sets with the first coded across time and the second across frequency | time differences always refer backward; no bit is read (Table B.5) | reads a direction bit, as 23003-1 Table 26 does |
 | When differences to the frame before are allowed | not in an independent frame's first *coded* set (Table B.4) | not in its first *parameter* set, so one bit too many where set 0 sends nothing and set 1 does |
 | Subband temporal processing | defined in filter bank subbands (23003-1 6.7) | keeps the numbers of the hybrid bands, so everything starts 7 subbands too high |
-| Decorrelator regions | Table B.14; this design had each start one band too high | equals Table B.14 |
+| Decorrelator regions | Table B.14; this design had each start one band too high, and in configurations 1 and 2 the orders one column off | equals Table B.14 |
 | Modulation phases of the filter bank | given in full (7.14.2.2 to 7.14.2.5); this design called them free | equal the standard's |
 | ancType 1, the header before a frame | Table B.18 gives its layout | not read |
 
@@ -194,8 +194,8 @@ It is the USAC structure, a delay and an all-pass filter per band, with other fi
 | bsDecorrConfig | Order 15, 7 slots | Order 6, 2 slots | Order 3, 1 slot |
 | --- | --- | --- | --- |
 | 0 | 0 to 13 | 14 to 22 | 23 to 63 |
-| 1 | none | 0 to 48 | 49 to 63 |
-| 2 | 0 to 13 | none | 14 to 63 |
+| 1 | 0 to 48 | 49 to 63 | none |
+| 2 | 0 to 13 | 14 to 63 | none |
 
 - Table B.11 states the borders one higher; its numbers are not band indices from 0.
 - **The filter with fractional delay** (23003-1 Table 91) is described as an alternative, without a rule that selects it. We take the plain one, which matches ISO's references in libxaac.
