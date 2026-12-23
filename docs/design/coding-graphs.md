@@ -178,6 +178,8 @@ What each parser reads per frame, packet or block today that is worth a graph or
 - **Status:** "code" is verified from the parser's code at ce7b2c0, the re-survey of 2026-11-19 (the first survey was verified at 2310aa3, FLAC's rows at f9b67fb); "built (#N)" means the code at ce7b2c0 has the series under the row's name, from pull request #N; "spec" is from a specification or reference source cited there, **unverified** otherwise, and "removed" that the reader behind the row was removed. Rows whose parser is not on `main` name the branch they were verified on.
 - **Wave:** 1 is the first rollout, 2 the second wave, "later" waits for the entropy pass or a parser change; "not a series" is a fact of the whole stream or nothing a parser can split per frame. Where a row of wave 1 or 2 is not built, [Re-survey, 2026-11-19](#re-survey-2026-11-19) gives the order proposed for it.
 
+A share series (a percentage of each unit's parts) is built on every file where its denominator exists, whether the share is always 0 or not.
+
 ### MPEG audio, all layers
 
 | Candidate | Field and source | Read | Tallied | Kept per unit | Status | Wave |
@@ -339,7 +341,7 @@ The AAC codec parser serves every container that routes AAC to it. There is no L
 
 - Opus states its bandwidth in every packet. The design kept that apart from "Coded Bandwidth" as a category series "Bandwidths"; gap wave 1 (#226) instead reports it as "Coded Bandwidth" in whole hertz, node and numeric series, under the heading "Coded Bandwidth", and its description says it is the bandwidth the TOC states, not a measurement. A "Bandwidths" category series would repeat that figure, so it is no longer proposed.
 - The tally counts modes, bandwidths and frame sizes per frame and stereo coding per stream packet. All frames of a packet share its TOC, so a weight of the packet's frames makes the series' counts equal to the tally's.
-- What CELT does inside a frame is read by the entropy pass since the Opus decoder (#282). What SILK does inside a frame is graphed for its pitch lag alone (built in 0.6, row below); the rest has no design.
+- What CELT does inside a frame is read by the entropy pass since the Opus decoder (#282). What SILK does inside a frame is graphed for its pitch lag alone (built in 0.6, the "Pitch, SILK" row above); the rest has no design.
 
 ### Speex
 

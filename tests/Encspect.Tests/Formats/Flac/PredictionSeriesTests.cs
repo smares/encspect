@@ -85,4 +85,18 @@ public class PredictionSeriesTests
         Assert.Equal(shares, escaped.Values.ToArray());
         Assert.Equal("%", escaped.Unit);
     }
+
+    // Three of the six frames of this file hold constant subframes alone, which have no residual, so they have no point and the series its own x.
+    [Fact]
+    public void A_frame_without_a_residual_has_no_share_of_escaped_partitions()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("flac/external-16-silent.flac").Streams);
+        Series escaped = stream.Series.Single(s => s.Name == "Escaped Partitions");
+        Series bitrate = stream.Series.Single(s => s.Name == "Bitrate");
+
+        Assert.Equal(6, bitrate.X.Length);
+        Assert.Equal(3, escaped.Values.Length);
+        Assert.Equal(3, escaped.X.Length);
+        Assert.All(escaped.X.ToArray(), x => Assert.Contains(x, bitrate.X.ToArray()));
+    }
 }

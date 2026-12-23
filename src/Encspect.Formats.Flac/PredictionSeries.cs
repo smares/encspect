@@ -120,8 +120,8 @@ internal sealed class PredictionSeries(long sampleRate)
 
     private void Finish(int blockSize, int order, int precision)
     {
-        // Rounded to the nearest tenth, halves up.
-        _escapeShares.Add(_unitPartitions == 0 ? (short)-1 : (short)(((2000L * _unitEscapes) + _unitPartitions) / (2L * _unitPartitions)));
+        // Rounded to the nearest tenth, halves to even, as the tallies' shares are.
+        _escapeShares.Add(_unitPartitions == 0 ? (short)-1 : (short)Math.Round(1000.0 * _unitEscapes / _unitPartitions, MidpointRounding.ToEven));
         _escapeFrames += _unitPartitions == 0 ? 0 : 1;
         _unitEscapes = 0;
         _unitPartitions = 0;
