@@ -1,7 +1,7 @@
 ---
 id: loudness
 title: Loudness, LUFS and gating
-related: loudness-range, sample-peak-and-true-peak, levels, measurements, bwf-broadcast-extension, replaygain, dialogue-normalization
+related: stated-gain-and-loudness, loudness-range, sample-peak-and-true-peak, levels, measurements, bwf-broadcast-extension, replaygain, dialogue-normalization
 references: ITU-R BS.1770-5 Annex 1 and Annex 3; EBU R 128; EBU Tech 3341
 ---
 
@@ -15,4 +15,4 @@ references: ITU-R BS.1770-5 Annex 1 and Annex 3; EBU R 128; EBU Tech 3341
 
 EBU R 128 names three scales: momentary (400 ms), short-term (3 s) and integrated (the whole program, gated), and asks for -23 LUFS.
 
-**What you see.** Integrated Loudness, Loudness Range, Maximum Momentary Loudness (taken every 20 ms) and Maximum Short-Term Loudness (every 100 ms), computed from the decoded audio. They are measured; a loudness a file states about itself, such as a Broadcast Wave bext value, is another figure and is not compared with them. A stream of three or more channels must state its channel positions, since the weights follow them.
+**What you see.** Integrated Loudness, Loudness Range, Maximum Momentary Loudness (taken every 20 ms) and Maximum Short-Term Loudness (every 100 ms), computed from the decoded audio. They are measured; a loudness a file [states about itself](stated-gain-and-loudness), such as a Broadcast Wave bext value, is another figure and is not compared with them. A stream of three or more channels must state its channel positions, since the weights follow them.

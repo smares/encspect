@@ -257,6 +257,9 @@ internal static class CodingCategories
 // The statistics nodes the coding series are anchored to.
 internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node? StereoCoding, Node? CodedBandwidth, Node? IntensityBound = null)
 {
+    // What the stream's statistics state about its gain and loudness (docs/design/stated-gain.md), with the statistics nodes as their sources.
+    public StatedLevelList Stated { get; init; } = new();
+
     public Node? Shapes { get; init; }
 
     public Node? MidSideBands { get; init; }

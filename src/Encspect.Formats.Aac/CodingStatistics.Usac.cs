@@ -6,7 +6,7 @@ internal static partial class CodingStatistics
 {
     // The statistics of a USAC stream (docs/design/usac.md, "Figures and coding graphs"): the elements and extension elements, the cores of the channel streams and the LPD frames, the
     // FD channel streams' windows and tools, the pairs, SBR, MPEG Surround 2-1-2 and the pre-roll and independent access units. The FD streams' figures are those of AAC's, counted over the FD streams.
-    private static CodingNodes AddUsac(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover)
+    private static CodingNodes AddUsac(Node statistics, BlockLog log, Func<string, NodeValue?, string, string?, Node> cover, StatedLevelList stated)
     {
         CodingTally tally = log.Tally;
         StreamSetup setup = log.Setup;
@@ -256,9 +256,10 @@ internal static partial class CodingStatistics
         }
 
         _ = setup;
-        usac = usac with { DrcGain = setup.Usac is { } usacSetup ? AddDrc(statistics, usacSetup, tally, cover) : null };
+        usac = usac with { DrcGain = setup.Usac is { } usacSetup ? AddDrc(statistics, usacSetup, tally, cover, stated) : null };
         return new CodingNodes(windows, sizes, stereo, bandwidth)
         {
+            Stated = stated,
             Shapes = shapesNode,
             MidSideBands = midSideBandsNode,
             Tns = tnsNode,

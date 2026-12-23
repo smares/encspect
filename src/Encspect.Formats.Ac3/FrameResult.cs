@@ -99,6 +99,9 @@ internal sealed class FrameResult
     // Fields of the bit stream information the statistics count.
     public int Dialnorm { get; set; } = -1;
 
+    // dialnorm2, the second program of a 1+1 stream.
+    public int Dialnorm2 { get; set; } = -1;
+
     public int Bsmod { get; set; } = -1;
 
     public bool HasCompression { get; set; }
@@ -164,6 +167,7 @@ internal sealed class FrameResult
             AuxiliaryBits = AuxiliaryBits,
             HasAuxiliaryLength = HasAuxiliaryLength,
             Dialnorm = Dialnorm,
+            Dialnorm2 = Dialnorm2,
             Bsmod = Bsmod,
             HasCompression = HasCompression,
             DolbySurroundMode = DolbySurroundMode,
@@ -216,6 +220,7 @@ internal sealed class FrameResult
         AuxiliaryBits = -1;
         HasAuxiliaryLength = false;
         Dialnorm = -1;
+        Dialnorm2 = -1;
         Bsmod = -1;
         HasCompression = false;
         DolbySurroundMode = -1;

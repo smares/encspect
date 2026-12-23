@@ -778,12 +778,14 @@ internal static class MpegDrcReader
         }
 
         double? truePeak = null;
+        int truePeakSystem = 0;
+        int truePeakReliability = 0;
         if (b.Flag(one, "HasTruePeak", Explain.LoudnessTruePeakPresent))
         {
             long coded = b.Read(one, "True Peak Level", 12, Explain.LoudnessTruePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(20 - v / 32.0, 5, "dBTP"));
             truePeak = coded == 0 ? null : 20 - coded / 32.0;
-            b.Read(one, "True Peak Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
-            b.Read(one, "True Peak Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
+            truePeakSystem = (int)b.Read(one, "True Peak Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
+            truePeakReliability = (int)b.Read(one, "True Peak Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
         }
 
         int measurements = (int)b.Read(one, "Measurements", 4, Explain.LoudnessMeasurementCount, v => NodeValue.Integer(v, "measurements", "measurement"));
@@ -794,7 +796,7 @@ internal static class MpegDrcReader
         }
 
         n.Add(b.Span(isV1 ? "LoudnessInfoV1" : "LoudnessInfo", at, $"DRC set {drcSet}, downmix {downmix}{(isAlbum ? ", album" : string.Empty)}", isAlbum ? Explain.LoudnessInfoAlbum : Explain.LoudnessInfo, one));
-        return new LoudnessInfo(isAlbum, isV1, drcSet, downmix, samplePeak, truePeak, list);
+        return new LoudnessInfo(isAlbum, isV1, drcSet, downmix, samplePeak, truePeak, list) { TruePeakSystem = truePeakSystem, TruePeakReliability = truePeakReliability };
     }
 
     private static LoudnessMeasurement ReadMeasurement(Bits b, Node n, List<(string, string)> found)

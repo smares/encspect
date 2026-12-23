@@ -777,10 +777,13 @@ internal static class Sv7Parser
         List<Series> series = figures.Series(bitrate, state.Cancellation);
         feed.Trim(SynthesisDelay, SynthesisDelay + samples);
         StreamVerification? verification = feed.Finish();
+        StatedLevelList stated = StatedLevels(header, h);
         context.AddStream(new StreamInfo
         {
             Nodes = [node],
             Verification = verification,
+            StatedLevels = stated.Items,
+            StatedLevelsOmitted = stated.Omitted,
             Codec = "Musepack SV7",
             SampleRate = rate,
             Channels = 2,
@@ -798,6 +801,40 @@ internal static class Sv7Parser
             Series = series,
             CategorySeries = stereoNode is not null && series.Count > 0 && state.Stereo.Build(series[0], stereoNode, Explain.StereoCodingSeries, Topics.MidSideStereo, null) is { } stereoSeries ? [stereoSeries] : [],
         });
+    }
+
+    // What the header states about gain and peaks (docs/design/stated-gain.md): 0 means not computed and gives no entry. Source is the header's own field node.
+    private static StatedLevelList StatedLevels(Node header, Sv7Header h)
+    {
+        var levels = new StatedLevelList();
+        var reference = new LevelReference(8900, "dB SPL");
+        Node Field(string name) => header.Children.First(c => c.Name == name);
+        if (h.TitleGain != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Gain, h.TitleGain, "dB", reference, StatedScope.Track, "Title Gain", "Musepack SV7", Field("Title Gain"), Explain.StatedSv7TitleGain));
+        }
+
+        if (h.TitlePeak != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(h.TitlePeak / 32768.0), "dBFS", null, StatedScope.Track, "Title Peak", "Musepack SV7", Field("Title Peak"), Explain.StatedSv7TitlePeak));
+        }
+
+        if (h.AlbumGain != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Gain, h.AlbumGain, "dB", reference, StatedScope.Album, "Album Gain", "Musepack SV7", Field("Album Gain"), Explain.StatedSv7AlbumGain));
+        }
+
+        if (h.AlbumPeak != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(h.AlbumPeak / 32768.0), "dBFS", null, StatedScope.Album, "Album Peak", "Musepack SV7", Field("Album Peak"), Explain.StatedSv7AlbumPeak));
+        }
+
+        if (h.MaxLevel != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.SamplePeak, StatedLevel.AmplitudeHundredths(h.MaxLevel / 32768.0), "dBFS", null, null, "Max Level", "Musepack SV7", Field("Max Level"), Explain.StatedSv7MaxLevel));
+        }
+
+        return levels;
     }
 
     private static Node WithoutChildren(Node node) =>

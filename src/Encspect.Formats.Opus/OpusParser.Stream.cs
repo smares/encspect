@@ -693,11 +693,17 @@ public sealed partial class OpusParser
                     Series = built.Series,
                     CategorySeries = built.Categories,
                     Verification = verification,
+                    StatedLevels = OutputGainLevel(head),
                 });
             }
 
             _findings.Flush(context);
         }
+
+        // The output gain as a claim the decoder applies (docs/design/stated-gain.md), with the header's field as its source.
+        private IReadOnlyList<StatedLevel> OutputGainLevel(OpusHead head) => _headNode?.Children.FirstOrDefault(c => c.Name == "Output Gain") is { } field
+            ? [StatedLevel.Single(StatedQuantity.Gain, StatedLevel.Hundredths(head.OutputGain / 256.0), "dB", null, null, "Output Gain", "OpusHead", field, Explain.StatedOutputGain) with { IsApplied = true }]
+            : [];
 
         private void CheckPackets()
         {

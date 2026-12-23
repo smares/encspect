@@ -463,7 +463,7 @@ internal sealed partial class UnitSyntax
 
         if (Flag("HasDialogueNormalization", Explain.DialNormPresent, Topics.DialogueNormalization))
         {
-            Num("Dialogue Normalization", 5, Explain.DialNorm, v => NodeValue.Integer(-v, "dB"), Topics.DialogueNormalization);
+            asset.DialogNormalization = -Num("Dialogue Normalization", 5, Explain.DialNorm, v => NodeValue.Integer(-v, "dB"), Topics.DialogueNormalization);
         }
 
         if (drc && embeddedStereo)

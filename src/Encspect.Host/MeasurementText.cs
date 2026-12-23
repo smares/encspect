@@ -11,6 +11,9 @@ namespace Encspect.Host;
 public enum MeasurementFigure
 {
     Measured,
+
+    // A line of the stated block (StatedText), which the GUI's Figures panel lists above the measured ones.
+    Stated,
     SpectralCutoff,
     SpectralBandwidth,
     NyquistEdge,

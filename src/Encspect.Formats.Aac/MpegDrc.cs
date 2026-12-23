@@ -33,7 +33,13 @@ internal sealed record DrcInstructions(bool IsV1, int SetId, int Location, int D
 internal sealed record LoudnessMeasurement(int Method, double Value, int System, int Reliability);
 
 // One loudnessInfo() or loudnessInfoV1() (Tables 59 and 60): the DRC set and downmix it describes, the peaks in dBFS and dBTP (null where undefined, Tables A.47 and A.48) and its measurements.
-internal sealed record LoudnessInfo(bool IsAlbum, bool IsV1, int DrcSetId, int DownmixId, double? SamplePeak, double? TruePeak, IReadOnlyList<LoudnessMeasurement> Measurements);
+internal sealed record LoudnessInfo(bool IsAlbum, bool IsV1, int DrcSetId, int DownmixId, double? SamplePeak, double? TruePeak, IReadOnlyList<LoudnessMeasurement> Measurements)
+{
+    // The measurement system and reliability of the true peak (Tables A.51 and A.52); 0 where there is none.
+    public int TruePeakSystem { get; init; }
+
+    public int TruePeakReliability { get; init; }
+}
 
 // A loudnessInfoSet(): the album entries, then the track entries, with the entries of the V1 extension (Table 61) after the others.
 internal sealed class LoudnessInfoSet(IReadOnlyList<LoudnessInfo> infos, byte[] bytes, bool isComplete = true) : IEquatable<LoudnessInfoSet>

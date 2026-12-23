@@ -31,7 +31,9 @@ internal static class CommandLine
                                 text tree. Not with --json or --ndjson, which always have them,
                                 or --csv.
           --hide <sections>     Leave out sections of the text tree or JSON, comma-separated:
-                                tags, frames, side-info, statistics, measurements. Not with --csv.
+                                tags, frames, side-info, statistics, measurements, stated (what
+                                the file states about its gain and loudness). With --csv only
+                                stated, which leaves the stated columns empty.
           --explain             Say what each node is: its description, and the topic that
                                 --learn explains, under each node of the text tree, or as
                                 "description" and "topic" in JSON. Not with --csv.
@@ -315,9 +317,9 @@ internal static class CommandLine
             return Fail(stderr, chosenOutput == Output.Csv ? "--offsets is for the text tree; CSV has no offsets." : "--offsets is for the text tree; JSON always has offsets.");
         }
 
-        if (hidden != ReportSections.None && chosenOutput == Output.Csv)
+        if ((hidden & ~ReportSections.Stated) != ReportSections.None && chosenOutput == Output.Csv)
         {
-            return Fail(stderr, "--hide does not apply to --csv, which writes one summary row per file.");
+            return Fail(stderr, "--hide does not apply to --csv, which writes one summary row per file; only --hide stated does, which leaves its stated columns empty.");
         }
 
         if (explain && chosenOutput == Output.Csv)
@@ -353,7 +355,7 @@ internal static class CommandLine
                 case Output.Csv:
                     using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1 << 16, leaveOpen: true))
                     {
-                        ReportCsvWriter.Write(Reports(), writer, verify || measure);
+                        ReportCsvWriter.Write(Reports(), writer, verify || measure, filter);
                     }
 
                     break;

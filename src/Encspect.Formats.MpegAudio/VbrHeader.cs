@@ -759,6 +759,45 @@ internal sealed class VbrHeader
             new(name, frameOffset + p + offset, length, value) { Description = description, Topic = topic };
     }
 
+    // What the LAME tag states about gain and peak (docs/design/stated-gain.md), with Source nodes equal to the fields the tree builds. A peak of 0, a gain with the name code
+    // "Not set" and a reserved name or originator code give no entry.
+    public void AddStatedLevels(long frameOffset, StatedLevelList levels)
+    {
+        if (!HasLameTag)
+        {
+            return;
+        }
+
+        int p = LameOffset;
+        uint peak = UInt32At(p + 11);
+        if (peak != 0)
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(peak / (double)(1 << 23)), "dBFS", null, null, "Peak", "LAME tag",
+                Source("Peak", 11, 4), Explain.StatedPeak));
+        }
+
+        AddGain("Radio Replay Gain", 15, StatedScope.Track, Explain.StatedTrackGain);
+        AddGain("Audiophile Replay Gain", 17, StatedScope.Album, Explain.StatedAlbumGain);
+
+        void AddGain(string name, int offset, StatedScope scope, string description)
+        {
+            int value = UInt16At(p + offset);
+            int gainName = value >> 13;
+            if (gainName == 0 || gainName >= GainNames.Length || ((value >> 10) & 7) >= GainOriginators.Length)
+            {
+                return;
+            }
+
+            int adjustment = value & 0x1FF;
+            int hundredths = ((value & 0x200) != 0 ? -adjustment : adjustment) * 10;
+            bool isOldReference = ((value >> 10) & 7) == 3 && HasOldGainReference;
+            levels.Add(StatedLevel.Single(StatedQuantity.Gain, hundredths, "dB", new LevelReference(isOldReference ? 8300 : 8900, "dB SPL"), scope, name, "LAME tag",
+                Source(name, offset, 2), description));
+        }
+
+        Node Source(string name, int offset, int length) => new(name, frameOffset + p + offset, length) { Description = Explain.LameTag };
+    }
+
     // The settings LAME 3.90 to 3.92 write for their presets while the tag's preset field is 0. Each row
     // comes from a committed encode of the "music" signal of make_external_mpeg_fixtures.py at 44.1 kHz
     // stereo (the fixtures named per row); a preset no encode backs has no row. The Windows build of 3.91

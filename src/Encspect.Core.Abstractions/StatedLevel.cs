@@ -1,0 +1,99 @@
+namespace Encspect.Core;
+
+// What a file states about its gain or loudness (docs/design/stated-gain.md). A claim of the file, never a result: the values stand beside the measured figures, no difference
+// between them is drawn, and no decoder applies them (IsApplied marks Opus's output gain, which the decoder does). Levels that change with the signal (dynrng, compr, RANGE,
+// uniDrcGain) are series, never entries.
+public sealed record StatedLevel(
+    StatedQuantity Quantity,
+    int Lowest,
+    int Highest,
+    string Unit,
+    LevelReference? Reference,
+    StatedScope? Scope,
+    string Field,
+    string Carrier,
+    Node Source,
+    string Description)
+{
+    // The most entries one tag and one stream hold, in file order; the tree still holds every value.
+    public const int MaxPerTag = 64;
+
+    public const int MaxPerStream = 256;
+
+    // The decoder applies it: Opus's output gain.
+    public bool IsApplied { get; init; }
+
+    // Stated for the file, not for this stream: a tag around the file or a container's file-level metadata.
+    public bool IsFileLevel { get; init; }
+
+    // What MPEG-D and MP4's ludt state beside a value; null for every other carrier.
+    public LoudnessContext? Context { get; init; }
+
+    // The child indexes of Source in the report's tree, which the host resolves as it does a finding's; null until then.
+    public IReadOnlyList<int>? Path { get; init; }
+
+    // One value, which Lowest and Highest both hold.
+    public static StatedLevel Single(StatedQuantity quantity, int value, string unit, LevelReference? reference, StatedScope? scope, string field, string carrier, Node source, string description) =>
+        new(quantity, value, value, unit, reference, scope, field, carrier, source, description);
+
+    // Hundredths of the unit, rounded to the nearest with halves up.
+    public static int Hundredths(double value) => (int)Math.Floor((value * 100) + 0.5);
+
+    // An amplitude as a fraction of full scale, in hundredths of a dB relative to full scale; a peak of 0 has no level and gives no entry.
+    public static int AmplitudeHundredths(double fraction) => (int)Math.Floor((2000 * DetMath.Log10(fraction)) + 0.5);
+}
+
+public enum StatedQuantity
+{
+    Gain,
+    IntegratedLoudness,
+    AnchorLoudness,
+    SpeechGatedLoudness,
+    LoudnessRange,
+    MaximumLoudnessRange,
+    MaximumMomentaryLoudness,
+    MaximumShortTermLoudness,
+    DialogueLevel,
+    ProgramReferenceLevel,
+    SamplePeak,
+    TruePeak,
+
+    // The format does not say whether it is a sample peak or a true peak.
+    Peak,
+}
+
+public enum StatedScope
+{
+    Track,
+    Album,
+}
+
+// The level a gain aims at, in hundredths of its unit: -2300 LUFS, 8900 dB SPL.
+public sealed record LevelReference(int Level, string Unit);
+
+// What MPEG-D's loudnessInfo() and ludt state beside a value: the DRC set and downmix it describes, the EQ set (ludt only) and, per measurement, its system and reliability in the words
+// of the tree's nodes.
+public sealed record LoudnessContext(int DrcSetId, int DownmixId, int? EqSetId = null, string? MeasurementSystem = null, string? Reliability = null);
+
+// The entries a parser gathers for one stream: the first MaxPerStream in the order added, and a count of the rest.
+public sealed class StatedLevelList
+{
+    private readonly List<StatedLevel> _items = [];
+
+    public IReadOnlyList<StatedLevel> Items => _items;
+
+    public int Omitted { get; private set; }
+
+    public void Add(StatedLevel level)
+    {
+        ArgumentNullException.ThrowIfNull(level);
+        if (_items.Count < StatedLevel.MaxPerStream)
+        {
+            _items.Add(level);
+        }
+        else
+        {
+            Omitted++;
+        }
+    }
+}

@@ -1122,6 +1122,8 @@ public sealed class RawAacParser : IFormatParser
             WriterConfidence = writerConfidence,
             Series = series,
             CategorySeries = categories,
+            StatedLevels = nodes.Stated.Items,
+            StatedLevelsOmitted = nodes.Stated.Omitted,
             Verification = found.Feed?.Finish(BlockLog.StoredChecksums(found.Tally, crcsStored == 0 ? null : new ChecksumTally
             {
                 Name = FrameCrc,
