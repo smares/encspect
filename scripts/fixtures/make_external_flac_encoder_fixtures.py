@@ -81,7 +81,7 @@ def describe(spec):
 
 
 LEVELS = ("levels", 44100, 2, 24576)
-# Level 10 codes blocks of 16,384 samples: three of them, the fewest a compression level is guessed from.
+# Twice the length for level 10, whose blocks may be 16,384 samples; on this signal it cuts them into 34 frames of at most 4,096.
 LEVELS_LONG = ("levels", 44100, 2, 49152)
 
 # name (without "external-"): (encoder, input, arguments before the files, description).
@@ -98,11 +98,11 @@ FIXTURES = {
                    "Flake 0.11 with variable block size method 1: the format before July 2007, headers that say fixed block sizes and count samples, STREAMINFO's smallest block size 0."),
     "flake-vbr2": ("flake-0.11", ("transitions", 24576), ["-5", "-v", "2"], "Flake 0.11 with variable block size method 2, the same old format."),
     "flacgpu-level-8-stereo": ("flacgpu-0.2.1", ("levels", 44100, 2, 24576), ["-8"], "FlacGPU 0.2.1 at level 8, its CPU path: the vendor string \"FlacGPU 0.2.1\"."),
-    "flaccl-level-8-stereo": ("flaccl-1.0.0", ("levels", 44100, 2, 24576), ["-8"], "FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string \"FLACCL\", no frame sizes in STREAMINFO."),
+    "flaccl-level-8-stereo": ("flaccl-1.0.0", ("levels", 44100, 2, 24576), ["-8"], "FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string \"FLACCL\", a smallest frame size of 0 (unknown) in STREAMINFO."),
     "flaccl-wasted-bits": ("flaccl-1.0.0", ("music", 44100, 2, 16384, 3), ["-8"],
                            "FLACCL 1.0.0 at level 8 on a signal whose three low bits are 0: the file's CRCs hold, but the decoded audio leaves the 16-bit range and does not match the MD5 (flac 1.5.0 refuses it)."),
     "flaccid-preset-9": ("flaccid", ("transitions", 24576), ["--preset", "9"],
-                         "flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder."),
+                         "flaccid at preset 9 (commit 777a62f): variable block sizes, STREAMINFO alone, so nothing names the encoder. The analyzer treats it as any file of variable block sizes; it is here as the encoder's sample."),
     "flacout-default": ("flacout", ("transitions", 24576), [],
                         "flacout (2014) with its defaults: STREAMINFO alone with the block sizes 16 to 65,535 and no frame sizes, variable block sizes; nothing names the encoder."),
     "cuetools-flake-vbr": ("cuetools-2.1.6", ("even-span",), ["-5", "--vbr", "4"],
@@ -154,11 +154,6 @@ def manifest(path, encoder, description):
     # flac refuses the samples that leave the bit depth, and an MD5 mismatch fails its test.
     broken = result["verification"]["verify"]["isVerified"] is False
     result["crosscheck"] = {"flac_test": not broken}
-    # FLACCL's broken frames: the predictor runs far out of range, where the model's exact sums and a decoder's 32-bit sums (libFLAC's rule, and the
-    # analyzer's: docs/formats/flac.md, "Samples outside the bit depth") give different samples, so no PCM is expected of this file.
-    if path.stem.endswith("flaccl-wasted-bits"):
-        del result["decoded_pcm_md5"]
-        result["pcm_depends_on_arithmetic"] = True
     # The frames of these files are checked against the manifest; the golden report need not repeat them.
     result["golden_hides"] = ["frames"]
     return result

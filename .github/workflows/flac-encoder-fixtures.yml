@@ -1,0 +1,66 @@
+name: FLAC encoder fixtures
+
+# Writes the fixtures of the FLAC encoders other than libFLAC and FFmpeg's (scripts/fixtures/make_external_flac_encoder_fixtures.py; the encoders are built or
+# unpacked by flac_encoders_tool.py from files pinned by SHA-256 and run as black boxes) and uploads them. With `survey`, it also repeats the runs behind what
+# docs/formats/flac.md, "Other encoders", says of every level or preset (survey_flac_encoders.py). Run by hand (Actions, "FLAC encoder fixtures", Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      survey:
+        description: Also encode the signals at every level or preset
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: encode on ubuntu-26.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the build tools and the OpenCL CPU device
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake flac ffmpeg libogg-dev libssl-dev libmbedtls-dev pocl-opencl-icd ocl-icd-libopencl1
+          dpkg -l flac ffmpeg pocl-opencl-icd ocl-icd-libopencl1
+
+      - name: Write the fixtures
+        run: python3 scripts/fixtures/make_external_flac_encoder_fixtures.py
+
+      - name: Survey the levels and presets
+        if: inputs.survey
+        run: python3 scripts/fixtures/survey_flac_encoders.py survey
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flac-encoder-fixtures-linux
+          path: |
+            tests/fixtures/flac/external-*
+            survey/record.txt
+          retention-days: 30
+
+  windows:
+    name: encode on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Write the fixtures
+        run: python scripts/fixtures/make_external_flac_encoder_fixtures.py
+
+      - name: Survey the settings
+        if: inputs.survey
+        run: python scripts/fixtures/survey_flac_encoders.py survey
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flac-encoder-fixtures-windows
+          path: |
+            tests/fixtures/flac/external-*
+            survey/record.txt
+          retention-days: 30
