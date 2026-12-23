@@ -301,7 +301,7 @@ public class WmaProDecoderTests
     [Theory]
     [InlineData(2, 3_000)]
     [InlineData(1, 17)]
-    [InlineData(9, -1)]
+    [InlineData(5, -2)]
     public void ALayerOutOfRangeIsRefused(int place, int value)
     {
         ProParameters parameters = Stereo();
