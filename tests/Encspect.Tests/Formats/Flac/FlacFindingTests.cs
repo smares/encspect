@@ -198,6 +198,35 @@ public class FlacFindingTests
         Assert.Contains("4,096 samples are missing", gap.Message.Replace("4096", "4,096", StringComparison.Ordinal));
     }
 
+    // A fixed Ogg FLAC stream whose STREAMINFO block sizes differ, joined at frame 5: the pages are judged once the numbers are known to count frames.
+    [Fact]
+    public void PagesAreJudgedOnceTheNumberingIsSettled()
+    {
+        byte[] file = UnequalSizesOgg([.. Enumerable.Range(5, 3).Select(i => FlacBuilder.ConstantFrame(i, 4096, 44100, 2, 16))], granuleOffset: 5 * 4096);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "flac.ogg-granule-mismatch" or "flac.sample-number-discontinuity");
+    }
+
+    // Old variable block sizes, where the second page's granule position counts 4,096 samples for a frame of 2,048, before two pairs have settled the numbering.
+    [Fact]
+    public void APageThatDiffersWhileTheNumberingIsOpenIsReported()
+    {
+        byte[] file = UnequalSizesOgg([.. new (long Number, int Size)[] { (0, 4096), (4096, 2048), (6144, 4096) }.Select(f => FlacBuilder.ConstantFrame(f.Number, f.Size, 44100, 2, 16))]);
+        Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.ogg-granule-mismatch");
+        Assert.StartsWith("A page's granule position is 8192, but the frames up to its last packet hold 6144 samples", finding.Message);
+    }
+
+    // Ogg FLAC whose STREAMINFO gives 16 and 4,096 as the smallest and largest block size.
+    private static byte[] UnequalSizesOgg(byte[][] frames, long granuleOffset = 0)
+    {
+        byte[] info = FlacBuilder.StreamInfo(4096, 44100, 2, 16, 0);
+        info[0] = 0;
+        info[1] = 16;
+        byte[] first = [0x7F, .. "FLAC"u8, 1, 0, 0, 0, .. "fLaC"u8, .. FlacBuilder.Block(0, info, isLast: true)];
+        return OggFlac(first: first, frames: frames, granuleOffset: granuleOffset);
+    }
+
     [Fact]
     public void ACodecHandedOnePayloadIsNotAnalyzed()
     {

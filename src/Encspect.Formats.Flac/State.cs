@@ -317,6 +317,11 @@ internal sealed class State
         _isPlaced = false;
         for (int i = 0; i < records.Entries.Count; i++)
         {
+            if (i % 4096 == 4095)
+            {
+                Context.CancellationToken.ThrowIfCancellationRequested();
+            }
+
             Entry e = records.Entries[i];
             if (e.Kind != EntryKind.Frame)
             {
@@ -377,6 +382,12 @@ internal sealed class State
         NextSample = first + blockSize;
         return followsGap;
     }
+
+    // Whether what the numbers of headers that say fixed block sizes count is still to be settled.
+    public bool IsNumberingOpen => _isUndecided;
+
+    // The block size that a frame number counts in.
+    public int FixedBlockSize => _fixedBlockSize;
 
     // Adds a frame, in stream order. failsContainerChecksum: the container's check over the frame's packet failed (MappedBytes.FailsChecksum), which keeps the frame out of the measurements like its own CRC-16 does and is no tally of the stream's. bytes are the frame's bytes to its end, as far as it has one; for a cut frame, as far as the data goes.
     public void AddFrame(MappedBytes bytes, in FrameHeader header, in FrameWalk walk, ReadOnlySpan<SubframeFacts> facts, EntryStatus status, PartitionLog[]? logs, bool followsLoss = false, bool failsContainerChecksum = false)
