@@ -60,6 +60,8 @@ def band_edges(rate):
 
 # The files that code noise substitution (each decoder draws its own noise, so the samples cannot match): compared by the energy of each band over windows of frames.
 NOISE = {
+    "windows-lc-adts-vbr-st44.aac": "codes noise substitution",
+    "windows-lc-m4a-vbr-st44.m4a": "codes noise substitution",
     "faac-1.31.1-adts.aac": "codes noise substitution",
     "faac-1.31.1.m4a": "codes noise substitution",
     "faac-1.40-adts.aac": "codes noise substitution",
@@ -331,6 +333,7 @@ LIBXAAC_NOTHING = {
 # in what the specification leaves to the decoder and the hand-built files exercise.
 
 DIFFERENCES = {
+    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses every one (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "

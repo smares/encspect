@@ -120,7 +120,10 @@ def to_ffmpeg_order(samples, layout):
 # bands of the spectrum (a Hann-windowed average over frames of 2,048 samples with half overlap, which keeps the strong band's leakage out of the weak ones), at most BAND_DB apart; a band
 # more than QUIET_DB below the channel's total is left out. Measured with FFmpeg 6.1.1: 1.24 dB for FAAC 2.2's file and 0.41 dB for 2.1's (libxaac's test decoder, the outlier, differs from both FFmpeg and
 # the analyzer by about 8.5 dB on the 2.2 file).
-NOISE_BANDS = ["faac-2.1-he-51-adts.aac", "faac-2.2-he-51-adts.aac"]
+NOISE_BANDS = ["faac-2.1-he-51-adts.aac", "faac-2.2-he-51-adts.aac", "windows-he-m4a-cbr-st44.m4a", "windows-he-m4a-vbr-st44.m4a", "windows-he-m4a-cbr-six44.m4a",
+               "windows-hev2-m4a-vbr-st44.m4a"]
+# Files FFmpeg reads with -strict 1: without it FFmpeg takes channel configuration 7 for another layout than the front pairs of ISO/IEC 14496-3 Table 1.23.
+FFMPEG_STRICT = {"windows-he-m4a-cbr-eight44.m4a"}
 BAND_EDGES = [0, 500, 1000, 2000, 4000, 8000, 16000]
 BAND_DB = 3.0
 QUIET_DB = 50.0
@@ -158,7 +161,8 @@ def ffmpeg_channels(path, channels):
 
 
 def decode_ffmpeg(ffmpeg, path, channels):
-    result = subprocess.run([ffmpeg, "-v", "error", "-i", str(path), "-ignore_editlist", "1", "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+    strict = ["-strict", "1"] if path.name in FFMPEG_STRICT else []
+    result = subprocess.run([ffmpeg, "-v", "error", *strict, "-i", str(path), "-ignore_editlist", "1", "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
     if result.returncode != 0 or not result.stdout:
         return None
     return np.frombuffer(result.stdout, dtype="<f4").reshape(-1, channels)
@@ -377,6 +381,7 @@ def report_third_opinion(args, path, samples, reference):
 # The files the comparison with FFmpeg leaves out because one side gives no usable PCM, each with the reason. A listed file that is compared, and an unlisted file that is left out for this
 # reason, fails the run. (A file whose stream the analyzer does not read as HE-AAC is no HE-AAC fixture: it is counted at the end, not listed.)
 NOT_COMPARED = {
+    "windows-he-adts-sinkwriter-st44.aac": "the analyzer decodes no stream of it: the headers state the output rate, so the blocks are read with the wrong tables (aac.header-rate-not-core)",
     "adif-header-truncated.aac": "the analyzer decodes no stream of it: the ADIF header ends inside a field",
     "adif-header-no-channels.aac": "the analyzer decodes no stream of it: the ADIF header names no channels",
     "adif-header-reserved-rate.aac": "the analyzer decodes no stream of it: the ADIF header has a reserved sampling frequency index",
