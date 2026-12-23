@@ -261,7 +261,8 @@ def run_ratios(a, b, runs, shift):
         start += max(trim, START_UP_RUN if offset == 0 else 0)
         start = max(start, -stream_shift)
         stop -= trim
-        out.append(None if stop - start < 1024 else window_ratio(a, b, stream_shift, start, stop))
+        # A run after a loss can be a frame less SBR's delayed output, 1,086 samples.
+        out.append(None if stop - start < 768 else window_ratio(a, b, stream_shift, start, stop))
         offset += length
     return out
 
