@@ -2474,14 +2474,14 @@
               "length": 142,
               "children": [
                 {
-                  "name": "REPLAYGAIN_TRACK_GAIN",
-                  "value": "-3.20 dB",
+                  "name": "REPLAYGAIN_ALBUM_PEAK",
+                  "value": "0",
                   "offset": 1896,
-                  "length": 38,
+                  "length": 31,
                   "children": [
                     {
                       "name": "Size",
-                      "value": 8,
+                      "value": 1,
                       "offset": 1896,
                       "length": 4
                     },
@@ -2507,46 +2507,46 @@
                     },
                     {
                       "name": "Key",
-                      "value": "REPLAYGAIN_TRACK_GAIN",
+                      "value": "REPLAYGAIN_ALBUM_PEAK",
                       "offset": 1904,
                       "length": 21
                     },
                     {
                       "name": "Value",
-                      "value": "-3.20 dB",
+                      "value": "0",
                       "offset": 1926,
-                      "length": 8
+                      "length": 1
                     }
                   ]
                 },
                 {
                   "name": "replaygain_album_gain",
                   "value": "-4.10",
-                  "offset": 1934,
+                  "offset": 1927,
                   "length": 35,
                   "children": [
                     {
                       "name": "Size",
                       "value": 5,
-                      "offset": 1934,
+                      "offset": 1927,
                       "length": 4
                     },
                     {
                       "name": "Flags",
                       "value": 0,
-                      "offset": 1938,
+                      "offset": 1931,
                       "length": 4,
                       "children": [
                         {
                           "name": "IsReadOnly",
                           "value": false,
-                          "offset": 1938,
+                          "offset": 1931,
                           "length": 4
                         },
                         {
                           "name": "Item Type",
                           "value": "Text",
-                          "offset": 1938,
+                          "offset": 1931,
                           "length": 4
                         }
                       ]
@@ -2554,45 +2554,91 @@
                     {
                       "name": "Key",
                       "value": "replaygain_album_gain",
-                      "offset": 1942,
+                      "offset": 1935,
                       "length": 21
                     },
                     {
                       "name": "Value",
                       "value": "-4.10",
-                      "offset": 1964,
+                      "offset": 1957,
                       "length": 5
+                    }
+                  ]
+                },
+                {
+                  "name": "REPLAYGAIN_TRACK_GAIN",
+                  "value": "-3.20 dB",
+                  "offset": 1962,
+                  "length": 38,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 8,
+                      "offset": 1962,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 1966,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "IsReadOnly",
+                          "value": false,
+                          "offset": 1966,
+                          "length": 4
+                        },
+                        {
+                          "name": "Item Type",
+                          "value": "Text",
+                          "offset": 1966,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Key",
+                      "value": "REPLAYGAIN_TRACK_GAIN",
+                      "offset": 1970,
+                      "length": 21
+                    },
+                    {
+                      "name": "Value",
+                      "value": "-3.20 dB",
+                      "offset": 1992,
+                      "length": 8
                     }
                   ]
                 },
                 {
                   "name": "REPLAYGAIN_TRACK_PEAK",
                   "value": "1.000000",
-                  "offset": 1969,
+                  "offset": 2000,
                   "length": 38,
                   "children": [
                     {
                       "name": "Size",
                       "value": 8,
-                      "offset": 1969,
+                      "offset": 2000,
                       "length": 4
                     },
                     {
                       "name": "Flags",
                       "value": 0,
-                      "offset": 1973,
+                      "offset": 2004,
                       "length": 4,
                       "children": [
                         {
                           "name": "IsReadOnly",
                           "value": false,
-                          "offset": 1973,
+                          "offset": 2004,
                           "length": 4
                         },
                         {
                           "name": "Item Type",
                           "value": "Text",
-                          "offset": 1973,
+                          "offset": 2004,
                           "length": 4
                         }
                       ]
@@ -2600,60 +2646,14 @@
                     {
                       "name": "Key",
                       "value": "REPLAYGAIN_TRACK_PEAK",
-                      "offset": 1977,
+                      "offset": 2008,
                       "length": 21
                     },
                     {
                       "name": "Value",
                       "value": "1.000000",
-                      "offset": 1999,
+                      "offset": 2030,
                       "length": 8
-                    }
-                  ]
-                },
-                {
-                  "name": "REPLAYGAIN_ALBUM_PEAK",
-                  "value": "0",
-                  "offset": 2007,
-                  "length": 31,
-                  "children": [
-                    {
-                      "name": "Size",
-                      "value": 1,
-                      "offset": 2007,
-                      "length": 4
-                    },
-                    {
-                      "name": "Flags",
-                      "value": 0,
-                      "offset": 2011,
-                      "length": 4,
-                      "children": [
-                        {
-                          "name": "IsReadOnly",
-                          "value": false,
-                          "offset": 2011,
-                          "length": 4
-                        },
-                        {
-                          "name": "Item Type",
-                          "value": "Text",
-                          "offset": 2011,
-                          "length": 4
-                        }
-                      ]
-                    },
-                    {
-                      "name": "Key",
-                      "value": "REPLAYGAIN_ALBUM_PEAK",
-                      "offset": 2015,
-                      "length": 21
-                    },
-                    {
-                      "name": "Value",
-                      "value": "0",
-                      "offset": 2037,
-                      "length": 1
                     }
                   ]
                 }
@@ -2846,25 +2846,6 @@
           },
           {
             "quantity": "gain",
-            "scope": "track",
-            "value": -3.20,
-            "unit": "dB",
-            "reference": {
-              "value": 89.00,
-              "unit": "dB SPL"
-            },
-            "field": "REPLAYGAIN_TRACK_GAIN",
-            "carrier": "APEv2",
-            "isFileLevel": true,
-            "isApplied": false,
-            "path": [
-              2,
-              1,
-              0
-            ]
-          },
-          {
-            "quantity": "gain",
             "scope": "album",
             "value": -4.10,
             "unit": "dB",
@@ -2883,6 +2864,25 @@
             ]
           },
           {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -3.20,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "APEv2",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              2,
+              1,
+              2
+            ]
+          },
+          {
             "quantity": "peak",
             "scope": "track",
             "value": 0.00,
@@ -2895,7 +2895,7 @@
             "path": [
               2,
               1,
-              2
+              3
             ]
           }
         ],
@@ -3245,20 +3245,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "ape.items-unsorted",
-        "message": "Item \"replaygain_album_gain\" is smaller than the item before it; the APEv2 specification recommends sorting items ascending by size.",
-        "offset": 1934,
-        "length": 35,
-        "path": [
-          2,
-          1,
-          1
-        ],
-        "count": 1
-      }
-    ]
+    "findings": []
   }
 ]

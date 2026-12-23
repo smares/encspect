@@ -2694,8 +2694,8 @@ def replaygain_two_tags():
         ("REPLAYGAIN_TRACK_GAIN", "+1.5 dB"), ("replaygain_track_peak", "0.5"), ("REPLAYGAIN_ALBUM_GAIN", "-7.895 dB"), ("REPLAYGAIN_REFERENCE_LOUDNESS", "-18.00 LUFS")]]
     f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=16), "High")
     mpeg_frames(f)
-    f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_TRACK_GAIN", "-3.20 dB"), ape_item("replaygain_album_gain", "-4.10"), ape_item("REPLAYGAIN_TRACK_PEAK", "1.000000"),
-                                     ape_item("REPLAYGAIN_ALBUM_PEAK", "0")]), "High")
+    f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_ALBUM_PEAK", "0"), ape_item("replaygain_album_gain", "-4.10"), ape_item("REPLAYGAIN_TRACK_GAIN", "-3.20 dB"),
+                                     ape_item("REPLAYGAIN_TRACK_PEAK", "1.000000")]), "High")
     return f
 
 
