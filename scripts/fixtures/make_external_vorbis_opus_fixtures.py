@@ -139,6 +139,13 @@ FIXTURES = {
     # Discontinuous transmission (the last argument "dtx"): SILK frames of 20 ms in voice-like bursts with digital silence between them, where the encoder sends packets of no frame data. The
     # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md). After the ambisonics entries, whose serial numbers are their indexes.
     "external-libopus-mono-silk-dtx": ("libopus", 48000, 1, 7.5, ["voip", "16000", "20", "0", "wb", "silk", "dtx"], LIBOPUS_152, []),
+    # Changes between SILK-only and CELT-only (switch_signal). With the default bandwidth and nothing changed in mid-stream, libopus 1.5.2 and 1.6.1 (trial encodes) made no direct change
+    # between the two. opusenc (libopus 1.4) made them with the bandwidth capped at wideband (--set-ctl-int 4004=1103, OPUS_SET_MAX_BANDWIDTH) and, once, at hard CBR 14 kbit/s.
+    # The libopus 1.5.2 file changes the bitrate in mid-stream: from SILK-only through one hybrid frame to CELT-only, then directly to SILK-only.
+    "external-opusenc-wideband-silk-to-celt": ("opusenc", 48000, 1, 2.6, ["--bitrate", "17", "--vbr", "--set-ctl-int", "4004=1103", "--serial", "1"], OPUSENC, []),
+    "external-opusenc-wideband-celt-to-silk": ("opusenc", 48000, 2, 3.16, ["--bitrate", "14", "--vbr", "--set-ctl-int", "4004=1103", "--serial", "2"], OPUSENC, []),
+    "external-opusenc-hard-cbr-celt-to-silk": ("opusenc", 48000, 2, 4.0, ["--bitrate", "14", "--hard-cbr", "--serial", "3"], OPUSENC, []),
+    "external-libopus-mono-mode-switches": ("libopus", 48000, 1, 2.3, ["voip", "24000", "20", "0", "auto", "auto", "alternate:12000:32000:1"], LIBOPUS_152, []),
 }
 
 
@@ -159,6 +166,10 @@ SERIALS = {
 }
 
 DESCRIPTIONS = {
+    "external-opusenc-wideband-silk-to-celt": "opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, the last SILK-only frame carrying a redundant CELT frame (RFC 6716, section 4.5.1).",
+    "external-opusenc-wideband-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).",
+    "external-opusenc-hard-cbr-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, at 48 kHz, on 4 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only fullband and then SILK-only wideband, without a redundant frame.",
+    "external-libopus-mono-mode-switches": "libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 2.3 s of synthetic music, the bitrate changing between 12 and 32 kbit/s every second: SILK-only, one hybrid frame with a redundant CELT frame, CELT-only, and then directly SILK-only again without one, where the SILK decoder is reset (RFC 6716, section 4.5.2).",
     "external-libopus-mono-silk-dtx": "libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.",
     "external-libopus-ambisonics-o1": "libopus 1.5.2's projection encoder (mapping family 3, RFC 8486) on a first-order ambisonic scene of four channels at 48 kHz, 0.5 s, 64 kbit/s: a tremolo tone moving from the front left to the back and a click train from above.",
     "external-libopus-ambisonics-o1-stereo": "The same encoder on a first-order ambisonic scene with a non-diegetic stereo pair (six channels, 96 kbit/s): the same two sources and two other tones in the pair.",
@@ -185,6 +196,43 @@ SKIPS = {
 for _order in ("o1", "o1-stereo", "o2", "o2-stereo", "o3", "o3-stereo"):
     SKIPS[f"external-libopus-ambisonics-{_order}"] = {"opusdec": "libopusfile 0.12, which opusdec reads with, refuses channel mapping family 3 (\"Failed to open\"; opusinfo lists the header); the PCM is compared with libopus's projection decoder by crosscheck_opus_pcm.py",
                                                        "ffprobe": "FFmpeg's Opus decoder refuses channel mapping family 3 (\"Mapping type 3 is not implemented\", so ffprobe lists no stream and no packets; seen with FFmpeg 6.1.1 and the pinned 8.0.1); oggz and opusinfo read the packets and the header"}
+
+
+def switch_signal(rate, kind, seconds):
+    """The first seconds of 6 s of the project's sources in turn: "speech-music" (mono: wma_signals.py's speech for 2 s, then make_measurement_fixtures.py's synthetic music), "speech-noise"
+    (stereo: the speech in the left channel and, a third of a second later in it, in the right, with the same pink noise in both, in turn every 1.5 s) and "music" (mono)."""
+    from make_measurement_fixtures import music_notes, pink
+    import wma_signals
+    n = rate * 6
+    clamp = lambda v: max(-32768, min(32767, math.floor(v * 32768 + 0.5)))
+
+    def turns(a, b, length):
+        step = int(rate * length)
+        return [(a if (i // step) % 2 == 0 else b)[i] for i in range(n)]
+
+    if kind == "music":
+        channels = [music_notes(rate, n, -18.0, 14)]
+    elif kind == "speech-music":
+        channels = [turns(list(wma_signals.speech(rate, 6)), music_notes(rate, n, -18.0, 14), 2)]
+    else:
+        noise = pink(n, 301, -24.0, tone_db=-200.0, rate=rate)
+        channels = [turns(list(wma_signals.speech(rate, 6)), noise, 1.5), turns(list(wma_signals.speech(rate, 7))[rate // 3:][:n], noise, 1.5)]
+    count = round(rate * seconds)
+    return b"".join(struct.pack("<h", clamp(values[i])) for i in range(count) for values in channels)
+
+
+# The fixtures whose input is switch_signal's, by name.
+SWITCH_SIGNALS = {
+    "external-opusenc-wideband-silk-to-celt": "speech-music",
+    "external-opusenc-wideband-celt-to-silk": "speech-noise",
+    "external-opusenc-hard-cbr-celt-to-silk": "speech-noise",
+    "external-libopus-mono-mode-switches": "music",
+}
+
+
+def switch_signal_name(kind):
+    source = "music" if kind == "music" else "sources in turn"
+    return f"the project's synthesized {source} (switch_signal, {kind})"
 
 
 def extension(name):
@@ -331,7 +379,9 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
     arguments = [*arguments, "-s", str(SERIALS[name])] if name in SERIALS else arguments
     target = OUT / (name + extension(name))
     source = work / f"in-{rate}-{channels}-{seconds}.wav"
-    if "-harmonic" in name:
+    if name in SWITCH_SIGNALS:
+        raw = switch_signal(rate, SWITCH_SIGNALS[name], seconds)
+    elif "-harmonic" in name:
         raw = harmonic_signal(rate, seconds)
     elif "-varied-" in name or "-bandlimited-" in name:
         raw = varied_signal(rate, seconds, "varied" if "-varied-" in name else "bandlimited")
@@ -361,13 +411,18 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
     elif tool == "libopus":
         serial = 0x4F505300 + list(FIXTURES).index(name)
         subprocess.run([str(opus_tool.build_enc(work)), str(source), str(target), str(serial), *arguments], check=True)
-        return {"tool": "opus_enc.c (opus_tool.py) with libopus 1.5.2", "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
+        result = {"tool": "opus_enc.c (opus_tool.py) with libopus 1.5.2", "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
+        if name in SWITCH_SIGNALS:
+            result["signal"] = switch_signal_name(SWITCH_SIGNALS[name])
+        return result
     elif tool == "opusenc":
         subprocess.run(["opusenc", "--quiet", *arguments, str(source), str(target)], check=True)
     else:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), *arguments, str(target)], check=True)
     result = {"tool": version(tool), "arguments": arguments, "rate": rate, "channels": channels, "seconds": seconds}
-    if "-harmonic" in name:
+    if name in SWITCH_SIGNALS:
+        result["signal"] = switch_signal_name(SWITCH_SIGNALS[name])
+    elif "-harmonic" in name:
         result["signal"] = "stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s (harmonic_signal)"
     elif "-varied-" in name or "-bandlimited-" in name:
         result["signal"] = "mono sources of the project in turn (" + ", ".join(VARIED_ORDERS["varied" if "-varied-" in name else "bandlimited"]) + "; varied_signal)"

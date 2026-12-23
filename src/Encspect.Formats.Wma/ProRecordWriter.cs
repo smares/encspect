@@ -4,7 +4,7 @@ namespace Encspect.Formats.Wma;
 // Decoding.ProFrameDecoder in the same order. The layout:
 //
 //   the first frame position to write and the first not to write (the feed's start and end cuts), then the count of subframes, then for each subframe
-//     members (bit mask over the stream's channels), size index, start (the sample of the frame it starts at)
+//     members (bit mask over the stream's channels), size index (with ExtendedHeader set where the subframe has one), start (the sample of the frame it starts at)
 //     where the stream has more than one channel: the number of channel groups, then for each
 //       its members (bit mask over the subframe's members, 0 for a group with none), its transform (0 off, 1 on with the default matrix, 2 on with a matrix sent), the bands it is on in (bit mask)
 //       and, where a matrix is sent, its n(n - 1)/2 angles and n sign bits
@@ -18,6 +18,9 @@ internal sealed class ProRecordWriter
 {
     // Set in a frame's first position to write where media objects are missing or short before the frame, which a frame that failed to read is not.
     public const int AfterMissingInput = 1 << 30;
+
+    // Set in a subframe's size index where it has an extended header, whose bits are not decoded.
+    public const int ExtendedHeader = 1 << 8;
 
     public const int OnDefault = 1;
     public const int OnMatrix = 2;

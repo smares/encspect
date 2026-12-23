@@ -18,12 +18,15 @@ internal static class ChunkFixtureChecks
     public static TheoryData<string> Names(string directory)
     {
         var data = new TheoryData<string>();
-        string path = Path.Combine(Fixtures.FixtureDirectory, directory);
-        foreach (string manifest in Directory.EnumerateFiles(path, "*.expected.json").Order(StringComparer.Ordinal))
+        foreach (string folder in new[] { directory, $"{directory}/hydrogenaudio" })
         {
-            string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
-            string file = Directory.EnumerateFiles(path, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(p) == stem);
-            data.Add($"{directory}/{Path.GetFileName(file)}");
+            string path = Path.Combine(Fixtures.FixtureDirectory, folder);
+            foreach (string manifest in Directory.EnumerateFiles(path, "*.expected.json").Order(StringComparer.Ordinal))
+            {
+                string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
+                string file = Directory.EnumerateFiles(path, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(p) == stem);
+                data.Add($"{folder}/{Path.GetFileName(file)}");
+            }
         }
 
         return data;

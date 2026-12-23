@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 182.
-- With a manifest: 182, of which without a description: 151.
+- Fixtures: 186.
+- With a manifest: 186, of which without a description: 151.
 - Without a manifest: 0.
 
-Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`sample-kit`](sample-kit/README.md).
+Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (81)
+## Written by an encoder (85)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -88,6 +88,9 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-ambisonics-o3-stereo.opus`](external-libopus-ambisonics-o3-stereo.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).
   - Alongside: [manifest](external-libopus-ambisonics-o3-stereo.expected.json), [report](external-libopus-ambisonics-o3-stereo.report.json), [decode golden](external-libopus-ambisonics-o3-stereo.decode.json).
+- [`external-libopus-mono-mode-switches.opus`](external-libopus-mono-mode-switches.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, CBR, complexity 10, mono at 48 kHz on 2.3 s of synthetic music, the bitrate changing between 12 and 32 kbit/s every second: SILK-only, one hybrid frame with a redundant CELT frame, CELT-only, and then directly SILK-only again without one, where the SILK decoder is reset (RFC 6716, section 4.5.2).
+  - Alongside: [manifest](external-libopus-mono-mode-switches.expected.json), [report](external-libopus-mono-mode-switches.report.json), [decode golden](external-libopus-mono-mode-switches.decode.json).
 - [`external-libopus-mono-silk-60ms-fec.opus`](external-libopus-mono-silk-60ms-fec.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-mono-silk-60ms-fec.expected.json), [report](external-libopus-mono-silk-60ms-fec.report.json), [decode golden](external-libopus-mono-silk-60ms-fec.decode.json).
@@ -205,6 +208,9 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-hard-cbr.opus`](external-opusenc-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-hard-cbr.expected.json), [report](external-opusenc-hard-cbr.report.json), [decode golden](external-opusenc-hard-cbr.decode.json), [measurements](external-opusenc-hard-cbr.measure.json).
+- [`external-opusenc-hard-cbr-celt-to-silk.opus`](external-opusenc-hard-cbr-celt-to-silk.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, at 48 kHz, on 4 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only fullband and then SILK-only wideband, without a redundant frame.
+  - Alongside: [manifest](external-opusenc-hard-cbr-celt-to-silk.expected.json), [report](external-opusenc-hard-cbr-celt-to-silk.report.json), [decode golden](external-opusenc-hard-cbr-celt-to-silk.decode.json).
 - [`external-opusenc-music-5ms.opus`](external-opusenc-music-5ms.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-music-5ms.expected.json), [report](external-opusenc-music-5ms.report.json), [decode golden](external-opusenc-music-5ms.decode.json), [measurements](external-opusenc-music-5ms.measure.json).
@@ -214,6 +220,12 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-varied-24-4-hard-cbr.opus`](external-opusenc-varied-24-4-hard-cbr.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - opusenc 0.2 (libopus 1.4) at 24.4 kbit/s in hard CBR, mono at 48 kHz, on 14 s of the project's synthesized speech, band-limited and fullband music, pink noise and a tone (varied_signal): hybrid for the first 84 frames (the speech, to 1.68 s), then CELT-only for 617, all fullband; one mode change, with one frame that carries a redundant CELT frame, and no SILK-only frames or bandwidth change.
   - Alongside: [manifest](external-opusenc-varied-24-4-hard-cbr.expected.json), [report](external-opusenc-varied-24-4-hard-cbr.report.json), [decode golden](external-opusenc-varied-24-4-hard-cbr.decode.json).
+- [`external-opusenc-wideband-celt-to-silk.opus`](external-opusenc-wideband-celt-to-silk.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).
+  - Alongside: [manifest](external-opusenc-wideband-celt-to-silk.expected.json), [report](external-opusenc-wideband-celt-to-silk.report.json), [decode golden](external-opusenc-wideband-celt-to-silk.decode.json).
+- [`external-opusenc-wideband-silk-to-celt.opus`](external-opusenc-wideband-silk-to-celt.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, the last SILK-only frame carrying a redundant CELT frame (RFC 6716, section 4.5.1).
+  - Alongside: [manifest](external-opusenc-wideband-silk-to-celt.expected.json), [report](external-opusenc-wideband-silk-to-celt.report.json), [decode golden](external-opusenc-wideband-silk-to-celt.decode.json).
 - [`external-speexenc-nb.spx`](external-speexenc-nb.spx): Ogg Speex; encoder: speexenc 1.2.1.
   - No description yet.
   - Alongside: [manifest](external-speexenc-nb.expected.json), [report](external-speexenc-nb.report.json), [decode golden](external-speexenc-nb.decode.json), [measurements](external-speexenc-nb.measure.json).

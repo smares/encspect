@@ -418,9 +418,11 @@ def check_opus(name, manifest, problems, skips):
         statistics = opus["statistics"]
         if statistics.get("Start Offset", "0 samples") == "0 samples":
             samples = info["samples"]
-            # opusinfo truncates the length to whole milliseconds (24,000 - 6 samples print as 0.499 s).
-            ms = samples * 1000 // 48000
-            wanted.append(f"Playback length: {ms // 60000}m:{ms % 60000 / 1000:06.3f}s")
+            # opusinfo truncates the length to whole milliseconds (24,000 - 6 samples print as 0.499 s) after taking the whole seconds off in
+            # floating point, so an exact length can print a millisecond short (110,400 samples, 2.3 s, print as 2.299 s).
+            whole = samples // 48000
+            ms = int((samples / 48000 - whole) * 1000)
+            wanted.append(f"Playback length: {whole // 60}m:{whole % 60:02d}.{ms:03d}s")
         for line in wanted:
             if line not in text:
                 problems.append(f"opusinfo does not print {line!r}")
