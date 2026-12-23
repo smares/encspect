@@ -174,6 +174,8 @@ internal static partial class Explain
     public const string UsacConfigExtension = "The configuration extensions: data about the stream that is not part of its coding, such as loudness information (ISO/IEC 23003-3 5.2).";
     public const string ConfigExtensionCount = "numConfigExtensions: how many configuration extensions follow (ISO/IEC 23003-3 5.2).";
     public const string ConfigExtensionType = "usacConfigExtType: 0 fill, 2 loudness information, 7 a stream ID (ISO/IEC 23003-3 5.2).";
+    public const string StreamId = "streamIdentifier: a 16-bit number that uniquely identifies this configuration within a set of associated streams meant for seamless switching between them (ISO/IEC 23003-3 6.1.15.1). Unrelated files can state the same one.";
+    public const string StatStreamId = "The stream identifier the configuration states in its stream ID extension: it tells the configurations of associated streams, meant for seamless switching, apart (ISO/IEC 23003-3 6.1.15). It is not unique across unrelated files.";
     public const string ConfigExtensionLength = "usacConfigExtLength: the extension's length in bytes (ISO/IEC 23003-3 5.2).";
 
     public const string PceTag = "element_instance_tag: the number of this program config element (ISO/IEC 14496-3 4.4.1.1).";

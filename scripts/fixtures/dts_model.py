@@ -246,6 +246,35 @@ def to_form(frame, form):
 
 
 
+def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False, short=None):
+    """The core's Rev2 auxiliary data chunk (5.8.3, Table 5-33), padded to a whole number of 4 bytes so that it stays DWORD aligned at the end of a frame:
+    drc the 8-bit codes, one per 256 samples (version 1), dialnorm the 5-bit value, es the ES downmix scale index."""
+    broadcast = drc is not None or dialnorm is not None
+    # The first 7 bits are the size, written once it is known.
+    bits = Bits().put(0, 7).put(1 if es is not None else 0, 1)
+    if es is not None:
+        bits.put(es, 8)
+    if broadcast:
+        bits.put(1, 1).put(1 if drc is not None else 0, 1).put(1 if dialnorm is not None else 0, 1)
+        if drc is not None:
+            bits.put(version, 4)
+    bits.align()
+    for code in drc or ():
+        bits.put(code, 8)
+    if dialnorm is not None:
+        bits.put(dialnorm, 5)
+    body = bytearray(bits.align().bytes())
+    if broadcast and len(body) + 2 <= 4:
+        body += bytes(3)
+    if short is not None:
+        body = body[:short - 2]
+    size = len(body) + 2
+    body[0] = (body[0] & 1) | ((size - 1) << 1)
+    crc = crc16(body) ^ (0x55 if bad_crc else 0)
+    chunk = bytes.fromhex("7004c070") + bytes(body) + crc.to_bytes(2, "big")
+    return chunk + bytes(-len(chunk) % 4)
+
+
 # --- core extensions ---------------------------------------------------------------------------
 
 def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0):
@@ -503,7 +532,13 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
     if a.get("one_to_one", True) and mix_enabled:
         bits.put(0, 1)  # bOnetoOneMixingFlag
     bits.put(0, 1)  # bDecodeAssetInSecondaryDecoder
-    bits.put(0, 1)  # bDRCMetadataRev2Present
+    # "rev2": (DRCversion_Rev2, one code for each 256 reference clock cycles of the frame) (7.5.3.4).
+    bits.put(1 if "rev2" in a else 0, 1)
+    if "rev2" in a:
+        version, codes = a["rev2"]
+        bits.put(version, 4)
+        for code in codes:
+            bits.put(code, 8)
     bits.put(0, a.get("descriptor_pad", 0) * 8)
     bits.align()
     # The size: the whole descriptor in bytes, less one.
@@ -811,7 +846,7 @@ def component_bytes(name, size, sync_ok=True, **options):
 
 
 def exss(assets, index=0, wide=False, static=True, ref_clock=2, duration_code=0, presentations=1, mix=False, bc_core=False, size=None,
-         bad_crc=False, user_bits=0, timestamp=None, header_pad=None):
+         bad_crc=False, user_bits=0, timestamp=None, header_pad=None, active=1):
     """An extension substream (7.5.2): header, asset descriptors, then each asset's components with their sync words at the offsets
     the descriptors' sizes give. An asset is a dict: "components" (names of Table 7-15), "sizes", the static fields and the options of
     asset_descriptor. duration_code is the 3-bit field: the frame lasts 512 * (code + 1) reference clock cycles."""
@@ -850,9 +885,9 @@ def exss(assets, index=0, wide=False, static=True, ref_clock=2, duration_code=0,
         head.put(len(assets) - 1, 3)
         for _ in range(presentations):
             head.put((1 << (index + 1)) - 1, index + 1)
-        for _ in range(presentations):
+        for _presentation in range(presentations):
             for _ in range(index + 1):
-                head.put(1, 8)
+                head.put(active[_presentation] if isinstance(active, (list, tuple)) else active, 8)  # nuActiveAssetMask, a bit per asset index
         head.put(1 if mix else 0, 1)
         if mix:
             head.put(0, 2)  # nuMixMetadataAdjLevel

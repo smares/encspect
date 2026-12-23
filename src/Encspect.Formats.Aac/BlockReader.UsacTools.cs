@@ -894,11 +894,17 @@ internal sealed partial class BlockReader
             return;
         }
 
-        bool differs = !layout.Equals(_setup.Usac!.Layout);
-        StreamSetup? next = differs ? _setup.WithUsacLayout(layout) : _setup;
-        if (differs)
+        // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension.
+        byte[] active = _activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits;
+        bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active);
+        // A configuration that has not changed in the compared bits rebuilds nothing but at the start of decoding, so it cannot fail a running stream either.
+        StreamSetup? next = (!changed && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
+        if (changed)
         {
-            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null);
+            bool idAlone = DiffersInStreamIdOnly(active, layout.ComparedBits, layout.StreamIdBit);
+            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null,
+                alone: idAlone ? "an audio pre-roll element whose UsacConfig differs in its stream ID alone from the one the stream is read with" : null,
+                ofFirst: idAlone ? "in its stream ID alone" : null);
         }
 
         if (next is null)
@@ -909,7 +915,7 @@ internal sealed partial class BlockReader
 
         // ISO/IEC 23003-3 6.1.15.2 and 7.18.3.3: a decoder that is already running skips the pre-roll where the configuration has not changed, also the first pre-roll element the stream
         // holds. Before an access unit has been read, as at the start of the stream, it primes the decoder. The layouts only choose the setup: they leave out the stream ID and more.
-        if (!_usacFirstUnit && layout.ComparedBits.AsSpan().SequenceEqual(_activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits))
+        if (!_usacFirstUnit && !changed)
         {
             return;
         }
@@ -919,6 +925,31 @@ internal sealed partial class BlockReader
         _setup = next;
         _usacState = null;
         _prerollSwitch = true;
+    }
+
+    // Whether two compared configurations (UsacLayout.ComparedBits) differ in the 16 bits of the streamIdentifier alone.
+    private static bool DiffersInStreamIdOnly(byte[] active, byte[] read, int idBit)
+    {
+        if (idBit < 0 || active.Length != read.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < read.Length; i++)
+        {
+            int difference = active[i] ^ read[i];
+            for (int b = 0; difference != 0 && b < 8; b++)
+            {
+                // The first four bytes are the number of bits.
+                int at = ((i - 4) * 8) + b;
+                if ((difference & (0x80 >> b)) != 0 && (i < 4 || at < idBit || at >= idBit + 16))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     // AudioPreRoll (ISO/IEC 23003-3 Table 33; libxaac ixheaacd_audio_preroll_parsing): a UsacConfig, the crossfade flag, and access units that rebuild the decoder's state where playback

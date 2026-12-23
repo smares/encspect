@@ -210,6 +210,9 @@ internal sealed class UnitLayout
     // The core extension the analysis found, which the node pass reads back.
     public FoundExtension? Extension { get; set; }
 
+    // Where the core's Rev2 auxiliary data chunk (5.8.3) starts in the unit, in bytes; 0 where the analysis found none.
+    public int Rev2Aux { get; set; }
+
     public long Offset { get; set; }
 
     // The unit's bytes in the file.

@@ -1,0 +1,19 @@
+{
+ "description": "FFmpeg 9.1: ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 1.5 s (make_ffmpeg91_aac_fixtures.py).",
+ "encoder": {
+  "tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py",
+  "sources_sha256": {
+   "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "fdk-aac-3.0.0.tar.gz": "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82"
+  },
+  "command": "ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a"
+ },
+ "input": {
+  "name": "mix1-44100-1.5.wav",
+  "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"
+ },
+ "bytes": 7184,
+ "sha256": "524cf6455ad853dc37cccb34abbece838e6cffb7d3c10eb7be20345d9d8ea77f",
+ "reproducible": true,
+ "reproducible_checked": "the same bytes on a GitHub ubuntu-24.04 runner and on a second x86-64 machine"
+}

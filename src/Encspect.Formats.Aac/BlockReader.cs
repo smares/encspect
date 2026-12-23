@@ -2018,4 +2018,5 @@ internal sealed class BlockError(string code, string message, Node? node, bool t
 
 // Something a block breaks that does not stop its reading: its code, what it is, and the node, built
 // from the bits it lies at.
-internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null);
+// Several cases are told by one message, so what holds of the first alone is not part of it: Alone is what the message says of a single case instead, OfFirst what it adds of the first of several.
+internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null, string? Alone = null, string? OfFirst = null);
