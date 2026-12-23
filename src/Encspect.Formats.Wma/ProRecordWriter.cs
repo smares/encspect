@@ -4,7 +4,8 @@ namespace Encspect.Formats.Wma;
 // Decoding.ProFrameDecoder in the same order. The layout:
 //
 //   the first frame position to write and the first not to write (the feed's start and end cuts), then the count of subframes, then for each subframe
-//     members (bit mask over the stream's channels), size index (with ExtendedHeader set where the subframe has one), start (the sample of the frame it starts at)
+//     members (bit mask over the stream's channels), size index (with ExtendedHeader or HasLayer set), start (the sample of the frame it starts at)
+//     where the subframe is lossless (IsLossless): for each member its L folded samples, and nothing of the lines below
 //     where the stream has more than one channel: the number of channel groups, then for each
 //       its members (bit mask over the subframe's members, 0 for a group with none), its transform (0 off, 1 on with the default matrix, 2 on with a matrix sent), the bands it is on in (bit mask)
 //       and, where a matrix is sent, its n(n - 1)/2 angles and n sign bits
@@ -14,13 +15,21 @@ namespace Encspect.Formats.Wma;
 //       for each member: the scale factor mode (0 a new set, 1 differences, 2 not sent) and, for a new set, the step and the difference of each band, for differences
 //         the number of changes and each one's band and signed level
 //       for each member that sends coefficients: its L values, signed, 0 where nothing is coded (a value past what 32 bits hold is kept at the 32 bits' limit, which rounds to the same single)
+//     where the subframe has a layer: for each member the line the layer starts at and the count of its bands (0 where it takes no part), and for each band the nine values of
+//     LayerBand (from, to, kind, twice the level, exponent, inverted, source, twice the noise level, noise place)
 internal sealed class ProRecordWriter
 {
     // Set in a frame's first position to write where media objects are missing or short before the frame, which a frame that failed to read is not.
     public const int AfterMissingInput = 1 << 30;
 
-    // Set in a subframe's size index where it has an extended header, whose bits are not decoded.
+    // Set in a subframe's size index where it has an extended header whose bits are not rebuilt.
     public const int ExtendedHeader = 1 << 8;
+
+    // Set in a subframe's size index where its extended header codes an upper band layer, whose bands follow the subframe's lines.
+    public const int HasLayer = 1 << 9;
+
+    // Set in a subframe's size index where it is coded losslessly: after the start follow, for each member, its L folded samples, and nothing else.
+    public const int IsLossless = 1 << 10;
 
     public const int OnDefault = 1;
     public const int OnMatrix = 2;

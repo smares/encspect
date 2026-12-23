@@ -21,12 +21,13 @@ internal enum ProFault
     None,
     TileHeader,
     FillBits,
-    ReservedBit,
+    LosslessForm,
     ChannelTransform,
     VectorCount,
     ScaleFactorRun,
     NeedsMoreBits,
     LengthPrefix,
+    LosslessSample,
 }
 
 // Figures over the subframes read, which the statistics sum up: every subframe counts, also those of frames that turn out invalid.
@@ -47,6 +48,22 @@ internal sealed class ProTally
     public long BandsTransformed;
     public long BandsOfTransformedGroups;
     public long ExtendedHeaders;
+
+    // Subframes coded losslessly, and per subframe of the frame being read, 0 where it is and 1 where it is not, for the series; null where nothing drains them.
+    public long LosslessSubframes;
+    public List<byte>? FrameLossless;
+
+    // The upper band layer of low-bitrate files (ProLayerReader): the subframes that code one, its bands by kind and the lowest and highest end of the layer in hertz.
+    public long LayerSubframes;
+    public long LayerCopies;
+    public long LayerNoise;
+    public long LayerCopiesWithNoise;
+    public long LayerQuiet;
+    public int LayerLowestEnd = int.MaxValue;
+    public int LayerHighestEnd;
+
+    // Per subframe of the frame being read, 0 where it codes a layer and 1 where it does not, for the series; null where nothing drains them.
+    public List<byte>? FrameLayer;
     public long VectorCounted;
     public long CodedChannels;
     public long ScaleFactorsSent;
@@ -71,6 +88,8 @@ internal sealed class ProTally
     {
         FrameHertz.Clear();
         FrameReuse.Clear();
+        FrameLayer?.Clear();
+        FrameLossless?.Clear();
         FrameStep = long.MinValue;
         FrameNonZero = 0;
         FrameEscapes = 0;
@@ -92,6 +111,18 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private readonly int[] _members = new int[parameters.Channels];
     private readonly int[] _vectorCounts = new int[parameters.Channels];
     private readonly bool[] _sends = new bool[parameters.Channels];
+    private readonly int[] _ends = new int[parameters.Channels];
+    private readonly ProLayerReader _layerReader = new(parameters);
+    private readonly ProLayer _layer = new();
+
+    // Whether the subframe being read sets the lossless bit, a form that is not read included.
+    private bool _isLosslessBlock;
+
+    // The subframe being read: where its fill bits start and how many they are, where its size index lies in the record, and whether the pair's transform is on.
+    private int _fillAt;
+    private int _fill;
+    private int _sizeAt;
+    private bool _isTransformed;
 
     private Bits _bits = null!;
     private int _limit;
@@ -105,6 +136,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     // Where a session decodes: the values of the frame being read, which the walk stores for the decoder (ProRecordWriter). Null leaves the walk as it was.
     public ProRecordWriter? Writer { get; init; }
 
+    // Set for a frame at the end of the stream whose prefix states the packet's size: only its bits say where it ends, and what follows them in the limit is padding.
+    public bool IsEndOpen { get; set; }
+
     public FrameOutcome Read(Bits bits, int start, int limit, int declaredLength, TraceWriter trace)
     {
         _bits = bits;
@@ -112,6 +146,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace = trace;
         trace.Clear();
         SubframesRead = 0;
+        _layerReader.StartFrame();
         var result = new FrameOutcome();
         bits.Position = start;
         ProParameters p = parameters;
@@ -121,6 +156,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             bits.Position += p.CountWidth;
             trace.Put(Tag.FrameLength);
             trace.Put(declaredLength);
+
+            // A frame longer than a packet states the packet's size at most, and ends where its bits do (docs/design/wma-pro-format.md, "Frames longer than their length prefix").
+            if (declaredLength == p.BlockAlignment * 8 && limit - start > declaredLength)
+            {
+                declaredLength = limit - start;
+            }
         }
 
         int tileStart = bits.Position;
@@ -198,7 +239,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 return Finish(ref result, ProFault.NeedsMoreBits, start);
             }
 
-            if (used + 2 != declaredLength)
+            if (used + 2 != declaredLength && !(IsEndOpen && used + 2 <= declaredLength))
             {
                 return Finish(ref result, ProFault.LengthPrefix, start);
             }
@@ -409,10 +450,17 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             tally.FrameSizes?.Add((byte)size);
 
             writer?.Add((int)mask);
-            writer?.Add(size);
+            _sizeAt = writer?.Add(size) ?? 0;
             writer?.Add(start);
             stored++;
+            _isLosslessBlock = false;
             ProFault fault = ReadSubframe(members, length, size);
+            tally.FrameLossless?.Add(_isLosslessBlock ? (byte)0 : (byte)1);
+            if (fault == ProFault.None)
+            {
+                ReadLayer(members, length, size);
+            }
+
             _trace.Put(Tag.End);
             if (fault != ProFault.None)
             {
@@ -440,6 +488,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         int at = bits.Position;
         int fill = 0;
+        _fill = 0;
+        _isTransformed = false;
+        Array.Clear(_ends);
         if (bits.ReadBit() != 0)
         {
             int n = (int)bits.Read(2);
@@ -458,23 +509,27 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 return ProFault.FillBits;
             }
 
+            _fillAt = bits.Position;
+            _fill = n;
             bits.Skip(n);
             tally.ExtendedHeaders++;
 
-            // The size index is the value before the last one stored (ReadSubframes).
-            Writer?.Set(Writer.Count - 2, size | ProRecordWriter.ExtendedHeader);
+            // Cleared where the layer is read (ReadLayer).
+            Writer?.Set(_sizeAt, size | ProRecordWriter.ExtendedHeader);
         }
 
         _trace.Put(Tag.ExtendedHeader);
         _trace.Put(bits.Position - at);
         _trace.Put(fill);
 
-        bool isReserved = bits.ReadBit() != 0;
-        _trace.Put(Tag.ReservedBit);
-        _trace.Put(isReserved ? 1 : 0);
-        if (isReserved)
+        bool isLossless = bits.ReadBit() != 0;
+        _isLosslessBlock = isLossless;
+        _trace.Put(Tag.LosslessBit);
+        _trace.Put(isLossless ? 1 : 0);
+        if (isLossless)
         {
-            return ProFault.ReservedBit;
+            // Only the form that was seen is read: without an extended header, two channels and 16 bits.
+            return fill == 0 && p.Channels == 2 && p.SampleSize == 16 ? ReadLossless(members, length, size) : ProFault.LosslessForm;
         }
 
         int bands = p.BandEdges[size].Length - 1;
@@ -541,6 +596,163 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         ReadQuantizationStep(members);
         return ReadScaleFactorsAndCoefficients(members, length, size, bands);
+    }
+
+    // A lossless subframe (docs/design/wma-pro-format.md, "Lossless subframes"): a head of 20 bits that has one known value, then for each channel a Rice parameter, the first sample
+    // and a Rice code for each further one, the residual of a first-order predictor. The samples are the folded ones of the block, which the decoder unfolds without a transform.
+    private ProFault ReadLossless(int members, int length, int size)
+    {
+        const int Head = 0x3F400;
+        const int HeadBits = 20;
+        const int Factor = 61;
+        const int LargestSample = 1 << 23;
+        Bits bits = _bits;
+        int at = bits.Position;
+        if ((int)bits.Read(HeadBits) != Head)
+        {
+            return ProFault.LosslessForm;
+        }
+
+        ProRecordWriter? writer = Writer;
+        writer?.Set(_sizeAt, size | ProRecordWriter.IsLossless);
+        _trace.Put(Tag.LosslessHead);
+        _trace.Put(bits.Position - at);
+        _trace.Put(Head);
+        for (int i = 0; i < members; i++)
+        {
+            at = bits.Position;
+            int k = (int)bits.Read(5);
+            int first = (int)bits.Read(17);
+            first = (first << 15) >> 15;
+            writer?.Add(first);
+            long previous = first;
+            for (int n = 1; n < length; n++)
+            {
+                long q = 0;
+                while (bits.Position < _limit && bits.ReadBit() != 0)
+                {
+                    q++;
+                }
+
+                long u = (q << k) | bits.Read(k);
+                if (bits.Position > _limit)
+                {
+                    return ProFault.NeedsMoreBits;
+                }
+
+                long residual = (u & 1) != 0 ? -((u + 1) >> 1) : u >> 1;
+                previous = (((Factor * previous) + 32) >> 6) + residual;
+                if (previous is < -LargestSample or > LargestSample)
+                {
+                    return ProFault.LosslessSample;
+                }
+
+                writer?.Add((int)previous);
+            }
+
+            _trace.Put(Tag.LosslessChannel);
+            _trace.Put(i);
+            _trace.Put(bits.Position - at);
+            _trace.Put(k);
+            _trace.PutSigned(first);
+        }
+
+        tally.LosslessSubframes++;
+        return ProFault.None;
+    }
+
+    // The upper band layer in the subframe's extended header, read after the coefficients, whose last lines it starts at. The record's mark that the header is not rebuilt is
+    // taken back where the layer is read or the bits say there is none.
+    private void ReadLayer(int members, int length, int size)
+    {
+        ProLayer layer = _layer;
+        LayerResult result = LayerResult.NotRebuilt;
+        bool isKnown = parameters.HasUpperBandLayer;
+        if (_fill > 0 && isKnown)
+        {
+            Bits bits = _bits;
+            int at = bits.Position;
+            bits.Position = _fillAt;
+            result = _layerReader.Read(bits, _fillAt + _fill, length, _ends.AsSpan(0, members), _sends.AsSpan(0, members), _isTransformed, layer);
+            bits.Position = at;
+        }
+
+        tally.FrameLayer?.Add(result == LayerResult.Read && _fill > 0 ? (byte)0 : (byte)1);
+        if (_fill == 0 || !isKnown)
+        {
+            return;
+        }
+
+        _trace.Put(Tag.Layer);
+        _trace.Put((int)result);
+        _trace.Put(_fill);
+        if (result == LayerResult.NotRebuilt)
+        {
+            return;
+        }
+
+        ProRecordWriter? writer = Writer;
+        writer?.Set(_sizeAt, size | (result == LayerResult.Read ? ProRecordWriter.HasLayer : 0));
+        if (result == LayerResult.None)
+        {
+            return;
+        }
+
+        tally.LayerSubframes++;
+        _trace.Put(layer.HeaderBits);
+        int channels = 0;
+        for (int i = 0; i < members; i++)
+        {
+            channels += layer.Count[i] > 0 ? 1 : 0;
+        }
+
+        _trace.Put(channels);
+        Span<int> kinds = stackalloc int[4];
+        for (int i = 0; i < members; i++)
+        {
+            int count = layer.Count[i];
+            writer?.Add(layer.Start[i]);
+            writer?.Add(count);
+            if (count == 0)
+            {
+                continue;
+            }
+
+            kinds.Clear();
+            foreach (ref readonly LayerBand band in layer.Bands[i].AsSpan(0, count))
+            {
+                kinds[(int)band.Kind]++;
+                writer?.Add(band.From);
+                writer?.Add(band.To);
+                writer?.Add((int)band.Kind);
+                writer?.Add(band.Level2);
+                writer?.Add(band.Exponent);
+                writer?.Add(band.IsInverted ? 1 : 0);
+                writer?.Add(band.SourceAt);
+                writer?.Add(band.NoiseLevel2);
+                writer?.Add(band.NoiseAt);
+            }
+
+            tally.LayerCopies += kinds[(int)LayerBandKind.Copy];
+            tally.LayerNoise += kinds[(int)LayerBandKind.Noise];
+            tally.LayerCopiesWithNoise += kinds[(int)LayerBandKind.CopyWithNoise];
+            tally.LayerQuiet += kinds[(int)LayerBandKind.Quiet];
+
+            int top = layer.Bands[i][count - 1].To;
+            int hertz = (int)((((long)parameters.SampleRate * top) + length) / (2L * length));
+            tally.LayerLowestEnd = Math.Min(tally.LayerLowestEnd, hertz);
+            tally.LayerHighestEnd = Math.Max(tally.LayerHighestEnd, hertz);
+            _trace.Put(_members[i]);
+            _trace.Put(layer.Bits[i]);
+            _trace.Put(count);
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                _trace.Put(kinds[k]);
+            }
+
+            _trace.Put((((long)parameters.SampleRate * layer.Start[i]) + length) / (2L * length));
+            _trace.Put(hertz);
+        }
     }
 
     // A group of both channels of a stream of two channels, read without a fault.
@@ -632,6 +844,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 }
             }
 
+            _isTransformed |= isOn && isValid && size == 2 && members == 2;
             int onBands = -1;
             uint bandMask = 0;
             if (isOn && isValid)
@@ -927,6 +1140,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         ProRecordWriter? writer = Writer;
         int lines = writer?.Reserve(length) ?? 0;
         int lastNonZero = 0;
+
+        // As lastNonZero, but for values that are not 0: an escape may code the level 0, which does not move the start of the upper band layer.
+        int lastValue = 0;
         while (position + 3 < vectorLimit && !isSwitched)
         {
             int code = ProCodes.Vector4.Read(bits);
@@ -970,6 +1186,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                     int isPositive = bits.ReadBit();
                     writer?.Set(lines + position + i, isPositive != 0 ? values[i] : -values[i]);
                     lastNonZero = Math.Max(lastNonZero, position + i + 1);
+                    lastValue = lastNonZero;
                     nonZero++;
                     zeros = 0;
                 }
@@ -1030,11 +1247,17 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             writer?.Set(lines + position, sign != 0 ? level : -level);
             lastNonZero = Math.Max(lastNonZero, position + 1);
+            if (level != 0)
+            {
+                lastValue = position + 1;
+            }
+
             nonZero++;
             position++;
         }
 
         _reach = Math.Max(_reach, lastNonZero);
+        _ends[member] = lastValue;
         tally.NonZero += nonZero;
         tally.Escapes += escapes;
         tally.FrameNonZero += nonZero;

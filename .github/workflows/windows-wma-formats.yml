@@ -1,0 +1,188 @@
+name: WMA audio beside video
+
+# Lists every audio format the Windows Media Format SDK's codec enumeration gives, encodes the signals of wma_signals.py in the constant bitrate ones, the "(A/V)" and "Low Delay"
+# formats among them, and writes WMA Lossless, Professional and Standard beside a Windows Media Video 9 stream with audio-only twins, through the SDK's writer and (Lossless) Media
+# Foundation's Sink Writer (docs/development.md, "WMA audio beside video"). Started by hand or by a push to the branch ci/windows-wma-formats; not part of ci.yml and not a check.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-wma-formats]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build:
+    name: compile the tools
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: |
+          echo 'namespace WmaEncoderMatrix; public static partial class Keys { public static readonly (string Name, System.Guid Guid, uint Pid)[] All = []; }' > scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet build scripts/fixtures/windows/WmaFormats -c Release
+          dotnet build scripts/fixtures/windows/WmaEncoderMatrix -c Release
+
+  encode:
+    needs: build
+    name: ${{ matrix.part }} on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lossless, formats, repeats]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the tools
+        shell: bash
+        run: |
+          python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet publish scripts/fixtures/windows/WmaFormats -c Release -o tool-bin
+          dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o matrix-bin
+          dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+          dotnet publish src/Encspect.Cli -c Release -o cli-bin
+
+      - name: List the formats
+        shell: bash
+        run: |
+          mkdir -p out
+          ./tool-bin/wma-formats.exe list out/formats.jsonl | tee out/formats.txt
+
+      - name: Write the signals
+        shell: bash
+        run: |
+          mkdir -p signals
+          ./tool-bin/wma-formats.exe signals out/formats.jsonl "$PART" | tr -d '\r' > signals.txt
+          wc -l signals.txt
+          while read -r kind ch rate bits seconds; do
+            echo "scripts/fixtures/wma_signals.py signals/$kind-${ch}ch-$rate-$bits.wav --channels $ch --rate $rate --bits $bits --seconds $seconds --kind $kind"
+          done < signals.txt | xargs -P 4 -L 1 python
+          ls signals | wc -l
+
+      - name: Encode through the Windows Media Format SDK
+        shell: bash
+        timeout-minutes: 45
+        run: ./tool-bin/wma-formats.exe "$PART" out/formats.jsonl signals sdk | tee out/sdk.txt | tail -40
+
+      - name: Encode Lossless through the Sink Writer
+        if: ${{ !cancelled() && matrix.part == 'lossless' }}
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          for video in none cbr quality; do
+            ./matrix-bin/wma-encoder-matrix.exe --codec lossless --plan video --video $video --signals signals --out sink/$video | tee out/sink-$video.txt | tail -5
+            mkdir -p out/sink && cp sink/$video/summary-lossless.jsonl out/sink/$video.jsonl
+          done
+
+      - name: Compare
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cp sdk/encodes.jsonl out/
+          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl $(for f in none again third cbr quality; do if [ -d sdk/$f ]; then echo sdk/$f; fi; done) 2>&1 | tee out/compare-sdk.txt | tail -30
+          if [ -d sink ]; then
+            python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sink.jsonl sink/none/wma sink/cbr/wma sink/quality/wma 2>&1 | tee out/compare-sink.txt | tail -30
+          fi
+
+      - name: Decode and pack
+        if: ${{ !cancelled() }}
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          if [ "$PART" = repeats ]; then
+            # the files with lossless subframes, long frames or frames the analyzer does not read, with Microsoft's samples and the comparison
+            ./cli-bin/encspect.exe --hide frames --ndjson sdk/hunt/*.wma > hunt.ndjson || true
+            python - <<'EOF'
+          import json, pathlib, shutil
+          CODES = ("wma.frame-invalid", "decode.lossless-subframe-not-decoded")
+
+          def figures(node, found):
+              if node.get("name") in ("Block Alignment", "Largest Frame", "Lossless Subframes") and "value" in node:
+                  found[node["name"]] = node["value"]
+              for child in node.get("children", []):
+                  figures(child, found)
+              return found
+
+          rows = [json.loads(line) for line in open("hunt.ndjson", encoding="utf-8")]
+          picked = []
+          for r in rows:
+              found = figures(r["root"], {})
+              text = [f["message"] for f in r["findings"] if f["code"] in CODES]
+              if "Lossless Subframes" in found:
+                  text.append(f"{found['Lossless Subframes']} lossless subframes")
+              # A frame of Professional states no more than the block alignment's bytes where it is longer.
+              if found.get("Largest Frame", 0) > found.get("Block Alignment", 1 << 30):
+                  text.append(f"largest frame {found['Largest Frame']} bytes")
+              if text:
+                  picked.append((r["source"].replace("\\", "/"), text))
+          print(len(rows), "files,", len(picked), "picked")
+          pathlib.Path("out/files").mkdir(parents=True)
+          with open("out/picked.txt", "w") as out:
+              for name, text in picked:
+                  print(name, *text, file=out)
+          with open("picked.lst", "w", newline="\n") as out:
+              for name, _ in picked[:120]:
+                  shutil.copy(name, "out/files/")
+                  print(name, file=out)
+          EOF
+            xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/hunt < picked.lst >> out/pcm.txt 2>&1 || true
+            dotnet build --configuration Release tests/Encspect.PcmDump
+            pip install numpy==2.3.5
+            python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl sdk pcm/hunt | tee out/compare-pcm.txt | tail -20
+            mkdir -p out/pcm
+            if compgen -G 'pcm/hunt/*.f32' > /dev/null; then ls pcm/hunt/*.f32 | head -12 | xargs -r -I {} cp {} out/pcm/; fi
+          elif [ "$PART" = formats ]; then
+            tar -czf out/files.tgz sdk
+            for folder in cbr quality; do
+              find sdk/$folder -name '*.wma' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/$folder >> out/pcm.txt 2>&1 || true
+            done
+            find sdk/none -name '*-av-*.wma' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/none-av >> out/pcm.txt 2>&1 || true
+            find sdk/none -name '*.wma' ! -name '*-av-*' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/none >> out/pcm.txt 2>&1 || true
+            for folder in pcm/*; do tar -czf "pcm-$(basename "$folder").tgz" "$folder"; done
+          else
+            mkdir -p out/sample
+            for folder in sdk/none sdk/cbr sdk/quality sink/none/wma sink/cbr/wma sink/quality/wma; do
+              mkdir -p "out/sample/$folder"
+              cp $folder/*speech*.wma $folder/*extremes*.wma "out/sample/$folder/" || true
+              ls $folder/*extremes*.wma | xargs -r ./probe-bin/wma-decode-probe.exe wma-pcm "out/extremes/$folder" >> out/pcm.txt 2>&1 || true
+            done
+            cp signals/extremes-*.wav out/extremes/
+            # A public file whose lowest samples decode one step off its original (samples.ffmpeg.org, ticket 4134): what does Microsoft's decoder write there?
+            python -c "import pathlib, sys; sys.path.insert(0, 'scripts/fixtures'); from downloads import fetch; fetch(['https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org.wma'], '2d4cbb4474b54d6d961f7cba8cc1a7e9c25f7e7ea00ec83a3814816a27315127', pathlib.Path('org.wma'))"
+            sha256sum org.wma | tee out/org.sha256
+            ./probe-bin/wma-decode-probe.exe wma-pcm orgpcm org.wma | tee -a out/pcm.txt
+            python scripts/fixtures/windows/count_wma_extremes.py orgpcm/org.wma.f32 24 | tee out/org.txt
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: wma-av-${{ matrix.part }}
+          path: out
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.part == 'formats' }}
+        with:
+          name: wma-av-pcm
+          path: pcm-*.tgz
+          retention-days: 7
+          if-no-files-found: warn

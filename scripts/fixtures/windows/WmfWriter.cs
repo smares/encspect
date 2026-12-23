@@ -698,7 +698,7 @@ namespace Encspect
             }
         }
 
-        static IntPtr PcmType(int channels, int rate, int bits, bool extensible, out IntPtr format)
+        public static IntPtr PcmType(int channels, int rate, int bits, bool extensible, out IntPtr format)
         {
             int align = channels * (bits / 8);
             byte[] wave = new byte[extensible ? 40 : 18];
@@ -747,7 +747,7 @@ namespace Encspect
         }
 
         // The data chunk of a plain PCM WAV, as Python's wave module writes it.
-        static void ReadWav(byte[] wav, out int dataOffset, out int dataLength, out int channels, out int rate, out int bits)
+        public static void ReadWav(byte[] wav, out int dataOffset, out int dataLength, out int channels, out int rate, out int bits)
         {
             dataOffset = 0;
             dataLength = 0;

@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional, constant bitrate of 48 kbit/s at 48 kHz, of noise in the left channel and silence in the right. Its subframes code an upper band layer for the one channel, with noise bands.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "cbr",
+ "sha256": "5cdfcbaf88de67922052e7a5d85bc3bafbcc13890476625029ef1b9755204297",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 48000,
+  "block_align": null,
+  "bit_rate": 48000,
+  "extradata_size": 18,
+  "packets": 9,
+  "packet_sizes": [
+   2048
+  ],
+  "decoded_samples": 144000,
+  "file_bytes": 20392
+ }
+}
