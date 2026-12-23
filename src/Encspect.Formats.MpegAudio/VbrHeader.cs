@@ -437,10 +437,14 @@ internal sealed class VbrHeader
 
     // LAME before 3.95 computed ReplayGain against an 83 dB reference (LAME's
     // ChangeLog of 2004-01-13: "ReplayGain ->89dB", and the LAME 3.90.1 fixtures).
-    private bool HasOldGainReference =>
+    private bool HasOldGainReference => Lame3Minor < 95;
+
+    // The NN of a "LAME3.NN" encoder string; null for any other.
+    private int? Lame3Minor =>
         LameEncoder.StartsWith("LAME3.", StringComparison.Ordinal) && LameEncoder.Length >= 8 && char.IsAsciiDigit(LameEncoder[6])
         && char.IsAsciiDigit(LameEncoder[7]) && (LameEncoder.Length == 8 || !char.IsAsciiDigit(LameEncoder[8]))
-        && int.Parse(LameEncoder.AsSpan(6, 2), CultureInfo.InvariantCulture) < 95;
+            ? int.Parse(LameEncoder.AsSpan(6, 2), CultureInfo.InvariantCulture)
+            : null;
 
     private void ReadLame(int position, string encoder)
     {
@@ -771,7 +775,8 @@ internal sealed class VbrHeader
 
         int p = LameOffset;
         uint peak = UInt32At(p + 11);
-        if (peak != 0)
+        // Only LAME 3.94 and later are known to store the peak in this form.
+        if (peak != 0 && !(Lame3Minor < 94))
         {
             levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(peak / (double)(1 << 23)), "dBFS", null, null, "Peak", "LAME tag",
                 Source("Peak", 11, 4), Explain.StatedPeak));

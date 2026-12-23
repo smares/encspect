@@ -399,7 +399,7 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
 
-- **LAME tag:** Track Gain and Album Gain (dB, reference 89 dB SPL; 83 dB SPL where an old LAME computed the gain itself) and Peak (dBFS), from every VBR header frame of the stream. An unset or reserved name, or a reserved originator, gives no entry, and so does a peak of 0. A tag whose CRC fails gives none either, except ffmpeg's, whose CRC covers other bytes than LAME's.
+- **LAME tag:** Track Gain and Album Gain (dB, reference 89 dB SPL; 83 dB SPL where an old LAME computed the gain itself) and Peak (dBFS), from every VBR header frame of the stream. An unset or reserved name, or a reserved originator, gives no entry, and so does a peak of 0 or one from LAME before 3.94, whose form of the field is another. A tag whose CRC fails gives none either, except ffmpeg's, whose CRC covers other bytes than LAME's.
 
 ## Channel layout
 
