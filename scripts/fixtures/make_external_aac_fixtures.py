@@ -459,6 +459,12 @@ FIXTURES = [
     ("xaac-eld-v2-payload-cut", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "payload-cut"],
      [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 2, "Stereo", 1024, True, None, "ELD")], {}, [["aac.ld-mps-data-invalid", "runs past its payload"]],
      {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("eld-mps-smoothing-480", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "eld-mps-smoothing-480"],
+     [stream("ER AAC ELD with MPEG Surround", 24000, 2, "Stereo", 480, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("eld-mps-temporal-shaping-512", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "eld-mps-temporal-shaping-512"],
+     [stream("ER AAC ELD with MPEG Surround", 24000, 2, "Stereo", 512, True, None, "ELD")], {}, [],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
     ("apple-aacg-m4a-default-b24-st44", ".m4a", ["eld_encode", "encode", "pcm/st44h.wav", "aacg", "0", "2", "24000", "default", "encoded/aacg-m4a-default-b24-st44"],
      [stream("ER AAC ELD with SBR and MPEG Surround", 24000, 2, "Stereo", 512, True, None, "ELD", writer=(APPLE, "Low"))],
      {STREAM_TYPE: "5 (audio), reserved bit 0", GAPLESS + "Encoder Delay (iTunSMPB)": "352 samples", GAPLESS + "Samples (iTunSMPB)": "24000 samples", GAPLESS + "Encoder Padding (iTunSMPB)": "736 samples"},
@@ -659,6 +665,10 @@ def description(command, name=None):
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")
     if command[0] == "make_eld_mps_fixtures.py" and command[1] == "--encoder":
         return (f"{' '.join(command)}: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.")
+    if command[0] == "make_eld_mps_fixtures.py" and command[-1].startswith("eld-mps-"):
+        tool = "smoothing modes 0 to 3 (bsSmoothMode)" if "smoothing" in command[-1] else "subband temporal processing (bsTempShapeConfig 1) on neither, one and both channels"
+        return (f"Written by make_eld_mps_fixtures.py --derive: {name.rsplit('-', 1)[-1]}-sample frames of ER AAC ELD with no SBR, mono at 24000 Hz (a pattern, not audio), and low-delay MPEG Surround "
+                f"2-1-2 frames with {tool}, which none of the encoded streams uses.")
     if command[0] == "make_eld_mps_fixtures.py":
         return {
             "split-frame": "xaac-eld-v2-48-512.m4a with IsStart 0 in its 21st access unit: a segment of a split MPEG Surround frame (make_eld_mps_fixtures.py --derive).",

@@ -14,7 +14,11 @@ import pathlib
 import subprocess
 import tempfile
 
+import aac_eld_fixtures as eld
+import aac_er_model as er
+import aac_model as aac
 import make_usac_fixtures as usac
+from mp4_boxes import Bits
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIXTURES = HERE.parents[1] / "tests" / "fixtures" / "aac"
@@ -141,7 +145,76 @@ def payloads(units):
     return out
 
 
+# Streams written here, of ER AAC ELD with no SBR at 24000 Hz (32 filter bank bands), whose MPEG Surround frames use tools that none of the encoded streams does: one set of 15 parameter bands
+# in each frame, level differences and correlations as PCM.
+HAND_BANDS = 15
+HAND_UNITS = 24
+# bsSmoothMode and, as the mode has them, bsSmoothTime, bsFreqResStrideSmg and the flags of the groups; the frames take them in turn.
+SMOOTHING = [(0,), (2, 0), (1,), (1,), (2, 3), (1,), (3, 1, 0, 0x5555), (3, 2, 1, 0x0F0), (1,), (0,), (2, 1), (1,), (3, 0, 2, 0b101), (1,), (2, 2), (1,)]
+# bsTempShapeEnableChannel of the two channels, in turn.
+SHAPING = [(1, 0), (0, 1), (1, 1), (0, 0), (1, 1), (1, 1)]
+
+
+def hand_frame(i, smoothing, shaping):
+    """extension_payload EXT_LDSAC_DATA of one whole frame: LowDelayMpsFrame (ISO/IEC 23003-2 Table B.3)."""
+    w = Bits()
+    w.put(9, 4).put(0, 2).put(1, 1).put(1, 1)                        # EXT_LDSAC_DATA, ancType 0, IsStart, IsStop
+    w.put(0, 1).put(0, 1).put(1, 1)                                  # no framing, one set, independent
+    w.put(3, 2).put(0, 1).put(1, 1).put(0, 2).put(1, 1)              # level differences: coded, no pair, coarse, stride 0, PCM
+    for band in range(HAND_BANDS):
+        w.put(7 + ((i * 3 + band * 2) % 9) - 4, 4)
+    w.put(3, 2).put(0, 1).put(1, 1).put(0, 2).put(1, 1)              # correlations, the same
+    for band in range(HAND_BANDS):
+        w.put((i + band // 3) % 4, 2)
+    mode = SMOOTHING[i % len(SMOOTHING)] if smoothing else (0,)
+    w.put(mode[0], 2)
+    if mode[0] >= 2:
+        w.put(mode[1], 2)
+    if mode[0] == 3:
+        stride = mode[2]
+        w.put(stride, 2)
+        for group in range((HAND_BANDS - 1) // [1, 2, 5, 28][stride] + 1):
+            w.put((mode[3] >> group) & 1, 1)
+    if shaping:
+        channels = SHAPING[i % len(SHAPING)]
+        w.put(1 if any(channels) else 0, 1)
+        if any(channels):
+            w.put(channels[0], 1).put(channels[1], 1)
+    w.put(0, -w.count % 8)
+    return w
+
+
+class HandConfig(eld.EldConfig):
+    """ELDSpecificConfig with no SBR and the extension ELDEXT_LDSAC: LDSpatialSpecificConfig (Table B.1) of tree 2-1-2 with 15 parameter bands."""
+
+    def __init__(self, frame, shaping):
+        super().__init__(24000, 1, frame=frame, sbr=False)
+        self.shaping = shaping
+
+    def asc(self):
+        mps = Bits().put(6, 4).put(self.frame // 32 - 1, 5).put(2, 3).put(7, 4).put(0, 2).put(0, 1).put(0, 3).put(self.shaping, 2).put(0, 2)
+        mps.put(0, 32 - mps.count)
+        bits = Bits()
+        bits.put(31, 5).put(39 - 32, 6).put(self.index, 4).put(1, 4).put(1 if self.frame == 480 else 0, 1).put(0, 3).put(0, 1)
+        bits.put(2, 4).put(4, 4).put(mps.value, mps.count)
+        bits.put(0, 4).put(0, 2)
+        return bits.align().bytes()
+
+
+def hand_written(out):
+    for name, frame, smoothing, shaping in (("eld-mps-smoothing-480", 480, True, False), ("eld-mps-temporal-shaping-512", 512, False, True)):
+        config = HandConfig(frame, 1 if shaping else 0)
+        units = []
+        for i in range(HAND_UNITS):
+            core = eld.F.er_channel(config, aac.ONLY_LONG, 0, [eld.F.BOOKS_QUIET], seed=i, gain=eld.GAIN + 52 + (16 if i % 5 == 2 else 0))
+            payload = hand_frame(i, smoothing, shaping)
+            units.append(er.raw_data_block(config, [aac.Element(aac.SCE, ics=core)], payload=[(payload.value, payload.count)]))
+        (out / f"{name}.m4a").write_bytes(usac.mp4(config.asc(), units, 24000, frame, 1))
+        print(f"{name}: {len(units)} access units")
+
+
 def derive(out):
+    hand_written(out)
     config, units = usac.read_units(out / f"{BASE}.m4a")
     cut = list(units)
     cut[DAMAGED_UNIT] = cut[DAMAGED_UNIT][:-8]
