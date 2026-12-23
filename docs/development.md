@@ -2021,7 +2021,7 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
 - **Frames longer than a packet** (5 files, all "(A/V)" at 32 to 64 kbit/s, 14 frames; short packets make them likelier).
   - The length prefix states at most the packet's size in bits (8,192 for 1,024 bytes), while the frame goes on (up to 11,364 bits there).
   - The frame ends where the next packet's count of bits that finish the frame before says.
-  - A count of the packet's whole room or more, where another packet follows, means that the frame goes on into the packet after. In the last packet such a count covers padding, and the prefix holds.
+  - A count of the packet's whole room or more, where another packet follows, means that the frame goes on into the packet after. In the last packet such a count covers padding, and the prefix holds unless it states the block alignment's bits, where the frame is read to its own end ([wma-pro-format.md](design/wma-pro-format.md#frames-longer-than-their-length-prefix)).
 - **Lossless blocks** ([lossless subframes](design/wma-pro-format.md#lossless-subframes), the bit that was taken as reserved; 5 different files in 1,218 Professional encodes, plain and marked, all 16-bit stereo at 192 and 256 kbit/s, blocks of 128 samples at loud onsets).
   - After the bit come 20 bits, `00111111010000000000` in every block seen; bits 5 to 10 of them are 61, the predictor's factor. The meaning of the others is not known.
   - Then per channel: u(5) = k, the first sample s(17), and for each other sample a Rice code with k remainder bits (even u: u / 2, odd u: −(u + 1) / 2), added to (61 × the sample before + 32) >> 6.

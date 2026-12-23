@@ -136,6 +136,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     // Where a session decodes: the values of the frame being read, which the walk stores for the decoder (ProRecordWriter). Null leaves the walk as it was.
     public ProRecordWriter? Writer { get; init; }
 
+    // Set for a frame at the end of the stream whose prefix states the packet's size: only its bits say where it ends, and what follows them in the limit is padding.
+    public bool IsEndOpen { get; set; }
+
     public FrameOutcome Read(Bits bits, int start, int limit, int declaredLength, TraceWriter trace)
     {
         _bits = bits;
@@ -236,7 +239,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 return Finish(ref result, ProFault.NeedsMoreBits, start);
             }
 
-            if (used + 2 != declaredLength)
+            if (used + 2 != declaredLength && !(IsEndOpen && used + 2 <= declaredLength))
             {
                 return Finish(ref result, ProFault.LengthPrefix, start);
             }

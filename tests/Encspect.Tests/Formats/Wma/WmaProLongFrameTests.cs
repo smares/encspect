@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Host;
 
@@ -127,6 +128,54 @@ public class WmaProLongFrameTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-invalid");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
+    }
+
+    // The fixture's first packets to last, the last one's count of the bits that finish the frame before set to its whole payload where isWhole, as the last packet of a file has it
+    // (make_wma_long_cuts.py). Each ASF data packet holds one codec packet, after the object's size in its replicated data and the presentation time.
+    private static byte[] CutAfter(string name, int block, int last, bool isWhole)
+    {
+        byte[] data = Read(name);
+        int at = data.AsSpan().IndexOf(new byte[] { 0x36, 0x26, 0xB2, 0x75 });
+        int total = (int)BinaryPrimitives.ReadUInt64LittleEndian(data.AsSpan(at + 40));
+        int size = (int)(BinaryPrimitives.ReadUInt64LittleEndian(data.AsSpan(at + 16)) - 50) / total;
+        byte[] cut = data.AsSpan(0, at + 50 + ((last + 1) * size)).ToArray();
+        BinaryPrimitives.WriteUInt64LittleEndian(cut.AsSpan(at + 16), (ulong)(50 + ((last + 1) * size)));
+        BinaryPrimitives.WriteUInt64LittleEndian(cut.AsSpan(at + 40), (ulong)(last + 1));
+        int properties = cut.AsSpan().IndexOf(new byte[] { 0xA1, 0xDC, 0xAB, 0x8C });
+        BinaryPrimitives.WriteUInt64LittleEndian(cut.AsSpan(properties + 40), (ulong)cut.Length);
+        BinaryPrimitives.WriteUInt64LittleEndian(cut.AsSpan(properties + 56), (ulong)(last + 1));
+        if (isWhole)
+        {
+            int packet = at + 50 + (last * size);
+            Span<byte> payload = cut.AsSpan(packet + cut.AsSpan(packet, size).IndexOf(BitConverter.GetBytes(block)) + 8, 4);
+            // The count is the 14 bits after the sequence number and the two bits after it.
+            uint word = BinaryPrimitives.ReadUInt32BigEndian(payload);
+            BinaryPrimitives.WriteUInt32BigEndian(payload, (word & ~(0x3FFFu << 12)) | ((uint)((block * 8) - 20) << 12));
+        }
+
+        return cut;
+    }
+
+    // A long frame at the end of the file is read over all its bits, and one the file ends inside is unfinished: the samples are those Microsoft's decoder writes for these cuts
+    // (run 51295915811 of windows-wma-decode.yml with long_probe).
+    [Theory]
+    [InlineData(Long, 1024, 2, true, 8_704)]
+    [InlineData(Long, 1024, 4, true, 16_896)]
+    [InlineData(Long, 1024, 5, true, 18_944)]
+    [InlineData(Long, 1024, 7, true, 27_136)]
+    [InlineData(LongAt44, 1115, 2, true, 8_704)]
+    [InlineData(LongAt44, 1115, 4, true, 16_896)]
+    [InlineData(LongAt44, 1115, 5, true, 18_944)]
+    [InlineData(LongAt44, 1115, 8, true, 27_136)]
+    [InlineData(Long, 1024, 2, false, 8_704)]
+    [InlineData(Long, 1024, 5, false, 20_480)]
+    [InlineData(LongAt44, 1115, 8, false, 30_720)]
+    public void ALongFrameAtTheEndOfTheFileIsReadAsMicrosoftReadsIt(string name, int block, int last, bool isWhole, long samples)
+    {
+        (Report report, long written) = Decode(CutAfter(name, block, last, isWhole));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "wma.frame-invalid");
+        Assert.Equal(samples, written);
     }
 
     // The forms of a lossless subframe that are not determined: the frame is not decoded, which the report says in a finding of its own, not that it is invalid.

@@ -790,7 +790,8 @@ internal sealed class WmaPacketReader
         }
     }
 
-    // The last packet's count covered its padding: the held frame is read as far as its prefix says.
+    // The last packet's count covered its padding: the held frame is read as far as its prefix says. Where the prefix states the packet's size, the frame may be longer, and is read
+    // over all the bits held, as Microsoft's decoder does (docs/design/wma-pro-format.md, "Frames longer than their length prefix").
     private void FlushHeld()
     {
         IStreamParameters p = _p;
@@ -807,13 +808,35 @@ internal sealed class WmaPacketReader
         }
 
         int declared = (int)new Bits(_savedBuffer, _savedBits).Peek(p.CountWidth);
+        bool isRead = false;
         if (declared > 0 && declared <= _savedBits)
         {
             byte[] buffer = new byte[((_savedBits + 7) / 8) + 8];
             BitCopy.Copy(_savedBuffer, 0, buffer, 0, _savedBits);
-            ReadOne(new Bits(buffer, _savedBits), 0, declared, declared, Slice(_saved, 0, declared));
+            var joined = new Bits(buffer, _savedBits);
+            bool isOpen = declared == p.BlockAlignment * 8 && _savedBits > declared && _reader is ProFrameReader && _probe is ProFrameReader;
+            if (!isOpen)
+            {
+                ReadOne(joined, 0, declared, declared, Slice(_saved, 0, declared));
+                isRead = true;
+            }
+            else
+            {
+                var reader = (ProFrameReader)_reader;
+                var probe = (ProFrameReader)_probe;
+                reader.IsEndOpen = probe.IsEndOpen = true;
+                // Bits that end inside the frame leave it unfinished, as a frame cut in any other way.
+                if (probe.Read(joined, 0, _savedBits, declared, _trace).Fault != (int)ProFault.NeedsMoreBits)
+                {
+                    ReadOne(joined, 0, _savedBits, declared, [], _saved);
+                    isRead = true;
+                }
+
+                reader.IsEndOpen = probe.IsEndOpen = false;
+            }
         }
-        else
+
+        if (!isRead)
         {
             UnfinishedBits = _savedBits;
         }
