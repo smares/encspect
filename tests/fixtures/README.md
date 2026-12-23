@@ -31,7 +31,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`measurement`](measurement/README.md): 215 fixtures. Signals, encoder-written lossy files decoded and stored as FLAC, and resampled files, each with the figures the measurements must give (`.measure.json`). Covers several formats.
 - [`monkeys-audio`](monkeys-audio/README.md): 180 fixtures, 175 without a description. Monkey's Audio.
 - [`mp4`](mp4/README.md): 356 fixtures. MP4 and AAC.
-- [`mpeg-audio`](mpeg-audio/README.md): 257 fixtures. MPEG audio.
+- [`mpeg-audio`](mpeg-audio/README.md): 259 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/emphasis`](mpeg-audio/emphasis/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
