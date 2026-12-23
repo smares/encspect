@@ -844,7 +844,7 @@ Observed behavior of the encoders behind the test files (Microsoft's, by the ver
 ## Not determined
 
 - The meaning of the two packet header bits after the sequence number (the WMA Lossless description reads its pair as the seekable and spliced flags; nothing here confirms that for Professional).
-- What the extended header carries, and how a decoder for the WMFSDKVersion 11 files (`v3c` in their names) uses it.
+- What the extended header carries in the WMFSDKVersion 11 files (`v3c` in their names) and in the encoder's 32 kbit/s mode at 32 kHz. For the 64 kbit/s and quality 10 files it is described in [wma-pro-decoding.md](wma-pro-decoding.md#the-layer-of-low-bitrate-files).
 - The postprocessing transform and the dynamic range gain, which FFmpeg reads and drops; no file uses them.
 - The reserved bit and the channel transform bit, which FFmpeg rejects; the pair type `1 1`.
 - Whether the bit before the trailer bit must be 1 with the length prefix (it is in every file), and whether FFmpeg's length check is a rule.

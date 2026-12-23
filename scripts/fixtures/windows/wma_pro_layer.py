@@ -154,6 +154,8 @@ def read_layer(text, state, starts, size, rate, frame):
             if sign:
                 band["sign"] = r.u(1)
             band["vector"] = r.u(6 if band["kind"] == NOISE_BAND else vector_bits(band["starts"]))
+            if band["kind"] != NOISE_BAND and 1 < band["starts"] <= 64 and band["vector"] >= band["starts"]:
+                raise Unreadable("vector past the last place")
             if band["kind"] == COPY_WITH_NOISE:
                 if state["noise"][0]:
                     raise Unreadable("random noise vector")
@@ -309,6 +311,9 @@ def main():
         print(__doc__)
         return 2
     theirs = np.frombuffer(pathlib.Path(sys.argv[2]).read_bytes(), "<f4").astype(float)
+    if not len(theirs):
+        print("no samples to compare with")
+        return 1
     for with_layer in (True, False):
         ours, unread, par = decode(sys.argv[1], with_layer)
         pcm = theirs.reshape(-1, par.channels)
