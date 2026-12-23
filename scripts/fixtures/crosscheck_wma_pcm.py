@@ -62,6 +62,7 @@ import tempfile
 
 import wma1_microsoft_samples
 import wma_signals
+from import_windows_wma_fixtures import AUDIO_GUID
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -130,13 +131,18 @@ CONVERSION = "a channel not coded when exponents are sent is converted (Microsof
 CONVERSION_NOISE = CONVERSION + ", flat with noise substitution, and the noise generator and the exponent index of a longer block that reuses a shorter block's exponents are Microsoft's"
 TILT = "the tilt correction flag, which FFmpeg's decoder applies and Microsoft's ignores"
 TAIL = "a packet's end longer than 256 bytes, which FFmpeg's decoder does not keep and Microsoft's does"
-# WMA Voice files that differ from FFmpeg's output (docs/development.md, "Where our samples differ from Microsoft's"), with the same stale-entry rule.
+# WMA Voice files that differ from FFmpeg's output (docs/development.md, "Where our samples differ from Microsoft's"): the cause, whether the files are compared with FFmpeg's output of a copy
+# whose tilt correction flag is cleared (codec data byte 18, bit 6), the analyzer's and FFmpeg's sample counts, and the samples, from the first, that must then reach the file's usual bound
+# (all, where None; before the first superframe of a long end otherwise). The file as it is must still differ: an entry that no longer does fails.
 VOICE_DIFFERENCES = {
-    "external-windows-wmavoice-cbr-mono-8k-8-noise.wma": TILT,
-    "external-windows-wmavoice-cbr-mono-8k-8-speech.wma": TILT,
-    "voice-16k-independent.asf": TILT,
-    "external-windows-wmavoice-cbr-mono-11k-10-noise.wma": TAIL,
-    "voice-cache-overflow.asf": TAIL,
+    "external-windows-wmavoice-cbr-mono-8k-8-noise.wma": (TILT, True, (24000, 24000), None),
+    "external-windows-wmavoice-cbr-mono-8k-8-speech.wma": (TILT + ", and " + TAIL, True, (48000, 48000), 47520),
+    "voice-16k-independent.asf": (TILT, True, (9539, 9539), None),
+    "external-windows-wmavoice-cbr-mono-11k-10-noise.wma": (TAIL, False, (33075, 29760), 4320),
+    "voice-cache-overflow.asf": (TAIL, False, (9600, 5280), 2880),
+    "streaming_CBR-11K.wma": (TILT, True, (132007, 132007), None),
+    "webserv-prog_CBR-11K.wma": (TILT, True, (132007, 132007), None),
+    "streaming_CBR-19K-timecomp.wma": (TAIL, False, (232739, 232800), 232320),
 }
 UNREAD = {"weird_al_yankovic_-_the_saga_begins.asf": "its audio is spread over packets, asf.audio-spread"}
 NOISE_GENERATOR = "the analyzer draws Microsoft's noise (wma-standard-decoding.md, \"The noise generator\"), which FFmpeg's decoder does not"
@@ -487,6 +493,20 @@ def decibels(reference, difference):
     return 10 * math.log10(float(np.sum(reference ** 2)) / max(float(np.sum(difference ** 2)), 1e-30))
 
 
+def voice_reference(path, folder, clear_tilt=False):
+    """FFmpeg's samples of a Voice file, or of a copy of it in the folder with the tilt correction flag of its codec data cleared."""
+    import numpy as np
+
+    if clear_tilt:
+        data = bytearray(path.read_bytes())
+        data[data.find(AUDIO_GUID) + 54 + 18 + 18] &= ~0x40
+        path = folder / path.name
+        path.write_bytes(data)
+    out = folder / "ffmpeg.f32"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", "f32le", "-ac", "1", str(out)], check=True, stderr=subprocess.DEVNULL)
+    return np.fromfile(out, dtype="<f4").astype(np.float64)
+
+
 def check_voice(path, args, work):
     import numpy as np
 
@@ -499,9 +519,7 @@ def check_voice(path, args, work):
     stream = streams[0]
     mine = np.fromfile(pathlib.Path(folder) / stream["pcm"], dtype="<f4").astype(np.float64)
     runs = stream["runs"]
-    out = pathlib.Path(folder) / "ffmpeg.f32"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-f", "f32le", "-ac", "1", str(out)], check=True, stderr=subprocess.DEVNULL)
-    reference = np.fromfile(out, dtype="<f4").astype(np.float64)
+    reference = voice_reference(path, pathlib.Path(folder))
     messages = []
     failed = False
     whole = len(runs) == 1 and runs[0][0] == 0
@@ -512,15 +530,27 @@ def check_voice(path, args, work):
         figure = decibels(reference[:n], mine[:n] - reference[:n])
         holds = figure >= (VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB)
         note = "" if len(mine) == len(reference) else f" (the analyzer writes {len(mine)}, ffmpeg {len(reference)})"
+        bound = VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB
         known = VOICE_DIFFERENCES.get(path.name)
-        print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'differs as listed' if known and not holds else 'ok' if holds else 'differs'}")
-        if known is not None:
-            if holds:
-                messages.append(f"is listed as different ({known}) and no longer differs")
+        if known is None:
+            print(f"{path.name}: {n} samples against ffmpeg, {figure:.1f} dB{note}: {'ok' if holds else 'differs'}")
+            if not holds:
+                messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {bound} dB")
                 failed = True
-        elif not holds:
-            messages.append(f"differs from ffmpeg: {figure:.1f} dB, the bound is {VOICE_PUBLIC_DB if path.name in VOICE_PUBLIC else VOICE_FFMPEG_DB} dB")
-            failed = True
+        else:
+            cause, cleared, counts, same = known
+            if cleared:
+                reference = voice_reference(path, pathlib.Path(folder), clear_tilt=True)
+            n = min(len(mine), len(reference), same or len(mine))
+            part = decibels(reference[:n], mine[:n] - reference[:n])
+            listed = (len(mine), len(reference)) == counts and part >= bound
+            print(f"{path.name}: {figure:.1f} dB against ffmpeg{note}; its first {n} samples{' with the tilt flag cleared' if cleared else ''} {part:.1f} dB: {'differs as listed' if listed and not holds else 'DOES NOT DIFFER AS LISTED'} ({cause})")
+            if holds and len(mine) == counts[1]:
+                messages.append(f"is listed as different ({cause}) and no longer differs: remove the entry")
+                failed = True
+            if not listed:
+                messages.append(f"differs from ffmpeg otherwise than listed: {len(mine)} and {len(reference)} samples (listed {counts[0]} and {counts[1]}), {part:.1f} dB over the first {n} (bound {bound} dB)")
+                failed = True
     if args.microsoft:
         pcm = pathlib.Path(args.microsoft) / (path.name + ".f32")
         if not pcm.exists():
