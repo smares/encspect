@@ -90,7 +90,7 @@ def build(name):
                  "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_DOCS=OFF", "-DINSTALL_MANPAGES=OFF", "-DWITH_OGG=OFF", "-DENABLE_MULTITHREADING=OFF"], library)
             run(["cmake", "--build", "build", "-j4"], library)
             archive = next(library.glob("build/**/libFLAC*.a"))
-            units = ["chunk", "common", "fixed", "flaccid", "gasc", "gset", "load", "peakset", "seektable"]
+            units = ["mbedtls/md5", "chunk", "common", "fixed", "flaccid", "gasc", "gset", "load", "peakset", "seektable"]
             run(["gcc", "-O3", "-funroll-loops", "-fopenmp", "-o", "flaccid", *(f"{u}.c" for u in units), "-Ilibflac/include", str(archive), "-lcrypto", "-lm", "-logg"], tree)
     elif name == "flacgpu-0.2.1":
         program = tree / "target" / "release" / "flacgpu"
