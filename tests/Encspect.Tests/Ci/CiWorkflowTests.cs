@@ -255,6 +255,17 @@ public sealed class CiWorkflowTests
         Assert.Contains("  workflow_dispatch:", text.Split('\n').Select(l => l.TrimEnd('\r')));
     }
 
+    // The ruleset requires the check "all checks passed", and a manual run on a pull request's branch reports to the same commit: a run
+    // limited to one platform or shard ends in a check of another name, and its title tells it from a full run.
+    [Fact]
+    public void ARunLimitedToAPlatformOrShardDoesNotPublishTheRequiredCheck()
+    {
+        const string Limited = "(inputs.platform && inputs.platform != 'all' || inputs.shard)";
+        string text = File.ReadAllText(Path.Combine(FindRepositoryRoot(), ".github", "workflows", "ci.yml"));
+        Assert.Contains("    name: ${{ " + Limited + " && 'limited run passed' || 'all checks passed' }}", text, StringComparison.Ordinal);
+        Assert.Contains("run-name: ${{ " + Limited + " && format('CI, limited to {0} {1}', inputs.platform, inputs.shard) || '' }}", text, StringComparison.Ordinal);
+    }
+
     // The test classes of the shards named in scripts/ci/shards.json exist, none is listed twice and the
     // last shard takes the rest. That the filters partition the tests is proved by scripts/ci/check_shards.py
     // in the shard-guard job, which lists them.
