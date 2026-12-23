@@ -253,13 +253,14 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         bool isGapSpan = Span(ref _gap, record, isActive);
         bool isCrcSpan = Span(ref _crc, record, isActive);
-        if (isBeforeHeader)
+        // Also where a gap's span still runs over the frame without a header: the frames after the header that restarts band replication hold no state either.
+        if (isNoHeader)
         {
             _head.Begin(0);
             _headSecond.Begin(0);
         }
 
-        bool isHeadSpan = !isBeforeHeader && Span(ref _head, record, isActive);
+        bool isHeadSpan = !isNoHeader && Span(ref _head, record, isActive);
 
         bool isCoreSpan = _coreSpan > 0;
         if (isCoreSpan)
@@ -313,7 +314,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
                 _crcTail = !IsLast(_crcSecond);
             }
 
-            if (!isBeforeHeader && Span(ref _headSecond, record, isActive))
+            if (!isNoHeader && Span(ref _headSecond, record, isActive))
             {
                 isHeadSpan = true;
                 _headTail = !IsLast(_headSecond);
