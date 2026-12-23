@@ -35,6 +35,8 @@ Every text comes from a file, never from memory:
   its tables follow. It is a copy of the header's text, so no fetch is needed.
 - scripts/release/licenses/libebur128.txt: the COPYING (MIT) of libebur128 v1.2.6, whose derivation of the K-weighting coefficients the loudness measurement follows.
   --fetch reads the file at the tag and checks its SHA-256.
+- scripts/release/licenses/hydrogenaudio-test-packs.txt: the license of the files of the Hydrogenaudio decoder test packs committed under tests/fixtures. Their author stated "MIT" and gave no
+  license text of their own, so the file is the standard MIT License text with the copyright line of HydrogenAudio. It is written once, so no fetch is needed.
 
 Versions of the packages come from src/Encspect.Gui/obj/project.assets.json (run dotnet restore first).
 
@@ -68,6 +70,8 @@ LIBXAAC_NOTICE = LICENSES / "libxaac-notice.txt"
 TAK_LICENSE = LICENSES / "tak-stream.txt"
 MINIMP3_LICENSE = LICENSES / "minimp3.txt"
 LIBEBUR128_LICENSE = LICENSES / "libebur128.txt"
+TEST_PACKS_LICENSE = LICENSES / "hydrogenaudio-test-packs.txt"
+TEST_PACKS_STATEMENT = "https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627"
 LIBEBUR128_URL = "https://raw.githubusercontent.com/jiixyj/libebur128/v1.2.6/COPYING"
 LIBEBUR128_SHA256 = "d6b4754bb67bdd08b97d5d11b2d7434997a371585a78fe77007149df3af8d09c"
 COLORMAPS_LICENSE = LICENSES / "matplotlib-colormaps.txt"
@@ -361,6 +365,7 @@ def build(packages, version_of, runtime_deps):
     colormaps = read(COLORMAPS_LICENSE)
     libebur128 = read(LIBEBUR128_LICENSE)
     minimp3 = read(MINIMP3_LICENSE)
+    test_packs = read(TEST_PACKS_LICENSE)
     def copyright_line(package):
         line = nuspec_field(nuspec(packages, package, v[package]), "copyright")
         return f"Package copyright line: {line}\n\n" if line else ""
@@ -389,6 +394,7 @@ Each license text below is copied from a file, never written by hand (the attrib
 - **libebur128:** the `COPYING` (MIT) of libebur128 v1.2.6, pinned by its SHA-256 (`d6b4754bb67bdd08b97d5d11b2d7434997a371585a78fe77007149df3af8d09c`); `make_notices.py --fetch` checks the hash and refreshes `scripts/release/licenses/libebur128.txt`.
 - **minimp3:** the dedication at the top of `minimp3.h` (CC0 1.0), copied into `scripts/release/licenses/minimp3.txt`; the source is vendored in `third_party/minimp3` at commit `ea99364f`.
 - **matplotlib colormaps:** the license comment at the top of `colormaps.py` of BIDS/colormap, the file the GUI's color ramp for the spectrogram (the 256 entries of `magma`, `src/Encspect.Gui/Views/MagmaRamp.cs`) is taken from, pinned by its SHA-256 (`b7478d10e2ccfdb22128867e137f16f55b687e9c225065e91bcbd6bb9e6c0352`); `make_notices.py --fetch` checks the hash and refreshes `scripts/release/licenses/matplotlib-colormaps.txt`.
+- **Hydrogenaudio decoder test packs:** their author stated "MIT" ([reply #45]({TEST_PACKS_STATEMENT}) of the topic) and gave no license text of their own; `scripts/release/licenses/hydrogenaudio-test-packs.txt` is the standard MIT License text with the copyright line "Copyright (c) 2026 HydrogenAudio".
 - **Package files:** the `LICENSE` and `THIRD-PARTY-NOTICES` files in the restored packages of ANGLE, SkiaSharp and HarfBuzzSharp.
 - **.NET runtime:** `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the `Microsoft.NETCore.App.Runtime` package, version {runtime_version}.
 
@@ -577,6 +583,13 @@ The 256 colors of the GUI's spectrogram (`src/Encspect.Gui/Views/MagmaRamp.cs`) 
 
 ```
 {colormaps}```
+
+## Hydrogenaudio decoder test packs (test fixtures)
+
+The files in the `hydrogenaudio` folders under `tests/fixtures` come from the decoder test packs posted on Hydrogenaudio; their author states the license, MIT, in [reply #45]({TEST_PACKS_STATEMENT}) of the topic. They are test fixtures in the repository and not part of the builds.
+
+```
+{test_packs}```
 
 ## .NET runtime
 
