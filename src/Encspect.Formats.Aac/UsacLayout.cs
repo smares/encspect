@@ -7,11 +7,18 @@ namespace Encspect.Formats.Aac;
 internal sealed record UsacLayout(Node Config, int CoreSbrFrameLengthIndex, IReadOnlyList<UsacElementLayout> Elements,
     IReadOnlyList<UsacExtensionLayout> ConfigExtensions)
 {
+    // The UsacConfig's bits up to and including the stream ID extension, all of it where it has none (ISO/IEC 23003-3 6.1.15.2), as their number and then the bits from a byte's first: what a
+    // running decoder compares a new configuration with. Two layouts can be equal and these differ.
+    public byte[] ComparedBits { get; init; } = [];
+
     // The sampling rate the UsacConfig states.
     public int SampleRate { get; init; }
 
-    // The streamIdentifier of the stream ID configuration extension; a label, so no part of the equality below.
+    // The streamIdentifier of the stream ID configuration extension. It chooses nothing of the setup, so it is no part of the equality below; it is part of ComparedBits, from StreamIdBit on.
     public long? StreamId { get; init; }
+
+    // Where the streamIdentifier's 16 bits start within the compared ones, -1 without one.
+    public int StreamIdBit { get; init; } = -1;
 
     // Whether another UsacConfig (an audio pre-roll element's) states the same frame length, rate, elements and extensions.
     public bool Equals(UsacLayout? other) => other is not null && CoreSbrFrameLengthIndex == other.CoreSbrFrameLengthIndex && SampleRate == other.SampleRate

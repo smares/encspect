@@ -623,6 +623,8 @@ internal static class AudioSpecificConfig
             var extensionLayouts = new List<UsacExtensionLayout>();
             long? streamId = null;
             int streamIds = 0;
+            int? streamIdEnd = null;
+            int streamIdBit = -1;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -639,8 +641,12 @@ internal static class AudioSpecificConfig
                     if (extensionType == 7 && length >= 2)
                     {
                         // streamId() of ID_CONFIG_EXT_STREAM_ID (ISO/IEC 23003-3 5.2): streamIdentifier.
+                        int identifierAt = f.Position;
                         long identifier = f.Read(extensions, "Stream ID", 16, Explain.StreamId);
-                        streamId ??= identifier;
+                        if (streamId is null)
+                        {
+                            (streamId, streamIdBit) = (identifier, identifierAt - usacStart);
+                        }
                     }
 
                     if (extensionType == 2 && length > 0)
@@ -652,6 +658,8 @@ internal static class AudioSpecificConfig
                     f.Skip(bodyStart + (length * 8) - f.Position);
                     if (extensionType == 7)
                     {
+                        streamIdEnd ??= f.Position;
+
                         if (length < 2)
                         {
                             extensions.Add(f.Span("Stream ID", bodyStart, "too short to hold an identifier", Explain.StreamId, null));
@@ -688,7 +696,10 @@ internal static class AudioSpecificConfig
                 report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate, StreamId = streamId };
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts)
+            {
+                SampleRate = rate, StreamId = streamId, StreamIdBit = streamIdBit, ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
+            };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);

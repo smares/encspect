@@ -75,11 +75,11 @@ FIXTURES = [
      [external.MOOV_AFTER], {"label": "LC AAC", "channels": 2, "rate": 44100}),
     ("ffmpeg91-twoloop-ms-all", ".aac", "mix2-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "twoloop", "-b:a", "64k", "-aac_ms", "1"], [native(44100, 2, "Stereo", ".aac")], {},
      [["aac.ms-mask-all-with-intensity", ""]], "adts"),
-    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {STREAM_ID: "16", LOUDNESS: "-24 LUFS"}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {STREAM_ID: "16", LOUDNESS: "-24.00 LUFS"}, [external.MOOV_AFTER], None),
     ("xhe-fdk-tones-24k", ".m4a", "tone2-48000-1.5.wav", fdk("-b:a", "24k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-lead-24k", ".m4a", "lead-44100-3.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-mono-rap1", ".m4a", "mix1-48000-10.wav", fdk("-b:a", "12k", "-rap_interval", "1"), [xhe(48000, 1, "Mono", 4096)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-loudness-10", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-live_loudness_level", "-10"), [xhe(48000, 2, "Stereo", 2048)], {LOUDNESS: "-10 LUFS"}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-loudness-10", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-live_loudness_level", "-10"), [xhe(48000, 2, "Stereo", 2048)], {LOUDNESS: "-10.00 LUFS"}, [external.MOOV_AFTER], None),
     ("xhe-fdk-stream-id", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-stream_id", "65535"), [xhe(48000, 2, "Stereo", 2048)], {STREAM_ID: "65535"}, [external.MOOV_AFTER], None),
 ]
 
