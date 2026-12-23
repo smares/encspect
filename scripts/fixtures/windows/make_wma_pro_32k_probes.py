@@ -7,7 +7,9 @@ The template is any long file of the mode (the workflow encodes one); only its h
 the first channel with known lines and carries an extended header whose bits are partly random, so that the output shows what each
 code means. Set r2: codes of the levels, codes of the stereo parameters, start lines, the second signal. Set r3: the codes r2 and
 the encoder's files left open, band counts of the coding-domain extension, stereo parameters at other tiles, the second signal over
-changes of the tile size, the fields nobody sets, every bit of the superframe header.
+changes of the tile size, the fields nobody sets, every bit of the superframe header. Set r4: the codes still open, each in a packet
+of its own, stereo parameters at every tile, every split of the tiles, the field of the superframe header the encoder varies, and
+random frames of all parts.
 """
 
 import json
@@ -51,8 +53,8 @@ class Probes(Maker):
             tiles.append(self.tile(z, [c, []], ext, step=self.step, transform="all", sent=[int(on), 0]))
         return self.frame(tiles, first=k == 0)
 
-    def write(self, out, name, frames):
-        (out / f"{name}.wma").write_bytes(build_file(self.raw, [write_frame(f, self.par) for f in frames]))
+    def write(self, out, name, frames, alone=False):
+        (out / f"{name}.wma").write_bytes(build_file(self.raw, [write_frame(f, self.par) for f in frames], alone))
         self.files[name] = len(frames)
 
 
@@ -142,8 +144,19 @@ def unfilled(name, extra=()):
     return walk("")
 
 
-def level_alone(q):
+def level_below_6(q):
+    """Not the code from 6 on, which r3 wrote all the same."""
     return "1" if q == 0 else "0" + "1" * (abs(q) - 1) + "0" + ("1" if q > 0 else "0")
+
+
+LEVEL_FROM_6 = {6: "1", 7: "00", 8: "0100", 9: "011", 10: "01010", 11: "010110"}
+
+
+def level_alone(q):
+    m = abs(q)
+    if m < 6:
+        return level_below_6(q)
+    return "011111" + (LEVEL_FROM_6[m] if m < 12 else "010111" + ub(m - 12, 5)) + ("1" if q > 0 else "0")
 
 
 def level_step(d):
@@ -162,11 +175,11 @@ def correlation_step(p, i):
 PHASES = ("0", "100", "1011", "1101", "1111", "1110", "1100", "1010")
 
 
-def parameters(levels, indices, phases, steps=False):
+def parameters(levels, indices, phases, steps=False, alone=level_alone):
     """Stereo parameters without a reference to the frame before; steps: levels from the band before."""
     out, p, q = ["10" if steps else "11", "1", "11"], 0, 0
     for level, i, phase in zip(levels, indices, phases):
-        out.append((level_step(level - q) if steps else level_alone(level)) + correlation_step(p, i) + ("" if i == 10 else PHASES[phase]))
+        out.append((level_step(level - q) if steps else alone(level)) + correlation_step(p, i) + ("" if i == 10 else PHASES[phase]))
         p, q = i, level
     return "".join(out)
 
@@ -265,7 +278,7 @@ def set_r3(mk, out):
         return {i: r.randrange(8, 32) for i in range(len(sizes))}
 
     def random_parameters(low=0):
-        return parameters([r.randrange(-6, 7) for _ in range(20)], [r.randrange(low, 11) for _ in range(20)], [r.randrange(8) for _ in range(20)])
+        return parameters([r.randrange(-6, 7) for _ in range(20)], [r.randrange(low, 11) for _ in range(20)], [r.randrange(8) for _ in range(20)], alone=level_below_6)
 
     for i in range(10):
         text = parameters([0] * 20, [10] * 20, [0] * 20) if i < 3 else random_parameters()
@@ -343,7 +356,123 @@ def set_r3(mk, out):
         write(f"header-{i + 1:02d}", plan)
 
 
-SETS = {"r2": set_r2, "r3": set_r3}
+def set_r4(mk, out):
+    r = random.Random(34)
+    level = lambda v: ub(v, 5)
+    whole = [2048]
+    same = [0] * STEREO_BANDS
+    anything = lambda: ([r.randrange(-13, 14) for _ in same], [r.randrange(11) for _ in same], [r.randrange(8) for _ in same])
+    flat = "1" + ub(70, 7)
+    sparse = lambda z, i: [r.choice((-1, 0, 0, 1)) for _ in range(z * 5 // 16)] + [1]
+
+    def at(tiles, chosen):
+        """The stereo part: chosen has for some tiles whether the parameters hold at the tile's start, and the parameters."""
+        return "1" + "".join("1" + str(int(chosen[j][0])) + parameters(*chosen[j][1]) if j in chosen else "0" for j in range(tiles))
+
+    def middle(sizes, values):
+        n = len(recon(sizes))
+        return at(n, {n // 2: (n % 2 == 0, values)})
+
+    def upper(tiles):
+        return "1" + level(20) + "0" * (tiles - 1) + "01" * 5 + "00" * 6 * (tiles - 1) + "0" + "".join("1" + bits(r, 7) for _ in range(6))
+
+    def frame(sizes, text, first, header=HEADER, others=None, lines=None):
+        exts = list(others or [None] * (len(sizes) - 1)) + [text]
+        exts[0] = header + (exts[0] or "")
+        tiles = []
+        for i, z in enumerate(sizes):
+            c = lines(z, i) if lines else signs(r, z // 2 - 1)
+            tiles.append(mk.tile(z, [c, []], exts[i], step=20 if lines else r.randrange(8, 32), transform="all", sent=[1, 0]))
+        return mk.frame(tiles, first=first)
+
+    def write(name, plan):
+        """plan: frames as (sizes, function of the number of tiles the upper band part is for, options), each in a packet of its own."""
+        frames, waiting = [], 0
+        for sizes, text, options in plan:
+            own = owned(sizes)
+            frames.append(frame(sizes, text(waiting + own), not frames, **options))
+            waiting = len(recon(sizes)) - own
+        mk.write(out, name, frames, alone=True)
+
+    def plain(sizes=whole, values=None):
+        return sizes, lambda n: middle(sizes, values or (same,) * 3) + "0" + "000" + upper(n), {}
+
+    def between_plain(name, items, most=40):
+        for i in range(0, len(items), most):
+            write(f"{name}-{i // most}", [plain()] + [f for item in items[i:i + most] for f in (item, plain())])
+
+    # codes, each followed by random bits
+    items = [(whole, lambda n, p=p: middle(whole, (same,) * 3) + "0" + "000" + "1" + level(20) + "11" * (n - 1) + "01" * 5 + p + bits(r, 260), {})
+             for p in unfilled("between") for _ in range(14)]
+    r.shuffle(items)
+    between_plain("code-between", items)
+    zero = TABLES["coding difference"]["0"]
+    items = [(whole, lambda n, p=p: middle(whole, (same,) * 3) + "1" + "0" + "100" + ub(22, 5) + flat + zero * 11 + "01" + bits(r, 12) + p + bits(r, 300), {"lines": sparse})
+             for p in ("1100110", "1101010", "1101001") for _ in range(24)]
+    r.shuffle(items)
+    between_plain("noise-level", items)
+    # levels of the stereo part without prediction, one size per frame
+    between_plain("stereo-level", [plain(whole, ([m if i % 2 else -m for i in range(20)], same, same)) for m in [*range(5, 28), 30, 36, 43] for _ in range(2)])
+    # parameters at every tile, and at several
+    for name, sizes in (("whole", whole), ("mixed", LAYOUTS[6])):
+        n = len(recon(sizes))
+        sets = [{j: way} for j in range(n) for way in (0, 1)] * 2 + [{j: r.randrange(2) for j in r.sample(range(n), 2 + k % 3)} for k in range(24)]
+        between_plain(f"anchors-{name}", [(sizes, lambda t, s=s, n=n: at(n, {j: (way, anything()) for j, way in s.items()}) + "0" + "000" + upper(t), {}) for s in sets], 50)
+    # every split of the tiles the upper band covers
+    items = []
+    for sizes in LAYOUTS:
+        n = len(recon(whole)) - owned(whole) + owned(sizes)
+        for e in (0, 1):
+            for v in range(n):
+                size = (n - 2).bit_length() if n > 2 else 0
+                covered = v + 1 if e else n - 1 - v
+                if v >> size == 0 and covered:
+                    items.append((sizes, lambda t, sizes=sizes, e=e, v=v, size=size, covered=covered: middle(sizes, (same,) * 3) + "0" + "110" + str(e)
+                                  + (ub(v, size) if size else "") + "00" + upper(covered), {}))
+    between_plain("split", items, 50)
+    # the field of the superframe header that the encoder varies
+    for i, field in enumerate(FIELDS):
+        header = HEADER[:75] + field + "10100000"
+        plan = []
+        for k in range(24):
+            sizes, text, options = plain(r.choice(LAYOUTS[:4]) if k % 6 == 5 else whole, ([r.randrange(-27, 28) if k % 3 else r.randrange(-1, 2) for _ in same],
+                                         [r.randrange(11) if k % 3 else r.randrange(3) for _ in same], [r.randrange(8) if k % 3 else r.choice((3, 4, 4, 5)) for _ in same]))
+            plan.append((sizes, text, {**options, "header": header}))
+        write(f"field-{i}", plan)
+    # all parts at once: random bits, drawn again until the reader takes them, and cut where it stops
+    import wma_pro_32k as reader
+
+    def drawn(fixed, read):
+        while True:
+            taken = reader.Reader(fixed + bits(r, 1500, r.choice((0.35, 0.5, 0.65))))
+            try:
+                read(taken)
+                return taken.b[:taken.p]
+            except (reader.Unreadable, IndexError):
+                pass
+
+    for i in range(8):
+        frames, waiting = [], []
+        for k in range(50):
+            sizes = r.choice([x for x in LAYOUTS if x != [128] * 16])
+            exts, coded = [], []
+            for j, z in enumerate(sizes):
+                on = r.random() < (0, 0.5, 0.9)[i % 3]
+                text = drawn(("0" if not any(coded) else "") + bits(r, 3) + ub(r.randrange(32), 5) + flat, lambda t: reader.read_coding(t, z * 5 // 16 + 1, z, not any(coded))) if on else None
+                coded.append(on)
+                exts.append(text)
+            tiles = reader.recon_tiles(k, {"subframes": [{"at": sum(sizes[:j]), "size": z} for j, z in enumerate(sizes)]})
+            region = waiting + [coded[j] for at_, z, j in tiles if reader.upper_owner(at_, z) == k]
+            waiting = [coded[j] for at_, z, j in tiles if reader.upper_owner(at_, z) > k]
+            text = middle(sizes, anything()) + ("1" + exts[-1] if coded[-1] else "0")
+            if not all(region):
+                text += drawn("0" + "0" + "0" + "1" + level(20), lambda t: reader.read_upper(t, region, {"start": reader.START}))
+            frames.append(frame(sizes, text, not frames, others=exts[:-1], lines=sparse))
+        mk.write(out, f"random-{i}", frames, alone=True)
+
+
+FIELDS = ("1010", "1000", "100101", "100110", "10011110", "10011111", "0101", "011100")
+SETS = {"r2": set_r2, "r3": set_r3, "r4": set_r4}
 
 
 def main():

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Test signals for the 32 kbit/s mode of WMA Professional (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode"). Needs numpy.
 
-    python3 wma_pro_32k_signals.py <folder> [kind]
+    python3 wma_pro_32k_signals.py <folder> [kind ...]
 
 Writes stereo WAVs of 32 kHz and 16 bits, named <kind>-2ch-32000-16.wav as the encoder matrix expects them. Kinds that start with
 "m" have two equal channels, so that only the upper band part does anything; those with "s" have a chosen level ratio l, correlation
 c and phase a between the channels, per band and time; the others hold l = 1 and c = 0, which leaves the second signal of the stereo
-part as the difference of the channels.
+part as the difference of the channels. Kinds that start with "v" were made after the rebuild tool was complete and only test it.
 """
 
 import pathlib
@@ -134,13 +134,56 @@ def signals():
             y[3000::16000] = 30000
             s = analyzed(y)
         yield kind, overlap(s), overlap(s * flip)
+    # for the test of the finished tool: a voice, drums, wide music that fades, two unrelated channels
+    yield ("vvoice", *voice(rng(30), 20))
+    yield ("vdrums", *drums(rng(31), 20))
+    a, b, both = music(rng(32), 25), music(rng(33), 25), music(rng(34), 25)
+    fade = 10 ** (-np.linspace(0, 70, len(a)) / 20)
+    yield "vfade", (both + 0.6 * a) * fade, (both + 0.6 * b) * fade
+    x = overlap(carrier(rng(36), blocks(25)))
+    yield "vtwo", music(rng(35), 30)[:len(x)], x * 0.05
+
+
+def voice(rng, seconds):
+    """Pulses of a gliding pitch through moving resonances, hiss between them, a short echo to one side."""
+    n = seconds * RATE
+    t = np.arange(n) / RATE
+    pitch = 120 * 2 ** (0.4 * np.sin(2 * np.pi * 0.31 * t) + 0.1 * np.sin(2 * np.pi * 5 * t))
+    turns = np.cumsum(pitch) / RATE
+    pulses = np.diff(np.floor(turns), prepend=0.0)
+    syllable = np.clip(np.sin(2 * np.pi * 1.7 * t) * 2, 0, 1)
+    spectra = analyzed(pulses * syllable + 0.02 * rng.normal(size=n) * (1 - syllable))
+    f = np.arange(BINS) * RATE / (2 * HOP)
+    for i in range(len(spectra)):
+        u = i * HOP / RATE
+        gain = sum(1 / (1 + ((f - c * (1 + 0.35 * np.sin(2 * np.pi * r * u))) / w) ** 2)
+                   for c, w, r in ((600, 80, 0.9), (1500, 120, 1.3), (2700, 200, 0.7), (6000, 1500, 0.4)))
+        spectra[i] *= gain
+    x = overlap(spectra)
+    echo = np.concatenate([np.zeros(430), x[:-430]]) * 0.35
+    return x, x * 0.8 + echo
+
+
+def drums(rng, seconds):
+    n = seconds * RATE
+    left, right = np.zeros(n), np.zeros(n)
+    at = 0
+    while at < n:
+        length = min(n - at, int(rng.integers(3000, 14000)))
+        u = np.arange(length) / RATE
+        hit = np.exp(-u * rng.uniform(15, 90)) * (rng.normal(size=length) if rng.random() < 0.6 else 3 * np.sin(2 * np.pi * rng.uniform(60, 400) * u * np.exp(-3 * u)))
+        side = rng.uniform(0, 1)
+        left[at:at + length] += hit * np.sqrt(side)
+        right[at:at + length] += hit * np.sqrt(1 - side)
+        at += int(rng.integers(1500, 9000))
+    return left, right
 
 
 def main():
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     for kind, left, right in signals():
-        if len(sys.argv) > 2 and kind != sys.argv[2]:
+        if len(sys.argv) > 2 and kind not in sys.argv[2:]:
             continue
         right = left if right is None else right
         peak = max(np.abs(left).max(), np.abs(right).max())
@@ -151,8 +194,6 @@ def main():
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
         print(kind, len(pcm) / RATE)
-        if len(sys.argv) > 2:
-            break
 
 
 if __name__ == "__main__":
