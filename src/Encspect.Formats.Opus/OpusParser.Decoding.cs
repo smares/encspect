@@ -64,6 +64,14 @@ public sealed partial class OpusParser
         private ushort _lowestBound = NoBound;
         private ushort _highestBound;
 
+        // The pitch lag of each subframe of SILK's voiced frames, in samples at the internal rate of its frame, and the packet of each, up to BlockFigures.MaxSeriesUnits of them;
+        // the shortest and longest count every lag. _packetLags holds those of the packet being walked, which count only if it reads whole.
+        private readonly List<short> _packetLags = [];
+        private readonly ChunkedList<short> _lags = new();
+        private readonly ChunkedList<int> _lagPackets = new();
+        private int _shortestPitch = int.MaxValue;
+        private int _longestPitch;
+
         private void NoteHead(MappedBytes packet, OpusHead head)
         {
             _headBytes = packet.Span[..Math.Min(head.Length, packet.Length)].ToArray();
@@ -88,7 +96,7 @@ public sealed partial class OpusParser
                 int coupled = _head.Family == 0 ? (_head.Channels == 2 ? 1 : 0) : _head.Coupled;
                 for (int s = 0; s < _walkers.Length; s++)
                 {
-                    _walkers[s] = new OpusWalker(disableInv: s >= coupled);
+                    _walkers[s] = new OpusWalker(disableInv: s >= coupled) { PitchLags = _packetLags };
                 }
             }
 
@@ -153,6 +161,7 @@ public sealed partial class OpusParser
         private bool WalkPacket(MappedBytes packet, int index, out bool isOverrun)
         {
             isOverrun = false;
+            _packetLags.Clear();
             ReadOnlySpan<byte> data = packet.Span;
             int streams = _records.StreamCount;
             _writer.Add(streams);
@@ -245,6 +254,17 @@ public sealed partial class OpusParser
             _stereoCoding.Add(stereoCodes[..Math.Min(stereos, stereoCodes.Length)]);
             _bounds.Add(bound);
             _boundCount += bound == NoBound ? 0 : 1;
+            foreach (short lag in _packetLags)
+            {
+                _shortestPitch = Math.Min(_shortestPitch, lag);
+                _longestPitch = Math.Max(_longestPitch, lag);
+                if (_lags.Count < BlockFigures.MaxSeriesUnits)
+                {
+                    _lags.Add(lag);
+                    _lagPackets.Add(index);
+                }
+            }
+
             return true;
         }
 

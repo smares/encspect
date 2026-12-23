@@ -1,6 +1,33 @@
 {
- "goldens": ["tests/fixtures/aac/"],
+ "goldens": [
+  "tests/fixtures/aac/adts/ltp-crc-failed.report.json",
+  "tests/fixtures/aac/adts/ltp-feedback-growth.report.json",
+  "tests/fixtures/aac/adts/ltp-gap.report.json",
+  "tests/fixtures/aac/adts/ltp-lags.report.json",
+  "tests/fixtures/aac/adts/ltp-tns-noise.report.json",
+  "tests/fixtures/aac/adts/ltp.report.json"
+ ],
  "added": [
-  {"scope": "node", "parent": ["MP4", "moov", "trak", "mdia", "minf", "stbl", "stsd", "mp4a", "esds", "ES_Descriptor", "DecoderConfigDescriptor", "DecoderSpecificInfo", "AudioSpecificConfig", "UsacConfig", "UsacConfigExtension"], "name": "Stream ID"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics"], "name": "Stream ID"}
- ]}
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "ADTS",
+    "Statistics"
+   ],
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "ADTS",
+    "Statistics"
+   ],
+   "name": "Longest Pitch"
+  }
+ ]
+}
