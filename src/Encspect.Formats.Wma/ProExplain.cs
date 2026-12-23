@@ -136,6 +136,7 @@ internal static class ProExplain
     public const string StatSuperframeHeaders = "How many superframe headers there are; the 32 kbit/s mode writes one every tenth frame.";
     public const string StatParametricStereo = "The frames whose stereo part has parameters, with their share: the level, correlation and phase between the channels, from which Microsoft's decoder rebuilds both channels from the one coded signal.";
     public const string StatRefusedFrames = "Frames whose extended headers are not read, either because one holds a form Microsoft's encoder was not seen to write or because they depend on frames that are missing.";
+    public const string StatBitsAfterUpper = "Frames whose extended header holds bits that are not 0 after the upper band, its last part; Microsoft's decoder ignores them, and so does Encspect.";
     public const string ParametricStereoSeries = "Whether each frame's stereo part has parameters.";
     public const string CategoryWithStereoParameters = "A frame whose stereo part has parameters.";
     public const string CategoryWithoutStereoParameters = "A frame without parameters, whose channels are equal, or whose headers are not read.";

@@ -155,12 +155,6 @@ public sealed class WmaProParser : ICodecParser
                 $"The last packet ends with {Counts.Bits(left)} after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them.", framesNode);
         }
 
-        if (tally.BitsAfterUpper > 0)
-        {
-            findings.AddNow(Severity.Info, "wma.bits-after-upper-band",
-                $"{Counts.Of(tally.BitsAfterUpper, "frame holds", "frames hold")} bits after the upper band part that are not 0; Microsoft's decoder ignores them, and so does Encspect.", framesNode);
-        }
-
         IReadOnlyList<Speaker>? layout = WmaStreams.Layout(p.ChannelMask, p.Channels);
         List<Series> series = frameCount > 0 ? ProReport.Series(p, reader, stream) : [];
         if (statistics is not null && frameCount > 0)

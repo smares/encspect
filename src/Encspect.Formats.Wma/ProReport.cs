@@ -212,6 +212,11 @@ internal static class ProReport
             {
                 Add("Frames with Headers not Read", NodeValue.Integer(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
             }
+
+            if (tally.BitsAfterUpper > 0)
+            {
+                Add("Frames with Bits after the Upper Band", NodeValue.Integer(tally.BitsAfterUpper), ProExplain.StatBitsAfterUpper, Topics.WmaUpperBand);
+            }
         }
 
         if (p.HasUpperBandLayer || p.IsLowRate)

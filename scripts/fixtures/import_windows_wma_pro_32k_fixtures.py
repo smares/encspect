@@ -59,7 +59,8 @@ def main():
         provenance = {
             "description": f"The first {packets} of {total} packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of {signal}: {reaches}.",
             "source": {"file": source, "sha256": hashlib.sha256(original).hexdigest(), "packets": total},
-            "encoder": {"tool": "the Windows Media Format SDK writer (wmvcore.dll)", "path": "wmf-sdk", "mode": "cbr"},
+            "encoder": {"tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+                        "path": "media-foundation-sink-writer", "mode": "cbr"},
             "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
             "actual": dict(zip(("format_tag", "channels", "rate", "bytes_per_second", "bits"), stream_format(data))),
             "run": RUN,

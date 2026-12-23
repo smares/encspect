@@ -6,8 +6,8 @@
   "packets": 55
  },
  "encoder": {
-  "tool": "the Windows Media Format SDK writer (wmvcore.dll)",
-  "path": "wmf-sdk",
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
   "mode": "cbr"
  },
  "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
