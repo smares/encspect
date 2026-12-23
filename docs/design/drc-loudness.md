@@ -55,7 +55,7 @@ As of origin/main `607d4d6b`.
 
 | Name | Formats and field | One point per | Value | Unit, axis |
 | --- | --- | --- | --- | --- |
-| "DRC Gain" | USAC uniDrcGain; AAC dynamic_range_info and EXT_UNI_DRC; AC-3 and E-AC-3 dynrng (dynrng2); DTS RANGE (decision 9) | unit that carries the field: the access unit, the AAC raw data block, the AC-3 program frame, the DTS frame | the lowest gain the unit states over its bands, sequences, blocks and channels | dB, the format's unit axis |
+| "DRC Gain" | USAC uniDrcGain; AAC dynamic_range_info and EXT_UNI_DRC; AC-3 and E-AC-3 dynrng (dynrng2); DTS RANGE, the Rev2 auxiliary values that replace it, nuDRCCode and revision 2 codes (decision 9, [stated-gain.md](stated-gain.md)) | unit that carries the field: the access unit, the AAC raw data block, the AC-3 program frame, the DTS frame | the lowest gain the unit states over its bands, sequences, blocks and channels | dB, the format's unit axis |
 | "Compression Gain" | AC-3 and E-AC-3 compr (compr2); AAC compression_value | unit that sends it | the stated gain | dB, the same axis |
 
 - **Stated, not applied:** the description says the gain is what the stream states for a decoder that applies it, here not applied, and that a lower value is more attenuation. No point is interpolated or smoothed.

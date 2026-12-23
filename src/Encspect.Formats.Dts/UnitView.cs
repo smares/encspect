@@ -62,6 +62,9 @@ internal sealed class UnitView
         throw new EndOfStreamException();
     }
 
+    // The array of the segment that starts at 0, the packed core frame, with the spare bytes the walk over the subframes reads into.
+    public byte[]? CoreArray() => _segments.Find(s => s.Start == 0)?.Data;
+
     // Bytes a structure decision rests on, recorded as read: the record then keeps them, and the nodes built from it make the same decision.
     public ReadOnlySpan<byte> Take(int start, int length)
     {

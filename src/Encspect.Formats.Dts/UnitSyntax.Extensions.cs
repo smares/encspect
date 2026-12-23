@@ -139,14 +139,14 @@ internal sealed partial class UnitSyntax
     private string ExtensionName(CoreHeader header) => header.ExtensionAudioId switch { 0 => "XCh", 2 => "X96", _ => "XXCH" };
 
     // The core's data after its headers: the subframes, the optional information, up to the extension or the end of the frame.
-    private void AddCoreData(int headerEnd, int dataEnd)
+    private Node? AddCoreData(int headerEnd, int dataEnd)
     {
         if (_tree is null || dataEnd <= headerEnd)
         {
-            return;
+            return null;
         }
 
-        _tree.Field("Core Audio Data", headerEnd, dataEnd, NodeValue.Integer((dataEnd - headerEnd + 7) / 8, "bytes"), Explain.CoreAudioData, Topics.CoreFrames);
+        return _tree.Field("Core Audio Data", headerEnd, dataEnd, NodeValue.Integer((dataEnd - headerEnd + 7) / 8, "bytes"), Explain.CoreAudioData, Topics.CoreFrames);
     }
 
     private void ReadExtension(CoreHeader header, FoundExtension found, int endBit)
