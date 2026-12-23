@@ -371,6 +371,12 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 - **Cost:** 41 units per core sample and channel, 400 per output sample and core channel for the replication, 22 per output sample and output channel for the write, and 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
 - **Cross-check:** against Musicmatch 10 where it opens the file ([development.md](../development.md#mp3pro-decoding)).
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **LAME tag:** Track Gain and Album Gain (dB, reference 89 dB SPL; 83 dB SPL where an old LAME computed the gain itself) and Peak (dBFS), from every VBR header frame of the stream. An unset name or originator code gives no entry, and so does a peak of 0.
+
 ## Channel layout
 
 Mono, stereo, or the two discrete programs of dual channel. Where the file carries the MPEG-2 multichannel extension, its configuration, such as 3/2 + LFE as 5.1, with multilingual channels counted apart.

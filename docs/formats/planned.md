@@ -175,6 +175,7 @@ The details of the plan's items that are not formats and have no design of their
   - the LAME tag's ReplayGain and peak, Musepack's ReplayGain and Max Level, WAV's `bext` loudness values, MP4's iTunNORM as text;
   - tags: the ReplayGain items of APEv2 and Vorbis comments, and ID3v2's RVA2 and RVAD.
 - **The figure:** one entry per stated value on the stream: the value with its unit and the reference level its specification gives, track or album where the field says so, and the field it came from. It is the file's claim, shown as such; the measured integrated loudness stands beside it as a second figure, with no difference or verdict drawn from the two.
+- **Built:** the record, the writers, the GUI, and the values of the fields the format parsers read: the LAME tag, Musepack, WAV's `bext`, AC-3 and E-AC-3, DTS, AAC and Opus. Tags, MP4, Sound Check, E-AC-3's EMDF payloads, Matroska and ASF are not yet.
 - **DTS extension substream:** built: its dynamic range codes are in the "DRC Gain" series beside the core's RANGE, so a stream without a core has one ([dts.md](dts.md)).
 - **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`), shown as an unread box today.
 - **Matroska and ASF** (the lead, 2026-12-23): Matroska's ReplayGain and EBU R 128 SimpleTags and ASF's `replaygain_*` attributes, which the tree shows as plain text or bytes today, are entries too.

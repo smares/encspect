@@ -78,6 +78,13 @@ A DTS core, DTS-ES, 96/24 and Express stream is lossy coding; a stream with the 
 - **Stereo Coding** (tally and category series, concept `stereoCoding`): for each core frame with an audio header and two or more primary channels, mid/side stereo where the frame is sum/difference coded, intensity stereo where some channel has a JOINX (5.4.3) that names an earlier channel, both, or left/right stereo; the frames without a core audio header or with one channel have none. Sum/difference coding is AMODE 3 always (Table 5-4, C.3.5: "this decoding is also required when AMODE = 3"), SUMF (5.4.2, Table 5-18) where the arrangement has front left and right channels (AMODE 2 and 4 to 15; Lt/Rt counts, since the text says only front left and right, and 1+1 does not, its channels being two mono signals), and SUMS (Table 5-19) where it has left and right surround channels (AMODE 8 to 15: SL and SR, or the rear pair). A flag set in another arrangement, and a JOINX that copies itself or a later channel (a finding), count for nothing. The graph has the seconds' time index.
 - Statistics per stream: frames of each kind, termination frames, extensions, dialogue normalization, dynamic range coefficients, time stamps, auxiliary data, "Stored Frame Checksums" (the core frames with CRC words, which are not tested) and "Failed Frame Checksums" (the frames and extension headers whose CRC-16 fails; always listed, with no "Verified" companion because the CRCs cover headers of different kinds), the coding components and the audio assets.
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **Core `DIALNORM`** (revisions 6 and 7) and **`nuDialNormCode`** of each asset of an extension substream: a Gain in dB, each asset apart; a range where the frames differ.
+- The statistic "Asset Dialogue Normalization" counts an asset's values.
+
 ## Decoding
 
 - **The decoder** (`Encspect.Formats.Dts.Decoding`, codec ID `dts`) reconstructs the core's channels at the core's sampling frequency from what the walk over the subframes stores in the buffers the session lends ([As built: DTS core](../design/lossy-decoders.md#as-built-dts-core)). It runs where a front end asks for the samples or the measurements; the core's CRC words are never compared (5.4.2, 5.4.3: "the CRC value test shall not be applied"), so the stream has no verdict to give.

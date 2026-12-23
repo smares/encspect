@@ -118,6 +118,14 @@ The decoders (`src/Encspect.Formats.Ac3/Decoding`) are written from ATSC A/52:20
 - **Accuracy** ([development.md](../development.md#ac-3-decoding), [E-AC-3 decoding](../development.md#e-ac-3-decoding)): every AC-3 fixture liba52 decodes agrees with it to 2.4 x 10^-7 of full scale once the dither flags are cleared, and with FFmpeg's float decoder to 2 x 10^-5 except in one block of `external-aften-stereo-192k-blocksw.ac3`, where FFmpeg differs from liba52 and the analyzer. The dithered files agree by the energy of bands. E-AC-3 has no second free decoder here: FFmpeg's agrees with the analyzer on the files without the adaptive hybrid transform and spectral extension, and on the real files that use them (by the energy of bands, and sample by sample below the extension), with two differences that the development notes list.
 - **Cost:** both decoders charge 44 units for each sample of each channel (the floor of 22 and 22 more for the dequantization, the transform and the window). E-AC-3 adds 40 units for each bin of a channel that uses the adaptive hybrid transform and, for each block with enhanced coupling, 8,192 units and 192 for each bin of its range and each coupled channel. `DecoderWorkTests` measured AC-3 at up to 1.02 times the FLAC reference's time per unit and E-AC-3 at up to 1.41 ([decoders.md](../design/decoders.md#as-built-the-e-ac-3-decoders-work-weights)); the declared allowance is 2,048 units a byte.
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **`dialnorm`** (and `dialnorm2` for dual mono): Dialogue Level in dBFS, the code 0 read as -31 dBFS as A/52 has it; a range where the frames differ.
+- The statistic "Dialogue Normalization 2" counts the second program's values.
+- **Not yet:** the values in E-AC-3's EMDF payloads.
+
 ## Channel layout
 
 From the audio coding mode and the LFE flag. The decoder declares the layout of the channels it outputs (the coded channels, the LFE last, dual mono as two discrete channels), so loudness weights them as MPEG's dual channel is. E-AC-3's dependent substreams add their channels to their program's layout. The surround pair is the side pair where the program also has a rear pair, or a back center and no surround direct pair.

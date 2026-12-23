@@ -44,6 +44,13 @@ Opus in [Ogg](ogg.md) (RFC 6716, RFC 7845), in [Matroska](matroska.md) and in [M
 - **Replicated bands:** with `--measure`, the figure of the decoded audio's repeated fine structure ([the design](../design/spectral-analysis.md#as-built-step-9), [cli.md](../cli.md)) is reported, but it does not detect CELT's folding (see Not covered): no Opus file of Encspect's tests reads found, the 4 s harmonic files of 16 and 32 kbit/s included. The 1.5 s files also hold too few frames (10 are needed, 20 to pass).
 - **Frames With Redundancy** (frames that end with a redundant CELT frame that bridges a mode change, RFC 6716 section 4.5.1) and the SILK frames read. The committed opusenc files that switch mode and bandwidth are listed in [development.md](../development.md#opus-decoding).
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **Output Gain** of `OpusHead`: a Gain in dB, applied by the decoder (RFC 7845 section 5.1), stated also where it is 0 dB.
+- **Not yet:** the `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` comments.
+
 ## Channel layout
 
 From mapping family 0 or 1, in the Vorbis channel order, with the speakers named as everywhere else ("front left", "back left", "LFE") and the layouts by their common names ("Mono", "Stereo", "3.0", "Quadraphonic", "5.1"). Ambisonics and family 255 name no speakers.
