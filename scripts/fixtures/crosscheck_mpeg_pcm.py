@@ -37,6 +37,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import mctoolamed_tool  # noqa: E402
 import minimp3_tool  # noqa: E402
+import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -657,7 +658,7 @@ def main(argv=None):
     # The raw decodes of the streams of an emphasis set (layer1-steps-<rate>-<none|5015|j17|reserved>): a reference that applies no de-emphasis decodes them identically.
     emphasis_decodes = {}
     decoder = None
-    mixed_directory = pathlib.Path(tempfile.mkdtemp(prefix="mixed-"))
+    mixed_directory = work_folder.temporary("mixed-")
     if not args.files:
         variants = [(name, mixed_variant(FIXTURES / "mpeg-audio" / name, mixed_directory, binary)) for name in MIXED_SOURCES]
         for name in [n for n, m in variants if m is None]:

@@ -56,12 +56,14 @@ import math
 import pathlib
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 
 import wma1_microsoft_samples
 import wma_signals
+import work_folder
 from import_windows_wma_fixtures import AUDIO_GUID
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -827,6 +829,14 @@ def microsoft(path, mine, channels, args, frame):
     return note
 
 
+def remove_decoded(args, work):
+    """Removes the decoded files of the file just checked, so that one run holds those of one file at a time; --keep leaves all of them."""
+    if not args.keep:
+        for folder in pathlib.Path(work).iterdir():
+            if folder.is_dir():
+                shutil.rmtree(folder)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pcmdump", default=DEFAULT_PCMDUMP)
@@ -851,10 +861,11 @@ def main(argv=None):
             print(problem + "  FAILS")
             failures += 1
     external_count = 0
-    work = args.keep or tempfile.mkdtemp()
+    work = args.keep or work_folder.temporary("wma-pcm-")
     pathlib.Path(work).mkdir(parents=True, exist_ok=True)
     for path in paths:
         messages, failed = check(path, args, work)
+        remove_decoded(args, work)
         for message in messages:
             print(f"  {path.name}: {message}")
         failures += failed
@@ -865,6 +876,7 @@ def main(argv=None):
                 print(f"{sample['file']}: not downloaded, left out")
                 continue
             messages, bad = external(path, args, work)
+            remove_decoded(args, work)
             for message in messages:
                 print(f"  {path.name}: {message}")
             failures += bool(bad)
