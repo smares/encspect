@@ -152,6 +152,8 @@ def read_coding(r, start, size, first):
     levels = [r.u(7)]
     while len(levels) < count:
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
+    if not any(levels):
+        return []
     edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
     for level, a, e in zip(levels, edges, edges[1:]):
         band = {"level": level, "from": a, "to": e, "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
@@ -351,7 +353,7 @@ def read_extension(frames, par):
                 if final:
                     got["stereo"] = read_stereo(r, len(tiles), last)
                     last = got["stereo"][-1][1] if got["stereo"] else last
-                if not final or got["stereo"] and r.u(1):
+                if not final or any(s["sent"]) and r.u(1):
                     coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
                     got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
