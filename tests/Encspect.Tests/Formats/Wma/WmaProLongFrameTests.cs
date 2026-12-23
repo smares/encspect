@@ -178,6 +178,32 @@ public class WmaProLongFrameTests
         Assert.Equal(samples, written);
     }
 
+    // One data packet taken out (make_wma_long_cuts.py). Without packet 6 of the 44.1 kHz file, the first of a frame of three, the middle one states its whole payload and the last one
+    // finishes the lost frame: neither is read as a frame. The samples are Microsoft's (run 51295915811 of windows-wma-decode.yml).
+    [Theory]
+    [InlineData(LongAt44, 6, 122_060)]
+    [InlineData(LongAt44, 7, 128_204)]
+    [InlineData(Long, 6, 135_808)]
+    [InlineData(Long, 7, 137_856)]
+    [InlineData(Long, 8, 136_704)]
+    public void APacketTakenOutOfTheFileLosesWhatMicrosoftLoses(string name, int lost, long samples)
+    {
+        byte[] data = Read(name);
+        int at = data.AsSpan().IndexOf(new byte[] { 0x36, 0x26, 0xB2, 0x75 });
+        int total = (int)BinaryPrimitives.ReadUInt64LittleEndian(data.AsSpan(at + 40));
+        int size = (int)(BinaryPrimitives.ReadUInt64LittleEndian(data.AsSpan(at + 16)) - 50) / total;
+        byte[] without = [.. data.AsSpan(0, at + 50 + (lost * size)), .. data.AsSpan(at + 50 + ((lost + 1) * size), (total - lost - 1) * size)];
+        BinaryPrimitives.WriteUInt64LittleEndian(without.AsSpan(at + 16), (ulong)(50 + ((total - 1) * size)));
+        BinaryPrimitives.WriteUInt64LittleEndian(without.AsSpan(at + 40), (ulong)(total - 1));
+        int properties = without.AsSpan().IndexOf(new byte[] { 0xA1, 0xDC, 0xAB, 0x8C });
+        BinaryPrimitives.WriteUInt64LittleEndian(without.AsSpan(properties + 40), (ulong)without.Length);
+        BinaryPrimitives.WriteUInt64LittleEndian(without.AsSpan(properties + 56), (ulong)(total - 1));
+        (Report report, long written) = Decode(without);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "wma.frame-invalid");
+        Assert.Equal(samples, written);
+    }
+
     // The forms of a lossless subframe that are not determined: the frame is not decoded, which the report says in a finding of its own, not that it is invalid.
     [Fact]
     public void ALosslessSubframeOfA24BitStreamIsNotDecoded()
