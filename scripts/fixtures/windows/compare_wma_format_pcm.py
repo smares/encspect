@@ -45,7 +45,7 @@ def compare(stream, ours, theirs, original):
     first = stream["runs"][0][0]
     out = {"samples": len(ours), "microsoft": len(theirs), "runs": len(stream["runs"])}
     covered = np.zeros(len(theirs), bool)
-    at, worst, energy, count, moved = 0, 0.0, 0.0, 0, 0
+    at, worst, energy, count, moved, places = 0, 0.0, 0.0, 0, 0, []
     for start, length in stream["runs"]:
         p = start - first + moved
         if start != first:
@@ -60,8 +60,14 @@ def compare(stream, ours, theirs, original):
             d = (ours[at:at + n].astype(np.float64) - theirs[p:p + n]) * 32768
             worst, energy, count = max(worst, float(np.abs(d).max())), energy + float((d * d).sum()), count + d.size
             covered[p:p + n] = True
+            places += [int(x) + p for x in np.flatnonzero(np.abs(d).max(axis=1) >= 0.5)]
         at += length
     out["largest"], out["rms"] = round(worst, 4), round(math.sqrt(energy / count), 5) if count else None
+    if places:
+        # samples at least half a step apart: the first, the last, how many, and how many more than two frames before the end
+        frame = 2048 if stream["sampleRate"] > 22050 else 1024 if stream["sampleRate"] > 16000 else 512
+        out["apart"] = [places[0], places[-1], len(places)]
+        out["apart before the end"] = sum(x < len(theirs) - 2 * frame for x in places)
     edges = np.flatnonzero(np.diff(np.concatenate(([1], covered.astype(int), [1]))))
     gaps = [(int(a), int(b)) for a, b in zip(edges[::2], edges[1::2])]
     if gaps and original is not None:
@@ -110,7 +116,7 @@ def main(argv):
     for key, rows in sorted(totals.items()):
         read = [r for r in rows if "largest" in r]
         print(*key, f"{len(rows)} files, {len(rows) - len(read)} not decoded, {sum(r['samples'] != r['microsoft'] for r in read)} of another length, "
-              f"{sum(r['largest'] < 0.5 for r in read)} within half a 16-bit step, largest difference {max((r['largest'] for r in read), default=None)}, "
+              f"{sum(r['largest'] < 0.5 for r in read)} within half a 16-bit step, {sum(not r.get('apart before the end') for r in read)} but for the last two frames, largest difference {max((r['largest'] for r in read), default=None)}, "
               f"largest RMS {max((r['rms'] or 0 for r in read), default=None)}")
     return 0
 

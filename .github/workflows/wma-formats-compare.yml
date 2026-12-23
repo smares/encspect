@@ -45,7 +45,13 @@ jobs:
           ls . pcm | head -50
           cd ..
           python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl data/sdk data/pcm/* | tee out/compare-pcm.txt
-          for f in none/0162-cbr1-029-tones none-av/0162-cbr1-108-av-tones none-av/0162-cbr1-091-av-tones none-av/0162-cbr1-117-av-speech none-av/0162-cbr1-117-av-tones; do cp "data/pcm/$f.wma.f32" out/; done
+          python - <<'EOF'
+          import json, shutil
+          rows = [json.loads(line) for line in open("out/compare-pcm.jsonl")]
+          rows = [r for r in rows if r.get("apart before the end") and (r["tag"] == "0x0161" or r["word"] == "0000") and r["folder"].startswith("none")]
+          for r in rows[:40]:
+              shutil.copy(f"data/pcm/{r['folder']}/{r['file'].split('/')[1]}.f32", "out/")
+          EOF
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
