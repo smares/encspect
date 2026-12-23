@@ -2,13 +2,12 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 69632,
-      "withheldSamples": 4096,
+      "decodedSamples": 73728,
+      "withheldSamples": 12288,
       "withheldReasons": {
-        "afterGap": 4096
+        "startUpFilter": 12288
       },
-      "gaps": 1,
-      "pcmSha256": "a098252ca5929919961d23e67beb47beca624ed553cd915e9cd4feb364d6f617"
+      "pcmSha256": "94780e9db5a13f6c3213af4cca2ebede0c90efa724ab701c0bcb070bec3874eb"
     }
   ],
   "findings": [
@@ -16,7 +15,7 @@
       "code": "decode.preroll-state-unknown",
       "severity": "Info",
       "count": 1,
-      "message": "The access unit at 0x2C follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
+      "message": "The access unit at 0x2C, where decoding starts, follows audio pre-roll units whose linear prediction frames start from a filter that is not in the stream (its Previous Core is linear prediction): the stand-in filter of ISO/IEC 23003-3 7.13.12 is used; the samples are written, and those that may depend on it are left out of the measurements (start-up filter)."
     }
   ]
 }

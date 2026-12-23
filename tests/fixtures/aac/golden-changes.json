@@ -3,5 +3,8 @@
  "added": [
   {"scope": "node", "parent": ["MP4", "moov", "trak", "mdia", "minf", "stbl", "stsd", "mp4a", "esds", "ES_Descriptor", "DecoderConfigDescriptor", "DecoderSpecificInfo", "AudioSpecificConfig", "UsacConfig", "UsacConfigExtension"], "name": "Stream ID"},
   {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics"], "name": "Stream ID"}
- ]
-}
+ ],
+ "changed": [
+  {"scope": "decode", "fields": ["decodedSamples", "withheldSamples", "afterGap", "startUpFilter", "gaps", "pcmSha256"], "goldens": ["tests/fixtures/aac/xhe-fdk-stereo-16k.decode.json", "tests/fixtures/aac/xhe-fdk-tones-24k.decode.json", "tests/fixtures/aac/xhe-fdk-lead-24k.decode.json"]},
+  {"scope": "finding", "code": "decode.preroll-state-unknown", "fields": ["message"], "goldens": ["tests/fixtures/aac/xhe-fdk-stereo-16k.decode.json", "tests/fixtures/aac/xhe-fdk-tones-24k.decode.json", "tests/fixtures/aac/xhe-fdk-lead-24k.decode.json"]}
+ ]}
