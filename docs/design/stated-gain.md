@@ -1,6 +1,6 @@
 # Stated gain and loudness: the design of the 0.6 plan item
 
-Status: decided by the lead on 2026-12-23 but for decision 6 ([Decisions](#decisions)); nothing is built. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
+Status: decided by the lead on 2026-12-23 but for decision 6 ([Decisions](#decisions)); pull request 1 (the DTS series) is built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
 
 ## In short
 
