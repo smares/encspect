@@ -519,6 +519,103 @@ public class AsfFindingTests
 
     private static byte[] Routed(params byte[][] packets) => AsfBuilder.Assemble(WmaStream(), AsfBuilder.SmallPacket, packets);
 
+    // The media object number wraps at its field's width (a byte, a word or a double word): a complete stream that wraps has no gap, and a number left out across the wrap does.
+    [Theory]
+    [InlineData(1, new uint[] { 254, 255, 0, 1 }, -1)]
+    [InlineData(1, new uint[] { 253, 254, 0, 1 }, 2)]
+    [InlineData(1, new uint[] { 255, 1, 2 }, 1)]
+    [InlineData(1, new uint[] { 1, 200 }, 1)]
+    [InlineData(1, new uint[] { 5, 0, 1 }, -1)]
+    [InlineData(2, new uint[] { 65534, 65535, 0 }, -1)]
+    [InlineData(2, new uint[] { 65534, 0 }, 1)]
+    [InlineData(2, new uint[] { 255, 0 }, -1)]
+    [InlineData(4, new uint[] { uint.MaxValue - 1, uint.MaxValue, 0 }, -1)]
+    [InlineData(4, new uint[] { uint.MaxValue - 1, 0 }, 1)]
+    public void AMediaObjectNumberThatSkipsAcrossTheWrapIsAGap(int width, uint[] numbers, int gapAt)
+    {
+        CheckGaps(Routed([.. numbers.Select(n => Numbered(width, n))]), numbers.Length, gapAt);
+    }
+
+    // A compressed payload's sub-payloads are numbered on from the payload's number, so a number left out before it is a gap before its first one.
+    [Theory]
+    [InlineData(new byte[] { 0, 2 }, -1)]
+    [InlineData(new byte[] { 254, 0 }, -1)]
+    [InlineData(new byte[] { 0, 3 }, 2)]
+    [InlineData(new byte[] { 253, 0 }, 2)]
+    public void ACompressedPayloadAfterALeftOutNumberFollowsAGap(byte[] numbers, int gapAt)
+    {
+        CheckGaps(Routed([.. numbers.Select(TwoSubPayloads)]), 2 * numbers.Length, gapAt);
+    }
+
+    // A sub-payload that is there but has no bytes to hand over keeps its number: an empty one is stepped over, and one cut by the payload's end makes the next object follow a gap;
+    // neither says that media objects are missing from the file.
+    [Theory]
+    [InlineData(45, 0, -1)]
+    [InlineData(23, 30, 1)]
+    public void ASubPayloadThatIsNotHandedOverIsNoMissingObject(byte firstLength, byte lastLength, int gapAt)
+    {
+        byte[] first = TwoSubPayloads(0);
+        first[16] = firstLength;
+
+        // The second length byte: at the payload's last byte after a first sub-payload of 45 bytes, else after one of 23.
+        first[firstLength == 45 ? 62 : 40] = lastLength;
+        var collected = new List<(int Stream, MappedBytes Object)>();
+        Report report = Collect(Routed(first, TwoSubPayloads(2)), collected);
+
+        Assert.Equal(Enumerable.Range(0, 3).Select(i => i == gapAt), collected.Select(c => c.Object.FollowsGap));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "asf.object-missing");
+    }
+
+    // A compressed payload that starts while an object is still open cuts it off, so its first sub-payload follows a gap.
+    [Fact]
+    public void ACompressedPayloadAfterACutObjectFollowsAGap()
+    {
+        var collected = new List<(int Stream, MappedBytes Object)>();
+        Report report = Collect(Routed(Fragment(1, 0, 100), TwoSubPayloads(2)), collected);
+
+        Assert.Equal([false, true, false], collected.Select(c => c.Object.FollowsGap));
+        Assert.True(collected[0].Object.IsCut);
+        Assert.Contains(report.Findings, f => f.Code == "asf.object-incomplete");
+    }
+
+    private static Report Collect(byte[] file, List<(int Stream, MappedBytes Object)> collected)
+    {
+        var analyzer = new Analyzer(DefaultParsers.Tags, [new AsfParser(new Dictionary<int, string> { [0x0161] = "wma" })], [new AsfFixtureTests.CollectingCodec("wma", collected)]);
+        using var stream = new MemoryStream(file);
+        return analyzer.Analyze("numbers.asf", stream);
+    }
+
+    private static void CheckGaps(byte[] file, int objects, int gapAt)
+    {
+        var collected = new List<(int Stream, MappedBytes Object)>();
+        Report report = Collect(file, collected);
+
+        Assert.Equal(Enumerable.Range(0, objects).Select(i => i == gapAt), collected.Select(c => c.Object.FollowsGap));
+        Assert.Equal(gapAt >= 0, report.Findings.Any(f => f.Code == "asf.object-missing"));
+    }
+
+    // A whole object of 40 bytes less the number's extra width, its number width bytes wide (the property flags' Media Object Number Length Type, section 5.2.2).
+    private static byte[] Numbered(int width, uint number)
+    {
+        byte[] narrow = AsfBuilder.Packet(AsfBuilder.SmallPacket, 1, 0, 0, (uint)(41 - width), 0);
+        byte[] p = [.. narrow[..9], .. BitConverter.GetBytes(number)[..width], .. narrow[10..(AsfBuilder.SmallPacket - width + 1)]];
+        p[1] = (byte)(0x4D | ((width == 4 ? 3 : width) << 4));
+        return p;
+    }
+
+    // One compressed payload of two sub-payloads, of 23 and 22 bytes, that fills the packet (section 5.2.3.2).
+    private static byte[] TwoSubPayloads(byte number)
+    {
+        byte[] p = new byte[AsfBuilder.SmallPacket];
+        p[1] = 0x5D;
+        p[8] = 0x81;
+        p[9] = number;
+        p[14] = 1;
+        p[16] = 23;
+        p[40] = 22;
+        return p;
+    }
+
     private static byte[] Pcm() => AsfBuilder.StreamProperties(1, 1, 1, 8000, 16000, 2, 16, []);
 
     // Replicated data length 1 (a compressed payload) in a packet whose offset field has width 0.
