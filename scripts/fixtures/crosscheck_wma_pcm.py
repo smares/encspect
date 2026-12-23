@@ -111,12 +111,13 @@ UPPER_BAND_LAYER = (
     "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma",
 )
 # Files with a form of frame that FFmpeg's decoder does not read, listed with the same rule: it fails on them and drops frames.
+LOW_RATE_FFMPEG = "FFmpeg's decoder outputs the one coded signal on both channels of the 32 kbit/s mode, without its stereo part and upper bands"
 LONG_FFMPEG = "FFmpeg's decoder takes a frame that is longer than its length prefix for a damaged one"
 LISTED_FFMPEG = {name: LAYER_FFMPEG for name in UPPER_BAND_LAYER} | {
     "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma": "FFmpeg's decoder does not read a lossless subframe",
-}
+} | {f"external-windows-wma10pro-cbr-32k-{name}.wma": LOW_RATE_FFMPEG for name in ("iclicks", "mbands", "sangle")}
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
 # angles where Microsoft's decoder (and the analyzer) rounds it to steps of 1/256. The difference lies in the samples of those frames, which the entry lists as ranges (the start of the output

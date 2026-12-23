@@ -1831,6 +1831,10 @@ The decoder ([asf-wma.md](formats/asf-wma.md#decoding-professional)) follows [wm
 - **Tables of the upper band layer** (format data, measured from Microsoft's decoder and encoder as black boxes; the syntax is that of Microsoft's patent US 7,885,819 B2):
   - the level codes of `ProLayerTables` and the 1,023 noise values of `ProLayerNoise` are those of `scripts/fixtures/windows/wma_pro_layer_tables.json`;
   - check: `WmaProDecoderTests.TheLayersTablesAreTheMeasuredOnes` compares them, and the cross-check holds the decoder's samples against Microsoft's.
+- **Tables of the 32 kbit/s mode** (format data, measured in the same way; the syntax is that of the same patent, which names the codes without giving them):
+  - the codes of `ProLowRateTables` are those of `scripts/fixtures/windows/wma_pro_32k_tables.json`; the noise table is the layer's;
+  - check: `ProLowRateTests.TheTablesAreTheMeasuredOnes` compares them. The codes that no encode uses are marked in [wma-pro-decoding.md](design/wma-pro-decoding.md#the-32-kbits-mode).
+  - **Fixtures:** `external-windows-wma10pro-cbr-32k-*`, the first packets of three encodes of run 51319813073 (`import_windows_wma_pro_32k_fixtures.py`). Microsoft's samples are not committed; the figures over all 25 encodes are in the design.
 - **Goldens:** each fixture has a `.decode.json` (`WmaDecoderFixtureTests`, which takes Professional streams too), rewritten with `ENCSPECT_UPDATE_GOLDEN=1`; `WmaProDecoderTests` holds the positions, the 5.1 channels and damage; `DecoderWorkTests` the `wma-pro-*` cases.
 
 ### WMA Lossless decoding
@@ -2035,7 +2039,7 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
 **Our samples against Microsoft's** in the 952 files without video:
 
 - Professional without an upper band layer: 535 of 540 within half a 16-bit step where both decode. The other five are 5.1 files with one block that differs by up to 22 steps, plain and marked alike.
-- Professional with codec data `42 C0` or `C6 20`: they differed because the decoder of these runs did not rebuild the upper band layer. It rebuilds the `42 C0` form since; `C6 20` is not rebuilt.
+- Professional with codec data `42 C0` or `C6 20`: they differed because the decoder of these runs did not rebuild the upper band layer. It rebuilds both forms since.
 - Standard: 284 of 312 within half a step up to the last two frames (the cause of the last two frames was found later, [rule 1](#where-our-samples-differ-from-microsofts)). The other 28 are at 8 to 22 kHz, at the same places in plain formats and their "(A/V)" twins.
 - Voice was not examined in that run.
 - The causes were found afterwards: [Where our samples differ from Microsoft's](#where-our-samples-differ-from-microsofts).

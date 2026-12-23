@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Encspect.Formats.Wma;
 
 namespace Encspect.Tests.Formats.Wma;
@@ -29,25 +31,25 @@ public class ProLowRateTests
 
     [Theory]
     // A constant bit of the superframe header inverted.
-    [InlineData("111000000001100001000101110111000000000000001110010001000000011000000101011" + "00" + "10100000" + "0", LowRateRefusal.SuperframeHeader)]
+    [InlineData("111000000001100001000101110111000000000000001110010001000000011000000101011" + "00" + "10100000" + "0", nameof(LowRateRefusal.SuperframeHeader))]
     // A start line of 240 or more.
-    [InlineData(Constant + "1" + "111111111111111111" + "0" + "10100000" + "0", LowRateRefusal.SuperframeHeader)]
+    [InlineData(Constant + "1" + "111111111111111111" + "0" + "10100000" + "0", nameof(LowRateRefusal.SuperframeHeader))]
     // Stereo: the first bit 1 and no tile with parameters.
-    [InlineData(Header + "1" + "00000000", LowRateRefusal.Stereo)]
+    [InlineData(Header + "1" + "00000000", nameof(LowRateRefusal.Stereo))]
     // Parameters in another tile than the middle one.
-    [InlineData(Header + "1" + "11" + "0000000000000000000000000000000000000000", LowRateRefusal.Stereo)]
+    [InlineData(Header + "1" + "11" + "0000000000000000000000000000000000000000", nameof(LowRateRefusal.Stereo))]
     // The middle tile's set predicted from a frame that is not there.
-    [InlineData(Header + "1" + "0000" + "11" + "000" + "000000000000000000000000000000", LowRateRefusal.Stereo)]
+    [InlineData(Header + "1" + "0000" + "11" + "000" + "000000000000000000000000000000", nameof(LowRateRefusal.Stereo))]
     // Upper band: no tile covered.
-    [InlineData(Header + "0" + "111" + "00000000" + "1", LowRateRefusal.UpperBand)]
+    [InlineData(Header + "0" + "111" + "00000000" + "1", nameof(LowRateRefusal.UpperBand))]
     // A parameter update.
-    [InlineData(Header + "0" + "10" + "1" + "1", LowRateRefusal.UpperBand)]
+    [InlineData(Header + "0" + "10" + "1" + "1", nameof(LowRateRefusal.UpperBand))]
     // A first-level bit of 0.
-    [InlineData(Header + "0" + "10" + "0" + "0" + "0" + "1", LowRateRefusal.UpperBand)]
-    public void AFormNotSeenIsRefused(string bits, LowRateRefusal expected)
+    [InlineData(Header + "0" + "10" + "0" + "0" + "0" + "1", nameof(LowRateRefusal.UpperBand))]
+    public void AFormNotSeenIsRefused(string bits, string expected)
     {
         (LowRateRefusal refusal, ProLowRateReader reader) = Read(bits);
-        Assert.Equal(expected, refusal);
+        Assert.Equal(expected, refusal.ToString());
         Assert.Equal(LowRateStatus.AfterLoss, reader.Status);
     }
 
@@ -87,6 +89,46 @@ public class ProLowRateTests
         (LowRateRefusal refusal, _) = Read(Header + "1" + "0000000" + "1", final: false);
         Assert.NotEqual(LowRateRefusal.None, refusal);
     }
+
+    [Fact]
+    public void TheTablesAreTheMeasuredOnes()
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "..", "..", "scripts", "fixtures", "windows", "wma_pro_32k_tables.json")));
+        JsonElement tables = document.RootElement;
+        AssertRuns(tables.GetProperty("intra"), ProLowRateTables.OwnRuns, ProLowRateTables.OwnValues, ProLowRateTables.OwnCodes, ProLowRateTables.OwnLengths);
+        AssertRuns(tables.GetProperty("inter"), ProLowRateTables.BeforeRuns, ProLowRateTables.BeforeValues, ProLowRateTables.BeforeCodes, ProLowRateTables.BeforeLengths);
+        AssertRuns(tables.GetProperty("between"), ProLowRateTables.InterpolatedRuns, ProLowRateTables.InterpolatedValues, ProLowRateTables.InterpolatedCodes, ProLowRateTables.InterpolatedLengths);
+        AssertValues(tables.GetProperty("coding difference"), ProLowRateTables.DifferenceValues, ProLowRateTables.DifferenceCodes, ProLowRateTables.DifferenceLengths);
+        AssertValues(tables.GetProperty("coding noise level"), ProLowRateTables.NoiseLevelValues, ProLowRateTables.NoiseLevelCodes, ProLowRateTables.NoiseLevelLengths);
+    }
+
+    private static void AssertRuns(JsonElement table, ReadOnlySpan<byte> runs, ReadOnlySpan<byte> values, ReadOnlySpan<uint> codes, ReadOnlySpan<byte> lengths)
+    {
+        var expected = table.EnumerateObject().Select(e => $"{e.Name} {e.Value.GetString()}").ToHashSet();
+        var actual = new HashSet<string>();
+        for (int i = 0; i < codes.Length; i++)
+        {
+            actual.Add($"{runs[i]},{values[i]} {Bitstring(codes[i], lengths[i])}");
+        }
+
+        // The escape and the code for the rest of a group are not entries of the runs' tables.
+        Assert.Subset(actual, expected);
+        Assert.Equal(expected.Count, actual.Count(expected.Contains));
+    }
+
+    private static void AssertValues(JsonElement table, ReadOnlySpan<sbyte> values, ReadOnlySpan<uint> codes, ReadOnlySpan<byte> lengths)
+    {
+        var expected = table.EnumerateObject().Select(e => $"{int.Parse(e.Name, CultureInfo.InvariantCulture)} {e.Value.GetString()}").ToHashSet();
+        var actual = new HashSet<string>();
+        for (int i = 0; i < codes.Length; i++)
+        {
+            actual.Add($"{values[i]} {Bitstring(codes[i], lengths[i])}");
+        }
+
+        Assert.Equal(expected.Order(StringComparer.Ordinal), actual.Order(StringComparer.Ordinal));
+    }
+
+    private static string Bitstring(uint code, int length) => Convert.ToString(code, 2).PadLeft(length, '0');
 
     private static (LowRateRefusal, ProLowRateReader) Read(string text, bool final = true, bool sends = false, int ends = 0, bool secondChannel = false)
     {

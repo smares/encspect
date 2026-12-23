@@ -62,6 +62,7 @@ def main():
             "encoder": {"tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
                         "path": "media-foundation-sink-writer", "mode": "cbr"},
             "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+            "input": {"signal": signal, "channels": 2, "rate": 32000, "bits": 16, "generator": "wma_pro_32k_signals.py"},
             "actual": dict(zip(("format_tag", "channels", "rate", "bytes_per_second", "bits"), stream_format(data))),
             "run": RUN,
             "runner": RUNNER,

@@ -11,6 +11,13 @@
   "mode": "cbr"
  },
  "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+ "input": {
+  "signal": "clicks",
+  "channels": 2,
+  "rate": 32000,
+  "bits": 16,
+  "generator": "wma_pro_32k_signals.py"
+ },
  "actual": {
   "format_tag": 354,
   "channels": 2,
