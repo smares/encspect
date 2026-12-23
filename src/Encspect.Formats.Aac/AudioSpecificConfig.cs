@@ -418,7 +418,7 @@ internal static class AudioSpecificConfig
             {
                 report(Severity.Warning, "aac.ld-mps-config-invalid", $"The LDSpatialSpecificConfig of low-delay MPEG Surround holds {invalid}.", ldMpsNode);
             }
-            else if (mps.FrameLengthProblem(state.FrameLength * (state.LowDelaySbr && state.LowDelaySbrDualRate ? 2 : 1), state.LowDelaySbr && !state.LowDelaySbrDualRate) is { } problem)
+            else if (mps.FrameLengthProblem(state.FrameLength * (state.LowDelaySbr && state.LowDelaySbrDualRate ? 2 : 1), state.LowDelaySbr && !state.LowDelaySbrDualRate, state.LowDelaySbr && state.LowDelaySbrDualRate) is { } problem)
             {
                 report(Severity.Warning, "aac.ld-mps-frame-length", $"The LDSpatialSpecificConfig of low-delay MPEG Surround does not fit the stream's filter bank: it gives {problem}.", ldMpsNode);
             }

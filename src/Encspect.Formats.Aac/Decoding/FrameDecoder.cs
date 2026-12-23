@@ -95,10 +95,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly bool _isDownsampledSbr;
 
     // Low delay MPEG Surround 2-1-2 (ISO/IEC 23003-2 Annex B): the upmix of the mono core, the analysis of the core's samples where there is no SBR, the two output channels' samples, and
-    // the units still withheld after upmix data were missing, broken or lost with a gap. The parameters coded across time stay wrong until a frame codes them across frequency, and the
-    // matrices and decorrelator filters need a few units more (the design's "at least 8 units").
+    // what is still withheld after upmix data were missing, broken or lost with a gap, and after a unit whose checksum failed (MpsTrust).
     private const int MpsUnits = 500;
-    private const int MpsSettleUnits = 8;
     private readonly bool _isMps;
     private readonly UsacMpsDecoder? _mps;
     private readonly SbrQmf? _mpsAnalysis;
@@ -106,9 +104,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly float[] _mpsIm;
     private readonly float[] _mpsPlanar;
     private readonly int _mpsBands;
-    private bool _mpsUntrusted;
-    private int _mpsSettle;
-    private int _mpsAfter;
+    private MpsTrust _mpsGap;
+    private MpsTrust _mpsFail;
     private long _mpsAligned;
     private readonly int _sbrLines;
     private readonly ushort[] _longOffsets;
@@ -231,6 +228,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             _mpsBands = mps.FilterBankBands;
             _mps = new UsacMpsDecoder(mps, mps.TimeSlots, _mpsBands);
             _mpsAnalysis = _isSbr ? null : new SbrQmf(analysisBands: _mpsBands, isLdMps: true);
+
+            // LdMpsConfig.NotApplied leaves no other: the upmix takes a unit's slots of its bands, and with SBR the subbands of the core's channel, one slot for each 32 samples of the core.
+            if (mps.TimeSlots * _mpsBands != (_isSbr ? _sbrLines : _lines) || (_isSbr && mps.TimeSlots != _lines / 32))
+            {
+                throw new InvalidDataException("The configuration of low delay MPEG Surround does not fit the stream's filter bank.");
+            }
         }
 
         _mpsRe = _isMps ? new float[config.LdMps!.TimeSlots * 64] : [];
@@ -305,7 +308,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     {
         if (_config.LdMpsNotApplied is { } reason)
         {
-            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"The stream holds low-delay MPEG Surround, which Encspect does not apply because of {reason}: the core is decoded, and the measurements are of it.");
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"The stream holds low-delay MPEG Surround, which Encspect does not apply: {reason}. The core is decoded, and the measurements are of it.");
         }
         else if (_mpsAligned > 0)
         {
@@ -361,8 +364,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             _failSettle = 0;
 
             Array.Clear(_failEnvelope);
-            _mpsUntrusted = _isMps;
-            _mpsSettle = _isMps ? MpsSettleUnits : 0;
+            _mpsFail = default;
+            if (_isMps)
+            {
+                _mpsGap.Lose(_mps!);
+            }
         }
 
         FlushStates();
@@ -482,6 +488,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             stride = _sbrLines;
         }
 
+        bool mpsFailed = false;
         if (_isMps)
         {
             if (!_isSbr)
@@ -489,7 +496,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 AnalyzeForMps();
             }
 
-            sbrWithheld |= Upmix(record);
+            (bool isAfterLoss, mpsFailed) = Upmix(record);
+            sbrWithheld |= isAfterLoss;
             count = _mpsPlanar.Length / 2;
             pcm = _mpsPlanar;
             stride = count;
@@ -497,7 +505,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
-        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0;
+        bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0 || mpsFailed;
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
         _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
@@ -513,7 +521,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             _failPs = _isPs && _hadPs;
-            _failSettle = _isMps ? MpsSettleUnits : _isSbr ? SbrSettleFrames + 1 : 0;
+            _failSettle = _isSbr ? SbrSettleFrames + 1 : 0;
+            if (_isMps)
+            {
+                _mpsFail.Lose(_mps!);
+            }
         }
 
         if (_predictors is not null)
@@ -560,8 +572,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
     }
 
-    // The two channels of the block's upmix. Returns whether it is withheld: its upmix data are missing or broken (the matrices of the unit before are kept), or depend on ones that were.
-    private bool Upmix(ReadOnlySpan<int> record)
+    // The two channels of the block's upmix. Returns whether it is withheld as after a gap (its upmix data are missing or broken, so the matrices of the unit before are kept, or depend on
+    // ones that were) and whether it follows a unit whose checksum failed too closely to be measured.
+    private (bool IsAfterLoss, bool IsAfterFailure) Upmix(ReadOnlySpan<int> record)
     {
         ReadOnlySpan<int> data = default;
         int first = record[BlockRecord.Slots] + record[BlockRecord.SbrSlots];
@@ -579,31 +592,36 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         bool missing = data.IsEmpty || data[MpsRecord.Valid] != 1;
         if (missing)
         {
-            _mpsUntrusted = true;
-            _mpsSettle = MpsSettleUnits;
+            data = default;
+            _mpsGap.Lose(_mps!);
+        }
+
+        _mpsGap.Read(data);
+        _mpsFail.Read(data);
+        if (_mpsGap.IsParameterLost || _mpsFail.IsParameterLost)
+        {
+            _mps!.Distrust();
+        }
+
+        if (missing)
+        {
             _mps!.Hold(_mpsRe, _mpsIm, _mpsBands);
         }
         else
         {
-            if (_mpsUntrusted && UsacMpsDecoder.CodesAcrossFrequency(data))
-            {
-                _mpsUntrusted = false;
-                _mpsAfter = 2;
-            }
-
             _mps!.Process(data, _mpsRe, _mpsIm, _mpsBands, [], [], 0);
         }
 
-        bool withheld = missing || _mpsUntrusted || _mpsSettle > 0 || _mpsAfter > 0;
-        _mpsSettle = Math.Max(0, _mpsSettle - 1);
-        _mpsAfter = Math.Max(0, _mpsAfter - 1);
+        int slots = _config.LdMps!.TimeSlots;
+        bool afterLoss = _mpsGap.Step(slots, _mps);
+        bool afterFailure = _mpsFail.Step(slots, _mps);
         int count = _mpsPlanar.Length / 2;
         for (int c = 0; c < 2; c++)
         {
             _mps.SynthesizeSamples(c, _mpsPlanar.AsSpan(c * count, count));
         }
 
-        return withheld;
+        return (afterLoss, afterFailure);
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).

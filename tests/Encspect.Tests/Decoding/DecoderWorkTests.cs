@@ -1625,7 +1625,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         // The sample entry and the access units of an MP4 file of one track (box walk over moov, trak, mdia, minf and stbl; the sample tables of stsz, stsc and stco).
-        private static (byte[] Entry, List<byte[]> Units) Mp4Units(byte[] file)
+        internal static (byte[] Entry, List<byte[]> Units) Mp4Units(byte[] file)
         {
             static List<(string Type, int Start, int End)> Children(byte[] d, int start, int end)
             {

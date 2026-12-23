@@ -115,7 +115,7 @@ internal sealed record AacConfig
     public int? OutputChannels => HasPs || HasLdMpsUpmix ? 2 : Channels;
 
     // Why the low delay MPEG Surround of an ER AAC ELD configuration is not applied, or null where it is applied or there is none.
-    public string? LdMpsNotApplied => ObjectType == 39 && LdMps is { } mps ? mps.NotApplied(Channels ?? 0, OutputFrameLength, Sbr == true && ExtensionSampleRate == CoreSampleRate) : null;
+    public string? LdMpsNotApplied => ObjectType == 39 && LdMps is { } mps ? mps.NotApplied(Channels ?? 0, OutputFrameLength, Sbr == true && ExtensionSampleRate == CoreSampleRate, Sbr == true && ExtensionSampleRate != CoreSampleRate) : null;
 
     // Whether the mono core of ER AAC ELD decodes to two channels through low delay MPEG Surround 2-1-2.
     public bool HasLdMpsUpmix => ObjectType == 39 && LdMps is not null && LdMpsNotApplied is null;

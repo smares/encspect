@@ -79,6 +79,10 @@ internal sealed class UsacMpsDecoder
     private readonly bool[] _smoothingData = new bool[MaxSets * Bands];
     private float _previousSmoothingInverse = 1f / 256f;
     private readonly bool[] _previousSmoothingData = new bool[Bands];
+
+    // How much of a lost state is left in the smoothed matrices of each band (1 is all of it), and whether the smoothing that was on is unknown (Distrust).
+    private readonly float[] _smoothingResidue = new float[Bands];
+    private bool _isSmoothingUnknown;
     private int _opdSmoothing;
     private bool _phaseMode;
 
@@ -236,6 +240,32 @@ internal sealed class UsacMpsDecoder
     public ReadOnlySpan<float> Imaginary(int channel) => _qmfIm[channel].AsSpan(0, _slots * QmfBands);
 
     // Everything that crosses frames, as at the start of a stream (ixheaacd_mps_create).
+    // The parameters the matrices are smoothed from are not those of the stream (a loss): what is smoothed keeps a part of them, which SmoothingResidue tells.
+    public void Distrust()
+    {
+        Array.Fill(_smoothingResidue, 1f);
+        _isSmoothingUnknown = true;
+    }
+
+    public float SmoothingResidue
+    {
+        get
+        {
+            if (_isSmoothingUnknown)
+            {
+                return 1;
+            }
+
+            float residue = 0;
+            for (int pb = 0; pb < _bands; pb++)
+            {
+                residue = MathF.Max(residue, _smoothingResidue[pb]);
+            }
+
+            return residue;
+        }
+    }
+
     public void Reset()
     {
         for (int k = 0; k < 3; k++)
@@ -264,6 +294,8 @@ internal sealed class UsacMpsDecoder
         Array.Clear(_smoothRight);
         Array.Clear(_previousSmoothingData);
         _previousSmoothingInverse = 1f / 256f;
+        Array.Clear(_smoothingResidue);
+        _isSmoothingUnknown = false;
         for (int c = 0; c < 2; c++)
         {
             Array.Clear(_hybridHistoryRe[c]);
@@ -968,6 +1000,12 @@ internal sealed class UsacMpsDecoder
             }
         }
 
+        for (int ps = 0; ps < _sets; ps++)
+        {
+            // Mode 1 keeps the smoothing before it; any other states its own.
+            _isSmoothingUnknown &= r[MpsRecord.SmoothMode + ps] == 1;
+        }
+
         _previousSmoothingInverse = _smoothingInverse[_sets - 1];
         for (int pb = 0; pb < _bands; pb++)
         {
@@ -1253,8 +1291,11 @@ internal sealed class UsacMpsDecoder
             {
                 if (!_smoothingData[(ps * Bands) + pb])
                 {
+                    _smoothingResidue[pb] = 0;
                     continue;
                 }
+
+                _smoothingResidue[pb] *= oneMinus;
 
                 for (int e = 0; e < Entries; e++)
                 {
