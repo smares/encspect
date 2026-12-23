@@ -153,10 +153,10 @@ def read_coding(r, start, size, first):
     levels = [r.u(7)]
     while len(levels) < count:
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
-    if not any(levels):
-        return []
     edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
     for level, a, e in zip(levels, edges, edges[1:]):
+        if not level:  # silent, and nothing follows for it
+            continue
         band = {"level": level, "from": a, "to": e, "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
         if floor and not band["noise"]:
             band["mixed"] = r.u(1)
