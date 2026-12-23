@@ -413,22 +413,38 @@ def synthesize(lines, tiles, length):
     return out[:length]
 
 
-def second_signal(x):
-    """the all-pass cascade of every band, scaled down where it is stronger than the band"""
-    size, grid = TILE, x
-    out = np.zeros_like(grid)
+def stereo_bands(size):
+    """first and end line of the stereo bands in a tile, with their numbers; 128 lines have no bands 0 and 2"""
+    edges = [e * size // TILE for e in STEREO_EDGES]
+    return [(b, a, e) for b, (a, e) in enumerate(zip(edges, edges[1:])) if e > a]
+
+
+def second_signal(lines):
+    """the all-pass cascade of every band over all tiles, on 256 lines, scaled down where it is stronger than the band"""
+    grid = np.zeros((len(lines), TILE), complex)
+    for row, x in zip(grid, lines):
+        if len(x) == TILE:
+            row[:] = x
+        else:
+            row[::2] = np.sqrt(2) * x
+            row[1::2] = (x + np.append(x[1:], x[-1])) / np.sqrt(2)
     for a, e in zip(STEREO_EDGES, STEREO_EDGES[1:]):
         y = np.zeros((len(grid), e - a), complex)
         y[1:] = grid[:-1, a:e]
         for g, n, slope in SECTIONS[:1 if a >= 140 else 2 if a >= 72 else 3]:
-            w = np.exp(1j * np.pi * (1 + slope * ((a + e) // 2) / size))
+            w = np.exp(1j * np.pi * (1 + slope * ((a + e) // 2) / TILE))
             z = g * y
             z[n:] -= w * y[:-n]
             for t in range(n, len(z)):
                 z[t] += g * w * z[t - n]
             y = z
-        power = (np.abs(y) ** 2).sum(1)
-        out[:, a:e] = y * np.minimum(1, np.sqrt((np.abs(grid[:, a:e]) ** 2).sum(1) / np.maximum(power, 1e-30)))[:, None]
+        grid[:, a:e] = y
+    out = []
+    for row, x in zip(grid, lines):
+        y = row.copy() if len(x) == TILE else np.sqrt(2) * (row[::2] + row[1::2])
+        for _, a, e in stereo_bands(len(x)):
+            y[a:e] *= min(1, np.sqrt((np.abs(x[a:e]) ** 2).sum() / max((np.abs(y[a:e]) ** 2).sum(), 1e-30)))
+        out.append(y)
     return out
 
 
@@ -459,8 +475,7 @@ def stereo_track(frames, extension, tiles, owners):
 
 def stereo(mid, track):
     """both channels' complex lines"""
-    width = np.diff(STEREO_EDGES)
-    level, c, phase = (np.repeat(x, width, axis=1) for x in track)
+    level, c, phase = track
     l, angle = level, -np.pi / 4 * phase
     sine, cosine = np.sin(angle), np.cos(angle)
     sine[np.abs(sine) < 1e-9] = 0
@@ -470,10 +485,14 @@ def stereo(mid, track):
     scale = np.sqrt(power / (l * l + 2 * l * c + 1))
     left = np.exp(1j * np.arctan2(c * sine, along))
     second = np.sqrt(np.maximum(0, 1 - c * c))
+
+    def per_line(values, i):
+        return np.concatenate([np.full(e - a, values[i, b]) for b, a, e in stereo_bands(len(mid[i]))])
+
     out = []
     for share, turn, sign in ((l + c, left, 1), (1 / l + c, left * np.exp(-1j * angle), -1)):
-        part = mid * scale * share * turn
-        out.append(part + sign * second / share * second_signal(part))
+        direct = [x * per_line(scale * share * turn, i) for i, x in enumerate(mid)]
+        out.append([x + per_line(sign * second / share, i) * y for i, (x, y) in enumerate(zip(direct, second_signal(direct)))])
     return out
 
 
@@ -510,10 +529,7 @@ def decode(path, parts=("coding", "upper", "stereo")):
                 add_upper(real, got["upper"], [i for i, tile in enumerate(tiles) if upper_owner(*tile) == k], tiles)
         x = synthesize(real, tiles, length)
     if "stereo" in parts:
-        # open: what the filter does in tiles shorter than 256 lines; here each line stands for two
-        mid = np.array([np.repeat(v, TILE // len(v)) for v in analyze(x, tiles, True)])
-        track = stereo_track(frames, extension, tiles, owners)
-        sides = [[v.reshape(size, -1).mean(1) for v, (_, size) in zip(side, tiles)] for side in stereo(mid, track)]
+        sides = stereo(analyze(x, tiles, True), stereo_track(frames, extension, tiles, owners))
         out = np.stack([synthesize(side, tiles, length) for side in sides], 1)
     else:
         out = np.stack([x, x], 1)
