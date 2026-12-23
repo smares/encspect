@@ -432,6 +432,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
     [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]|MMMMSMMMMMM")]
     [InlineData("SSSSSSSSSSSSSSSSSSSS[CoreChecksum]|MMMMSMMMMMM")]
     [InlineData("SSSSSSSSSSSSSSSSSSSMM[Lost]M[LevelOutOfRange]MMMMMM")]
+    [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]SS[ElementChecksum]MMMMMMMM")]
     public void Sequences_found_by_hand_withhold_what_depends_on_the_damage(string spec)
     {
         Sequence sequence = Build(spec);
