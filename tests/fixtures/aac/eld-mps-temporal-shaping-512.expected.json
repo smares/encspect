@@ -133,6 +133,7 @@
    ],
    "is_vbr": true,
    "ffprobe_profile": "ELD",
+   "ffprobe_channels": 1,
    "samples": 12288
   }
  ],
@@ -251,7 +252,6 @@
   "mp4box_samples": false,
   "faad": null,
   "skip": {
-   "ffprobe": "ffprobe gives the core's one channel: FFmpeg's decoder does not apply low delay MPEG Surround.",
    "faad": "faad2 reads AAC LD and ELD in no MP4 file here.",
    "faad_trace": "faad2 does not decode the file."
   }
