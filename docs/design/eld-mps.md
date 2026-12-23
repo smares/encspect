@@ -19,13 +19,13 @@ An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a sm
 | --- | --- | --- |
 | ISO/IEC 14496-3:2019 | where the configuration and the frames sit: 4.6.20.3 and 4.6.20.4 (Tables 4.199 to 4.201), 4.5.2.13, Tables 4.59, 4.66 and 4.127 | yes |
 | ISO/IEC 14496-26:2024, 7.26 | the names and ranges of every field, the profile's limits (Table 102), the test streams (Tables 103 to 106), where the core and the upmix meet | yes |
-| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices (6.5), smoothing (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the syntax Table B.8 of 23003-2 refers to, the codebooks (Annex A). Corrigendum 1 (2008) corrects 6.7 and its Table 95 | yes |
+| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices and smoothing (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the syntax Table B.8 of 23003-2 refers to, the codebooks (Annex A). Corrigendum 1 (2008) corrects 6.7 and its Table 95 | yes |
 | ISO/IEC 23003-2:2018 | the low-delay syntax and decoding (Annex B, normative), the low-delay filter bank (7.14.2, Tables A.21 to A.23), the delay (5.4.3), the transport fields (8.2, B.4) | yes |
 | libxaac at `2fbadd57` | all of the above as code: `ixheaacd_ld_mps_dec.c`, `ixheaacd_mps_*.c`, `ixheaacd_ld_mps_config.c` | yes |
 
 - **How the two standards share the work:** Annex B replaces the configuration, the framing and part of the entropy coding (Tables B.1 to B.7), the band counts and trees (Tables B.9 to B.11), the matrices of the 2-1-2 tree (B.3.3) and the decorrelator filters (B.3.4). Table B.8 and clause B.2.2 refer to 23003-1 for the rest. Smoothing and both kinds of temporal shaping are not mentioned, so 23003-1 applies to them unchanged.
 - **The amendments of 23003-1 do not help:** amendment 1 is conformance, 2 reference software, 3 MPEG Surround for 3D audio, 4 its reference software.
-- Table and clause numbers below without a standard's name are those of 23003-2.
+- Table and clause numbers below without a standard's name are those of 23003-2; Tables 4.x are those of 14496-3, and Tables 102 to 106 those of 14496-26.
 
 ### What the standard changed
 
