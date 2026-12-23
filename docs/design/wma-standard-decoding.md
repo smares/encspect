@@ -128,6 +128,7 @@ Each line of a coded channel takes the next noise value r, in line order from li
 | x ≥ E_k | r × X(E_k − 1) × m |
 
 - So noise is added to every coded line, also where c(x) is 0, at a level well below one quantization step.
+- At 22,050 Hz the first high band of a block of 256 is one line wide (line 179), the last of its exponent band. Microsoft's decoder takes X(180) for it, coded or noise, and so does this decoder ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 4; version 2).
 - The level of a flagged band j:
   - m_j = √(p_j / p_last) × 10^(ℓ_j / 20) / (M × a) × N, where ℓ_j is the band's noise level ([Noise substitution](wma-standard-format.md#noise-substitution) of the syntax: the first flagged band's u(7) − 19, the others' differences added in band order), a the noise amplitude of the generator below, p_j the mean of X(x)² over the band's lines and p_last that of the channel's last flagged band.
   - The total gain does not enter m_j.
@@ -273,7 +274,7 @@ Run 45947146147 of `windows-wma-decode.yml` (Windows Server 2025, the Source Rea
      - Held exponents of a shorter block (e > k) without noise substitution: flat equals Microsoft's to 2 x 10^-8 RMS in all five files (mid/side with channel 1 or 2 not coded, left/right, and two sizes apart at 44.1 kHz in a frame of 2,048); no conversion differs by 0.047 to 0.065 RMS and the band reading by 0.033 to 0.062.
      - Held exponents of the block's own size (e = k) without noise substitution: flat, 3 x 10^-8 (no conversion: 0.048). With noise substitution: flat in all three files (channel 2 not coded with mid/side, channel 1 not coded, left/right), 4 x 10^-8 to 2 x 10^-6 against 0.037 to 0.041 for no conversion; the 0.004 that remains in two of them is the line below.
      - Held exponents of a longer block (e < k) without noise substitution: flat again, 2 x 10^-8 (band reading 0.037). The controls with noise substitution (e < k and e > k) keep Microsoft's flat conversion at the same 0.004 floor.
-     - That floor, 0.004 RMS in every noise substitution file, is the line of item 10's second bullet (the first high band of a block of 256, 1 line wide and not flagged); its cause is not examined and it does not depend on the conversion.
+     - That floor, 0.004 RMS in every noise substitution file, is the line of item 10's second bullet (the first high band of a block of 256, 1 line wide and not flagged); its cause was found later (the line uses the next band's exponent, [development.md](../development.md#where-our-samples-differ-from-microsofts), rule 4) and does not depend on the conversion.
    - **So Microsoft's rule is one rule:** a block that sends exponents and leaves a channel uncoded sets every line of that channel's held exponents to their largest value, whatever the held block's size (shorter, equal or longer), with or without noise substitution, with or without mid/side, for either channel; the later blocks that reuse them read that one value. Version 1 and line spectral pair streams are not probed.
 
 ## Not determined

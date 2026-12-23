@@ -61,6 +61,8 @@ public class DecoderSessionInvariantTests
         ["ER AAC ELD with SBR"] = "aac",
         ["ER AAC ELD"] = "aac",
         ["ER AAC ELD with SBR"] = "aac",
+        ["ER AAC ELD with MPEG Surround"] = "aac",
+        ["ER AAC ELD with SBR and MPEG Surround"] = "aac",
         ["xHE-AAC (USAC)"] = "usac",
         ["Windows Media Audio 1"] = "wma",
         ["Windows Media Audio 2"] = "wma",

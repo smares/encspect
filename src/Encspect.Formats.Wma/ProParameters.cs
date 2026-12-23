@@ -51,6 +51,10 @@ internal sealed class ProParameters : IStreamParameters
     // The scale factor bands of each subframe size index: the band edges, the last of which is the subframe's length.
     public int[][] BandEdges { get; private init; } = [];
 
+    // Whether the codec data's last word states the form whose extended header bits are rebuilt (docs/design/wma-pro-decoding.md, "The layer of low-bitrate files"): the files of
+    // Microsoft's encoder at 48 to 96 kbit/s and quality 10, with two channels at 44.1 or 48 kHz and frames of 2,048 samples.
+    public bool HasUpperBandLayer { get; private init; }
+
     // Why the stream is not read; null for a stream whose checks pass.
     public string? Unsupported { get; private init; }
 
@@ -167,6 +171,8 @@ internal sealed class ProParameters : IStreamParameters
             HasDynamicRange = (flags & 0x80) != 0,
             LowFrequencyChannel = (mask & 8) != 0 ? BitOperations.PopCount(mask & 0xF) - 1 : -1,
             BandEdges = bands,
+            HasUpperBandLayer = data.Length >= DataSize && data[16] == 0x42 && data[17] == 0xC0 && channels == 2 && format.SampleRate is 44100 or 48000
+                && frameLength == 2048 && sampleSize is 16 or 24,
             Unsupported = reason,
         };
     }

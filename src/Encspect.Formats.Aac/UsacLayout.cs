@@ -14,6 +14,12 @@ internal sealed record UsacLayout(Node Config, int CoreSbrFrameLengthIndex, IRea
     // The sampling rate the UsacConfig states.
     public int SampleRate { get; init; }
 
+    // The streamIdentifier of the stream ID configuration extension. It chooses nothing of the setup, so it is no part of the equality below; it is part of ComparedBits, from StreamIdBit on.
+    public long? StreamId { get; init; }
+
+    // Where the streamIdentifier's 16 bits start within the compared ones, -1 without one.
+    public int StreamIdBit { get; init; } = -1;
+
     // Whether another UsacConfig (an audio pre-roll element's) states the same frame length, rate, elements and extensions.
     public bool Equals(UsacLayout? other) => other is not null && CoreSbrFrameLengthIndex == other.CoreSbrFrameLengthIndex && SampleRate == other.SampleRate
         && Elements.SequenceEqual(other.Elements) && ConfigExtensions.SequenceEqual(other.ConfigExtensions);

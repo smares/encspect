@@ -243,7 +243,7 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
         string value = record.State switch
         {
             SuperframeState.Short or SuperframeState.InvalidHeader => "not read",
-            SuperframeState.Middle => "middle of a frame",
+            SuperframeState.Middle => record.BitOffset >= 0 ? "end of a frame" : "middle of a frame",
             _ => WmaStandardParser.Count(record.Frames, "frame", "frames"),
         };
 
@@ -275,13 +275,18 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
         if (record.BitOffset >= 0)
         {
             node.Add(Bits("Last Frame Bit Offset", 8, 8 + w, NodeValue.Integer(record.BitOffset, "bits"), StdText.LastFrameBitOffset, Topics.WmaBitReservoir));
-            if (record.State == SuperframeState.Read && record.BitOffset > 0)
+            if (record.State is SuperframeState.Read or SuperframeState.Middle && record.BitOffset > 0)
             {
                 node.Add(Bits("Frame End", 8 + w, 8 + w + record.BitOffset, NodeValue.Integer(record.BitOffset, "bits"), StdText.FrameEnd, Topics.WmaBitReservoir));
             }
         }
 
-        if (record.State == SuperframeState.Middle)
+        if (record.State == SuperframeState.Middle && record.BitOffset >= 0 && 8 + w + record.BitOffset < 8 * align)
+        {
+            node.Add(Bits("Unused Bits", 8 + w + record.BitOffset, 8 * align, NodeValue.Integer((8L * align) - 8 - w - record.BitOffset, "bits"), StdText.AfterFrameEnd, Topics.WmaBitReservoir));
+        }
+
+        if (record.State == SuperframeState.Middle && record.BitOffset < 0)
         {
             node.Add(Bits("Frame Middle", 8, 8 * align, NodeValue.Integer(8L * (align - 1), "bits"), StdText.FrameMiddle, Topics.WmaBitReservoir));
         }

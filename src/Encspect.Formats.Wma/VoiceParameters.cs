@@ -15,7 +15,6 @@ internal sealed class VoiceParameters
     public const int FramesPerSuperframe = 3;
     public const int SuperframeSamples = 480;
     public const int CacheBytes = 256;
-    public const int CacheBits = CacheBytes * 8;
     public const int SlotCount = 22;
 
     // The most a block alignment can be: FFmpeg's decoder takes 1 to 2^22.
@@ -34,8 +33,6 @@ internal sealed class VoiceParameters
     public bool HasPostfilter { get; private init; }
 
     public int DenoiseStrength { get; private init; }
-
-    public bool HasDenoiseTiltCorrection { get; private init; }
 
     public int DcLevel { get; private init; }
 
@@ -159,7 +156,6 @@ internal sealed class VoiceParameters
             Flags = flags,
             HasPostfilter = (flags & 1) != 0,
             DenoiseStrength = denoise,
-            HasDenoiseTiltCorrection = (flags & 0x40) != 0,
             DcLevel = (int)((flags >> 7) & 15),
             LspCount = lsp16 ? 16 : 10,
             LspQuantizerMode = (int)((flags >> 13) & 1),

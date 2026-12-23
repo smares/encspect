@@ -166,6 +166,28 @@ public class AacFindingTests
         return Analyzer.CreateDefault().Analyze("crafted.m4a", new MemoryStream(data));
     }
 
+    // er_raw_data_block reads extension payloads from the bytes left after the elements (ISO/IEC 14496-3 Table 4.21): three that start between the bytes of their unit, two of dynamic range
+    // and one of fill data, each read where the one before it ends.
+    [Fact]
+    public void SeveralExtensionPayloadsOfAnErLcUnitFollowEachOther()
+    {
+        // ER AAC LC, 44.1 kHz, mono, frame length 1024, no resilience, epConfig 0.
+        byte[] config = Bits("10001 0100 0001 0 0 0 00");
+        byte[] esds = Mp4Builder.FullBox("esds", [0x03, 26, 0, 1, 0, 0x04, 18, 0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x05, 3, .. config, 0x06, 1, 2]);
+        byte[] entry = Mp4Builder.Box("mp4a", new byte[6], [0, 1], new byte[8], [0, 1, 0, 16, 0, 0, 0, 0, 0xAC, 0x44, 0, 0], esds);
+
+        // A single channel element with no scalefactor band, then the payloads from bit 25 on.
+        byte[] unit = Bits("0000 01100100 0 00 0 000000 0 000" + "1011 0000 00000000" + "1011 0000 00000000" + "0001 0000 10100101 10100101");
+        byte[] data = Mp4Builder.FileWithMoov(at => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(1, 1024), Mp4Builder.Stsc(1), Mp4Builder.Sizes([unit.Length]), Mp4Builder.ChunkOffsets([at])), unit);
+
+        Report report = Analyzer.CreateDefault().Analyze("crafted.m4a", new MemoryStream(data));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("aac.", StringComparison.Ordinal) || f.Code is "parse.failed");
+        string json = Fixtures.ToJson(report);
+        Assert.Equal(3, json.Split("\"Extension Payload\"").Length - 1);
+        Assert.Contains("EXT_FILL_DATA", json, StringComparison.Ordinal);
+    }
+
     // Object type 7 (TwinVQ) has raw data blocks that are not read, so SBR signaled in their fill elements would go unseen.
     [Fact]
     public void AnObjectTypeWhoseBlocksAreNotReadMayHideImplicitSignaling()

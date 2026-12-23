@@ -13,6 +13,9 @@ public sealed record PropSet(string Name, object Value, bool Base = false);
 
 public sealed record Job(string Id, char Codec, Fmt Format, string Signal, List<PropSet> Props, string Route, bool Probe = false)
 {
+    // Bytes per second of the CBR type to take, where the job asks for one (the plan lowrate); the plan's own target otherwise.
+    public int? TargetBytes { get; init; }
+
     public string File => $"{CodecName}-{Format.Name}-{Signal}-{Id}.wma";
     public string CodecName => Codec switch { 'S' => "std", 'P' => "pro", _ => "lossless" };
     public int FormatTag => Codec switch { 'S' => 0x161, 'P' => 0x162, _ => 0x163 };
@@ -22,6 +25,9 @@ public static class Plan
 {
     public static readonly string[] Signals = { "tones", "noise", "clicks", "speech" };
     public static double Seconds = 3;
+
+    // "none", "cbr" or "quality": the video stream beside the audio.
+    public static string Video = "none";
     // The declared average bit rate to put on the output type before AddStream (0 leaves the encoder's own); for asking whether the Sink Writer's ASF sink then keeps every media object.
     public static uint AvgBitrate;
 
@@ -142,6 +148,64 @@ public static class Plan
                     {
                         Add($"complexity{c}", fmt, sig, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", c));
                     }
+                }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "lowrate")
+        {
+            // The low bitrates of the Professional encoder, whose files keep the upper part of the spectrum in the extended header (docs/design/wma-pro-decoding.md, "Round 7"),
+            // the low VBR qualities and the lowest 5.1 bitrates. The encoder refuses mono and the rates below 32 kHz (run 51207005540).
+            if (codec == 'P')
+            {
+                string[] signals =
+                {
+                    "speech", "noise", "clicks", "tones", "quiet", "arnoise-mid-corr", "arnoise-mid-same", "arnoise-mid-anti", "switch-full-indep", "arnoise-mid-left", "switch-full-left",
+                };
+                foreach (string signal in signals)
+                {
+                    foreach (var (rate, kbps) in new[] { (44100, 48), (44100, 64), (44100, 80), (44100, 96), (48000, 48), (48000, 64), (48000, 80), (48000, 96), (32000, 32) })
+                    {
+                        Add($"{kbps}k", new Fmt(2, rate, 16), signal, "config");
+                        jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
+                    }
+
+                    foreach (uint q in new uint[] { 10, 25, 50 })
+                    {
+                        Add($"vbrq{q}", new Fmt(2, 44100, 24), signal, "config", ("VBRENABLED", true), ("CONSTRAIN_ENUMERATED_VBRQUALITY", true), ("DESIRED_VBRQUALITY", q));
+                    }
+                }
+
+                foreach (string signal in new[] { "noise", "arnoise-mid-corr" })
+                {
+                    foreach (int kbps in new[] { 96, 128, 192 })
+                    {
+                        Add($"{kbps}k", new Fmt(6, 48000, 24), signal, "config");
+                        jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
+                    }
+                }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "video")
+        {
+            // The targeted signals, tones and speech at the defaults, and four of them at the highest complexity: each run without video and beside the two kinds of video
+            // (docs/development.md, "WMA audio beside video").
+            Seconds = 2;
+            foreach (var f in new[] { new Fmt(2, 44100, 16), new Fmt(2, 44100, 24), new Fmt(6, 48000, 24) })
+            {
+                foreach (string signal in TargetedSignals.Concat(new[] { "tones", "speech", "extremes" }))
+                {
+                    Add("base", f, signal, "config");
+                }
+
+                foreach (string signal in new[] { "arnoise-mid-indep", "lftone-full-same", "int2noise-full-anti", "speech" })
+                {
+                    Add("complexity100", f, signal, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", 100u));
                 }
             }
 

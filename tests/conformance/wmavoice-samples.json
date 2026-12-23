@@ -319,6 +319,20 @@
     "12": 39,
     "13": 1079
    },
+   "analyzer": {
+    "reason": "the last packet's tail is 2,396 bits, longer than the 256 bytes FFmpeg's decoder keeps of one: the analyzer keeps it whole and reads the last superframe from it (419 samples, the count it states), where FFmpeg reads old bytes and writes 480; Microsoft's decoder writes 232,739 samples too (run 51285891623)",
+    "samples": 232739,
+    "frame_types": {
+     "0": 268,
+     "1": 58,
+     "11": 12,
+     "12": 38,
+     "13": 1079
+    },
+    "info_findings": [
+     "wma.voice-superframe-padding"
+    ]
+   },
    "findings": [],
    "info_findings": [
     "wma.voice-cache-overflow",

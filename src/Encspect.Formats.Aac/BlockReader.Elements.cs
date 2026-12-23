@@ -495,7 +495,7 @@ internal sealed partial class BlockReader
 
     // extension_payload (ISO/IEC 14496-3 4.4.2.7, 4.5.2.7): its type, then SBR data, dynamic range control, fill
     // data, a data element or other bits. Returns the bytes it takes.
-    private int ExtensionPayload(ref AacBits bits, Node? parent, int count, out int type)
+    private int ExtensionPayload(ref AacBits bits, Node? parent, int count, out int type, bool isNested = false)
     {
         Node? n = Scratch();
         int start = bits.Original;
@@ -503,7 +503,7 @@ internal sealed partial class BlockReader
         Field(n, "Extension Type", start, start + 4, $"{type} ({AacTables.ExtensionTypeName(type)})", Explain.FillExtensionType);
         int end = start + (count * 8);
         int used = count;
-        string? topic = type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
+        string? topic = type == 9 && _setup.IsEld ? Topics.Mps212 : type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
         int limit = bits.Narrow(end);
         try
         {
@@ -521,8 +521,15 @@ internal sealed partial class BlockReader
                 case 1:
                     FillData(ref bits, n, count, start);
                     break;
+                // With no LDSpatialSpecificConfig, a payload too short to hold any frame data after ancType and its flags is not taken for MPEG Surround.
+                case 9 when _setup.IsEld && (_setup.LdMps is not null || end - bits.Original >= 12):
+                    LdMpsPayload(ref bits, n, end);
+                    break;
                 case 2:
                     used = DataElement(ref bits, n, count, end);
+                    break;
+                case 3 when _setup.IsEld && !isNested:
+                    used = DataLength(ref bits, n, count, start);
                     break;
                 default:
                     Payload(ref bits, n, (count * 8) - 4, "Other Bits", Explain.OtherBits, inBytes: false);
@@ -547,7 +554,8 @@ internal sealed partial class BlockReader
         if (_tally is not null && type < 16)
         {
             _tally.Extensions[type]++;
-            _tally.ExtensionBytes[type] += Math.Min(used, count);
+            // The payload that EXT_DATA_LENGTH wraps counts under its own type, so the wrapper counts its header only.
+            _tally.ExtensionBytes[type] += type == 3 && _setup.IsEld && !isNested ? Math.Min(used, count) - _wrappedBytes : Math.Min(used, count);
         }
 
         if (parent is not null)
@@ -556,6 +564,43 @@ internal sealed partial class BlockReader
         }
 
         return used;
+    }
+
+    private int _wrappedBytes;
+
+    // EXT_DATA_LENGTH (ISO/IEC 14496-3 4.4.2.7): a length, then an extension payload of that many bytes, as ELD streams with low-delay MPEG Surround wrap it.
+    private int DataLength(ref AacBits bits, Node? n, int count, int start)
+    {
+        _wrappedBytes = 0;
+        int length = (int)bits.Read(4);
+        int header = 1;
+        if (length == 15)
+        {
+            int add = (int)bits.Read(8);
+            length += add;
+            header++;
+            if (add == 255)
+            {
+                length += (int)bits.Read(16);
+                header += 2;
+            }
+        }
+
+        Field(n, "Data Element Length", start + 4, bits.Original, NodeValue.Integer(length, "bytes"), Explain.PayloadDataLength);
+        if (length > count - header)
+        {
+            throw new BlockOverrun();
+        }
+
+        _wrappedBytes = length;
+
+        if (length > 0)
+        {
+            ExtensionPayload(ref bits, n, length, out _, isNested: true);
+            bits.MoveTo(start + ((header + length) * 8));
+        }
+
+        return header + length;
     }
 
     // EXT_FILL_DATA: fill_nibble '0000' and fill bytes '10100101' (4.5.2.7).
@@ -1153,14 +1198,14 @@ internal sealed partial class BlockReader
         return error;
     }
 
-    private void Soft(string code, string what, int start, int end, string? nodeName, Severity? level = null)
+    private void Soft(string code, string what, int start, int end, string? nodeName, Severity? level = null, string? alone = null, string? ofFirst = null)
     {
         if (_tally is null)
         {
             return;
         }
 
-        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty), level));
+        _soft.Add(new SoftFinding(code, what, nodeName is null ? null : _where.Bits(nodeName, start, end, null, string.Empty), level, alone, ofFirst));
     }
 
     // The bands of codebook book (13 noise substitution, 14 and 15 intensity stereo) of a channel, at

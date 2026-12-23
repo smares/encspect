@@ -15,6 +15,7 @@
 #   logs/            afconvert's output per encode
 #   environment.txt  sw_vers, the hardware, the versions of the AudioToolbox and CoreAudio frameworks and codec bundles
 #   afconvert-help.txt, afconvert-formats.txt   afconvert -h and -hf, in full
+#   ref/             AudioConverter's own decode of the eld_encode files (float WAV)
 #   listed.txt       which of the IDs used below the -hf output names
 #   commands.txt     the exact command line of every encode, in the order run
 #   encodes.tsv, manifest.json   the same record as data
@@ -274,6 +275,34 @@ for id in aacl aace aacf aacg; do
         say "-- $id is not listed by afconvert -hf; not tried"
     fi
 done
+
+# ---- AAC-ELD v2 ('aacg') through AudioConverter: low delay MPEG Surround over a mono ELD core with low delay SBR -------------
+# afconvert offers no rate choice for it, so eld_encode.c drives the converter; its reference decode goes to ref/, not into the repository.
+say "== AAC-ELD v2 (AudioConverter)"
+mkdir -p "$OUT/ref" "$OUT/build"
+ELD="$OUT/build/eld_encode"
+clang -O1 -o "$ELD" "$HERE/eld_encode.c" -framework AudioToolbox -framework CoreAudio -framework CoreFoundation || say "eld_encode did not compile"
+# eld NAME SOURCE RATE BITRATE (RATE 0: the converter's choice, down-sampled SBR; a rate: dual-rate SBR)
+eld() {
+    local name="$1" source="$2" rate="$3" bitrate="$4" output="encoded/$1.m4a" log="logs/$1.log" status
+    local command=(eld_encode encode "pcm/$source.wav" aacg "$rate" 2 "$bitrate" default "encoded/$name")
+    echo "${command[*]}" >> "$COMMANDS"
+    say "-- $name: ${command[*]}"
+    ( cd "$OUT" && "$ELD" "${command[@]:1}" > "$log" 2>&1 )
+    status=$?
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$source" m4af aacg default "" "$status" "$output" "${command[*]}" "$log" 0 >> "$TSV"
+    if [ "$status" -eq 0 ] && [ -s "$OUT/$output" ]; then
+        afinfo "$OUT/$output" > "$OUT/info/$name.afinfo.txt" 2>&1
+        mv "$OUT/encoded/$name.ref.wav" "$OUT/ref/$name.ref.wav"
+        rm -f "$OUT/encoded/$name.cookie" "$OUT/encoded/$name.units"
+    else
+        say "   exit status $status, no file kept: $(tr '\n' ' ' < "$OUT/$log" | cut -c1-200)"
+        rm -f "$OUT/encoded/$name".*
+    fi
+}
+eld aacg-m4a-default-b24-st44 st44h 0 24000
+eld aacg-m4a-default-b64-st44 st44h 0 64000
+eld aacg-m4a-dual-b32-st44 st44h 44100 32000
 
 # ---- xHE-AAC: -hf lists usac for caff, loas and mp4f only, and the first run's CAF encode failed with
 # "ExtAudioFileSetProperty ('cfmt') failed ('fmt?')", the client format being refused. Tried over the file types

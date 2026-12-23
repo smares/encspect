@@ -4,21 +4,30 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 104.
-- With a manifest: 104, of which without a description: 0.
+- Fixtures: 131.
+- With a manifest: 131, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (104)
+## Written by an encoder (131)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
   - Alongside: [manifest](apple-aace-m4a-cbr-mono44.expected.json), [report](apple-aace-m4a-cbr-mono44.report.json), [decode golden](apple-aace-m4a-cbr-mono44.decode.json), [provenance](apple-aace-m4a-cbr-mono44.provenance.json).
+- [`apple-aacg-m4a-default-b24-st44.m4a`](apple-aacg-m4a-default-b24-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-default-b24-st44.expected.json), [report](apple-aacg-m4a-default-b24-st44.report.json), [decode golden](apple-aacg-m4a-default-b24-st44.decode.json), [provenance](apple-aacg-m4a-default-b24-st44.provenance.json).
+- [`apple-aacg-m4a-default-b64-st44.m4a`](apple-aacg-m4a-default-b64-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 0 2 64000 default encoded/aacg-m4a-default-b64-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 0 2 64000 default encoded/aacg-m4a-default-b64-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-default-b64-st44.expected.json), [report](apple-aacg-m4a-default-b64-st44.report.json), [decode golden](apple-aacg-m4a-default-b64-st44.decode.json), [provenance](apple-aacg-m4a-default-b64-st44.provenance.json).
+- [`apple-aacg-m4a-dual-b32-st44.m4a`](apple-aacg-m4a-dual-b32-st44.m4a): MP4; encoder: `eld_encode encode pcm/st44h.wav aacg 44100 2 32000 default encoded/aacg-m4a-dual-b32-st44`.
+  - eld_encode encode pcm/st44h.wav aacg 44100 2 32000 default encoded/aacg-m4a-dual-b32-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).
+  - Alongside: [manifest](apple-aacg-m4a-dual-b32-st44.expected.json), [report](apple-aacg-m4a-dual-b32-st44.report.json), [decode golden](apple-aacg-m4a-dual-b32-st44.decode.json), [provenance](apple-aacg-m4a-dual-b32-st44.provenance.json).
 - [`apple-aacl-m4a-cbr-mono44.m4a`](apple-aacl-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aacl -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aacl -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
   - Alongside: [manifest](apple-aacl-m4a-cbr-mono44.expected.json), [report](apple-aacl-m4a-cbr-mono44.report.json), [decode golden](apple-aacl-m4a-cbr-mono44.decode.json), [provenance](apple-aacl-m4a-cbr-mono44.provenance.json).
@@ -247,6 +256,15 @@ Back to the [index of the folders](../README.md).
 - [`ffmpeg-no-tools.aac`](ffmpeg-no-tools.aac): AAC; encoder: `ffmpeg -v error -y -i {mix} -c:a aac -b:a 64k -aac_tns 0 -aac_pns 0 -aac_is 0 -aac_ms 0 {out}`.
   - ffmpeg -v error -y -i {mix} -c:a aac -b:a 64k -aac_tns 0 -aac_pns 0 -aac_is 0 -aac_ms 0 {out} on 1.5 s of pink noise with a 440 Hz tone.
   - Alongside: [manifest](ffmpeg-no-tools.expected.json), [report](ffmpeg-no-tools.report.json), [decode golden](ffmpeg-no-tools.decode.json).
+- [`ffmpeg91-nmr-default.aac`](ffmpeg91-nmr-default.aac): AAC; encoder: `ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac`.
+  - FFmpeg 9.1: ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](ffmpeg91-nmr-default.expected.json), [report](ffmpeg91-nmr-default.report.json), [decode golden](ffmpeg91-nmr-default.decode.json), [provenance](ffmpeg91-nmr-default.provenance.json).
+- [`ffmpeg91-nmr-mono.m4a`](ffmpeg91-nmr-mono.m4a): MP4; encoder: `ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a`.
+  - FFmpeg 9.1: ffmpeg -i mix1-44100-1.5.wav -c:a aac -aac_coder nmr -b:a 32k ffmpeg91-nmr-mono.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](ffmpeg91-nmr-mono.expected.json), [report](ffmpeg91-nmr-mono.report.json), [decode golden](ffmpeg91-nmr-mono.decode.json), [provenance](ffmpeg91-nmr-mono.provenance.json).
+- [`ffmpeg91-twoloop-ms-all.aac`](ffmpeg91-twoloop-ms-all.aac): AAC; encoder: `ffmpeg -i mix2-44100-1.5.wav -c:a aac -aac_coder twoloop -b:a 64k -aac_ms 1 ffmpeg91-twoloop-ms-all.aac`.
+  - FFmpeg 9.1: ffmpeg -i mix2-44100-1.5.wav -c:a aac -aac_coder twoloop -b:a 64k -aac_ms 1 ffmpeg91-twoloop-ms-all.aac on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](ffmpeg91-twoloop-ms-all.expected.json), [report](ffmpeg91-twoloop-ms-all.report.json), [decode golden](ffmpeg91-twoloop-ms-all.decode.json), [provenance](ffmpeg91-twoloop-ms-all.provenance.json).
 - [`mp4box-mux.m4a`](mp4box-mux.m4a): MP4; encoder: `MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out}`.
   - MP4Box -quiet -add {fixture ffmpeg-adts.aac} -new {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](mp4box-mux.expected.json), [report](mp4box-mux.report.json), [decode golden](mp4box-mux.decode.json).
@@ -259,6 +277,51 @@ Back to the [index of the folders](../README.md).
 - [`xaac-drc-stereo.m4a`](xaac-drc-stereo.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:1 -esbr:0 -br:64000 -nf:1 -tns:1 -drc:1 on the synthetic two-second signal of make_usac_fixtures.py (noise, tones and clicks), with libxaac's sample DRC configuration (impd_drc_config_params.txt of the pinned commit, its gain set channels cut to the signal's): MPEG-D DRC with a loudnessInfoSet, a downmix, three gain sets and DRC sets of the effects night and Duck/Level self (one with its ducking-only set), and a uniDrcGain() in every access unit (make_usac_fixtures.py).
   - Alongside: [manifest](xaac-drc-stereo.expected.json), [report](xaac-drc-stereo.report.json), [decode golden](xaac-drc-stereo.decode.json).
+- [`xaac-eld-v2-32-480.m4a`](xaac-eld-v2-32-480.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-32-480`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-32-480: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-32-480.expected.json), [report](xaac-eld-v2-32-480.report.json), [decode golden](xaac-eld-v2-32-480.decode.json).
+- [`xaac-eld-v2-44-512.m4a`](xaac-eld-v2-44-512.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-44-512`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-44-512: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-44-512.expected.json), [report](xaac-eld-v2-44-512.report.json), [decode golden](xaac-eld-v2-44-512.decode.json).
+- [`xaac-eld-v2-48-480.m4a`](xaac-eld-v2-48-480.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-480`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-480: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-48-480.expected.json), [report](xaac-eld-v2-48-480.report.json), [decode golden](xaac-eld-v2-48-480.decode.json).
+- [`xaac-eld-v2-48-512.m4a`](xaac-eld-v2-48-512.m4a): MP4; encoder: `make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-512`.
+  - make_eld_mps_fixtures.py --encoder xaacenc xaac-eld-v2-48-512: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.
+  - Alongside: [manifest](xaac-eld-v2-48-512.expected.json), [report](xaac-eld-v2-48-512.report.json), [decode golden](xaac-eld-v2-48-512.decode.json).
+- [`xaac-eld-v2-decorr-1.m4a`](xaac-eld-v2-decorr-1.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive decorr-1`.
+  - xaac-eld-v2-48-512.m4a with bsDecorrConfig 1 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-decorr-1.expected.json), [report](xaac-eld-v2-decorr-1.report.json), [decode golden](xaac-eld-v2-decorr-1.decode.json).
+- [`xaac-eld-v2-decorr-2.m4a`](xaac-eld-v2-decorr-2.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive decorr-2`.
+  - xaac-eld-v2-48-512.m4a with bsDecorrConfig 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-decorr-2.expected.json), [report](xaac-eld-v2-decorr-2.report.json), [decode golden](xaac-eld-v2-decorr-2.decode.json).
+- [`xaac-eld-v2-frame-length.m4a`](xaac-eld-v2-frame-length.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive frame-length`.
+  - xaac-eld-v2-48-512.m4a with bsFrameLength 14, 15 time slots for an access unit of 16 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-frame-length.expected.json), [report](xaac-eld-v2-frame-length.report.json), [decode golden](xaac-eld-v2-frame-length.decode.json).
+- [`xaac-eld-v2-header-differs.m4a`](xaac-eld-v2-header-differs.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive header-differs`.
+  - xaac-eld-v2-48-512.m4a with a header of ancType 1 in two access units: one whose bsDecorrConfig differs, and one with the stream's own configuration, a time alignment and an escaped length (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-header-differs.expected.json), [report](xaac-eld-v2-header-differs.report.json), [decode golden](xaac-eld-v2-header-differs.decode.json).
+- [`xaac-eld-v2-no-configuration.m4a`](xaac-eld-v2-no-configuration.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive no-configuration`.
+  - xaac-eld-v2-48-512.m4a without the ELDEXT_LDSAC extension of its ELDSpecificConfig (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-no-configuration.expected.json), [report](xaac-eld-v2-no-configuration.report.json), [decode golden](xaac-eld-v2-no-configuration.decode.json).
+- [`xaac-eld-v2-payload-cut.m4a`](xaac-eld-v2-payload-cut.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payload-cut`.
+  - xaac-eld-v2-48-512.m4a with the last 8 bytes of its 21st access unit cut off (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payload-cut.expected.json), [report](xaac-eld-v2-payload-cut.report.json), [decode golden](xaac-eld-v2-payload-cut.decode.json).
+- [`xaac-eld-v2-payloads.m4a`](xaac-eld-v2-payloads.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payloads`.
+  - xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data), an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payloads.expected.json), [report](xaac-eld-v2-payloads.report.json), [decode golden](xaac-eld-v2-payloads.decode.json).
+- [`xaac-eld-v2-reserved-resolution.m4a`](xaac-eld-v2-reserved-resolution.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive reserved-resolution`.
+  - xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-reserved-resolution.expected.json), [report](xaac-eld-v2-reserved-resolution.report.json), [decode golden](xaac-eld-v2-reserved-resolution.decode.json).
+- [`xaac-eld-v2-split-frame.m4a`](xaac-eld-v2-split-frame.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive split-frame`.
+  - xaac-eld-v2-48-512.m4a with IsStart 0 in its 21st access unit: a segment of a split MPEG Surround frame (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-split-frame.expected.json), [report](xaac-eld-v2-split-frame.report.json), [decode golden](xaac-eld-v2-split-frame.decode.json).
+- [`xaac-eld-v2-tree-5151.m4a`](xaac-eld-v2-tree-5151.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive tree-5151`.
+  - xaac-eld-v2-48-512.m4a with bsTreeConfig 0, a tree whose frames are not read (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-tree-5151.expected.json), [report](xaac-eld-v2-tree-5151.report.json), [decode golden](xaac-eld-v2-tree-5151.decode.json).
+- [`xaac-eld-v2-unit-lost.m4a`](xaac-eld-v2-unit-lost.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive unit-lost`.
+  - xaac-eld-v2-48-512.m4a without its 21st access unit (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-unit-lost.expected.json), [report](xaac-eld-v2-unit-lost.report.json), [decode golden](xaac-eld-v2-unit-lost.decode.json).
 - [`xaac-esbr-2-1.m4a`](xaac-esbr-2-1.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -nf:1 -pvc_enc:1 -harmonic_sbr:1 -inter_tes_enc:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-esbr-2-1.expected.json), [report](xaac-esbr-2-1.report.json), [decode golden](xaac-esbr-2-1.decode.json).
@@ -328,6 +391,24 @@ Back to the [index of the folders](../README.md).
 - [`xaac-switched-random-access.m4a`](xaac-switched-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000`.
   - xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two xaac-switched-cut-preroll files derive from it.
   - Alongside: [manifest](xaac-switched-random-access.expected.json), [report](xaac-switched-random-access.report.json), [decode golden](xaac-switched-random-access.decode.json).
+- [`xhe-fdk-lead-24k.m4a`](xhe-fdk-lead-24k.m4a): MP4; encoder: `ffmpeg -i lead-44100-3.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a`.
+  - FFmpeg 9.1: ffmpeg -i lead-44100-3.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a on the stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), 3 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-lead-24k.expected.json), [report](xhe-fdk-lead-24k.report.json), [decode golden](xhe-fdk-lead-24k.decode.json), [provenance](xhe-fdk-lead-24k.provenance.json).
+- [`xhe-fdk-loudness-10.m4a`](xhe-fdk-loudness-10.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -live_loudness_level -10 xhe-fdk-loudness-10.m4a`.
+  - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -live_loudness_level -10 xhe-fdk-loudness-10.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-loudness-10.expected.json), [report](xhe-fdk-loudness-10.report.json), [decode golden](xhe-fdk-loudness-10.decode.json), [provenance](xhe-fdk-loudness-10.provenance.json).
+- [`xhe-fdk-mono-rap1.m4a`](xhe-fdk-mono-rap1.m4a): MP4; encoder: `ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a`.
+  - FFmpeg 9.1: ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 10 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-mono-rap1.expected.json), [report](xhe-fdk-mono-rap1.report.json), [decode golden](xhe-fdk-mono-rap1.decode.json), [provenance](xhe-fdk-mono-rap1.provenance.json).
+- [`xhe-fdk-stereo-16k.m4a`](xhe-fdk-stereo-16k.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a`.
+  - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 16k xhe-fdk-stereo-16k.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-stereo-16k.expected.json), [report](xhe-fdk-stereo-16k.report.json), [decode golden](xhe-fdk-stereo-16k.decode.json), [provenance](xhe-fdk-stereo-16k.provenance.json).
+- [`xhe-fdk-stream-id.m4a`](xhe-fdk-stream-id.m4a): MP4; encoder: `ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -stream_id 65535 xhe-fdk-stream-id.m4a`.
+  - FFmpeg 9.1: ffmpeg -i mix2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 64k -stream_id 65535 xhe-fdk-stream-id.m4a on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-stream-id.expected.json), [report](xhe-fdk-stream-id.report.json), [decode golden](xhe-fdk-stream-id.decode.json), [provenance](xhe-fdk-stream-id.provenance.json).
+- [`xhe-fdk-tones-24k.m4a`](xhe-fdk-tones-24k.m4a): MP4; encoder: `ffmpeg -i tone2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-tones-24k.m4a`.
+  - FFmpeg 9.1: ffmpeg -i tone2-48000-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-tones-24k.m4a on a 440 Hz tone in the left channel and a 660 Hz tone in the right, 1.5 s (make_ffmpeg91_aac_fixtures.py).
+  - Alongside: [manifest](xhe-fdk-tones-24k.expected.json), [report](xhe-fdk-tones-24k.report.json), [decode golden](xhe-fdk-tones-24k.decode.json), [provenance](xhe-fdk-tones-24k.provenance.json).
 
 ## Other files
 

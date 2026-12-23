@@ -30,6 +30,7 @@ internal static class StdText
     public const string FramesInSuperframe = "How many frames begin in the superframe, 4 bits. The last one counts where it goes on in the next superframe.";
     public const string LastFrameBitOffset = "How many bits after this header finish the frame begun in an earlier superframe. The frames that begin in this superframe follow them.";
     public const string FrameEnd = "The bits after the header that finish the frame begun in an earlier superframe.";
+    public const string AfterFrameEnd = "The bits after the end of the stream's last frame, in a last superframe that begins no frame; a decoder does not read them.";
     public const string FrameMiddle = "A superframe in which no frame ends: everything after its first byte is the middle of a frame that began earlier.";
     public const string FrameData = "The bits of a frame that begins in this superframe, from its first bit to its last.";
     public const string BitReservoir = "The bytes from the one the last frame ends in to the end of the superframe: the start of the frame that the next superframe finishes.";

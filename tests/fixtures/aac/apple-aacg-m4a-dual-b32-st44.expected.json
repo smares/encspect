@@ -1,0 +1,411 @@
+{
+ "description": "eld_encode encode pcm/st44h.wav aacg 44100 2 32000 default encoded/aacg-m4a-dual-b32-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py: AAC ELD v2 written by Apple's AudioToolbox (macOS 15.8.3, the provenance beside the file).",
+ "encoder": {
+  "command": [
+   "eld_encode",
+   "encode",
+   "pcm/st44h.wav",
+   "aacg",
+   "44100",
+   "2",
+   "32000",
+   "default",
+   "encoded/aacg-m4a-dual-b32-st44"
+  ]
+ },
+ "length": 60952,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   28
+  ],
+  [
+   "moov",
+   null,
+   1013
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   647
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   547
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   34
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   473
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   413
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   113
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   97
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   61
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   200
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   28
+  ],
+  [
+   "moov/udta",
+   null,
+   250
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   242
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   34
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   196
+  ],
+  [
+   "moov/udta/meta/ilst/----",
+   null,
+   188
+  ],
+  [
+   "moov/udta/meta/ilst/----/mean",
+   null,
+   28
+  ],
+  [
+   "moov/udta/meta/ilst/----/name",
+   null,
+   20
+  ],
+  [
+   "moov/udta/meta/ilst/----/data",
+   null,
+   132
+  ],
+  [
+   "free",
+   null,
+   56295
+  ],
+  [
+   "mdat",
+   null,
+   3616
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC ELD with SBR and MPEG Surround",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "is_vbr": true,
+   "writer": [
+    "Apple AudioToolbox",
+    "Low"
+   ],
+   "ffprobe_profile": "ELD",
+   "samples": 46080
+  }
+ ],
+ "units": [
+  [
+   null,
+   135
+  ],
+  [
+   null,
+   75
+  ],
+  [
+   null,
+   64
+  ],
+  [
+   null,
+   77
+  ],
+  [
+   null,
+   65
+  ],
+  [
+   null,
+   61
+  ],
+  [
+   null,
+   62
+  ],
+  [
+   null,
+   125
+  ],
+  [
+   null,
+   82
+  ],
+  [
+   null,
+   80
+  ],
+  [
+   null,
+   81
+  ],
+  [
+   null,
+   60
+  ],
+  [
+   null,
+   65
+  ],
+  [
+   null,
+   69
+  ],
+  [
+   null,
+   63
+  ],
+  [
+   null,
+   98
+  ],
+  [
+   null,
+   121
+  ],
+  [
+   null,
+   84
+  ],
+  [
+   null,
+   88
+  ],
+  [
+   null,
+   67
+  ],
+  [
+   null,
+   76
+  ],
+  [
+   null,
+   61
+  ],
+  [
+   null,
+   55
+  ],
+  [
+   null,
+   64
+  ],
+  [
+   null,
+   121
+  ],
+  [
+   null,
+   78
+  ],
+  [
+   null,
+   109
+  ],
+  [
+   null,
+   78
+  ],
+  [
+   null,
+   68
+  ],
+  [
+   null,
+   75
+  ],
+  [
+   null,
+   65
+  ],
+  [
+   null,
+   63
+  ],
+  [
+   null,
+   68
+  ],
+  [
+   null,
+   125
+  ],
+  [
+   null,
+   83
+  ],
+  [
+   null,
+   121
+  ],
+  [
+   null,
+   74
+  ],
+  [
+   null,
+   67
+  ],
+  [
+   null,
+   75
+  ],
+  [
+   null,
+   60
+  ],
+  [
+   null,
+   64
+  ],
+  [
+   null,
+   59
+  ],
+  [
+   null,
+   130
+  ],
+  [
+   null,
+   79
+  ],
+  [
+   null,
+   68
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "22050 units per second",
+  "MP4/moov/mvhd/Duration": "23040 (1.045 s)",
+  "MP4/moov/trak/tkhd/Track ID": "1",
+  "MP4/moov/trak/tkhd/Duration": "23040 (1.045 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "22050 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "23040 (1.045 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "2",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "15024 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "32000 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Stream Type": "5 (audio), reserved bit 0",
+  "MP4/moov/trak/Gapless/Encoder Delay (iTunSMPB)": "355 samples",
+  "MP4/moov/trak/Gapless/Samples (iTunSMPB)": "45090 samples",
+  "MP4/moov/trak/Gapless/Encoder Padding (iTunSMPB)": "635 samples"
+ },
+ "findings": [
+  [
+   "aac.ld-mps-smoothing-missing",
+   "ends before its smoothing data"
+  ],
+  [
+   "mp4.itunsmpb-total",
+   "add up to 46080"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "mp4box_samples": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 reads AAC LD and ELD in no MP4 file here.",
+   "faad_trace": "faad2 does not decode the file."
+  }
+ }
+}

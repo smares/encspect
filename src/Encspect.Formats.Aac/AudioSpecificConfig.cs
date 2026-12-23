@@ -56,6 +56,7 @@ internal static class AudioSpecificConfig
             HasSectionResilience = state.SectionResilience,
             HasScalefactorResilience = state.ScalefactorResilience,
             HasSpectralResilience = state.SpectralResilience,
+            LdMps = state.LdMps,
             LowDelaySbrHeaders = state.LowDelaySbrHeaders,
             HasLowDelaySbr = state.LowDelaySbr,
             HasLowDelaySbrCrc = state.LowDelaySbrCrc,
@@ -101,7 +102,7 @@ internal static class AudioSpecificConfig
                 GaSpecificConfig(f, node, state, type, configuration, report);
                 break;
             case 39:
-                EldSpecificConfig(f, node, state, configuration);
+                EldSpecificConfig(f, node, state, configuration, report);
                 break;
             case 42:
                 UsacConfig(f, node, state, report);
@@ -316,7 +317,7 @@ internal static class AudioSpecificConfig
     }
 
     // 4.6.20.3, Table 4.199, with ld_sbr_header (Table 4.200) and sbr_header (Table 4.68).
-    private static void EldSpecificConfig(BitFields f, Node node, State state, int configuration)
+    private static void EldSpecificConfig(BitFields f, Node node, State state, int configuration, Action<Severity, string, string, Node> report)
     {
         bool isShort = f.Read(node, "Frame Length", 1, Explain.FrameLength, v => NodeValue.Integer(v == 0 ? 512 : 480, "samples")) != 0;
         state.FrameLength = isShort ? 480 : 512;
@@ -362,11 +363,12 @@ internal static class AudioSpecificConfig
             state.Sbr = false;
         }
 
+        Node? ldMpsNode = null;
         while (true)
         {
             int start = f.Position;
             var extension = new Node("Extension", 0, 0);
-            long kind = f.Read(extension, "Type", 4, Explain.EldExtensionType);
+            long kind = f.Read(extension, "Type", 4, Explain.EldExtensionType, v => $"{v} ({EldExtensionName(v)})");
             if (kind == 0)
             {
                 node.Add(f.Span("ELD Extension Terminator", start, null, Explain.EldTerminator));
@@ -384,9 +386,135 @@ internal static class AudioSpecificConfig
                 }
             }
 
-            f.Skip(length * 8);
-            node.Add(f.Span("ELD Extension", start, NodeValue.Integer(length, "bytes", "byte"), Explain.EldExtension, extension));
+            int contentStart = f.Position;
+            if (length * 8 > f.Remaining)
+            {
+                f.Skip(length * 8);
+            }
+
+            int contentEnd = contentStart + (int)(length * 8);
+            if (kind == 2)
+            {
+                (LdMpsConfig config, Node child) = LdSpatialSpecificConfig(f, contentEnd);
+                extension.Add(child);
+                if (state.LdMps is null)
+                {
+                    state.LdMps = config;
+                    ldMpsNode = child;
+                }
+            }
+            else if (kind == 3 && f.Position + 4 <= contentEnd)
+            {
+                DownscaleInfo(f, extension, contentEnd);
+            }
+
+            f.Skip(contentEnd - f.Position);
+            node.Add(f.Span("ELD Extension", start, $"{EldExtensionName(kind)}, {Counts.Bytes(length)}", Explain.EldExtension, extension, kind == 2 ? Topics.Mps212 : null));
         }
+
+        if (state.LdMps is { } mps && ldMpsNode is not null)
+        {
+            if (mps.Invalid(configuration) is { } invalid)
+            {
+                report(Severity.Warning, "aac.ld-mps-config-invalid", $"The LDSpatialSpecificConfig of low-delay MPEG Surround holds {invalid}.", ldMpsNode);
+            }
+            else if (mps.FrameLengthProblem(state.FrameLength * (state.LowDelaySbr && state.LowDelaySbrDualRate ? 2 : 1), state.LowDelaySbr && !state.LowDelaySbrDualRate) is { } problem)
+            {
+                report(Severity.Warning, "aac.ld-mps-frame-length", $"The LDSpatialSpecificConfig of low-delay MPEG Surround does not fit the stream's filter bank: it gives {problem}.", ldMpsNode);
+            }
+        }
+    }
+
+    private static string EldExtensionName(long kind) => kind switch
+    {
+        1 => "ELDEXT_SAOC",
+        2 => "ELDEXT_LDSAC",
+        3 => "ELDEXT_DOWNSCALEINFO",
+        _ => "reserved",
+    };
+
+    // ELDEXT_DOWNSCALEINFO (Table 4.199): the sampling rate of a downscaled ELD stream (4.6.20.5).
+    private static void DownscaleInfo(BitFields f, Node extension, int contentEnd)
+    {
+        int start = f.Position;
+        int index = (int)f.Take(4);
+        int? rate = AacTables.SampleRate(index);
+        if (index == 15 && f.Position + 24 <= contentEnd)
+        {
+            rate = (int)f.Take(24);
+        }
+
+        extension.Add(f.Span("Downscaled Sampling Rate", start, rate is { } known ? NodeValue.Integer(known, "Hz") : $"{index} (reserved)", Explain.EldDownscaledRate));
+    }
+
+    // LDSpatialSpecificConfig (ISO/IEC 23003-2 Table B.1; libxaac ixheaacd_ld_spatial_specific_config, Apache License 2.0), in the bits up to contentEnd. The 2-1-2 tree's fields are read; other trees
+    // have more of them, which are not.
+    private static (LdMpsConfig Config, Node Node) LdSpatialSpecificConfig(BitFields f, int contentEnd)
+    {
+        int start = f.Position;
+        var node = new Node("LDSpatialSpecificConfig", 0, 0);
+        var config = new LdMpsConfig(0, 0, 0, 0, 0, false, 0, 0, 0, 0, IsCut: true);
+        bool Fits(int width) => f.Position + width <= contentEnd;
+
+        if (Fits(16))
+        {
+            int rate = 0;
+            long index = f.Read(node, "Sampling Frequency Index", 4, Explain.LdMpsSamplingIndex, v => AacTables.SampleRate((int)v) is { } r ? $"{v} ({r} Hz)" : v == 15 ? "15 (explicit)" : $"{v} (reserved)");
+            if (index == 15)
+            {
+                rate = Fits(24) ? (int)f.Read(node, "Sampling Frequency", 24, Explain.LdMpsSamplingFrequency, v => NodeValue.Integer(v, "Hz")) : 0;
+            }
+            else
+            {
+                rate = AacTables.SampleRate((int)index) ?? 0;
+            }
+
+            if (Fits(12))
+            {
+                int slots = (int)f.Read(node, "Frame Length", 5, Explain.LdMpsFrameLength, v => NodeValue.Integer(v + 1, "time slots")) + 1;
+                int resolution = (int)f.Read(node, "Frequency Resolution", 3, Explain.LdMpsFreqRes, v => v == 0 ? "0 (reserved)" : $"{v} ({LdMpsConfig.ParameterBandsOf((int)v)} parameter bands)");
+                int tree = (int)f.Read(node, "Tree Configuration", 4, Explain.LdMpsTreeConfig, v => v == LdMpsConfig.Tree212 ? "7 (2-1-2)" : $"{v}");
+                config = new LdMpsConfig(rate, slots, resolution, tree, 0, false, 0, 0, 0, 0, tree == LdMpsConfig.Tree212);
+                if (tree == LdMpsConfig.Tree212 && Fits(10))
+                {
+                    int quant = (int)f.Read(node, "Quantization Mode", 2, Explain.LdMpsQuantMode);
+                    bool arbitrary = f.Flag(node, "HasArbitraryDownmix", Explain.LdMpsArbitraryDownmix);
+                    int gain = (int)f.Read(node, "Fixed Downmix Gain", 3, Explain.LdMpsFixedGainDmx);
+                    int shaping = (int)f.Read(node, "Temporal Shaping Config", 2, Explain.LdMpsTempShapeConfig);
+                    int decorrelation = (int)f.Read(node, "Decorrelation Config", 2, Explain.LdMpsDecorrConfig);
+                    int envelope = 0;
+                    bool complete = true;
+                    if (shaping == 2)
+                    {
+                        complete = Fits(1);
+                        envelope = complete ? (int)f.Read(node, "Envelope Quantization Mode", 1, Explain.LdMpsEnvQuantMode) : 0;
+                    }
+
+                    config = new LdMpsConfig(rate, slots, resolution, tree, quant, arbitrary, gain, shaping, decorrelation, envelope, IsCut: !complete);
+                }
+            }
+        }
+
+        // The configuration ends on a byte counted from its own start; SpatialExtensionConfig follows (none in the 2-1-2 tree of the Low Delay AAC v2 profile, ISO/IEC 14496-26 7.26.1.2.2),
+        // or for the other trees their further fields.
+        if (config.TreeConfig == LdMpsConfig.Tree212 && !config.IsCut)
+        {
+            int padding = (8 - ((f.Position - start) & 7)) & 7;
+            if (Fits(padding))
+            {
+                f.Skip(padding);
+            }
+        }
+
+        if (contentEnd - f.Position >= 8 || (!config.IsCut && config.TreeConfig != LdMpsConfig.Tree212))
+        {
+            int rest = f.Position;
+            f.Skip(contentEnd - f.Position);
+            node.Add(f.Span(config.TreeConfig == LdMpsConfig.Tree212 && !config.IsCut ? "Spatial Extension Config" : "Other Bits", rest, NodeValue.Integer(f.Position - rest, "bits"),
+                config.TreeConfig == LdMpsConfig.Tree212 && !config.IsCut ? Explain.LdMpsExtensionConfig : Explain.OtherBits));
+        }
+
+        return (config, f.Span("LDSpatialSpecificConfig", start, null, Explain.LdSpatialSpecificConfig, node, Topics.Mps212));
     }
 
     private static SbrHeader SbrHeader(BitFields f, Node node)
@@ -621,7 +749,10 @@ internal static class AudioSpecificConfig
 
             usac.Add(f.Span("UsacDecoderConfig", decoderStart, NodeValue.Integer(elements, "elements"), Explain.UsacDecoderConfig, decoder));
             var extensionLayouts = new List<UsacExtensionLayout>();
+            long? streamId = null;
+            int streamIds = 0;
             int? streamIdEnd = null;
+            int streamIdBit = -1;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -634,6 +765,18 @@ internal static class AudioSpecificConfig
                     long length = f.Escaped(extensions, "Extension Length", Explain.ConfigExtensionLength, 4, 8, 16);
                     LoudnessInfoSet? loudness = null;
                     int bodyStart = f.Position;
+                    Node lengthNode = extensions.Children[^1];
+                    if (extensionType == 7 && length >= 2)
+                    {
+                        // streamId() of ID_CONFIG_EXT_STREAM_ID (ISO/IEC 23003-3 5.2): streamIdentifier.
+                        int identifierAt = f.Position;
+                        long identifier = f.Read(extensions, "Stream ID", 16, Explain.StreamId);
+                        if (streamId is null)
+                        {
+                            (streamId, streamIdBit) = (identifier, identifierAt - usacStart);
+                        }
+                    }
+
                     if (extensionType == 2 && length > 0)
                     {
                         // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in Annex C.5.1, Table C.4).
@@ -644,6 +787,24 @@ internal static class AudioSpecificConfig
                     if (extensionType == 7)
                     {
                         streamIdEnd ??= f.Position;
+
+                        if (length < 2)
+                        {
+                            extensions.Add(f.Span("Stream ID", bodyStart, "too short to hold an identifier", Explain.StreamId, null));
+                        }
+
+                        // ISO/IEC 23003-3 6.1.15.2: usacConfigExtLength of a stream ID extension shall be 2, and a stream shall not have more than one.
+                        if (length != 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-length",
+                                $"A stream ID extension declares a length of {length} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
+                        }
+
+                        if (++streamIds == 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-repeated",
+                                "The configuration holds more than one stream ID extension, where ISO/IEC 23003-3 6.1.15.2 allows one; the statistic shows the first identifier.", lengthNode);
+                        }
                     }
 
                     extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, loudness?.IsSingleMeasurement ?? false) { Loudness = loudness });
@@ -663,7 +824,13 @@ internal static class AudioSpecificConfig
                 report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate, ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position) };
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts)
+            {
+                SampleRate = rate,
+                StreamId = streamId,
+                StreamIdBit = streamIdBit,
+                ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
+            };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);
@@ -764,6 +931,9 @@ internal static class AudioSpecificConfig
         public bool LowDelaySbrCrc { get; set; }
 
         public bool LowDelaySbrDualRate { get; set; }
+
+        // ELDEXT_LDSAC: low-delay MPEG Surround's configuration, the first where the list names it twice.
+        public LdMpsConfig? LdMps { get; set; }
 
         public int? UsacSampleRate { get; set; }
 

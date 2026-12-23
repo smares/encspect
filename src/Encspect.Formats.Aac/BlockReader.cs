@@ -171,6 +171,8 @@ internal sealed partial class BlockReader
         _elementCount = 0;
         _eldElements = 0;
         _elementIds = 0;
+        _blockHasLdMpsPayload = false;
+        _blockLdMpsFrames = 0;
         _hasSbr = false;
         _hasChannelElement = false;
         _hasAnyPayload = false;
@@ -279,6 +281,7 @@ internal sealed partial class BlockReader
             _tally.Blocks++;
             EndDrcBlock();
             _recorder?.Block(_hasSbr, _hasPs);
+            EndLdMpsBlock();
             _phases.EndBlock();
 
             if (_setup.ExpectedSce >= 0 && (sce != _setup.ExpectedSce || cpe != _setup.ExpectedCpe || lfe != _setup.ExpectedLfe))
@@ -2024,4 +2027,5 @@ internal sealed class BlockError(string code, string message, Node? node, bool t
 
 // Something a block breaks that does not stop its reading: its code, what it is, and the node, built
 // from the bits it lies at.
-internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null);
+// Several cases are told by one message, so what holds of the first alone is not part of it: Alone is what the message says of a single case instead, OfFirst what it adds of the first of several.
+internal readonly record struct SoftFinding(string Code, string Message, Node? Node, Severity? Level = null, string? Alone = null, string? OfFirst = null);

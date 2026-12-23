@@ -145,8 +145,13 @@ internal sealed class State(ParseContext context, ByteReader reader)
 
     internal readonly record struct ObjectHeaderInfo(Guid Id, long Offset);
 
-    // The IsVBR attribute both Windows writers stamp into the file: what the writer says about its mode.
-    public bool? IsVbr { get; set; }
+    // The IsVBR attribute both Windows writers stamp into the file: what the writer says about its mode. The Metadata and Metadata Library Objects name the stream of a record, so a
+    // stream's own record wins; one for the whole file (stream number 0, or the Extended Content Description Object) counts only where the stream has none. The first of a kind wins.
+    private readonly Dictionary<int, bool> _isVbr = [];
+
+    public void AddIsVbr(int stream, bool isVbr) => _isVbr.TryAdd(stream, isVbr);
+
+    public bool? IsVbrOf(int stream) => _isVbr.TryGetValue(stream, out bool own) || _isVbr.TryGetValue(0, out own) ? own : null;
 
     public Node? HeaderExtensionNode { get; set; }
 

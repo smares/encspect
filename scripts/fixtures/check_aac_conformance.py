@@ -7,12 +7,19 @@ against their SHA-256; the address list is ISO's publicly available standards si
 decoder delivers, and compare_pcm.py compares it by position with the reference read as floats, within the bound of the float cross-checks: per channel the RMS of the
 difference at most 2^-15 / sqrt(12) of full scale and its largest magnitude at most 2^-14 (docs/design/lossy-decoders.md, "The PCM cross-checks").
 
-    python3 scripts/fixtures/check_aac_conformance.py [--pcmdump CMD] [cache directory]
+The manifest's "structure" streams (ISO's second edition's ELD v2 streams, which its portal holds only inside one ZIP) are fetched one member at a time by byte range and
+analyzed with the encspect CLI: each must be ER AAC ELD with MPEG Surround, give exactly the AAC findings the manifest lists and the figures it pins (access units, frames read, one for
+each unit, parameter bands and sets, and no payload that leaves a byte or a set bit after its frame). They are kept in the download cache; the private repository holds no copy. Their
+references are for the decoder's check.
+
+    python3 scripts/fixtures/check_aac_conformance.py [--pcmdump CMD] [--cli PATH] [cache directory]
 
 Exit status 0 where every stream is within the bound, 1 where one is not or one cannot be fetched.
 """
 
 import array
+import hashlib
+import http.client
 import json
 import pathlib
 import shlex
@@ -21,12 +28,16 @@ import subprocess
 import sys
 import tempfile
 import urllib.parse
+import zlib
 
 import downloads
+import usac_conformance
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MANIFEST = ROOT / "tests" / "conformance" / "aac-conformance.json"
+STRUCTURE_ZIP = "https://standards.iso.org/iso-iec/14496/-26/ed-2/en/compressedMp4.zip"
+DEFAULT_CLI = str(ROOT / "src" / "Encspect.Cli" / "bin" / "Release" / "net10.0" / "encspect")
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net10.0" / "Encspect.PcmDump.dll")
 
 
@@ -70,11 +81,87 @@ def reference_floats(files):
     return out, len(channels)
 
 
+def figures(report):
+    """What the analyzer read of an ELD v2 stream: its access units and the low-delay MPEG Surround frames read in them, the parameter bands and sets, and the payloads that leave a
+    whole byte or a set bit after their frame."""
+    nodes = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "name" in node:
+                nodes.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(report)
+
+    def count(value):
+        return int(str(value).split()[0].replace(",", ""))
+
+    named = {}
+    for node in nodes:
+        named.setdefault(node["name"], []).append(node)
+    sets = next((n for n in named.get("MPEG Surround Parameter Sets", []) if n.get("children")), {})
+    return {
+        "access_units": len(named.get("Access Unit", [])),
+        "frames": next((count(n["value"]) for n in named.get("MPEG Surround", []) if "value" in n), 0),
+        "bands": next((n["value"] for n in named.get("Frequency Resolution", [])), None),
+        "parameter_sets": {c["name"]: count(c["value"]) for c in sets.get("children", [])},
+        "bits_after_frame": len(named.get("Bits After Frame", [])),
+    }
+
+
+def check_structure(entries, cli, cache):
+    """Fetches each stream (from the download cache, else out of ISO's ZIP by byte range), checks its SHA-256, the analyzer's findings and the figures the manifest pins, and returns
+    how many failed."""
+    failed = 0
+    found_members = []
+    unreachable = False
+    for entry in entries:
+        path = cache / entry["file"]
+        # A ZIP whose directory could not be read is not asked again for the next stream; the cached streams are still checked.
+        if unreachable and downloads.cached(entry["sha256"]) is None:
+            failed += 1
+            print(f"FAIL {entry['file']}: not fetched, {STRUCTURE_ZIP} did not answer")
+            continue
+        try:
+            data = usac_conformance.stream_bytes(found_members, entry, STRUCTURE_ZIP)
+        except (OSError, http.client.HTTPException, AssertionError, KeyError, struct.error, zlib.error) as error:
+            unreachable = not found_members
+            failed += 1
+            print(f"FAIL {entry['file']}: cannot be fetched from {STRUCTURE_ZIP} ({type(error).__name__}: {error})")
+            continue
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            failed += 1
+            print(f"FAIL {entry['file']}: the ZIP's member does not have the pinned SHA-256")
+            continue
+        path.write_bytes(data)
+        result = subprocess.run([*shlex.split(cli), "--json", str(path)], capture_output=True, text=True)
+        report = json.loads(result.stdout)[0] if result.stdout else {}
+        codecs = [s.get("codec", "") for s in report.get("streams", [])]
+        found = sorted({f["code"] for f in report.get("findings", []) if f["code"].startswith(("aac.", "parse.", "decode."))})
+        read = figures(report)
+        if not any("MPEG Surround" in c for c in codecs) or found != entry["findings"] or read != entry["figures"] or read["frames"] != read["access_units"]:
+            failed += 1
+            print(f"FAIL {entry['file']}: codecs {codecs}, findings {found} (expected {entry['findings']}), figures {read} (expected {entry['figures']})")
+        else:
+            print(f"ok   {entry['file']}: {read['frames']} frames")
+    print(f"{len(entries)} structure streams, {failed} failed")
+    return failed
+
+
 def main(argv):
     arguments = list(argv)
     pcmdump = DEFAULT_PCMDUMP
-    if arguments[:1] == ["--pcmdump"]:
-        pcmdump = arguments[1]
+    cli = DEFAULT_CLI
+    while arguments[:1] in (["--pcmdump"], ["--cli"]):
+        if arguments[0] == "--pcmdump":
+            pcmdump = arguments[1]
+        else:
+            cli = arguments[1]
         arguments = arguments[2:]
     cache = pathlib.Path(arguments[0] if arguments else ROOT / ".cache" / "aac-conformance")
     cache.mkdir(parents=True, exist_ok=True)
@@ -123,6 +210,7 @@ def main(argv):
             else:
                 print(f"ok   {name}: {text}")
     print(f"{len(manifest['samples'])} streams, {failed} failed")
+    failed += check_structure(manifest.get("structure", []), cli, cache)
     return 1 if failed else 0
 
 

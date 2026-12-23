@@ -299,6 +299,18 @@ internal static partial class CodingStatistics
             owner.Add(cover("SBR Delay", delay.Value, delay.Description, Topics.Sbr));
         }
 
+        Node? ldMpsSets = null;
+        Node? ldMpsIndependent = null;
+        if (tally.LdMpsFrames > 0)
+        {
+            // The core is mono and has no channel pair, so the access units with a frame are the stream's stereo coding.
+            stereo = statistics.Add(cover("Stereo Coding", NodeValue.Integer(tally.LdMpsBlocks, "access units", "access unit"), Explain.StatLdMpsStereoCoding, Topics.Mps212));
+            stereo.Add(cover(CodingCategories.LdMpsStereoCodings[0].Name, Share(tally.LdMpsBlocks, tally.LdMpsBlocks, "access unit"), CodingCategories.LdMpsStereoCodings[0].Description, null));
+            Node mps = statistics.Add(cover("MPEG Surround", Share(tally.LdMpsBlocks, tally.Blocks, "access unit"), Explain.StatLdMps, Topics.Mps212));
+            ldMpsSets = AddCategories(cover, mps, "MPEG Surround Parameter Sets", tally.LdMpsParameterSets[1..], CodingCategories.MpsParameterSets, Explain.StatMpsSets, Topics.Mps212, "frame");
+            ldMpsIndependent = AddCategories(cover, mps, "Independent MPEG Surround Frames", [tally.LdMpsIndependent, tally.LdMpsFrames - tally.LdMpsIndependent], CodingCategories.LdMpsIndependent, Explain.StatLdMpsIndependent, Topics.Mps212, "frame");
+        }
+
         if (tally.Elements[6] > 0)
         {
             Node fill = statistics.Add(cover("Fill Elements", $"{Count(tally.Elements[6], "element")}, {Count(tally.FillBytes, "byte")}", Explain.StatFill, Topics.RawDataBlocks));
@@ -355,6 +367,8 @@ internal static partial class CodingStatistics
             Escapes = escapes,
             DrcGain = drcGainNode,
             CompressionGain = compressionNode,
+            LdMpsSets = ldMpsSets,
+            LdMpsIndependent = ldMpsIndependent,
         };
     }
 

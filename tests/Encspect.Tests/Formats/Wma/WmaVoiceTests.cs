@@ -391,28 +391,21 @@ public class WmaVoiceTests
         }
     }
 
-    // The last superframe of the 8 kHz file at 8 kbit/s starts in a tail that FFmpeg's cache refuses, and is read at the end of the stream
-    // from the cache's old bytes: its fields have no bytes, and lie where its start is, not at the header of the packet.
+    // The last superframe of the 8 kHz file at 8 kbit/s is followed by zero bits, so its tail is longer than the 256 bytes FFmpeg keeps of one:
+    // the whole tail is kept, as Microsoft's decoder keeps it, and the superframe is read from its packet's own bits.
     [Fact]
-    public void ASuperframeReadAtTheEndFromTheCacheLiesAtItsStart()
+    public void ASuperframeInATailLongerThan256BytesIsReadFromTheTail()
     {
-        Node voice = VoiceStream(Fixtures.AnalyzeMpeg("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma"));
+        Report report = Fixtures.AnalyzeMpeg("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma");
+        Node voice = VoiceStream(report);
         Node last = Child(voice, "Superframes").Children[^1];
-        Node tail = Child(voice, "Packets").Children[^1].Children.Single(c => c.Name == "Unread Bits");
-        // No bytes of its own: a node of length 0 at the byte where its start lies.
-        Assert.Equal(0, last.Length);
-        Assert.Equal(tail.Offset, last.Offset);
-        var pending = new Stack<Node>(last.Children);
-        while (pending.Count > 0)
-        {
-            Node node = pending.Pop();
-            Assert.Equal((last.Offset, 0L), (node.Offset, node.Length));
-            foreach (Node child in node.Children)
-            {
-                pending.Push(child);
-            }
-        }
-        Assert.Equal(2266, Integer(Child(voice, "Statistics"), "Bits After the Last Superframe"));
+        Node packet = Child(voice, "Packets").Children[^1];
+        Node start = packet.Children.Single(c => c.Name == "Superframe Start");
+        Assert.Equal(147, start.Value!.AsInteger());
+        Assert.Equal(2119, packet.Children.Single(c => c.Name == "Padding").Value!.AsInteger());
+        Assert.Equal((start.Offset, start.Length), (last.Offset, last.Length));
+        Assert.Equal(2119, Integer(Child(voice, "Statistics"), "Bits After the Last Superframe"));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wma.voice-cache-overflow");
     }
 
     // An error in a superframe that lies in a packet drops the rest of the media object, as FFmpeg's decoder does (libavcodec drops what is

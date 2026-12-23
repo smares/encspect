@@ -1,0 +1,43 @@
+{
+ "description": "Encoded by the Windows Media Format SDK's writer in a constant bitrate format of Windows Media Audio 10 Professional marked (A/V), 48 kbit/s at 48 kHz, of tones with noise bursts, without video. Four of its frames are longer than the 8,192 bits their length prefix states, and end where the next packet's count says.",
+ "encoder": {
+  "tool": "Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll)",
+  "path": "windows-media-format-sdk",
+  "codec": "Windows Media Audio 10 Professional",
+  "mode": "cbr",
+  "format_tag": "0x0162"
+ },
+ "input": {
+  "signal": "tones",
+  "channels": 2,
+  "rate": 48000,
+  "bits": 16,
+  "seconds": 3.0,
+  "generator": "wma_signals.py"
+ },
+ "runner": {
+  "workflow": "windows-wma-formats.yml",
+  "runs": [
+   51221369025,
+   51225771381
+  ],
+  "file_of_the_run": "0162-cbr1-117-av-tones.wma",
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.34029 (WMFSDKVersion in the files)"
+  }
+ },
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 48000,
+  "bytes_per_second": 6000,
+  "bits": 16
+ },
+ "bytes": 33530,
+ "sha256": "05f278fd2d5e71f71f06a355e5b1a3f4ad1f142b320ea03da6e0f495178931c0",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}
