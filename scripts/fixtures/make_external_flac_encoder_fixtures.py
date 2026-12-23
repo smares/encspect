@@ -91,7 +91,7 @@ FIXTURES = {
                                    "flaco 0.1.1 at level 9 above 48 kHz, where it has level 10's settings: blocks cut from 16,384 samples."),
     "flaco-level-9-music": ("flaco-0.1.1", ("music", 44100, 2, 24576), ["-9"],
                             "flaco 0.1.1 at level 9 on a signal it cuts no block of: every frame header says variable block sizes while STREAMINFO's two block sizes are equal."),
-    "flaco-level-9-stereo-0.1.0": ("flaco-0.1.0", LEVELS, ["-9"], "flaco 0.1.0 at level 9: the frames of 0.1.1 without a Vorbis comment, so nothing names the encoder."),
+    "flaco-0.1.0-stereo": ("flaco-0.1.0", LEVELS, ["-9"], "flaco 0.1.0 at level 9: the frames of 0.1.1 without a Vorbis comment, so nothing names the encoder."),
     "flake-level-5-stereo": ("flake-0.11", ("levels", 44100, 2, 24576), ["-5"], "Flake 0.11 at level 5 in fixed blocks of 4,608 samples: the vendor string \"Flake0.11\" and no seek table."),
     "flake-vbr1": ("flake-0.11", ("transitions", 24576), ["-5", "-v", "1"],
                    "Flake 0.11 with variable block size method 1: the format before July 2007, headers that say fixed block sizes and count samples, STREAMINFO's smallest block size 0."),
