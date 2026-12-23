@@ -14,7 +14,7 @@ internal sealed partial class UnitSyntax
 
     // 5.4.3 Table 5-21: the primary audio coding header, or 6.4.3 Table 6-18: XCh's audio header, which has no SUBFS. Returns
     // the number of channels it codes.
-    private int ReadAudioHeader(bool isCore, CoreHeader header)
+    private int ReadAudioHeader(bool isCore, CoreHeader header, bool inSubstream = false)
     {
         bool hasCrc = isCore ? header.HasCrc : Facts.HasCore && Facts.Core.HasCrc;
         int amode = isCore ? header.Amode : 0;
@@ -91,7 +91,8 @@ internal sealed partial class UnitSyntax
             Crc("Audio Header CRC", Explain.Ahcrc, 2, "not verified: 5.4.3 says the CRC value test shall not be applied");
         }
 
-        if (isCore && !_isBuilding)
+        // The walk of the subframes is the core stream's: the header of a core component inside an extension substream does not replace it.
+        if (isCore && !inSubstream && !_isBuilding)
         {
             Facts.Audio = CoreAudioHeader.Of(channels, subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
         }

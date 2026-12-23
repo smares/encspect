@@ -93,7 +93,7 @@ internal sealed partial class UnitSyntax
 
             ReadSync(baseBit, inSubstream);
             ReadFrameHeader(header, inSubstream);
-            ReadAudioHeader(true, header);
+            ReadAudioHeader(true, header, inSubstream);
             headerEnd = _pos;
             if (!inSubstream)
             {
