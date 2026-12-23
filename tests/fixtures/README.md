@@ -25,7 +25,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`asf`](asf/README.md): 263 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
-- [`flac`](flac/README.md): 243 fixtures, 173 without a description. FLAC.
+- [`flac`](flac/README.md): 274 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`flac/sample-kit`](flac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
@@ -48,7 +48,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
 - [`mpeg-audio/vbr`](mpeg-audio/vbr/README.md): 73 fixtures. MPEG audio.
 - [`musepack`](musepack/README.md): 100 fixtures, 100 without a description. Musepack.
-- [`ogg`](ogg/README.md): 186 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
+- [`ogg`](ogg/README.md): 189 fixtures, 151 without a description. Ogg, Speex, Vorbis, Opus.
 - [`ogg/damaged-units`](ogg/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`ogg/fuzz`](ogg/fuzz/README.md): 3 fixtures. Inputs the fuzzer once failed on in Ogg streams, kept as regression inputs. No manifests.
 - [`ogg/hydrogenaudio`](ogg/hydrogenaudio/README.md): 7 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.

@@ -33,7 +33,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     public int Decode(in CodedFrame frame)
     {
         ReadOnlySpan<byte> data = frame.Bytes.Span;
-        HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header);
+        HeaderFault fault = FrameHeader.TryRead(data, out FrameHeader header, FrameScanner.MayCountSamples(_info));
         if (fault is not (HeaderFault.None or HeaderFault.Crc8))
         {
             if (fault == HeaderFault.Truncated)

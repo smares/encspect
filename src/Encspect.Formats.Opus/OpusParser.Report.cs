@@ -248,6 +248,12 @@ public sealed partial class OpusParser
                 }
             }
 
+            if (_longestPitch > 0)
+            {
+                Add(node, "Shortest Pitch", NodeValue.Integer(_shortestPitch, "samples"), Explain.StatShortestPitch, Topics.OpusSilk);
+                _pitchNode = Add(node, "Longest Pitch", NodeValue.Integer(_longestPitch, "samples"), Explain.StatLongestPitch, Topics.OpusSilk);
+            }
+
             if (_celtFrames > 0)
             {
                 Node blocks = Add(node, "Block Sizes", NodeValue.Integer(_celtFrames, "CELT frames", "CELT frame"), Explain.CeltBlocks, Topics.BlockSwitching);
@@ -365,6 +371,7 @@ public sealed partial class OpusParser
         // audio, the bits of the packets that start in it over their duration, rounded half to even
         // to 0.1 kbps.
         private Node? _codedBandwidthNode;
+        private Node? _pitchNode;
         private Node? _blockUsageNode;
         private Node? _stereoCodingNode;
         private Node? _boundNode;
@@ -601,6 +608,29 @@ public sealed partial class OpusParser
                     Description = SeriesText.IntensityStereoBound,
                     Concept = GraphConcept.StereoCoding,
                     Quantity = SeriesQuantities.IntensityStereoBound,
+                });
+            }
+
+            if (_pitchNode is not null && _lags.Count > 0)
+            {
+                var pitchX = new double[_lags.Count];
+                var pitchY = new double[_lags.Count];
+                for (int n = 0; n < pitchX.Length; n++)
+                {
+                    if (n % 4096 == 0)
+                    {
+                        context.CancellationToken.ThrowIfCancellationRequested();
+                    }
+
+                    pitchX[n] = offsets[_lagPackets[n]];
+                    pitchY[n] = _lags[n];
+                }
+
+                series.Add(new Series("Pitch", "samples", SeriesAxis.FrameOffset, pitchX, pitchY, _pitchNode)
+                {
+                    Description = SeriesText.Pitch,
+                    Quantity = "Pitch",
+                    DeclaredRange = ValueRange.Between(96, 864),
                 });
             }
 

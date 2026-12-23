@@ -30,6 +30,9 @@ internal sealed class SilkSyntax
     private int _channelsInternal;
     private int _previousDecodeOnlyMiddle;
 
+    // Where the lag of each subframe of the voiced frames read goes, in samples at 48 kHz; null collects none. The in-band redundancy (LBRR) is read and dropped.
+    public List<short>? PitchLags { get; set; }
+
     private sealed class Channel
     {
         public int EcPrevSignalType;
@@ -214,6 +217,10 @@ internal sealed class SilkSyntax
                 else
                 {
                     facts.Voiced++;
+                    if (PitchLags is not null)
+                    {
+                        AddPitchLags(PitchLags, fsKHz, nbSubfr, indices.LagIndex, indices.ContourIndex);
+                    }
                 }
             }
 
@@ -222,6 +229,32 @@ internal sealed class SilkSyntax
 
         _channelsInternal = channelsInternal;
         _previousDecodeOnlyMiddle = decodeOnlyMiddle;
+    }
+
+    // The lags count at 48 kHz, the rate the stream counts in, as libopus states its pitch (dec_API.c scales the lag of the internal rate by 6, 4 or 3).
+    private static void AddPitchLags(List<short> to, int fsKHz, int nbSubfr, int lagIndex, int contourIndex)
+    {
+        Span<int> lags = stackalloc int[4];
+        PitchLagsOf(lags, fsKHz, nbSubfr, lagIndex, contourIndex);
+        for (int k = 0; k < nbSubfr; k++)
+        {
+            to.Add((short)(lags[k] * (48 / fsKHz)));
+        }
+    }
+
+    // silk_decode_pitch (decode_pitch.c): the primary lag and the contour of the frame give each of its nbSubfr subframes its lag, in samples at the internal rate, held to
+    // 2 to 18 ms (RFC 6716, section 4.2.7.6.1). The decoder calls it too.
+    internal static void PitchLagsOf(Span<int> lags, int fsKHz, int nbSubfr, int lagIndex, int contourIndex)
+    {
+        ReadOnlySpan<sbyte> table = fsKHz == 8
+            ? (nbSubfr == 4 ? SilkTables.CbLagsStage2 : SilkTables.CbLagsStage2TenMs)
+            : (nbSubfr == 4 ? SilkTables.CbLagsStage3 : SilkTables.CbLagsStage3TenMs);
+        int entries = table.Length / nbSubfr;
+        int lag = (2 * fsKHz) + lagIndex;
+        for (int k = 0; k < nbSubfr; k++)
+        {
+            lags[k] = SilkMath.Limit(lag + table[(k * entries) + contourIndex], 2 * fsKHz, 18 * fsKHz);
+        }
     }
 
     // silk_stereo_decode_pred (stereo_decode_pred.c).
