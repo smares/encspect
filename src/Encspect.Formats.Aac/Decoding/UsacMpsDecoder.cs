@@ -2227,7 +2227,9 @@ internal sealed class UsacMpsDecoder
             _isTemporalStarted = true;
         }
 
-        // As libxaac: the held energies are renewed in slot 32 and every 32nd after it, one slot later than 6.7.4's counter, raised before use, has it.
+        // The held energies are renewed in slot 32 and every 32nd after it, from the envelopes through the slot before, as libxaac does. ISO/IEC 23003-1 6.7.4's counter, raised before
+        // use, reads as slot 31, that slot included, but ISO's reference of Mps_2_c3_fr1_Sc1_Tse1 (the one xHE-AAC stream with this tool) fits slot 32: largest difference 1.4e-6 of full
+        // scale and RMS 1.7e-7, against 7.5e-3 and 4.4e-5 with slot 31 (docs/design/usac.md).
         if (_updateCount == 32)
         {
             _updateCount = 1;
