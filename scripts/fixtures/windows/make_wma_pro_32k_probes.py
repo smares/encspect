@@ -10,7 +10,8 @@ the encoder's files left open, band counts of the coding-domain extension, stere
 changes of the tile size, the fields nobody sets, every bit of the superframe header. Set r4: the codes still open, each in a packet
 of its own, stereo parameters at every tile, every split of the tiles, the field of the superframe header the encoder varies, and
 random frames of all parts. Set r5: every short code of the superframe header's start line, the noise levels still open, and a run of
-24 cells at a group's end.
+24 cells at a group's end. Set r6: every string that can go on from the noise level codes still open, bands of the coding-domain
+extension with levels near 0 and in pairs, and the longest escapes of the upper band's levels.
 """
 
 import json
@@ -510,8 +511,51 @@ def set_r5(mk, out):
     write("longest-run", items)
 
 
+def set_r6(mk, out):
+    r = random.Random(36)
+    level = lambda v: ub(v, 5)
+    same = parameters([0] * STEREO_BANDS, [0] * STEREO_BANDS, [0] * STEREO_BANDS)
+    middle = "1" + "0" * 4 + "11" + same + "000"
+    vectors = lambda: "0" + "".join("1" + bits(r, 7) for _ in range(6))
+    difference = lambda a, b: TABLES["coding difference"][str(b - a)]
+    noise = lambda: "1" + bits(r, 6)
+    quiet = (middle + "0", {})
+
+    def write(name, items):
+        """Each item in a packet of its own and followed by a frame that ends after the stereo part."""
+        for i in range(0, len(items), 50):
+            frames = []
+            for text, options in [quiet] + [f for item in items[i:i + 50] for f in (item, quiet)]:
+                c = [r.choice((-1, 0, 0, 1)) for _ in range(options.get("count", 1000))] + [1]
+                frames.append(mk.frame([mk.tile(2048, [c, []], options.get("header", HEADER) + text, step=20, transform="all", sent=[1, 0])], first=not frames))
+            mk.write(out, f"{name}-{i // 50}", frames, alone=True)
+
+    def bands(flags, v, levels, rest):
+        return middle + "1" + "0" + flags + ub(v, 5) + "1" + ub(levels[0], 7) + "".join(map(difference, levels, levels[1:])) + rest, {}
+
+    strings = lambda longest: [ub(v, n) for n in range(1, longest + 1) for v in range(1 << n)]
+    codes = [a + s for a in ("1100110", "1101010", "1101001") for s in strings(4)]
+    codes += [a + s for a in ("11001101010", "11010101010", "11010010101") for s in strings(5)]
+    write("noise-level", [bands("100", 1, [70] * 4, noise() * 3 + "01" + ub(20, 6) + ub(9, 6) + c) for c in codes])
+    # v = 1: four bands of their own; v = 0: two pairs
+    items = [bands("000", 1, [low, 60, 60, 60], "".join(noise() for _ in range(n))) for low in range(5) for n in (3, 4)]
+    items += [bands("000", 1, [60, 60, 60, low], "".join(noise() for _ in range(n))) for low in range(5) for n in (3, 4)]
+    items += [bands("000", 0, [*pair, 60, 60], "".join(noise() for _ in range(n))) for pair in ((60, 0), (0, 60), (1, 60), (60, 1), (1, 0), (1, 1), (0, 0), (2, 0)) for n in (1, 2)]
+    items += [bands("100", 0, [a, b, 60, 60], "01" + ub(20 + i, 6) + ub(9 + i, 6) + code + noise()) for i, (a, b) in enumerate(((60, 50), (50, 60), (60, 60), (65, 48))) for code in ("0", "11000", "110010")]
+    write("low-levels", items)
+    escape, intra = TABLES["intra escape"], TABLES["intra"]
+    items = []
+    # eight levels of their own with 40 cells: values of 1, one of 3, and what is left
+    for tail, left in (("11111110", 2), ("11111111", 1), ("111111110000", 1), ("111111110001", 0)):
+        for _ in range(4):
+            items.append((middle + "0" + "000" + "1" + level(20) + ("10" + level(20)) * 7 + escape + tail + "010" + intra["0,0"] * left + bits(r, 40 - left) + vectors(), {}))
+    write("escape", items)
+    write("start", [(middle + "0" + "000" + "1" + level(20) + "0" * 7 + "01" * 5 + "00" * 42 + vectors(), {"header": HEADER[:75] + f + "10100000", "count": 700})
+                    for f in ("00", "0110", "011110", "11111100", "1111110100")])
+
+
 FIELDS = ("1010", "1000", "100101", "100110", "10011110", "10011111", "0101", "011100")
-SETS = {"r2": set_r2, "r3": set_r3, "r4": set_r4, "r5": set_r5}
+SETS = {"r2": set_r2, "r3": set_r3, "r4": set_r4, "r5": set_r5, "r6": set_r6}
 
 
 def main():

@@ -99,6 +99,16 @@ def signals():
     def rng(k):
         return np.random.default_rng([32, k])
 
+    # a third test, after the second one had shown shorter vectors and longer runs
+    yield ("vvoice3", *voice(rng(50), 70))
+    yield ("vdrums3", *drums(rng(51), 70))
+    yield ("vdrums4", *drums(rng(52), 70))
+    left, right = voice(rng(53), 70)
+    beat = drums(rng(54), 70)
+    scale = [np.abs(x).max() for x in (left, beat[0])]
+    n = min(len(left), len(beat[0]))
+    yield "vmix3", left[:n] / scale[0] + beat[0][:n] / scale[1], right[:n] / scale[0] + beat[1][:n] / scale[1]
+
     # equal channels
     r = rng(1)
     s = carrier(r, blocks(40)) * 10 ** (held(r, blocks(40), 14, lambda n: r.uniform(-50, 0, n)) / 20)
@@ -193,9 +203,11 @@ def drums(rng, seconds):
 def main():
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
+    wanted = set(sys.argv[2:])
     for kind, left, right in signals():
-        if len(sys.argv) > 2 and kind not in sys.argv[2:]:
+        if len(sys.argv) > 2 and kind not in wanted:
             continue
+        wanted.discard(kind)
         right = left if right is None else right
         peak = max(np.abs(left).max(), np.abs(right).max())
         pcm = np.round(np.stack([left, right], 1) * (26000 / peak)).astype("<i2")
@@ -205,6 +217,8 @@ def main():
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
         print(kind, len(pcm) / RATE)
+        if len(sys.argv) > 2 and not wanted:
+            break
 
 
 if __name__ == "__main__":
