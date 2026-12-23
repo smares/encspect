@@ -25,7 +25,8 @@ TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tabl
 INTRA, INTER, BETWEEN = ({code: tuple(map(int, key.split(","))) for key, code in TABLES[name].items()} for name in ("intra", "inter", "between"))
 DIFFERENCE, NOISE_LEVEL = ({code: int(key) for key, code in TABLES[name].items()} for name in ("coding difference", "coding noise level"))
 ESCAPE, REST = TABLES["intra escape"], TABLES["between rest"]
-FRAME, TILE, START, UPPER_END, CODING_END = 2048, 256, 128, 248, 1984
+FRAME, TILE, UPPER_END, CODING_END = 2048, 256, 248, 1984
+HEADER = "101000000001100001000101110111000000000000001110010001000000011000000101011"
 STEREO_EDGES = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256]
 PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 6, "1010": 7}
 SECTIONS = ((0.7, 1, -1.2), (0.6, 2, -1.6), (0.5, 3, 1.2))
@@ -50,11 +51,21 @@ def kind(r):
 
 
 def read_header(r):
-    """A superframe's header; its fields are not known, its end is."""
-    end = r.b.find("10100000", r.p + 75)
-    if end < 0 or end > r.p + 86:
+    """A superframe's header: constant bits and the line at which the upper band starts."""
+    if r.text(75) != HEADER:
         raise Unreadable("superframe header")
-    r.p = end + 8
+    start = 96
+    if r.u(1):
+        start, more = 112, 3
+        while more == 3:
+            more = r.u(2)
+            start += 16 * more
+    if r.u(1):
+        step = r.u(2)
+        start += 4 * step + 4 if step < 3 else 2 + 4 * r.u(2)
+    if r.text(8) != "10100000":
+        raise Unreadable("superframe header")
+    return start
 
 
 # stereo part
@@ -358,10 +369,10 @@ def upper_owner(at, size):
 
 def read_extension(frames, par):
     """What the extended headers hold: per frame a dictionary, with "problem" where a header was not read."""
-    out, last, started, state = [], None, False, {"start": START}
+    out, last, started, state = [], None, False, {}
     waiting = []
     for k, frame in enumerate(frames):
-        got, begins = {"coding": {}}, False
+        got = {"coding": {}}
         tiles = recon_tiles(k, frame)
         out.append(got)
         for j, s in enumerate(frame["subframes"]):
@@ -371,8 +382,8 @@ def read_extension(frames, par):
             try:
                 if j == 0 and r.u(1):
                     r.p = 0
-                    read_header(r)
-                    started = begins = True
+                    state["start"] = read_header(r)
+                    started = True
                 if not started or r.p == len(r.b):
                     continue
                 final = j == len(frame["subframes"]) - 1
@@ -385,8 +396,6 @@ def read_extension(frames, par):
                     got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
                 if final and "1" in r.b[r.p:]:
                     region = waiting + [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) == k]
-                    if begins:
-                        state["start"] = START
                     got["upper"] = read_upper(r, region, state)
                 if "1" in r.b[r.p:]:
                     raise Unreadable(f"{len(r.b) - r.p} bits left")
