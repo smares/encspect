@@ -188,7 +188,7 @@
                             },
                             {
                               "name": "Bitrate Mode",
-                              "value": "variable",
+                              "value": "constant",
                               "offset": 32,
                               "length": 80991
                             },
@@ -113893,7 +113893,7 @@
         "samples": 446464,
         "duration": 10.12390022675737,
         "averageBitrate": 63.999840524655966,
-        "isVbr": true,
+        "isVbr": false,
         "playbackGroup": 1,
         "writer": "fhgaac v03.02.16;CBR=64000",
         "writerConfidence": "Low",

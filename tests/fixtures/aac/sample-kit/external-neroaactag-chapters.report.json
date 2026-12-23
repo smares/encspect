@@ -10344,7 +10344,7 @@
                             },
                             {
                               "name": "Bitrate Mode",
-                              "value": "variable",
+                              "value": "constant",
                               "offset": 7602,
                               "length": 481117
                             },
@@ -578153,7 +578153,7 @@
         "samples": 1326080,
         "duration": 30.06984126984127,
         "averageBitrate": 127.99987753378379,
-        "isVbr": true,
+        "isVbr": false,
         "playbackGroup": 1,
         "writer": "Nero AAC codec / 1.5.4.0",
         "writerConfidence": "Low",
