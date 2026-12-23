@@ -260,10 +260,11 @@ internal sealed class StdStream
                 _failedSuperframes.Add(index);
             }
 
-            if (followsGap && p.UsesBitReservoir)
+            if (followsGap)
             {
-                // Media objects the file does not hold lie before this one, and the superframe starts with no frame in progress. A frame the bit reservoir holds whole is
-                // decoded first, as Microsoft's decoder does (docs/design/samples-definition.md, question 9 (d)); one it holds in part cannot be finished.
+                // Media objects the file does not hold lie before this one, so the decoder is told, with or without the bit reservoir. With it, the superframe starts with no frame in
+                // progress. A frame the reservoir holds whole is decoded first, as Microsoft's decoder does (docs/design/samples-definition.md, question 9 (d)); one it holds in
+                // part cannot be finished.
                 if (reservoir.Bytes > 0)
                 {
                     if (Superframes[reservoir.First].State != SuperframeState.Read || !ReadReservoirFrame(reservoir, ref state, nodes))
