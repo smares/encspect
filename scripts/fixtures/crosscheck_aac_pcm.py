@@ -187,8 +187,10 @@ LIBXAAC_CUT_SHORT = {"drc-dynamic-range-info.aac", "drc-ancillary-data.aac", "dr
 # ELD v2 (ER AAC ELD with low-delay MPEG Surround, tests/fixtures/aac): both outputs start at the coded stage, so the comparison is at lag 0 (find_start would settle on another
 # alignment for the files that withhold frames or that libxaac writes fewer of).
 ELD_MPS_PREFIXES = ("xaac-eld-v2-", "apple-aacg-")
-ELD_MPS_CORE = ("low-delay SBR over the core: the same blocks differ where the MPEG Surround configuration is taken out of the file (a mono stream), so the difference is not the upmix's; "
-                "the cause in libxaac is unverified")
+ELD_MPS_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ixheaacd_pns_js_thumb.c): a libxaac build with 32-bit TNS agrees within 14 LSB on the files of 512 samples; "
+               "the same blocks differ where the MPEG Surround configuration is taken out of the file (a mono stream), so the difference is not the upmix's")
+ELD_MPS_480 = ("low-delay SBR over a core of 480 samples: the same blocks differ where the MPEG Surround configuration is taken out of the file (a mono stream), so the difference is not the upmix's, "
+               "and a libxaac build with 32-bit TNS differs as much, so it is not libxaac's TNS path either; the cause is open")
 ELD_MPS_APPLE = ("Apple's AudioConverter ends some MPEG Surround payloads before their smoothing data, which the analyzer reads as not smoothed (aac.ld-mps-smoothing-missing); libxaac writes no "
                  "output for some of those units (in dual-b32 for 11 of the 16, and for no other unit), so its samples fall out of step")
 ELD_MPS_MONO = "the analyzer does not apply this configuration's upmix (decode.mps-not-applied) and writes the mono core, where libxaac writes two channels"
@@ -210,17 +212,17 @@ LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in b
 LTP_960 = ("long-term prediction over frames of 960 samples, which libxaac's decoder does not follow: the file's output differs from the analyzer's by up to 25,700 LSB, where the analyzer's equals the "
            "standard's N = 1,920 formulas (4.6.7.3) with the filter bank of the frame length and agrees with the ISO/IEC 14496-26 reference waveforms of the 1,024-sample streams")
 LIBXAAC_ER_DIFFERENCES = {
-    "xaac-eld-v2-32-480.m4a": (ELD_MPS_CORE, [11, 12, 23], 187),
-    "xaac-eld-v2-44-512.m4a": (ELD_MPS_CORE, [32, 35], 76),
-    "xaac-eld-v2-48-480.m4a": (ELD_MPS_CORE, [17, 34, 35], 93),
-    "xaac-eld-v2-48-512.m4a": (ELD_MPS_CORE, [35], 33),
-    "xaac-eld-v2-decorr-1.m4a": (ELD_MPS_CORE, [35], 33),
-    "xaac-eld-v2-decorr-2.m4a": (ELD_MPS_CORE, [35], 33),
-    "xaac-eld-v2-no-configuration.m4a": (ELD_MPS_CORE, [35], 34),
-    "xaac-eld-v2-payloads.m4a": (ELD_MPS_CORE, [35], 33),
-    "xaac-eld-v2-split-frame.m4a": (ELD_MPS_CORE, [35], 33),
-    "xaac-eld-v2-unit-lost.m4a": (ELD_MPS_CORE + " (an RMS of 1.1 LSB, the largest within the bound)", [], 32),
-    "xaac-eld-v2-header-differs.m4a": ("the header of unit 20 states another decorrelator configuration, which libxaac applies and the analyzer does not (aac.ld-mps-header-differs: the AudioSpecificConfig's holds); block 35 as the other files", [20, 21, 22, 23, 24, 35], 8791),
+    "xaac-eld-v2-32-480.m4a": (ELD_MPS_480, [11, 12, 23], 187),
+    "xaac-eld-v2-44-512.m4a": (ELD_MPS_TNS, [32, 35], 76),
+    "xaac-eld-v2-48-480.m4a": (ELD_MPS_480, [17, 34, 35], 93),
+    "xaac-eld-v2-48-512.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-decorr-1.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-decorr-2.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-no-configuration.m4a": (ELD_MPS_TNS, [35], 34),
+    "xaac-eld-v2-payloads.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-split-frame.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-unit-lost.m4a": (ELD_MPS_TNS + " (an RMS of 1.1 LSB, the largest within the bound)", [], 32),
+    "xaac-eld-v2-header-differs.m4a": ("the header of unit 20 states another decorrelator configuration, which libxaac applies and the analyzer does not (aac.ld-mps-header-differs: the AudioSpecificConfig's holds, since ISO/IEC 23003-2 8.2.3 requires the two to be identical); block 35 as the other files", [20, 21, 22, 23, 24, 35], 8791),
     "xaac-eld-v2-payload-cut.m4a": ("libxaac writes no output for the unit whose payload is cut, so its later output is 1,024 samples earlier, where the analyzer withholds the frames it cannot decode and keeps their place", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], 35636),
     "apple-aacl-m4a-cbr-mono44.m4a": ("AAC LD (object type 23) of an Apple encoder, decoded by libxaac's MP4 mode: its output differs from the analyzer's by an RMS of 7.6 LSB over the file, in block 0 (the largest difference is below); the cause is unverified", [0], 143),
     "ltp-960.m4a": (LTP_960, [2, 5, 6, 9, 10, 12, 13], 26000),
