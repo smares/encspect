@@ -71,9 +71,12 @@ public class UsacLpdWithheldTests
         slot[acelp + BlockRecord.AcelpSubframeInts] = 32; // 132 + 32 / 4
         slot[acelp + (2 * BlockRecord.AcelpSubframeInts)] = 32;
 
-        lpd.Decode(slot, ref seed, true, tail, false, output);
+        slot[BlockRecord.LpdBassPostfilter] = 1;
+        lpd.Decode(slot, ref seed, false, tail, false, output);
         Assert.True(lpd.IsTainted);
-        lpd.Decode(Slot([3, 3, 3, 3], [768, 0, 0, 0], 0, isFirst: false), ref seed, true, tail, false, output);
+        int[] next = Slot([3, 3, 3, 3], [768, 0, 0, 0], 0, isFirst: false);
+        next[BlockRecord.LpdBassPostfilter] = 1;
+        lpd.Decode(next, ref seed, true, tail, false, output);
         Assert.True(lpd.IsTainted);
     }
 
