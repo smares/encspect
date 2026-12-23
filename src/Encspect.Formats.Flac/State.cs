@@ -188,6 +188,7 @@ internal sealed class State
 
     private bool _hasFrame;
     private bool _firstStrategy;
+    private long _firstNumber;
     private int _previousBlockSize;
     private int _previousNode = -1;
 
@@ -243,7 +244,7 @@ internal sealed class State
 
     private void TrackAdaptive(in FrameHeader header, long first, bool followsGap)
     {
-        if (header.Channels != 2 || header.IsVariable || followsGap || FirstSample != 0 || FirstBlockSize <= 0 || first % FirstBlockSize != 0)
+        if (header.Channels != 2 || header.IsVariable || Records.IsNumberedBySample || followsGap || FirstSample != 0 || FirstBlockSize <= 0 || first % FirstBlockSize != 0)
         {
             _hasPreviousAssignment = false;
             return;
@@ -282,13 +283,27 @@ internal sealed class State
         if (!_hasFrame)
         {
             _firstStrategy = header.IsVariable;
+            _firstNumber = header.Number;
             _fixedBlockSize = Info is { MaxBlockSize: > 0 } info ? info.MaxBlockSize : header.BlockSize;
             FirstChannels = header.Channels;
             FirstBits = header.BitsPerSample;
             FirstRate = header.SampleRate;
         }
 
-        long first = header.IsVariable ? header.Number : header.Number * _fixedBlockSize;
+        // Before July 2007 variable block sizes had no bit of their own (RFC 9639, Appendix B.1; Flake 0.11 writes this): the header says fixed, the coded number counts
+        // samples and STREAMINFO's two block sizes differ. The second frame settles it, numbered the first block's size where a frame number would be 1.
+        if (Frames == 1 && !header.IsVariable && !_firstStrategy && _firstNumber == 0 && header.Number == FirstBlockSize
+            && Info is { } sizes && sizes.MinBlockSize != sizes.MaxBlockSize)
+        {
+            Records.IsNumberedBySample = true;
+            VariableFrames++;
+            _hasPreviousAssignment = false;
+            long secondOffset = offset;
+            Findings.Add(Severity.Info, "flac.unmarked-variable-block-size", () => Nodes.Frame(Records, index), _ =>
+                $"The frame at 0x{secondOffset:X} says the stream has fixed block sizes, but its number counts samples and STREAMINFO's block sizes differ: variable block sizes as written before July 2007, when headers had no bit for them (RFC 9639, Appendix B.1). The numbers of all frames are read as sample numbers.");
+        }
+
+        long first = header.IsVariable || Records.IsNumberedBySample ? header.Number : header.Number * _fixedBlockSize;
         bool followsGap = followsLoss;
         HasGap |= followsLoss;
         Records records = Records;
@@ -427,7 +442,7 @@ internal sealed class State
             Stereo.Add(header.Channels == 2 ? (int)header.Assignment : null);
         }
 
-        if (header.IsVariable)
+        if (header.IsVariable || Records.IsNumberedBySample)
         {
             VariableFrames++;
         }

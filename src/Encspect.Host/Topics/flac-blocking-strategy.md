@@ -11,4 +11,6 @@ references: RFC 9639 (FLAC), section 9.1
 
 **Why both.** Fixed blocks have the shortest headers. Variable blocks let an encoder choose the size of every frame, at the cost of a longer number in every header. A stream uses one strategy throughout.
 
+**Older streams.** Before July 2007 the header had no bit for this: a stream with blocks of different sizes showed it only by STREAMINFO's smallest and largest block size differing, and its headers count samples (RFC 9639, Appendix B.1). Flake 0.11 writes such streams. The analyzer recognizes one when the second frame's number is the first block's size, and reads the numbers as sample numbers.
+
 **What you see.** Blocking Strategy in each frame header and in the statistics, and either a frame number or a sample number. A number that does not follow from the frame before is a finding, and so is a strategy that changes.

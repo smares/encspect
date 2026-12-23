@@ -112,6 +112,7 @@ internal static class Explain
     public const string SyncCode = "The 15-bit sync code 0b111111111111100 that starts every frame (RFC 9639, section 9.1); the blocking strategy bit follows it.";
     public const string ReservedBit = "A bit the specification reserves; it is 0.";
     public const string StrategyFixed = "The stream uses one block size, so the header counts frames (RFC 9639, section 9.1).";
+    public const string StrategyUnmarked = "The bit says one block size, but this stream's blocks differ and its headers count samples, as written before July 2007, when there was no bit for it (RFC 9639, Appendix B.1).";
     public const string StrategyVariable = "The stream uses blocks of different sizes, so the header counts samples (RFC 9639, section 9.1).";
     public const string BlockSize192 = "The number of samples in each channel of the frame: 192, which the code 1 names.";
     public const string BlockSizeLong = "The number of samples in each channel of the frame: 576 times a power of two, which the codes 2 to 5 name.";
