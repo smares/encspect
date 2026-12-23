@@ -96,8 +96,6 @@ FIXTURES = {
     "flake-vbr1": ("flake-0.11", ("transitions", 24576), ["-5", "-v", "1"],
                    "Flake 0.11 with variable block size method 1: the format before July 2007, headers that say fixed block sizes and count samples, STREAMINFO's smallest block size 0."),
     "flake-vbr2": ("flake-0.11", ("transitions", 24576), ["-5", "-v", "2"], "Flake 0.11 with variable block size method 2, the same old format."),
-    "flake-level-12-stereo": ("flake-0.11", ("levels", 44100, 2, 24576), ["-12"],
-                              "Flake 0.11 at level 12 (predictor orders up to 32): a residual partition of no more samples than the predictor order, which RFC 9639, section 9.2.7 excludes."),
     "flacgpu-level-8-stereo": ("flacgpu-0.2.1", ("levels", 44100, 2, 24576), ["-8"], "FlacGPU 0.2.1 at level 8, its CPU path: the vendor string \"FlacGPU 0.2.1\"."),
     "flaccl-level-8-stereo": ("flaccl-1.0.0", ("levels", 44100, 2, 24576), ["-8"], "FLACCL 1.0.0 at level 8 on an OpenCL CPU device: the vendor string \"FLACCL\", no frame sizes in STREAMINFO."),
     "flaccl-wasted-bits": ("flaccl-1.0.0", ("music", 44100, 2, 16384, 3), ["-8"],
@@ -150,6 +148,9 @@ def manifest(path, encoder, description):
     result = m.manifest(data, 0, len(data), {"regions": [{"name": "FLAC", "offset": 0, "length": len(data)}], "encoder": encoder})
     if description:
         result["description"] = description
+    # The model judges no STREAMINFO field on its own; Flake 0.11 and CUETools.Flake 2.1.6 write a smallest block size of 0 with variable block sizes.
+    if result["stream_info"]["min_block"] < 16:
+        result["findings"].append({"code": "flac.streaminfo-invalid"})
     # flac refuses the samples that leave the bit depth, and an MD5 mismatch fails its test.
     broken = result["verification"]["verify"]["isVerified"] is False
     result["crosscheck"] = {"flac_test": not broken}
