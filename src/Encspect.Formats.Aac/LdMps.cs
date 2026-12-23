@@ -1,6 +1,6 @@
 namespace Encspect.Formats.Aac;
 
-// The configuration of low-delay MPEG Surround 2-1-2 in ER AAC ELD (LDSpatialSpecificConfig, ISO/IEC 14496-3 Table 4.201 for where it sits; the fields are ISO/IEC 23003-2 Annex B's and
+// The configuration of low-delay MPEG Surround 2-1-2 in ER AAC ELD (LDSpatialSpecificConfig, ISO/IEC 14496-3 Table 4.201 for where it sits; the fields are ISO/IEC 23003-2 Table B.1's and
 // 14496-26 7.26.1.2.1 names them), read as libxaac's ixheaacd_ld_spatial_specific_config does (decoder/ixheaacd_ld_mps_config.c, Apache License 2.0). Only the 2-1-2 tree is read in full.
 // SamplingFrequency is 0 where the index is reserved; FrequencyResolution, the tree and the rest are as coded.
 internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int FrequencyResolution, int TreeConfig, int QuantMode, bool HasArbitraryDownmix, int FixedGainDownmix, int TemporalShaping,
@@ -18,8 +18,30 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
     // The bands of the filter bank the upmix works in, from the output rate (libxaac ixheaacd_mps_header_decode): 32 below 27,713 Hz, 64 below 55,426 Hz, else 128.
     public int FilterBankBands => SamplingFrequency < 27713 ? 32 : SamplingFrequency < 55426 ? 64 : 128;
 
-    // Whether the frames can be read: the syntax depends on the tree, the bands, the slots (whose numbers have a width only for these) and the temporal shaping.
-    public bool CanReadFrames => !IsCut && TreeConfig == Tree212 && ParameterBands > 0 && TemporalShaping != 3 && TimeSlots is 8 or 15 or 16 or 32 or 64;
+    // Whether the frames can be read: the syntax depends on the tree, the bands and the temporal shaping.
+    public bool CanReadFrames => !IsCut && TreeConfig == Tree212 && ParameterBands > 0 && TemporalShaping != 3;
+
+    // The LDSpatialSpecificConfig of an LDSacDataFrame's header (ISO/IEC 23003-2 Table B.1), without nodes; other trees than 2-1-2 have further fields, which are not read.
+    public static LdMpsConfig Read(ref AacBits bits)
+    {
+        int index = (int)bits.Read(4);
+        int rate = index == 15 ? (int)bits.Read(24) : AacTables.SampleRate(index) ?? 0;
+        int slots = (int)bits.Read(5) + 1;
+        int resolution = (int)bits.Read(3);
+        int tree = (int)bits.Read(4);
+        if (tree != Tree212)
+        {
+            return new LdMpsConfig(rate, slots, resolution, tree, 0, false, 0, 0, 0, 0, IsCut: false);
+        }
+
+        int quant = (int)bits.Read(2);
+        bool arbitrary = bits.ReadBit();
+        int gain = (int)bits.Read(3);
+        int shaping = (int)bits.Read(2);
+        int decorrelation = (int)bits.Read(2);
+        int envelope = shaping == 2 ? (int)bits.Read(1) : 0;
+        return new LdMpsConfig(rate, slots, resolution, tree, quant, arbitrary, gain, shaping, decorrelation, envelope, IsCut: false);
+    }
 
     // Why the configuration holds a value the syntax reserves or has no room for, or null. coreChannels is the configuration's channelConfiguration.
     public string? Invalid(int coreChannels) =>

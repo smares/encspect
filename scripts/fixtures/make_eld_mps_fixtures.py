@@ -91,7 +91,7 @@ def without_extension(config):
 def derive(out):
     config, units = usac.read_units(out / f"{BASE}.m4a")
     cut = list(units)
-    cut[DAMAGED_UNIT] = cut[DAMAGED_UNIT][:-3]
+    cut[DAMAGED_UNIT] = cut[DAMAGED_UNIT][:-8]
     derived = {
         "xaac-eld-v2-decorr-1": (patched(config, DECORRELATION_CONFIGURATION, 1), units),
         "xaac-eld-v2-decorr-2": (patched(config, DECORRELATION_CONFIGURATION, 2), units),

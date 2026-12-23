@@ -8,11 +8,12 @@ namespace Encspect.Formats.Aac;
 internal static class UsacMps
 {
     // The figures Read states of a frame.
-    public const int Figures = 4;
+    public const int Figures = 5;
     public const int FigureParameterSets = 0;
     public const int FigurePhase = 1;
     public const int FigureTemporalShaping = 2;
     public const int FigureSmoothing = 3;
+    public const int FigureSmoothingMissing = 4;
 
     private static readonly int[] StrideTable = [1, 2, 5, 28];
     private static readonly int[] TsdLength32 = [5, 9, 13, 16, 18, 20, 22, 24, 25, 26, 27, 28, 29, 29, 30, 30];
@@ -55,9 +56,11 @@ internal static class UsacMps
         figures[FigurePhase] = 0;
         figures[FigureTemporalShaping] = 0;
         figures[FigureSmoothing] = 0;
+        figures[FigureSmoothingMissing] = 0;
         record[MpsRecord.Sets] = sets;
         record[MpsRecord.Framed] = framed ? 1 : 0;
-        int slotBits = config.TimeSlots switch { 8 => 3, 15 or 16 => 4, 32 => 5, 64 => 6, _ => 0 };
+        // Low delay: ceil(log2(numSlots)) bits (ISO/IEC 23003-2 Table B.3).
+            int slotBits = config.IsLowDelay ? 32 - int.LeadingZeroCount(config.TimeSlots - 1) : config.TimeSlots switch { 32 => 5, 64 => 6, _ => 0 };
         if (framed)
         {
             int previous = -1;
@@ -107,6 +110,13 @@ internal static class UsacMps
         {
             for (int set = 0; set < sets; set++)
             {
+                // Apple's AudioToolbox ends a low-delay frame before its smoothing data where that would need another byte (seen in Encspect's test files), so no room for it is no smoothing.
+                if (config.IsLowDelay && bits.Remaining < 2)
+                {
+                    figures[FigureSmoothingMissing] = 1;
+                    break;
+                }
+
                 int mode = (int)bits.Read(2);
                 record[MpsRecord.SmoothMode + set] = mode;
                 if (mode >= 2)
@@ -167,7 +177,7 @@ internal static class UsacMps
         // The arbitrary downmix gains, which are read for their length and not kept: one more set of level differences in the same coding.
         if (config.HasArbitraryDownmix)
         {
-            Span<int> gains = stackalloc int[MpsRecord.End];
+            Span<int> gains = new int[MpsRecord.End];
             if ((error = Data(ref bits, MpsRecord.Cld, config.ParameterBands, sets, frameIndependent, config.IsLowDelay, gains)) is not null)
             {
                 return error;
@@ -286,7 +296,9 @@ internal static class UsacMps
                 second[MpsRecord.Bands] = dataBands;
             }
 
-            string? error = PairData(ref bits, type, dataBands, coarse, (!(frameIndependent && i == 0)) || setIndex > 0, lowDelay, first, second);
+            // Low delay counts the coded data sets (ISO/IEC 23003-2 Table B.4); the USAC form keeps the parameter set, as libxaac does.
+            bool diffTimeBack = lowDelay ? !frameIndependent || setIndex > 0 : (!(frameIndependent && i == 0)) || setIndex > 0;
+            string? error = PairData(ref bits, type, dataBands, coarse, diffTimeBack, lowDelay, first, second);
             if (error is not null)
             {
                 return error;
@@ -356,7 +368,8 @@ internal static class UsacMps
         {
             second[MpsRecord.Coding] = diff1 == 1 ? MpsRecord.CodingTime : MpsRecord.CodingFrequency;
             int direction = 0;
-            if (diff0 == 1 || diff1 == 1)
+            // Low delay reads no direction: the differences across time are taken backwards (ISO/IEC 23003-2 Table B.5); libxaac reads one. A frame of Apple's test files ends right only without it.
+            if ((diff0 == 1 || diff1 == 1) && !lowDelay)
             {
                 // The direction of a pair coded across time is sent where the two sets leave it open.
                 if (diff0 == 1 && !diffTimeBack)

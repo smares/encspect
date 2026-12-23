@@ -71,6 +71,7 @@ internal static partial class Explain
     public const string DseData = "data_stream_byte: the element's bytes (ISO/IEC 14496-3 4.5.2).";
     public const string FillElement = "A fill element (FIL): padding that keeps a constant bitrate, and extension payloads such as SBR data and dynamic range control (ISO/IEC 14496-3 4.4.2.7).";
     public const string ExtensionPayload = "extension_payload: one payload of the fill element, by its extension type (ISO/IEC 14496-3 4.4.2.7, 4.5.2).";
+    public const string PayloadDataLength = "The length in bytes of the extension payload that EXT_DATA_LENGTH wraps, with 8 more bits where the first 4 are 15 and 16 more where those are 255 (ISO/IEC 14496-3 4.4.2.7).";
     public const string FillNibble = "fill_nibble of EXT_FILL_DATA, which must be 0000 (ISO/IEC 14496-3 4.5.2).";
     public const string FillBytes = "fill_byte of EXT_FILL_DATA, each of which must be 10100101 (0xA5) (ISO/IEC 14496-3 4.5.2).";
     public const string OtherBits = "other_bits: the payload of EXT_FILL or of a type the analyzer does not read, which decoders skip (ISO/IEC 14496-3 4.4.2.7).";

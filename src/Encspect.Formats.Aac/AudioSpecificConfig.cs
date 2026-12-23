@@ -447,7 +447,7 @@ internal static class AudioSpecificConfig
         extension.Add(f.Span("Downscaled Sampling Rate", start, rate is { } known ? NodeValue.Integer(known, "Hz") : $"{index} (reserved)", Explain.EldDownscaledRate));
     }
 
-    // LDSpatialSpecificConfig (ISO/IEC 23003-2 Annex B; libxaac ixheaacd_ld_spatial_specific_config, Apache License 2.0), in the bits up to contentEnd. The 2-1-2 tree's fields are read; other trees
+    // LDSpatialSpecificConfig (ISO/IEC 23003-2 Table B.1; libxaac ixheaacd_ld_spatial_specific_config, Apache License 2.0), in the bits up to contentEnd. The 2-1-2 tree's fields are read; other trees
     // have more of them, which are not.
     private static (LdMpsConfig Config, Node Node) LdSpatialSpecificConfig(BitFields f, int contentEnd)
     {

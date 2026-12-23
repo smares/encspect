@@ -495,7 +495,7 @@ internal sealed partial class BlockReader
 
     // extension_payload (ISO/IEC 14496-3 4.4.2.7, 4.5.2.7): its type, then SBR data, dynamic range control, fill
     // data, a data element or other bits. Returns the bytes it takes.
-    private int ExtensionPayload(ref AacBits bits, Node? parent, int count, out int type)
+    private int ExtensionPayload(ref AacBits bits, Node? parent, int count, out int type, bool isNested = false)
     {
         Node? n = Scratch();
         int start = bits.Original;
@@ -526,6 +526,9 @@ internal sealed partial class BlockReader
                     break;
                 case 2:
                     used = DataElement(ref bits, n, count, end);
+                    break;
+                case 3 when _setup.IsEld && !isNested:
+                    used = DataLength(ref bits, n, count, start);
                     break;
                 default:
                     Payload(ref bits, n, (count * 8) - 4, "Other Bits", Explain.OtherBits, inBytes: false);
@@ -559,6 +562,38 @@ internal sealed partial class BlockReader
         }
 
         return used;
+    }
+
+    // EXT_DATA_LENGTH (ISO/IEC 14496-3 4.4.2.7): a length, then an extension payload of that many bytes, as ELD streams with low-delay MPEG Surround wrap it.
+    private int DataLength(ref AacBits bits, Node? n, int count, int start)
+    {
+        int length = (int)bits.Read(4);
+        int header = 1;
+        if (length == 15)
+        {
+            int add = (int)bits.Read(8);
+            length += add;
+            header++;
+            if (add == 255)
+            {
+                length += (int)bits.Read(16);
+                header += 2;
+            }
+        }
+
+        Field(n, "Data Element Length", start + 4, bits.Original, NodeValue.Integer(length, "bytes"), Explain.PayloadDataLength);
+        if (length > count - header)
+        {
+            throw new BlockOverrun();
+        }
+
+        if (length > 0)
+        {
+            ExtensionPayload(ref bits, n, length, out _, isNested: true);
+            bits.MoveTo(start + ((header + length) * 8));
+        }
+
+        return header + length;
     }
 
     // EXT_FILL_DATA: fill_nibble '0000' and fill bytes '10100101' (4.5.2.7).
