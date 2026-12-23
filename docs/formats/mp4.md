@@ -45,7 +45,7 @@ Box by box:
 **Routes:**
 
 - **AAC:** object types 0x40 and 0x66 to 0x68 go to "aac", with the DecoderSpecificInfo as the `CodecConfiguration`.
-- **Bitrate mode:** whether the bitrate varies comes from Encoding Params, else from an avgBitrate of 0 (ISO/IEC 14496-1 7.2.6.6.2).
+- **Bitrate mode:** whether the bitrate varies comes from Encoding Params, else from an avgBitrate of 0 (variable, ISO/IEC 14496-1 7.2.6.6.2); a nonzero avgBitrate states no mode, and the [AAC parser](aac.md#constant-or-variable-where-no-mode-is-stated) decides by the access units' sizes.
 - **Where the samples node goes:** into the mdat box that holds all the track's samples, or with its ranges into the MP4 node where they span boxes.
 
 Each audio track's samples go to its codec's parser: [AAC](aac.md), [MPEG audio](mpeg-audio.md) for MP3 in MP4, [AC-3 and E-AC-3](ac3.md), [DTS](dts.md), [Apple Lossless](alac.md), [FLAC](flac.md), [Dolby TrueHD](truehd.md), [PCM](#pcm) or [Opus](opus.md) (the `Opus` sample entry: its `dOps` box holds the identification header's fields, which are put together as the header and handed to the Opus parser as the first packet; each sample is one packet; the pre-skip is the box's, and what the track's samples hold after its one media edit is the end trimming, as the encapsulation's section 4.4 has the edit list carry it). Other codings are shown as boxes with `mp4.codec-not-analyzed`; so is an `fLaC` entry without a `dfLa` box and an `ipcm` or `fpcm` entry without a `pcmC` box, and so is the protected track of any of the three, whose samples are encrypted.

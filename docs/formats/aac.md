@@ -160,7 +160,7 @@ AAC in every object type is lossy coding, MPEG-4 ALS and DST are lossless coding
 
 ## Statistics
 
-- **Bitrate Mode** (the mode the stream or its container states where it states one (the nominal bitrates of AC-3 and of DTS without extension substreams, 0x7FF in ADTS (any other value, 0 included, states a constant bitrate), the variable flag of ASF), else variable or constant by the units' own bitrates, unknown for one unit) and **Bitrate Distribution** (the units' bitrates counted in ranges of 32 kbps, with each range's share), beside the minimum and maximum bitrate.
+- **Bitrate Mode** (the mode the stream or its container states where it states one (the nominal bitrates of AC-3 and of DTS without extension substreams, 0x7FF in ADTS (any other value, 0 included, states a constant bitrate), the variable flag of ASF, acbf in MP4), else variable or constant by the units' own bitrates, unknown for one unit, with the exception of [streams that fit a constant rate](#constant-or-variable-where-no-mode-is-stated)) and **Bitrate Distribution** (the units' bitrates counted in ranges of 32 kbps, with each range's share), beside the minimum and maximum bitrate.
 - **Buffer Fullness** (ADTS): the adts_buffer_fullness of the frames that state one, as "Minimum Buffer Fullness", "Maximum Buffer Fullness" and "Average Buffer Fullness" in 32-bit words per channel (ISO/IEC 14496-3 1.A.3.2.1; the unit shows as "words per channel"; with the DiscardPadding of a Matroska track's last block there is also "End Trimming", and Samples and Duration are less by it), the series "Buffer Fullness" per frame and "Buffer Fullness Over Time" (the mean of each second), and "Frames Signaling Variable Bitrate" for 0x7FF, which states no fullness and is no fill. The name is its own: a buffer fullness the encoder states is not the "Reservoir Fill" that mp3 and WMA compute, and its unit is words, not bytes. LATM is not parsed here, so its bufferFullness is not covered.
 
 **Units counted:** each raw data block (an ADTS frame holds one to four, an MP4 sample or ADIF block one) counts the samples of the stream's frame length: 1,024, or 2,048 at the output rate of SBR, 960 for the 960 transform; downsampled SBR (ER AAC ELD at 512 or 480, the other types at 1,024 or 960) stays at the frame length, since its extension runs at the core's rate. A cut ADTS frame counts them too, and so does a packet the container cut (read as no access unit, and in no unit count, size or bitrate), and a block whose syntax breaks (`aac.section-overrun`, `aac.element-past-end`, `aac.codebook-reserved`, `aac.prediction-not-allowed`, `aac.max-sfb-too-large`, `aac.escape-too-long`, `aac.store-mismatch`) stops being read there; both are reported as Lost Samples (and the stream's `lostSamples`). Findings the reading survives (a CRC mismatch, `aac.ics-reserved-bit`, `aac.window-slopes-differ`, a scalefactor out of range, fill data) lose nothing, and an access unit with no byte counts nothing. A header destroyed by damage is a gap and counts nothing.
@@ -206,6 +206,31 @@ The classification of a channel pair, per pair and independent of its window:
 - **Last Non-Zero Coefficient:** the lowest, most common and highest, over the stream's units, of the upper edge of the highest nonzero quantized coefficient of the unit's channel streams, in whole hertz at the core's sample rate (a short window's line at an eighth of a long window's lines; of eight short windows, the highest line of any). It is read from the Huffman-coded values, so it lies at or below the Coded Bandwidth, which is what max_sfb states; pulse data (ISO/IEC 14496-3 4.6.3), noise substitution and intensity stereo add values this does not count. A unit whose coefficients are all zero has none.
 - **Non-Zero Coefficients** counts the nonzero quantized coefficients, and **Escape-Coded Coefficients** those coded with an escape sequence (a value of 16 or more in codebook 11, 4.6.3.3), with their share of the non-zero ones.
 - The walk takes the nonzero positions from a table of each codebook (`Codebooks.NonZero`: which values of a symbol are nonzero), not from decoded values, so the cost is a bit mask per codeword ([development.md](../development.md#analysis-speed-of-the-lossy-formats)); when a session decodes, the walk that stores the values counts the same figures, and a test holds the two to each other.
+
+### Constant or variable where no mode is stated
+
+An AAC stream in MP4 or Matroska states no mode (a nonzero avgBitrate is an average, which a constant rate has too), and a constant-rate encoder's access units differ in size, because the bit reservoir moves bits between them. So the sizes alone read as variable.
+
+- **Rule:** where neither the stream nor its container states a mode, a stream of at least 100 access units is **Bitrate Mode** constant when some mean number of bits per unit lets the decoder's bit reservoir run through all of them (ISO/IEC 14496-3 4.5.3.1 and 4.5.3.2): the input buffer is 6,144 bits for each channel but the LFE (parametric stereo's mono core counts as one), and the reservoir stays between empty and the buffer less the mean. The arithmetic is exact, in integers. Otherwise the stream stays variable, as does a shorter one.
+- **Stated modes stay:** ADTS (its buffer fullness), ADIF (bitstream_type), ASF (its flag), an esds avgBitrate of 0 (variable) and Encoding Params' acbf.
+- **Covered:** AAC LC, HE-AAC and HE-AAC v2 (the core's channels), Main, LTP and SSR, and LD and ELD (the same buffer rule). xHE-AAC is left out: it was not measured. An encrypted stream and a stream with a lost, empty or cut access unit are not decided. Matroska marks no lost packet, so a gap there is not noticed.
+- **What it does not say:** an average-bitrate or variable encode can fit too. MediaInfo names these files VBR, from the esds' maximum bitrate above the average.
+
+In our test encodes of at least 100 access units (the same output counted once), with mfAACEnc.dll 6.2.26100.7309, FFmpeg 9.1, qaac 3.07 and afconvert, Nero AAC and Winamp's encoders:
+
+| Encoder | Constant bitrate, fits | Average bitrate, fits | Variable bitrate, fits |
+| --- | --- | --- | --- |
+| Windows | 315 of 353 | | 0 of 72 |
+| Apple (qaac, afconvert) | 7 of 7 | | 0 of 1 |
+| FFmpeg 9.1 | 4 of 35 | 0 of 3 | 1 of 3 |
+| Nero | 9 of 12 | 0 of 1 | 0 of 3 |
+| Winamp (FhG and aacPlus) | 7 of 7 | | 0 of 1 |
+
+The known misses, all of which stay variable:
+
+- Windows' encoder writes some files below the rate asked for (many nearly empty frames).
+- FFmpeg 9.1's constant-rate mode does not pad a silent start, so a signal that begins with silence stays variable.
+- Nero's HE-AAC v2 exceeds the buffer by a few hundred bits.
 
 ## Graphs
 
@@ -278,7 +303,7 @@ Encoder:
 - FAAC 2.0 and later, which dropped that text (upstream commit 960a0ea), in two ways:
   - The MP4 tool atom (©too) of the front end, "FAAC 2.2.0 (6acbe23)", names the writer with low confidence, and the encoder is then not named.
   - FAAC 3.0 writes the same kind of tool atom, "FAAC 3.0.0 (faac-3.0), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC" (its tag, `git describe` of the release, where 2.2 has a commit), and adds what it encoded with: the rate or mode (ABR, CBR or VBR with its quality), the sample rate, the cutoff in hertz, the profile (LC, HE v1 or HE v2), and then only the settings that differ from the defaults (`stereo L/R`, `no TNS`, `no PNS`, `drc music (ref -23.00 LUFS)`). The writer is that text, whole (up to 160 characters, `AacEncoder.WriterName`), with low confidence; the analyzer reads no field of it, names no encoder from it and states no verdict from the settings. A file written with `--no-encoder-info` has no atom and so no claim. Two more things the new files show:
-    - `faac-3.0-cbr.m4a` reports a variable bitrate where `faac-3.0-cbr-adts.aac` reports a constant one. This comes from the analyzer, not FAAC: in the M4A the frame sizes decide, as the decoder configuration states an average bitrate, and in ADTS the buffer fullness decides.
+    - `faac-3.0-cbr.m4a`, shorter than the 100 access units the [constant-rate rule](#constant-or-variable-where-no-mode-is-stated) needs, reports a variable bitrate where `faac-3.0-cbr-adts.aac` reports a constant one. This comes from the analyzer, not FAAC: in the M4A the frame sizes decide, as the decoder configuration states an average bitrate, and in ADTS the buffer fullness decides.
     - Every M4A of 3.0 carries `mp4.duration-mismatch`. FAAC 3.0 writes the untrimmed length, 67,584 samples, into the track header, while its edit list gives 1.500 s. The fixtures `faac-3.0*` (`make_external_aac_fixtures.py`, FAAC 3.0 built by `faac_tool.py`; the parametric stereo files from its `3.0-ps` build) hold each of the above.
   - The SBR layout of its HE-AAC encoder names "FAAC" with medium confidence, without a version; the ©too claim names the writer, "FAAC 2.2.0 (6acbe23)", apart from it, and since it is the encoder's name followed by white space and a version, the encoder takes it: "FAAC 2.2.0 (6acbe23)" (medium, the layout's confidence), with the version's source in the evidence. A writer of another name lends none. The layout, from `libfaac/sbr_bitstream.c` and `sbr.c` (`SbrInit`, `SbrUpdate`):
     - every SBR header sends bs_header_extra_1 and not bs_header_extra_2, with bs_noise_bands 0, bs_start_freq 15 and bs_xover_band 0;
