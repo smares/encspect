@@ -1,3 +1,4 @@
+using System.Numerics;
 using Encspect.Core;
 using Encspect.Formats.Wma;
 using Encspect.Formats.Wma.Decoding;
@@ -304,6 +305,7 @@ public class WmaProDecoderTests
 
     // A decoder handed a layer whose values are out of range refuses the frame.
     [Theory]
+    [InlineData(0, 100)]
     [InlineData(2, 3_000)]
     [InlineData(1, 17)]
     [InlineData(5, -2)]
@@ -328,7 +330,49 @@ public class WmaProDecoderTests
         var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new RunSink(), _ => { }, () => new SampleBuffers(values, [], 1, values.Length));
         IFrameDecoder decoder = new WmaProDecoder().Open(context);
 
-        Assert.Throws<InvalidDataException>(() => decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true }));
+        var frame = new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true };
+
+        // The first case leaves the record as it is, which the decoder takes.
+        if (place == 0 && value == 100)
+        {
+            decoder.Decode(frame);
+        }
+        else
+        {
+            Assert.Throws<InvalidDataException>(() => decoder.Decode(frame));
+        }
+    }
+
+    // A channel with an upper band layer is transformed, so it is charged like one that sends lines, with the group's transform on over no band.
+    [Fact]
+    public void AChannelThatOnlyTheLayerFillsIsChargedItsTransform()
+    {
+        Assert.Equal(Charged(sent: 3), Charged(sent: 1));
+
+        static long Charged(int sent)
+        {
+            ProParameters parameters = Stereo();
+            int bands = parameters.BandEdges[0].Length - 1;
+            var record = new List<int> { 0, 2048, 1, 3, ProRecordWriter.HasLayer, 0, 1, 3, 1, 0, sent, 1, 0, 0 };
+            for (int m = 0; m < 2; m++)
+            {
+                record.AddRange([0, 1]);
+                record.AddRange(Enumerable.Repeat(0, bands));
+            }
+
+            record.AddRange(Enumerable.Repeat(0, 2048 * BitOperations.PopCount((uint)sent)));
+            for (int m = 0; m < 2; m++)
+            {
+                record.AddRange([100, 1, 100, 1000, 1, 100, 1, 0, 2, 0, 0]);
+            }
+
+            int[] values = [.. record];
+            long units = 0;
+            var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+            var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new RunSink(), work => units += work, () => new SampleBuffers(values, [], 1, values.Length));
+            new WmaProDecoder().Open(context).Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true });
+            return units;
+        }
     }
 
     private static ProParameters Stereo()

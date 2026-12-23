@@ -773,6 +773,15 @@ internal sealed class ProFrameDecoder : IFrameDecoder
                 }
             }
 
+            if (s.HasLayer)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    // A channel with a layer is transformed whether or not it sends lines or a group gives it any.
+                    transformed |= s.LayerCount[m] > 0 ? 1 << m : 0;
+                }
+            }
+
             int bits = BitOperations.Log2((uint)(2 * length));
             units += (long)(DequantizeUnits + (2 * bits)) * length * BitOperations.PopCount((uint)transformed);
         }
