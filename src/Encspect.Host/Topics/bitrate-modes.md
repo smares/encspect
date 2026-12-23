@@ -13,7 +13,7 @@ Every MPEG audio frame states its own bitrate, so a stream can use one bitrate t
 
 **ABR**, average bitrate, is a mode of LAME and other encoders: the bitrate varies like VBR but is steered toward a target average, so the file's size is predictable.
 
-**AAC** frames state no bitrate. An [ADTS](adts) buffer fullness of 0x7FF and an average bitrate of 0 in MP4's decoder configuration mark a variable bitrate. Where no mode is stated, 100 or more access units whose sizes fit a constant rate within the decoder's [bit reservoir](bit-reservoir) count as constant; other modes can fit too.
+**AAC** frames state no bitrate. An [ADTS](adts) buffer fullness of 0x7FF and an average bitrate of 0 in MP4's decoder configuration mark a variable bitrate. Where no mode is stated, 200 or more access units whose sizes fit a constant rate within the decoder's [bit reservoir](bit-reservoir) read as constant; other modes can fit too.
 
 **In DTS** RATE states a targeted bitrate; a stream counts as variable when its frame sizes or targeted rates differ, and with the lossless XLL component ([extension substreams](dts-extension-substream)).
 

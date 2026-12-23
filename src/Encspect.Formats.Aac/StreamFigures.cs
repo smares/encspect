@@ -121,7 +121,10 @@ internal sealed class StreamFigures(int sampleRate)
     public string? ModeBasis { get; set; }
 
     // The decision "Bitrate Mode" shows, which the stream's IsVbr follows.
-    public bool IsVariable => _distribution.IsVariable(StatedVariable ?? (VariableSignaling > 0 ? true : _fullnessCount > 0 ? false : null));
+    public bool IsVariable => _distribution.IsVariable(Mode);
+
+    // The mode that is stated: by the container, else by ADTS buffer fullness. Frames that all signal a variable bitrate win over a container that states a constant one.
+    private bool? Mode => StatedVariable == false && VariableSignaling > 0 && _fullnessCount == 0 ? true : StatedVariable ?? (VariableSignaling > 0 ? true : _fullnessCount > 0 ? false : null);
 
     public double MinimumBitrate { get; private set; } = double.MaxValue;
 
@@ -333,7 +336,7 @@ internal sealed class StreamFigures(int sampleRate)
             statistics.Add(cover($"Largest {unitName}", NodeValue.Integer(Largest, "bytes"), NodeKind.Detail, Explain.Largest));
             statistics.Add(cover("Minimum Bitrate", NodeValue.Decimal(MinimumBitrate, 1, "kbps"), NodeKind.Detail, Explain.MinimumBitrate));
             statistics.Add(cover("Maximum Bitrate", NodeValue.Decimal(MaximumBitrate, 1, "kbps"), NodeKind.Detail, Explain.MaximumBitrate));
-            StatedVariable ??= VariableSignaling > 0 ? true : _fullnessCount > 0 ? false : null;
+            StatedVariable = Mode;
             _distribution.AddTo(statistics, (name, value, description) => cover(name, value, NodeKind.Detail, description), unitName, unitPlural, StatedVariable, ModeBasis);
         }
 

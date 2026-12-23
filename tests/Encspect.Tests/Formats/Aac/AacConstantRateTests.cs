@@ -7,17 +7,25 @@ namespace Encspect.Tests.Formats.Aac;
 // Bitrate Mode of AAC without a stated mode: constant where the access units' sizes fit a constant rate within the decoder's bit reservoir (ISO/IEC 14496-3 4.5.3).
 public class AacConstantRateTests
 {
-    // The access unit sizes in bytes of two encodes outside the fixtures: Windows' AAC encoder (mfAACEnc.dll 6.2.26100) with its variable bitrate switch, stereo 44.1 kHz,
-    // and FFmpeg 9.1's native encoder at a constant 96 kbit/s on a signal that starts with digital silence, which it does not fill to the rate.
-    // The access units of a constant-bitrate encode of the Windows AAC encoder (mfAACEnc.dll 6.2.26100.7309, AAC LC, 32000 Hz stereo).
+    // The access unit sizes in bytes of three encodes outside the fixtures. The first: a constant-bitrate encode of the Windows AAC encoder (mfAACEnc.dll
+    // 6.2.26100.7309, AAC LC, stereo), 394 access units.
     private static readonly int[] WindowsCbr =
     [
-        674, 630, 568, 549, 526, 509, 492, 507, 498, 466, 490, 490, 511, 502, 500, 499, 508, 510, 510, 515, 495, 520, 514, 503, 506, 507, 511, 517, 518, 529, 526, 519, 516, 506,
-        506, 504, 481, 674, 499, 577, 489, 495, 482, 496, 486, 444, 644, 498, 514, 517, 491, 493, 491, 488, 503, 513, 494, 509, 534, 528, 476, 480, 525, 538, 592, 497, 497, 483,
-        555, 492, 515, 565, 513, 471, 485, 493, 545, 509, 487, 501, 525, 484, 277, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 512, 744, 698, 656,
-        600, 556, 545, 523, 517, 524, 520, 505, 507, 482, 509, 500, 489, 470, 457, 463, 469, 467, 476, 466, 477, 485, 472, 486, 519, 500, 512, 521, 538, 474,
+        596, 590, 549, 532, 483, 481, 464, 445, 445, 417, 414, 393, 396, 386, 428, 400, 389, 399, 383, 389, 385, 407, 388, 409, 410, 420, 416, 421, 425, 403, 422, 411, 419, 426,
+        417, 418, 421, 423, 417, 441, 436, 420, 420, 414, 413, 429, 424, 433, 429, 442, 425, 444, 414, 434, 425, 434, 417, 425, 420, 434, 429, 420, 426, 424, 430, 416, 430, 414,
+        422, 426, 431, 440, 417, 421, 443, 443, 423, 415, 423, 431, 422, 427, 428, 439, 415, 435, 423, 424, 431, 430, 413, 440, 413, 443, 430, 441, 417, 416, 423, 409, 408, 448,
+        401, 435, 454, 431, 442, 428, 423, 386, 434, 404, 448, 452, 423, 460, 404, 591, 407, 409, 380, 419, 443, 430, 420, 410, 476, 405, 438, 424, 405, 433, 424, 404, 386, 657,
+        423, 398, 404, 388, 395, 433, 400, 407, 413, 448, 410, 433, 461, 410, 451, 420, 433, 383, 438, 418, 457, 448, 448, 419, 383, 629, 381, 430, 413, 412, 416, 510, 530, 395,
+        390, 398, 399, 352, 395, 390, 389, 410, 395, 416, 419, 450, 430, 451, 412, 407, 408, 423, 416, 420, 429, 428, 438, 453, 426, 440, 429, 433, 397, 463, 409, 422, 435, 530,
+        408, 394, 408, 445, 434, 389, 404, 431, 412, 442, 423, 528, 417, 393, 386, 411, 511, 422, 428, 524, 389, 406, 386, 388, 405, 428, 427, 409, 415, 410, 477, 429, 416, 438,
+        406, 412, 410, 415, 420, 485, 118, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426,
+        427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 427, 427, 426, 645, 571, 540, 519, 496, 482, 474,
+        461, 445, 450, 427, 429, 410, 407, 408, 428, 413, 402, 404, 387, 388, 380, 397, 384, 378, 397, 419, 406, 401, 402, 399, 416, 412, 416, 419, 413, 414, 414, 420, 409, 438,
+        431, 419, 418, 414, 412, 427, 423, 439, 439, 426, 423, 435, 421, 414, 426, 426, 425, 425, 425, 424, 423, 426, 418, 431, 424, 434, 431, 425, 421, 420, 428, 435, 427, 424,
+        440, 421, 422, 438, 421, 425, 433, 425, 430, 430, 429, 423, 415, 418, 423, 435, 437, 421, 416, 469,
     ];
 
+    // Windows' AAC encoder with its variable bitrate switch, stereo 44.1 kHz.
     private static readonly int[] WindowsVbr =
     [
         550, 540, 534, 537, 552, 533, 543, 542, 555, 538, 526, 539, 534, 542, 543, 538, 531, 527, 536, 531, 531, 525, 541, 546,
@@ -30,6 +38,7 @@ public class AacConstantRateTests
         393, 394, 400, 393, 403, 401, 382, 420, 387, 390, 394, 396, 271,
     ];
 
+    // FFmpeg 9.1's native encoder at a constant 96 kbit/s on a signal that starts with digital silence, which it does not fill to the rate.
     private static readonly int[] FfmpegSilentStart =
     [
         23, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 864, 423, 298, 287, 235, 281, 271, 269, 280, 270, 276,
@@ -50,11 +59,40 @@ public class AacConstantRateTests
     private static int[] Flat(int units, int bytes) => Enumerable.Repeat(bytes, units).ToArray();
 
     [Fact]
-    public void NinetyNineAccessUnitsAreTooFewAndAHundredAreJudged()
+    public void AStreamOf199AccessUnitsIsTooShortAndOneOf200IsJudged()
     {
-        Assert.False(Fits(Config(2, 2), Flat(99, 300)));
-        Assert.True(Fits(Config(2, 2), Flat(100, 300)));
+        Assert.False(Fits(Config(2, 2), Flat(199, 300)));
+        Assert.True(Fits(Config(2, 2), Flat(200, 300)));
     }
+
+    // Two units of the first need a buffer of 6,143.2 bits and two of the second one of 6,144.8, so a mono stream's 6,144 bits are told from 6,143 and 6,145.
+    [Fact]
+    public void AMonoStreamsBufferIs6144Bits()
+    {
+        Assert.True(Fits(Config(1, 1), TwoLarge(427, 478, at: 86, apart: 6)));
+        Assert.False(Fits(Config(1, 1), TwoLarge(513, 401, at: 60, apart: 9)));
+    }
+
+    private static int[] TwoLarge(int first, int second, int at, int apart)
+    {
+        int[] sizes = Flat(200, 100);
+        sizes[at] = first;
+        sizes[at + apart] = second;
+        return sizes;
+    }
+
+    [Fact]
+    public void ParametricStereoCountsItsMonoCore() =>
+        Assert.Equal(1, AacCodecParser.BufferChannels(Config(1, 1) with { Sbr = true, Ps = true }));
+
+    // Scalable, BSAC, CELP and USAC: their buffers are not the one of 4.5.3.1.
+    [Theory]
+    [InlineData(6)]
+    [InlineData(8)]
+    [InlineData(22)]
+    [InlineData(42)]
+    public void AnObjectTypeWithoutThatBufferIsNotJudged(int objectType) =>
+        Assert.False(Fits(Config(2, 2) with { ObjectType = objectType }, Flat(200, 300)));
 
     // The smallest buffer that holds the sizes fits them, and one bit less does not.
     [Theory]
@@ -122,8 +160,8 @@ public class AacConstantRateTests
     [Fact]
     public void TheBufferHoldsTheBitsOfEveryChannelButTheLfe()
     {
-        int[] sizes = Flat(100, 100);
-        sizes[50] = 1000;
+        int[] sizes = Flat(200, 100);
+        sizes[100] = 1000;
         Assert.Equal(1, AacCodecParser.BufferChannels(Config(1, 1)));
         Assert.Equal(2, AacCodecParser.BufferChannels(Config(2, 2)));
         Assert.Equal(5, AacCodecParser.BufferChannels(Config(6, 6)));
@@ -139,8 +177,132 @@ public class AacConstantRateTests
     [Fact]
     public void WindowsVariableBitrateAndFfmpegsSilentStartDoNotFit()
     {
-        Assert.False(Fits(Config(2, 2), WindowsVbr));
-        Assert.False(Fits(Config(2, 2), FfmpegSilentStart));
+        // Both are shorter than the rule needs, so the arithmetic is asked directly.
+        Assert.False(ConstantRate.Fits(WindowsVbr.Length, i => 8L * WindowsVbr[i], 12288, default));
+        Assert.False(ConstantRate.Fits(FfmpegSilentStart.Length, i => 8L * FfmpegSilentStart[i], 12288, default));
+    }
+
+    // Sizes that differ and fit a constant rate, and sizes that fit none.
+    private static readonly int[] Fitting = [.. Enumerable.Range(0, 200).Select(i => i % 2 == 0 ? 196 : 204)];
+    private static readonly int[] NotFitting = [.. Flat(100, 200), .. Flat(100, 600)];
+
+    // A silent AAC LC stereo access unit of the given size: the elements of Mp4Builder.AacUnit and zeros.
+    private static byte[] Unit(int size) => [.. Mp4Builder.AacUnit().Take(6), .. new byte[Math.Max(0, size - 6)]];
+
+    private static byte[] Entry(string format = "mp4a", params byte[][] children)
+    {
+        // As Mp4Builder.AacEntry, with an avgBitrate of 128,000, which states no mode.
+        byte[] esds = Mp4Builder.FullBox("esds", [0x03, 25, 0, 1, 0, 0x04, 17, 0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0xF4, 0, 0x05, 2, 0x12, 0x10, 0x06, 1, 2]);
+        return Mp4Builder.Box(format, [new byte[6], [0, 1], new byte[8], [0, 2, 0, 16, 0, 0, 0, 0, 0xAC, 0x44, 0, 0], esds, .. children]);
+    }
+
+    // An MP4 of one track of these access units in one chunk. A missing unit is one in a chunk of its own past the end of the file, in front of the others; a cut one is a
+    // last sample that the media data ends inside.
+    private static byte[] Movie(int[] sizes, byte[]? entry = null, int entries = 1, byte[]? userData = null, bool isFirstUnitMissing = false, bool isLastUnitCut = false)
+    {
+        byte[] mdat = [.. sizes.SelectMany(Unit)];
+        int[] listed = [.. isFirstUnitMissing ? [200] : Array.Empty<int>(), .. sizes];
+        if (isLastUnitCut)
+        {
+            listed[^1] += 50;
+        }
+
+        return Mp4Builder.FileWithMoov(payload =>
+        {
+            byte[] chunks = isFirstUnitMissing
+                ? Mp4Builder.FullBox("stsc", Mp4Builder.U32(2), Mp4Builder.U32(1), Mp4Builder.U32(1), Mp4Builder.U32(1), Mp4Builder.U32(2), Mp4Builder.U32(sizes.Length), Mp4Builder.U32(1))
+                : Mp4Builder.Stsc(sizes.Length);
+            byte[] trak = Mp4Builder.Trak(1, entry ?? Entry(), Mp4Builder.Stts(listed.Length, 1024), chunks, Mp4Builder.Sizes(listed),
+                Mp4Builder.ChunkOffsets(isFirstUnitMissing ? [100_000_000, payload] : [payload]));
+            trak[trak.AsSpan().IndexOf("stsd"u8) + 11] = (byte)entries;
+            return Mp4Builder.Join(trak, userData ?? []);
+        }, mdat);
+    }
+
+    private static (bool IsVbr, Report Report) Analyze(byte[] file)
+    {
+        using var stream = new MemoryStream(file);
+        Report report = Analyzer.CreateDefault().Analyze("probe.m4a", stream);
+        return (Assert.Single(report.Streams).IsVbr, report);
+    }
+
+    [Fact]
+    public void AnMp4WhoseSizesFitReadsConstantAndOneWhoseSizesDoNotReadsVariable()
+    {
+        Assert.False(Analyze(Movie(Fitting)).IsVbr);
+        (bool isVbr, Report report) = Analyze(Movie(NotFitting));
+        Assert.True(isVbr);
+        Assert.Contains("fit no constant rate", Mode(report.Root)!.Description, StringComparison.Ordinal);
+        Assert.Contains("too few", Mode(Analyze(Movie(Fitting[..199])).Report.Root)!.Description, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("a gap")]
+    [InlineData("an empty packet")]
+    [InlineData("a cut packet")]
+    [InlineData("encryption")]
+    public void NoDecisionIsMadeOver(string what)
+    {
+        byte[] protection = Mp4Builder.Box("sinf", Mp4Builder.Box("frma", "mp4a"u8.ToArray()), Mp4Builder.FullBox("schm", "cenc"u8.ToArray(), Mp4Builder.U32(0x10000)),
+            Mp4Builder.Box("schi", Mp4Builder.FullBox("tenc", [0, 0, 1, 8], new byte[16])));
+        byte[] file = what switch
+        {
+            "a gap" => Movie(Fitting, isFirstUnitMissing: true),
+            "an empty packet" => Movie([.. Fitting[..100], 0, .. Fitting[100..]]),
+            "a cut packet" => Movie(Fitting, isLastUnitCut: true),
+            _ => Movie(Fitting, Entry("enca", protection)),
+        };
+        (bool isVbr, Report report) = Analyze(file);
+        if (what == "encryption")
+        {
+            // No access unit of an encrypted track is read, so there is no statistic at all.
+            Assert.Null(Mode(report.Root));
+        }
+        else
+        {
+            Assert.True(isVbr);
+        }
+    }
+
+    // The units are read with the first description's configuration, and the decision follows it.
+    [Fact]
+    public void ATrackOfTwoSampleDescriptionsIsJudgedByItsUnits() =>
+        Assert.False(Analyze(Movie(Fitting, Mp4Builder.Join(Entry(), Entry()), entries: 2)).IsVbr);
+
+    // Apple's Encoding Params state the mode, constant for acbf 0, whatever the sizes say.
+    [Fact]
+    public void EncodingParamsThatStateAConstantRateWinOverTheSizes()
+    {
+        byte[] parameters = [.. "vers"u8, 0, 0, 0, 1, .. "acbf"u8, 0, 0, 0, 0];
+        byte[] item = Mp4Builder.Box("----", Mp4Builder.FullBox("mean", "com.apple.iTunes"u8.ToArray()), Mp4Builder.FullBox("name", "Encoding Params"u8.ToArray()),
+            Mp4Builder.Box("data", Mp4Builder.U32(0), Mp4Builder.U32(0), parameters));
+        byte[] userData = Mp4Builder.Box("udta", Mp4Builder.FullBox("meta", Mp4Builder.FullBox("hdlr", new byte[4], "mdir"u8.ToArray(), new byte[13]), Mp4Builder.Box("ilst", item)));
+        Assert.False(Analyze(Movie(NotFitting, userData: userData)).IsVbr);
+    }
+
+    // Containers give ADTS frames no configuration today; a container that states a constant rate over frames that all signal a variable one does not hide them.
+    [Theory]
+    [InlineData(StreamFigures.Variable, true)]
+    [InlineData(100, false)]
+    public void AdtsFramesThatAllSignalAVariableRateWinOverAStatedConstantOne(int fullness, bool isVbr)
+    {
+        var figures = new StreamFigures(44100) { StatedVariable = false };
+        for (int i = 0; i < 3; i++)
+        {
+            figures.Add(i * 200, 200, 1024);
+            figures.SetFullness(fullness);
+        }
+
+        Assert.Equal(isVbr, figures.IsVariable);
+    }
+
+    [Fact]
+    public void TheTextReportShowsTheMode()
+    {
+        (_, Report report) = Analyze(Movie(Fitting));
+        using var text = new StringWriter();
+        ReportTextWriter.Write(report, text, showOffsets: false);
+        Assert.Contains("Bitrate Mode: constant", text.ToString(), StringComparison.Ordinal);
     }
 
     [Theory]

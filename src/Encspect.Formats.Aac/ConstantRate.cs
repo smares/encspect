@@ -24,6 +24,11 @@ internal static class ConstantRate
             int leastAt = 0;
             for (int i = 1; i <= units; i++)
             {
+                if ((i & 4095) == 0)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                }
+
                 sum += bits(i - 1);
                 Int128 deviation = ((Int128)sum * q) - ((Int128)i * p);
                 if (deviation > most)

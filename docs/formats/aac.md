@@ -211,26 +211,27 @@ The classification of a channel pair, per pair and independent of its window:
 
 An AAC stream in MP4 or Matroska states no mode (a nonzero avgBitrate is an average, which a constant rate has too), and a constant-rate encoder's access units differ in size, because the bit reservoir moves bits between them. So the sizes alone read as variable.
 
-- **Rule:** where neither the stream nor its container states a mode, a stream of at least 100 access units is **Bitrate Mode** constant when some mean number of bits per unit lets the decoder's bit reservoir run through all of them (ISO/IEC 14496-3 4.5.3.1 and 4.5.3.2): the input buffer is 6,144 bits for each channel but the LFE (parametric stereo's mono core counts as one), and the reservoir stays between empty and the buffer less the mean. The arithmetic is exact, in integers. Otherwise the stream stays variable, as does a shorter one.
-- **Stated modes stay:** ADTS (its buffer fullness), ADIF (bitstream_type), ASF (its flag), an esds avgBitrate of 0 (variable) and Encoding Params' acbf.
-- **Covered:** AAC LC, HE-AAC and HE-AAC v2 (the core's channels), Main, LTP and SSR, and LD and ELD (the same buffer rule). xHE-AAC is left out: it was not measured. An encrypted stream and a stream with a lost, empty or cut access unit are not decided. Matroska marks no lost packet, so a gap there is not noticed.
-- **What it does not say:** an average-bitrate or variable encode can fit too. MediaInfo names these files VBR, from the esds' maximum bitrate above the average.
+- **Rule:** where neither the stream nor its container states a mode, a stream of at least 200 access units is **Bitrate Mode** constant when some mean number of bits per unit lets the decoder's bit reservoir run through all of them (ISO/IEC 14496-3 4.5.3.1 and 4.5.3.2): the input buffer is 6,144 bits for each channel but the LFE (parametric stereo's mono core counts as one), and the reservoir stays between empty and the buffer less the mean. The arithmetic is exact, in integers. Otherwise the stream stays variable, as does a shorter one, and the value's description says which of the two it is.
+- **What "constant" says:** that the frame sizes fit a constant rate, not what the encoder was set to. An average-bitrate or variable encode can fit too, and a steady signal (noise, silence) can at any length. With FFmpeg 6.1.1's `-q:a`, a variable mode, on 60 s of synthetic signals (2,585 access units), pink and white noise, silence, and at q 0.3 sines and a percussive pattern fit; chords at q 1 and 2 did not. MediaInfo names these files VBR, from the esds' maximum bitrate above the average.
+- **Why 200:** the buffer is a fixed 6,144 bits per channel, so its share of a stream falls with the length. Ten of Encspect's average and variable bitrate test files, cut into windows starting every 20 units, fit in 55 of 131 windows of 50 units, 15 of 102 of 100, 2 of 81 of 150, and none of 52 of 200, 22 of 300 or 6 of 400. The windows overlap and come from few files, so this is an indication, not a rate.
+- **Stated modes stay:** ADTS (its buffer fullness), ADIF (bitstream_type), ASF (its flag), an esds avgBitrate of 0 (variable) and Encoding Params' acbf. Where ADTS frames in a container all signal a variable bitrate (0x7FF) and the container states a constant one, the frames win.
+- **Covered:** AAC Main, LC, SSR and LTP, HE-AAC and HE-AAC v2 on them (the core's channels), and ER AAC LC, LTP, LD and ELD. Other object types have other buffer rules or none and are left alone; xHE-AAC was not measured. An encrypted stream and a stream with a lost, empty or cut access unit are not decided. Matroska marks no lost packet, so a gap there is not noticed. The buffer's additions for independently switched coupling channel elements (6,144 bits each) and for error protection are not counted, which errs toward variable.
 
-In our test encodes of at least 100 access units (the same output counted once), with mfAACEnc.dll 6.2.26100.7309, FFmpeg 9.1, qaac 3.07 and afconvert, Nero AAC and Winamp's encoders:
+Test encodes of at least 200 access units, the same output counted once (so two files or runs with identical unit sizes are one). The Apple, Nero and Winamp files are committed fixtures; of the Windows encodes (mfAACEnc.dll 6.2.26100.7309 and the two sample-kit files) only the latter two are, and FFmpeg 9.1's are not:
 
 | Encoder | Constant bitrate, fits | Average bitrate, fits | Variable bitrate, fits |
 | --- | --- | --- | --- |
-| Windows | 315 of 353 | | 0 of 72 |
-| Apple (qaac, afconvert) | 7 of 7 | | 0 of 1 |
-| FFmpeg 9.1 | 4 of 35 | 0 of 3 | 1 of 3 |
+| Windows | 4 of 6 | | |
+| Apple (qaac, afconvert) | 5 of 5 | | 0 of 1 |
+| FFmpeg 9.1 | 1 of 1 | 0 of 1 | 1 of 1 |
 | Nero | 9 of 12 | 0 of 1 | 0 of 3 |
-| Winamp (FhG and aacPlus) | 7 of 7 | | 0 of 1 |
+| Winamp (FhG and aacPlus) | 6 of 6 | | 0 of 1 |
 
 The known misses, all of which stay variable:
 
-- Windows' encoder writes some files below the rate asked for (many nearly empty frames).
-- FFmpeg 9.1's constant-rate mode does not pad a silent start, so a signal that begins with silence stays variable.
-- Nero's HE-AAC v2 exceeds the buffer by a few hundred bits.
+- Windows' encoder writes some files below the rate asked for (many nearly empty frames), the two sample-kit files at 96 kbit/s among them.
+- FFmpeg 9.1's constant-rate mode does not pad a silent start, so a signal that begins with silence stays variable (seen in encodes shorter than 200 units).
+- Nero's HE-AAC v2 1.0.0.2 and 1.0.7.0 exceed the buffer by 840 bits, 1.1.34.2 by 336; 1.3.3.0, 1.5.3.0 and 1.5.4.0 fit.
 
 ## Graphs
 
@@ -304,7 +305,7 @@ Encoder:
 - FAAC 2.0 and later, which dropped that text (upstream commit 960a0ea), in two ways:
   - The MP4 tool atom (©too) of the front end, "FAAC 2.2.0 (6acbe23)", names the writer with low confidence, and the encoder is then not named.
   - FAAC 3.0 writes the same kind of tool atom, "FAAC 3.0.0 (faac-3.0), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC" (its tag, `git describe` of the release, where 2.2 has a commit), and adds what it encoded with: the rate or mode (ABR, CBR or VBR with its quality), the sample rate, the cutoff in hertz, the profile (LC, HE v1 or HE v2), and then only the settings that differ from the defaults (`stereo L/R`, `no TNS`, `no PNS`, `drc music (ref -23.00 LUFS)`). The writer is that text, whole (up to 160 characters, `AacEncoder.WriterName`), with low confidence; the analyzer reads no field of it, names no encoder from it and states no verdict from the settings. A file written with `--no-encoder-info` has no atom and so no claim. Two more things the new files show:
-    - `faac-3.0-cbr.m4a`, shorter than the 100 access units the [constant-rate rule](#constant-or-variable-where-no-mode-is-stated) needs, reports a variable bitrate where `faac-3.0-cbr-adts.aac` reports a constant one. This comes from the analyzer, not FAAC: in the M4A the frame sizes decide, as the decoder configuration states an average bitrate, and in ADTS the buffer fullness decides.
+    - `faac-3.0-cbr.m4a`, shorter than the 200 access units the [constant-rate rule](#constant-or-variable-where-no-mode-is-stated) needs, reports a variable bitrate where `faac-3.0-cbr-adts.aac` reports a constant one. This comes from the analyzer, not FAAC: in the M4A the frame sizes decide, as the decoder configuration states an average bitrate, and in ADTS the buffer fullness decides.
     - Every M4A of 3.0 carries `mp4.duration-mismatch`. FAAC 3.0 writes the untrimmed length, 67,584 samples, into the track header, while its edit list gives 1.500 s. The fixtures `faac-3.0*` (`make_external_aac_fixtures.py`, FAAC 3.0 built by `faac_tool.py`; the parametric stereo files from its `3.0-ps` build) hold each of the above.
   - The SBR layout of its HE-AAC encoder names "FAAC" with medium confidence, without a version; the ©too claim names the writer, "FAAC 2.2.0 (6acbe23)", apart from it, and since it is the encoder's name followed by white space and a version, the encoder takes it: "FAAC 2.2.0 (6acbe23)" (medium, the layout's confidence), with the version's source in the evidence. A writer of another name lends none. The layout, from `libfaac/sbr_bitstream.c` and `sbr.c` (`SbrInit`, `SbrUpdate`):
     - every SBR header sends bs_header_extra_1 and not bs_header_extra_2, with bs_noise_bands 0, bs_start_freq 15 and bs_xover_band 0;

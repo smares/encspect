@@ -112,8 +112,12 @@ public sealed class AacCodecParser : ICodecParser
         public IReadOnlyList<Node> Children { get; set; } = [];
     }
 
-    // Fewer access units than this say little: a variable encode's sizes fit a constant rate too, more often than not (docs/formats/aac.md, Statistics).
-    internal const int UnitsForConstantRate = 100;
+    // Fewer access units than this say little: the decoder's buffer is large against them, and a variable encode's sizes often fit a constant rate too
+    // (docs/formats/aac.md, "Constant or variable where no mode is stated").
+    internal const int UnitsForConstantRate = 200;
+
+    // The object types whose input buffer is the one of 14496-3 4.5.3.1: AAC Main, LC, SSR and LTP, ER AAC LC, LTP, LD and ELD, SBR and parametric stereo on them.
+    private static bool HasKnownBuffer(int objectType) => objectType is 1 or 2 or 3 or 4 or 17 or 19 or 23 or 39;
 
     // The channels whose bits the decoder's input buffer holds: the core's but the LFE, one where parametric stereo makes two of a mono core; null where the configuration
     // does not say which channels are which.
@@ -134,7 +138,7 @@ public sealed class AacCodecParser : ICodecParser
     }
 
     internal static bool FitsConstantRate(AacConfig config, int units, Func<int, int> bytes, CancellationToken cancellation) =>
-        units >= UnitsForConstantRate && BufferChannels(config) is { } channels
+        units >= UnitsForConstantRate && HasKnownBuffer(config.ObjectType) && BufferChannels(config) is { } channels
         && ConstantRate.Fits(units, i => 8L * bytes(i), 6144L * channels, cancellation);
 
     // A method of its own, so that the lambda does not share a closure with Report's, which live as long as the report does and must not hold the input.
@@ -245,10 +249,17 @@ public sealed class AacCodecParser : ICodecParser
             figures.AddLost(lostBlocks.SbrLostSamples(config));
         }
 
-        if (carriesNoMode && figures.StatedVariable is null && config is { IsUsac: false } && !encrypted && !log.HasGap && log.Lost == 0 && SizesFit(config, log.Units, context.CancellationToken))
+        if (carriesNoMode && figures.StatedVariable is null && config is not null && HasKnownBuffer(config.ObjectType) && BufferChannels(config) is not null && !encrypted && !log.HasGap && log.Lost == 0)
         {
-            figures.StatedVariable = false;
-            figures.ModeBasis = Explain.BitrateModeFitsConstantRate;
+            if (SizesFit(config, log.Units, context.CancellationToken))
+            {
+                figures.StatedVariable = false;
+                figures.ModeBasis = Explain.BitrateModeFitsConstantRate;
+            }
+            else if (figures.IsVariable)
+            {
+                figures.ModeBasis = log.Units.Count < UnitsForConstantRate ? Explain.BitrateModeTooFewUnits : Explain.BitrateModeFitsNoConstantRate;
+            }
         }
 
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, description, kind), "Access Unit", "Access Units", out Node bitrate);
