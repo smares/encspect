@@ -24,7 +24,7 @@ from wma_pro_stream import Params, ProFile, Reader, Unreadable, frame_bits, read
 TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tables.json").read_text())
 INTRA, INTER, BETWEEN = ({code: tuple(map(int, key.split(","))) for key, code in TABLES[name].items()} for name in ("intra", "inter", "between"))
 DIFFERENCE, NOISE_LEVEL = ({code: int(key) for key, code in TABLES[name].items()} for name in ("coding difference", "coding noise level"))
-ESCAPE = TABLES["intra escape"]
+ESCAPE, REST = TABLES["intra escape"], TABLES["between rest"]
 FRAME, TILE, START, UPPER_END, CODING_END = 2048, 256, 128, 248, 1984
 STEREO_EDGES = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256]
 PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 6, "1010": 7}
@@ -178,11 +178,11 @@ def shaped(x, band, level):
     return x * (level / rms(x)) if rms(x) else x
 
 
-def fill(lines, band, source, start, tile=0):
+def fill(lines, band, source, start, passed=0):
     a, e = band["from"], band["to"]
     width, level = e - a, 10 ** (band["level"] / 20)
     if band["noise"]:
-        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + tile * width, width), band, level)
+        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + passed, width), band, level)
         return
     p = band.get("copy", copy_from(band["vector"], start - width + 1))
     x = np.concatenate([source[:start], np.zeros(width)])[p:p + width]
@@ -216,6 +216,9 @@ def upper_code(r, group):
                 value += r.u(3)
         value = value + 1 if value else 0
         return run + sum(1 for _, v in INTRA.values() if v == value), value
+    if group == INTERPOLATED and r.b.startswith(REST, r.p):
+        r.p += len(REST)
+        return None, None
     return code(r, {OWN: INTRA, BEFORE: INTER, INTERPOLATED: BETWEEN}[group], "upper band level")
 
 
@@ -273,6 +276,7 @@ def read_upper(r, coded, state):
         cells = [(t, b) for t, k in enumerate(kinds) if k == group for b in range(1 if group == OWN else 0, 6)]
         while cells:
             run, value = upper_code(r, group)
+            run = len(cells) - 1 if run is None else run
             values.update((cell, None if group == INTERPOLATED else 1) for cell in cells[:run])
             if run < len(cells):
                 values[cells[run]] = value
@@ -499,6 +503,7 @@ def decode(path, parts=("coding", "upper", "stereo")):
 
 def add_upper(real, upper, region, tiles):
     first = tiles[region[upper["tiles"][0]]][1]
+    passed = np.zeros(6, int)  # lines of noise the band has used in the tiles before
     for n, t in enumerate(upper["tiles"]):
         i = region[t]
         size = tiles[i][1]
@@ -507,7 +512,8 @@ def add_upper(real, upper, region, tiles):
         widths = np.diff(layer_edges(upper["start"] * first // TILE, UPPER_END * first // TILE, 6))
         for b, band in enumerate(upper["bands"]):
             position = copy_from(band["vector"], upper["start"] * first // TILE - widths[b] + 1) * size // first
-            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, n)
+            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, passed[b])
+        passed += np.diff(edges)
         real[i][edges[-1]:] = 0
 
 
