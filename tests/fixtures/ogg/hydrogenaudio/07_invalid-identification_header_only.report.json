@@ -1,0 +1,362 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "07_invalid-identification_header_only.ogg",
+    "root": {
+      "name": "File",
+      "value": "Ogg",
+      "offset": 0,
+      "length": 58,
+      "children": [
+        {
+          "name": "Ogg",
+          "value": 1,
+          "unit": "pages",
+          "offset": 0,
+          "length": 58,
+          "children": [
+            {
+              "name": "Logical Stream",
+              "kind": "Stream",
+              "value": "Vorbis",
+              "offset": 0,
+              "length": 58,
+              "children": [
+                {
+                  "name": "Serial Number",
+                  "value": 4200577949,
+                  "offset": 14,
+                  "length": 4
+                },
+                {
+                  "name": "Codec",
+                  "value": "Vorbis",
+                  "offset": 28,
+                  "length": 8
+                },
+                {
+                  "name": "Chain Link",
+                  "value": 1,
+                  "offset": 5,
+                  "length": 1
+                },
+                {
+                  "name": "Page Count",
+                  "value": 1,
+                  "unit": "pages",
+                  "offset": 0,
+                  "length": 58
+                },
+                {
+                  "name": "Verified Page Checksums",
+                  "value": 1,
+                  "unit": "pages",
+                  "offset": 0,
+                  "length": 58
+                },
+                {
+                  "name": "Packet Count",
+                  "value": 1,
+                  "unit": "packets",
+                  "offset": 0,
+                  "length": 58
+                },
+                {
+                  "name": "Last Granule Position",
+                  "value": 0,
+                  "offset": 6,
+                  "length": 8
+                },
+                {
+                  "name": "HasEndOfStream",
+                  "value": true,
+                  "offset": 5,
+                  "length": 1
+                },
+                {
+                  "name": "Identification Header",
+                  "value": "2 channels, 44100 Hz",
+                  "offset": 28,
+                  "length": 30,
+                  "children": [
+                    {
+                      "name": "Packet Type",
+                      "value": 1,
+                      "offset": 28,
+                      "length": 1
+                    },
+                    {
+                      "name": "Vorbis String",
+                      "value": "vorbis",
+                      "offset": 29,
+                      "length": 6
+                    },
+                    {
+                      "name": "Vorbis Version",
+                      "value": 0,
+                      "offset": 35,
+                      "length": 4
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 2,
+                      "offset": 39,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "Stereo: front left, front right",
+                      "offset": 39,
+                      "length": 1
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 40,
+                      "length": 4
+                    },
+                    {
+                      "name": "Bitrate Maximum",
+                      "value": "0 (not set)",
+                      "offset": 44,
+                      "length": 4
+                    },
+                    {
+                      "name": "Bitrate Nominal",
+                      "value": 112000,
+                      "unit": "bps",
+                      "offset": 48,
+                      "length": 4
+                    },
+                    {
+                      "name": "Bitrate Minimum",
+                      "value": "0 (not set)",
+                      "offset": 52,
+                      "length": 4
+                    },
+                    {
+                      "name": "Bitrate Hint",
+                      "value": "Only the nominal: VBR or ABR that averages it",
+                      "offset": 44,
+                      "length": 12
+                    },
+                    {
+                      "name": "Blocksize 0",
+                      "value": 256,
+                      "unit": "samples",
+                      "offset": 56,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4,
+                      "bitOrder": "leastSignificantFirst"
+                    },
+                    {
+                      "name": "Blocksize 1",
+                      "value": 2048,
+                      "unit": "samples",
+                      "offset": 56,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 4,
+                      "bitOrder": "leastSignificantFirst"
+                    },
+                    {
+                      "name": "Framing Bit",
+                      "value": true,
+                      "offset": 57,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1,
+                      "bitOrder": "leastSignificantFirst"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Pages",
+              "kind": "Stream",
+              "value": 1,
+              "unit": "pages",
+              "offset": 0,
+              "length": 58,
+              "children": [
+                {
+                  "name": "Page",
+                  "kind": "Frame",
+                  "value": "serial 0xFA5FBB9D, sequence 0, granule 0, beginning of stream, end of stream",
+                  "offset": 0,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Capture Pattern",
+                      "value": "OggS",
+                      "offset": 0,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 4,
+                      "length": 1
+                    },
+                    {
+                      "name": "Header Type",
+                      "value": 6,
+                      "offset": 5,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "IsContinued",
+                          "value": false,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsBeginningOfStream",
+                          "value": true,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsEndOfStream",
+                          "value": true,
+                          "offset": 5,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule Position",
+                      "value": 0,
+                      "offset": 6,
+                      "length": 8
+                    },
+                    {
+                      "name": "Serial Number",
+                      "value": 4200577949,
+                      "offset": 14,
+                      "length": 4
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 0,
+                      "offset": 18,
+                      "length": 4
+                    },
+                    {
+                      "name": "CRC",
+                      "value": 2742552987,
+                      "offset": 22,
+                      "length": 4,
+                      "children": [
+                        {
+                          "name": "Computed",
+                          "value": 2742552987,
+                          "offset": 22,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Segments",
+                      "value": 1,
+                      "offset": 26,
+                      "length": 1
+                    },
+                    {
+                      "name": "Segment Table",
+                      "value": 1,
+                      "unit": "lacing values",
+                      "offset": 27,
+                      "length": 1,
+                      "children": [
+                        {
+                          "name": "Lacing Value",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 27,
+                          "length": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Data",
+                      "value": "30 bytes, packet 0",
+                      "offset": 28,
+                      "length": 30
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            0
+          ]
+        ],
+        "codec": "Vorbis",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 0,
+        "duration": 0,
+        "isVbr": false,
+        "playbackGroup": 1,
+        "series": []
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "vorbis.header-missing",
+        "message": "The stream ends after its identification header, without the comment and setup headers Vorbis requires; decoders refuse it.",
+        "offset": 28,
+        "length": 30,
+        "path": [
+          0,
+          0,
+          8
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "vorbis.no-audio",
+        "message": "The stream holds no audio packets.",
+        "offset": 28,
+        "length": 30,
+        "path": [
+          0,
+          0,
+          8
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

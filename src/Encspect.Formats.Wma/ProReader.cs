@@ -460,6 +460,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
             bits.Skip(n);
             tally.ExtendedHeaders++;
+
+            // The size index is the value before the last one stored (ReadSubframes).
+            Writer?.Set(Writer.Count - 2, size | ProRecordWriter.ExtendedHeader);
         }
 
         _trace.Put(Tag.ExtendedHeader);
