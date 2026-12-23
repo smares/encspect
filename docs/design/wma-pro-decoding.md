@@ -481,10 +481,16 @@ Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samp
 **Stereo part** (Tables 55 and 56), in the last subframe:
 
 - Established (R0): `0` where the first channel is silent; else `1`, then per reconstruction tile of the frame a bit that says whether it carries parameters. In all files one tile does, number floor(N/2) of N, followed by a bit that is 1 where N is even.
-- Established (R0): the parameters are three prediction types (level, correlation, phase), then for each of 20 bands a code for each of the three.
-- Established (R1): the sum of the output channels is twice the coded channel, whatever the parameters. The level parameter q is the ratio left to right in steps of 2 dB. Between the tiles that carry parameters they are interpolated linearly, q in dB; for even N the parameters hold at the boundary before tile N/2.
-- Established (R1): a phase difference turns both outputs by half of it, with a gain of 1/cos(half); at 180 degrees the gains are limited to 5 (left) and -5 (right).
-- Open: codes and steps of correlation and phase, the band edges, the second signal.
+- Established (R1): **parameters.** Prediction types, then for each of 20 bands the level, the correlation and the phase. Edges of the bands, lines of a 256-line tile: 0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256. 2,480 of 2,500 frames of nine stereo files parse to the end so; the rest follow a superframe with another header (below) or a level code above 5.
+  - Types: level `0` from the frame before, `10` from the band before, `11` none; correlation `0` from the frame before, `1` from the band before; phase as the level. With the band before, the first band's value is a difference from 0.
+  - Level q, the ratio left to right in steps of 2 dB. Differences: `0` is 0; else `1`, then the magnitude m as m - 1 zeros and a 1 for m up to 7; from 8, seven zeros, then m - 8 ones and a 0 for 8 to 12, or five ones and 6 bits (m - 13); then the sign (1 positive). Without prediction: `1` is 0; else `0`, m - 1 ones, `0`, sign (1 positive).
+  - Correlation index i, 0 to 10: the correlation is 1 - i/10. The difference from the prediction p is coded as its magnitude m, m ones and a 0, the 0 left out where m is the largest possible, max(p, 10 - p); then a sign (1 toward 0) only where both p - m and p + m are in range.
+  - Phase in steps of 45 degrees, modulo 8: `0` is 0, `100` 1, `1011` 2, `1101` 3, `1111` 4, `1110` 5, `1100` 6, `1010` 7. No phase is coded where the correlation index is 10.
+- Established (R1): **reconstruction.** With r = 10^(q/10) (the amplitude ratio), c the correlation times exp(j 45 degrees x phase) and M the coded channel's lines (cosine transform plus j times sine transform): p = 4 / (r^2 + 1 + 2 Re(r c)), left = a M + d F, right = (2 - a) M - d F with a = p r (r + c) / 2 and d^2 = r^2 p - |a|^2; F is the second signal. The sum of the output channels is twice the coded channel, always. At 180 degrees and equal levels the gains are limited to 5 and -5.
+- Established (R1): between the tiles that carry parameters they are interpolated linearly, q in dB; for even N the parameters hold at the boundary before tile N/2.
+- Established (R1) in outline: F is M through a causal recursive filter along the tiles, line by line, with a first delay of one tile and complex coefficients that depend on the line up to about line 92 and are the same above; its power is about 0.91 of M's. Open: the filter's exact form.
+
+**Superframe header:** the last bits vary: after the first 76, `010` in most superframes, else `000`, `00101`, `00110`, `0011110` or `0011111`, then always `10100000`. Open: the meaning.
 
 **Coding-domain extension:** present in some tiles (a flag before the reconstruction part; in other subframes the whole extended header); open.
 
