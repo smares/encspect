@@ -1,14 +1,15 @@
 # ELD v2: low-delay MPEG Surround 2-1-2
 
-Status: decided by the lead on 2026-12-23, every recommendation as written ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). No code is written. Checked at `main` 8416de6a4 and libxaac `2fbadd57`.
+Status: decided by the lead on 2026-12-23, every recommendation as written ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). Checked clause by clause against ISO/IEC 23003-2:2018 on the same day; what that changed is in [What the standard changed](#what-the-standard-changed). Written at `main` 8416de6a4 and libxaac `2fbadd57`.
 
 An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parameters are named and skipped.
 
 ## In short
 
-- **The specification is not the one the plan names.** Low-delay MPEG Surround is specified in ISO/IEC 23003-2 (SAOC): its Annex B, and 7.14.2 for the filter bank. ISO/IEC 23003-1 and its amendments hold only what both share. We do not have 23003-2 ([decision 1](#decisions)).
-- **It can be built and checked without it.** libxaac (Apache 2.0) decodes it, and ISO publishes 16 ELD streams of exactly this configuration with reference waveforms ([Conformance streams](#conformance-streams)). libxaac's test decoder equals 15 of the 16 references to less than 1 LSB of 16 bits RMS.
+- **The specification is not the one the plan names.** Low-delay MPEG Surround is specified in ISO/IEC 23003-2 (SAOC): its Annex B, and 7.14.2 for the filter bank. ISO/IEC 23003-1 holds what both share, and Annex B refers to it for everything it does not replace.
+- **It can be checked.** libxaac (Apache 2.0) decodes it, and ISO publishes 16 ELD streams of exactly this configuration with reference waveforms ([Conformance streams](#conformance-streams)). libxaac's test decoder equals 15 of the 16 references to less than 1 LSB of 16 bits RMS.
 - **Most of the USAC code is reused:** parameter decoding, matrices, smoothing and mixing. New are one filter bank, one set of decorrelator filters and the band maps; the hybrid filter bank is not used.
+- **The standard wins over libxaac** in three places where they differ: two bits of the frame's syntax and the subbands of subband temporal processing ([What the standard changed](#what-the-standard-changed)).
 - **Low-delay SBR changes too:** in a stream with low-delay MPEG Surround it runs in the new filter bank, not in the one `SbrQmf` has. The output is delayed by 256.5 samples instead of 64.5.
 - **Two pull requests:** the parser, then the decoder. A third, small one could add the same tool over ER AAC LD ([decision 5](#decisions)).
 
@@ -18,20 +19,45 @@ An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a sm
 | --- | --- | --- |
 | ISO/IEC 14496-3:2019 | where the configuration and the frames sit: 4.6.20.3 and 4.6.20.4 (Tables 4.199 to 4.201), 4.5.2.13, Tables 4.59, 4.66 and 4.127 | yes |
 | ISO/IEC 14496-26:2024, 7.26 | the names and ranges of every field, the profile's limits (Table 102), the test streams (Tables 103 to 106), where the core and the upmix meet | yes |
-| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the ancillary fields (Table 108), the codebooks (Annex A) | yes |
-| ISO/IEC 23003-2:2018 | the low-delay syntax and decoding (Annex B, Table B.9), the low-delay filter bank (7.14.2), the transport fields (8.2) | **no** |
+| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices (6.5), smoothing (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the syntax Table B.8 of 23003-2 refers to, the codebooks (Annex A). Corrigendum 1 (2008) corrects 6.7 and its Table 95 | yes |
+| ISO/IEC 23003-2:2018 | the low-delay syntax and decoding (Annex B, normative), the low-delay filter bank (7.14.2, Tables A.21 to A.23), the delay (5.4.3), the transport fields (8.2, B.4) | yes |
 | libxaac at `2fbadd57` | all of the above as code: `ixheaacd_ld_mps_dec.c`, `ixheaacd_mps_*.c`, `ixheaacd_ld_mps_config.c` | yes |
 
-- **The amendments of 23003-1 do not help:** amendment 1 is conformance, 2 reference software, 3 MPEG Surround for 3D audio, 4 its reference software; the corrigenda correct the base text.
-- **What 23003-1 says itself:** a table of the configuration reserves values for 23003-2, and that is all.
-- Statements below marked **(libxaac)** rest on that code, on the two decoders' agreement with ISO's references, or both, and would be checked against 23003-2 once we have it.
+- **How the two standards share the work:** Annex B replaces the configuration, the framing and part of the entropy coding (Tables B.1 to B.7), the band counts and trees (Tables B.9 to B.11), the matrices of the 2-1-2 tree (B.3.3) and the decorrelator filters (B.3.4). Table B.8 and clause B.2.2 refer to 23003-1 for the rest. Smoothing and both kinds of temporal shaping are not mentioned, so 23003-1 applies to them unchanged.
+- **The amendments of 23003-1 do not help:** amendment 1 is conformance, 2 reference software, 3 MPEG Surround for 3D audio, 4 its reference software.
+- Table and clause numbers below without a standard's name are those of 23003-2.
+
+### What the standard changed
+
+What the first version of this design took from libxaac and the standard corrects:
+
+| Point | Standard | libxaac |
+| --- | --- | --- |
+| A pair of sets with the first coded across time and the second across frequency | time differences always refer backward; no bit is read (Table B.5) | reads a direction bit, as 23003-1 Table 26 does |
+| When differences to the frame before are allowed | not in an independent frame's first *coded* set (Table B.4) | not in its first *parameter* set, so one bit too many where set 0 sends nothing and set 1 does |
+| Subband temporal processing | defined in filter bank subbands (23003-1 6.7) | keeps the numbers of the hybrid bands, so everything starts 7 subbands too high |
+| Decorrelator regions | Table B.14; this design had each start one band too high | equals Table B.14 |
+| Modulation phases of the filter bank | given in full (7.14.2.2 to 7.14.2.5); this design called them free | equal the standard's |
+| ancType 1, the header before a frame | Table B.18 gives its layout | not read |
+
+- **The first two rows** decide where the frame's fields lie. libxaac equals ISO's references on 15 streams, so either those streams never take these paths, or the references follow libxaac. **Not checked yet:** the parser's pull request counts the frames that do, and which reading ends at the frame's last byte. The second rule stands in USAC's syntax too (ISO/IEC 23003-3 Table 63).
+- **Confirmed without a change:** the configuration's fields, order and widths, the band counts, the band maps, the prototype, the decorrelator's delays and coefficients, the smoothing and shaping syntax, and the filter banks' delay.
 
 ## Where it sits in the stream
 
 - **Configuration:** ELDSpecificConfig ends with a list of extensions, each with a type and a length (Table 4.199). Type 2 (`ELDEXT_LDSAC`, Table 4.201) holds LDSpatialSpecificConfig.
 - **Frames:** each access unit carries an extension payload of type 9 (`EXT_LDSAC_DATA`, Table 4.127) after the core and SBR data: ancType (2 bits), ancStart and ancStop (1 bit each), then bytes (Table 4.66).
-  - ancStart and ancStop allow a frame to be split over several payloads. Each file seen has one whole frame in one payload.
-  - ancType 0 is a frame, 1 a header and a frame, by analogy with Table 108 of 23003-1.
+  - **ancType** (Table 59): 0 is a frame, 1 a header and a frame; 2 and 3 are not defined.
+  - **Split frames** (8.2.3, 8.2.4): the bytes from the payload with ancStart to the one with ancStop form one block, padded to whole bytes at its end. The payloads may lie in several access units, and one may hold no bytes. The frame belongs to the unit in which it is completed. Each file seen has one whole frame in one payload.
+  - **The header** (LDSacDataFrame, Table B.18), before the frame when ancType is 1:
+
+| Field | Bits | Meaning |
+| --- | --- | --- |
+| ldsacTimeAlignFlag | 1 | whether ldsacTimeAlign follows |
+| ldsacHeaderLen | 7 | bytes of the configuration and its fill bits; 127: ldsacHeaderLenAdd (16 bits) is added |
+| LDSpatialSpecificConfig, fill bits | 8 times the length | must be identical to the configuration in ELDSpecificConfig, where that exists (8.2.3) |
+| ldsacTimeAlign | 16, signed | with the flag: the sample of the core's output where the frame begins; 0 is the default |
+
 - **Other places, out of scope:** the backward compatible extension of AudioSpecificConfig and object type 44, which ER AAC LD uses ([decision 5](#decisions)).
 
 **What Encspect reads today**
@@ -42,40 +68,39 @@ An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a sm
 
 ### The configuration
 
-LDSpatialSpecificConfig for the 2-1-2 tree, in order **(libxaac; the names are those of 14496-26 7.26.1.2.1)**:
+LDSpatialSpecificConfig for the 2-1-2 tree, in order (Table B.1):
 
 | Field | Bits | Values |
 | --- | --- | --- |
 | bsSamplingFrequencyIndex | 4 | 15: 24 more bits hold the rate |
 | bsFrameLength | 5 | time slots less 1 |
-| bsFreqRes | 3 | 1 to 7: 23, 15, 12, 9, 7, 5, 4 parameter bands; 0 is not allowed |
-| bsTreeConfig | 4 | 7 is 2-1-2 |
+| bsFreqRes | 3 | 1 to 7: 23, 15, 12, 9, 7, 5, 4 parameter bands; 0 is reserved (Table B.9) |
+| bsTreeConfig | 4 | 0 to 6 as 23003-1 Table 40, 7 is 2-1-2, 8 to 15 are reserved (Table B.10) |
 | bsQuantMode | 2 | 0 to 2 |
 | bsArbitraryDownmix | 1 | |
-| bsFixedGainsDMX | 3 | the downmix gain, in steps of 1.5 dB |
+| bsFixedGainDMX | 3 | the downmix gain, in steps of 1.5 dB |
 | bsTempShapeConfig | 2 | 0 none, 1 subband temporal processing, 2 guided envelope shaping |
-| bsDecorrConfig | 2 | 0 to 2 |
+| bsDecorrConfig | 2 | 0 to 2; 3 is reserved (Table B.11) |
 | bsEnvQuantMode | 1 | only with bsTempShapeConfig 2 |
 
-- Byte alignment and SpatialExtensionConfig follow. The other trees have further fields (surround and LFE gains, one ICC, matrix mode, 3D audio), which 14496-26 states are absent for tree 7.
+- Byte alignment and SpatialExtensionConfig (23003-1 Table 9) follow. The other trees have further fields (one ICC, surround and LFE gains, matrix mode, 3D audio), which tree 7 has not.
 - The band counts differ from USAC's (28, 20, 14, 10, 7, 5, 4 for the same codes), so the two must not share a table.
 
 ### The frame
 
-LDSpatialFrame **(libxaac)**, compared with USAC's Mps212Data, which `UsacMps.Read` reads:
+LDSpatialFrame (Table B.2), compared with USAC's Mps212Data, which `UsacMps.Read` reads:
 
 | Part | Low delay | Against `UsacMps.Read` |
 | --- | --- | --- |
-| Framing | bsFramingType, then 1 bit for 1 or 2 parameter sets | USAC: 3 bits, only in high-rate mode |
-| Slot numbers | 3 bits for 8 slots, 4 for 15 or 16, 5 for 32 | new widths |
+| Framing (Table B.3) | bsFramingType, then 1 bit for 1 or 2 parameter sets | USAC: 3 bits, only in high-rate mode |
+| Slot numbers (Table B.3) | as many bits as the slot count needs, rounded up: 3 for 8 slots, 4 for 15 or 16, 5 for 32 | new widths |
 | Independence | bsIndependencyFlag in the frame | USAC takes the access unit's |
-| Level differences and correlations | the same modes, pairs, strides and codebooks | same, but a two-dimensional codebook always codes a pair in frequency: the bit that chooses the direction is absent |
+| Level differences and correlations (Tables B.4 to B.7) | the same modes, pairs, strides and codebooks | same but for two bits that are absent: a two-dimensional codebook always codes a pair in frequency, and time differences always refer backward |
 | Phase differences | none | absent |
-| Smoothing | always present | same syntax |
-| Temporal shaping | an enable bit where configured, then a flag per channel | no transient steering |
-| Arbitrary downmix gains | where configured | new, not decoded |
-
-14496-26 agrees: it lists HuffData2DFreqPair and no counterpart in time.
+| Smoothing (23003-1 Table 19) | always present | same syntax |
+| Temporal shaping (23003-1 Tables 20 and 21) | an enable bit where configured, then a flag per channel | no transient steering |
+| Arbitrary downmix gains (23003-1 Table 22) | where configured | new, not decoded |
+| Extension frames (23003-1 Table 32) | after byte alignment, where configured | not decoded |
 
 ## The parser
 
@@ -108,6 +133,7 @@ These go into the [survey](coding-graphs.md#the-survey) as one row, "The rows of
 | --- | --- |
 | A reserved value (bsFreqRes 0, bsDecorrConfig 3 and the like) | `aac.ld-mps-config-invalid` |
 | Slots times filter bank bands is not the unit's output length | `aac.ld-mps-frame-length` |
+| A header (ancType 1) whose configuration is not the stream's | `aac.ld-mps-config-invalid` |
 | A frame that breaks its syntax or runs past its payload | `aac.ld-mps-data-invalid` |
 | A configuration without frames, or frames without a configuration | `aac.ld-mps-missing`, once per stream |
 
@@ -132,7 +158,7 @@ The core and the upmix meet in the subband domain with SBR and in the time domai
 | No SBR, 32 to 48 kHz, 512 | 512 | 64 | 8 |
 | No SBR, up to 24 kHz, 512 | 512 | 32 | 16 |
 
-- **Number of bands (libxaac):** 32 for an output rate below 27,713 Hz, 64 below 55,426 Hz, 128 above. The profile stops at 48 kHz (Table 102), so 128 bands are refused.
+- **Number of bands** (23003-1 6.3.3): 32 for an output rate below 27,713 Hz, 64 below 55,426 Hz, 128 above. The profile stops at 48 kHz (Table 102), so 128 bands are refused.
 - **Rule for the decoder:** slots times bands must equal the unit's output length. Anything else is refused, not guessed. SBR at the core's rate with 64 bands (an output rate of 27,713 Hz or more) is refused too: no stream shows how the 32-band SBR would feed it.
 - **Downscaled ELD** (14496-3 4.6.20.5) changes nothing: Encspect decodes at the full rate, which the specification allows, and the upmix runs at that rate.
 
@@ -143,43 +169,74 @@ The core and the upmix meet in the subband domain with SBR and in the time domai
 | Process | Status | Detail |
 | --- | --- | --- |
 | Parameter decoding (`FrameDecode`, `DecodeKind`) | identical | without phase differences |
-| Mapping to processing bands (`MapKind`) | parameter change | maps for 23, 15, 12, 9, 7, 5 and 4 bands onto the plain filter bank bands; 23 processing bands instead of 28 |
-| Matrices (`BuildMatrices`) | parameter change | bsQuantMode 1 and 2 are refused at first ([Scope](#scope)) |
-| Smoothing (`MapSmoothing`, `Smooth`) | identical | the same time constants, in slots |
+| Mapping to processing bands (`MapKind`) | parameter change | 23 processing bands instead of 28 (7.14.2.7); Table A.22 maps the parameter bands to them, Table A.23 the plain filter bank bands. Both together equal libxaac's seven maps |
+| Matrices (`BuildMatrices`) | parameter change | B.3.3.1; bsQuantMode 1 and 2 are refused at first ([Scope](#scope)) |
+| Smoothing (`MapSmoothing`, `Smooth`) | identical | 23003-1 6.5, the same time constants, in slots, over the 23 processing bands |
 | Interpolation over slots (`InterpolateMatrices`) | identical | 8, 15 or 16 slots |
 | Hybrid filter bank (`HybridAnalysis`) | not used | the subbands go straight to the matrices, so the six slots of delay in `SbrElement.Regroup` do not apply |
 | Decorrelator (`Decorrelate`, `DecorrelatorFilter`) | new data | below |
-| Energy adjustment (`EnergyAdjustment`) | parameter change | over the 23-band map |
+| Energy adjustment (`EnergyAdjustment`) | parameter change | 23003-1 6.6.3 over the 23-band map of Table A.23 |
 | Mixing (`Mix`) | identical | no residual |
-| Subband temporal processing (`TemporalProcess`) | parameter change | band offsets without the hybrid split; unverified |
-| Guided envelope shaping (`Shape`) | parameter change | as above |
+| Subband temporal processing (`TemporalProcess`) | parameter change | the subbands of the standard, [below](#temporal-shaping) |
+| Guided envelope shaping (`Shape`) | parameter change | [below](#temporal-shaping); the standard leaves its bands open |
 | Synthesis (`Synthesize`) | new | the low-delay filter bank below, 64 or 32 bands |
 | Transient steering, phase, high-rate mode, residual | not in the syntax or refused | a residual exists only as an extension the profile forbids (14496-26 7.26.1.2.2) |
 
-**The decorrelator (libxaac).** It is the USAC structure, a delay and an all-pass filter per band, with other figures:
+### The decorrelator
 
-- Delays of 8, 7, 2 and 1 slots for its four frequency regions (USAC: 11, 10, 5 and 2).
-- Filter orders 15, 6 and 3 with their own coefficients. The first region is never used. The state per band grows from 11 to 15 values.
-- The regions start at bands 0, 15, 24 and 65 for bsDecorrConfig 0, at 0, 50 and 65 for 1, and at 0, 15 and 65 for 2.
+It is the USAC structure, a delay and an all-pass filter per band, with other figures (B.3.4):
+
+- **Which filter:** the 2-1-2 tree uses decorrelator 2 (Table B.13).
+- **Delays** of 8, 7, 2 and 1 slots for the four frequency regions, those of 23003-1 6.6.2.2 (USAC: 11, 10, 5 and 2).
+- **Filter orders** 15, 6 and 3 with the lattice coefficients of Tables B.15 to B.17, converted as 23003-1 6.6.2.3 says. libxaac's coefficients equal the converted ones to 2 x 10^-8. The state per band grows from 11 to 15 values.
+- **Regions** (Table B.14, bands from 0). The region with the delay of 8 slots is never used:
+
+| bsDecorrConfig | Order 15, 7 slots | Order 6, 2 slots | Order 3, 1 slot |
+| --- | --- | --- | --- |
+| 0 | 0 to 13 | 14 to 22 | 23 to 63 |
+| 1 | none | 0 to 48 | 49 to 63 |
+| 2 | 0 to 13 | none | 14 to 63 |
+
+- Table B.11 states the borders one higher; its numbers are not band indices from 0.
+- **The filter with fractional delay** (23003-1 Table 91) is described as an alternative, without a rule that selects it. We take the plain one, which matches ISO's references in libxaac.
+
+### Temporal shaping
+
+23003-2 says nothing about either tool, so 23003-1 applies as corrected by its corrigendum 1.
+
+- **Subband temporal processing** (23003-1 6.7) counts in filter bank subbands, and low delay has exactly these:
+  - below subband 5 the diffuse signal is added unscaled;
+  - the energies are measured over subbands 6 to 24, with the weights of the corrected Table 95;
+  - the weights also apply to the output below subband 9, the plain scale factor from there up.
+- **libxaac is no reference for it:** it leaves the lowest 12 bands unscaled and measures from 13 to 31, the numbers of the hybrid bands. The first version of this design suspected that offset.
+- **Guided envelope shaping** (23003-1 6.8) counts in hybrid bands: Table 96 (bands 12 to 42) and the gain from band 8 up. 23003-2 does not say how to count without the hybrid bank. Read as they stand, the numbers mean higher frequencies than in the regular form, whose bands are filter bank subbands 5 to 35 for Table 96 and 2 and up for the gain. libxaac takes Table 96 as it stands and starts the gain at 6. **Open:** FDK AAC as a black box on a derived file may show which reading is in use.
 
 ### The filter bank
 
-This is the one new signal processing part. It is a complex modulated bank as in low-delay SBR (`SbrQmf` with `lowDelay`), with **another prototype** of 640 coefficients.
+This is the one new signal processing part (7.14.2.2 to 7.14.2.5). It is a complex modulated bank as in low-delay SBR (`SbrQmf` with `lowDelay`), with **another prototype** of 640 coefficients, Table A.21.
 
 - **It is not Table 4.A.90** of 14496-3 (`EldTableData.Cldfb`): the two prototypes correlate at 0.15.
-- **Source:** libxaac's `ixheaacd_ldmps_polyphase_filter_coeff`, whose 1,280 values are the same 640 twice. 23003-2 7.14.2 is the specification.
-- **Checked** in a script with an analysis and synthesis of its own:
-  - with the sign changed in every second block of 128 coefficients, analysis and synthesis rebuild a band-limited signal at 71 dB;
-  - the 32-band window is the mean of neighboring pairs, as for low-delay SBR (libxaac's own 32-band table equals it to 3 x 10^-8);
-  - the same script gives the delays of the existing bank that [aac.md](../formats/aac.md#sbr-delay) states, so it measures correctly.
-- **Modulation phase:** analysis and synthesis phases must add up to the prototype's delay, and how they are shared is free. 14496-26 7.26.2.3 says the same: the phase factors may vary between implementations. The choice only shows in the sinusoids SBR adds. We take libxaac's.
+- **Source:** libxaac's `ixheaacd_ldmps_polyphase_filter_coeff`, whose 1,280 values are the same 640 twice.
+- **Compared with Table A.21:** all 640 values, signs included. They were read by OCR from the scanned table, and every value that did not match at first was read on the page image. No difference is left beyond libxaac's single precision (at most about 5 x 10^-8).
+- **Modulation,** with k the band and n the sample (or the position in the window):
 
-**In the code:** `SbrQmf` takes the bank as a parameter with three values (standard, low-delay SBR, low-delay MPEG Surround) in place of the `lowDelay` flag. The table goes into a generated file, written by a script from libxaac with its notice in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md), and is compared with 23003-2 once we have it.
+| Bank | Factor |
+| --- | --- |
+| Analysis, 64 bands | exp(i pi (k + 0.5)(2n + 129) / 128) |
+| Analysis, 32 bands | 2 exp(i pi (k + 0.5)(2n + 65) / 64) |
+| Synthesis, 64 bands | 1/64 exp(i pi (k + 0.5)(2n - 255) / 128) |
+| Synthesis, 32 bands | 1/64 exp(i pi (k + 0.5)(2n - 127) / 64) |
+
+- **The 32-band window** is the mean of neighboring pairs, as for low-delay SBR (7.14.2.4, 7.14.2.5; libxaac's own 32-band table equals it to 3 x 10^-8).
+- **Checked** in a script that writes these formulas out: analysis and synthesis rebuild a band-limited signal at 71 dB with a gain of 1. An earlier script with phases of its own gave the same 71 dB, and for the existing bank the delays that [aac.md](../formats/aac.md#sbr-delay) states.
+- **Phases elsewhere:** 14496-26 7.26.2.3 lets the phase factors vary between implementations, which shows only in the sinusoids SBR adds. We take the standard's, which libxaac has too, so they do not explain why libxaac's sinusoids on `ldqmf_2` have another phase than the reference.
+
+**In the code:** `SbrQmf` takes the bank as a parameter with three values (standard, low-delay SBR, low-delay MPEG Surround) in place of the `lowDelay` flag. The table goes into a generated file, written by a script from libxaac with its notice in [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md), and names Table A.21 as what it was compared with.
 
 ### Low-delay SBR under the upmix
 
-- **Which bank:** 14496-3 4.6.20.4 sets useLDQMFTimeAlignment when an ELD stream has low-delay MPEG Surround: SBR should then use the filter bank of 23003-2. The alternative it gives, delaying the core by 96 samples (48 at twice the rate) before SBR, keeps the old bank and is not what the references hold.
-- **Not derived:** that delay is 96 samples at the output rate in both modes, while the two banks' delays differ by 192 at twice the core's rate and by 96 at the core's rate. It does not matter for the decoder, which uses the new bank.
+- **Which bank:** 14496-3 4.6.20.4 sets useLDQMFTimeAlignment when an ELD stream has low-delay MPEG Surround: SBR should then use the filter bank of 23003-2 (7.14.2). The alternative it gives, delaying the core by 96 samples (48 at twice the rate) before SBR, keeps the old bank and is not what the references hold.
+- **Where the 96 come from:** the new bank delays by 160 samples in the analysis and 96 in the synthesis (5.4.3.1). Where SBR and the upmix meet in the subband domain, only the synthesis adds delay (5.4.3.3, Figure 12), and 96 is the figure of 14496-3 too.
 - **Unchanged:** the grid, the envelopes, the noise floors, the generator's offset of two slots.
 - **To check in the pull request:** libxaac treats the sinusoids' sign and the generator's covariance length differently in this mode. The streams `ldqmf_1` and `ldqmf_2` hold exactly these cases.
 - **A stream without the upmix keeps today's bank and output,** so no existing decode golden changes.
@@ -195,6 +252,7 @@ The upmix adds no samples: each unit still declares 512, 480, 1,024 or 960, so `
 | No SBR, 64 bands | 0 | 256 |
 | No SBR, 32 bands | 0 | 128 |
 
+- **In the standard:** 160 and 96 samples, 256 together, for 64 bands (5.4.3.1, Figures 8 and 9). The figure of 256.5 for SBR at twice the core's rate is a measurement of ours.
 - **Measured three ways:** on the filter bank alone; on four encoder files with SBR at twice the core's rate, decoded by libxaac with and without the upmix (192 samples apart); and on such files FDK AAC states an output delay of 64 without and 256 with it. The other rows rest on the filter bank alone.
 - **The decorrelator adds none** to the direct signal.
 - **"SBR Delay"** states the new figure for a stream with SBR. A stream without SBR gets **"MPEG Surround Delay"** under "MPEG Surround".
@@ -230,8 +288,9 @@ State across units: the previous parameters, the last matrices, the smoothing, t
 
 | Case | Why |
 | --- | --- |
-| Trees 0 to 6 (5.1 from one or two channels) | other matrices and up to five decorrelators; the plan item is 2-1-2 |
+| Trees 0 to 6 (more than two output channels) | other matrices and up to five decorrelators; the plan item is 2-1-2 |
 | Arbitrary downmix gains, residuals, bsQuantMode 1 and 2 | no 2-1-2 stream has them |
+| A frame with ldsacTimeAlign other than 0 | no stream at hand has one, and applying it means shifting the parameters against the core |
 | 128 bands, or slots that do not fit | see [Slots and bands](#slots-and-bands) |
 | Over ER AAC LD, or as object type 44 | [decision 5](#decisions) |
 
@@ -283,6 +342,7 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 ### The comparisons
 
 - **References:** the 16 streams within the float bound of [lossy-decoders.md](lossy-decoders.md); `ldqmf_2` by the level of its tones.
+- **Not libxaac for temporal shaping:** its subbands are not the standard's ([above](#temporal-shaping)).
 - **libxaac's test decoder** on the encoder-written and derived files, in `crosscheck_aac_pcm.py`.
 - **FDK AAC** as a black box on the same files, through `fdk_pcm.c`.
 - **FFmpeg** cannot serve: 6.1.1 refuses ELD with low-delay SBR.
@@ -300,8 +360,9 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 
 ## Decisions
 
-1. **ISO/IEC 23003-2:2018.** (a) Obtain it before pull request 2 merges, and check the code and the prototype table against it. (b) Build from libxaac alone and cite it. **Recommendation: (a), without waiting to start:** the references already show that libxaac's process is right for everything the 16 streams use. The specification is needed for what they do not use (smoothing, shaping, split payloads) and for citations.
-2. **Smoothing and temporal shaping,** which no 2-1-2 stream or encoder uses. (a) Decode them, marked unverified, once a derived file decodes alike in libxaac and FDK AAC. (b) Refuse them. **Recommendation: (a),** and (b) for any of them where the two disagree. libxaac measures the energies for subband temporal processing from the eighth subband up, an offset that fits the hybrid bank, so it may be wrong here.
+1. **ISO/IEC 23003-2:2018.** (a) Obtain it before pull request 2 merges, and check the code and the prototype table against it. (b) Build from libxaac alone and cite it. **Recommendation: (a), without waiting to start. Done on 2026-12-23:** the design is checked against it ([What the standard changed](#what-the-standard-changed)).
+2. **Smoothing and temporal shaping,** which no 2-1-2 stream or encoder uses. (a) Decode them, marked unverified, once a derived file decodes alike in libxaac and FDK AAC. (b) Refuse them. **Recommendation: (a),** and (b) for any of them where the two disagree.
+   - **Proposed change, now that the standard is at hand (for the lead):** libxaac contradicts it on subband temporal processing, so agreement of the two decoders is the wrong test. Smoothing and subband temporal processing follow the standard and are compared with FDK AAC. Guided envelope shaping is decoded only if FDK AAC on a derived file shows which band numbers apply, and refused otherwise.
 3. **The span after a gap.** (a) Through the unit after the first independent frame, and at least 8 units. (b) A fixed 4 frames, as USAC. **Recommendation: (a):** with a frame every 20 units (0.43 s at 48 kHz), a fixed span would measure wrong stereo.
 4. **The per-byte allowance.** (a) Keep 32,768 until a file needs more. (b) Raise it for AAC to 65,536 now. **Recommendation: (a),** measured in pull request 2; the lowest bit rates are at the limit.
 5. **ER AAC LD with low-delay MPEG Surround.** (a) Leave it out and name it in the report. (b) Add it as pull request 3. **Recommendation: (a),** to be brought back by a real file. It needs the other place of the configuration, and 14 public streams with references would check it.
@@ -309,15 +370,17 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 
 ## What cannot be verified
 
-- Every field and process against 23003-2, until decision 1.
-- Smoothing, both shapings and split payloads in 2-1-2, against a reference.
+- Smoothing, both shapings, the header (ancType 1) and split payloads in 2-1-2, against a reference: no 2-1-2 stream at hand has them.
+- Which band numbers guided envelope shaping uses without the hybrid bank: the standard does not say.
+- Whether any stream takes the two paths of the frame's syntax on which libxaac and the standard differ, until the parser counts them.
+- Why the sinusoids of `ldqmf_2` have another phase in libxaac and FDK AAC than in the reference.
 - The start of a stream against FDK AAC, which differs from ISO's reference in the first units.
 - What the pack file's edit list (515 samples) counts, since the source audio is not at hand.
 - Whether real files use anything but what the two encoders write.
 
 ## Sources read
 
-- **Specifications:** 14496-3:2019 (4.5.2.9.3, 4.5.2.13, 4.6.20.3 to 4.6.20.5, Tables 4.59, 4.66, 4.127, 4.199 to 4.201); 14496-26:2024 (7.26, Tables 102 to 106); 23003-1:2007 (clause 6 by its headings, 7.2.4, Table 108) and the tables of contents of its amendments and corrigenda.
+- **Specifications:** 14496-3:2019 (4.5.2.9.3, 4.5.2.13, 4.6.20.3 to 4.6.20.5, Tables 4.59, 4.66, 4.127, 4.199 to 4.201); 14496-26:2024 (7.26, Tables 102 to 106); 23003-2:2018 (5.4.3, 7.14.2, 8.2, Tables A.21 to A.23, Annex B); 23003-1:2007 (the syntax tables Table B.8 of 23003-2 names, 6.3.3, 6.5 to 6.8, 7.2.4, Table 108), its corrigendum 1 (6.7, Table 95), and the tables of contents of its amendments and other corrigenda. Both parts of 23003 are scans, read on the page images.
 - **libxaac** at `2fbadd57`: the decoder's low-delay MPEG Surround, low-delay SBR and filter bank files, and the encoder's MPEG Surround files.
 - **Run as black boxes:** libxaac's encoder and test decoder at that commit, FDK AAC 2.0.2's decoder, FFmpeg 6.1.1.
 - **Not read:** the source of FDK AAC and FFmpeg, and ISO's reference software and conformance tools.
