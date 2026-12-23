@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 35
     env:
       # a push decodes the newest set; the first run (51319813073) had none and encoded every signal
-      PROBES: ${{ github.event_name == 'push' && 'r4' || inputs.set }}
+      PROBES: ${{ github.event_name == 'push' && 'r5' || inputs.set }}
     steps:
       - uses: actions/checkout@v5
 
@@ -48,7 +48,7 @@ jobs:
         timeout-minutes: 25
         run: |
           python -m pip install --quiet numpy==2.3.5
-          python scripts/fixtures/windows/wma_pro_32k_signals.py signals ${PROBES:+mbands vvoice vdrums vfade vtwo}
+          python scripts/fixtures/windows/wma_pro_32k_signals.py signals ${PROBES:+mbands vvoice2 vdrums2 vmusic2 vmix2}
           mkdir -p out/pcm
           ./tool-bin/wma-encoder-matrix.exe --codec pro --plan wma32k --signals signals --out out | tail -20
           files=out/wma

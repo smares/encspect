@@ -74,7 +74,8 @@ def ramp(low, high, blocks, hold=2):
     return np.repeat(np.linspace(low, high, (blocks + hold - 1) // hold), hold)[:blocks, None]
 
 
-def music(rng, seconds):
+def music(rng, seconds, tail=None):
+    """tail: seconds after which a tone is cut, None for never."""
     n = int(seconds * RATE)
     t = np.arange(n) / RATE
     out = np.zeros(n)
@@ -84,9 +85,9 @@ def music(rng, seconds):
             f = float(np.exp(rng.uniform(np.log(110), np.log(1800))))
             decay, bright = rng.uniform(1, 12), rng.uniform(0.3, 1.6)
             s = int(at * RATE)
-            u = t[:n - s]
+            u = t[:n - s if tail is None else min(n - s, int(tail * RATE))]
             for h in range(1, int(15500 / f)):
-                out[s:] += h ** -bright * np.exp(-decay * u * (1 + h / 30)) * np.sin(2 * np.pi * f * h * u + rng.uniform(0, 6.28)) * 0.2
+                out[s:s + len(u)] += h ** -bright * np.exp(-decay * u * (1 + h / 30)) * np.sin(2 * np.pi * f * h * u + rng.uniform(0, 6.28)) * 0.2
         at += float(rng.uniform(0.15, 0.7))
     return out
 
@@ -142,6 +143,16 @@ def signals():
     yield "vfade", (both + 0.6 * a) * fade, (both + 0.6 * b) * fade
     x = overlap(carrier(rng(36), blocks(25)))
     yield "vtwo", music(rng(35), 30)[:len(x)], x * 0.05
+    # a second test, after the first one had shown five codes nobody had written before
+    yield ("vvoice2", *voice(rng(40), 70))
+    yield ("vdrums2", *drums(rng(41), 70))
+    a, b = music(rng(42), 70, 4), music(rng(43), 70, 4)
+    yield "vmusic2", a + 0.4 * b, 0.4 * a + b
+    left, right = voice(rng(44), 70)
+    beat = drums(rng(45), 70)
+    n = min(len(left), len(a))
+    scale = [np.abs(x).max() for x in (left, beat[0], a)]
+    yield "vmix2", left[:n] / scale[0] + beat[0][:n] / scale[1] + 0.6 * a[:n] / scale[2], right[:n] / scale[0] + beat[1][:n] / scale[1] + 0.6 * b[:n] / scale[2]
 
 
 def voice(rng, seconds):

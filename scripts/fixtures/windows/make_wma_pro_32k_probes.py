@@ -9,7 +9,8 @@ code means. Set r2: codes of the levels, codes of the stereo parameters, start l
 the encoder's files left open, band counts of the coding-domain extension, stereo parameters at other tiles, the second signal over
 changes of the tile size, the fields nobody sets, every bit of the superframe header. Set r4: the codes still open, each in a packet
 of its own, stereo parameters at every tile, every split of the tiles, the field of the superframe header the encoder varies, and
-random frames of all parts.
+random frames of all parts. Set r5: every short code of the superframe header's start line, the noise levels still open, and a run of
+24 cells at a group's end.
 """
 
 import json
@@ -471,8 +472,46 @@ def set_r4(mk, out):
         mk.write(out, f"random-{i}", frames, alone=True)
 
 
+def set_r5(mk, out):
+    r = random.Random(35)
+    level = lambda v: ub(v, 5)
+    whole, same = [2048], parameters([0] * STEREO_BANDS, [0] * STEREO_BANDS, [0] * STEREO_BANDS)
+    middle = "1" + "0" * 4 + "11" + same + "000"
+    vectors = lambda: "0" + "".join("1" + bits(r, 7) for _ in range(6))
+    flat = "1" + ub(70, 7)
+    sparse = lambda z, i: [r.choice((-1, 0, 0, 1)) for _ in range(z * 5 // 16)] + [1]
+    plain = lambda: (middle + "0" + "000" + "1" + level(20) + "0" * 7 + "01" * 5 + "00" * 42 + vectors(), {})
+
+    def write(name, items):
+        """Each item in a packet of its own and followed by a plain frame."""
+        for i in range(0, len(items), 50):
+            frames = []
+            for text, options in [plain()] + [f for item in items[i:i + 50] for f in (item, plain())]:
+                c = options.get("lines", lambda z, _: signs(r, z // 2 - 1))(2048, 0)
+                frames.append(mk.frame([mk.tile(2048, [c, []], options.get("header", HEADER) + text, step=20, transform="all", sent=[1, 0])], first=not frames))
+            mk.write(out, f"{name}-{i // 50}", frames, alone=True)
+
+    fields = ["0100", "01100", "01101", "011101", "011111", "100100", "10011100", *FIELDS]
+    fields += [a + ub(v, n) if n else a for a, longest in (("00", 7), ("11", 7), ("1011", 4)) for n in range(a != "1011", longest + 1) for v in range(1 << n)]
+    write("start", [(plain()[0], {"header": HEADER[:75] + f + "10100000"}) for f in fields])
+    zero = TABLES["coding difference"]["0"]
+    write("noise-level", [(middle + "1" + "0" + "100" + ub(22, 5) + flat + zero * 11 + ("1" + ub(5, 6)) * 11 + "01" + ub(20, 6) + ub(9, 6) + a + ub(v, 5), {"lines": sparse})
+                          for a in ("1100110", "1101010", "1101001") for v in range(32)])
+    run, inter = TABLES["between"]["24,1"], TABLES["inter"]
+    items = []
+    for tiles in (4, 5):
+        for before in range(4) if tiles == 4 else range(8):
+            for sign in range(8):
+                # the last tiles are predicted from the tile before, three of their values not 0
+                kinds = "11" * tiles + "0" * (7 - tiles)
+                cells = 6 * (7 - tiles)
+                text = inter["0,2"] * 3 + inter["0,0"] * (cells - 3) + TABLES["between"]["0,1"] * before + run
+                items.append((middle + "0" + "000" + "1" + level(20) + kinds + "01" * 5 + text + ub(sign, 3) + ub(0, before) + vectors(), {}))
+    write("longest-run", items)
+
+
 FIELDS = ("1010", "1000", "100101", "100110", "10011110", "10011111", "0101", "011100")
-SETS = {"r2": set_r2, "r3": set_r3, "r4": set_r4}
+SETS = {"r2": set_r2, "r3": set_r3, "r4": set_r4, "r5": set_r5}
 
 
 def main():
