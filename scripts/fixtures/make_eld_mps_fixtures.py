@@ -6,7 +6,7 @@
 
 The first form runs libxaac's encoder, built from the commit libxaac_tool.py pins (cmake target xaacenc), with -aot:39 -mps:1 on a synthetic stereo signal (FFmpeg) and wraps its access units in the
 minimal MP4 of make_usac_fixtures.py. --derive writes the files derived from the committed xaac-eld-v2-48-512.m4a: other decorrelator configurations, a reserved frequency resolution, another tree
-configuration, a frame length that does not fit, no configuration, a split frame's segment, a header that differs, and two damaged ones. The manifests are written by make_external_aac_fixtures.py --manifests-only.
+configuration, a frame length that does not fit, no configuration, a split frame's segment, a header that differs, units with two extension payloads or an empty one, and two damaged ones. The manifests are written by make_external_aac_fixtures.py --manifests-only.
 """
 
 import argparse
@@ -110,6 +110,31 @@ def with_header(unit, config):
     return bytes_of(bits[:at] + "01" + "11" + "0" + format(4, "07b") + header + bits[at + 4:])
 
 
+# extension_payload(cnt) of dynamic_range_info (type 11) with no optional field and one band, whose control value is 0: two bytes (ISO/IEC 14496-3 Tables 4.57 and 4.58).
+DYNAMIC_RANGE = "1011" + "0000" + "0" * 8
+FILL_DATA = "0001" + "0000" + "10100101" * 2
+
+
+def payloads(units):
+    """Units with two extension payloads that do not start on a byte of the unit: dynamic range and fill data in one, the MPEG Surround data wrapped in EXT_DATA_LENGTH and fill data in
+    the next, and an MPEG Surround payload with no data, with IsStart and IsStop 1 in one and 0 in the last."""
+    out = list(units)
+    # The pattern of ld_payload_at occurs once in these four units, none of whose payloads starts on a byte.
+    for n, i in enumerate((9, 20, 41, 43)):
+        bits, at = bits_of(units[i]), ld_payload_at(units[i]) - 4
+        assert at % 8 != 0
+        head, count = bits[:at], (len(bits) - at) // 8
+        if n == 0:
+            tail = DYNAMIC_RANGE + FILL_DATA
+        elif n == 1:
+            length = format(count, "04b") if count < 15 else "1111" + format(count - 15, "08b")
+            tail = "0011" + length + bits[at:at + 8 * count] + FILL_DATA
+        else:
+            tail = "1001" + "00" + ("11" if n == 2 else "00")
+        out[i] = bytes_of(head + tail)
+    return out
+
+
 def derive(out):
     config, units = usac.read_units(out / f"{BASE}.m4a")
     cut = list(units)
@@ -121,6 +146,7 @@ def derive(out):
         "xaac-eld-v2-split-frame": (config, split),
         "xaac-eld-v2-header-differs": (config, headed),
         "xaac-eld-v2-frame-length": (patched(config, FRAME_LENGTH, 14), units),
+        "xaac-eld-v2-payloads": (config, payloads(units)),
         "xaac-eld-v2-decorr-1": (patched(config, DECORRELATION_CONFIGURATION, 1), units),
         "xaac-eld-v2-decorr-2": (patched(config, DECORRELATION_CONFIGURATION, 2), units),
         "xaac-eld-v2-reserved-resolution": (patched(config, FREQUENCY_RESOLUTION, 0), units),

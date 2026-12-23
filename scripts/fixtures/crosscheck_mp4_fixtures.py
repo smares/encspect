@@ -654,6 +654,7 @@ MEDIAINFO_READS_OTHERWISE = {
     "mp4/eld-sbr-stereo": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-truncated": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-unfilled-bands": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/xaac-eld-v2-payloads": {"sample rate": LD_SBR_DUAL_RATE},
     "aac/apple-aacg-m4a-dual-b32-st44": {"sample rate": LD_SBR_DUAL_RATE},
     "aac/xaac-eld-v2-32-480": {"sample rate": LD_SBR_DUAL_RATE},
     "aac/xaac-eld-v2-44-512": {"sample rate": LD_SBR_DUAL_RATE},

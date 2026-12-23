@@ -554,7 +554,8 @@ internal sealed partial class BlockReader
         if (_tally is not null && type < 16)
         {
             _tally.Extensions[type]++;
-            _tally.ExtensionBytes[type] += Math.Min(used, count);
+            // The payload that EXT_DATA_LENGTH wraps counts under its own type, so the wrapper counts its header only.
+            _tally.ExtensionBytes[type] += type == 3 && _setup.IsEld && !isNested ? Math.Min(used, count) - _wrappedBytes : Math.Min(used, count);
         }
 
         if (parent is not null)
@@ -565,9 +566,12 @@ internal sealed partial class BlockReader
         return used;
     }
 
+    private int _wrappedBytes;
+
     // EXT_DATA_LENGTH (ISO/IEC 14496-3 4.4.2.7): a length, then an extension payload of that many bytes, as ELD streams with low-delay MPEG Surround wrap it.
     private int DataLength(ref AacBits bits, Node? n, int count, int start)
     {
+        _wrappedBytes = 0;
         int length = (int)bits.Read(4);
         int header = 1;
         if (length == 15)
@@ -588,17 +592,12 @@ internal sealed partial class BlockReader
             throw new BlockOverrun();
         }
 
+        _wrappedBytes = length;
+
         if (length > 0)
         {
-            ExtensionPayload(ref bits, n, length, out int inner, isNested: true);
+            ExtensionPayload(ref bits, n, length, out _, isNested: true);
             bits.MoveTo(start + ((header + length) * 8));
-
-            // What follows wrapped MPEG Surround data is stuffing that is no payload: ISO's ELD v2 conformance streams have some such units, and libxaac reads nothing after that data.
-            if (inner == 9 && count > header + length)
-            {
-                Payload(ref bits, n, (count - header - length) * 8, "Other Bits", Explain.OtherBits, inBytes: false);
-                return count;
-            }
         }
 
         return header + length;
