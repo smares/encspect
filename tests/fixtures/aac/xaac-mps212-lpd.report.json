@@ -1257,6 +1257,14 @@
                                                                       "bitLength": 4
                                                                     },
                                                                     {
+                                                                      "name": "Stream ID",
+                                                                      "value": 0,
+                                                                      "offset": 501,
+                                                                      "length": 3,
+                                                                      "bitOffset": 5,
+                                                                      "bitLength": 16
+                                                                    },
+                                                                    {
                                                                       "name": "Extension Type",
                                                                       "value": "2 (loudness info)",
                                                                       "offset": 503,
@@ -2926,6 +2934,12 @@
                                   ]
                                 }
                               ]
+                            },
+                            {
+                              "name": "Stream ID",
+                              "value": 0,
+                              "offset": 895,
+                              "length": 37441
                             }
                           ]
                         },

@@ -2027,6 +2027,14 @@
                                                                       "bitLength": 4
                                                                     },
                                                                     {
+                                                                      "name": "Stream ID",
+                                                                      "value": 0,
+                                                                      "offset": 540,
+                                                                      "length": 3,
+                                                                      "bitOffset": 7,
+                                                                      "bitLength": 16
+                                                                    },
+                                                                    {
                                                                       "name": "Extension Type",
                                                                       "value": "2 (loudness info)",
                                                                       "offset": 542,
@@ -3662,6 +3670,12 @@
                               "name": "Units With DRC Gain",
                               "value": 92,
                               "unit": "access units",
+                              "offset": 1028,
+                              "length": 16546
+                            },
+                            {
+                              "name": "Stream ID",
+                              "value": 0,
                               "offset": 1028,
                               "length": 16546
                             }

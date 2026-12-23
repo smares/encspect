@@ -257,6 +257,10 @@ internal static partial class CodingStatistics
 
         _ = setup;
         usac = usac with { DrcGain = setup.Usac is { } usacSetup ? AddDrc(statistics, usacSetup, tally, cover, stated) : null };
+        if (setup.Usac?.Layout.StreamId is { } streamId)
+        {
+            statistics.Add(cover("Stream ID", NodeValue.Integer(streamId), Explain.StatStreamId, Topics.Usac));
+        }
         return new CodingNodes(windows, sizes, stereo, bandwidth)
         {
             Stated = stated,
