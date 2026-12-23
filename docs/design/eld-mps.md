@@ -1,6 +1,6 @@
 # ELD v2: low-delay MPEG Surround 2-1-2
 
-Status: decided by the lead on 2026-12-23, every recommendation as written ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). Checked clause by clause against ISO/IEC 23003-2:2018 on the same day; what that changed is in [What the standard changed](#what-the-standard-changed). Written at `main` 8416de6a4 and libxaac `2fbadd57`.
+Status: decided by the lead on 2026-12-23, every recommendation as written but decision 2, which was changed the same day ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). Checked clause by clause against ISO/IEC 23003-2:2018 on the same day; what that changed is in [What the standard changed](#what-the-standard-changed). Written at `main` 8416de6a4 and libxaac `2fbadd57`.
 
 An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parameters are named and skipped.
 
@@ -209,7 +209,7 @@ It is the USAC structure, a delay and an all-pass filter per band, with other fi
   - the energies are measured over subbands 6 to 24, with the weights of the corrected Table 95;
   - the weights also apply to the output below subband 9, the plain scale factor from there up.
 - **libxaac is no reference for it:** it leaves the lowest 12 bands unscaled and measures from 13 to 31, the numbers of the hybrid bands. The first version of this design suspected that offset.
-- **Guided envelope shaping** (23003-1 6.8) counts in hybrid bands: Table 96 (bands 12 to 42) and the gain from band 8 up. 23003-2 does not say how to count without the hybrid bank. Read as they stand, the numbers mean higher frequencies than in the regular form, whose bands are filter bank subbands 5 to 35 for Table 96 and 2 and up for the gain. libxaac takes Table 96 as it stands and starts the gain at 6. **Open:** FDK AAC as a black box on a derived file may show which reading is in use.
+- **Guided envelope shaping** (23003-1 6.8) counts in hybrid bands: Table 96 (bands 12 to 42) and the gain from band 8 up. 23003-2 does not say how to count without the hybrid bank. Read as they stand, the numbers mean higher frequencies than in the regular form, whose bands are filter bank subbands 5 to 35 for Table 96 and 2 and up for the gain. libxaac takes Table 96 as it stands and starts the gain at 6. **Open:** FDK AAC as a black box on a derived file may show which reading is in use; if not, the tool is refused ([decision 2](#decisions)).
 
 ### The filter bank
 
@@ -282,13 +282,14 @@ State across units: the previous parameters, the last matrices, the smoothing, t
 
 ## Scope
 
-**Decoded:** tree 7 over a mono ELD core at epConfig 0, with the bands and slots above, all seven band counts, all three decorrelator configurations, one or two parameter sets, smoothing and both kinds of temporal shaping.
+**Decoded:** tree 7 over a mono ELD core at epConfig 0, with the bands and slots above, all seven band counts, all three decorrelator configurations, one or two parameter sets, smoothing and subband temporal processing; guided envelope shaping only under [decision 2](#decisions).
 
 **Not decoded:**
 
 | Case | Why |
 | --- | --- |
 | Trees 0 to 6 (more than two output channels) | other matrices and up to five decorrelators; the plan item is 2-1-2 |
+| Guided envelope shaping (bsTempShapeConfig 2), unless FDK AAC shows its band numbers | the standard leaves them open ([decision 2](#decisions)) |
 | Arbitrary downmix gains, residuals, bsQuantMode 1 and 2 | no 2-1-2 stream has them |
 | A frame with ldsacTimeAlign other than 0 | no stream at hand has one, and applying it means shifting the parameters against the core |
 | 128 bands, or slots that do not fit | see [Slots and bands](#slots-and-bands) |
@@ -361,8 +362,10 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 ## Decisions
 
 1. **ISO/IEC 23003-2:2018.** (a) Obtain it before pull request 2 merges, and check the code and the prototype table against it. (b) Build from libxaac alone and cite it. **Recommendation: (a), without waiting to start. Done on 2026-12-23:** the design is checked against it ([What the standard changed](#what-the-standard-changed)).
-2. **Smoothing and temporal shaping,** which no 2-1-2 stream or encoder uses. (a) Decode them, marked unverified, once a derived file decodes alike in libxaac and FDK AAC. (b) Refuse them. **Recommendation: (a),** and (b) for any of them where the two disagree.
-   - **Proposed change, now that the standard is at hand (for the lead):** libxaac contradicts it on subband temporal processing, so agreement of the two decoders is the wrong test. Smoothing and subband temporal processing follow the standard and are compared with FDK AAC. Guided envelope shaping is decoded only if FDK AAC on a derived file shows which band numbers apply, and refused otherwise.
+2. **Smoothing and temporal shaping,** which no 2-1-2 stream or encoder uses. **Decided by the lead on 2026-12-23, after the check against the standard:**
+   - Smoothing and subband temporal processing are decoded as the standard says, marked unverified, and compared with FDK AAC as a black box on derived files.
+   - Guided envelope shaping is decoded only if FDK AAC on a derived file shows which band numbers apply. Otherwise it is refused with a finding.
+   - This replaces the first decision, to decode what libxaac and FDK AAC decode alike: libxaac contradicts the standard on subband temporal processing.
 3. **The span after a gap.** (a) Through the unit after the first independent frame, and at least 8 units. (b) A fixed 4 frames, as USAC. **Recommendation: (a):** with a frame every 20 units (0.43 s at 48 kHz), a fixed span would measure wrong stereo.
 4. **The per-byte allowance.** (a) Keep 32,768 until a file needs more. (b) Raise it for AAC to 65,536 now. **Recommendation: (a),** measured in pull request 2; the lowest bit rates are at the limit.
 5. **ER AAC LD with low-delay MPEG Surround.** (a) Leave it out and name it in the report. (b) Add it as pull request 3. **Recommendation: (a),** to be brought back by a real file. It needs the other place of the configuration, and 14 public streams with references would check it.
