@@ -1,0 +1,41 @@
+{
+  "verification": {
+    "decoding": "Decoded",
+    "decodedSamples": 16384,
+    "isVerified": false,
+    "checksums": [
+      {
+        "name": "frame header CRC-8",
+        "stored": 4,
+        "checked": 4,
+        "failed": 0
+      },
+      {
+        "name": "frame CRC-16",
+        "stored": 4,
+        "checked": 4,
+        "failed": 0
+      },
+      {
+        "name": "STREAMINFO MD5",
+        "stored": 1,
+        "checked": 1,
+        "failed": 1
+      }
+    ]
+  },
+  "findings": [
+    {
+      "code": "flac.md5-mismatch",
+      "severity": "Warning",
+      "count": 1,
+      "message": "The MD5 of the decoded audio is 54b97ab914b474a20ca724fc8390a8d7, but STREAMINFO stores 54b3e7339ea6ae34ed1a74b738e14438: the audio differs from what the encoder read."
+    },
+    {
+      "code": "flac.sample-out-of-range",
+      "severity": "Warning",
+      "count": 11443,
+      "message": "11443 decoded samples outside the 16 bits per sample that STREAMINFO states; the first is at sample position 681 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
+    }
+  ]
+}

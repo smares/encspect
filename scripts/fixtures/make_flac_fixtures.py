@@ -181,6 +181,40 @@ def damage():
          join(*[reheader(f, variable=True, number=i * 4096) for i, f in enumerate(frames)]), flac_test=None)
 
 
+# Variable block sizes as written before July 2007 (headers that say fixed, numbers that count samples; external-flake-vbr1), damaged where the stream's first two
+# frames would settle what the numbers count, and a fixed stream that looks like one for one pair of frames.
+def old_variable():
+    base = external("flake-vbr1")
+    head, frames, tail = pieces(base)
+    assert not tail
+    old = "Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1)"
+    invalid = [{"code": "flac.streaminfo-invalid"}]
+    lengths = [m.header(f, 0)[0]["length"] for f in frames]
+
+    def join(*parts):
+        return head + b"".join(parts)
+
+    def damaged(i):
+        return flip(frames[i], 8 + 4)
+
+    for name, what, data in (
+            ("first-removed", "without the first frame", join(*frames[1:])),
+            ("second-removed", "without the second frame", join(frames[0], *frames[2:])),
+            ("first-repeated", "with the first frame twice", join(frames[0], *frames)),
+            ("second-repeated", "with the second frame twice", join(*frames[:2], *frames[1:])),
+            ("first-damaged", "with one bit of the first frame's sync code flipped", join(damaged(0), *frames[1:])),
+            ("second-damaged", "with one bit of the second frame's sync code flipped", join(frames[0], damaged(1), *frames[2:]))):
+        case(f"old-variable-{name}", f"{old} {what}: the numbers are still read as sample numbers.", data, extra=invalid, flac_test=False, ffmpeg=False, golden_hides=["frames"])
+    far = [reheader(f, number=(1 << 31) + m.header(f, 0)[0]["number"]) for f in frames]
+    case("old-variable-past-2-31", f"{old} with 2^31 added to every sample number, so that each takes seven bytes.", join(*far), extra=invalid, ffmpeg=False, golden_hides=["frames"])
+
+    # Fixed block sizes, STREAMINFO's two sizes unequal, and as many frames lost as a block has samples, less one: the numbers 0 and 32 step by the block size.
+    body = m.streaminfo_body(16, 32, 0, 0, 44100, 1, 16, 40 * 32, bytes(16))
+    kept = [writer_frame(n, 32, 44100, 16, 0, [[n] * 32], [{"kind": "constant"}]) for n in [0, *range(32, 40)]]
+    case("fixed-unequal-sizes-gap", "Fixed block sizes of 32 samples with a STREAMINFO smallest size of 16, and frames 1 to 31 missing without a trace: the one step of 32 from frame 0 to frame 32 does not make the numbers sample numbers.",
+         b"fLaC" + bytes([0x80, 0, 0, 34]) + body + b"".join(kept), flac_test=False)
+
+
 def stereo_pair(kind, left, right):
     if kind == "left-side":
         return 8, left, [a - b for a, b in zip(left, right)]
@@ -561,6 +595,7 @@ def metadata():
 
 def build():
     damage()
+    old_variable()
     corners()
     faults()
     out_of_range()

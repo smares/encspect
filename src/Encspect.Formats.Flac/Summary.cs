@@ -14,6 +14,10 @@ internal static partial class Summary
     [GeneratedRegex(@"^reference libFLAC\b", RegexOptions.CultureInvariant)]
     private static partial Regex LibFlacWords();
 
+    // The vendor strings the other encoders of Encspect's fixtures write (docs/formats/flac.md, "Other encoders"): the name before the version, or alone.
+    [GeneratedRegex(@"^(flaco |FlacGPU |CUETools )(\d+\.\d+\.\d+)$|^(Flake)(\d+\.\d+)$|^(FLACCL)$", RegexOptions.CultureInvariant)]
+    private static partial Regex OtherVendor();
+
     // ffmpeg's ENCODER comment when its native encoder writes the audio: "Lavc61.19.101 flac".
     [GeneratedRegex(@"^Lavc(\d\S*)? flac$", RegexOptions.CultureInvariant)]
     private static partial Regex FfmpegEncoder();
@@ -44,6 +48,7 @@ internal static partial class Summary
     // Ends the analysis of a stream: the checks, the nodes and the stream info. start and end are the stream node's extent.
     public static void Finish(State s, long start, long end)
     {
+        s.FinishNumbering();
         Node stream = s.Stream;
         Checks(s);
         Node Cover(string name, NodeValue? value, string description, string? topic = null) =>
@@ -170,6 +175,14 @@ internal static partial class Summary
             name = $"libFLAC {release.Groups[1].Value} ({release.Groups[2].Value})";
             confidence = Confidence.High;
             evidence.Add(Evidence(vendor.Source, $"Vorbis comment vendor string \"{vendor.Text}\", the form libFLAC writes"));
+        }
+        else if (vendor is not null && OtherVendor().Match(vendor.Text) is { Success: true } other)
+        {
+            string software = string.Concat(other.Groups[1].Value, other.Groups[3].Value, other.Groups[5].Value).Trim();
+            string number = string.Concat(other.Groups[2].Value, other.Groups[4].Value);
+            name = number.Length == 0 ? software : $"{software} {number}";
+            confidence = Confidence.High;
+            evidence.Add(Evidence(vendor.Source, $"Vorbis comment vendor string \"{vendor.Text}\", the form {software} writes"));
         }
         else if (vendor is not null && LibFlacWords().IsMatch(vendor.Text))
         {
