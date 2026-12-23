@@ -11,4 +11,4 @@ references: RFC 9639 (FLAC), section 9.2
 
 **Escape.** A partition whose parameter field is all ones is not Rice coded: a 5-bit width follows, and each sample is stored with that many bits. A width of 0 means all zeros.
 
-**What you see.** The coding method, the partition order and each partition's parameter or escape in the first frames, and the range of parameters. A code whose value does not fit 32 bits is a finding.
+**What you see.** The coding method, the partition order and each partition's parameter or escape in the first frames, and the range of parameters. "Escaped Partitions" counts the escapes and graphs each frame's share of them. A code whose value does not fit 32 bits is a finding.

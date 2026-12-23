@@ -310,43 +310,7 @@ internal sealed class SilkChannel
     }
 
     // silk_decode_pitch.
-    private void DecodePitch()
-    {
-        ReadOnlySpan<sbyte> table;
-        int cbkSize;
-        if (FsKHz == 8)
-        {
-            if (NbSubfr == 4)
-            {
-                table = SilkTables.CbLagsStage2;
-                cbkSize = 11;
-            }
-            else
-            {
-                table = SilkTables.CbLagsStage2TenMs;
-                cbkSize = 3;
-            }
-        }
-        else if (NbSubfr == 4)
-        {
-            table = SilkTables.CbLagsStage3;
-            cbkSize = 34;
-        }
-        else
-        {
-            table = SilkTables.CbLagsStage3TenMs;
-            cbkSize = 12;
-        }
-
-        int minLag = 2 * FsKHz;
-        int maxLag = 18 * FsKHz;
-        int lag = minLag + Indices.LagIndex;
-        for (int k = 0; k < NbSubfr; k++)
-        {
-            _pitchL[k] = lag + table[(k * cbkSize) + Indices.ContourIndex];
-            _pitchL[k] = Limit(_pitchL[k], minLag, maxLag);
-        }
-    }
+    private void DecodePitch() => SilkSyntax.PitchLagsOf(_pitchL, FsKHz, NbSubfr, Indices.LagIndex, Indices.ContourIndex);
 
     // silk_NLSF_decode (NLSF_decode.c) with silk_NLSF_residual_dequant and silk_NLSF_stabilize.
     private void NlsfDecode(Span<short> nlsfQ15)

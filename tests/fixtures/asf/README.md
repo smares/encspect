@@ -6,15 +6,15 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 258.
-- With a manifest: 258, of which without a description: 0.
+- Fixtures: 263.
+- With a manifest: 263, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (88)
+## Written by an encoder (93)
 
 - [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
@@ -109,6 +109,9 @@ Back to the [index of the folders](../README.md).
 - [`external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma`](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.wma): ASF (WMA); encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of external-windows-wma92-cbr-stereo-22k-32.wma, without the bit-exact flags: ffmpeg's ASF muxer copies the attributes of the file, WMFSDKVersion or MediaFoundationVersion among them, and adds its own WM/EncodingSettings after them.
   - Alongside: [manifest](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.expected.json), [report](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.report.json), [decode golden](external-remux-ffmpeg-wma92-cbr-stereo-22k-32.decode.json).
+- [`external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma`](external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, "256 kbps, 44 kHz, 5.1 channel 16 bit CBR", from the clicks signal.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-5.1-44k-256-clicks.expected.json), [report](external-windows-wma10pro-cbr-5.1-44k-256-clicks.report.json), [decode golden](external-windows-wma10pro-cbr-5.1-44k-256-clicks.decode.json), [provenance](external-windows-wma10pro-cbr-5.1-44k-256-clicks.provenance.json).
 - [`external-windows-wma10pro-cbr-5.1-48k-384.wma`](external-windows-wma10pro-cbr-5.1-48k-384.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
   - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA9, Media Foundation), CBR, "Media Foundation WMA9 at 384000 bps". The file is 5.1 at 384 kbit/s, as its header states; the request was 6 channels at 384 kbit/s.
   - Alongside: [manifest](external-windows-wma10pro-cbr-5.1-48k-384.expected.json), [report](external-windows-wma10pro-cbr-5.1-48k-384.report.json), [decode golden](external-windows-wma10pro-cbr-5.1-48k-384.decode.json), [provenance](external-windows-wma10pro-cbr-5.1-48k-384.provenance.json).
@@ -178,6 +181,12 @@ Back to the [index of the folders](../README.md).
 - [`external-windows-wma10pro-vbr-stereo-44k-q98.wma`](external-windows-wma10pro-vbr-stereo-44k-q98.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, VBR, "VBR Quality 98, 44 kHz, 2 channel 24 bit VBR".
   - Alongside: [manifest](external-windows-wma10pro-vbr-stereo-44k-q98.expected.json), [report](external-windows-wma10pro-vbr-stereo-44k-q98.report.json), [decode golden](external-windows-wma10pro-vbr-stereo-44k-q98.decode.json), [provenance](external-windows-wma10pro-vbr-stereo-44k-q98.provenance.json).
+- [`external-windows-wma92-cbr-mono-22k-16-av-tones.wma`](external-windows-wma92-cbr-mono-22k-16-av-tones.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, "16 kbps, 22 kHz, mono (A/V) CBR", from the tones signal.
+  - Alongside: [manifest](external-windows-wma92-cbr-mono-22k-16-av-tones.expected.json), [report](external-windows-wma92-cbr-mono-22k-16-av-tones.report.json), [decode golden](external-windows-wma92-cbr-mono-22k-16-av-tones.decode.json), [provenance](external-windows-wma92-cbr-mono-22k-16-av-tones.provenance.json).
+- [`external-windows-wma92-cbr-mono-22k-20-clicks.wma`](external-windows-wma92-cbr-mono-22k-20-clicks.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, "20 kbps, 22 kHz, mono CBR", from the clicks signal.
+  - Alongside: [manifest](external-windows-wma92-cbr-mono-22k-20-clicks.expected.json), [report](external-windows-wma92-cbr-mono-22k-20-clicks.report.json), [decode golden](external-windows-wma92-cbr-mono-22k-20-clicks.decode.json), [provenance](external-windows-wma92-cbr-mono-22k-20-clicks.provenance.json).
 - [`external-windows-wma92-cbr-mono-44k-48.wma`](external-windows-wma92-cbr-mono-44k-48.wma): ASF (WMA); encoder: Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma).
   - Encoded by Media Foundation's transcoder (Windows.Media.Transcoding, MediaEncodingProfile.CreateWma) as Windows Media Audio (WMA8, Media Foundation), CBR, "Media Foundation WMA8 at 48000 bps". The file is mono at 48 kbit/s, as its header states; the request was 1 channel at 48 kbit/s.
   - Alongside: [manifest](external-windows-wma92-cbr-mono-44k-48.expected.json), [report](external-windows-wma92-cbr-mono-44k-48.report.json), [decode golden](external-windows-wma92-cbr-mono-44k-48.decode.json), [provenance](external-windows-wma92-cbr-mono-44k-48.provenance.json).
@@ -262,6 +271,9 @@ Back to the [index of the folders](../README.md).
 - [`external-windows-wma92lossless-stereo-44k-24.wma`](external-windows-wma92lossless-stereo-44k-24.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2 Lossless, VBR, "VBR Quality 100, 44 kHz, 2 channel 24 bit VBR".
   - Alongside: [manifest](external-windows-wma92lossless-stereo-44k-24.expected.json), [report](external-windows-wma92lossless-stereo-44k-24.report.json), [decode golden](external-windows-wma92lossless-stereo-44k-24.decode.json), [provenance](external-windows-wma92lossless-stereo-44k-24.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-11k-10-noise.wma`](external-windows-wmavoice-cbr-mono-11k-10-noise.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, "10 kbps, 11.025 kHz, mono", from the noise signal.
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-11k-10-noise.expected.json), [report](external-windows-wmavoice-cbr-mono-11k-10-noise.report.json), [decode golden](external-windows-wmavoice-cbr-mono-11k-10-noise.decode.json), [provenance](external-windows-wmavoice-cbr-mono-11k-10-noise.provenance.json).
 - [`external-windows-wmavoice-cbr-mono-16k-16.wma`](external-windows-wmavoice-cbr-mono-16k-16.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "16 kbps, 16 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-16k-16.expected.json), [report](external-windows-wmavoice-cbr-mono-16k-16.report.json), [decode golden](external-windows-wmavoice-cbr-mono-16k-16.decode.json), [provenance](external-windows-wmavoice-cbr-mono-16k-16.provenance.json).
@@ -277,6 +289,9 @@ Back to the [index of the folders](../README.md).
 - [`external-windows-wmavoice-cbr-mono-8k-5-speech.wma`](external-windows-wmavoice-cbr-mono-8k-5-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "5 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-5-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-5-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-5-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-5-speech.provenance.json).
+- [`external-windows-wmavoice-cbr-mono-8k-8-noise.wma`](external-windows-wmavoice-cbr-mono-8k-8-noise.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
+  - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, "8 kbps, 8 kHz, mono", from the noise signal.
+  - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-noise.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-noise.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-noise.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-noise.provenance.json).
 - [`external-windows-wmavoice-cbr-mono-8k-8-speech.wma`](external-windows-wmavoice-cbr-mono-8k-8-speech.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
@@ -707,7 +722,7 @@ Back to the [index of the folders](../README.md).
   - Mono at 8 kHz with 10 LSPs sent once for the three frames of each superframe, the postfilter and a DC level of 9, all 17 frame types, sample counts of 200 and 300, additional data in three superframes, one block per media object.
   - Alongside: [manifest](voice-8k-residual.expected.json), [report](voice-8k-residual.report.json), [decode golden](voice-8k-residual.decode.json).
 - [`voice-cache-overflow.asf`](voice-cache-overflow.asf): ASF; origin not recorded.
-  - Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes of a decoder's cache and the part of another with its spillover bits is: a decoder copies none of the bits that do not fit and reads what the cache held before.
+  - Voice blocks of 400 bytes in which two superframes are followed by zero bits, so that the part of one in its packet is more than the 256 bytes FFmpeg keeps of it and the part of another with its spillover bits is: the analyzer keeps the whole end, as Microsoft's decoder does for the ends its encoder pads; FFmpeg copies none of the bits that do not fit and reads what its buffer held before.
   - Alongside: [manifest](voice-cache-overflow.expected.json), [report](voice-cache-overflow.report.json), [decode golden](voice-cache-overflow.decode.json).
 - [`voice-config-align.asf`](voice-config-align.asf): ASF; origin not recorded.
   - A block alignment of 0 in the stream's WAVEFORMATEX, which FFmpeg's decoder rejects.

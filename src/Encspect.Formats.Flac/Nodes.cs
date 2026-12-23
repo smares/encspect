@@ -78,7 +78,7 @@ internal static class Nodes
     {
         Node header = map.Bytes("Frame Header", 0, length, null, Explain.FrameHeader, Topics.Frames);
         header.Add(map.Bits("Sync Code", 0, 15, NodeValue.Hex(0x7FFC, 4), Explain.SyncCode, Topics.Frames));
-        header.Add(map.Bits("Blocking Strategy", 15, 16, e.IsVariable ? "variable" : "fixed", e.IsVariable ? Explain.StrategyVariable : Explain.StrategyFixed, Topics.BlockingStrategy));
+        header.Add(map.Bits("Blocking Strategy", 15, 16, e.IsVariable ? "variable" : "fixed", e.IsVariable ? Explain.StrategyVariable : r.IsNumberedBySample ? Explain.StrategyUnmarked : Explain.StrategyFixed, Topics.BlockingStrategy));
         header.Add(map.Bits("Block Size", 16, 20, NodeValue.Integer(e.BlockSize, "samples"), BlockSizeDescription(e.BlockSizeCode), Topics.Frames));
         int rate = r.RateOf(e);
         header.Add(map.Bits("Sample Rate", 20, 24, rate == 0 ? "unknown" : NodeValue.Integer(rate, "Hz"), e.RateCode switch { 0 => Explain.SampleRateStreamInfo, 12 or 13 or 14 => Explain.SampleRateStated, _ => Explain.SampleRateCoded }, Topics.Frames));
@@ -86,7 +86,8 @@ internal static class Nodes
         int bits = r.BitsOf(e);
         header.Add(map.Bits("Sample Size", 28, 31, bits == 0 ? "unknown" : NodeValue.Integer(bits, "bits"), e.SizeCode == 0 ? Explain.SampleSizeStreamInfo : Explain.SampleSizeCoded, Topics.Frames));
         header.Add(map.Bits("Reserved Bit", 31, 32, NodeValue.Integer(0), Explain.ReservedBit, Topics.Frames));
-        header.Add(map.Bytes(e.IsVariable ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Integer(e.Number), e.IsVariable ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
+        bool isSample = e.IsVariable || r.IsNumberedBySample;
+        header.Add(map.Bytes(isSample ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Integer(e.Number), isSample ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
         int at = 4 + e.NumberLength;
         if (e.BlockSizeCode is 6 or 7)
         {

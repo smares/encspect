@@ -343,7 +343,7 @@ internal sealed class StdStream
             else
             {
                 _window[index] = buffer.AsSpan(0, align).ToArray();
-                ReadWithReservoir(record, index, buffer, ref state, ref reservoir, nodes, findings);
+                ReadWithReservoir(record, index, buffer, isLastSuperframe, ref state, ref reservoir, nodes, findings);
             }
 
             if (_failedSuperframes.Count > 0)
@@ -489,6 +489,19 @@ internal sealed class StdStream
         }
 
         int total = 8 * at;
+        // The last superframe states where the frame ends; what follows in it is not the frame's.
+        int after = 0;
+        int last = Superframes.Count - 1;
+        if (last > reservoir.First && Superframes[last] is { State: SuperframeState.Middle, BitOffset: >= 0 and int offset })
+        {
+            int w = Parameters.BitOffsetBits;
+            at -= align - 1;
+            AppendBits(_window[last], 8 + w, offset, data, at);
+            data.AsSpan(at + ((offset + 7) / 8)).Clear();
+            total = (8 * at) + offset;
+            after = (8 * align) - 8 - w - offset;
+        }
+
         var bits = new Bits(data, total) { Position = reservoir.FirstBit & 7 };
         int start = bits.Position;
         FrameFault fault = StdFrameReader.Read(Parameters, bits, ref state, totals, null, out int blocks, writer);
@@ -499,7 +512,7 @@ internal sealed class StdStream
 
         read = (data, start, blocks);
         frameBits = bits.Position - start;
-        margin = total - bits.Position;
+        margin = total - bits.Position + after;
         return true;
     }
 
@@ -599,7 +612,7 @@ internal sealed class StdStream
         public int Middles;
     }
 
-    private void ReadWithReservoir(SuperframeRecord record, int index, byte[] buffer, ref FrameState state, ref Reservoir reservoir, StdNodes nodes, FindingCollector findings)
+    private void ReadWithReservoir(SuperframeRecord record, int index, byte[] buffer, bool isLast, ref FrameState state, ref Reservoir reservoir, StdNodes nodes, FindingCollector findings)
     {
         StdParameters p = Parameters;
         int align = p.BlockAlign;
@@ -616,10 +629,21 @@ internal sealed class StdStream
             return;
         }
 
+        int headerBits = 8 + p.BitOffsetBits;
         if (due == 0)
         {
+            // Microsoft's decoder reads the bit offset in a frame count of 0 too where a frame is in progress, and the frame ends at that bit
+            // (docs/development.md, "Where our samples differ from Microsoft's", rule 1). Seen in the stream's last superframe only; before it the count
+            // is read as FFmpeg reads it, without the field.
+            bool isEnd = isLast && isInProgress;
             record.State = SuperframeState.Middle;
-            InsideFrame++;
+            if (isEnd && !TryReadBitOffset(ref record, buffer))
+            {
+                RejectBitOffset(record, index, isInProgress, ref reservoir, nodes, findings);
+                return;
+            }
+
+            InsideFrame += isEnd ? 0 : 1;
             if (!isInProgress)
             {
                 reservoir = new Reservoir { First = index, FirstBit = 8 };
@@ -642,20 +666,13 @@ internal sealed class StdStream
             return;
         }
 
-        int headerBits = 8 + p.BitOffsetBits;
-        int bitOffset = headerBits <= 8 * align ? (int)new Bits(buffer, 8 * align) { Position = 8 }.Read(p.BitOffsetBits) : -1;
-        record.BitOffset = bitOffset;
-        if (bitOffset < 0 || bitOffset > (8 * align) - headerBits)
+        if (!TryReadBitOffset(ref record, buffer))
         {
-            record.State = SuperframeState.BitOffsetRejected;
-            // The frames its header declares are not read, and neither is the frame in progress it would finish.
-            LoseUnread(record.Count + (isInProgress ? 1 : 0));
-            reservoir.Bytes = 0;
-            Superframes.Add(record);
-            findings.Add(Severity.Warning, "wma.bit-offset", () => nodes.Superframe(index), n => StdText.BitOffset(n, SuperframeOffset(index)));
+            RejectBitOffset(record, index, isInProgress, ref reservoir, nodes, findings);
             return;
         }
 
+        int bitOffset = record.BitOffset;
         record.State = SuperframeState.Read;
         Superframes.Add(record);
         int framesHere = 0;
@@ -714,6 +731,25 @@ internal sealed class StdStream
 
         reservoir = new Reservoir { Bytes = left, StartBit = end & 7, First = index, FirstBit = end };
         FinishSuperframe(index, framesHere, end, left);
+    }
+
+    // Whether the superframe holds the whole bit offset field and the bits it states. The record keeps the value, or -1 where the field does not fit.
+    private bool TryReadBitOffset(ref SuperframeRecord record, byte[] buffer)
+    {
+        int align = Parameters.BlockAlign;
+        int headerBits = 8 + Parameters.BitOffsetBits;
+        record.BitOffset = headerBits <= 8 * align ? (int)new Bits(buffer, 8 * align) { Position = 8 }.Read(Parameters.BitOffsetBits) : -1;
+        return record.BitOffset >= 0 && record.BitOffset <= (8 * align) - headerBits;
+    }
+
+    private void RejectBitOffset(SuperframeRecord record, int index, bool isInProgress, ref Reservoir reservoir, StdNodes nodes, FindingCollector findings)
+    {
+        record.State = SuperframeState.BitOffsetRejected;
+        // The frames its header declares are not read, and neither is the frame in progress it would finish.
+        LoseUnread(record.Count + (isInProgress ? 1 : 0));
+        reservoir.Bytes = 0;
+        Superframes.Add(record);
+        findings.Add(Severity.Warning, "wma.bit-offset", () => nodes.Superframe(index), n => StdText.BitOffset(n, SuperframeOffset(index)));
     }
 
     // Reads the frame the reservoir holds the start of, which ends in this superframe.
