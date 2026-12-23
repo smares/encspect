@@ -229,7 +229,7 @@ public class WmaProDecoderTests
 
     // Only what is not rebuilt is reported: a codec-specific data word that states another form, and layer bits that Microsoft's encoder was not seen to write.
     [Theory]
-    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma", "The codec-specific data does not state the form")]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma", "The stream's codec-specific data, channel count")]
     [InlineData("asf/derived-windows-wma10pro-layer-not-rebuilt.asf", "Their header options or codes are ones Microsoft's encoder was not seen to write.")]
     public void AnExtendedHeaderThatIsNotRebuiltIsReported(string name, string why)
     {

@@ -48,7 +48,7 @@ internal static class ProExplain
 
     // Subframes.
     public const string Subframe = "A stretch of the frame's samples in one or more channels: the channels whose next subframes start at the same sample and have the same length are coded together.";
-    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow. In low-bitrate files they code an upper band layer that Microsoft's decoder adds to the coefficients; Encspect rebuilds it for the form Microsoft's encoder writes.";
+    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow. In low-bitrate files they code an upper band layer that Microsoft's decoder adds to the coefficients; Encspect rebuilds it for one of the forms.";
     public const string LayerHeader = "The header of the upper band layer: where the layer ends, how many bands each channel has and which shapes they use (Tables 35 and 37 of Microsoft's patent US 7,885,819 B2).";
     public const string LayerChannel = "The bands of the upper band layer of one channel, from the line after its last coded line to the end of the layer: each band copies lower lines or takes noise and is scaled to its level.";
     public const string LayerNotRebuilt = "The extended header's bits hold header options or codes that Microsoft's encoder was not seen to write, so they are not rebuilt.";
