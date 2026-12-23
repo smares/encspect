@@ -219,6 +219,24 @@ def upper_code(r, group):
     return code(r, {OWN: INTRA, BEFORE: INTER, INTERPOLATED: BETWEEN}[group], "upper band level")
 
 
+def tile_levels(kinds, firsts, values):
+    """The levels in steps of 3 dB; a difference is from the band's last level that is not interpolated."""
+    levels = np.zeros((len(kinds), 6))
+    for b in range(6):
+        point = 0
+        for t, k in enumerate(kinds):
+            if k == INTERPOLATED and values[t, b] is None:
+                continue
+            if k == OWN:
+                level = levels[t, b - 1] + values[t, b] if b else firsts[t]
+            else:
+                level = levels[point, b] + values[t, b]
+            levels[point:t + 1, b] = np.linspace(levels[point, b] if t else level, level, t - point + 1)
+            point = t
+        levels[point:, b] = levels[point, b]
+    return levels
+
+
 def read_upper(r, tiles, state):
     """The levels of the upper band's six bands in every tile (dB) and the bands' vectors."""
     out = {"first": 0}
@@ -241,37 +259,24 @@ def read_upper(r, tiles, state):
     for _ in range(end - first - 1):
         kinds.append((BEFORE, OWN, INTERPOLATED)[kind(r)])
         firsts.append(first_level(r) if kinds[-1] == OWN else 0)
-    places = [(g, t, b) for g in (OWN, BEFORE, INTERPOLATED) for t, k in enumerate(kinds) if k == g for b in range(1 if g == OWN else 0, 6)]
-    values, i = {}, 0
-    while i < len(places):
-        group = places[i][0]
-        run, value = upper_code(r, group)
-        for place in places[i:i + run]:
-            values[place[1:]] = None if place[0] == INTERPOLATED else 1
-        i += run
-        if i < len(places):
-            values[places[i][1:]] = value
-            i += 1
-    for _, t, b in places:
-        if values[t, b] and r.u(1):
-            values[t, b] = -values[t, b]
-    levels = np.zeros((end - first, 6))
-    for b in range(6):
-        point = None
-        for t, k in enumerate(kinds):
-            if k == INTERPOLATED:
-                if values[t, b] is None:
-                    continue
-                level = levels[point, b] + values[t, b]
-            elif k == OWN:
-                level = levels[t, b - 1] + values[t, b] if b else firsts[t]
+    values, signs = {}, ""
+    for group in (OWN, BEFORE, INTERPOLATED):
+        cells = [(t, b) for t, k in enumerate(kinds) if k == group for b in range(1 if group == OWN else 0, 6)]
+        while cells:
+            run, value = upper_code(r, group)
+            values.update((cell, None if group == INTERPOLATED else 1) for cell in cells[:run])
+            if run < len(cells):
+                values[cells[run]] = value
             else:
-                level = levels[t - 1, b] + values[t, b]
-            levels[t, b] = level
-            if point is not None and t - point > 1:
-                levels[point:t + 1, b] = np.linspace(levels[point, b], level, t - point + 1)
-            point = t
-        levels[point:, b] = levels[point, b]
+                # the code that passes the group's end goes on in the list of all signs
+                signs += ("0" if group == INTERPOLATED else "1") * (run - len(cells)) + str(min(value, 1))
+            cells = cells[run + 1:]
+    signed = [cell for cell, value in values.items() if value]
+    signs += r.text(max(0, len(signed) - len(signs)))
+    for cell, sign in zip(signed, signs):
+        if sign == "1":
+            values[cell] = -values[cell]
+    levels = tile_levels(kinds, firsts, values)
     if r.u(1):
         raise Unreadable("vectors for some of the tiles")
     out["levels"], out["bands"] = 3 * levels, []
@@ -296,23 +301,21 @@ def read_extension(frames, par):
     for frame in frames:
         got = {"coding": {}}
         out.append(got)
-        first = True
         for j, s in enumerate(frame["subframes"]):
             if not s["ext"]:
                 continue
             r = Reader(s["ext"])
             try:
-                if first and r.u(1):
+                if j == 0 and r.u(1):
                     r.p = 0
                     read_header(r)
                     started, state["start"] = True, START
-                first = False
-                if not started:
+                if not started or r.p == len(r.b):
                     continue
                 if j == len(frame["subframes"]) - 1:
                     got["stereo"] = last = read_stereo(r, recon_tiles(frame), last)
                 if r.u(1):
-                    coded = s["coefficients"][0]["values"] if s["coefficients"][0] else {}
+                    coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
                     got["coding"][j] = start, read_coding(r, start, s["size"])
                 if j == len(frame["subframes"]) - 1 and "1" in r.b[r.p:]:
