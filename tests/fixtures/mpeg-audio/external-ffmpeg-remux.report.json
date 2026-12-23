@@ -14402,6 +14402,28 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.00,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Radio Replay Gain",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              1,
+              3,
+              3,
+              5
+            ]
+          }
+        ],
         "encoder": "LAME 3.100",
         "encoderConfidence": "High",
         "writer": "FFmpeg (Lavf60.16.100)",

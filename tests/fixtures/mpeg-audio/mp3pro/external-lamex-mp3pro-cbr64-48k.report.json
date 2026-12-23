@@ -64716,6 +64716,29 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -9.10,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Radio Replay Gain",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              4,
+              3,
+              4,
+              5
+            ]
+          }
+        ],
         "encoder": "LAME-X 4.1",
         "encoderConfidence": "High",
         "series": [
