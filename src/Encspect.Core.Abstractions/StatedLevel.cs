@@ -39,6 +39,9 @@ public sealed record StatedLevel(
     // Hundredths of the unit, rounded to the nearest with halves up.
     public static int Hundredths(double value) => (int)Math.Floor((value * 100) + 0.5);
 
+    // The value so rounded, for the tree to show the figure the record holds (a binary fraction such as -2.875 would be rounded to even otherwise).
+    public static double Rounded(double value) => Hundredths(value) / 100.0;
+
     // An amplitude as a fraction of full scale, in hundredths of a dB relative to full scale; a peak of 0 has no level and gives no entry.
     public static int AmplitudeHundredths(double fraction) => (int)Math.Floor((2000 * DetMath.Log10(fraction)) + 0.5);
 }

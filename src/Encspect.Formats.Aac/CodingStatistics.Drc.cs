@@ -135,13 +135,13 @@ internal static partial class CodingStatistics
 
                 if (info.SamplePeak is { } samplePeak)
                 {
-                    Node peak = entry.Add(cover("Sample Peak", NodeValue.Decimal(samplePeak, 2, "dBFS"), Explain.StatLoudnessSamplePeak, null));
+                    Node peak = entry.Add(cover("Sample Peak", NodeValue.Decimal(StatedLevel.Rounded(samplePeak), 2, "dBFS"), Explain.StatLoudnessSamplePeak, null));
                     levels.Add(Stated(info, StatedQuantity.SamplePeak, StatedLevel.Hundredths(samplePeak), "dBFS", "Sample Peak", peak, null, null));
                 }
 
                 if (info.TruePeak is { } truePeak)
                 {
-                    Node peak = entry.Add(cover("True Peak", NodeValue.Decimal(truePeak, 2, "dBTP"), Explain.StatLoudnessTruePeak, null));
+                    Node peak = entry.Add(cover("True Peak", NodeValue.Decimal(StatedLevel.Rounded(truePeak), 2, "dBTP"), Explain.StatLoudnessTruePeak, null));
                     levels.Add(Stated(info, StatedQuantity.TruePeak, StatedLevel.Hundredths(truePeak), "dBTP", "True Peak", peak,
                         MpegDrcTables.MeasurementSystemName(info.TruePeakSystem), MpegDrcTables.ReliabilityName(info.TruePeakReliability)));
                 }

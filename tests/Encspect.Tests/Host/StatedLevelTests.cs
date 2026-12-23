@@ -30,6 +30,14 @@ public class StatedLevelTests
     [InlineData(1.234, 123)]
     public void HundredthsRoundHalvesUp(double value, int hundredths) => Assert.Equal(hundredths, StatedLevel.Hundredths(value));
 
+    // -2.875 is exact in binary, so formatting it with two decimals would round to even; the tree shows what the record holds.
+    [Fact]
+    public void TheTreeAndTheRecordRoundAHalfTheSameWay()
+    {
+        Assert.Equal(-287, StatedLevel.Hundredths(-2.875));
+        Assert.Equal("-2.87 dB", NodeValue.Decimal(StatedLevel.Rounded(-2.875), 2, "dB", showsSign: true).ToString());
+    }
+
     [Fact]
     public void TheLameTagStatesItsTrackGainAndPeak()
     {

@@ -919,7 +919,7 @@ internal static class Sv8Parser
             nodes[i] = node;
             if (i % 2 == 0 && values[i] != 0)
             {
-                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(64.82 - (values[i] / 256.0), 2, "dB", showsSign: true))
+                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(PlayerGain(values[i]) / 100.0, 2, "dB", showsSign: true))
                 {
                     Description = Explain.PlayerGain,
                 });
@@ -931,8 +931,11 @@ internal static class Sv8Parser
         f.Padding(state, 9, "RG");
     }
 
-    // What the ReplayGain packet states (docs/design/stated-gain.md): a value of 0 means not computed. The gain is 64.82 dB minus the stored loudness (Q8.8), worked out in integers so
-    // that halves round up exactly: 6482 - 100 * L / 256 = (6482 * 64 - 25 * L) / 64.
+    // The gain in hundredths of a dB that players apply: 64.82 dB minus the stored loudness (Q8.8), worked out in integers so that halves round up exactly:
+    // 6482 - 100 * L / 256 = (6482 * 64 - 25 * L) / 64.
+    private static int PlayerGain(int loudness) => ((6482 * 64) - (25 * loudness) + 32) >> 6;
+
+    // What the ReplayGain packet states (docs/design/stated-gain.md): a value of 0 means not computed.
     private static StatedLevelList StatedLevels(State state)
     {
         var levels = new StatedLevelList();
@@ -954,7 +957,7 @@ internal static class Sv8Parser
             string field = nodes[i].Name;
             if (i % 2 == 0)
             {
-                levels.Add(StatedLevel.Single(StatedQuantity.Gain, ((6482 * 64) - (25 * values[i]) + 32) >> 6, "dB", reference, scope, field, "Musepack SV8", nodes[i],
+                levels.Add(StatedLevel.Single(StatedQuantity.Gain, PlayerGain(values[i]), "dB", reference, scope, field, "Musepack SV8", nodes[i],
                     i < 2 ? Explain.StatedSv8TitleGain : Explain.StatedSv8AlbumGain));
             }
             else
