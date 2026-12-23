@@ -179,7 +179,7 @@ This is the one new signal processing part. It is a complex modulated bank as in
 ### Low-delay SBR under the upmix
 
 - **Which bank:** 14496-3 4.6.20.4 sets useLDQMFTimeAlignment when an ELD stream has low-delay MPEG Surround: SBR should then use the filter bank of 23003-2. The alternative it gives, delaying the core by 96 samples (48 at twice the rate) before SBR, keeps the old bank and is not what the references hold.
-- **The two agree:** that delay is half the difference between the two banks' delays, which is the share of the analysis.
+- **Not derived:** that delay is 96 samples at the output rate in both modes, while the two banks' delays differ by 192 at twice the core's rate and by 96 at the core's rate. It does not matter for the decoder, which uses the new bank.
 - **Unchanged:** the grid, the envelopes, the noise floors, the generator's offset of two slots.
 - **To check in the pull request:** libxaac treats the sinusoids' sign and the generator's covariance length differently in this mode. The streams `ldqmf_1` and `ldqmf_2` hold exactly these cases.
 - **A stream without the upmix keeps today's bank and output,** so no existing decode golden changes.
@@ -195,7 +195,7 @@ The upmix adds no samples: each unit still declares 512, 480, 1,024 or 960, so `
 | No SBR, 64 bands | 0 | 256 |
 | No SBR, 32 bands | 0 | 128 |
 
-- **Measured three ways:** on the filter bank alone; on four encoder files decoded by libxaac with and without the upmix (192 samples apart); and FDK AAC states an output delay of 64 without and 256 with it.
+- **Measured three ways:** on the filter bank alone; on four encoder files with SBR at twice the core's rate, decoded by libxaac with and without the upmix (192 samples apart); and on such files FDK AAC states an output delay of 64 without and 256 with it. The other rows rest on the filter bank alone.
 - **The decorrelator adds none** to the direct signal.
 - **"SBR Delay"** states the new figure for a stream with SBR. A stream without SBR gets **"MPEG Surround Delay"** under "MPEG Surround".
 - **Nothing is trimmed,** as for SBR today. ISO's reference waveforms keep the delay as well: they start with the first unit and are as long as the units declare.
