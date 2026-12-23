@@ -538,6 +538,7 @@ def decode(path, parts=("coding", "upper", "stereo")):
             lines.append(x)
     length = (len(frames) + 2) * FRAME
     x = synthesize(lines, base, length)
+    x[len(frames) * FRAME:] = 0  # the half of the last tile that no frame follows is not used
     tiles, owners = [], []
     for k, frame in enumerate(frames):
         own = [(at, size) for at, size, _ in recon_tiles(k, frame)]
@@ -549,6 +550,7 @@ def decode(path, parts=("coding", "upper", "stereo")):
             if "upper" in got:
                 add_upper(real, got["upper"], [i for i, tile in enumerate(tiles) if upper_owner(*tile) == k], tiles)
         x = synthesize(real, tiles, length)
+        x[len(frames) * FRAME:] = 0
     if "stereo" in parts:
         sides = stereo(analyze(x, tiles, True), stereo_track(extension, tiles, owners))
         out = np.stack([synthesize(side, tiles, length) for side in sides], 1)
