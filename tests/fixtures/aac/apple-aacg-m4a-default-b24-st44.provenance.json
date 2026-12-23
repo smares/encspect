@@ -1,0 +1,88 @@
+{
+ "description": "eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44 (scripts/fixtures/macos/eld_encode.c, AudioConverter) on 1.0 s of the tones signal of wma_signals.py.",
+ "encoder": {
+  "tool": "eld_encode, AudioConverter (Apple AudioToolbox)",
+  "command": "eld_encode encode pcm/st44h.wav aacg 0 2 24000 default encoded/aacg-m4a-default-b24-st44",
+  "file_type": "m4af",
+  "format_id": "aacg",
+  "codec": "AAC ELD v2",
+  "strategy": "default",
+  "options": "",
+  "exit_status": 0,
+  "afinfo": {
+   "channels": 2,
+   "sample_rate": 24000,
+   "format_id": "aacg",
+   "lines": [
+    "File:           /Users/runner/work/encspect/encspect/apple-out/encoded/aacg-m4a-default-b24-st44.m4a",
+    "File type ID:   m4af",
+    "Num Tracks:     1",
+    "----",
+    "Data format:     1 ch,  24000 Hz, aace (0x00000000) 0 bits/channel, 0 bytes/packet, 512 frames/packet, 0 bytes/frame",
+    "                no channel layout.",
+    "estimated duration: 1.000000 sec",
+    "audio bytes: 3782",
+    "audio packets: 49",
+    "bit rate: 28943 bits per second",
+    "packet size upper bound: 123",
+    "maximum packet size: 123",
+    "audio data file offset: 61440",
+    "optimized",
+    "audio 24000 valid frames + 352 priming + 736 remainder = 25088",
+    "format list:",
+    "[ 0] format:\t  2 ch,  24000 Hz, aacg (0x00000000) 0 bits/channel, 0 bytes/packet, 512 frames/packet, 0 bytes/frame",
+    "Channel layout: Stereo (L R)",
+    "[ 1] format:\t  1 ch,  24000 Hz, aacf (0x00000000) 0 bits/channel, 0 bytes/packet, 512 frames/packet, 0 bytes/frame",
+    "Channel layout: Mono",
+    "[ 2] format:\t  1 ch,  24000 Hz, aace (0x00000000) 0 bits/channel, 0 bytes/packet, 512 frames/packet, 0 bytes/frame",
+    "Channel layout: Mono",
+    "----"
+   ]
+  }
+ },
+ "input": {
+  "name": "st44h",
+  "channels": 2,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 1.0,
+  "signal": "tones",
+  "generator": "wma_signals.py",
+  "channel_mask": null,
+  "channel_layout_tag": null,
+  "info_tags": null,
+  "sha256": "7854a9c4ab0271395204e7b025f9639e504934ea5e97ac16a309885380575b84"
+ },
+ "runner": {
+  "image": "macos15 20261215.0602.1",
+  "sw_vers": {
+   "ProductName": "macOS",
+   "ProductVersion": "15.8.3",
+   "BuildVersion": "24H241"
+  },
+  "uname": "Darwin sjc22-bt149-78fdc9fa-d0d6-425d-a925-e9ad3c26ac8e-62BFB1BBEB9B.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64",
+  "hardware": [
+   "Apple M1 (Virtual)",
+   "VirtualMac2,1",
+   "arm64",
+   "1"
+  ],
+  "bundles": [
+   "/System/Library/Frameworks/AudioToolbox.framework: 1.14 / 1.14",
+   "/System/Library/Frameworks/CoreAudio.framework: 5.0 / 5.0",
+   "/System/Library/Frameworks/CoreAudioTypes.framework: Print: Entry, \":CFBundleVersion\", Does Not Exist / 1.0",
+   "/System/Library/Frameworks/AudioUnit.framework: 1.14 / 1.14",
+   "/System/Library/Components/AudioCodecs.component: 7.0 / 7.0"
+  ]
+ },
+ "identical_on": [],
+ "reference_decode": {
+  "decoder": "AudioConverter",
+  "bytes": 200748,
+  "sha256": "1c7a263472269dd665a9724b77b04934f2ff2dc9c52866a2c4d51070b193f163"
+ },
+ "bytes": 65222,
+ "sha256": "924d31be3df10bceee995ecc706b7fa7e30d742b9b7dc062ae41147e4afeaf22",
+ "reproducible": false,
+ "note": "The muxer stamps the time of the encode into the file; the file is committed as written."
+}
