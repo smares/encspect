@@ -9,6 +9,10 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 {
     private readonly List<int> _dialnorms = [];
     private readonly List<int> _dialnorms2 = [];
+
+    // Those of frames whose checksums did not fail: what the stream is taken to state (docs/design/stated-gain.md).
+    private readonly List<int> _statedDialnorms = [];
+    private readonly List<int> _statedDialnorms2 = [];
     private Node? _dialnormNode;
     private Node? _dialnorm2Node;
     private readonly List<int> _bsmods = [];
@@ -190,6 +194,19 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             if (result.Dialnorm2 >= 0 && !_dialnorms2.Contains(result.Dialnorm2))
             {
                 _dialnorms2.Add(result.Dialnorm2);
+            }
+
+            if (!crcError)
+            {
+                if (result.Dialnorm >= 0 && !_statedDialnorms.Contains(result.Dialnorm))
+                {
+                    _statedDialnorms.Add(result.Dialnorm);
+                }
+
+                if (result.Dialnorm2 >= 0 && !_statedDialnorms2.Contains(result.Dialnorm2))
+                {
+                    _statedDialnorms2.Add(result.Dialnorm2);
+                }
             }
 
             if (result.Bsmod >= 0 && !_bsmods.Contains(result.Bsmod))
@@ -606,12 +623,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     // code of 1 to 31 is -1 to -31 dB, and the reserved 0 is read as -31 (A/52 5.4.2.8). A 1+1 stream states one for each of its two programs.
     public void AddStatedLevels(StatedLevelList levels)
     {
-        Add(_dialnorms, _dialnormNode, "dialnorm");
-        Add(_dialnorms2, _dialnorm2Node, "dialnorm2");
+        Add(_statedDialnorms, _dialnormNode, "dialnorm");
+        Add(_statedDialnorms2, _dialnorm2Node, "dialnorm2");
 
         void Add(List<int> codes, Node? node, string field)
         {
-            if (node is null)
+            if (node is null || codes.Count == 0)
             {
                 return;
             }

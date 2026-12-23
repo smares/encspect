@@ -234,7 +234,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             {
                 foreach (AssetFacts asset in substream.Assets)
                 {
-                    if (asset.DialogNormalization is not { } assetGain)
+                    // The header's CRC-16 covers the descriptor, so a header that fails it states nothing.
+                    if (!substream.IsCrcValid || asset.DialogNormalization is not { } assetGain)
                     {
                         continue;
                     }

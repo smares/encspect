@@ -33,14 +33,14 @@ internal static partial class CodingStatistics
 
         Node? reference = AddDistinct(statistics, tally.ProgramReferenceLevels, "Program Reference Level", Explain.StatProgramReferenceLevel, Explain.StatProgramReferenceLevelValue, Topics.DynamicRange, "payload", cover,
             i => $"{(-i * 0.25).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)} dBFS");
-        if (reference is not null)
+        if (reference is not null && Enumerable.Range(0, tally.ProgramReferenceLevels.Length).Any(tally.IsProgramReferenceLevelStated))
         {
             // prog_ref_level: 0.25 dB steps below full scale (4.5.2.7.2), one entry for the values the payloads state.
-            List<int> levels = [.. tally.ProgramReferenceLevels.Select((count, i) => (count, i)).Where(x => x.count > 0).Select(x => -25 * x.i)];
+            List<int> levels = [.. Enumerable.Range(0, tally.ProgramReferenceLevels.Length).Where(tally.IsProgramReferenceLevelStated).Select(i => -25 * i)];
             stated.Add(new StatedLevel(StatedQuantity.ProgramReferenceLevel, levels.Min(), levels.Max(), "dBFS", null, null, "prog_ref_level", "AAC", reference, Explain.StatedProgramReferenceLevel));
         }
 
-        AddDrcSets(statistics, tally.UniDrcConfig, tally.UniDrcLoudness, cover, stated);
+        AddDrcSets(statistics, tally.UniDrcConfig, tally.UniDrcLoudness, cover, tally.IsUniDrcLoudnessFailed ? new StatedLevelList() : stated);
         if (tally.DrcGainUnits > 0)
         {
             Node gain = statistics.Add(cover("Units With DRC Gain", NodeValue.Integer(tally.DrcGainUnits, "raw data blocks", "raw data block"), Explain.StatDrcGainUnits, Topics.MpegDrc));
@@ -135,13 +135,13 @@ internal static partial class CodingStatistics
 
                 if (info.SamplePeak is { } samplePeak)
                 {
-                    Node peak = entry.Add(cover("Sample Peak", NodeValue.Decimal(StatedLevel.Rounded(samplePeak), 2, "dBFS"), Explain.StatLoudnessSamplePeak, null));
+                    Node peak = entry.Add(cover("Sample Peak", NodeValue.Decimal(StatedLevel.Shown(samplePeak), 2, "dBFS"), Explain.StatLoudnessSamplePeak, null));
                     levels.Add(Stated(info, StatedQuantity.SamplePeak, StatedLevel.Hundredths(samplePeak), "dBFS", "Sample Peak", peak, null, null));
                 }
 
                 if (info.TruePeak is { } truePeak)
                 {
-                    Node peak = entry.Add(cover("True Peak", NodeValue.Decimal(StatedLevel.Rounded(truePeak), 2, "dBTP"), Explain.StatLoudnessTruePeak, null));
+                    Node peak = entry.Add(cover("True Peak", NodeValue.Decimal(StatedLevel.Shown(truePeak), 2, "dBTP"), Explain.StatLoudnessTruePeak, null));
                     levels.Add(Stated(info, StatedQuantity.TruePeak, StatedLevel.Hundredths(truePeak), "dBTP", "True Peak", peak,
                         MpegDrcTables.MeasurementSystemName(info.TruePeakSystem), MpegDrcTables.ReliabilityName(info.TruePeakReliability)));
                 }

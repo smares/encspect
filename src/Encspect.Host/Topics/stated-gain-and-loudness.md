@@ -13,4 +13,4 @@ references: ITU-R BS.1770-5; EBU R 128; EBU Tech 3285 v2; ATSC A/52:2018 5.4.2.8
 
 **Stated against measured.** These values are claims written by an encoder or a tagger, sometimes from other audio than the file now holds. The analyzer lists them apart from what it [measures](measurements), applies none but Opus's output gain, and draws no difference or verdict between the two. Where a file states contradicting values, all are listed.
 
-**What you see.** The Stated block of a stream: each value with its field, where it is stored, and its reference level. Gains that change with the signal, such as AC-3's dynrng, are series instead.
+**What you see.** The Stated block of a stream: each value with its field, where it is stored, and its reference level. Encspect reads these from a format's own fields so far, not yet from tags such as ReplayGain's. Gains that change with the signal, such as AC-3's dynrng, are series instead.

@@ -35,7 +35,8 @@ public class StatedLevelTests
     public void TheTreeAndTheRecordRoundAHalfTheSameWay()
     {
         Assert.Equal(-287, StatedLevel.Hundredths(-2.875));
-        Assert.Equal("-2.87 dB", NodeValue.Decimal(StatedLevel.Rounded(-2.875), 2, "dB", showsSign: true).ToString());
+        Assert.Equal("-2.87 dB", NodeValue.Decimal(StatedLevel.Shown(-2.875), 2, "dB", showsSign: true).ToString());
+        Assert.Equal(11.9140625, StatedLevel.Shown(11.9140625));
     }
 
     [Fact]

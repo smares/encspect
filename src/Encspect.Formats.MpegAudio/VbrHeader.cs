@@ -760,10 +760,11 @@ internal sealed class VbrHeader
     }
 
     // What the LAME tag states about gain and peak (docs/design/stated-gain.md), with Source nodes equal to the fields the tree builds. A peak of 0, a gain with the name code
-    // "Not set" and a reserved name or originator code give no entry.
+    // "Not set" and a reserved name or originator code give no entry, and neither does a tag whose CRC fails.
     public void AddStatedLevels(long frameOffset, StatedLevelList levels)
     {
-        if (!HasLameTag)
+        // A tag whose CRC fails states nothing, except ffmpeg's, whose CRC covers other bytes than LAME's (see FfmpegTagCrc).
+        if (!HasLameTag || (!IsTagCrcValid && StoredTagCrc != FfmpegTagCrc))
         {
             return;
         }

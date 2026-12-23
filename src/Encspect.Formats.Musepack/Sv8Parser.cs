@@ -919,7 +919,7 @@ internal static class Sv8Parser
             nodes[i] = node;
             if (i % 2 == 0 && values[i] != 0)
             {
-                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(PlayerGain(values[i]) / 100.0, 2, "dB", showsSign: true))
+                node.Add(new Node("Player Gain", node.Offset, node.Length, NodeValue.Decimal(IsHalf(values[i]) ? PlayerGain(values[i]) / 100.0 : 64.82 - (values[i] / 256.0), 2, "dB", showsSign: true))
                 {
                     Description = Explain.PlayerGain,
                 });
@@ -934,6 +934,9 @@ internal static class Sv8Parser
     // The gain in hundredths of a dB that players apply: 64.82 dB minus the stored loudness (Q8.8), worked out in integers so that halves round up exactly:
     // 6482 - 100 * L / 256 = (6482 * 64 - 25 * L) / 64.
     private static int PlayerGain(int loudness) => ((6482 * 64) - (25 * loudness) + 32) >> 6;
+
+    // The gain lies halfway between two hundredths, where formatting the node's value could round the other way.
+    private static bool IsHalf(int loudness) => (((6482 * 64) - (25 * loudness)) & 63) == 32;
 
     // What the ReplayGain packet states (docs/design/stated-gain.md): a value of 0 means not computed.
     private static StatedLevelList StatedLevels(State state)
