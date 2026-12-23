@@ -68,6 +68,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int _from;
     private int _to;
 
+    // The subframes decoded, and those of them with an extended header (Finish).
+    private long _decodedSubframes;
+    private long _extendedSubframes;
+    private long _firstExtendedOffset;
+
     public ProFrameDecoder(DecodeContext context, ProParameters parameters)
     {
         _context = context;
@@ -164,13 +169,27 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         Array.Clear(_isLastStale);
     }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        if (_extendedSubframes > 0)
+        {
+            string which = _extendedSubframes == 1
+                ? $"1 of {Counts.Of(_decodedSubframes, "decoded subframe", "decoded subframes")} has an extended header, in the frame at 0x{_firstExtendedOffset:X}; its bits are not decoded."
+                : $"{_extendedSubframes} of {_decodedSubframes} decoded subframes have an extended header, first in the frame at 0x{_firstExtendedOffset:X}; their bits are not decoded.";
+            _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
+                which + " Microsoft's decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, cover the coefficients only.",
+                null, (int)Math.Min(_extendedSubframes, int.MaxValue));
+        }
+
+        return [];
+    }
 
     // What one subframe's values lie at in the record.
     private sealed class Subframe
     {
         public int Mask;
         public int Size;
+        public bool HasExtendedHeader;
         public int Start;
         public int Sent;
         public int Count;
@@ -243,6 +262,14 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
 
         _hasLast = true;
+        _decodedSubframes += count;
+        for (int i = 0; i < count; i++)
+        {
+            if (_subframes[i].HasExtendedHeader && _extendedSubframes++ == 0)
+            {
+                _firstExtendedOffset = frame.Bytes.FileStart;
+            }
+        }
 
         // The first positions of the frame's output that a frame before it shapes: the overlap of each channel's first subframe with the one before, whose window is the shorter one's
         // ("What crosses a lost frame"). After a gap they hold what the lost frame's state would have added.
@@ -463,7 +490,9 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
             Subframe s = _subframes[i];
             s.Mask = At(r, at++);
-            s.Size = At(r, at++);
+            int size = At(r, at++);
+            s.HasExtendedHeader = (size & ProRecordWriter.ExtendedHeader) != 0;
+            s.Size = size & ~ProRecordWriter.ExtendedHeader;
             s.Start = At(r, at++);
             if ((uint)s.Size >= (uint)_sizes || s.Mask <= 0 || (s.Mask >> _channels) != 0)
             {

@@ -578,18 +578,23 @@ internal sealed class State
 
     private void ReportResidualLimits(ReadOnlySpan<SubframeFacts> facts, long offset, int index)
     {
+        // Each finding counts frames, so only the first subframe of a frame with a fault adds it.
+        bool hasTooHighOrder = false;
+        bool hasMinimumResidual = false;
         foreach (ref readonly SubframeFacts f in facts)
         {
-            if (f.IsPartitionOrderTooHigh && f.ResidualMethod >= 0)
+            if (!hasTooHighOrder && f.IsPartitionOrderTooHigh && f.ResidualMethod >= 0)
             {
+                hasTooHighOrder = true;
                 int order = f.PartitionOrder;
                 int predictor = f.Order;
                 Findings.Add(Severity.Warning, "flac.partition-order-too-high", () => Nodes.Frame(Records, index), count =>
                     $"The residual of a subframe in the frame at 0x{offset:X} has partition order {order}, which leaves as many samples in each partition as the predictor order {predictor}; the specification requires more{(count > 1 ? $" ({Counts.Of(count - 1, "more frame", "more frames")})" : string.Empty)}.");
             }
 
-            if (f.HasMinimumResidual)
+            if (!hasMinimumResidual && f.HasMinimumResidual)
             {
+                hasMinimumResidual = true;
                 Findings.Add(Severity.Warning, "flac.residual-out-of-range", () => Nodes.Frame(Records, index), count =>
                     $"A subframe in the frame at 0x{offset:X} has the residual sample -2^31, which the specification excludes{(count > 1 ? $" ({Counts.Of(count - 1, "more frame", "more frames")})" : string.Empty)}.");
             }
