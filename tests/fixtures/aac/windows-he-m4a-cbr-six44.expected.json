@@ -1,0 +1,334 @@
+{
+ "description": "HE-AAC, 5.1 at 44.1 kHz, constant bitrate (128 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-he-m4a-cbr-six44"
+  ]
+ },
+ "length": 25280,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "uuid",
+   null,
+   39
+  ],
+  [
+   "mdat",
+   null,
+   24457
+  ],
+  [
+   "moov",
+   null,
+   760
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   102
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   86
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   148
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "moov/udta",
+   null,
+   69
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   53
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   33
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   8
+  ],
+  [
+   "moov/udta/Xtra",
+   null,
+   8
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "HE-AAC",
+   "sample_rate": 44100,
+   "channels": 6,
+   "channel_mode": "5.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "HE-AAC",
+   "samples": 65536
+  }
+ ],
+ "units": [
+  [
+   79,
+   896
+  ],
+  [
+   975,
+   883
+  ],
+  [
+   1858,
+   970
+  ],
+  [
+   2828,
+   1070
+  ],
+  [
+   3898,
+   822
+  ],
+  [
+   4720,
+   745
+  ],
+  [
+   5465,
+   858
+  ],
+  [
+   6323,
+   887
+  ],
+  [
+   7210,
+   925
+  ],
+  [
+   8135,
+   779
+  ],
+  [
+   8914,
+   820
+  ],
+  [
+   9734,
+   721
+  ],
+  [
+   10455,
+   650
+  ],
+  [
+   11105,
+   731
+  ],
+  [
+   11836,
+   832
+  ],
+  [
+   12668,
+   818
+  ],
+  [
+   13486,
+   777
+  ],
+  [
+   14263,
+   574
+  ],
+  [
+   14837,
+   48
+  ],
+  [
+   14885,
+   54
+  ],
+  [
+   14939,
+   770
+  ],
+  [
+   15709,
+   1004
+  ],
+  [
+   16713,
+   975
+  ],
+  [
+   17688,
+   951
+  ],
+  [
+   18639,
+   933
+  ],
+  [
+   19572,
+   855
+  ],
+  [
+   20427,
+   850
+  ],
+  [
+   21277,
+   814
+  ],
+  [
+   22091,
+   740
+  ],
+  [
+   22831,
+   869
+  ],
+  [
+   23700,
+   772
+  ],
+  [
+   24472,
+   48
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "44100 units per second",
+  "MP4/moov/mvhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/tkhd/Track ID": "2",
+  "MP4/moov/trak/tkhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "44100 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "65536 (1.486 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "6",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "128000 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "128000 bit/s"
+ },
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   "not optimized for streaming"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "mp4box_samples": false,
+  "faad": {
+   "label": "HE AAC",
+   "channels": 6,
+   "rate": 44100
+  }
+ },
+ "golden_hides": [
+  "frames",
+  "side-info"
+ ]
+}

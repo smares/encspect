@@ -984,9 +984,88 @@ public sealed class RawAacParser : IFormatParser
 
     private static Node WithoutChildren(Node node) => new(node.Name, node.Offset, node.Length, node.Value) { Kind = node.Kind };
 
+    // Whether the packed element IDs (BlockResult.Elements) hold one single_channel_element (ID 0) and no channel_pair_element (ID 1).
+    private static bool HoldsOneChannel(int elements)
+    {
+        int singles = 0;
+        for (int i = 0; i < Math.Min((elements >> 24) & 0xF, 8); i++)
+        {
+            int id = (elements >> (3 * i)) & 7;
+            if (id == 1)
+            {
+                return false;
+            }
+
+            singles += id == 0 ? 1 : 0;
+        }
+
+        return singles == 1;
+    }
+
+    // How many frames of a stream the check of the header's rate reads, and how many it needs.
+    private const int RateCheckFrames = 16;
+    private const int RateCheckMinimum = 8;
+
+    // ADTS states the sampling rate of the core; SBR's output rate, twice that, is not signaled in it (ISO/IEC 14496-3 1.6.5). A writer that states the output rate instead leaves
+    // the raw data blocks read with the scalefactor bands of the wrong rate. The finding needs both: at least half of the first blocks fail at the stated rate, and all of them read
+    // to their last byte at half of it, at least one with SBR data. Damage does not do the second.
+    private static void CheckHeaderRate(State state, AdtsHeader header, int start, int end)
+    {
+        if (AacTables.SampleRate(header.SampleRateIndex) is not { } rate || StreamSetup.SampleRateIndex(rate / 2) < 0 || AacTables.SampleRate(StreamSetup.SampleRateIndex(rate / 2)) != rate / 2)
+        {
+            return;
+        }
+
+        var stated = new BlockReader(new StreamSetup(header.Config), null);
+        BlockReader? halved = null;
+        var buffer = new byte[1 << 13];
+        int read = 0;
+        int failed = 0;
+        bool hasSbr = false;
+        bool isMono = true;
+        for (int i = start; i < end && read < RateCheckFrames; i++)
+        {
+            Frame frame = state.Frames[i];
+            var frameHeader = new AdtsHeader(frame.Header);
+            if (frame.IsGap || frame.IsTruncated || frame.IsCut || frameHeader.RawDataBlocks != 1 || frame.Length <= frameHeader.HeaderLength)
+            {
+                continue;
+            }
+
+            state.Cancellation.ThrowIfCancellationRequested();
+            Span<byte> bytes = buffer.AsSpan(0, frame.Length);
+            state.Cache.Read(frame.Offset, bytes);
+            ReadOnlySpan<byte> data = bytes[frameHeader.HeaderLength..];
+            var where = new UnitBytes(frame.Offset + frameHeader.HeaderLength, data.Length, null);
+            bool isReadable = stated.Read(data, 0, data.Length * 8, read, where).Ok;
+            halved ??= new BlockReader(new StreamSetup(header.Config with { CoreSampleRate = rate / 2 }), null);
+            BlockResult half = halved.Read(data, 0, data.Length * 8, read, where);
+            if (!half.Ok || (half.End + 7) / 8 != data.Length)
+            {
+                return;
+            }
+
+            read++;
+            failed += isReadable ? 0 : 1;
+            hasSbr |= half.HasSbr;
+            isMono &= HoldsOneChannel(half.Elements);
+        }
+
+        if (read < RateCheckMinimum || failed * 2 < read || !hasSbr)
+        {
+            return;
+        }
+
+        string channels = isMono && header.ChannelConfiguration == 2 ? " Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two." : string.Empty;
+        state.Findings.AddNow(Severity.Warning, "aac.header-rate-not-core",
+            $"The ADTS header states {rate} Hz, which is the output rate where it has to state the core's: {failed} of the first {read} raw data blocks cannot be read at that rate, and all {read} read to their end at {rate / 2} Hz, with SBR data.{channels} The frame and coding figures here, read at the stated rate, are not the audio's.",
+            WithoutChildren(FrameNode(state.Records, start)));
+    }
+
     private static void AddStream(State state, AnalysisContext context, IReadOnlyList<EncoderClaim> claims, int start, int end)
     {
         var header = new AdtsHeader(state.Frames[start].Header);
+        CheckHeaderRate(state, header, start, end);
         List<Region> regions = state.Regions.Where(r => r.First < end && (r.End ?? state.Frames.Count) > start).ToList();
         Region first = regions[0];
         BlockLog found = state.LogAt(start);
