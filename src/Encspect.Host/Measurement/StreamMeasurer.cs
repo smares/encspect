@@ -1165,6 +1165,7 @@ internal sealed class StreamMeasurer
     // A jump from the received position to the next block's: the pending spans of withheld output are withheld, the rest is lost.
     private void RecordJump(long from, long to)
     {
+        long startUpBefore = _withheld[(int)WithholdReason.StartUpFilter];
         long withheld = Overlap(_pending, from, to, _withheld);
 
         // A jump before the first measured sample (a first block the syntax trims whole): its withheld positions lie before the figures' span, as leading ones.
@@ -1175,9 +1176,7 @@ internal sealed class StreamMeasurer
 
         _lost += Math.Max(0, to - from - withheld - _overflow);
         // Output of a start-up filter is written and follows on (7.13.12, also where the decoder is re-initialized in mid-stream), so leaving it alone out is no gap.
-        long[] reasons = new long[WithholdReasons.Count];
-        Overlap(_pending, from, to, reasons);
-        if (_overflow > 0 || reasons[(int)WithholdReason.StartUpFilter] != to - from)
+        if (_overflow > 0 || _withheld[(int)WithholdReason.StartUpFilter] - startUpBefore != to - from)
         {
             _gaps++;
         }

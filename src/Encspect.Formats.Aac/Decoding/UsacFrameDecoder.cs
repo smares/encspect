@@ -141,7 +141,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // The same for a unit whose samples may depend on the stand-in filter of 7.13.12: written, and left out of the measurements.
     private bool _isStartUpTainted;
 
-    // eSBR delays the core's samples and its transposer reads back over them, so the units after one that depends on an unknown filter depend on it too (SbrSettleUnits of them).
+    // eSBR delays the core's samples and its transposer reads back over them, so the units after one that depends on an unknown filter depend on it too (LeakUnits of them).
     private bool _isUnitGapTainted;
     private bool _isUnitStartTainted;
     private int _sbrGapLeak;
@@ -149,18 +149,18 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // Per channel: whether it has decoded no frame since the start of the stream.
     private readonly bool[] _isAtStart;
 
-    // Per channel: what the audio pre-roll units left behind that the carry of UsacLpd does not follow (the adaptive codebook, the synthesis and the bass postfilter memories of a frame that
-    // started from an lpc0 it did not know), kept while the pre-roll's last frame is of the linear prediction core and ended by a frame of the other core. The first unit after the pre-roll
-    // depends on it (a cut of a stream at a unit with its pre-roll differs from the continuous decode by up to 28 LSB of 16 bits in the first 256 samples of the first unit, and 2 LSB after
-    // about 1,500 samples: docs/design/usac.md). At the start of the stream it is written and left out of the measurements (7.13.12), after a gap it is withheld, and
-    // decode.preroll-state-unknown says so.
+    // Per channel: whether the audio pre-roll units left memories built with an unknown filter (the adaptive codebook, the synthesis and the bass postfilter), kept while the pre-roll's last frame is of
+    // the linear prediction core and ended by a frame of the other core. UsacLpd follows those memories itself; this is a cautious rule beside it, which marks the first unit after the pre-roll
+    // (a cut of a stream at a unit with its pre-roll differs from the continuous decode by up to 28 LSB of 16 bits in the first 256 samples of the first unit, and 2 LSB after about 1,500
+    // samples: docs/design/usac.md). Where decoding starts the unit is written and left out of the measurements (7.13.12), after a gap it is withheld, and decode.preroll-state-unknown says so.
     private readonly bool[] _preTaint;
     private int _preTaintUnits;
     private long _firstPreTaintOffset;
     private long _unitOffset;
     private bool _isPreTainted;
     private bool _isStartPreTainted;
-    private long? _startPreTaintOffset;
+    private int _startPreTaintUnits;
+    private long _firstStartPreTaintOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
@@ -298,6 +298,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
     private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
 
+    // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
+    private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
+
     internal struct FailSpan
     {
         private bool _isUntrusted;
@@ -341,10 +344,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         return [];
     }
 
-    // The units that follow pre-roll units whose filter before them is not in the stream: the one at the start of the stream (7.13.12) and those after a gap.
+    // The units that follow pre-roll units whose filter before them is not in the stream: those where decoding starts (7.13.12) and those after a gap.
     private void AddPrerollFinding()
     {
-        int count = _preTaintUnits + (_startPreTaintOffset is null ? 0 : 1);
+        int count = _preTaintUnits + _startPreTaintUnits;
         if (count == 0)
         {
             return;
@@ -353,17 +356,23 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         const string Cause = "audio pre-roll units whose linear prediction frames start from a filter that is not in the stream";
         const string StartUp = "the stand-in filter of ISO/IEC 23003-3 7.13.12 is used; the samples are written, and those that may depend on it are left out of the measurements (start-up filter)";
         string message;
-        if (_startPreTaintOffset is not { } start)
+        if (_startPreTaintUnits == 0)
         {
             message = count == 1
                 ? $"The access unit at 0x{_firstPreTaintOffset:X} follows {Cause} (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
                 : $"{count} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
         }
+        else if (count == 1)
+        {
+            message = $"The access unit at 0x{_firstStartPreTaintOffset:X}, where decoding starts, follows {Cause} (its Previous Core is linear prediction): {StartUp}.";
+        }
+        else if (_preTaintUnits == 0)
+        {
+            message = $"{count} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
+        }
         else
         {
-            message = count == 1
-                ? $"The access unit at 0x{start:X}, where decoding starts, follows {Cause} (its Previous Core is linear prediction): {StartUp}."
-                : $"{count} access units follow {Cause}. At the start of decoding, the one at 0x{start:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
+            message = $"{count} access units follow {Cause}. At the {_startPreTaintUnits} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
         }
 
         _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", message, null, count);
@@ -477,7 +486,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (_isStartPreTainted)
         {
-            _startPreTaintOffset = _unitOffset;
+            if (_startPreTaintUnits++ == 0)
+            {
+                _firstStartPreTaintOffset = _unitOffset;
+            }
+
             _isStartPreTainted = false;
         }
 
@@ -833,8 +846,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 _isLpdTainted |= _sbrGapLeak > 0;
             }
 
-            _sbrStartLeak = _isUnitStartTainted ? SbrSettleUnits : Math.Max(0, _sbrStartLeak - 1);
-            _sbrGapLeak = _isUnitGapTainted ? SbrSettleUnits : Math.Max(0, _sbrGapLeak - 1);
+            _sbrStartLeak = _isUnitStartTainted ? LeakUnits : Math.Max(0, _sbrStartLeak - 1);
+            _sbrGapLeak = _isUnitGapTainted ? LeakUnits : Math.Max(0, _sbrGapLeak - 1);
         }
 
         _isUnitStartTainted = false;

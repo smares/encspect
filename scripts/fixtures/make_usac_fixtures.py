@@ -39,6 +39,8 @@ CASES = {
     "xaac-switched-random-access": (["-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"], 2),
     "xaac-switched": (["-usac:0", "-ccfl_idx:3", "-br:32000"], 2),
     "xaac-mps212": (["-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"], 2),
+    # MPEG Surround 2-1-2 on the linear prediction domain core, with a random access point every second: the independence test of the stand-in filter is cut from it.
+    "xaac-mps212-lpd": (["-usac:2", "-mps:1", "-ccfl_idx:3", "-br:24000", "-rap:1000"], 2),
     "xaac-random-access": (["-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"], 2),
     # MPEG-D DRC (-drc:1): the encoder reads its DRC sets from impd_drc_config_params.txt in its working directory (README_enc_drc.md); drc_config below writes libxaac's own sample
     # file with the gain set channel counts of the signal.
@@ -49,7 +51,7 @@ CASES = {
 }
 
 # The cases whose signal is longer than two seconds: name -> seconds.
-SECONDS = {"xaac-lpd-random-access": 3, "xaac-switched-random-access": 3}
+SECONDS = {"xaac-mps212-lpd": 3, "xaac-lpd-random-access": 3, "xaac-switched-random-access": 3}
 
 # The cases whose DRC configuration is libxaac's sample file as it stands.
 DRC_UNCUT = {"xaac-drc-sets"}

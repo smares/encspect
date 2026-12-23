@@ -19,6 +19,9 @@ public class UsacStartUpIndependenceTests
     [InlineData("xaac-switched-random-access", 42)]
     [InlineData("xaac-switched-random-access", 43)]
     [InlineData("xaac-switched-random-access", 53)]
+    // MPEG Surround 2-1-2 on linear prediction: the upmix carries a dependent unit further (MpsUntrusted).
+    [InlineData("xaac-mps212-lpd", 43)]
+    [InlineData("xaac-mps212-lpd", 44)]
     public void NoMeasuredSampleDependsOnTheStandInFilter(string name, int unit)
     {
         byte[] data = From(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name + ".m4a")), unit);
@@ -44,7 +47,7 @@ public class UsacStartUpIndependenceTests
         double unmeasured = 0;
         foreach ((long position, float[] samples) in blocks)
         {
-            int channels = samples.Length / (name.Contains("switched") ? 2048 : 1024);
+            int channels = samples.Length / (name.Contains("switched") || name.Contains("mps") ? 2048 : 1024);
             for (int i = 0; i < samples.Length; i++)
             {
                 long at = position + (i / channels);

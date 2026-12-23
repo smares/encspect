@@ -133,6 +133,42 @@ public class UsacLpdWithheldTests
         Assert.Equal((0L, 0L), (m.WithheldByReason.StartUpFilter, (long)m.Gaps));
     }
 
+    // Two starts in mid-stream: unit 45 carries the cut file's pre-roll unit with another stream ID, unit 60 the same pre-roll unit unchanged, which is another configuration again. The finding
+    // counts both and names the first.
+    [Fact]
+    public void EveryStartOfDecodingFromAnUnknownFilterIsCounted()
+    {
+        byte[] data = WithConfigBitChanged(84);
+        (int from, int length) = Unit(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-cut-preroll.m4a")), 0);
+        byte[] unit = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-cut-preroll.m4a")).AsSpan(from, length).ToArray();
+        data = Replaced(data, 60, unit);
+
+        Finding finding = Assert.Single(Analyze(data, "starts.m4a").Findings, f => f.Code == "decode.preroll-state-unknown");
+        Assert.Equal(2, finding.Count);
+        Assert.StartsWith("2 access units where decoding starts", finding.Message);
+    }
+
+    // The file with its access unit of the number replaced: the units (one chunk) move to a box of media data at the end, which the sample tables then point at.
+    private static byte[] Replaced(byte[] file, int number, byte[] unit)
+    {
+        int count = BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(file.AsSpan().IndexOf("stsz"u8) + 4 + 8));
+        var units = new MemoryStream();
+        for (int i = 0; i < count; i++)
+        {
+            (int at, int length) = Unit(file, i);
+            units.Write(i == number ? unit : file.AsSpan(at, length));
+        }
+
+        byte[] data = new byte[file.Length + 8 + (int)units.Length];
+        file.CopyTo(data, 0);
+        BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(file.Length), 8 + (int)units.Length);
+        "mdat"u8.CopyTo(data.AsSpan(file.Length + 4));
+        units.ToArray().CopyTo(data, file.Length + 8);
+        BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(data.AsSpan().IndexOf("stsz"u8) + 4 + 12 + (4 * number)), unit.Length);
+        BinaryPrimitives.WriteInt32BigEndian(data.AsSpan(data.AsSpan().IndexOf("stco"u8) + 4 + 8), file.Length + 8);
+        return data;
+    }
+
     // The random access file with its unit 45 replaced by the cut file's and one bit of that pre-roll's UsacConfig, which starts at the unit's bit 35, changed.
     private static byte[] WithConfigBitChanged(int configBit)
     {
