@@ -405,14 +405,14 @@ def second_signal(x):
 
 
 def stereo_track(frames, extension, tiles, owners):
-    """level (dB), correlation and phase (45 degrees) of every tile and band, between the frames' parameters on straight lines"""
+    """amplitude ratio left to right, correlation and phase (45 degrees) of every tile and band, between the frames' parameters on straight lines"""
     points = []
     for k, got in enumerate(extension):
         own = [i for i, o in enumerate(owners) if o == k]
         if got.get("stereo") and own:
             level, index, phase = map(np.array, got["stereo"])
-            points.append((own[0] + len(own) / 2, 2.0 * level, 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
-    level, correlation, phase = np.zeros((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
+            points.append((own[0] + len(own) / 2, 10 ** (level / 10), 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
+    level, correlation, phase = np.ones((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
     if not points:
         return level, correlation, phase
     points = [(-1e9, *points[0][1:])] + points + [(1e9, *points[-1][1:])]
@@ -432,7 +432,7 @@ def stereo(mid, track):
     """both channels' complex lines"""
     width = np.diff(STEREO_EDGES)
     level, c, phase = (np.repeat(x, width, axis=1) for x in track)
-    l, angle = 10 ** (level / 20), -np.pi / 4 * phase
+    l, angle = level, -np.pi / 4 * phase
     sine, cosine = np.sin(angle), np.cos(angle)
     sine[np.abs(sine) < 1e-9] = 0
     along = l + c * cosine
@@ -500,6 +500,7 @@ def add_upper(real, upper, region, tiles):
         for b, band in enumerate(upper["bands"]):
             position = copy_from(band["vector"], upper["start"] - (whole[b + 1] - whole[b]) + 1) * size // TILE
             fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, t)
+        real[i][edges[-1]:] = 0
 
 
 def main():
