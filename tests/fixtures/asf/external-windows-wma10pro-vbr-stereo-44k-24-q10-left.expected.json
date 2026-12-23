@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional with 24-bit samples, variable bitrate at quality 10, of noise in the left channel and silence in the right. Most bands of its upper band layer are quiet ones.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "vbr",
+ "sha256": "1f50a12db8f9353f3852cf0309b244f23eb83be1c5ae28e7799b2d8bd8d2c9c5",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 64024,
+  "extradata_size": 18,
+  "packets": 2,
+  "packet_sizes": [
+   2973
+  ],
+  "decoded_samples": 131788,
+  "file_bytes": 7703
+ }
+}
