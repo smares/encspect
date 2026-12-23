@@ -260,8 +260,16 @@ def upper_tiles(r, coded):
     return tiles[:at] if ends else tiles[at:]
 
 
+def upper_vector(r):
+    band = {"noise": r.u(1), "mixed": 0, "exponent": 1}
+    if not band["noise"]:
+        band["exponent"] = (0.5, 1, 2)[kind(r)]
+    band["sign"], band["vector"] = r.u(1), r.u(6)
+    return band
+
+
 def read_upper(r, coded, state):
-    """The levels of the upper band's six bands (dB) and the bands' vectors, for the tiles that no coding-domain extension covers.
+    """The levels of the upper band's six bands (dB) and the bands' vectors by the first tile they hold for, for the tiles that no coding-domain extension covers.
     coded: per tile whether one does."""
     out = {"tiles": upper_tiles(r, coded)}
     if not out["tiles"]:
@@ -302,15 +310,17 @@ def read_upper(r, coded, state):
         if sign == "1":
             values[cell] = -values[cell]
     levels = tile_levels(kinds, firsts, values, out["tiles"])
-    if r.u(1):
-        raise Unreadable("vectors for some of the tiles")
-    out["levels"], out["bands"] = 3 * levels, []
-    for b in range(6):
-        band = {"noise": r.u(1), "mixed": 0, "exponent": 1}
-        if not band["noise"]:
-            band["exponent"] = (0.5, 1, 2)[kind(r)]
-        band["sign"], band["vector"] = r.u(1), r.u(6)
-        out["bands"].append(band)
+    out["levels"], out["bands"] = 3 * levels, {}
+    at = 0
+    while at < len(out["tiles"]):
+        count = len(out["tiles"]) - at
+        if r.u(1):
+            count, more = 1, 7
+            while more == 7:
+                more = r.u(3)
+                count += more
+        out["bands"][at] = [upper_vector(r) for _ in range(6)]
+        at += count
     return out
 
 
@@ -511,14 +521,15 @@ def decode(path, parts=("coding", "upper", "stereo")):
 
 def add_upper(real, upper, region, tiles):
     first = tiles[region[upper["tiles"][0]]][1]
-    passed = np.zeros(6, int)  # lines of noise the band has used in the tiles before
     for n, t in enumerate(upper["tiles"]):
+        if n in upper["bands"]:
+            bands, passed = upper["bands"][n], np.zeros(6, int)  # lines of noise each band has used in the tiles before
         i = region[t]
         size = tiles[i][1]
         start = upper["start"] * size // TILE
         edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
         widths = np.diff(layer_edges(upper["start"] * first // TILE, UPPER_END * first // TILE, 6))
-        for b, band in enumerate(upper["bands"]):
+        for b, band in enumerate(bands):
             position = copy_from(band["vector"], upper["start"] * first // TILE - widths[b] + 1) * size // first
             fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, passed[b])
         passed += np.diff(edges)
