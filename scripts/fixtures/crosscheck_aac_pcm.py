@@ -87,6 +87,8 @@ NOISE = {
     "faac-adts.aac": "codes noise substitution",
     "faac.m4a": "codes noise substitution",
     "ffmpeg-adts.aac": "codes noise substitution",
+    "ffmpeg91-nmr-mono.m4a": "codes noise substitution",
+    "ffmpeg91-twoloop-ms-all.aac": "codes noise substitution",
     "er-lc-twin-plain.m4a": "codes noise substitution",
     "er-ld-twin-plain.m4a": "codes noise substitution",
     "er-ld-window-sequence.m4a": "codes noise substitution",
