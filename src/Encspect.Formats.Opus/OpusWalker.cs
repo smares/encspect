@@ -35,6 +35,12 @@ internal sealed class OpusWalker(bool disableInv)
     private int _previousMode = -1;
     private bool _previousRedundancy;
 
+    // Where the SILK pitch lags of the frames walked go (SilkSyntax.PitchLags).
+    public List<short>? PitchLags
+    {
+        set => _silk.PitchLags = value;
+    }
+
     public void Reset()
     {
         _silk.Reset();

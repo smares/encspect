@@ -34,6 +34,7 @@ import tempfile
 import mediainfo_tool as mi
 import optimfrog_model as model
 import optimfrog_tool
+import work_folder
 import tool_versions
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -171,7 +172,7 @@ def main():
     tool_versions.require("ffprobe")
     mi.require()
     chosen = [a for a in sys.argv[1:] if not a.startswith("--")]
-    package = optimfrog_tool.extract(tempfile.mkdtemp(prefix="optimfrog-"))
+    package = optimfrog_tool.extract(work_folder.temporary("optimfrog-"))
     library = ctypes.CDLL(str(optimfrog_tool.library(package)))
     library.OptimFROG_infoFile.restype = ctypes.c_int32
     manifests = sorted(DIRECTORY.glob("*.expected.json"))

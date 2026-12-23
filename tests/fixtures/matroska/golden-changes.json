@@ -1,17 +1,45 @@
 {
  "goldens": [
-  "tests/fixtures/matroska/external-ffmpeg-aac-hev2.decode.json"
+  "tests/fixtures/matroska/aac-legacy-ltp.report.json",
+  "tests/fixtures/matroska/external-ffmpeg-flac-6ch.report.json",
+  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
+  "tests/fixtures/matroska/external-mkvmerge-flac-6ch.report.json",
+  "tests/fixtures/matroska/external-mkvmerge-zlib-flac.report.json",
+  "tests/fixtures/matroska/flac-cut.report.json",
+  "tests/fixtures/matroska/flac-private-after-last.report.json",
+  "tests/fixtures/matroska/flac-private-no-last-flag.report.json",
+  "tests/fixtures/matroska/flac-private-trailing-bytes.report.json"
  ],
- "changed": [
+ "added": [
   {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Escaped Partitions"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics"
    ],
-   "goldens": [
-    "tests/fixtures/matroska/external-ffmpeg-aac-hev2.decode.json"
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "Matroska",
+    "Track 1 Frames",
+    "AAC",
+    "Statistics"
    ],
-   "reason": "Parametric stereo starts from the mono matrices at the first ps_data that meets ISO/IEC 14496-3 8.6.6.2 (docs/formats/aac.md): the decoded PCM changes"
+   "name": "Longest Pitch"
   }
  ]
 }

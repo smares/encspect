@@ -117,6 +117,50 @@ public class AacCodingSeriesTests
     }
 
     // The core's rate, which SBR may double for the output: the sample rate of an ADTS frame's header, or of the AudioSpecificConfig.
+    // The lags the generator of the fixtures wrote (scripts/fixtures/aac_block_fixtures.py): ltp-lags holds two per block for the channels of a pair with a common window,
+    // ltp-tns-noise 200 + 37 i in the long windows of its eight blocks (the fourth is eight short windows, which has no ltp_data).
+    [Theory]
+    [InlineData("aac/adts/ltp-lags.aac", new[] { 0, 2047, 2047, 0, 1023, 1024, 1024, 1023, 1, 2046, 700, 1347 })]
+    [InlineData("aac/adts/ltp-tns-noise.aac", new[] { 200, 237, 274, 348, 385, 422, 459 })]
+    public void The_pitch_of_long_term_prediction_is_each_channel_streams_lag(string name, int[] lags)
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
+        Series pitch = stream.Series.Single(s => s.Name == "Pitch");
+
+        Assert.Equal(lags.Select(l => (double)l), pitch.Values.ToArray());
+        Assert.Equal("samples", pitch.Unit);
+        Assert.Equal("Pitch", pitch.Quantity);
+        Node statistics = stream.Nodes.SelectMany(n => n.Children).Single(c => c.Kind == NodeKind.Statistics);
+        Assert.Equal($"{lags.Min()} samples", Value(statistics, "Shortest Pitch"));
+        Assert.Equal($"{lags.Max()} samples", Value(statistics, "Longest Pitch"));
+    }
+
+    // ER AAC LD repeats a channel's lag where ltp_lag_update is 0, so every channel stream with long-term prediction data has one; a repeated lag that a loss took has none.
+    // Its prediction reaches a frame of 512 lines further back than the coded lag (ISO/IEC 14496-3 4.6.7.3).
+    [Theory]
+    [InlineData("mp4/er-ld-512-plain.m4a", 0)]
+    [InlineData("mp4/er-ld-512-pair-all-tools.m4a", 0)]
+    [InlineData("mp4/er-ld-lag-after-loss.m4a", 1)]
+    public void The_pitch_of_low_delay_has_a_value_for_every_lag_in_force(string name, int lost)
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
+        Series pitch = stream.Series.Single(s => s.Name == "Pitch");
+
+        long used = Series(stream, "Long-Term Prediction")!.Counts[0];
+        Assert.Equal(used - lost, pitch.Values.Length);
+        Assert.All(pitch.Values.ToArray(), v => Assert.InRange(v, 512, 1535));
+        Assert.Equal((512, 1535), (pitch.DeclaredRange!.Minimum, pitch.DeclaredRange.Maximum));
+    }
+
+    // The coded lags of this fixture are 100, 100 (repeated), 488, 488 (repeated) and 876 (scripts/fixtures/aac_block_fixtures.py).
+    [Fact]
+    public void The_pitch_of_low_delay_is_the_coded_lag_and_a_frame_length()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("mp4/er-ld-512-plain.m4a").Streams);
+
+        Assert.Equal([612, 612, 1000, 1000, 1388], stream.Series.Single(s => s.Name == "Pitch").Values.ToArray());
+    }
+
     private static int CoreRate(Report report, Unit[] units)
     {
         Node? holder = units.Length > 0 && units[0].Frame is { } frame ? frame

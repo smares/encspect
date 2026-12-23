@@ -1,41 +1,82 @@
 {
  "goldens": [
-  "tests/fixtures/mp4/explicit-sbr-implicit-ps.decode.json",
-  "tests/fixtures/mp4/implicit-ps.decode.json",
-  "tests/fixtures/mp4/ps-34-bands.decode.json",
-  "tests/fixtures/mp4/ps-960.decode.json",
-  "tests/fixtures/mp4/ps-downsampled.decode.json",
-  "tests/fixtures/mp4/ps-mixed-bands.decode.json",
-  "tests/fixtures/mp4/ps-phase-10-bands.decode.json",
-  "tests/fixtures/mp4/ps-phase-20-bands.decode.json",
-  "tests/fixtures/mp4/ps-phase-34-bands.decode.json",
-  "tests/fixtures/mp4/ps-phase-high-core.decode.json",
-  "tests/fixtures/mp4/ps-phase-overrun.decode.json",
-  "tests/fixtures/mp4/ps-phase-tones.decode.json",
-  "tests/fixtures/mp4/ps-phase-without-intensity.decode.json"
+  "tests/fixtures/mp4/er-ld-480-all-tools.report.json",
+  "tests/fixtures/mp4/er-ld-480-plain.report.json",
+  "tests/fixtures/mp4/er-ld-480-rvlc.report.json",
+  "tests/fixtures/mp4/er-ld-512-all-tools.report.json",
+  "tests/fixtures/mp4/er-ld-512-hcr.report.json",
+  "tests/fixtures/mp4/er-ld-512-pair-all-tools.report.json",
+  "tests/fixtures/mp4/er-ld-512-plain.report.json",
+  "tests/fixtures/mp4/er-ld-lag-after-loss.report.json",
+  "tests/fixtures/mp4/er-ld-twin-plain.report.json",
+  "tests/fixtures/mp4/er-ld-twin-tools.report.json",
+  "tests/fixtures/mp4/er-ltp-960-mono.report.json",
+  "tests/fixtures/mp4/er-ltp-960-pair-all-tools.report.json",
+  "tests/fixtures/mp4/er-ltp-mono.report.json",
+  "tests/fixtures/mp4/er-ltp-pair-all-tools.report.json",
+  "tests/fixtures/mp4/er-ltp-twin-plain.report.json",
+  "tests/fixtures/mp4/er-ltp-twin-tools.report.json",
+  "tests/fixtures/mp4/external-ffmpeg-flac-24-bit-51-in-mp4.report.json",
+  "tests/fixtures/mp4/external-ffmpeg-flac-in-mp4.report.json",
+  "tests/fixtures/mp4/flac-entry-differs-in-mp4.report.json",
+  "tests/fixtures/mp4/flac-vorbis-comment-in-mp4.report.json",
+  "tests/fixtures/mp4/ltp-960.report.json",
+  "tests/fixtures/mp4/opus-mono-in-mp4.report.json",
+  "tests/fixtures/mp4/opus-stereo-in-mp4.report.json",
+  "tests/fixtures/mp4/opus-too-lavf-in-mp4.report.json"
  ],
- "changed": [
+ "added": [
   {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
+   "scope": "stream",
+   "array": "series",
+   "name": "Pitch"
+  },
+  {
+   "scope": "stream",
+   "array": "series",
+   "name": "Escaped Partitions"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
    ],
-   "goldens": [
-    "tests/fixtures/mp4/explicit-sbr-implicit-ps.decode.json",
-    "tests/fixtures/mp4/implicit-ps.decode.json",
-    "tests/fixtures/mp4/ps-34-bands.decode.json",
-    "tests/fixtures/mp4/ps-960.decode.json",
-    "tests/fixtures/mp4/ps-downsampled.decode.json",
-    "tests/fixtures/mp4/ps-mixed-bands.decode.json",
-    "tests/fixtures/mp4/ps-phase-10-bands.decode.json",
-    "tests/fixtures/mp4/ps-phase-20-bands.decode.json",
-    "tests/fixtures/mp4/ps-phase-34-bands.decode.json",
-    "tests/fixtures/mp4/ps-phase-high-core.decode.json",
-    "tests/fixtures/mp4/ps-phase-overrun.decode.json",
-    "tests/fixtures/mp4/ps-phase-tones.decode.json",
-    "tests/fixtures/mp4/ps-phase-without-intensity.decode.json"
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "AAC",
+    "Statistics"
    ],
-   "reason": "Parametric stereo starts from the mono matrices at the first ps_data that meets ISO/IEC 14496-3 8.6.6.2 (docs/formats/aac.md): the decoded PCM changes"
+   "name": "Longest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "Statistics"
+   ],
+   "name": "Shortest Pitch"
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "mdat",
+    "Track 1 Samples",
+    "Statistics"
+   ],
+   "name": "Longest Pitch"
   }
  ]
 }
