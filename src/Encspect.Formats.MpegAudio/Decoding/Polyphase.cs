@@ -201,6 +201,8 @@ internal static class Polyphase
 
     // Synthesizes nbands time slots (18 for a Layer III granule, 12 for a Layer I or II part) of all channels: lines holds channel c's slots from 576 * c (32 subbands of 18
     // values, the slot the offset in each), pcm receives nbands * 32 samples of each channel interleaved, and history carries the filter state from call to call.
+    // Each channel has a synthesis buffer of its own (ISO/IEC 11172-3, the note of Figure A.2), as it has an overlap of its own (2.4.3.4.10.4), so one channel keeps the
+    // second channel's history (the odd lanes) as the last call with two channels left it; l3dec and minimp3 do the same (the lead's decision, 2026-12-22).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void Granule(Span<float> history, Span<float> lines, int nbands, int channels, Span<float> pcm, Span<float> lins)
     {
@@ -215,6 +217,16 @@ internal static class Polyphase
             Synth(lines, i, i + (576 * (channels - 1)), pcm, 32 * channels * i, channels, lins.Slice(i * 64));
         }
 
-        lins.Slice(nbands * 64, HistoryLength).CopyTo(history);
+        ReadOnlySpan<float> next = lins.Slice(nbands * 64, HistoryLength);
+        if (channels == 2)
+        {
+            next.CopyTo(history);
+            return;
+        }
+
+        for (int i = 0; i < HistoryLength; i += 2)
+        {
+            history[i] = next[i];
+        }
     }
 }
