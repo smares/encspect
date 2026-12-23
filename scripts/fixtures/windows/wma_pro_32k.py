@@ -313,8 +313,8 @@ def upper_starts(start, size):
 
 
 def read_upper(r, coded, sizes, state):
-    """The levels of the upper band's six bands (dB) and the bands' vectors by the first tile they hold for, for the tiles that no coding-domain extension covers.
-    coded: per tile whether one does; sizes: of the tiles."""
+    """The levels of the upper band's six bands (dB) and the bands' vectors by the first tile they hold for, for the tiles
+    covered. coded: per tile of the region whether the coding-domain extension covers it; sizes: of these tiles."""
     out = {"tiles": upper_tiles(r, coded)}
     if not out["tiles"]:
         raise Unreadable("no tile for the upper band")
