@@ -557,6 +557,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("he-downsampled", "sbr-downsampled.m4a"),
             ("eld", "eld.m4a"),
             ("eld-sbr-stereo", "eld-sbr-stereo.m4a"),
+            ("eld-sbr-mps", "apple-aacg-m4a-dual-b32-st44.m4a"),
             ("eld-sbr-480", "eld-sbr-mono-480.m4a"),
             ("lc-960-pair", "lc-960-pair.m4a"),
             ("ltp-960", "ltp-960.m4a"),
