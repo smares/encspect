@@ -1,0 +1,33 @@
+{
+ "description": "Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, \"8 kbps, 8 kHz, mono\", from the noise signal.",
+ "encoder": {
+  "tool": "the Windows Media Format SDK writer (wmvcore.dll)",
+  "path": "wmf-sdk",
+  "codec": "Windows Media Audio Voice 9",
+  "format_index": 2,
+  "format_description": "8 kbps, 8 kHz, mono",
+  "format_tag": "0x000A",
+  "mode": "cbr"
+ },
+ "input": {
+  "signal": "noise",
+  "channels": 1,
+  "rate": 8000,
+  "bits": 16,
+  "seconds": 3,
+  "generator": "wma_signals.py",
+  "pcm_sha256": "bbce7d90c72a43257d1469ad212c37f98dfbaad953e02e4eae475733e108f0ba"
+ },
+ "run": 51221369025,
+ "runner": {
+  "image_os": "windows-2025-vs2026",
+  "image_version": "20261213.340.1",
+  "windows": "Microsoft Windows Server 2025",
+  "windows_version": "10.0.26100",
+  "architecture": "AMD64"
+ },
+ "bytes": 8303,
+ "sha256": "573ffdccd5f671cb620ff051c31d77ed53438bca19183c523ecbcec95403f2a6",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

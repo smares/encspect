@@ -1,0 +1,33 @@
+{
+ "description": "Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 9.2, \"16 kbps, 22 kHz, mono (A/V) CBR\", from the tones signal.",
+ "encoder": {
+  "tool": "the Windows Media Format SDK writer (wmvcore.dll)",
+  "path": "wmf-sdk",
+  "codec": "Windows Media Audio 9.2",
+  "format_index": 51,
+  "format_description": "16 kbps, 22 kHz, mono (A/V) CBR",
+  "format_tag": "0x0161",
+  "mode": "cbr"
+ },
+ "input": {
+  "signal": "tones",
+  "channels": 1,
+  "rate": 22050,
+  "bits": 16,
+  "seconds": 3,
+  "generator": "wma_signals.py",
+  "pcm_sha256": "dd404f2d7a6e4f83f386f23a361660d816c335728590e080a7ebcba207dbec24"
+ },
+ "run": 51221369025,
+ "runner": {
+  "image_os": "windows-2025-vs2026",
+  "image_version": "20261213.340.1",
+  "windows": "Microsoft Windows Server 2025",
+  "windows_version": "10.0.26100",
+  "architecture": "AMD64"
+ },
+ "bytes": 13855,
+ "sha256": "5d031537ab81b44b5d3dc03591ef86154f21186b3b4aacd4a0888f2413d7c783",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

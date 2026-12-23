@@ -1,0 +1,33 @@
+{
+ "description": "Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, \"256 kbps, 44 kHz, 5.1 channel 16 bit CBR\", from the clicks signal.",
+ "encoder": {
+  "tool": "the Windows Media Format SDK writer (wmvcore.dll)",
+  "path": "wmf-sdk",
+  "codec": "Windows Media Audio 10 Professional",
+  "format_index": 20,
+  "format_description": "256 kbps, 44 kHz, 5.1 channel 16 bit CBR",
+  "format_tag": "0x0162",
+  "mode": "cbr"
+ },
+ "input": {
+  "signal": "clicks",
+  "channels": 6,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 1.5,
+  "generator": "wma_signals.py",
+  "pcm_sha256": "cbd2e3100b94c096ebe184a55d9eaef2bbb4d1d87cca8f46a8153358dc89ce5e"
+ },
+ "run": 51221369025,
+ "runner": {
+  "image_os": "windows-2025-vs2026",
+  "image_version": "20261213.340.1",
+  "windows": "Microsoft Windows Server 2025",
+  "windows_version": "10.0.26100",
+  "architecture": "AMD64"
+ },
+ "bytes": 76557,
+ "sha256": "5d1a4ba7e3067e7d36748fc5560641f77204f1c7a68b248fef93cb9c2935292d",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}
