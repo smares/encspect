@@ -744,8 +744,8 @@ internal sealed class StdFrameDecoder : IFrameDecoder
         int highStart = end - high.Sum();
 
         // At 22,050 Hz the first high band of a block of 256 is one line, the last of its exponent band: Microsoft's decoder uses the exponent of the line after it
-        // (docs/development.md, "Where our samples differ from Microsoft's", rule 4).
-        if (_p.SampleRate == 22_050 && _p.Version == 2 && length == 256 && high is [1, ..])
+        // (docs/development.md, "Where our samples differ from Microsoft's", rule 4). Seen with scale factors and a band that is not flagged only.
+        if (_p.SampleRate == 22_050 && _p.Version == 2 && _p.UsesScaleFactorExponents && length == 256 && high is [1, ..] && (ch.Mask & 1) == 0)
         {
             x[highStart] = x[highStart + 1];
         }
