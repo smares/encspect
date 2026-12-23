@@ -104,7 +104,7 @@ internal static partial class CodingStatistics
         return holder;
     }
 
-    private static void AddDrcSets(Node statistics, MpegDrcConfig? drc, LoudnessInfoSet? loudness, Func<string, NodeValue?, string, string?, Node> cover, StatedLevelList levels)
+    internal static void AddDrcSets(Node statistics, MpegDrcConfig? drc, LoudnessInfoSet? loudness, Func<string, NodeValue?, string, string?, Node> cover, StatedLevelList levels)
     {
         if (drc is { Instructions.Count: > 0 })
         {

@@ -53,7 +53,7 @@ public class StatedLevelTests
         Assert.NotNull(gain.Path);
         StatedLevel peak = Assert.Single(stream.StatedLevels, l => l.Quantity == StatedQuantity.SamplePeak || l.Quantity == StatedQuantity.Peak);
         Assert.Equal("dBFS", peak.Unit);
-        Assert.Equal(StatedLevel.AmplitudeHundredths(0.36753594875335693), peak.Lowest);
+        Assert.Equal(-869, peak.Lowest);
     }
 
     [Fact]
