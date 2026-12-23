@@ -1,0 +1,17 @@
+{
+ "description": "17 bits per sample, a depth between those of the other FLAC fixtures; the frame headers cannot code it, so it is STREAMINFO's.",
+ "bytes": 58665,
+ "sha256": "6ccc0866f9f8cae3004244ab8c4b8f4ba432cb011a0356810133d514a43ece99",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "encoder": "src.hydrogenaudio.org test writer",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio FLAC decoder test pack",
+ "test": "01_bitdepth-17bit",
+ "author": "the author of the Hydrogenaudio decoder test packs",
+ "license": "MIT",
+ "licenseStatement": "the author of the Hydrogenaudio decoder test packs, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightNotice": "Copyright (c) 2026 HydrogenAudio",
+ "copyrightHolderSource": "the footer of Hydrogenaudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\""
+}

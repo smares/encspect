@@ -28,6 +28,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import asf_model  # noqa: E402
 
 STANDARD = "external-windows-wma92-cbr-stereo-44k-128.wma"
+BUFFERLESS = "external-windows-wma92-cbr-stereo-44k-128-bufferless.wma"
 LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
 PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
 LOSSLESS_LONG = "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"
@@ -144,6 +145,8 @@ VARIANTS = [
      "external-windows-wma92lossless-stereo-44k-16.wma with the sequence number of its seventh media object changed, so that a packet seems to be lost."),
     ("derived-windows-wma92-stereo-44k-128-object-lost", STANDARD, lambda raw: lose_packet(raw, 2),
      "external-windows-wma92-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers."),
+    ("derived-windows-wma92-stereo-44k-128-bufferless-object-lost", BUFFERLESS, lambda raw: lose_packet(raw, 8),
+     "external-windows-wma92-cbr-stereo-44k-128-bufferless.wma, a stream without the bit reservoir, without the packet of its ninth media object: the later objects keep their numbers."),
     ("derived-windows-wma92-stereo-44k-128-reservoir-object-lost", STANDARD, lambda raw: lose_packet(raw, 3),
      "external-windows-wma92-cbr-stereo-44k-128.wma without the packet of its fourth media object: the bit reservoir holds a whole frame before the gap."),
     ("derived-windows-wma92-stereo-44k-128-reservoir-object-short", STANDARD, lambda raw: shorten_object(raw, 3, 1000),
@@ -216,7 +219,7 @@ def probes():
 
 def provenance(name, source, description, data, source_provenance):
     return {
-        "description": description + " Not an encoder's output (decoded by Windows in run " + ("46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "48231841678" if name.endswith("objects-lost-16") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
+        "description": description + " Not an encoder's output (decoded by Windows in run " + ("51057015768" if name.endswith("bufferless-object-lost") else "51063797803" if "reservoir-object" in name else "46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "48231841678" if name.endswith("objects-lost-16") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,

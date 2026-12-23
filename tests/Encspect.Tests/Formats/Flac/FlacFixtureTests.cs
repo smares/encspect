@@ -16,12 +16,15 @@ public class FlacFixtureTests
         get
         {
             var data = new TheoryData<string>();
-            string directory = Path.Combine(Fixtures.FixtureDirectory, "flac");
-            foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+            foreach (string folder in new[] { "flac", "flac/hydrogenaudio" })
             {
-                string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
-                string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
-                data.Add("flac/" + Path.GetFileName(file));
+                string directory = Path.Combine(Fixtures.FixtureDirectory, folder);
+                foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+                {
+                    string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
+                    string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
+                    data.Add($"{folder}/{Path.GetFileName(file)}");
+                }
             }
 
             return data;

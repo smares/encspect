@@ -95,14 +95,14 @@ internal static class VoiceExplain
     public const string IsSpeech = "Whether the superframe holds speech. A clear bit means music, which FFmpeg's decoder takes for Windows Media Audio Professional data inside the superframe and does not decode.";
     public const string HasSampleCount = "Whether the superframe states how many samples it outputs; without a count it outputs 480.";
     public const string SampleCount = "How many samples the superframe outputs, 0 to 480. It does not say where the superframe ends.";
-    public const string Lsps = "The line spectral pairs that describe the filter of the sound. Their values are not decoded.";
+    public const string Lsps = "The line spectral pairs that describe the filter of the sound. Their values are not shown.";
     public const string Frame = "160 samples of speech. Its type sets how many blocks it has and how its excitation is coded.";
     public const string FrameType = "The type of the frame, one of 17, sent as a code of 2 to 14 bits that the codec-specific data's frame type table maps to the type.";
     public const string Pitch = "The pitch of the frame in samples, the delay at which the sound repeats.";
     public const string SilenceGain = "The index of the gain of the comfort noise that a silence frame stands for.";
     public const string WindowIndex = "The index that places the first pulse of a pitch-adaptive window frame: 6 bits, or 8 where the first six are 54 or more.";
     public const string Blocks = "The blocks of the frame, equal parts of 1, 2, 4 or 8 that each carry their own excitation.";
-    public const string Block = "One block of the frame: its pitch field where the frame has a pitch per block, and its excitation fields. Their values are not decoded.";
+    public const string Block = "One block of the frame: its pitch field where the frame has a pitch per block, and its excitation fields. Their values are not shown.";
     public const string AdditionalData = "A flag, and where it is set a count and groups of 10 bits that a decoder skips.";
 
     public const string ProfessionalHeader = "The first 18 bytes of the codec-specific data, which FFmpeg's comments call Windows Media Audio Professional's codec data. FFmpeg's decoder does not read them.";
