@@ -169,6 +169,10 @@ y(n) = −(2 / L) × 2^−(B − 1) × Σ_{q=0}^{L−1} X(q) × cos(π / L × (n
 - The outputs have the symmetries of a full-length inverse transform: y(n) = −y(L − 1 − n) and y(2L − 1 − n) = y(L + n) for n < L/2. So the middle half, y(L/2) to y(3L/2 − 1), determines the rest; FFmpeg computes only that half (its "half" inverse transform returns the middle half with the sign above).
 - A channel whose lines are all 0 after the channel transform has y = 0, and a decoder may skip the transform for it. FFmpeg skips it for a subframe in which no channel sends coefficients.
 
+## Lossless subframes
+
+A [lossless subframe](wma-pro-format.md#lossless-subframes) holds the folded samples of its block, so there is no dequantization, channel transform or transform: the output of the inverse MDCT of the block is their mirroring alone (the lines that would give them are their DCT-IV, and the DCT-IV is its own inverse up to L / 2). With u the samples and n = L, y[i] = −2^(1−B) × u[i + n/2] for i < n/2, −2^(1−B) × (−u[3n/2 − 1 − i]) for n/2 ≤ i < 3n/2 and −2^(1−B) × (−u[i − 3n/2]) above; windows and overlap follow as for any subframe. The integers are below 2^24, so the floats are exact. The work charged is 2 units per sample and channel besides the overlap's.
+
 ## Windows and overlap
 
 Each channel's subframes follow one another without gaps, also from one frame to the next. Subframe j of a channel (length L_j, starting at stream sample A_j = frame index × F + P) places its 2L_j outputs from position A_j + F/2 − L_j/2 on. Positions are those of the timeline of [The output of a stream](#the-output-of-a-stream), which starts F/2 before the first frame's first sample: stream sample A is at position A + F/2.

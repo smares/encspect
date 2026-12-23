@@ -2008,16 +2008,17 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
 - **Beside video:** 16 stereo formats with 2 signals and both kinds of video. All Standard files, and all Professional ones but those at 32 kbit/s, equal their twins.
 - **Professional at 32 kbit/s (`C6 20`) does not repeat itself:** over five encodes of the same input (three without video, one beside each kind) 7 of 8 files came out in two or three forms, 5 of them already without video. 16 control files are equal in all five. The differences beside video are this, not the video.
 
-**Two forms of Professional frames that we did not read.** Microsoft's decoder decodes both (its output follows the input there as well as elsewhere); our parser reports `wma.frame-invalid` and drops frames, and FFmpeg 8.0.1 fails on them too. Neither needs video. `wma_pro_long_and_lossless.py` reads both: every frame of the 10 files ends on its last bit, and the 8 files with Microsoft's samples at hand equal them to 0.055 of a 16-bit step.
+**Two forms of Professional frames that we did not read** (read since, [wma-pro-format.md](design/wma-pro-format.md#frames-longer-than-their-length-prefix)). Microsoft's decoder decodes both (its output follows the input there as well as elsewhere); at the time of the runs our parser reported `wma.frame-invalid` and dropped frames, and FFmpeg 8.0.1 fails on them. Neither needs video. `wma_pro_long_and_lossless.py` reads both: every frame of the 10 files ends on its last bit, and the 8 files with Microsoft's samples at hand equal them to 0.055 of a 16-bit step.
 
 - **Frames longer than a packet** (5 files, all "(A/V)" at 32 to 64 kbit/s, 14 frames; short packets make them likelier).
   - The length prefix states at most the packet's size in bits (8,192 for 1,024 bytes), while the frame goes on (up to 10,865 bits there).
   - The frame ends where the next packet's count of bits that finish the frame before says.
   - A count of the packet's whole room or more, where another packet follows, means that the frame goes on into the packet after. In the last packet such a count covers padding, and the prefix holds.
-- **Lossless blocks** (the "reserved bit" of [wma-pro-format.md](design/wma-pro-format.md#reserved-bit); 5 different files in 1,218 Professional encodes, plain and marked, all 16-bit stereo at 192 and 256 kbit/s, blocks of 128 samples at loud onsets).
+- **Lossless blocks** ([lossless subframes](design/wma-pro-format.md#lossless-subframes), the bit that was taken as reserved; 5 different files in 1,218 Professional encodes, plain and marked, all 16-bit stereo at 192 and 256 kbit/s, blocks of 128 samples at loud onsets).
   - After the bit come 20 bits, `00111111010000000000` in every block seen; bits 5 to 10 of them are 61, the predictor's factor. The meaning of the others is not known.
   - Then per channel: u(5) = k, the first sample s(17), and for each other sample a Rice code with k remainder bits (even u: u / 2, odd u: −(u + 1) / 2), added to (61 × the sample before + 32) >> 6.
   - The samples are the block's folded ones (windowed and aliased, before the transform), left and right.
+- **Fixtures:** three files of these runs are committed (`external-windows-wma10pro-*-av-long-frames.wma`, two, and `*-lossless-subframe.wma`, their `.provenance.json` naming the runs). `crosscheck_wma_pcm.py` lists them as differing from FFmpeg with the cause, and compares them with Microsoft's samples from a run of `windows-wma-decode.yml`.
 
 **Our samples against Microsoft's** in the 952 files without video:
 

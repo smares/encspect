@@ -32,7 +32,7 @@ Professional files (the Windows files of tests/fixtures/asf, `external-windows-w
   comparison covers what both write. The bounds are those above; the files agree to 2.4 x 10^-7 but for the two 5.1 files (below).
 - With --microsoft the sample counts must be equal and the figures are compared with the same bounds. MICROSOFT_DIFFERENCES lists the files that differ from Microsoft's output and why (layer bits that are not
   rebuilt), with the largest difference allowed; an entry that no longer differs fails the run, as does a difference that has no entry (--strict).
-  UPPER_BAND_LAYER lists the files whose upper band layer FFmpeg's decoder does not add, and FFMPEG_DIFFERENCES the two 5.1 files that differ from ffmpeg in the samples of the frames with
+  LISTED_FFMPEG lists the files that must differ from FFmpeg, with the cause (an upper band layer it does not add, frames or subframes it does not read), and FFMPEG_DIFFERENCES the two 5.1 files that differ from ffmpeg in the samples of the frames with
   matrices sent as angles (the first 1,344 and the last 1,152), both with the same stale-entry rule.
 
 With --microsoft DIR (the artifact of the Windows run: `wma-decode-probe wma-pcm`, `.github/workflows/windows-wma-decode.yml`, a folder of <name>.f32 and <name>.json) the same
@@ -107,6 +107,13 @@ UPPER_BAND_LAYER = (
     "external-windows-wma10pro-cbr-stereo-44k-64.wma", "external-windows-wma10pro-vbr-stereo-44k-q10.wma", "external-windows-wma10pro-cbr-stereo-48k-48-left.wma",
     "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma",
 )
+# Files with a form of frame that FFmpeg's decoder does not read, listed with the same rule: it fails on them and drops frames.
+LONG_FFMPEG = "FFmpeg's decoder takes a frame that is longer than its length prefix for a damaged one"
+LISTED_FFMPEG = {name: LAYER_FFMPEG for name in UPPER_BAND_LAYER} | {
+    "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma": LONG_FFMPEG,
+    "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma": LONG_FFMPEG,
+    "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma": "FFmpeg's decoder does not read a lossless subframe",
+}
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
 # angles where Microsoft's decoder (and the analyzer) rounds it to steps of 1/256. The difference lies in the samples of those frames, which the entry lists as ranges (the start of the output
@@ -300,13 +307,14 @@ def check_professional(path, args, work):
     # FFmpeg's first output is the position the analyzer's run starts at (the start trim is a frame in these files); it ends earlier.
     count = min(len(mine), len(reference)) // channels
     known = FFMPEG_DIFFERENCES.get(path.name)
-    if path.name in UPPER_BAND_LAYER:
+    listed = LISTED_FFMPEG.get(path.name)
+    if listed is not None:
         figures = channel_figures(mine, reference, channels, count)
         rms = max(f[0] for f in figures)
         largest = max(f[1] for f in figures)
-        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e} (listed: {LAYER_FFMPEG})")
+        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e} (listed: {listed})")
         if rms <= RMS_BOUND and largest <= MAX_BOUND:
-            messages.append(f"is listed as different from ffmpeg ({LAYER_FFMPEG}) and no longer differs: remove the entry")
+            messages.append(f"is listed as different from ffmpeg ({listed}) and no longer differs: remove the entry")
             failed = True
     elif known is None:
         figures = channel_figures(mine, reference, channels, count)
