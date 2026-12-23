@@ -105,6 +105,9 @@ internal sealed class ProLowRateSynthesis
     private long _frames;
     private long _finished;
 
+    // The first output position that needs a frame that is lost after the last one (CutAtGap).
+    private long _cut = long.MaxValue;
+
     // The first tile of the region of the upper band of each slot's frame, and the levels and passed noise of the frame whose region is being done.
     private readonly long[] _regionStart = new long[Slots];
     private readonly double[] _levels = new double[LowRateUpper.MaxTiles * LowRateUpper.Bands];
@@ -199,6 +202,7 @@ internal sealed class ProLowRateSynthesis
         _upperDone = 0;
         _frames = 0;
         _finished = 0;
+        _cut = long.MaxValue;
         _filters[0].Clear();
         _filters[1].Clear();
     }
@@ -208,7 +212,7 @@ internal sealed class ProLowRateSynthesis
     // The frame the next Push takes, to be filled.
     public LowRateInput Next => _slots[(int)(_frames % Slots)];
 
-    // Marks the two frames before the newest too: their output depends on its input.
+    // Marks the newest frame and the one before it: their output depends on its input.
     public void MarkNeighbors(byte mark)
     {
         for (long f = Math.Max(_finished, _frames - 1); f <= _frames; f++)
@@ -254,6 +258,49 @@ internal sealed class ProLowRateSynthesis
         return true;
     }
 
+    // Frames are lost after the last one pushed. The tiles whose window reaches beyond it belong to the lost frame's upper band and read its coded signal, and every output tile
+    // whose window meets theirs depends on both, so the output from the first such tile on is withheld.
+    public void CutAtGap()
+    {
+        if (_frames == 0 || _cut != long.MaxValue)
+        {
+            return;
+        }
+
+        long oldest = Math.Max(0, _tileCount - TileRing);
+        long beyond = long.MaxValue;
+        for (long i = _tileCount - 1; i >= oldest && _tiles[i % TileRing].Owner >= _frames; i--)
+        {
+            Tile tile = _tiles[i % TileRing];
+            beyond = tile.At + (F / 2) - (tile.Size / 2);
+        }
+
+        if (beyond == long.MaxValue)
+        {
+            _cut = _frames * F;
+            return;
+        }
+
+        for (long i = oldest; i < _tileCount; i++)
+        {
+            Tile tile = _tiles[i % TileRing];
+            long place = tile.At + (F / 2) - (tile.Size / 2);
+            if (place + (2 * tile.Size) > beyond)
+            {
+                _cut = place;
+                break;
+            }
+        }
+    }
+
+    private void MarkCut(byte[] marks, long first, int count)
+    {
+        for (int i = (int)Math.Clamp(_cut - first, 0, count); i < count; i++)
+        {
+            marks[i] = 1;
+        }
+    }
+
     // At the end of the stream or before a gap: the frames that wait, one at a time (false when none is left). The coded signal and the upper band's signal count as 0 beyond the last frame.
     public bool Flush(LowRateOutput output)
     {
@@ -288,6 +335,7 @@ internal sealed class ProLowRateSynthesis
         long end = _frames * F;
         Read(end, count, output);
         Array.Clear(output.Marks, 0, count);
+        MarkCut(output.Marks, end, count);
         output.FirstSample = 0;
         output.From = 0;
         output.To = count;
@@ -347,6 +395,7 @@ internal sealed class ProLowRateSynthesis
     }
 
     // The window of tile index: slopes of the sine window follow the smaller neighbor, as in the ordinary transform.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void BuildWindow(long index, int size)
     {
         int before = index > 0 ? _tiles[(index - 1) % TileRing].Size : size;
@@ -523,6 +572,7 @@ internal sealed class ProLowRateSynthesis
 
     // The levels in dB of the covered tiles' six bands, from the values in steps of 3 dB: a difference is from the band's last level that is not interpolated, and the line between two
     // levels runs over the places of the tiles in the frame's region, those the part does not cover included.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Levels(LowRateUpper upper)
     {
         double[] levels = _levels;
@@ -591,6 +641,7 @@ internal sealed class ProLowRateSynthesis
         ClearChannel(_right, ref _rightCleared, start + F);
         Read(start, F, output);
         frame.Marks.CopyTo(output.Marks, 0);
+        MarkCut(output.Marks, start, F);
         output.FirstSample = frame.FirstSample;
         output.From = frame.From;
         output.To = frame.To;
@@ -678,6 +729,7 @@ internal sealed class ProLowRateSynthesis
     }
 
     // The parameters of tile index: on straight lines between the sets of the frames around it that have one, and the values of the nearest set before the first and after the last.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Parameters(long index, Tile tile, LowRateInput frame)
     {
         double at = TileOfFrame(index, tile.Frame) + 0.5;

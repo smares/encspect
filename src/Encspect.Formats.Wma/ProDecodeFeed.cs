@@ -118,7 +118,8 @@ internal sealed class ProDecodeFeed : IFrameFeed
     public void Lost(long count, bool isUnfinished = false)
     {
         int length = _parameters.FrameLength;
-        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0)
+        // The 32 kbit/s mode withholds that tail, which needs the lost frame.
+        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0 && !_parameters.IsLowRate)
         {
             _pendingTail = Tail();
         }
@@ -156,7 +157,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
     }
 
     // Hands the held frame over, with the positions of the timeline it is to write: from the start cut, and where it is the last, up to the end cut.
-    private void Release(bool isLast, bool isNoFlush = false)
+    private void Release(bool isLast, bool isNoFlush = false, bool isBeforeLoss = false)
     {
         if (!_isHeld)
         {
@@ -172,7 +173,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         if (!lent.IsEmpty)
         {
             lent.Narrow[0] = from | (_isHeldFollowsGap ? ProRecordWriter.AfterMissingInput : 0);
-            lent.Narrow[1] = to | (isNoFlush ? ProRecordWriter.IsLastFrame : 0);
+            lent.Narrow[1] = to | (isNoFlush ? ProRecordWriter.IsLastFrame : 0) | (isBeforeLoss ? ProRecordWriter.IsBeforeLoss : 0);
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }
 
@@ -214,7 +215,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0);
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid);
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {

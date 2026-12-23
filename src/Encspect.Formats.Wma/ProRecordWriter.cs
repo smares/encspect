@@ -28,6 +28,9 @@ internal sealed class ProRecordWriter
     // Set in a frame's end position where no frame with values and no flush record follows it, so the 32 kbit/s mode's reconstruction writes what it holds with it.
     public const int IsLastFrame = 1 << 30;
 
+    // Set beside IsLastFrame where frames are lost after this one: what needs them is withheld, not written as at the end of a stream.
+    public const int IsBeforeLoss = 1 << 29;
+
     // Set in a subframe's size index where it has an extended header whose bits are not rebuilt.
     public const int ExtendedHeader = 1 << 8;
 

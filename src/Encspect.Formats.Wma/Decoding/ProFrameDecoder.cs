@@ -84,6 +84,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int _from;
     private int _to;
     private bool _isLastFrame;
+    private bool _isBeforeLoss;
 
     // The subframes decoded, and those of them with an extended header (Finish).
     private long _decodedSubframes;
@@ -348,7 +349,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int written = tail + (_lowRate is null ? Emit(frame.FirstSample, _from, _to) : Reconstruct(frame));
         if (_lowRate is not null && _isLastFrame)
         {
-            written += FlushSynthesis();
+            written += FlushSynthesis(_isBeforeLoss);
         }
 
         Array.Copy(_marks, _frame, _marks, 0, _frame);
@@ -362,7 +363,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int FlushBeforeGap(out int positions)
     {
         positions = 0;
-        int before = _lowRate is null ? 0 : FlushSynthesis();
+        int before = _lowRate is null ? 0 : FlushSynthesis(isBeforeGap: true);
         if (!_hasLast || _lastFirstSample < 0)
         {
             return before;
@@ -407,7 +408,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     // The part of the last overlap that no subframe changes any more, at the end of the stream; frame.Samples is what the feed states of it.
     private int Flush(in CodedFrame frame)
     {
-        int before = _lowRate is null ? 0 : FlushSynthesis();
+        int before = _lowRate is null ? 0 : FlushSynthesis(isBeforeGap: false);
         if (!_hasLast)
         {
             return before;
@@ -475,8 +476,14 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         return _lowRate.Push(_lowOutput!) ? EmitOutput(_lowOutput!) : 0;
     }
 
-    private int FlushSynthesis()
+    // isBeforeGap: frames are lost after the last one, so what needs them is withheld; at the end of the stream they count as silence, as in Microsoft's decoder.
+    private int FlushSynthesis(bool isBeforeGap)
     {
+        if (isBeforeGap)
+        {
+            _lowRate!.CutAtGap();
+        }
+
         int written = 0;
         while (_lowRate!.Flush(_lowOutput!))
         {
@@ -598,7 +605,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
         _from = Math.Clamp(r[0] & ~ProRecordWriter.AfterMissingInput, 0, _frame);
         _isLastFrame = (r[1] & ProRecordWriter.IsLastFrame) != 0;
-        _to = Math.Clamp(r[1] & ~ProRecordWriter.IsLastFrame, _from, _frame);
+        _isBeforeLoss = (r[1] & ProRecordWriter.IsBeforeLoss) != 0;
+        _to = Math.Clamp(r[1] & ~(ProRecordWriter.IsLastFrame | ProRecordWriter.IsBeforeLoss), _from, _frame);
         int count = r[2];
         if (count < 1 || count > _channels * 32)
         {
