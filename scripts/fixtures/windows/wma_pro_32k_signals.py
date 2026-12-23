@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test signals for the 32 kbit/s mode of WMA Professional (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode"). Needs numpy.
 
-    python3 wma_pro_32k_signals.py <folder>
+    python3 wma_pro_32k_signals.py <folder> [kind]
 
 Writes stereo WAVs of 32 kHz and 16 bits, named <kind>-2ch-32000-16.wav as the encoder matrix expects them. Kinds that start with
 "m" have two equal channels, so that only the upper band part does anything; those with "s" have a chosen level ratio l, correlation
@@ -140,6 +140,8 @@ def main():
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     for kind, left, right in signals():
+        if len(sys.argv) > 2 and kind != sys.argv[2]:
+            continue
         right = left if right is None else right
         peak = max(np.abs(left).max(), np.abs(right).max())
         pcm = np.round(np.stack([left, right], 1) * (26000 / peak)).astype("<i2")
@@ -149,6 +151,8 @@ def main():
             w.setframerate(RATE)
             w.writeframes(pcm.tobytes())
         print(kind, len(pcm) / RATE)
+        if len(sys.argv) > 2:
+            break
 
 
 if __name__ == "__main__":

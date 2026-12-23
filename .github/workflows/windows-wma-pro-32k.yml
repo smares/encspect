@@ -5,6 +5,12 @@ name: WMA Professional at 32 kbit/s through Microsoft's encoder and decoder
 # Run by pushing the branch ci/windows-wma-pro-32k. Not part of ci.yml and not a check.
 on:
   workflow_dispatch:
+    inputs:
+      set:
+        description: "A set of make_wma_pro_32k_probes.py (r2, ...) instead of the encodes"
+        type: string
+        required: false
+        default: ""
   push:
     branches: [ci/windows-wma-pro-32k]
 
@@ -20,6 +26,9 @@ jobs:
     name: encode and decode on windows-2025
     runs-on: windows-2025
     timeout-minutes: 35
+    env:
+      # a push decodes the newest set; the first run (51319813073) had none and encoded every signal
+      PROBES: ${{ github.event_name == 'push' && 'r2' || inputs.set }}
     steps:
       - uses: actions/checkout@v5
 
@@ -39,10 +48,16 @@ jobs:
         timeout-minutes: 25
         run: |
           python -m pip install --quiet numpy==2.3.5
-          python scripts/fixtures/windows/wma_pro_32k_signals.py signals
+          python scripts/fixtures/windows/wma_pro_32k_signals.py signals ${PROBES:+mbands}
           mkdir -p out/pcm
           ./tool-bin/wma-encoder-matrix.exe --codec pro --plan wma32k --signals signals --out out | tail -20
-          find out/wma -name '*.wma' -size +0 | sort | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm out/pcm > out/log.txt 2>&1 || true
+          files=out/wma
+          if [ -n "$PROBES" ]; then
+            files=probes
+            python scripts/fixtures/windows/make_wma_pro_32k_probes.py "$PROBES" out/wma/pro-2ch-32000-16-mbands-32k.wma probes
+            (cd probes && sha256sum *.wma | sha256sum) | tee out/streams.sha256
+          fi
+          find $files -name '*.wma' -size +0 | sort | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm out/pcm > out/log.txt 2>&1 || true
           tail -3 out/log.txt
           tar -czf out.tgz out
 
