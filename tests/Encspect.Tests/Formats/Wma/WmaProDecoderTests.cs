@@ -32,6 +32,33 @@ public class WmaProDecoderTests
         }
     }
 
+    // Every sample written, in order, per channel.
+    private sealed class SampleSink : IPcmSink
+    {
+        public List<float>[] Channels { get; } = [[], []];
+
+        public void Write(PcmBlock block)
+        {
+            for (int c = 0; c < block.Channels; c++)
+            {
+                Channels[c].AddRange(block.Floats.Slice(c * block.Stride, block.Length));
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
+    }
+
+    // A committed file whose codec-specific data's last word states another form (0x0000 in place of 0xC042), so that its extended headers are not rebuilt.
+    private static byte[] WithoutLayerForm(string name)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        int at = data.AsSpan().IndexOf(new byte[] { 0xE0, 0x00, 0x42, 0xC0 });
+        data.AsSpan(at + 2, 2).Clear();
+        return data;
+    }
+
     private static (Report Report, RunSink Sink) Decode(byte[] data, MeasureOptions? measure = null)
     {
         var sink = new RunSink();
@@ -174,62 +201,146 @@ public class WmaProDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed" or "decode.frame-invalid");
     }
 
-    // The extended header's bits are not decoded, which the report says once per stream, and only where the file has them and is decoded.
+    // The layer's samples against the project's reference of it (wma_pro_layer.py), which agrees with Microsoft's decoder to single precision: both compute in double precision
+    // and write floats, so 10^-6 of full scale holds them.
     [Theory]
-    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma", true)]
-    [InlineData("asf/external-windows-wma10pro-vbr-stereo-44k-q10.wma", true)]
-    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", false)]
-    public void AnExtendedHeaderIsReportedAsNotDecoded(string name, bool isExpected)
+    [InlineData("external-windows-wma10pro-cbr-stereo-44k-64.wma")]
+    [InlineData("external-windows-wma10pro-vbr-stereo-44k-q10.wma")]
+    [InlineData("external-windows-wma10pro-cbr-stereo-48k-48-left.wma")]
+    [InlineData("external-windows-wma10pro-cbr-stereo-44k-96-anti.wma")]
+    [InlineData("external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma")]
+    [InlineData("derived-windows-wma10pro-layer-copy-noise.asf")]
+    [InlineData("derived-windows-wma10pro-layer-exponents.asf")]
+    [InlineData("derived-windows-wma10pro-layer-transform.asf")]
+    public void TheUpperBandLayerIsTheReferences(string name)
     {
-        const string Code = "decode.extended-header-not-decoded";
-        (Report report, _) = Decode(name);
-        Finding[] found = [.. report.Findings.Where(f => f.Code == Code)];
+        var sink = new SampleSink();
+        using var file = new FileStream(Path.Combine(Fixtures.FixtureDirectory, "asf", name), FileMode.Open, FileAccess.Read);
+        Report report = Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
 
-        if (!isExpected)
-        {
-            Assert.Empty(found);
-            return;
-        }
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("decode.", StringComparison.Ordinal));
+        Assert.All(ProLayerReference.Samples[name], expected => Assert.Equal(expected.Value, sink.Channels[expected.Channel][expected.At], 1e-6));
+    }
 
-        static IEnumerable<Node> All(Node node) => new[] { node }.Concat(node.Children.SelectMany(All));
+    private const string NotDecoded = "decode.extended-header-not-decoded";
+
+    private static IEnumerable<Node> All(Node node) => new[] { node }.Concat(node.Children.SelectMany(All));
+
+    // Only what is not rebuilt is reported: a codec-specific data word that states another form, and layer bits that Microsoft's encoder was not seen to write.
+    [Theory]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma", "The codec-specific data does not state the form")]
+    [InlineData("asf/derived-windows-wma10pro-layer-not-rebuilt.asf", "Their header options or codes are ones Microsoft's encoder was not seen to write.")]
+    public void AnExtendedHeaderThatIsNotRebuiltIsReported(string name, string why)
+    {
+        byte[] data = name.EndsWith(".wma", StringComparison.Ordinal) ? WithoutLayerForm(name) : File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        (Report report, _) = Decode(data);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == NotDecoded);
         Node[] headers = [.. All(report.Root).Where(n => n.Name == "Extended Header")];
-        Finding finding = Assert.Single(found);
+        Node[] rebuilt = [.. headers.Where(n => n.Children.Any(c => c.Name.StartsWith("Upper Band Layer (", StringComparison.Ordinal)))];
         Assert.Equal(Severity.Info, finding.Severity);
+        Assert.Empty(rebuilt);
         Assert.Equal(headers.Count(n => n.Value?.ToString() != "none"), finding.Count);
         Node first = All(report.Root).First(n => n.Name == "Frame" && n.Children.SelectMany(All).Any(c => c.Name == "Extended Header" && c.Value?.ToString() != "none"));
-        Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header, first in the frame at 0x{first.Offset:X};", finding.Message, StringComparison.Ordinal);
+        Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header that is not rebuilt, first in the frame at 0x{first.Offset:X}. ", finding.Message, StringComparison.Ordinal);
+        Assert.Contains(why, finding.Message, StringComparison.Ordinal);
 
-        using var file = new FileStream(Path.Combine(Fixtures.FixtureDirectory, name), FileMode.Open, FileAccess.Read);
-        Assert.DoesNotContain(Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions()).Findings, f => f.Code == Code);
+        using var file = new MemoryStream(data);
+        Assert.DoesNotContain(Analyzer.CreateDefault().Analyze(name, file, new AnalysisOptions()).Findings, f => f.Code == NotDecoded);
     }
 
     // Only subframes that are decoded count: in a damaged file fewer than its valid and invalid frames hold.
     [Fact]
     public void ALostFramesExtendedHeadersAreNotCounted()
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf/external-windows-wma10pro-cbr-stereo-44k-64.wma"));
+        byte[] data = WithoutLayerForm("asf/external-windows-wma10pro-cbr-stereo-44k-64.wma");
         new Random(1).NextBytes(data.AsSpan(12_000, 700));
 
         (Report report, _) = Decode(data);
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == NotDecoded);
 
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
         Assert.InRange(finding.Count, 1, 156);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
     }
 
-    [Fact]
-    public void OneExtendedHeaderIsWordedAsOne()
+    // Damage anywhere in a file with a layer gives findings, never an exception, and the measurements take the gaps as for any stream.
+    [Theory]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-48k-48-left.wma")]
+    [InlineData("asf/external-windows-wma10pro-cbr-stereo-44k-96-anti.wma")]
+    [InlineData("asf/derived-windows-wma10pro-layer-copy-noise.asf")]
+    [InlineData("asf/derived-windows-wma10pro-layer-exponents.asf")]
+    public void DamagedLayersNeverThrow(string name)
+    {
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        var random = new Random(5);
+        for (int i = 0; i < 40; i++)
+        {
+            byte[] data = [.. source];
+            // Past the header: single bits, short runs and a cut.
+            int at = random.Next(1_000, data.Length - 100);
+            if (i % 4 == 3)
+            {
+                data = data[..at];
+            }
+            else if (i % 2 == 0)
+            {
+                data[at] ^= (byte)(1 << random.Next(8));
+            }
+            else
+            {
+                random.NextBytes(data.AsSpan(at, 80));
+            }
+
+            (Report report, _) = Decode(data, new MeasureOptions());
+            Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "measure.failed");
+        }
+    }
+
+    // A decoder handed a layer whose values are out of range refuses the frame.
+    [Theory]
+    [InlineData(2, 3_000)]
+    [InlineData(1, 17)]
+    [InlineData(9, -1)]
+    public void ALayerOutOfRangeIsRefused(int place, int value)
+    {
+        ProParameters parameters = Stereo();
+        int bands = parameters.BandEdges[0].Length - 1;
+        var record = new List<int> { 0, 2048, 1, 3, ProRecordWriter.HasLayer, 0, 0, 3, 1, 0 };
+        record.AddRange([0, 1]);
+        record.AddRange(Enumerable.Repeat(0, bands));
+        record.AddRange([0, 1]);
+        record.AddRange(Enumerable.Repeat(0, bands));
+        record.AddRange(Enumerable.Repeat(0, 4096));
+
+        // The layer: the start and band count of the first channel, one band of its nine values, and no band for the second channel.
+        int at = record.Count;
+        record.AddRange([100, 1, 100, 1000, 1, 100, 1, 0, 2, 0, 0, 0, 0]);
+        record[at + place] = value;
+
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var context = new DecodeContext(setup, CancellationToken.None, (_, _, _, _, _) => { }, _ => new RunSink(), _ => { }, () => new SampleBuffers([.. record], [], 1, record.Count));
+        IFrameDecoder decoder = new WmaProDecoder().Open(context);
+
+        Assert.Throws<InvalidDataException>(() => decoder.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, 0), "Frame", 0, 2048) { IsWalked = true }));
+    }
+
+    private static ProParameters Stereo()
     {
         var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
         byte[] codec = new byte[18];
         codec[0] = 16;
         codec[2] = 3;
         codec[14] = 0x20;
-        ProParameters parameters = ProParameters.Create(format, codec);
+        return ProParameters.Create(format, codec);
+    }
+
+    [Fact]
+    public void OneExtendedHeaderIsWordedAsOne()
+    {
         int[] record = [0, 2048, 1, 3, ProRecordWriter.ExtendedHeader, 0, 0, 0];
         var findings = new List<(string Code, string Message, int Count)>();
-        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = parameters };
+        var setup = new DecodeSetup { Stream = new Node("Stream", 0, 1), Channels = 2, BitsPerSample = 32, Shared = Stereo() };
         var context = new DecodeContext(setup, CancellationToken.None, (_, code, message, _, count) => findings.Add((code, message, count)), _ => new RunSink(), _ => { }, () => new SampleBuffers(record, [], 1, record.Length));
         IFrameDecoder decoder = new WmaProDecoder().Open(context);
 
@@ -237,20 +348,32 @@ public class WmaProDecoderTests
         decoder.Finish(default);
 
         (string found, string text, int times) = Assert.Single(findings);
-        Assert.Equal(("decode.extended-header-not-decoded", 1), (found, times));
-        Assert.StartsWith("1 of 1 decoded subframe has an extended header, in the frame at 0x40; its bits are not decoded.", text, StringComparison.Ordinal);
+        Assert.Equal((NotDecoded, 1), (found, times));
+        Assert.StartsWith("1 of 1 decoded subframe has an extended header that is not rebuilt, in the frame at 0x40. ", text, StringComparison.Ordinal);
+    }
+
+    // The level codes the parser reads are those of the tables that were measured (wma_pro_layer_tables.json), and the noise the decoder adds its noise table.
+    [Fact]
+    public void TheLayersTablesAreTheMeasuredOnes()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "..", "..", "scripts", "fixtures", "windows", "wma_pro_layer_tables.json");
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
+        static string Code(uint code, int length) => Convert.ToString(code, 2).PadLeft(length, '0');
+
+        Assert.Equal(
+            document.RootElement.GetProperty("first").EnumerateObject().Select(p => (int.Parse(p.Name, System.Globalization.CultureInfo.InvariantCulture), p.Value.GetString()!)).OrderBy(p => p.Item1),
+            Enumerable.Range(0, ProLayerTables.FirstValues.Length).Select(i => ((int)ProLayerTables.FirstValues[i], Code(ProLayerTables.FirstCodes[i], ProLayerTables.FirstLengths[i]))));
+        Assert.Equal(
+            document.RootElement.GetProperty("difference").EnumerateObject().Select(p => (int.Parse(p.Name, System.Globalization.CultureInfo.InvariantCulture), p.Value.GetString()!)).OrderBy(p => p.Item1),
+            Enumerable.Range(0, ProLayerTables.DifferenceValues.Length).Select(i => ((int)ProLayerTables.DifferenceValues[i], Code(ProLayerTables.DifferenceCodes[i], ProLayerTables.DifferenceLengths[i]))));
+        Assert.Equal(document.RootElement.GetProperty("noise").EnumerateArray().Select(v => v.GetSingle()), ProLayerNoise.Values.ToArray());
     }
 
     // The format allows a channel group with no member; the decoder skips it and the frame decodes.
     [Fact]
     public void AChannelGroupWithNoMemberIsSkipped()
     {
-        var format = new AudioFormat(0x0162, 2, 44100, 16000, 8192, 16) { ChannelMask = 3 };
-        byte[] codec = new byte[18];
-        codec[0] = 16;
-        codec[2] = 3;
-        codec[14] = 0x20;
-        ProParameters parameters = ProParameters.Create(format, codec);
+        ProParameters parameters = Stereo();
         Assert.Null(parameters.Unsupported);
         int[] record = [0, 2048, 1, 3, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0];
         long work = 0;

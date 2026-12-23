@@ -325,7 +325,7 @@ Cases this gives:
 
 - u(1); where it is 1: n = u(2); where n is 0, k = u(4) and n = u(k) + 1 (with u(0) = 0, so n = 1 for k = 0). Then n bits follow, which FFmpeg skips.
 - The n bits must lie within the frame: where they would end past the frame's end, the frame is invalid ("invalid number of fill bits").
-- Several low-bitrate test files use it in nearly every subframe (see [Observations](#observations-on-the-test-files)); what the bits carry is known only in part ([wma-pro-decoding.md](wma-pro-decoding.md)).
+- Several low-bitrate test files use it in nearly every subframe (see [Observations](#observations-on-the-test-files)); in the files of Microsoft's encoder at low bitrates the bits are the upper band layer ([wma-pro-decoding.md](wma-pro-decoding.md#the-layer-of-low-bitrate-files)), in others what they carry is known only in part.
 
 ### Reserved bit
 
@@ -589,7 +589,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 
 | Node | Value |
 | --- | --- |
-| "Extended Header" | "none", or "n fill bits" |
+| "Extended Header" | "none", or "n fill bits"; with children "Upper Band Layer Header" and "Upper Band Layer (channel n)", or "Upper Band Layer" ("none" or "not rebuilt"), where the codec data states the known form |
 | "Is Reserved Bit Set" | false, or true where the frame failed on it |
 | "Channel Transform" | "N groups" (only where C > 1); a child "Channel Group" per group, over its bits, "channels 1 2, no transform" or "channels 1 2, transform in N bands" (the bands it is on in) |
 | "Coefficients Sent" | "yes" or "no" per channel of the subframe, comma-separated |
@@ -638,6 +638,8 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Frames With Dynamic Range Gain" | with the flag: the frames read without error |
 | "Trimmed Frames" | frames read without error with a trim not 0 |
 | "Subframes with an Extended Header", "Subframes with Vector Counts" | counts |
+| "Subframes with an Upper Band Layer" | a share of the subframes, where the codec data states the known form |
+| "Upper Band Layer Bands", "Upper Band Layer End" | the bands with a child per kind; the highest end in Hz with "Lowest" and "Highest" |
 | "Coded Channel Subframes" | "K channel subframes (x.x%)": channels of subframes that send coefficients, of all channels of subframes |
 | "Scale Factors Sent" | of the coded channel subframes, those whose scale factors were sent |
 | "Scale Factors as Differences" | of those sent, the differences |
