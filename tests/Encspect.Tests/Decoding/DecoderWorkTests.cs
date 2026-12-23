@@ -65,8 +65,6 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     // A case that comes near the factor is fixed by raising the charge of the stage it undercharges and measuring again, never by raising the factor.
     private const double Factor = 2.0;
 
-    private const int Measurements = 3;
-
     private const double MinimumDecodingShare = 0.2;
 
     public static TheoryData<string> CaseNames()
@@ -88,13 +86,13 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         Case work = Cases[name]();
         Case reference = Cases["flac-reference"]();
 
-        // The lowest ratio of up to three measurements: a weight that is too low exceeds the factor each time, a shared runner that slows
-        // down for some seconds does not.
+        // Over the factor, the median of three measurements counts: a shared runner that slows down for some seconds spoils one of them,
+        // and a weight that is too low is over in most.
         Measurement result = MeasureAndWrite(name, reference, work);
-        for (int again = 1; again < Measurements && result.Ratio > Factor; again++)
+        if (result.Ratio > Factor)
         {
-            Measurement next = MeasureAndWrite(name, reference, work);
-            result = next.Ratio < result.Ratio ? next : result;
+            Measurement[] all = [result, MeasureAndWrite(name, reference, work), MeasureAndWrite(name, reference, work)];
+            result = all.OrderBy(m => m.Ratio).ElementAt(1);
         }
 
         Assert.True(result.Case.Units > Target / 8, $"The case charged only {result.Case.Units:N0} units.");

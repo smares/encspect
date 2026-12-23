@@ -14,6 +14,8 @@ references: LAME tag specification (Gabriel Bouvigne), Mp3 Info Tag revision 1; 
 - an MP3 Gain field for later volume changes;
 - the music length and a CRC of the audio frames, and a CRC of the tag itself.
 
+**When it is left out.** At low constant bitrates a frame is too small for the tag, and LAME 3.100 then writes no header frame. In Encspect's test files at 44.1 kHz stereo, it does so at 56 kbps but not at 64. The analyzer does not use the tag's absence, which does not speak against LAME.
+
 **Two CRCs.** Both are CRC-16 with polynomial 0x8005 and reflected bits, not the CRC of MPEG frames. The tag CRC covers the frame up to the CRC field and shows whether the tag is intact; where it fails, readers such as ffmpeg ignore the tag's encoder string and ReplayGain. The music CRC covers the audio frames and shows whether the audio changed after encoding, as when MP3Gain edits the gains.
 
 **Other writers.** ffmpeg writes a LAME tag into the MP3s it creates, with "Lavc" or "Lavf" as its encoder string, and the Helix encoder writes one starting "LAMEH".
