@@ -1,0 +1,145 @@
+using System.Text;
+using System.Text.Json;
+using Encspect.Cli;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Host;
+
+public class StatedLevelTests
+{
+    private static readonly string Lame = Fixture("mpeg-audio/external-lame-v0-replaygain.mp3");
+    private static readonly string Bext = Fixture("wav/built-bext-v2-loudness.wav");
+
+    private static string Fixture(string name) => Path.Combine(Fixtures.FixtureDirectory, name);
+
+    private static StreamInfo Stream(string name) => Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
+
+    private static (int Code, string Output, string Errors) Run(params string[] args)
+    {
+        using var stdout = new MemoryStream();
+        var stderr = new StringWriter();
+        int code = CommandLine.Run(args, stdout, stderr);
+        return (code, Encoding.UTF8.GetString(stdout.ToArray()).ReplaceLineEndings("\n"), stderr.ToString());
+    }
+
+    [Theory]
+    [InlineData(0.005, 1)]
+    [InlineData(-0.005, 0)]
+    [InlineData(-6.5, -650)]
+    [InlineData(1.234, 123)]
+    public void HundredthsRoundHalvesUp(double value, int hundredths) => Assert.Equal(hundredths, StatedLevel.Hundredths(value));
+
+    [Fact]
+    public void TheLameTagStatesItsTrackGainAndPeak()
+    {
+        StreamInfo stream = Stream("mpeg-audio/external-lame-v0-replaygain.mp3");
+
+        StatedLevel gain = Assert.Single(stream.StatedLevels, l => l.Quantity == StatedQuantity.Gain);
+        Assert.Equal(StatedScope.Track, gain.Scope);
+        Assert.Equal(-600, gain.Lowest);
+        Assert.Equal(new LevelReference(8900, "dB SPL"), gain.Reference);
+        Assert.Equal("Radio Replay Gain", gain.Field);
+        Assert.Equal("LAME tag", gain.Carrier);
+        Assert.NotNull(gain.Path);
+        StatedLevel peak = Assert.Single(stream.StatedLevels, l => l.Quantity == StatedQuantity.SamplePeak || l.Quantity == StatedQuantity.Peak);
+        Assert.Equal("dBFS", peak.Unit);
+        Assert.Equal(StatedLevel.AmplitudeHundredths(0.36753594875335693), peak.Lowest);
+    }
+
+    [Fact]
+    public void TheBroadcastExtensionStatesItsLoudnessValues()
+    {
+        IReadOnlyList<StatedLevel> levels = Stream("wav/built-bext-v2-loudness.wav").StatedLevels;
+
+        Assert.Equal(
+            [(StatedQuantity.IntegratedLoudness, -2300, "LUFS"), (StatedQuantity.LoudnessRange, 800, "LU"), (StatedQuantity.TruePeak, -100, "dBTP"), (StatedQuantity.MaximumMomentaryLoudness, -1800, "LUFS")],
+            levels.Select(l => (l.Quantity, l.Lowest, l.Unit)));
+        Assert.All(levels, l => Assert.Equal("bext", l.Carrier));
+    }
+
+    [Fact]
+    public void ValuesOutsideTheBextRangeGiveNoEntryAndOneFinding()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-bext-v2-out-of-range.wav");
+
+        Assert.Empty(Assert.Single(report.Streams).StatedLevels);
+        Assert.Contains(report.Findings, f => f.Code == "wav.bext-loudness-out-of-range" && f.Severity == Severity.Warning);
+    }
+
+    [Fact]
+    public void TheOpusOutputGainIsAppliedByTheDecoder()
+    {
+        StatedLevel gain = Assert.Single(Stream("ogg/opus-stereo-cbr.opus").StatedLevels);
+
+        Assert.Equal((StatedQuantity.Gain, -150, true), (gain.Quantity, gain.Lowest, gain.IsApplied));
+        Assert.Null(gain.Reference);
+        Assert.Null(gain.Scope);
+    }
+
+    [Fact]
+    public void TheListStopsAtItsLimitAndCountsTheRest()
+    {
+        var node = new Node("Field", offset: 0, length: 1);
+        var list = new StatedLevelList();
+        for (int i = 0; i < StatedLevel.MaxPerStream + 3; i++)
+        {
+            list.Add(StatedLevel.Single(StatedQuantity.Gain, i, "dB", null, null, "Field", "Carrier", node, "Description"));
+        }
+
+        Assert.Equal(StatedLevel.MaxPerStream, list.Items.Count);
+        Assert.Equal(3, list.Omitted);
+    }
+
+    [Fact]
+    public void TheTextReportListsThemBeforeAnythingIsMeasured()
+    {
+        (_, string text, _) = Run("--hide", "frames,tags", Bext);
+
+        Assert.Contains("Stated: what the file says about its gain and loudness, not checked here", text, StringComparison.Ordinal);
+        Assert.Contains("Integrated Loudness: -23.00 LUFS (Integrated Loudness, bext)", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Measured:", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheJsonReportWritesExactHundredths()
+    {
+        (_, string json, _) = Run("--json", Lame);
+
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement first = document.RootElement[0].GetProperty("streams")[0].GetProperty("statedLevels")[0];
+        Assert.Equal("gain", first.GetProperty("quantity").GetString());
+        Assert.Equal("-6.00", first.GetProperty("value").GetRawText());
+        Assert.Equal("track", first.GetProperty("scope").GetString());
+    }
+
+    [Fact]
+    public void HideStatedLeavesThemOut()
+    {
+        (_, string text, _) = Run("--hide", "stated,frames", Lame);
+        (_, string json, _) = Run("--json", "--hide", "stated", Lame);
+        (_, string measurementsHidden, _) = Run("--json", "--hide", "measurements,tags", Lame);
+
+        Assert.DoesNotContain("Stated:", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("statedLevels", json, StringComparison.Ordinal);
+        Assert.Contains("statedLevels", measurementsHidden, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheCsvRowFillsTheStatedColumns()
+    {
+        (_, string csv, _) = Run("--csv", Lame);
+        (int hiddenCode, string hidden, _) = Run("--csv", "--hide", "stated", Lame);
+        (int refused, _, _) = Run("--csv", "--hide", "tags", Lame);
+
+        string[] header = csv.Split('\n')[0].Split(',');
+        string[] row = csv.Split('\n')[1].Split(',');
+        int at = Array.IndexOf(header, "Stated Levels");
+        Assert.Equal("Sample Peak (dBFS)", header[at + 9]);
+        Assert.Equal("-6.00", row[Array.IndexOf(header, "Stated Track Gain (dB)")]);
+        Assert.Equal(string.Empty, row[Array.IndexOf(header, "Stated Album Gain (dB)")]);
+        Assert.Equal(CommandLine.Success, hiddenCode);
+        Assert.All(hidden.Split('\n')[1].Split(',')[at..(at + 9)], v => Assert.Equal(string.Empty, v));
+        Assert.NotEqual(CommandLine.Success, refused);
+    }
+}
