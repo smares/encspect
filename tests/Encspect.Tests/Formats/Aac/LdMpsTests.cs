@@ -64,6 +64,61 @@ public class LdMpsTests
         Assert.Equal(0, record[MpsRecord.SetAt(MpsRecord.Cld, 0) + MpsRecord.Direction]);
     }
 
+    // The two places where libxaac reads otherwise (docs/design/eld-mps.md). A dependent frame's pair with the first set across time and the second across frequency reads no direction bit
+    // (Table B.5); libxaac reads one.
+    [Fact]
+    public void A_dependent_pair_across_time_and_frequency_reads_no_direction_bit()
+    {
+        (string? error, _, int bits) = Run("01" + "0" + "1111" + "1" + "0" + "00" + "0" + "1" + "0" + new string('0', 200), LowDelay());
+
+        Assert.Null(error);
+        Assert.Equal(-1, bits);
+    }
+
+    // An independent frame whose first coded data set is at the second parameter set reads no bsDiffType for it (Table B.4 counts coded data sets); libxaac counts parameter sets and reads one.
+    [Fact]
+    public void The_first_coded_data_set_of_an_independent_frame_has_no_difference_across_time()
+    {
+        (string? error, _, int bits) = Run("01" + "1" + "0011" + "0" + "00" + "0" + new string('0', 200), LowDelay());
+
+        Assert.Null(error);
+        Assert.Equal(-1, bits);
+    }
+
+    // bsSmoothMode 2 and 3 (Table B.2 refers to ISO/IEC 23003-1 Table 19): a smoothing time, and with mode 3 a stride and a flag for each group of bands.
+    [Theory]
+    [InlineData("10" + "01", 11)]
+    [InlineData("11" + "01" + "00" + "11111", 18)]
+    public void Smoothing_modes_2_and_3_are_read(string smoothing, int expected)
+    {
+        (string? error, _, int bits) = Run("00" + "1" + "00" + "00" + smoothing, LowDelay());
+
+        Assert.Null(error);
+        Assert.Equal(expected, bits);
+    }
+
+    // bsTempShapeConfig 1 (subband temporal processing) and 2 (guided envelope shaping): an enable bit, then a flag per channel.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Temporal_shaping_in_low_delay_mode_has_an_enable_bit_and_a_flag_per_channel(int shaping)
+    {
+        UsacMps.Config config = LowDelay() with { TemporalShaping = shaping };
+        (string? error, _, int bits) = Run("00" + "1" + "00" + "00" + "00" + "1" + "00", config);
+
+        Assert.Null(error);
+        Assert.Equal(12, bits);
+    }
+
+    [Fact]
+    public void Arbitrary_downmix_gains_are_read_after_the_shaping_data()
+    {
+        (string? error, _, int bits) = Run("00" + "1" + "00" + "00" + "00" + "00", LowDelay() with { HasArbitraryDownmix = true });
+
+        Assert.Null(error);
+        Assert.Equal(11, bits);
+    }
+
     [Fact]
     public void Smoothing_data_is_read_for_every_set_without_a_high_rate_mode()
     {
@@ -102,7 +157,7 @@ public class LdMpsTests
     [InlineData("aac/apple-aacg-m4a-default-b24-st44.m4a", 15)]
     [InlineData("aac/apple-aacg-m4a-default-b64-st44.m4a", 23)]
     [InlineData("aac/apple-aacg-m4a-dual-b32-st44.m4a", 15)]
-    public void The_encoders_files_are_read_whole(string name, int bands)
+    public void The_frames_of_the_encoders_files_are_all_read(string name, int bands)
     {
         Report report = Fixtures.AnalyzeMpeg(name);
 
@@ -126,6 +181,31 @@ public class LdMpsTests
     [InlineData("aac/xaac-eld-v2-header-differs.m4a", "aac.ld-mps-header-differs")]
     [InlineData("aac/xaac-eld-v2-frame-length.m4a", "aac.ld-mps-frame-length")]
     public void Damaged_and_reserved_values_are_reported(string name, string code) => Assert.Contains(Fixtures.AnalyzeMpeg(name).Findings, f => f.Code == code);
+
+    // Payloads that start between the bytes of their access unit: what follows each is read at its end, and the wrapped MPEG Surround data (EXT_DATA_LENGTH) as the frame it is.
+    [Fact]
+    public void Extension_payloads_that_do_not_start_on_a_byte_follow_each_other()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aac/xaac-eld-v2-payloads.m4a");
+
+        Assert.Equal("aac.ld-mps-data-not-read", Assert.Single(report.Findings).Code);
+        string golden = Fixtures.ToGoldenJson("aac/xaac-eld-v2-payloads.m4a", report);
+        Assert.Contains("Data Element Length", golden, StringComparison.Ordinal);
+        Assert.Contains("EXT_FILL_DATA", golden, StringComparison.Ordinal);
+        Assert.Contains("EXT_DYNAMIC_RANGE", golden, StringComparison.Ordinal);
+    }
+
+    // A header with a time alignment and an escaped length, and one whose configuration differs.
+    [Fact]
+    public void Headers_are_shown_and_the_frame_after_them_is_read()
+    {
+        Report report = Fixtures.AnalyzeMpeg("aac/xaac-eld-v2-header-differs.m4a");
+
+        Assert.Equal("aac.ld-mps-header-differs", Assert.Single(report.Findings).Code);
+        string golden = Fixtures.ToGoldenJson("aac/xaac-eld-v2-header-differs.m4a", report);
+        Assert.Contains("Time Alignment", golden, StringComparison.Ordinal);
+        Assert.Contains("\"value\": 127", golden, StringComparison.Ordinal);
+    }
 
     [Fact]
     public void Another_tree_is_named_and_its_frames_are_not_read()

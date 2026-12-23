@@ -102,12 +102,16 @@ def split_frame(unit):
     return bytes_of(bits[:at + 2] + "0" + bits[at + 3:])
 
 
-def with_header(unit, config):
-    """The unit with ancType 1 and a header before its frame: bsTimeAlignFlag 0, the length, then the configuration of ELDSpecificConfig with bsDecorrConfig 1."""
+def with_header(unit, config, aligned=False, escaped=False):
+    """The unit with ancType 1 and a header before its frame: bsTimeAlignFlag, the length, then the configuration of ELDSpecificConfig. escaped writes the length as 127 and 16 more bits, with
+    the fill bits it then needs; aligned adds ldsacTimeAlign after the configuration."""
     start = extension_at(config) + 8
-    header = bits_of(patched(config, DECORRELATION_CONFIGURATION, 1))[start:start + 32]
+    header = bits_of(config)[start:start + 32]
+    length = format(127, "07b") + format(0, "016b") if escaped else format(4, "07b")
+    if escaped:
+        header += "0" * (127 * 8 - len(header))
     bits, at = bits_of(unit), ld_payload_at(unit)
-    return bytes_of(bits[:at] + "01" + "11" + "0" + format(4, "07b") + header + bits[at + 4:])
+    return bytes_of(bits[:at] + "01" + "11" + ("1" if aligned else "0") + length + header + ("0" * 16 if aligned else "") + bits[at + 4:])
 
 
 # extension_payload(cnt) of dynamic_range_info (type 11) with no optional field and one band, whose control value is 0: two bytes (ISO/IEC 14496-3 Tables 4.57 and 4.58).
@@ -117,7 +121,7 @@ FILL_DATA = "0001" + "0000" + "10100101" * 2
 
 def payloads(units):
     """Units with two extension payloads that do not start on a byte of the unit: dynamic range and fill data in one, the MPEG Surround data wrapped in EXT_DATA_LENGTH and fill data in
-    the next, and an MPEG Surround payload with no data, with IsStart and IsStop 1 in one and 0 in the last."""
+    the next, an MPEG Surround payload with no data whose IsStart and IsStop are 0, and one with the undefined ancillary type 2."""
     out = list(units)
     # The pattern of ld_payload_at occurs once in these four units, none of whose payloads starts on a byte.
     for n, i in enumerate((9, 20, 41, 43)):
@@ -129,8 +133,10 @@ def payloads(units):
         elif n == 1:
             length = format(count, "04b") if count < 15 else "1111" + format(count - 15, "08b")
             tail = "0011" + length + bits[at:at + 8 * count] + FILL_DATA
+        elif n == 2:
+            tail = "1001" + "00" + "00"
         else:
-            tail = "1001" + "00" + ("11" if n == 2 else "00")
+            tail = "1001" + "10" + bits[at + 6:]
         out[i] = bytes_of(head + tail)
     return out
 
@@ -141,7 +147,9 @@ def derive(out):
     cut[DAMAGED_UNIT] = cut[DAMAGED_UNIT][:-8]
     split, headed = list(units), list(units)
     split[DAMAGED_UNIT] = split_frame(units[DAMAGED_UNIT])
-    headed[DAMAGED_UNIT] = with_header(units[DAMAGED_UNIT], config)
+    headed[DAMAGED_UNIT] = with_header(units[DAMAGED_UNIT], patched(config, DECORRELATION_CONFIGURATION, 1))
+    # A second header, the stream's own configuration, with a time alignment and an escaped length.
+    headed[41] = with_header(units[41], config, aligned=True, escaped=True)
     derived = {
         "xaac-eld-v2-split-frame": (config, split),
         "xaac-eld-v2-header-differs": (config, headed),
