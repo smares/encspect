@@ -321,7 +321,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json), [decode golden](xaac-mps212.decode.json).
 - [`xaac-mps212-lpd.m4a`](xaac-mps212-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000`.
   - xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.
-  - Alongside: [manifest](xaac-mps212-lpd.expected.json).
+  - Alongside: [manifest](xaac-mps212-lpd.expected.json), [report](xaac-mps212-lpd.report.json), [decode golden](xaac-mps212-lpd.decode.json).
 - [`xaac-random-access.m4a`](xaac-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-random-access.expected.json), [report](xaac-random-access.report.json), [decode golden](xaac-random-access.decode.json).
