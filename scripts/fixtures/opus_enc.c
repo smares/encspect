@@ -5,7 +5,10 @@
  *     opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode
  *
  *     application: voip, audio or lowdelay; frame_ms: 5, 10, 20, 40 or 60; fec: 0 or 1 (with an expected loss of 20%);
- *     bandwidth: nb, mb, wb, swb or fb (the highest the encoder may use); mode: auto, silk, hybrid or celt (what the encoder is forced to).
+ *     bandwidth: nb, mb, wb, swb or fb (the highest the encoder may use), or auto (nothing is set); mode: auto, silk, hybrid or celt (what the encoder is forced to).
+ *
+ *     The eleventh argument "alternate:LOW:HIGH:SECONDS" turns VBR off, sets complexity 10 and changes the bitrate between LOW and HIGH every SECONDS (the bitrate argument is replaced),
+ *     which makes libopus change modes in mid-stream.
  *
  *     opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode ambisonics
  *
@@ -42,9 +45,12 @@ int main(int argc, char **argv)
 {
     int ambisonics = argc == 11 && !strcmp(argv[10], "ambisonics");
     int dtx = argc == 11 && !strcmp(argv[10], "dtx");
-    if (argc != 10 && !ambisonics && !dtx)
+    int low = 0, high = 0;
+    double every = 0;
+    int alternate = argc == 11 && sscanf(argv[10], "alternate:%d:%d:%lf", &low, &high, &every) == 3;
+    if (argc != 10 && !ambisonics && !dtx && !alternate)
     {
-        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode [ambisonics|dtx]\n");
+        fprintf(stderr, "usage: opus_enc INPUT.wav OUTPUT.opus SERIAL application bitrate frame_ms fec bandwidth mode [ambisonics|dtx|alternate:LOW:HIGH:SECONDS]\n");
         return 2;
     }
     FILE *in = fopen(argv[1], "rb");
@@ -78,8 +84,16 @@ int main(int argc, char **argv)
     CTL(OPUS_SET_BITRATE(bitrate));
     CTL(OPUS_SET_INBAND_FEC(atoi(argv[7])));
     CTL(OPUS_SET_PACKET_LOSS_PERC(atoi(argv[7]) ? 20 : 0));
-    CTL(OPUS_SET_MAX_BANDWIDTH(bandwidth));
-    CTL(OPUS_SET_BANDWIDTH(bandwidth));
+    if (strcmp(argv[8], "auto"))
+    {
+        CTL(OPUS_SET_MAX_BANDWIDTH(bandwidth));
+        CTL(OPUS_SET_BANDWIDTH(bandwidth));
+    }
+    if (alternate)
+    {
+        CTL(OPUS_SET_VBR(0));
+        CTL(OPUS_SET_COMPLEXITY(10));
+    }
     if (!strcmp(argv[9], "silk")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1000);
     else if (!strcmp(argv[9], "hybrid")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1001);
     else if (!strcmp(argv[9], "celt")) CTL(OPUS_SET_FORCE_MODE_REQUEST, (opus_int32)1002);
@@ -128,6 +142,7 @@ int main(int argc, char **argv)
     long number = 2;
     for (long at = 0; at < padded; at += frame)
     {
+        if (alternate) CTL(OPUS_SET_BITRATE((long)((double)at / rate / every) % 2 ? high : low));
         int bytes = ambisonics ? opus_projection_encode(projection, pcm + at * channels, frame, packet, sizeof packet) : opus_encode(encoder, pcm + at * channels, frame, packet, sizeof packet);
         if (bytes < 0) return 1;
         int last = at + frame >= padded;

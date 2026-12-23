@@ -1,0 +1,41 @@
+using Encspect.Core;
+
+namespace Encspect.Tests.Formats.Opus;
+
+// The fixtures that change between SILK-only and CELT-only in a real encode: the modes of the packets in turn, from the Modes series, and the redundant CELT frames that
+// bridge a change (RFC 6716, section 4.5.1). The decoded samples around each change are held to libopus by crosscheck_opus_pcm.py.
+public class OpusModeSwitchTests
+{
+    [Theory]
+    [InlineData("external-opusenc-wideband-silk-to-celt.opus", "SILK-only 84, CELT-only 47", 1)]
+    [InlineData("external-opusenc-wideband-celt-to-silk.opus", "CELT-only 148, SILK-only 11", 1)]
+    [InlineData("external-opusenc-hard-cbr-celt-to-silk.opus", "CELT-only 147, SILK-only 54", 0)]
+    [InlineData("external-libopus-mono-mode-switches.opus", "SILK-only 50, Hybrid 1, CELT-only 10", 1)]
+    public void TheModesChangeAsTheEncoderChangedThem(string name, string runs, int redundant)
+    {
+        Report report = Fixtures.AnalyzeMpeg("ogg/" + name);
+        CategorySeries modes = report.Streams.Single().CategorySeries.Single(s => s.Name == "Modes");
+
+        var actual = new List<(string Mode, int Count)>();
+        for (int i = 0; i < modes.Count; i++)
+        {
+            string mode = modes.Categories[modes[i, 0]].Name;
+            if (actual.Count > 0 && actual[^1].Mode == mode)
+            {
+                actual[^1] = (mode, actual[^1].Count + 1);
+            }
+            else
+            {
+                actual.Add((mode, 1));
+            }
+        }
+
+        Assert.Equal(runs, string.Join(", ", actual.Select(r => $"{r.Mode} {r.Count}")));
+        Assert.Equal(redundant == 0 ? null : redundant.ToString(), Find(report.Root, "Frames With Redundancy")?.Value?.ToString());
+        Assert.Empty(report.Findings);
+    }
+
+    // The statistics stand near the top of the tree, so the packets are not walked.
+    private static Node? Find(Node node, string name, int depth = 0) =>
+        node.Name == name ? node : depth == 4 ? null : node.Children.Select(c => Find(c, name, depth + 1)).FirstOrDefault(found => found is not null);
+}
