@@ -5,7 +5,9 @@
 
 The template is any long file of the mode (the workflow encodes one); only its header and packet sizes are used. Every frame codes
 the first channel with known lines and carries an extended header whose bits are partly random, so that the output shows what each
-code means. Set r2: codes of the levels, codes of the stereo parameters, start lines, the second signal.
+code means. Set r2: codes of the levels, codes of the stereo parameters, start lines, the second signal. Set r3: the codes r2 and
+the encoder's files left open, band counts of the coding-domain extension, stereo parameters at other tiles, the second signal over
+changes of the tile size, the fields nobody sets, every bit of the superframe header.
 """
 
 import json
@@ -16,6 +18,8 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from make_wma_pro_layer_probes import Maker, signs  # noqa: E402
 from wma_pro_stream import build_file, ub, write_frame  # noqa: E402
+
+TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tables.json").read_text())
 
 HEADER = "101000000001100001000101110111000000000000001110010001000000011000000101011101010100000"
 SAME = "11111" + "100" * 20  # both channels equal the coded one
@@ -119,7 +123,227 @@ def set_r2(mk, out):
             mk.write(out, f"second-{key}-{name}", frames)
 
 
-SETS = {"r2": set_r2}
+LAYOUTS = ([2048], [1024, 1024], [512] * 4, [256] * 8, [128] * 16, [1024, 512, 256, 128, 128], [512, 256, 128, 128, 128, 128, 256, 512],
+           [128, 128, 256, 512, 1024], [128] * 8 + [1024], [1024] + [128] * 8, [512, 128, 128, 256, 1024])
+STEREO_BANDS = 20
+
+
+def unfilled(name, extra=()):
+    """The shortest bit strings no known code starts with or is the start of."""
+    codes = set(TABLES[name].values()) | set(extra)
+
+    def walk(prefix):
+        if prefix in codes:
+            return []
+        if not any(c.startswith(prefix) for c in codes):
+            return [prefix]
+        return walk(prefix + "0") + walk(prefix + "1")
+
+    return walk("")
+
+
+def level_alone(q):
+    return "1" if q == 0 else "0" + "1" * (abs(q) - 1) + "0" + ("1" if q > 0 else "0")
+
+
+def level_step(d):
+    m = abs(d)
+    if m == 0:
+        return "0"
+    size = "0" * (m - 1) + "1" if m < 8 else "0" * 7 + ("1" * (m - 8) + "0" if m < 13 else "11111" + ub(m - 13, 6))
+    return "1" + size + ("1" if d > 0 else "0")
+
+
+def correlation_step(p, i):
+    m, largest = abs(i - p), max(p, 10 - p)
+    return "1" * m + "0" * (m < largest) + (("1" if i < p else "0") if m and p - m >= 0 and p + m <= 10 else "")
+
+
+PHASES = ("0", "100", "1011", "1101", "1111", "1110", "1100", "1010")
+
+
+def parameters(levels, indices, phases, steps=False):
+    """Stereo parameters without a reference to the frame before; steps: levels from the band before."""
+    out, p, q = ["10" if steps else "11", "1", "11"], 0, 0
+    for level, i, phase in zip(levels, indices, phases):
+        out.append((level_step(level - q) if steps else level_alone(level)) + correlation_step(p, i) + ("" if i == 10 else PHASES[phase]))
+        p, q = i, level
+    return "".join(out)
+
+
+def recon(sizes):
+    return [z // max(1, z // 256) for z in sizes for _ in range(max(1, z // 256))]
+
+
+def owned(sizes):
+    """How many reconstruction tiles of a frame take its own upper band parameters; the others take the next frame's."""
+    at, own = 0, 0
+    for z in recon(sizes):
+        own += at + z + z // 2 <= 1024
+        at += z
+    return own
+
+
+def set_r3(mk, out):
+    r = random.Random(33)
+    level = lambda v: ub(v, 5)
+    same = parameters([0] * STEREO_BANDS, [0] * STEREO_BANDS, [0] * STEREO_BANDS)
+    open_vectors = lambda: "".join("1" + bits(r, 7) for _ in range(6))
+
+    def chosen(sizes, text):
+        n = len(recon(sizes))
+        return "1" + "0" * (n // 2) + "1" + "10"[n % 2] + text + "0" * (n - 1 - n // 2)
+
+    def upper(tiles):
+        """All tiles, start unchanged, every level 60 dB, noise."""
+        return "000" + "1" + level(20) + "0" * (tiles - 1) + "01" * 5 + "00" * 6 * (tiles - 1) + "0" + open_vectors()
+
+    def write(name, plan):
+        """plan: per frame the subframe sizes, a function that gives the last subframe's bits after the superframe header from the
+        number of tiles the upper band covers, and optionally the other subframes' bits, the steps, the lines and the header."""
+        frames, waiting = [], 0
+        for k, f in enumerate(plan):
+            sizes, n = f["sizes"], len(f["sizes"])
+            own = owned(sizes)
+            text = f["bits"](waiting + own * (not f.get("coded")))
+            waiting = (len(recon(sizes)) - own) * (not f.get("coded"))
+            exts = list(f.get("others") or [None] * (n - 1)) + [text]
+            header = f.get("header", HEADER) if k % 10 == 0 else "0"
+            if k % 10 == 0 or exts[0] is not None:
+                exts[0] = header + (exts[0] or "")
+            tiles = []
+            for i, z in enumerate(sizes):
+                c = f["lines"](z, i) if "lines" in f else signs(r, z // 2 - 1)
+                tiles.append(mk.tile(z, [c, []], exts[i], step=f.get("steps", {}).get(i, 20), transform="all", sent=[int(any(c)), 0]))
+            frames.append(mk.frame(tiles, first=k == 0))
+        mk.write(out, name, frames)
+
+    whole = [2048]
+    plain = {"sizes": whole, "bits": lambda n: chosen(whole, same) + "0" + upper(n)}
+
+    # codes of the levels that are not known, each followed by random bits
+    kinds = {"intra": lambda n: ("10" + level(20)) * (n - 1), "inter": lambda n: "0" * (n - 1) + "01" * 5, "between": lambda n: "11" * (n - 1) + "01" * 5}
+    for name, types in kinds.items():
+        prefixes = unfilled(name, [TABLES["intra escape"]] if name == "intra" else [])
+        items = [p for p in prefixes for _ in range(24)]
+        r.shuffle(items)
+        for i in range(0, len(items), 40):
+            write(f"code-{name}-{i // 40}", [plain] + [
+                {"sizes": whole, "bits": lambda n, p=p, types=types: chosen(whole, same) + "0" + "000" + "1" + level(20) + types(n) + p + bits(r, 220)}
+                for p in items[i:i + 40]])
+
+    # the coding-domain extension: level differences and noise levels
+    flat = "1" + ub(70, 7)
+    items = [p for p in unfilled("coding difference") for _ in range(24)]
+    r.shuffle(items)
+    sparse = lambda z, i: [r.choice((-1, 0, 0, 1)) for _ in range(z * 5 // 16)] + [1]
+    for i in range(0, len(items), 40):
+        write(f"difference-{i // 40}", [{"sizes": whole, "lines": sparse, "coded": True, "bits": lambda n, p=p: chosen(whole, same) + "1" + "0" + "000" + ub(22, 5) + flat + p + bits(r, 200)}
+                                        for p in items[i:i + 40]])
+    zero = TABLES["coding difference"]["0"]
+    for i in range(2):
+        write(f"noise-level-{i}", [{"sizes": whole, "lines": sparse, "coded": True, "bits": lambda n: chosen(whole, same) + "1" + "0" + "100" + ub(22, 5) + flat + zero * 11
+                                    + "01" + bits(r, 12) + "110" + bits(r, 300)} for _ in range(40)])
+    # its number of bands per size
+    for z in (2048, 1024, 512, 256, 128):
+        items = [v for v in range(32) for _ in range(3)]
+        r.shuffle(items)
+        for i in range(0, len(items), 48):
+            plan = []
+            for v in items[i:i + 48]:
+                body = lambda first, v=v: ("0" if first else "") + "000" + ub(v, 5) + flat + bits(r, 260 if z > 256 else 160)
+                n = 2048 // z
+                plan.append({"sizes": [z] * n, "lines": sparse, "coded": True, "others": [body(j == 0) for j in range(n - 1)],
+                             "bits": lambda t, body=body, n=n, z=z: chosen([z] * n, same) + "1" + body(n == 1)})
+            write(f"bands-{z}-{i // 48}", plan)
+
+    # the second signal over changes of the tile size
+    def layouts(i):
+        return LAYOUTS[4] if i % 4 == 3 else r.choice(LAYOUTS)
+
+    def loud(sizes):
+        return {i: r.randrange(8, 32) for i in range(len(sizes))}
+
+    def random_parameters(low=0):
+        return parameters([r.randrange(-6, 7) for _ in range(20)], [r.randrange(low, 11) for _ in range(20)], [r.randrange(8) for _ in range(20)])
+
+    for i in range(10):
+        text = parameters([0] * 20, [10] * 20, [0] * 20) if i < 3 else random_parameters()
+        plan = []
+        for k in range(50):
+            sizes = layouts(k if i % 3 else 3) if i else LAYOUTS[4]
+            t = random_parameters() if i > 7 else text
+            plan.append({"sizes": sizes, "steps": loud(sizes), "bits": lambda n, sizes=sizes, t=t: chosen(sizes, t) + "0" + upper(n)})
+        write(f"second-{i}", plan)
+    # frames without stereo parameters, silent and not
+    for i in range(3):
+        plan = []
+        for k in range(40):
+            f = {"sizes": whole, "bits": lambda n, t=random_parameters(): chosen(whole, t) + "0" + upper(n)}
+            if k % 7 == 3:
+                f["bits"] = lambda n: "0" + upper(n)
+                if i:
+                    f["lines"] = lambda z, _: []
+                if i == 2:
+                    f["bits"] = lambda n: "0"
+            plan.append(f)
+        write(f"without-{i}", plan)
+    # large level steps
+    for i in range(3):
+        plan = []
+        for k in range(40):
+            q, levels = 0, []
+            for _ in range(20):
+                q = max(-60, min(60, q + r.choice((-1, 1)) * r.randrange(6, (10, 14, 40)[i])))
+                levels.append(q)
+            plan.append({"sizes": whole, "bits": lambda n, levels=levels: chosen(whole, parameters(levels, [r.randrange(8)] * 20, [r.randrange(8)] * 20, True)) + "0" + upper(n)})
+        write(f"steps-{i}", plan)
+    # parameters at other tiles, and at several
+    for i in range(6):
+        plan = [plain, plain]
+        for k in range(40):
+            sizes = LAYOUTS[4] if i == 5 else whole
+            n = len(recon(sizes))
+            at = {k % n} if i < 2 else {k % n, r.randrange(n)} if i < 4 else set(r.sample(range(n), 3))
+            t = "1" + "".join("1" + ("01"[i] if i < 2 else r.choice("01")) + parameters([r.choice((-3, 0, 3))] * 20, [r.choice((0, 2, 10))] * 20, [r.choice((0, 2, 6))] * 20)
+                              if j in at else "0" for j in range(n))
+            plan.append({"sizes": sizes, "bits": lambda n, t=t: t + "0" + upper(n)})
+            plan.append(plain)
+        write(f"anchors-{i}", plan)
+    # fields that are 0 in all files: parameter updates and vectors for some of the tiles
+    for i in range(2):
+        write(f"vectors-{i}", [plain if k % 3 == 0 else {"sizes": whole, "bits": lambda n: chosen(whole, same) + "0" + "000" + "1" + level(20) + "0" * (n - 1) + "01" * 5
+                                                         + "00" * 6 * (n - 1) + "1" + bits(r, 400)} for k in range(60)])
+        write(f"update-upper-{i}", [plain if k % 3 == 0 else {"sizes": whole, "bits": lambda n: chosen(whole, same) + "0" + "001" + bits(r, 300)} for k in range(60)])
+        write(f"update-coding-{i}", [plain if k % 3 == 0 else {"sizes": whole, "lines": sparse, "coded": True, "bits": lambda n: chosen(whole, same) + "1" + "1" + bits(r, 300)}
+                                     for k in range(60)])
+    # which tiles the upper band covers, for other numbers of tiles
+    for i in range(3):
+        plan = []
+        for k in range(50):
+            sizes = r.choice(LAYOUTS)
+            plan.append({"sizes": sizes, "bits": lambda n, sizes=sizes: chosen(sizes, same) + "0" + "110" + bits(r, 1) + ub(r.randrange(n - 1), max(1, (n - 1).bit_length()))
+                         + "00" + "1" + level(20) + bits(r, 160)})
+        write(f"split-{i}", plan)
+    # the superframe header, one bit turned at a time
+    state = r.getstate()
+    for i in range(-1, len(HEADER)):
+        r.setstate(state)
+        header = HEADER if i < 0 else HEADER[:i] + "10"[int(HEADER[i])] + HEADER[i + 1:]
+        plan = []
+        for k in range(14):
+            f = dict(plain)
+            if k % 4 == 2:
+                f = {"sizes": whole, "lines": sparse, "coded": True, "bits": lambda n: chosen(whole, same) + "1" + "0" + "000" + ub(22, 5) + flat + zero * 11 + "".join("0" + bits(r, 6) for _ in range(12)) + upper(n)}
+            elif k % 4 == 1:
+                f["bits"] = lambda n, t=random_parameters(): chosen(whole, t) + "0" + upper(n)
+            if k == 10:
+                f["header"] = header
+            plan.append(f)
+        write(f"header-{i + 1:02d}", plan)
+
+
+SETS = {"r2": set_r2, "r3": set_r3}
 
 
 def main():

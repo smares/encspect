@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 35
     env:
       # a push decodes the newest set; the first run (51319813073) had none and encoded every signal
-      PROBES: ${{ github.event_name == 'push' && 'r2' || inputs.set }}
+      PROBES: ${{ github.event_name == 'push' && 'r3' || inputs.set }}
     steps:
       - uses: actions/checkout@v5
 
