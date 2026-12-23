@@ -137,6 +137,9 @@ public sealed class AacCodecParser : ICodecParser
         units >= UnitsForConstantRate && BufferChannels(config) is { } channels
         && ConstantRate.Fits(units, i => 8L * bytes(i), 6144L * channels, cancellation);
 
+    // A method of its own, so that the lambda does not share a closure with Report's, which live as long as the report does and must not hold the input.
+    private static bool SizesFit(AacConfig config, ChunkedList<Unit> units, CancellationToken cancellation) => FitsConstantRate(config, units.Count, i => units[i].Length, cancellation);
+
     private static void Report(CodecContext context, Node parent, AacConfig? config, Node? configNode, UnitLog log, FindingCollector findings, Node stream, ChildrenOf holder, DecodeFeed? feed, bool carriesNoMode)
     {
         Node Cover(string name, NodeValue? value, string description, NodeKind kind = NodeKind.Detail, string? topic = null) =>
@@ -242,7 +245,7 @@ public sealed class AacCodecParser : ICodecParser
             figures.AddLost(lostBlocks.SbrLostSamples(config));
         }
 
-        if (carriesNoMode && figures.StatedVariable is null && config is { IsUsac: false } && !encrypted && !log.HasGap && log.Lost == 0 && FitsConstantRate(config, log.Units.Count, i => log.Units[i].Length, context.CancellationToken))
+        if (carriesNoMode && figures.StatedVariable is null && config is { IsUsac: false } && !encrypted && !log.HasGap && log.Lost == 0 && SizesFit(config, log.Units, context.CancellationToken))
         {
             figures.StatedVariable = false;
             figures.ModeBasis = Explain.BitrateModeFitsConstantRate;
