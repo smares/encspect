@@ -488,7 +488,11 @@ Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samp
   - Phase in steps of 45 degrees, modulo 8: `0` is 0, `100` 1, `1011` 2, `1101` 3, `1111` 4, `1110` 5, `1100` 6, `1010` 7. No phase is coded where the correlation index is 10.
 - Established (R1): **reconstruction.** With r = 10^(q/10) (the amplitude ratio), c the correlation times exp(j 45 degrees x phase) and M the coded channel's lines (cosine transform plus j times sine transform): p = 4 / (r^2 + 1 + 2 Re(r c)), left = a M + d F, right = (2 - a) M - d F with a = p r (r + c) / 2 and d^2 = r^2 p - |a|^2; F is the second signal. The sum of the output channels is twice the coded channel, always. At 180 degrees and equal levels the gains are limited to 5 and -5.
 - Established (R1): between the tiles that carry parameters they are interpolated linearly, q in dB; for even N the parameters hold at the boundary before tile N/2.
-- Established (R1) in outline: F is M through a causal recursive filter along the tiles, line by line, with a first delay of one tile and complex coefficients that depend on the line up to about line 92 and are the same above; its power is about 0.91 of M's. Open: the filter's exact form.
+- Established (R1): **the second signal F.** Per parameter band with the edges a and e, over the complex lines X of the coded channel (cosine transform plus j times sine transform), tile by tile:
+  1. The input is the band's lines of the tile before, X[t - 1].
+  2. Then up to three all-pass sections, y[t] = g x[t] - w x[t - n] + g w y[t - n], with g = 0.7, 0.6, 0.5 and n = 1, 2, 3 tiles, and w = exp(j angle), angle = pi (1 + s c / 256), s = -1.2, -1.6, +1.2, c = (a + e) / 2 for tiles of 256 lines. Lines from 140 on use the first section, from 72 to 140 the first two, below 72 all three.
+  3. F is scaled by min(1, sqrt(sum of |X|^2 / sum of |F|^2)) over the band's lines in the tile; the filter's own state is not scaled.
+- Established (R1): **the output** is the mean of the inverse cosine transform of the output lines' real part and the inverse sine transform of their imaginary part, windowed and overlapped as usual. With that, 4 of the 20 bands rebuild the difference signal of `scorr` with a median error below 0.0001 of its power, wherever the parameters stay the same from frame to frame.
 
 **Superframe header:** the last bits vary: after the first 76, `010` in most superframes, else `000`, `00101`, `00110`, `0011110` or `0011111`, then always `10100000`. Open: the meaning.
 
