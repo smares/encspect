@@ -33,6 +33,10 @@ public class FlacCompressionLevelTests
                 {
                     level = words.Single(w => w.Length == 2 && w[0] == '-' && char.IsAsciiDigit(w[1]))[1] - '0';
                 }
+                else if (tool.StartsWith("flaco ", StringComparison.Ordinal) && Regex.Match(joined, @"^-(\d+)$") is { Success: true } flaco)
+                {
+                    level = int.Parse(flaco.Groups[1].Value);
+                }
                 else if (tool.StartsWith("ffmpeg ", StringComparison.Ordinal) && Regex.Match(joined, @"-compression_level (\d+)") is { Success: true } found)
                 {
                     level = int.Parse(found.Groups[1].Value);
