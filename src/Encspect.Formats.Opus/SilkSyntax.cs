@@ -30,6 +30,9 @@ internal sealed class SilkSyntax
     private int _channelsInternal;
     private int _previousDecodeOnlyMiddle;
 
+    // Where the lag of each subframe of the voiced frames read goes, in samples at the internal rate; null collects none. The in-band redundancy (LBRR) is read and dropped.
+    public List<short>? PitchLags { get; set; }
+
     private sealed class Channel
     {
         public int EcPrevSignalType;
@@ -214,6 +217,10 @@ internal sealed class SilkSyntax
                 else
                 {
                     facts.Voiced++;
+                    if (PitchLags is not null)
+                    {
+                        AddPitchLags(PitchLags, fsKHz, nbSubfr, indices.LagIndex, indices.ContourIndex);
+                    }
                 }
             }
 
@@ -222,6 +229,20 @@ internal sealed class SilkSyntax
 
         _channelsInternal = channelsInternal;
         _previousDecodeOnlyMiddle = decodeOnlyMiddle;
+    }
+
+    // silk_decode_pitch (decode_pitch.c): the primary lag and the contour of the frame give each subframe its lag, held to 2 to 18 ms (RFC 6716, section 4.2.7.6.1).
+    private static void AddPitchLags(List<short> lags, int fsKHz, int nbSubfr, int lagIndex, int contourIndex)
+    {
+        ReadOnlySpan<sbyte> table = fsKHz == 8
+            ? (nbSubfr == 4 ? SilkTables.CbLagsStage2 : SilkTables.CbLagsStage2TenMs)
+            : (nbSubfr == 4 ? SilkTables.CbLagsStage3 : SilkTables.CbLagsStage3TenMs);
+        int entries = table.Length / nbSubfr;
+        int lag = (2 * fsKHz) + lagIndex;
+        for (int k = 0; k < nbSubfr; k++)
+        {
+            lags.Add((short)Math.Clamp(lag + table[(k * entries) + contourIndex], 2 * fsKHz, 18 * fsKHz));
+        }
     }
 
     // silk_stereo_decode_pred (stereo_decode_pred.c).

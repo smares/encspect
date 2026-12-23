@@ -58,6 +58,12 @@ internal sealed class PredictionSeries(long sampleRate)
     private readonly ChunkedList<byte> _secondPrecisions = new();
     private long _coded;
 
+    // Per frame, the share of its residual partitions that are escaped, in tenths of a percent, -1 for a frame without a residual.
+    private readonly ChunkedList<short> _escapeShares = new();
+    private int _escapeFrames;
+    private int _unitEscapes;
+    private int _unitPartitions;
+
     public void AddFrame(int blockSize, ReadOnlySpan<SubframeFacts> facts)
     {
         Span<byte> types = stackalloc byte[facts.Length];
@@ -86,6 +92,8 @@ internal sealed class PredictionSeries(long sampleRate)
 
             if (f.ResidualMethod >= 0)
             {
+                _unitEscapes += f.EscapedPartitions;
+                _unitPartitions += 1 << f.PartitionOrder;
                 partitions[residuals] = (byte)f.PartitionOrder;
                 methods[residuals++] = f.ResidualMethod == 1 ? (byte)0 : (byte)1;
             }
@@ -112,6 +120,11 @@ internal sealed class PredictionSeries(long sampleRate)
 
     private void Finish(int blockSize, int order, int precision)
     {
+        // Rounded to the nearest tenth, halves up.
+        _escapeShares.Add(_unitPartitions == 0 ? (short)-1 : (short)(((2000L * _unitEscapes) + _unitPartitions) / (2L * _unitPartitions)));
+        _escapeFrames += _unitPartitions == 0 ? 0 : 1;
+        _unitEscapes = 0;
+        _unitPartitions = 0;
         _orders.Add((byte)order);
         _precisions.Add((byte)precision);
         if (_frames == 0)
@@ -189,8 +202,41 @@ internal sealed class PredictionSeries(long sampleRate)
             }
         }
 
+        AddEscapes(series, bitrate, nodes.Escaped, cancellation);
         AddBlockSizes(series, bitrate, cancellation);
         return (series, categories);
+    }
+
+    // "Escaped Partitions" per frame, as WMA Lossless's "Escape-Coded Residuals".
+    private void AddEscapes(List<Series> series, Series bitrate, Node? anchor, CancellationToken cancellation)
+    {
+        if (anchor is null || _escapeFrames == 0)
+        {
+            return;
+        }
+
+        var x = new double[_escapeFrames];
+        var y = new double[_escapeFrames];
+        for (int i = 0, n = 0; i < _escapeShares.Count; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            if (_escapeShares[i] >= 0)
+            {
+                x[n] = bitrate.X.Span[i];
+                y[n++] = _escapeShares[i] / 10.0;
+            }
+        }
+
+        series.Add(new Series("Escaped Partitions", "%", SeriesAxis.FrameOffset, x, y, anchor)
+        {
+            Description = Explain.EscapedPartitionsSeries,
+            Quantity = "Escaped Partitions",
+            DeclaredRange = ValueRange.Between(0, 100),
+        });
     }
 
     private ReadOnlyMemory<double> FramesWithPredictors(Series bitrate, CancellationToken cancellation)
@@ -314,5 +360,5 @@ internal sealed class PredictionSeries(long sampleRate)
     }
 
     // The tally nodes the series hang under.
-    public sealed record Anchors(Node? Types, Node? FixedOrders, Node? PartitionOrders, Node? Method, Node? Wasted, Node? HighestOrder, Node? Precision);
+    public sealed record Anchors(Node? Types, Node? FixedOrders, Node? PartitionOrders, Node? Method, Node? Wasted, Node? HighestOrder, Node? Precision, Node? Escaped);
 }

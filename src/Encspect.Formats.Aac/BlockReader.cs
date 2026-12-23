@@ -845,6 +845,11 @@ internal sealed partial class BlockReader
             tally.LongTermPrediction++;
             tally.LongTermPredictionBands += System.Numerics.BitOperations.PopCount(ics.LtpUsed);
             tally.LongTermPredictionBandsAvailable += Math.Min(ics.MaxSfb, 40);
+            if (!ics.LagLost)
+            {
+                tally.LtpLagMin = Math.Min(tally.LtpLagMin, ics.LtpLag);
+                tally.LtpLagMax = Math.Max(tally.LtpLagMax, ics.LtpLag);
+            }
         }
 
         if (_groupActivity is not null && stream < BlockRecord.MaxSlots)
@@ -853,7 +858,8 @@ internal sealed partial class BlockReader
         }
 
         _recorder?.Prediction(ics.Predictor, ics.Ltp, predictionUsed, predictionAvailable,
-            ics.Ltp ? System.Numerics.BitOperations.PopCount(ics.LtpUsed) : 0, ics.Ltp ? Math.Min(ics.MaxSfb, 40) : 0);
+            ics.Ltp ? System.Numerics.BitOperations.PopCount(ics.LtpUsed) : 0, ics.Ltp ? Math.Min(ics.MaxSfb, 40) : 0,
+            ics.Ltp && !ics.LagLost ? ics.LtpLag : -1);
         if (ics.WindowSequence == 2)
         {
             tally.MaxSfbShort[ics.MaxSfb]++;

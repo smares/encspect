@@ -306,7 +306,7 @@ internal static partial class Summary
         long stereo = s.AssignmentFrames.Sum();
         Node? stereoNode = s.Stereo.AddTo(statistics, cover, Explain.StatStereoCoding, Topics.MidSideStereo, "Frame", "Frames");
 
-        Node? fixedNode = null, partitionNode = null, methodNode = null, wastedNode = null, orderNode = null, precisionNode = null;
+        Node? fixedNode = null, partitionNode = null, methodNode = null, wastedNode = null, orderNode = null, precisionNode = null, escapedNode = null;
         Node? typesNode = null;
         if (s.Subframes > 0)
         {
@@ -356,7 +356,7 @@ internal static partial class Summary
                 statistics.Add(orders);
                 partitionNode = orders;
                 methodNode = statistics.Add(cover("Rice With 5-Bit Parameters", Share(s.Rice2Subframes, s.ResidualSubframes), Explain.StatRice2, Topics.RiceCoding));
-                statistics.Add(cover("Escaped Partitions", NodeValue.Integer(s.EscapedPartitions, "partitions", "partition"), Explain.EscapedPartitionsStat, Topics.RiceCoding));
+                escapedNode = statistics.Add(cover("Escaped Partitions", NodeValue.Integer(s.EscapedPartitions, "partitions", "partition"), Explain.EscapedPartitionsStat, Topics.RiceCoding));
             }
         }
 
@@ -410,7 +410,7 @@ internal static partial class Summary
 
         if (s.Prediction is not null && series.Count > 0)
         {
-            (List<Series> numeric, List<CategorySeries> coding) = s.Prediction.Build(series[0], new PredictionSeries.Anchors(typesNode, fixedNode, partitionNode, methodNode, wastedNode, orderNode, precisionNode), s.Context.CancellationToken);
+            (List<Series> numeric, List<CategorySeries> coding) = s.Prediction.Build(series[0], new PredictionSeries.Anchors(typesNode, fixedNode, partitionNode, methodNode, wastedNode, orderNode, precisionNode, escapedNode), s.Context.CancellationToken);
             series.AddRange(numeric);
             categories.AddRange(coding);
         }
