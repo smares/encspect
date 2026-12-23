@@ -492,7 +492,16 @@ Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samp
 
 **Superframe header:** the last bits vary: after the first 76, `010` in most superframes, else `000`, `00101`, `00110`, `0011110` or `0011111`, then always `10100000`. Open: the meaning.
 
-**Coding-domain extension:** present in some tiles (a flag before the reconstruction part; in other subframes the whole extended header); open.
+**Coding-domain extension** (Tables 44, 46 and 52 with one tile), a flag before the reconstruction part of the frame's last subframe, or the whole extended header of another subframe. Established from R1: 667 of 740 frames of one subframe in three files parse, and each band is a copy or noise as coded.
+
+- After the flag: a parameter update bit, always 0; three flags: copies with noise, exponents, signs; 5 bits v with n = (v + 14) / 3 bands (seen: 10, 13, 16, 19 and 22 for 8 to 12 bands; other values open).
+- Levels: `1`, 7 bits for the first band's RMS in dB (steps of 1 dB, the scale of the dequantized lines), then n - 1 differences from the band before in the code "coding difference" of `wma_pro_32k_tables.json`.
+- Then per band: kind, `1` noise, `0` copy; with the first flag a 0 is followed by a bit, 0 copy, 1 copy with noise. Exponent (with its flag, not for copies with noise): `0` 0.5, `10` 1, `11` 2. Sign: 1 inverts. Vector: 6 bits. For a copy with noise then 6 bits of noise vector and the noise level relative to the band's level in dB (`0` 0, `10` -1, `111` -2; others open).
+- Edges: those of the version 1 layer, from the line after the last nonzero coded line to line 1,984 of a frame of one subframe.
+- Copy: R = start - width + 1, from line floor((vector + 0.5) x R / 64 + 0.5) of the subframe's coded lines; 1,275 of 1,275 bands. Noise: the noise table from line 4 x vector + 2.
+- Copy with noise: the rule of the version 1 layer. Lines that are 0 take the noise at the same place, scaled as if the whole band's noise had the level N; the kept lines have the RMS (T - z N) / (1 - z) with z the share of zero lines. 32 of 32 bands, less than 0.01 % of the power left.
+- Open: the edges and the end in shorter subframes, about 25 rare codes for large differences, the vector's rule for R up to 64.
+- Inferred: in a frame with both extensions the reconstruction part starts `0` for all tiles, or `110`, one bit and 3 bits for a switch at a tile.
 
 ## Not determined
 
