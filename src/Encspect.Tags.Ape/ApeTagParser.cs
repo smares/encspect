@@ -197,6 +197,8 @@ public sealed class ApeTagParser : ITagParser
         private long _keptBytes;
         private uint _read;
         private int _encoderClaims;
+        private readonly List<(string Key, string Value, Func<Node> Node)> _replayGain = [];
+        private int _replayGainUnread;
         private Node _itemsRef = null!;
         private Confidence _confidence = Confidence.High;
 
@@ -342,7 +344,15 @@ public sealed class ApeTagParser : ITagParser
                 _findings.Add(new Finding(Severity.Warning, code, message, node ?? tag));
             }
 
-            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims);
+            var stated = new StatedLevelList(StatedLevel.MaxPerTag);
+            (int invalid, string invalidKey, string invalidValue, Func<Node>? invalidNode) = StatedLevelText.ReplayGain(_replayGain, IsV1 ? "APEv1" : "APEv2", stated);
+            if (invalid > 0)
+            {
+                invalid += _replayGainUnread;
+                _findings.Add(new Finding(Severity.Info, "ape.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid, invalidKey, invalidValue), invalidNode!()) { Count = invalid });
+            }
+
+            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims, statedLevels: stated);
         }
 
         // The Items node: the nodes of the first items, then the kept ones, built in blocks when read.
@@ -456,6 +466,21 @@ public sealed class ApeTagParser : ITagParser
                 {
                     _encoderClaims++;
                     _claims.Add(new EncoderClaim(encoder, itemNode(), IsV1 ? "APEv1 Encoder item" : "APEv2 Encoder item", ClaimRoles.Of(ClaimRole.Writer, encoder)));
+                }
+
+                if (type == 0 && StatedLevelText.IsReplayGainKey(key))
+                {
+                    foreach (string text in TextValues(IsV1, value))
+                    {
+                        if (_replayGain.Count < StatedLevelText.MaxReplayGainFields)
+                        {
+                            _replayGain.Add((key, text.Length > 64 ? text[..64] + "…" : text, itemNode));
+                        }
+                        else
+                        {
+                            _replayGainUnread++;
+                        }
+                    }
                 }
 
                 if (IsV1 && flags != 0)

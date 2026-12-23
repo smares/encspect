@@ -72,6 +72,8 @@ public sealed class VorbisCommentTagParser : ITagParser
         private readonly ChunkedList<CommentRecord> _records = new();
         private bool _inComments;
         private int _encoderFields;
+        private readonly List<(string Key, string Value, Func<Node> Node)> _replayGain = [];
+        private int _replayGainUnread;
         private Confidence _confidence = Confidence.High;
 
         public TagProbe Build()
@@ -142,7 +144,14 @@ public sealed class VorbisCommentTagParser : ITagParser
                 findings.Add(new Finding(entry.Severity, code, entry.Message(entry.Count), entry.Node() ?? tag) { Count = entry.Count });
             }
 
-            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims);
+            var stated = new StatedLevelList(StatedLevel.MaxPerTag);
+            (int invalid, string key, string value, Func<Node>? node) = StatedLevelText.ReplayGain(_replayGain, "Vorbis comment", stated);
+            if (invalid > 0)
+            {
+                findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid + _replayGainUnread, key, value), node!()) { Count = invalid + _replayGainUnread });
+            }
+
+            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated);
         }
 
         private Node RecordNode(CommentRecord record) => BuildRecordNode(data, record);
@@ -221,6 +230,23 @@ public sealed class VorbisCommentTagParser : ITagParser
                 // it encodes and names the encoder; it writes the muxer's version as the vendor string (the external-ffmpeg-* fixtures).
                 string value = Decode(text[(separator + 1)..], out _);
                 _claims.Add(new EncoderClaim(value, RecordNode(record), "Vorbis comment ENCODER field", ClaimRoles.Of(ClaimRole.Writer, value)));
+            }
+
+            if (isFieldName && text.Length > separator && separator is >= 20 and <= 29 && Ascii.EqualsIgnoreCase(text[..11], "REPLAYGAIN_"u8))
+            {
+                string field = Decode(text[..separator], out _);
+                if (StatedLevelText.IsReplayGainKey(field))
+                {
+                    if (_replayGain.Count < StatedLevelText.MaxReplayGainFields)
+                    {
+                        string value = Decode(text[(separator + 1)..Math.Min(text.Length, separator + 66)], out _);
+                        _replayGain.Add((field, value.Length > 64 ? value[..64] + "…" : value, () => RecordNode(record)));
+                    }
+                    else
+                    {
+                        _replayGainUnread++;
+                    }
+                }
             }
 
             ReadOnlySpan<byte> TextOf(CommentRecord r) => data.Span[r.TextStart..r.End];

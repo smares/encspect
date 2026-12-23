@@ -101,7 +101,7 @@ public sealed record LevelReference(int Level, string Unit);
 public sealed record LoudnessContext(int DrcSetId, int DownmixId, int? EqSetId = null, string? MeasurementSystem = null, string? Reliability = null);
 
 // The entries a parser gathers for one stream: the first MaxPerStream in the order added, and a count of the rest.
-public sealed class StatedLevelList
+public sealed class StatedLevelList(int max = StatedLevel.MaxPerStream)
 {
     private readonly List<StatedLevel> _items = [];
 
@@ -112,7 +112,7 @@ public sealed class StatedLevelList
     public void Add(StatedLevel level)
     {
         ArgumentNullException.ThrowIfNull(level);
-        if (_items.Count < StatedLevel.MaxPerStream)
+        if (_items.Count < max)
         {
             _items.Add(level);
         }

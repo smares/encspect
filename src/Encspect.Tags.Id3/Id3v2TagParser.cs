@@ -263,6 +263,7 @@ public sealed class Id3v2TagParser : ITagParser
         Confidence confidence = truncated ? Confidence.Low : state.HasProblems ? Confidence.Medium : Confidence.High;
         long? next = state.SeekOffset is { } seek ? declaredEnd + seek : null;
         List<GaplessClaim> gapless = GaplessClaims(state);
+        StatedLevelList stated = StatedLevels(state);
 
         // A size that runs past the end of the file does not say where the tag ends, so it ends
         // where its frames and zero padding stop: what follows them is left to the other parsers
@@ -285,10 +286,10 @@ public sealed class Id3v2TagParser : ITagParser
                 $"The {what} of the ID3v2 tag stop at 0x{stop:X}, where its declared size cannot end; the tag is taken to end there.",
                 cut));
             return TagProbe.Accept(cut, signatureOffset, confidence, state.Evidence, state.Findings.Select(f => f.Node == tag ? f with { Node = cut } : f).ToList(), next,
-                EncoderClaims(state), gapless);
+                EncoderClaims(state), gapless, stated);
         }
 
-        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless);
+        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless, stated);
     }
 
     // TSSE (TSS in ID3v2.2): "the used audio encoder and its settings when the file was encoded"
@@ -299,6 +300,59 @@ public sealed class Id3v2TagParser : ITagParser
         state.Frames.Where(f => f.Name is "TSSE" or "TSS" && !string.IsNullOrWhiteSpace(f.Value?.AsText()))
             .Select(f => new EncoderClaim(f.Value!.ToString(), f, $"ID3v2 {f.Name} frame", ClaimRoles.Of(ClaimRole.Encoder, f.Value!.ToString())))
             .ToList();
+
+    // What the tag states about gain and loudness: ReplayGain in TXXX (TXX in ID3v2.2) frames, and the master volume of RVA2 frames (docs/design/stated-gain.md).
+    private static StatedLevelList StatedLevels(ParseState state)
+    {
+        var levels = new StatedLevelList(StatedLevel.MaxPerTag);
+        var fields = new List<(string Key, string Value, Func<Node> Node)>();
+        int unread = 0;
+        foreach (Node frame in state.Frames.Where(f => f.Name is "TXXX" or "TXX"))
+        {
+            string? key = frame.Children.FirstOrDefault(c => c.Name == "Description")?.Value?.AsText();
+            if (key is null || !StatedLevelText.IsReplayGainKey(key))
+            {
+                continue;
+            }
+
+            foreach (Node child in frame.Children.Where(c => c.Name == "Text"))
+            {
+                string value = child.Value?.AsText() ?? string.Empty;
+                if (fields.Count < StatedLevelText.MaxReplayGainFields)
+                {
+                    fields.Add((key, value.Length > 64 ? value[..64] + "…" : value, () => frame));
+                }
+                else
+                {
+                    unread++;
+                }
+            }
+        }
+
+        (int invalid, string invalidKey, string invalidValue, Func<Node>? node) = StatedLevelText.ReplayGain(fields, "ID3v2", levels);
+        if (invalid > 0)
+        {
+            state.Findings.Add(new Finding(Severity.Info, "id3v2.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid + unread, invalidKey, invalidValue), node!()) { Count = invalid + unread });
+        }
+
+        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !state.Findings.Any(x => x.Code == "id3v2.rva2-invalid" && x.Node == f)))
+        {
+            StatedScope? scope = frame.Children.FirstOrDefault(c => c.Name == "Identification")?.Value?.AsText()?.ToUpperInvariant() switch
+            {
+                "TRACK" => StatedScope.Track,
+                "ALBUM" => StatedScope.Album,
+                _ => null,
+            };
+
+            foreach (Node adjustment in frame.Children.Where(c => c.Name == "Master Volume").SelectMany(c => c.Children).Where(c => c.Name == "Volume Adjustment"))
+            {
+                levels.Add(StatedLevel.Single(StatedQuantity.Gain, StatedLevel.Hundredths(adjustment.Value!.AsDouble()!.Value), "dB", null, scope, "RVA2 master volume", "ID3v2", adjustment,
+                    Explain.StatedRva2));
+            }
+        }
+
+        return levels;
+    }
 
     // iTunSMPB, the gapless comment of Apple's iTunes (a COMM frame, ID3v2.2's COM, with that description): space-separated hexadecimal words, the
     // second the encoder delay, the third the padding and the fourth the samples between them, as Apple's MP4 files hold it. A comment whose

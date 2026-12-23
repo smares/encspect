@@ -381,6 +381,8 @@ public sealed partial class OpusParser
                 return;
             }
 
+            ReadCommentGains(_comment);
+
             int end = 8 + BytesBefore(body, _comment.End);
             if (end < packet.Length)
             {
@@ -389,6 +391,63 @@ public sealed partial class OpusParser
                     $"{Count(packet.Length - end, "byte", "bytes")}, {(binary ? "binary data to keep" : "padding, which may be discarded")}",
                     description: Explain.TagsExtraData));
                 extra.Add(Node.FromBits("HasBinaryData", packet, (end * 8L) + 7, (end * 8L) + 8, NodeValue.Boolean(binary), description: Explain.HasBinaryData));
+            }
+        }
+
+        // RFC 7845 section 5.2.1: R128_TRACK_GAIN and R128_ALBUM_GAIN, each at most once, and no REPLAYGAIN_* comments.
+        private void ReadCommentGains(Node comment)
+        {
+            bool seenTrack = false;
+            bool seenAlbum = false;
+            int read = 0;
+            foreach (Node field in comment.Children)
+            {
+                if (++read % 4096 == 0)
+                {
+                    context.CancellationToken.ThrowIfCancellationRequested();
+                }
+
+                string name = field.Name;
+                if (name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase))
+                {
+                    _findings.Add(Severity.Info, "opus.replaygain-tags", field, count =>
+                        $"{Count(count, "REPLAYGAIN comment", "REPLAYGAIN comments")}, which Ogg Opus streams should not carry (RFC 7845 section 5.2.1); a player that follows it uses the R128 tags.");
+                    continue;
+                }
+
+                bool isAlbum = name.Equals("R128_ALBUM_GAIN", StringComparison.OrdinalIgnoreCase);
+                if (!isAlbum && !name.Equals("R128_TRACK_GAIN", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (isAlbum ? seenAlbum : seenTrack)
+                {
+                    _findings.Add(Severity.Warning, "opus.r128-gain-duplicate", field, count =>
+                        $"{Count(count, "R128 gain comment repeats", "R128 gain comments repeat")} one before {(count == 1 ? "it" : "them")}: the first is at 0x{field.Offset:X}. RFC 7845 section 5.2.1 allows each at most once; the repeats are not listed.");
+                    continue;
+                }
+
+                if (isAlbum)
+                {
+                    seenAlbum = true;
+                }
+                else
+                {
+                    seenTrack = true;
+                }
+
+                string value = field.Value?.AsText() ?? string.Empty;
+                if (!StatedLevelText.TryR128(value, out int q78))
+                {
+                    string shown = value.Length > 20 ? value[..20] + "…" : value;
+                    _findings.Add(Severity.Warning, "opus.r128-gain-invalid", field, count =>
+                        $"{Count(count, "R128 gain comment is", "R128 gain comments are")} not an integer from -32768 to 32767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \"{shown}\".");
+                    continue;
+                }
+
+                context.AddStatedLevel(StatedLevel.Single(StatedQuantity.Gain, StatedLevel.Hundredths(q78 / 256.0), "dB", StatedLevelText.R128Reference, isAlbum ? StatedScope.Album : StatedScope.Track,
+                    isAlbum ? "R128_ALBUM_GAIN" : "R128_TRACK_GAIN", "Vorbis comment", field, isAlbum ? Explain.StatedR128Album : Explain.StatedR128Track));
             }
         }
 
