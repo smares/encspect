@@ -560,7 +560,13 @@ class Stream:
         if not self.frames:
             self.fixed_size = number_size
             self.strategy = h["variable"]
-        first = h["number"] if h["variable"] else h["number"] * self.fixed_size
+            self.sample_numbered = False
+        # Variable block sizes before July 2007 had no bit (RFC 9639, Appendix B.1; Flake 0.11): the second frame's number is the first block's size.
+        if (len(self.frames) == 1 and not h["variable"] and not self.strategy and i and i["min_block"] != i["max_block"]
+                and self.frames[0]["header"]["number"] == 0 and h["number"] == self.frames[0]["header"]["block_size"]):
+            self.sample_numbered = True
+            self.finding("flac.unmarked-variable-block-size")
+        first = h["number"] if h["variable"] or self.sample_numbered else h["number"] * self.fixed_size
         frame["first_sample"] = first
         if not self.frames:
             if first != 0:
