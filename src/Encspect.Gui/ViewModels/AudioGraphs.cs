@@ -719,7 +719,7 @@ public static class AudioPanels
                 // A coding without a decoder, or a stream its container does not hand to the codec's parser: the text claims neither.
                 null or DecodeStatus.NoDecoder => new AudioCaption(NotDecodedHere(stream.Codec), false),
                 DecodeStatus.NotPossible => new AudioCaption(Cannot("the stream cannot be decoded"), false),
-                DecodeStatus.Failed => new AudioCaption("Decoding failed, so the audio has no figures.", false),
+                DecodeStatus.Failed => new AudioCaption("Decoding failed, so the audio has no measured figures.", false),
                 DecodeStatus.Stopped => new AudioCaption("Decoding stopped before any audio was measured.", false),
                 _ => new AudioCaption("The audio was decoded, but not measured.", false),
             };
@@ -732,7 +732,7 @@ public static class AudioPanels
             MeasurementStatus.Complete when m.Samples == 0 && m.WithheldSamples > 0 => new AudioCaption($"No audio was measured: {MeasurementText.WithheldText(m)}.", false),
             MeasurementStatus.Complete => m.Reason is { Length: > 0 } note ? new AudioCaption($"{char.ToUpperInvariant(note[0])}{note[1..].TrimEnd('.')}.", false) : null,
             MeasurementStatus.NotPossible => new AudioCaption(Cannot(m.Reason ?? "the stream cannot be measured"), false),
-            MeasurementStatus.Failed => new AudioCaption("The measuring failed, so the audio has no figures.", false),
+            MeasurementStatus.Failed => new AudioCaption("The measuring failed, so the audio has no measured figures.", false),
             MeasurementStatus.FormatChanged => new AudioCaption("Measuring stopped where the format of the decoded blocks changed; the figures cover what came before.", false),
             MeasurementStatus.Incomplete => new AudioCaption($"{(m.Reason is { Length: > 0 } why ? char.ToUpperInvariant(why[0]) + why[1..] : "Frames were not decoded")}; the figures cover what the decoder delivered.", false),
             _ => new AudioCaption(StoppedText(m), false),
