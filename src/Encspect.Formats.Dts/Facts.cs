@@ -48,6 +48,12 @@ internal sealed class UnitFacts
 
     public int PrimaryChannels { get; set; }
 
+    // The core's Rev2 auxiliary data chunk, with a CRC-16 that holds, states dynamic range values (5.8.3), which replace the core's RANGE; the lowest of them in quarter
+    // dB, or SubframeWalk.NoRange where their version is not one a decoder reads.
+    public bool HasRev2Drc { get; set; }
+
+    public int Rev2DrcLowest { get; set; } = SubframeWalk.NoRange;
+
     public int Subframes { get; set; }
 
     // The core extension found by its sync word and distance: 0 none, XCh, X96 or XXCH.
@@ -64,9 +70,10 @@ internal sealed class UnitFacts
     // What the active assets of the unit's extension substreams state: whether any carries dynamic range coefficients, and the lowest gain of those in quarter dB
     // (SubframeWalk.NoRange where none is readable). An asset is active where some audio presentation of the unit's substream headers activates it (7.5.2,
     // nuActiveAssetMask); a header without static fields has one asset and one presentation.
-    public (bool HasDrc, int Lowest) AssetDrc()
+    public (bool HasDrc, bool HasRevision2, int Lowest) AssetDrc()
     {
         bool has = false;
+        bool hasRevision2 = false;
         int lowest = SubframeWalk.NoRange;
         foreach (SubstreamFacts substream in Substreams)
         {
@@ -81,12 +88,13 @@ internal sealed class UnitFacts
                 if (asset.HasDrc && ((mask >> asset.Index) & 1) != 0)
                 {
                     has = true;
+                    hasRevision2 |= asset.HasRevision2;
                     lowest = Math.Min(lowest, asset.DrcLowest);
                 }
             }
         }
 
-        return (has, lowest);
+        return (has, hasRevision2, lowest);
     }
 
     // The core frame's size in bytes of the bit-packed stream (FSIZE + 1), or the substream core's.
@@ -183,6 +191,9 @@ internal sealed class AssetFacts
 
     // The asset states dynamic range coefficients: nuDRCCode, or revision 2 metadata (7.5.3.3, 7.5.3.4).
     public bool HasDrc { get; set; }
+
+    // The asset states revision 2 metadata, which also replaces the Rev2 auxiliary values of the core (7.5.3.4).
+    public bool HasRevision2 { get; set; }
 
     // The lowest gain of those coefficients in quarter dB, or SubframeWalk.NoRange where the asset states none a decoder can read.
     public int DrcLowest { get; set; } = SubframeWalk.NoRange;

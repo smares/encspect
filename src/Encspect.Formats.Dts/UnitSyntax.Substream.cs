@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Encspect.Core;
 
@@ -649,9 +650,11 @@ internal sealed partial class UnitSyntax
 
             // 7.5.3.4: these codes replace the asset's nuDRCCode, and those of a version other than 1 are to be ignored with no compression applied.
             asset.HasDrc = true;
+            asset.HasRevision2 = true;
             asset.DrcLowest = version == 1 ? lowest : SubframeWalk.NoRange;
 
-            _tree?.Field("Dynamic Range Revision 2 Codes", first, _pos, NodeValue.Integer(count, "codes", "code"), Explain.DrcRev2Codes, Topics.DynamicRange);
+            string used = version != 1 ? "not used" : lowest == SubframeWalk.NoRange ? "none known" : string.Create(CultureInfo.InvariantCulture, $"lowest {(lowest > 0 ? "+" : string.Empty)}{lowest * 0.25:0.00} dB");
+            _tree?.Field("Dynamic Range Revision 2 Codes", first, _pos, $"{Counts.Of(count, "code", "codes")}, {used}", Explain.DrcRev2Codes, Topics.DynamicRange);
         }
     }
 

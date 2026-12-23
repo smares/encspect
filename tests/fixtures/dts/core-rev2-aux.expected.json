@@ -1,0 +1,65 @@
+{
+ "description": "Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.",
+ "length": 3584,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ],
+  [
+   2048,
+   512
+  ],
+  [
+   2560,
+   512
+  ],
+  [
+   3072,
+   512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3584,
+   "is_vbr": false
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Frames With Dynamic Range Coefficients": "7 frames",
+  "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"
+ },
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "Rev2 auxiliary data chunk's CRC-16"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}

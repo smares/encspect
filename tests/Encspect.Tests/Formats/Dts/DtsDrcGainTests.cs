@@ -59,4 +59,51 @@ public class DtsDrcGainTests
         Assert.Equal([-10, 0, -10], Gains("exss-drc-revision-2.dts"));
         Assert.Equal("4 frames", DynamicRangeFrames("exss-drc-revision-2.dts"));
     }
+
+    [Fact]
+    public void The_rev2_auxiliary_codes_replace_the_core_range()
+    {
+        // Frame 3 states a version other than 1 and has no point; frame 6 fails its CRC-16 and keeps RANGE.
+        Assert.Equal([-5, -15, -5.75, -5.75, -5.75, 0], Gains("core-rev2-aux.dts"));
+        Assert.Equal("7 frames", DynamicRangeFrames("core-rev2-aux.dts"));
+    }
+
+    [Fact]
+    public void The_rev2_auxiliary_chunk_is_shown_with_its_fields()
+    {
+        Report report = Analyze("core-rev2-aux.dts");
+        Node chunk = WmaStandardStreams.Find(report.Root, "Rev2 Auxiliary Data Chunk");
+
+        Assert.Equal("-5.00 dB", WmaStandardStreams.Find(chunk, "Dynamic Range Code 1").Value?.ToString());
+        Assert.Equal("verified", WmaStandardStreams.Find(chunk, "Check").Value?.ToString());
+        Assert.Single(report.Findings, f => f.Code == "dts.crc-mismatch");
+    }
+
+    [Fact]
+    public void Codes_stated_before_the_sampling_frequency_is_known_keep_their_points()
+    {
+        Assert.Equal([-5, -10, 0, -15], Gains("exss-drc-late-static.dts"));
+        Assert.Equal("4 frames", DynamicRangeFrames("exss-drc-late-static.dts"));
+    }
+
+    [Fact]
+    public void The_assets_of_every_presentation_of_a_higher_substream_count()
+    {
+        // The third asset (-30 dB) is in no presentation.
+        Assert.Equal([-10, -10, -10], Gains("exss-drc-presentations.dts"));
+    }
+
+    [Theory]
+    [InlineData("exss-core-component-mono.dts", 2)]
+    [InlineData("core-joint-xch.dts", 6)]
+    public void The_audio_header_of_a_component_or_an_extension_does_not_replace_the_core_one(string name, int channels)
+    {
+        StreamInfo stream = Read(name);
+        CategorySeries modes = Assert.Single(stream.CategorySeries, s => s.Name == "Stereo Coding");
+
+        Assert.Equal(channels, stream.Channels);
+        // Left/right is the first category, intensity the third.
+        Assert.Equal(0, modes.Counts[0]);
+        Assert.True(modes.Counts[2] > 0);
+    }
 }

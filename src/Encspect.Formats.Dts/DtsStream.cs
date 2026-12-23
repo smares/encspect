@@ -158,7 +158,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     {
         // A unit the data or the container cuts counts in the samples and the lost samples only, not in the unit count, the sizes or the bitrates.
         bool isCut = layout.IsCut || layout.IsTruncated;
-        (bool hasAssetDrc, int assetRange) = facts.AssetDrc();
+        (bool hasAssetDrc, bool hasAssetRevision2, int assetRange) = facts.AssetDrc();
         if (isCut)
         {
             Figures.AddCut(samples);
@@ -166,9 +166,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
         else
         {
+            // The core's values are its Rev2 auxiliary ones where it has them, which an asset's revision 2 codes replace (5.8.3.3, 7.5.3.4), else its RANGE.
+            int coreRange = facts.HasRev2Drc ? (hasAssetRevision2 ? SubframeWalk.NoRange : facts.Rev2DrcLowest) : facts.Walk is { IsComplete: true, Subframes: > 0 } walk ? walk.RangeLowest : SubframeWalk.NoRange;
+
+            // A gain needs no duration, so a unit before the first header that states one has its point too.
+            Figures.AddGain(offset, Math.Min(coreRange, assetRange));
             if (samples != 0)
             {
-                Figures.AddCoding(offset, facts.Walk, assetRange);
+                Figures.AddCoding(offset, facts.Walk);
                 Figures.AddStereo(facts is { HasCore: true, HasAudioHeader: true, PrimaryChannels: >= 2 }
                     ? (Tables.IsSumDifferenceArrangement(facts.Core.Amode)
                         || (facts.IsSumDifferenceFront && Tables.HasFrontPair(facts.Core.Amode))
@@ -185,7 +190,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             _sizes.Add(length);
         }
 
-        DynamicRangeFrames += (facts.HasCore && facts.Core.HasDynamicRange) || hasAssetDrc ? 1 : 0;
+        DynamicRangeFrames += (facts.HasCore && facts.Core.HasDynamicRange) || facts.HasRev2Drc || hasAssetDrc ? 1 : 0;
         _componentUnion |= facts.Components;
         _profileUnion |= facts.ProfileComponents;
         if (facts.HasCore)
