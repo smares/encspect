@@ -23,7 +23,7 @@
  "gaps": [],
  "streams": [
   {
-   "codec": "DTS-HD",
+   "codec": "DTS",
    "sample_rate": 48000,
    "channels": 2,
    "channel_mode": "2/0",
@@ -32,7 +32,7 @@
     "front right"
    ],
    "samples": 2048,
-   "is_vbr": false,
+   "is_vbr": true,
    "lost_samples": 512
   }
  ],

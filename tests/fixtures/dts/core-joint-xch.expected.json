@@ -26,14 +26,14 @@
    "codec": "DTS-ES",
    "sample_rate": 48000,
    "channels": 6,
-   "channel_mode": "3/3",
+   "channel_mode": "3/2",
    "channel_layout": [
+    "front center",
     "front left",
     "front right",
-    "front center",
-    "back center",
     "side left",
-    "side right"
+    "side right",
+    "back center"
    ],
    "samples": 2048,
    "is_vbr": false
