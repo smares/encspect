@@ -198,7 +198,7 @@ CUT_PREROLL = {
 # Cuts of xaac-switched-random-access (the units are numbered from 0, as in the manifests' descriptions) at its independent unit 45 (a linear prediction unit), with the audio pre-roll rebuilt from the access units of the numbers given: unit 43 is an
 # independent linear prediction unit that states Previous Core 1, unit 2 a frequency domain unit, unit 3 a linear prediction unit after it (it states Previous Core 0).
 # name -> (the committed file, unit, the pre-roll units, frame length, channels). The first has a linear prediction frame, a frequency domain frame and a linear prediction frame that
-# starts from its own filter: nothing is withheld. The second has the first unit only, so unit 0 depends on state before the pre-roll: it is written and left out of the measurements. (The carry of unit 43 is
+# starts from its own filter: only what eSBR carries over is left out of the measurements. The second has the first unit only, so unit 0 depends on state before the pre-roll: it is written and left out of the measurements. (The carry of unit 43 is
 # short, so the first does not tell the rule that a frame of the frequency domain core ends the taint of the frame before it from its absence; UsacLpdWithheldTests holds the rule.)
 PREROLL_PICKS = {
     "xaac-switched-cut-preroll": ("xaac-switched-random-access", 45, [43, 2, 3], 2048, 2),

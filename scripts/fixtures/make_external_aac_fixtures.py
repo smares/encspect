@@ -580,14 +580,14 @@ def description(command, name=None):
                 "xaac-switched-cut-preroll files derive from it.")
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll":
         return ("xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with the pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1), 2 (a frequency domain "
-                "unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.")
+                "unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the last pre-roll unit starts from its own filter; what may depend on unit 43's filter reaches the first access unit only through the eSBR delay, and is left out of the measurements (start-up filter).")
     if command[0] == "make_usac_fixtures.py" and name == "xaac-switched-cut-preroll-one":
         return ("xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): "
-                "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it rests on the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and left out of the measurements (start-up filter, decode.preroll-state-unknown).")
+                "the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).")
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-lpd-random-access":
         return ("xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it "
                 "(make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first "
-                "access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it rests on the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and left out of the measurements (start-up filter, decode.preroll-state-unknown).")
+                "access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).")
     if command[0] == "make_usac_fixtures.py":
         return (f"{command[-1]}.m4a with bs_sbr_preprocessing set in the sbr_info of its first access unit and inter-TES (bs_temp_shape and bs_inter_temp_shape_mode) inserted in up to two envelopes of each other "
                 "access unit, by make_usac_fixtures.py --derive: the encoder writes neither tool.")

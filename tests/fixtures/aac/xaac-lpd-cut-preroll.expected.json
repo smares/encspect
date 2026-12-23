@@ -1,5 +1,5 @@
 {
- "description": "xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it rests on the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and left out of the measurements (start-up filter, decode.preroll-state-unknown).",
+ "description": "xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",
