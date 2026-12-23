@@ -875,7 +875,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
 
             // Microsoft's decoder holds the matrices in steps of 1/256 (found against its output, docs/design/wma-pro-decoding.md, "As built against Microsoft's PCM"): the finished matrix, computed in
-            // double precision (single precision makes an entry of 184.4999925/256 a tie), is rounded to the nearest multiple, halves away from zero.
+            // double precision (single precision makes an entry of 184.4999925/256 a tie; rounding that tie to even would give Microsoft's 184 as well), is rounded to the nearest multiple, halves away from zero.
             for (int i = 0; i < n * n; i++)
             {
                 t[i] = (float)(Math.Round(d[i] * 256, MidpointRounding.AwayFromZero) / 256);
