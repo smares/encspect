@@ -1,11 +1,5 @@
 {
  "goldens": [
-  "tests/fixtures/aac/adts/ltp-crc-failed.report.json",
-  "tests/fixtures/aac/adts/ltp-feedback-growth.report.json",
-  "tests/fixtures/aac/adts/ltp-gap.report.json",
-  "tests/fixtures/aac/adts/ltp-lags.report.json",
-  "tests/fixtures/aac/adts/ltp-tns-noise.report.json",
-  "tests/fixtures/aac/adts/ltp.report.json",
   "tests/fixtures/flac/built-block-size-out-of-range.report.json",
   "tests/fixtures/flac/built-blocking-strategy-changes.report.json",
   "tests/fixtures/flac/built-blocks-repeated.report.json",
@@ -247,87 +241,13 @@
   "tests/fixtures/flac/hydrogenaudio/01_bitdepth-17bit.report.json",
   "tests/fixtures/flac/hydrogenaudio/03_channels-7ch.report.json",
   "tests/fixtures/flac/hydrogenaudio/09_invalid-partition_equal_to_order.report.json",
-  "tests/fixtures/flac/sample-kit/external-ms-flac-44k-mono-16.report.json",
-  "tests/fixtures/matroska/aac-legacy-ltp.report.json",
-  "tests/fixtures/matroska/external-ffmpeg-flac-6ch.report.json",
-  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
-  "tests/fixtures/matroska/external-mkvmerge-flac-6ch.report.json",
-  "tests/fixtures/matroska/external-mkvmerge-zlib-flac.report.json",
-  "tests/fixtures/matroska/flac-cut.report.json",
-  "tests/fixtures/matroska/flac-private-after-last.report.json",
-  "tests/fixtures/matroska/flac-private-no-last-flag.report.json",
-  "tests/fixtures/matroska/flac-private-trailing-bytes.report.json",
-  "tests/fixtures/mp4/er-ld-480-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-480-plain.report.json",
-  "tests/fixtures/mp4/er-ld-480-rvlc.report.json",
-  "tests/fixtures/mp4/er-ld-512-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-512-hcr.report.json",
-  "tests/fixtures/mp4/er-ld-512-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-512-plain.report.json",
-  "tests/fixtures/mp4/er-ld-lag-after-loss.report.json",
-  "tests/fixtures/mp4/er-ld-twin-plain.report.json",
-  "tests/fixtures/mp4/er-ld-twin-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-960-mono.report.json",
-  "tests/fixtures/mp4/er-ltp-960-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-mono.report.json",
-  "tests/fixtures/mp4/er-ltp-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-twin-plain.report.json",
-  "tests/fixtures/mp4/er-ltp-twin-tools.report.json",
-  "tests/fixtures/mp4/external-ffmpeg-flac-24-bit-51-in-mp4.report.json",
-  "tests/fixtures/mp4/external-ffmpeg-flac-in-mp4.report.json",
-  "tests/fixtures/mp4/flac-entry-differs-in-mp4.report.json",
-  "tests/fixtures/mp4/flac-vorbis-comment-in-mp4.report.json",
-  "tests/fixtures/mp4/ltp-960.report.json",
-  "tests/fixtures/mp4/opus-mono-in-mp4.report.json",
-  "tests/fixtures/mp4/opus-stereo-in-mp4.report.json",
-  "tests/fixtures/mp4/opus-too-lavf-in-mp4.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o1-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o1.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o2-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o2.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o3-stereo.report.json",
-  "tests/fixtures/ogg/external-libopus-ambisonics-o3.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-mode-switches.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-silk-60ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-mono-silk-dtx.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-hybrid-20ms.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-20ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-40ms-fec.report.json",
-  "tests/fixtures/ogg/external-libopus-stereo-silk-60ms-fec.report.json",
-  "tests/fixtures/ogg/external-opusenc-bandlimited-speech-24-4-hard-cbr.report.json",
-  "tests/fixtures/ogg/external-opusenc-hard-cbr-celt-to-silk.report.json",
-  "tests/fixtures/ogg/external-opusenc-speech.report.json",
-  "tests/fixtures/ogg/external-opusenc-varied-24-4-hard-cbr.report.json",
-  "tests/fixtures/ogg/external-opusenc-wideband-celt-to-silk.report.json",
-  "tests/fixtures/ogg/external-opusenc-wideband-silk-to-celt.report.json",
-  "tests/fixtures/ogg/hydrogenaudio/07_channels-7_1.report.json"
+  "tests/fixtures/flac/sample-kit/external-ms-flac-44k-mono-16.report.json"
  ],
  "added": [
   {
    "scope": "stream",
    "array": "series",
-   "name": "Pitch"
-  },
-  {
-   "scope": "stream",
-   "array": "series",
    "name": "Escaped Partitions"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "ADTS",
-    "Statistics"
-   ],
-   "name": "Shortest Pitch"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "ADTS",
-    "Statistics"
-   ],
-   "name": "Longest Pitch"
   },
   {
    "scope": "node",
