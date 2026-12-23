@@ -1,0 +1,121 @@
+name: WMA audio beside video
+
+# Lists every audio format the Windows Media Format SDK's codec enumeration gives, encodes the signals of wma_signals.py in the constant bitrate ones, the "(A/V)" and "Low Delay"
+# formats among them, and writes WMA Lossless, Professional and Standard beside a Windows Media Video 9 stream with audio-only twins, through the SDK's writer and (Lossless) Media
+# Foundation's Sink Writer (docs/development.md, "WMA audio beside video"). Started by hand or by a push to the branch ci/windows-wma-formats; not part of ci.yml and not a check.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-wma-formats]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  encode:
+    name: ${{ matrix.part }} on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lossless, formats]
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the tools
+        shell: bash
+        run: |
+          python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet publish scripts/fixtures/windows/WmaFormats -c Release -o tool-bin
+          dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o matrix-bin
+          dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+          dotnet publish src/Encspect.Cli -c Release -o cli-bin
+
+      - name: List the formats
+        shell: bash
+        run: |
+          mkdir -p out
+          ./tool-bin/wma-formats.exe list out/formats.jsonl | tee out/formats.txt
+
+      - name: Write the signals
+        shell: bash
+        run: |
+          mkdir -p signals
+          ./tool-bin/wma-formats.exe signals out/formats.jsonl "$PART" | tr -d '\r' > signals.txt
+          wc -l signals.txt
+          while read -r kind ch rate bits seconds; do
+            echo "scripts/fixtures/wma_signals.py signals/$kind-${ch}ch-$rate-$bits.wav --channels $ch --rate $rate --bits $bits --seconds $seconds --kind $kind"
+          done < signals.txt | xargs -P 4 -L 1 python
+          ls signals | wc -l
+
+      - name: Encode through the Windows Media Format SDK
+        shell: bash
+        timeout-minutes: 45
+        run: ./tool-bin/wma-formats.exe "$PART" out/formats.jsonl signals sdk | tee out/sdk.txt | tail -40
+
+      - name: Encode Lossless through the Sink Writer
+        if: ${{ !cancelled() && matrix.part == 'lossless' }}
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          for video in none cbr quality; do
+            ./matrix-bin/wma-encoder-matrix.exe --codec lossless --plan video --video $video --signals signals --out sink/$video | tee out/sink-$video.txt | tail -5
+            mkdir -p out/sink && cp sink/$video/summary-lossless.jsonl out/sink/$video.jsonl
+          done
+
+      - name: Compare
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cp sdk/encodes.jsonl out/
+          python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sdk.jsonl sdk/none sdk/cbr sdk/quality 2>&1 | tee out/compare-sdk.txt | tail -30
+          if [ -d sink ]; then
+            python scripts/fixtures/windows/compare_wma_video_twins.py ./cli-bin/encspect.exe out/compare-sink.jsonl sink/none/wma sink/cbr/wma sink/quality/wma 2>&1 | tee out/compare-sink.txt | tail -30
+          fi
+
+      - name: Decode and pack
+        if: ${{ !cancelled() }}
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          if [ "$PART" = formats ]; then
+            tar -czf out/files.tgz sdk
+            for folder in cbr quality; do
+              find sdk/$folder -name '*.wma' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/$folder >> out/pcm.txt 2>&1 || true
+            done
+            find sdk/none -name '*-av-*.wma' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/none-av >> out/pcm.txt 2>&1 || true
+            find sdk/none -name '*.wma' ! -name '*-av-*' -size +0 | sort | xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/none >> out/pcm.txt 2>&1 || true
+            for folder in pcm/*; do tar -czf "pcm-$(basename "$folder").tgz" "$folder"; done
+          else
+            mkdir -p out/sample
+            for folder in sdk/none sdk/cbr sdk/quality sink/none/wma sink/cbr/wma sink/quality/wma; do
+              mkdir -p "out/sample/$folder"
+              cp $folder/*speech*.wma "out/sample/$folder/" || true
+            done
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: wma-av-${{ matrix.part }}
+          path: out
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.part == 'formats' }}
+        with:
+          name: wma-av-pcm
+          path: pcm-*.tgz
+          retention-days: 7
+          if-no-files-found: warn

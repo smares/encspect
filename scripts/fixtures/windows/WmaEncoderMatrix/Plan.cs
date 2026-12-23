@@ -25,6 +25,9 @@ public static class Plan
 {
     public static readonly string[] Signals = { "tones", "noise", "clicks", "speech" };
     public static double Seconds = 3;
+
+    // "none", "cbr" or "quality": the video stream beside the audio.
+    public static string Video = "none";
     // The declared average bit rate to put on the output type before AddStream (0 leaves the encoder's own); for asking whether the Sink Writer's ASF sink then keeps every media object.
     public static uint AvgBitrate;
 
@@ -182,6 +185,27 @@ public static class Plan
                         Add($"{kbps}k", new Fmt(6, 48000, 24), signal, "config");
                         jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
                     }
+                }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "video")
+        {
+            // The targeted signals, tones and speech at the defaults, and four of them at the highest complexity: each run without video and beside the two kinds of video
+            // (docs/development.md, "WMA audio beside video").
+            Seconds = 2;
+            foreach (var f in new[] { new Fmt(2, 44100, 16), new Fmt(2, 44100, 24), new Fmt(6, 48000, 24) })
+            {
+                foreach (string signal in TargetedSignals.Concat(new[] { "tones", "speech" }))
+                {
+                    Add("base", f, signal, "config");
+                }
+
+                foreach (string signal in new[] { "arnoise-mid-indep", "lftone-full-same", "int2noise-full-anti", "speech" })
+                {
+                    Add("complexity100", f, signal, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", 100u));
                 }
             }
 
