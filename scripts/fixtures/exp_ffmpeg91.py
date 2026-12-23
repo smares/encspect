@@ -246,9 +246,31 @@ def xhe_matrix():
     encode("x-fragmented", long2, ["-b:a", "64k", "-rap_length", "1000", "-movflags", "frag_keyframe+empty_moov+default_base_moof"], "mp4", codec=codec)
 
 
+def extra_matrix():
+    """The second run: what the first one could not do with the options `-h` names."""
+    codec = "libfdk_xhe_aac"
+    long2, long1 = signal("mix2", 48000, 10), signal("mix1", 48000, 10)
+    for rap in ("0", "0.1", "0.5", "1", "2", "3", "10", "-1"):
+        for bitrate, src, ch in (("64k", long2, 2), ("24k", long1, 1), ("12k", long1, 1)):
+            encode(f"x-rap{rap}-{ch}ch-{bitrate}", src, ["-b:a", bitrate, "-rap_interval", rap], codec=codec)
+        encode(f"x-rap{rap}-vbr3", long2, ["-vbr", "3", "-rap_interval", rap], codec=codec)
+    encode("x-rap1-lead", signal("lead", 44100), ["-b:a", "48k", "-rap_interval", "1"], codec=codec)
+    encode("x-rap1-frag", long2, ["-b:a", "64k", "-rap_interval", "1", "-movflags", "frag_keyframe+empty_moov+default_base_moof"], "mp4", codec=codec)
+    for speed in ("1", "2", "3", "4"):
+        for kind, ch, bitrate in (("mix2", 2, "128k"), ("lead", 2, "64k")):
+            encode(f"n-speed{speed}-{kind}", signal(kind, 44100), ["-b:a", bitrate, "-aac_nmr_speed", speed], "aac")
+    six = signal("six", 44100)
+    for layout in ("quad", "5.0", "6.1", "7.1", "7.1(wide)"):
+        path = SIGNALS / f"layout-{layout}.wav"
+        count = {"quad": 4, "5.0": 5, "6.1": 7, "7.1": 8, "7.1(wide)": 8}[layout]
+        sources = [f"sine=f={f}:d=1.5:r=44100" for f in (440, 660, 550, 330, 880, 110, 990, 770)[:count]]
+        lavfi(path, sources, f"amerge=inputs={count},aformat=channel_layouts={layout}", channels=count)
+        encode(f"n-layout-{layout}", path, ["-b:a", "256k"])
+        encode(f"n-layout-{layout}-pce", path, ["-b:a", "256k", "-aac_pce", "1"], "aac")
+
+
 try:
-    native_matrix()
-    xhe_matrix()
+    extra_matrix()
 finally:
     (out / "records.json").write_text(json.dumps(records, indent=1))
     failed = [r for r in records if r["exit"]]
