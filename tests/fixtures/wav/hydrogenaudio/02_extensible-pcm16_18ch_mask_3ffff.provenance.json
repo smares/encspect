@@ -1,0 +1,17 @@
+{
+ "description": "18 channels with a channel mask that sets all 18 defined speaker positions.",
+ "bytes": 86468,
+ "sha256": "a14f190aca8a53f3838cff35e49b2f54591301fb8195b36b1336997a04b404d7",
+ "reproducible": false,
+ "note": "A file of a Hydrogenaudio decoder test pack, committed byte for byte under its pack file name.",
+ "encoder": "not stated",
+ "tool": "scripts/fixtures/import_hydrogenaudio_fixtures.py",
+ "pack": "Hydrogenaudio WAV decoder test pack",
+ "test": "02_extensible-pcm16_18ch_mask_3ffff",
+ "author": "the author of the Hydrogenaudio decoder test packs",
+ "license": "MIT",
+ "licenseStatement": "the author of the Hydrogenaudio decoder test packs, reply #45 of https://hydrogenaudio.org/index.php/topic,130307.msg1093627.html#msg1093627",
+ "copyrightHolder": "HydrogenAudio",
+ "copyrightNotice": "Copyright (c) 2026 HydrogenAudio",
+ "copyrightHolderSource": "the footer of Hydrogenaudio's decoder results page: \"Copyright HydrogenAudio 2026, All Rights Reserved.\""
+}

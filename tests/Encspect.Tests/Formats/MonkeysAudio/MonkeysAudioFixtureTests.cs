@@ -15,12 +15,15 @@ public class MonkeysAudioFixtureTests
         get
         {
             var data = new TheoryData<string>();
-            string directory = Path.Combine(Fixtures.FixtureDirectory, "monkeys-audio");
-            foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+            foreach (string folder in new[] { "monkeys-audio", "monkeys-audio/hydrogenaudio" })
             {
-                string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
-                string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
-                data.Add("monkeys-audio/" + Path.GetFileName(file));
+                string directory = Path.Combine(Fixtures.FixtureDirectory, folder);
+                foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+                {
+                    string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
+                    string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
+                    data.Add($"{folder}/{Path.GetFileName(file)}");
+                }
             }
 
             return data;
