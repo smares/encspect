@@ -46,7 +46,7 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
     // Why the configuration holds a value the syntax reserves or has no room for, or null. coreChannels is the configuration's channelConfiguration.
     public string? Invalid(int coreChannels) =>
         IsCut ? "a length that cuts its fields short"
-        : SamplingFrequency == 0 ? "a reserved sampling frequency index"
+        : SamplingFrequency == 0 ? "no sampling frequency (a reserved index, or an explicit rate of 0)"
         : FrequencyResolution == 0 ? "bsFreqRes 0, which is reserved"
         : TreeConfig > Tree212 ? $"bsTreeConfig {TreeConfig}, which is reserved"
         : TreeConfig != Tree212 ? null

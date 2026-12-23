@@ -19,7 +19,7 @@ An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a sm
 | --- | --- | --- |
 | ISO/IEC 14496-3:2019 | where the configuration and the frames sit: 4.6.20.3 and 4.6.20.4 (Tables 4.199 to 4.201), 4.5.2.13, Tables 4.59, 4.66 and 4.127 | yes |
 | ISO/IEC 14496-26:2024, 7.26 | the names and ranges of every field, the profile's limits (Table 102), the test streams (Tables 103 to 106), where the core and the upmix meet | yes |
-| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices and smoothing (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the syntax Table B.8 of 23003-2 refers to, the codebooks (Annex A). Corrigendum 1 (2008) corrects 6.7 and its Table 95 | yes |
+| ISO/IEC 23003-1:2007 | the shared processes: parameter decoding (6.1), matrices and smoothing (6.5), decorrelators (6.6), subband temporal processing (6.7), guided envelope shaping (6.8), the syntax Table B.8 of 23003-2 refers to, the codebooks (Annex A). Corrigendum 1 (2008) corrects 6.7 and its Table 95, Table 71 (coarse level differences have 15 steps, not 16) and the reference of Tables 20 and 21 (Table 67, not 40) | yes |
 | ISO/IEC 23003-2:2018 | the low-delay syntax and decoding (Annex B, normative), the low-delay filter bank (7.14.2, Tables A.21 to A.23), the delay (5.4.3), the transport fields (8.2, B.4) | yes |
 | libxaac at `2fbadd57` | all of the above as code: `ixheaacd_ld_mps_dec.c`, `ixheaacd_mps_*.c`, `ixheaacd_ld_mps_config.c` | yes |
 
@@ -375,7 +375,7 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 
 - Smoothing, both shapings, the header (ancType 1) and split payloads in 2-1-2, against a reference: no 2-1-2 stream at hand has them.
 - Which band numbers guided envelope shaping uses without the hybrid bank: the standard does not say.
-- Whether any stream takes the two paths of the frame's syntax on which libxaac and the standard differ, until the parser counts them.
+- Which reading of the frame's two paths on which libxaac and the standard differ a real file needs: none at hand decides it ([As built](#as-built-pull-request-1)).
 - Why the sinusoids of `ldqmf_2` have another phase in libxaac and FDK AAC than in the reference.
 - The start of a stream against FDK AAC, which differs from ISO's reference in the first units.
 - What the pack file's edit list (515 samples) counts, since the source audio is not at hand.
@@ -383,9 +383,10 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 
 ## As built (pull request 1)
 
-- **Apple's AudioToolbox** (macOS 15.8.3, the three `apple-aacg` fixtures) writes frames that end before SmgData: of their 96 frames, 47 have fewer than 2 bits left after the correlation data, and read as written only that way, each then ending in its last byte with zero padding. The parser takes that as no smoothing and says so (`aac.ld-mps-smoothing-missing`, Info). Its streams have no `bsTempShapeConfig` and no arbitrary downmix, so nothing follows.
+- **Apple's AudioToolbox** (macOS 15.8.3, the three `apple-aacg` fixtures) writes frames that end before SmgData: of their 143 frames (49, 49 and 45), 47 have fewer than 2 bits left after the correlation data, and read as written only that way, each then ending in its last byte with zero padding. The parser takes that as no smoothing and says so (`aac.ld-mps-smoothing-missing`, Info). Its streams have no `bsTempShapeConfig` and no arbitrary downmix, so nothing follows.
 - **ISO's conformance streams** wrap the payload in `EXT_DATA_LENGTH` (ISO/IEC 14496-3 4.4.2.7), which the parser reads in ELD.
-- **libxaac's two departures** ([What the standard changed](#what-the-standard-changed)): one frame of Apple's files takes the first path and ends right only without the direction bit.
+- **libxaac's two departures** ([What the standard changed](#what-the-standard-changed)): the parser follows the standard, and no file at hand decides between them. Six frames of Apple's files take the first path (a direction bit), and both readings of each end inside the payload in zero bits; no frame of the ISO streams takes either.
+- **What libxaac's encoder leaves after a frame:** 1 to 30 bytes in every frame of its four files, shown as "Bits After Frame" (the ISO streams leave fewer than 8 zero bits).
 
 ## Sources read
 

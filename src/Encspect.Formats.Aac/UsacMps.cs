@@ -27,7 +27,7 @@ internal static class UsacMps
     public readonly record struct Config(int ParameterBands, int PhaseBands, bool HasHighRateMode, bool HasPhaseCoding, int TemporalShaping, int TimeSlots, bool IsLowDelay = false, bool HasArbitraryDownmix = false);
 
     // Reads the frame and stores its values in record (MpsRecord.End ints, cleared): the parameter sets and their slots, the data of each kind, the smoothing and the temporal shaping.
-    public static string? Read(ref AacBits bits, in Config config, bool independent, scoped Span<int> figures, Span<int> record)
+    public static string? Read(ref AacBits bits, in Config config, bool independent, scoped Span<int> figures, Span<int> record, Span<int> gains = default)
     {
         if (config.ParameterBands is < 1 or > MpsRecord.MaxBands)
         {
@@ -177,7 +177,11 @@ internal static class UsacMps
         // The arbitrary downmix gains, which are read for their length and not kept: one more set of level differences in the same coding.
         if (config.HasArbitraryDownmix)
         {
-            Span<int> gains = new int[MpsRecord.End];
+            if (gains.IsEmpty)
+            {
+                gains = new int[MpsRecord.End];
+            }
+
             if ((error = Data(ref bits, MpsRecord.Cld, config.ParameterBands, sets, frameIndependent, config.IsLowDelay, gains)) is not null)
             {
                 return error;
@@ -367,7 +371,7 @@ internal static class UsacMps
         {
             second[MpsRecord.Coding] = diff1 == 1 ? MpsRecord.CodingTime : MpsRecord.CodingFrequency;
             int direction = 0;
-            // Low delay reads no direction: the differences across time are taken backwards (ISO/IEC 23003-2 Table B.5); libxaac reads one. A frame of Apple's test files ends right only without it.
+            // Low delay reads no direction: the differences across time are taken backwards (ISO/IEC 23003-2 Table B.5); libxaac reads one. No file at hand decides it.
             if ((diff0 == 1 || diff1 == 1) && !lowDelay)
             {
                 // The direction of a pair coded across time is sent where the two sets leave it open.

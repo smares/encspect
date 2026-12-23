@@ -8,6 +8,7 @@ namespace Encspect.Formats.Aac;
 internal sealed partial class BlockReader
 {
     private bool _blockHasLdMpsPayload;
+    private int[]? _scratchGains;
     private int _blockLdMpsFrames;
 
     private void LdMpsPayload(ref AacBits bits, Node? n, int end)
@@ -25,13 +26,15 @@ internal sealed partial class BlockReader
         _blockHasLdMpsPayload = true;
         int dataStart = bits.Original;
         int length = Math.Max(0, end - dataStart);
+        var fields = new List<(string Name, int At, int End, NodeValue Value, string Description)>();
         if (bits.IsSkeleton)
         {
             length = Cut(ref bits, CutKind.Payload);
         }
         else
         {
-            if (_setup.HasReadableLdMps)
+            // A payload with no data carries no frame (ISO/IEC 23003-2 8.2.3), whatever its flags say.
+            if (_setup.HasReadableLdMps && length > 0)
             {
                 // A frame may be split over several payloads (ISO/IEC 23003-2 8.2.3), which would need the reader to keep bytes across access units; no file is known that does.
                 if (ancType > 1 || !start || !stop)
@@ -41,7 +44,7 @@ internal sealed partial class BlockReader
                 }
                 else
                 {
-                    ReadLdMpsFrame(ref bits, dataStart, dataStart + length, hasHeader: ancType == 1);
+                    ReadLdMpsFrame(ref bits, dataStart, dataStart + length, hasHeader: ancType == 1, fields);
                 }
             }
 
@@ -52,10 +55,14 @@ internal sealed partial class BlockReader
         if (n is not null)
         {
             n.Add(_where.Bits("MPEG Surround Data", dataStart, dataStart + length, NodeValue.Integer(length, "bits"), Explain.LdMpsData, Topics.Mps212));
+            foreach ((string name, int fieldAt, int fieldEnd, NodeValue value, string description) in fields)
+            {
+                Field(n, name, fieldAt, fieldEnd, value, description);
+            }
         }
     }
 
-    private void ReadLdMpsFrame(ref AacBits bits, int start, int end, bool hasHeader)
+    private void ReadLdMpsFrame(ref AacBits bits, int start, int end, bool hasHeader, List<(string Name, int At, int End, NodeValue Value, string Description)> fields)
     {
         LdMpsConfig config = _setup.LdMps!;
         var mps = new UsacMps.Config(config.ParameterBands, 0, false, false, config.TemporalShaping, config.TimeSlots, IsLowDelay: true, config.HasArbitraryDownmix);
@@ -66,9 +73,13 @@ internal sealed partial class BlockReader
         try
         {
             AacBits frame = bits.Window(start, end);
-            problem = hasHeader && ReadLdMpsHeader(ref frame, config, start, end) is { } header
+            problem = hasHeader && ReadLdMpsHeader(ref frame, config, start, end, fields) is { } header
                 ? header
-                : UsacMps.Read(ref frame, mps, false, figures, record) is { } error ? $"MPEG Surround data with {error}" : null;
+                : UsacMps.Read(ref frame, mps, false, figures, record, _scratchGains ??= new int[MpsRecord.End]) is { } error ? $"MPEG Surround data with {error}" : null;
+            if (problem is null)
+            {
+                NoteBitsAfterFrame(frame, end, fields);
+            }
         }
         catch (BlockOverrun)
         {
@@ -94,16 +105,38 @@ internal sealed partial class BlockReader
         }
     }
 
+    // The bits of the payload after the frame, for which ISO/IEC 23003-2 Table B.18 has no field: shown where there is a whole byte or a bit that is set, not the padding of the last byte.
+    private static void NoteBitsAfterFrame(AacBits frame, int end, List<(string Name, int At, int End, NodeValue Value, string Description)> fields)
+    {
+        int from = frame.Original;
+        int left = end - from;
+        bool isZero = true;
+        for (AacBits rest = frame; isZero && rest.Original < end;)
+        {
+            isZero = rest.Read(Math.Min(32, end - rest.Original)) == 0;
+        }
+
+        if (left >= 8 || !isZero)
+        {
+            fields.Add(("Bits After Frame", from, end, NodeValue.Integer(left, "bits"), Explain.LdMpsBitsAfterFrame));
+        }
+    }
+
     // The header before the frame where ancType is 1 (ISO/IEC 23003-2 Table B.18): a flag for the time alignment, the length in bytes of the configuration and its fill bits, then the time
     // alignment. The configuration must be the one of ELDSpecificConfig (8.2.3), which the frame is read with.
-    private string? ReadLdMpsHeader(ref AacBits bits, LdMpsConfig config, int start, int end)
+    private string? ReadLdMpsHeader(ref AacBits bits, LdMpsConfig config, int start, int end, List<(string Name, int At, int End, NodeValue Value, string Description)> fields)
     {
+        int flagAt = bits.Original;
         bool aligned = bits.ReadBit();
+        fields.Add(("HasTimeAlignment", flagAt, bits.Original, NodeValue.Boolean(aligned), Explain.LdMpsTimeAlignFlag));
+        int lengthAt = bits.Original;
         int length = (int)bits.Read(7);
         if (length == 127)
         {
             length += (int)bits.Read(16);
         }
+
+        fields.Add(("Header Length", lengthAt, bits.Original, NodeValue.Integer(length, "bytes"), Explain.LdMpsHeaderLength));
 
         int at = bits.Original;
         LdMpsConfig header = LdMpsConfig.Read(ref bits);
@@ -112,10 +145,13 @@ internal sealed partial class BlockReader
             return "MPEG Surround data whose header is longer than it states";
         }
 
+        fields.Add(("Header Configuration", at, at + (length * 8), NodeValue.Integer(length, "bytes"), Explain.LdMpsHeaderConfiguration));
         bits.MoveTo(at + (length * 8));
         if (aligned)
         {
-            bits.Skip(16);
+            int alignAt = bits.Original;
+            int alignment = (int)bits.Read(16);
+            fields.Add(("Time Alignment", alignAt, bits.Original, NodeValue.Integer(alignment), Explain.LdMpsTimeAlignment));
         }
 
         if (header != config)

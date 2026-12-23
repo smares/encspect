@@ -538,7 +538,6 @@ internal sealed class CodingRecorder(StreamSetup setup)
 
     public void Pair(byte code) => _pairs.Add(code);
 
-    // The MPEG Surround 2-1-2 frame of a pair of USAC: its parameter sets.
     // A low-delay MPEG Surround frame of ER AAC ELD: its parameter sets and whether it is independent.
     public void LdMpsFrame(ReadOnlySpan<int> figures, bool independent)
     {
@@ -546,6 +545,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         _ldMpsIndependent.Add(independent ? (byte)0 : (byte)1);
     }
 
+    // The MPEG Surround 2-1-2 frame of a pair of USAC: its parameter sets.
     public void UsacMpsFrame(ReadOnlySpan<int> figures) => _mpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
 
     // The SBR data of a channel element of USAC, with the figures Sbr.ReadUsac states of it.
