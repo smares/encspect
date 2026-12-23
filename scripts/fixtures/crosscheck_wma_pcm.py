@@ -100,12 +100,12 @@ MICROSOFT_DIFFERENCES = {
     "derived-windows-wma10pro-layer-not-rebuilt.asf": ("its layer bits are in a form Microsoft's encoder was not seen to write, which is not rebuilt", 4.0e-3),
 }
 
-# Professional files with an upper band layer, which FFmpeg's decoder does not add: they must differ from its output, and an entry that no longer does fails the run.
+# Professional files with an upper band layer, which FFmpeg's decoder does not add: they must differ from its output, and an entry that no longer does fails the run. The crafted files'
+# layers are too quiet to break the bounds, so they are held against ffmpeg as any file.
 LAYER_FFMPEG = "FFmpeg's decoder does not add the upper band layer"
 UPPER_BAND_LAYER = (
     "external-windows-wma10pro-cbr-stereo-44k-64.wma", "external-windows-wma10pro-vbr-stereo-44k-q10.wma", "external-windows-wma10pro-cbr-stereo-48k-48-left.wma",
-    "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma", "derived-windows-wma10pro-layer-copy-noise.asf",
-    "derived-windows-wma10pro-layer-exponents.asf", "derived-windows-wma10pro-layer-transform.asf",
+    "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma",
 )
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
@@ -301,9 +301,11 @@ def check_professional(path, args, work):
     count = min(len(mine), len(reference)) // channels
     known = FFMPEG_DIFFERENCES.get(path.name)
     if path.name in UPPER_BAND_LAYER:
-        largest = max(f[1] for f in channel_figures(mine, reference, channels, count))
-        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, largest {largest:.2e} (listed: {LAYER_FFMPEG})")
-        if largest <= MAX_BOUND:
+        figures = channel_figures(mine, reference, channels, count)
+        rms = max(f[0] for f in figures)
+        largest = max(f[1] for f in figures)
+        print(f"{path.name}: {stream['samples']} samples, {count} against ffmpeg, RMS {rms:.2e}, largest {largest:.2e} (listed: {LAYER_FFMPEG})")
+        if rms <= RMS_BOUND and largest <= MAX_BOUND:
             messages.append(f"is listed as different from ffmpeg ({LAYER_FFMPEG}) and no longer differs: remove the entry")
             failed = True
     elif known is None:
