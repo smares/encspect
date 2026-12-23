@@ -1,10 +1,10 @@
 {
- "description": "FFmpeg 9.1: ffmpeg -i lead-44100-1.5.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a on the 3 s stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), whatever the name's 1.5 says (make_ffmpeg91_aac_fixtures.py).",
+ "description": "FFmpeg 9.1: ffmpeg -i lead-44100-3.wav -c:a libfdk_xhe_aac -b:a 24k xhe-fdk-lead-24k.m4a on the stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), 3 s (make_ffmpeg91_aac_fixtures.py).",
  "encoder": {
   "command": [
    "ffmpeg",
    "-i",
-   "lead-44100-1.5.wav",
+   "lead-44100-3.wav",
    "-c:a",
    "libfdk_xhe_aac",
    "-b:a",

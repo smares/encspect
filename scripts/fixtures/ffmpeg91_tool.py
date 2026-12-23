@@ -5,9 +5,10 @@ Neither is redistributed, and the build (--enable-nonfree) may not be.
 
 The cross-checks keep their own FFmpeg versions; this build is for the fixtures only.
 
-    python3 scripts/fixtures/ffmpeg91_tool.py   builds in .cache/encoders and prints the version line (needs cmake, make and a C and C++ compiler)
+    python3 scripts/fixtures/ffmpeg91_tool.py   builds in .cache/encoders and prints the version line (needs cmake, make, pkg-config, nasm and a C and C++ compiler)
 """
 
+import hashlib
 import os
 import pathlib
 import subprocess
@@ -17,8 +18,6 @@ import tempfile
 import downloads
 
 CACHE = pathlib.Path(__file__).resolve().parents[2] / ".cache" / "encoders"
-PREFIX = CACHE / "ffmpeg-9.1-bin"
-
 FFMPEG = ("ffmpeg-9.1.tar.xz", "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433", ["https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"])
 FDK = ("fdk-aac-3.0.0.tar.gz", "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82",
        ["https://downloads.sourceforge.net/project/opencore-amr/fdk-aac/fdk-aac-3.0.0.tar.gz"])
@@ -28,6 +27,10 @@ CONFIGURE = [
     "--enable-encoder=aac,libfdk_xhe_aac,pcm_s16le", "--enable-decoder=aac,pcm_s16le", "--enable-muxer=mp4,ipod,adts,wav,null", "--enable-demuxer=mov,aac,wav",
     "--enable-parser=aac", "--enable-filter=aresample,aformat,anull", "--enable-protocol=file,pipe", "--enable-bsf=aac_adtstoasc",
 ]
+
+
+# Where the built program is cached: the name carries the pins and the configuration, so that a change of either builds again.
+PREFIX = CACHE / f"ffmpeg-9.1-bin-{hashlib.sha256(repr((FFMPEG, FDK, CONFIGURE)).encode()).hexdigest()[:12]}"
 
 
 def sources():

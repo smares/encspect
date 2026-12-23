@@ -2560,7 +2560,7 @@ These are built or fetched by helper scripts:
 - Plugger+, 8hz-MP3 and M3E under Wine: `plugger_tool.py`, `hz8_mp3_tool.py`, `m3e_tool.py`; Fraunhofer's MP3 ACM codecs with acmenc under Wine: `fhg_acm_tool.py`
 - fdk-aac: `fdk_tool.py`
 - exhale: `exhale_tool.py`
-- FFmpeg 9.1 with fdk-aac 3.0.0's `libfdk_xhe_aac`: `ffmpeg91_tool.py`, both release tarballs pinned by SHA-256 and used as black boxes (`--enable-nonfree`: the program is not redistributed). `make_ffmpeg91_aac_fixtures.py` writes `aac/ffmpeg91-*` and `aac/xhe-fdk-*` (11 files, each with a manifest and a provenance file; two runs give the same bytes) from signals the system's ffmpeg 6.1.1 writes. The cross-checks keep their own FFmpeg versions.
+- FFmpeg 9.1 with fdk-aac 3.0.0's `libfdk_xhe_aac`: `ffmpeg91_tool.py`, both release tarballs pinned by SHA-256 and used as black boxes (`--enable-nonfree`: the program is not redistributed). `make_ffmpeg91_aac_fixtures.py` writes `aac/ffmpeg91-*` and `aac/xhe-fdk-*` (9 files, each with a manifest and a provenance file; the same bytes on two x86-64 machines) from signals the system's ffmpeg 6.1.1 writes. The cross-checks keep their own FFmpeg versions.
 - FAAC 1.31.1, 1.40, 1.50 and 2.0 to 2.2, each built from its tag's commit (autotools for 1.31.1, meson for the rest; 3.0 below): `faac_tool.py`; `check_faac_sbr.py` sweeps FAAC 2.x (mono, stereo and 5.1) and fdkaac for the SBR layout rule (about ten minutes, not in CI)
 - aoTuV releases, plus Rarewares' aoTuV and Lancer builds under Wine: `aotuv_tool.py`
 - Xiph's libvorbis 1.0 to 1.2.3, built from the tags of xiph/vorbis and run under Ubuntu's oggenc: `xiph_tool.py`

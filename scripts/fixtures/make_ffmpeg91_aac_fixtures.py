@@ -2,11 +2,11 @@
 """Writes the fixtures of FFmpeg 9.1's two AAC encoders into tests/fixtures/aac: its own encoder (AAC LC; the default coder, nmr, and the twoloop coder with mid/side forced for
 every band) and libfdk_xhe_aac (xHE-AAC, fdk-aac 3.0.0), each on a signal that brings a case no other committed fixture has (docs/formats/aac.md). FFmpeg 9.1 is built by
 ffmpeg91_tool.py; the signals are written by the system's ffmpeg 6.1.1. Each file has a manifest (<name>.expected.json, as make_external_aac_fixtures.py writes them, from
-ffprobe and MP4Box) and a provenance file (<name>.provenance.json). Two runs of the same command give the same bytes.
+ffprobe and MP4Box) and a provenance file (<name>.provenance.json). The same command gave the same bytes on two x86-64 machines; no other CPU was tried.
 
     python3 scripts/fixtures/make_ffmpeg91_aac_fixtures.py [--manifests-only] [name ...]
 
-Needs ffmpeg 6.1, MP4Box (gpac 2.2), faad, cmake, make and a C and C++ compiler.
+Needs ffmpeg and ffprobe 6.1, MP4Box (gpac 2.2), faad, cmake, make, pkg-config, nasm and a C and C++ compiler.
 """
 
 import hashlib
@@ -23,6 +23,8 @@ OUT = external.OUT
 LAVC = ("FFmpeg (Lavc63.24.100)", "High")
 LAVF = ("FFmpeg (Lavf63.16.100)", "Low")
 ASC = external.ASC
+STREAM_ID = ASC + "/UsacConfig/UsacConfigExtension/Stream ID"
+LOUDNESS = ASC + "/UsacConfig/UsacConfigExtension/LoudnessInfoSet/LoudnessInfo/LoudnessMeasurement/Method Value"
 
 # The signals, each {kind}-{rate}-{seconds}.wav as the system's ffmpeg writes it from lavfi sources.
 SIGNALS = {
@@ -32,7 +34,7 @@ SIGNALS = {
     "mix2-48000-1.5.wav": "pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s",
     "mix1-48000-10.wav": "pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 10 s",
     "tone2-48000-1.5.wav": "a 440 Hz tone in the left channel and a 660 Hz tone in the right, 1.5 s",
-    "lead-44100-1.5.wav": "the 3 s stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), whatever the name's 1.5 says",
+    "lead-44100-3.wav": "the stereo signal of write_silent_lead (0.3 s of digital silence, tone bursts and noise steps), 3 s",
 }
 
 
@@ -73,14 +75,12 @@ FIXTURES = [
      [external.MOOV_AFTER], {"label": "LC AAC", "channels": 2, "rate": 44100}),
     ("ffmpeg91-twoloop-ms-all", ".aac", "mix2-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "twoloop", "-b:a", "64k", "-aac_ms", "1"], [native(44100, 2, "Stereo", ".aac")], {},
      [["aac.ms-mask-all-with-intensity", ""]], "adts"),
-    ("xhe-fdk-stereo-64k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {STREAM_ID: "16", LOUDNESS: "-24 LUFS"}, [external.MOOV_AFTER], None),
     ("xhe-fdk-tones-24k", ".m4a", "tone2-48000-1.5.wav", fdk("-b:a", "24k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-lead-24k", ".m4a", "lead-44100-1.5.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-mono-12k", ".m4a", "mix1-48000-1.5.wav", fdk("-b:a", "12k"), [xhe(48000, 1, "Mono", 4096)], {}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-lead-24k", ".m4a", "lead-44100-3.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-mono-rap1", ".m4a", "mix1-48000-10.wav", fdk("-b:a", "12k", "-rap_interval", "1"), [xhe(48000, 1, "Mono", 4096)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-loudness-10", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-live_loudness_level", "-10"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
-    ("xhe-fdk-stream-id", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-stream_id", "65535"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-loudness-10", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-live_loudness_level", "-10"), [xhe(48000, 2, "Stereo", 2048)], {LOUDNESS: "-10 LUFS"}, [external.MOOV_AFTER], None),
+    ("xhe-fdk-stream-id", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "64k", "-stream_id", "65535"), [xhe(48000, 2, "Stereo", 2048)], {STREAM_ID: "65535"}, [external.MOOV_AFTER], None),
 ]
 
 
@@ -105,6 +105,7 @@ def write_manifest(entry):
         "bytes": path.stat().st_size,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "reproducible": True,
+        "reproducible_checked": "the same bytes on a GitHub ubuntu-24.04 runner and on a second x86-64 machine",
     }
     (OUT / (name + ".provenance.json")).write_text(json.dumps(provenance, indent=1) + "\n", encoding="utf-8")
 
