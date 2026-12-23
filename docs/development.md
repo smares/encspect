@@ -1969,6 +1969,49 @@ What the encoder or the route refused (HRESULT `0xC00D36B4`, `MF_E_INVALIDMEDIAT
 
 Not settled: the Format SDK's Lossless sweep and this one cover Microsoft's encoder at its documented settings only, and the Sink Writer's ASF sink loses data at the highest rates. A file in the wild would still be the trigger for arithmetic coding and LPC.
 
+### WMA audio beside video
+
+Does Microsoft's encoder use WMA features only where the audio goes with video? `windows-wma-formats.yml` asks the Windows Media Format SDK for its formats, encodes generated signals in them, and writes the same audio with and without a Windows Media Video 9 stream (constant bitrate, and quality-based). Runs 51221369025 and 51225771381 (Windows Server 2025, SDK 12.0.26100.34029); `wma-formats-compare.yml` compares our samples with Microsoft's (runs 51225347868 and 51227243862). In short: no; a video stream changes nothing in the audio.
+
+**Lossless.** Formats: 16-bit stereo at 44.1 kHz, 24-bit stereo at 44.1 kHz and 24-bit 5.1 at 48 kHz (the encoder offers no 16-bit 5.1); the targeted signals, tones, speech and the extreme values.
+
+- The SDK lists 8 Lossless formats, all one-pass VBR, none named "(A/V)" or "Low Delay".
+- Format SDK: 105 signals without video, beside constant bitrate video and beside quality-based video. All 210 files with video hold the audio of their twin byte for byte.
+- Sink Writer: 117 files beside constant bitrate video, all equal to their twins. It refused quality-based video (`SetInputMediaType`, 0xC00D36B4), so that pair is not tested on this route.
+- No subframe has arithmetic coding or an LPC filter: 0 of 23,891 in 549 files. `compare_wma_video_twins.py` counts them; on the crafted probes it finds both.
+- Extreme values: signals that reach −2^(B−1) and 2^(B−1) − 1 come back exactly from Microsoft's decoder and from ours, at 16 and 24 bits, on both routes (the Sink Writer's 5.1 file as far as the sink kept it).
+- The public `org.wma` of FFmpeg's ticket 4134 has −8,388,607 where its original has −8,388,608. Microsoft's decoder writes the same samples as ours (equal SHA-256 of all 24,864,768), so the stream holds that value; it is not our rule.
+
+**Standard, Professional and Voice.** The SDK lists these one-pass constant bitrate formats (the two-pass ones are the same; no VBR format is marked):
+
+| Codec | Plain | "(A/V)" | "Low Delay" |
+| --- | --- | --- | --- |
+| Standard | 40 | 34 | 4 |
+| Professional | 74 | 74 | 5 |
+| Voice | 7 | 0 | 0 |
+
+- **What the marks change:** the packets are shorter. Marked formats of 32 kbit/s and more have 5.2 to 5.9 packets a second (plain ones 2.6 to 2.9), those below 3.1, "Low Delay" 7.8. The codec data words are those of the plain formats (Professional: none, `42 C0`, and `C6 20` at 32 kbit/s only), and no node, coding tool or value of our reports occurs only in marked formats (952 files, 4 signals per format), apart from the long frames below.
+- **Beside video:** 16 stereo formats with 2 signals and both kinds of video. All Standard files, and all Professional ones but those at 32 kbit/s, equal their twins.
+- **Professional at 32 kbit/s (`C6 20`) does not repeat itself:** over five encodes of the same input (three without video, one beside each kind) 7 of 8 files came out in two or three forms, 5 of them already without video. 16 control files are equal in all five. The differences beside video are this, not the video.
+
+**Two forms of Professional frames that we did not read.** Microsoft's decoder decodes both (its output follows the input there as well as elsewhere); our parser reports `wma.frame-invalid` and drops frames, and FFmpeg 8.0.1 fails on them too. Neither needs video. `wma_pro_long_and_lossless.py` reads both: every frame of the 10 files ends on its last bit, and the 8 files with Microsoft's samples at hand equal them to 0.055 of a 16-bit step.
+
+- **Frames longer than a packet** (5 files, all "(A/V)" at 32 to 64 kbit/s, 14 frames; short packets make them likelier).
+  - The length prefix states at most the packet's size in bits (8,192 for 1,024 bytes), while the frame goes on (up to 10,865 bits there).
+  - The frame ends where the next packet's count of bits that finish the frame before says.
+  - A count of the packet's whole room or more, where another packet follows, means that the frame goes on into the packet after. In the last packet such a count covers padding, and the prefix holds.
+- **Lossless blocks** (the "reserved bit" of [wma-pro-format.md](design/wma-pro-format.md#reserved-bit); 5 different files in 1,218 Professional encodes, plain and marked, all 16-bit stereo at 192 and 256 kbit/s, blocks of 128 samples at loud onsets).
+  - After the bit come 20 bits, `00111111010000000000` in every block seen; bits 5 to 10 of them are 61, the predictor's factor. The meaning of the others is not known.
+  - Then per channel: u(5) = k, the first sample s(17), and for each other sample a Rice code with k remainder bits (even u: u / 2, odd u: −(u + 1) / 2), added to (61 × the sample before + 32) >> 6.
+  - The samples are the block's folded ones (windowed and aliased, before the transform), left and right.
+
+**Our samples against Microsoft's** in the 952 files without video:
+
+- Professional without an upper band layer: 535 of 540 within half a 16-bit step where both decode. The other five are 5.1 files with one block that differs by up to 22 steps, plain and marked alike.
+- Professional with codec data `42 C0` or `C6 20`: they differ because the released decoder does not have the upper band layer yet.
+- Standard: 284 of 312 within half a step up to the last two frames (the announced last frame is a known open point, [WMA versions 1 and 2 decoding](#wma-versions-1-and-2-decoding)). The other 28 are at 8 to 22 kHz, at the same places in plain formats and their "(A/V)" twins. The cause is open.
+- Voice was not examined here.
+
 ### Damaged input
 
 The damaged-input part of the plan's item for the WMA decoders ([plan.md](plan.md)): which units Microsoft's decoder refuses or loses, and where it resumes, taken as the rule for standard WMA, Professional and Lossless. Voice is not part of it (see the end).

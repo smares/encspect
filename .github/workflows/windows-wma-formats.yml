@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [repeats]
+        part: [lossless, formats, repeats]
     env:
       PART: ${{ matrix.part }}
     steps:
