@@ -1,0 +1,47 @@
+{
+ "description": "The Common Chunk after the Sound Data Chunk in a plain AIFF file.",
+ "length": 8874,
+ "container": {
+  "id": "FORM",
+  "form": "AIFF",
+  "size": 8866,
+  "end": 8874
+ },
+ "chunks": [
+  {
+   "id": "SSND",
+   "offset": 12,
+   "end": 8848,
+   "size": 8828,
+   "length": 8828
+  },
+  {
+   "id": "COMM",
+   "offset": 8848,
+   "end": 8874,
+   "size": 18,
+   "length": 18
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "samples": 2205,
+  "duration": 0.05,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 1411.2,
+  "type": "NONE",
+  "pcm": {
+   "samples": 2205,
+   "md5": "8cd9acb6b54767582fde54a1f7e0257e",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

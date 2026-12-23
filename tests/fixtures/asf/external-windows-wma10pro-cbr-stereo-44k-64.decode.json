@@ -6,5 +6,12 @@
       "pcmSha256": "419a275ae47a0a7585c9b5797e327a34944640486531ca69fd9f1536c0d19c91"
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "code": "decode.extended-header-not-decoded",
+      "severity": "Info",
+      "count": 157,
+      "message": "157 of 160 decoded subframes have an extended header, first in the frame at 0x6C1; their bits are not decoded. Microsoft\u0027s decoder rebuilds sound from such bits: mostly above the range the coefficients cover, in some files all of the sound. The decoded audio and its measurements, the spectral cutoff among them, cover the coefficients only."
+    }
+  ]
 }
