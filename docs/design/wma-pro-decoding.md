@@ -246,7 +246,7 @@ This settles the WMA Professional row of "What each decoder withholds after a ga
 ## Noise filling and other tools
 
 - **No noise filling:** FFmpeg's decoder adds no noise and has no generator; every line a channel does not code is 0.
-- **The extended header's bits** ([Extended header](wma-pro-format.md#extended-header)) are skipped. In the two 22.05 kHz files of WMFSDKVersion 11 they carry audio: FFmpeg decodes `classical_22_16_2_16000_v3c_0_exclusive_0_29.wma` to silence ([Observations](wma-pro-format.md#observations-on-the-test-files)). What they code is not known.
+- **The extended header's bits** ([Extended header](wma-pro-format.md#extended-header)) are skipped. In the two 22.05 kHz files of WMFSDKVersion 11 they carry audio: FFmpeg decodes `classical_22_16_2_16000_v3c_0_exclusive_0_29.wma` to silence ([Observations](wma-pro-format.md#observations-on-the-test-files)). What they code is known only in part (the probes further below); the decoder reports them as not decoded (`decode.extended-header-not-decoded`).
 - **The postprocessing transform** (a C × C matrix of 4-bit entries in the frame header) and **the dynamic range gain** are read and dropped. No file sets the first or has a gain other than 0.
 
 ## Precision
