@@ -12,8 +12,6 @@ public enum MeasurementFigure
 {
     Measured,
 
-    // A line of the stated block (StatedText), which the GUI's Figures panel lists above the measured ones.
-    Stated,
     SpectralCutoff,
     SpectralBandwidth,
     NyquistEdge,
@@ -44,6 +42,9 @@ public enum MeasurementFigure
     ChangesOfLowBitsUnused,
     GridOfTheChanges,
     ChannelsWithEqualLowBitsUnused,
+
+    // A line of the stated block (StatedText), which the GUI's Figures panel lists above the measured ones.
+    Stated,
 }
 
 public sealed record MeasurementLine(MeasurementFigure Figure, string Name, string Text, string Description, string? Topic);

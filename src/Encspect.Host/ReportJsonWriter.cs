@@ -1941,6 +1941,25 @@ public static class ReportJsonWriter
         writer.WriteEndObject();
     }
 
+    // Spelled out, so that renaming a member does not change the output.
+    private static string QuantityName(StatedQuantity quantity) => quantity switch
+    {
+        StatedQuantity.Gain => "gain",
+        StatedQuantity.IntegratedLoudness => "integratedLoudness",
+        StatedQuantity.AnchorLoudness => "anchorLoudness",
+        StatedQuantity.SpeechGatedLoudness => "speechGatedLoudness",
+        StatedQuantity.LoudnessRange => "loudnessRange",
+        StatedQuantity.MaximumLoudnessRange => "maximumLoudnessRange",
+        StatedQuantity.MaximumMomentaryLoudness => "maximumMomentaryLoudness",
+        StatedQuantity.MaximumShortTermLoudness => "maximumShortTermLoudness",
+        StatedQuantity.DialogueLevel => "dialogueLevel",
+        StatedQuantity.ProgramReferenceLevel => "programReferenceLevel",
+        StatedQuantity.SamplePeak => "samplePeak",
+        StatedQuantity.TruePeak => "truePeak",
+        StatedQuantity.Peak => "peak",
+        _ => throw new ArgumentOutOfRangeException(nameof(quantity)),
+    };
+
     // statedLevels: per entry quantity, scope, value (lowest and highest where it changes over the stream), unit, reference, field, carrier, isFileLevel, isApplied and path, with
     // drcSetId, downmixId, eqSetId, measurementSystem and reliability where MPEG-D or ludt state them; statedLevelsOmitted only where a limit left entries out.
     private static void WriteStatedLevels(Utf8JsonWriter writer, StreamInfo stream, Node root, ReportFilter filter, bool explain)
@@ -1949,7 +1968,7 @@ public static class ReportJsonWriter
         foreach (StatedLevel level in stream.StatedLevels)
         {
             writer.WriteStartObject();
-            writer.WriteString("quantity", JsonNamingPolicy.CamelCase.ConvertName(level.Quantity.ToString()));
+            writer.WriteString("quantity", QuantityName(level.Quantity));
             if (level.Scope is { } scope)
             {
                 writer.WriteString("scope", scope == StatedScope.Track ? "track" : "album");

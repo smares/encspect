@@ -634,7 +634,17 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             }
 
             List<int> hundredths = [.. codes.Select(c => c == 0 ? -3100 : -100 * c)];
-            levels.Add(new StatedLevel(StatedQuantity.DialogueLevel, hundredths.Min(), hundredths.Max(), "dBFS", null, null, field, Codec, node, Explain.StatedDialnorm));
+            levels.Add(new StatedLevel
+            {
+                Quantity = StatedQuantity.DialogueLevel,
+                Lowest = hundredths.Min(),
+                Highest = hundredths.Max(),
+                Unit = "dBFS",
+                Field = field,
+                Carrier = Codec,
+                Source = node,
+                Description = Explain.StatedDialnorm,
+            });
         }
     }
 

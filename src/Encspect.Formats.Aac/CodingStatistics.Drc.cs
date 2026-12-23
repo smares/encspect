@@ -37,7 +37,17 @@ internal static partial class CodingStatistics
         {
             // prog_ref_level: 0.25 dB steps below full scale (4.5.2.7.2), one entry for the values the payloads state.
             List<int> levels = [.. Enumerable.Range(0, tally.ProgramReferenceLevels.Length).Where(tally.IsProgramReferenceLevelStated).Select(i => -25 * i)];
-            stated.Add(new StatedLevel(StatedQuantity.ProgramReferenceLevel, levels.Min(), levels.Max(), "dBFS", null, null, "prog_ref_level", "AAC", reference, Explain.StatedProgramReferenceLevel));
+            stated.Add(new StatedLevel
+            {
+                Quantity = StatedQuantity.ProgramReferenceLevel,
+                Lowest = levels.Min(),
+                Highest = levels.Max(),
+                Unit = "dBFS",
+                Field = "prog_ref_level",
+                Carrier = "AAC",
+                Source = reference,
+                Description = Explain.StatedProgramReferenceLevel,
+            });
         }
 
         AddDrcSets(statistics, tally.UniDrcConfig, tally.UniDrcLoudness, cover, tally.IsUniDrcLoudnessFailed ? new StatedLevelList() : stated);

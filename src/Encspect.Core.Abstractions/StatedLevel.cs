@@ -3,18 +3,29 @@ namespace Encspect.Core;
 // What a file states about its gain or loudness (docs/design/stated-gain.md). A claim of the file, never a result: the values stand beside the measured figures, no difference
 // between them is drawn, and no decoder applies them (IsApplied marks Opus's output gain, which the decoder does). Levels that change with the signal (dynrng, compr, RANGE,
 // uniDrcGain) are series, never entries.
-public sealed record StatedLevel(
-    StatedQuantity Quantity,
-    int Lowest,
-    int Highest,
-    string Unit,
-    LevelReference? Reference,
-    StatedScope? Scope,
-    string Field,
-    string Carrier,
-    Node Source,
-    string Description)
+public sealed record StatedLevel
 {
+    public required StatedQuantity Quantity { get; init; }
+
+    // Hundredths of Unit; both are the same where the field never changes over the stream.
+    public required int Lowest { get; init; }
+
+    public required int Highest { get; init; }
+
+    public required string Unit { get; init; }
+
+    public LevelReference? Reference { get; init; }
+
+    public StatedScope? Scope { get; init; }
+
+    public required string Field { get; init; }
+
+    public required string Carrier { get; init; }
+
+    public required Node Source { get; init; }
+
+    public required string Description { get; init; }
+
     // The most entries one tag and one stream hold, in file order; the tree still holds every value.
     public const int MaxPerTag = 64;
 
@@ -33,8 +44,19 @@ public sealed record StatedLevel(
     public IReadOnlyList<int>? Path { get; init; }
 
     // One value, which Lowest and Highest both hold.
-    public static StatedLevel Single(StatedQuantity quantity, int value, string unit, LevelReference? reference, StatedScope? scope, string field, string carrier, Node source, string description) =>
-        new(quantity, value, value, unit, reference, scope, field, carrier, source, description);
+    public static StatedLevel Single(StatedQuantity quantity, int value, string unit, LevelReference? reference, StatedScope? scope, string field, string carrier, Node source, string description) => new()
+    {
+        Quantity = quantity,
+        Lowest = value,
+        Highest = value,
+        Unit = unit,
+        Reference = reference,
+        Scope = scope,
+        Field = field,
+        Carrier = carrier,
+        Source = source,
+        Description = description,
+    };
 
     // Hundredths of the unit, rounded to the nearest with halves up.
     public static int Hundredths(double value) => (int)Math.Floor((value * 100) + 0.5);

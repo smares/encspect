@@ -75,7 +75,8 @@ public static class StatedText
             StatedQuantity.ProgramReferenceLevel => "Program Reference Level",
             StatedQuantity.SamplePeak => "Sample Peak",
             StatedQuantity.TruePeak => "Maximum True Peak Level",
-            _ => "Peak",
+            StatedQuantity.Peak => "Peak",
+            _ => throw new ArgumentOutOfRangeException(nameof(level)),
         };
     }
 
