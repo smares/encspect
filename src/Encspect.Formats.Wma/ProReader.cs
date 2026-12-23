@@ -89,6 +89,7 @@ internal sealed class ProTally
         FrameHertz.Clear();
         FrameReuse.Clear();
         FrameLayer?.Clear();
+        FrameLossless?.Clear();
         FrameStep = long.MinValue;
         FrameNonZero = 0;
         FrameEscapes = 0;
