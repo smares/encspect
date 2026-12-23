@@ -179,7 +179,20 @@ internal static class Explain
     public const string RemapLayout = "nuStndrSpkrLayoutMask: a standard loudspeaker layout the remapping coefficients are for (7.5.3.2).";
     public const string RemapCodes = "The channels decoded for a remapping and their 5-bit coefficient codes, per output speaker (7.5.3.2).";
     public const string DrcPresent = "bDRCCoefPresent: whether a dynamic range coefficient follows (7.5.3.3).";
-    public const string DrcCode = "nuDRCCode: a gain of -32 dB plus 0.25 dB times the code plus one, that a decoder may apply to compress the dynamic range (7.5.3.3).";
+    public const string Rev2Aux = "The Rev2 auxiliary data chunk of the core: broadcast metadata such as dynamic range values and dialogue normalization, DWORD aligned in the frame and verified by its CRC-16 (5.8.3).";
+    public const string Rev2Sync = "nSYNCRev2AUX: the chunk's synchronization word, 0x7004C070 (5.8.3.3).";
+    public const string Rev2Size = "nRev2AUXDataByteSize: the bytes from this field to the CRC-16, both included, from 3 to 128 (5.8.3.3).";
+    public const string Rev2EsFlag = "bESMetaDataFlag: whether the core's channels are a downmix of an extended surround layout, with its scale index (5.8.3.3).";
+    public const string Rev2EsScale = "nEmbESDownMixScaleIndex: the index into DmixTable of the attenuation the extended surround downmix applied, from 40 to 240 (5.8.3.3).";
+    public const string Rev2Broadcast = "bBroadcastMetadataPresent: whether dynamic range and dialogue normalization metadata follow; the flag is there only in a chunk of more than 4 bytes (5.8.3.3).";
+    public const string Rev2DrcFlag = "bDRCMetadataPresent: whether dynamic range values follow, which a decoder uses instead of the core's RANGE (5.8.3.3).";
+    public const string Rev2DialnormFlag = "bDialnormMetadata: whether a dialogue normalization follows, which a decoder uses instead of DIALNORM (5.8.3.3).";
+    public const string Rev2Version = "DRCversion_Rev2AUX: the version of the dynamic range values; version 1 is the only one defined, and a decoder ignores the values of a version it does not read and applies no compression (5.8.3.3).";
+    public const string Rev2DrcCode = "subsubFrameDRC_Rev2AUX: the gain of one subsubframe of 256 samples, -32 dB plus 0.25 dB times the code plus one, used instead of RANGE (5.8.3.3).";
+    public const string Rev2Dialnorm = "DIALNORM_rev2aux: the dialogue normalization gain, the code with its sign inverted, from 0 to -31 dB, which takes priority over DIALNORM (5.8.3.3). The statistics show DIALNORM's.";
+    public const string Rev2Reserved = "Bits reserved for more metadata, up to the CRC-16 (5.8.3.2).";
+    public const string Rev2Crc = "nRev2AUXCRC16: the CRC-16 of Annex B over the chunk from its size field (5.8.3.1).";
+    public const string DrcCode = "nuDRCCode: a gain of -32 dB plus 0.25 dB times the code plus one, that a decoder may apply to compress the dynamic range (7.5.3.3). Where the asset has revision 2 metadata, its codes replace this one (7.5.3.4).";
     public const string DialNormPresent = "bDialNormPresent: whether the asset's dialog normalization follows (7.5.3.3).";
     public const string DialNorm = "nuDialNormCode: the dialog normalization gain, the code with its sign inverted, from 0 to -31 dB (7.5.3.3).";
     public const string DrcStereo = "nuDRC2ChDmixCode: the dynamic range coefficient to use for the embedded stereo downmix (7.5.3.3).";
@@ -216,8 +229,8 @@ internal static class Explain
     public const string OneToOneMixing = "bOnetoOneMixingFlag: whether the asset is mixed channel for channel with the main audio, so that the main audio's scale codes follow (7.5.3.4).";
     public const string SecondaryDecoder = "bDecodeAssetInSecondaryDecoder: whether the asset is decoded in a secondary decoder (7.5.3.4).";
     public const string DrcRev2Present = "bDRCMetadataRev2Present: whether revision 2 dynamic range metadata follows, one coefficient for each block of 256 samples (7.5.3.4).";
-    public const string DrcRev2Version = "DRCversion_Rev2: the version of the revision 2 dynamic range metadata (7.5.3.4).";
-    public const string DrcRev2Codes = "DRCCoeff_Rev2: one 8-bit dynamic range code for each block of 256 samples of the frame (7.5.3.4).";
+    public const string DrcRev2Version = "DRCversion_Rev2: the version of the revision 2 dynamic range metadata; a decoder ignores the codes of a version above those it reads, and version 1 is the only one defined (7.5.3.4).";
+    public const string DrcRev2Codes = "DRCCoeff_Rev2: one 8-bit dynamic range code for each block of 256 samples of the frame, which replace nuDRCCode and the Rev2 auxiliary values of the core; those of a version other than 1 are not used (7.5.3.4).";
     public const string AssetData = "The data of an asset: its coding components one after another, each starting with its sync word (7.3, 7.5.3.4).";
     public const string SyncCheck = "Whether the component starts with its sync word at the place the sizes in the header lead to, as it should.";
 
@@ -362,7 +375,7 @@ internal static class Explain
     public const string BandwidthLowest = "The lowest coded bandwidth of any core frame whose subframes were read.";
     public const string BandwidthMostCommon = "The coded bandwidth most core frames have; the lowest of them where several are equally common.";
     public const string BandwidthHighest = "The highest coded bandwidth of any core frame whose subframes were read.";
-    public const string DrcGainSeries = "The dynamic range gain each frame states, in dB, a lower value being more attenuation: the lowest of the core's RANGE over its subframes (5.5.1, Annex D.4) and of the codes of the extension substream's active assets (nuDRCCode, or the revision 2 codes that replace it; 7.5.3.3, 7.5.3.4), each a gain of -32 dB + 0.25 dB × (code + 1). A frame that states neither or is cut short has no value. It is what the stream states for a decoder that applies it; it is written by the file's creator and is neither checked nor applied here.";
+    public const string DrcGainSeries = "The dynamic range gain each frame states, in dB, a lower value being more attenuation: the lowest of the core's values (RANGE over its subframes, or the values of its Rev2 auxiliary data chunk, which replace RANGE; 5.5.1, 5.8.3, Annex D.4) and of the codes of the extension substream's active assets (nuDRCCode, or the revision 2 codes that replace it; 7.5.3.3, 7.5.3.4), each a gain of -32 dB + 0.25 dB × (code + 1). A frame that states none or is cut short has no value. It is what the stream states for a decoder that applies it; it is written by the file's creator and is neither checked nor applied here.";
     public const string CodedBandwidthSeries = "The coded bandwidth of each core frame whose subframes were read: the upper edge of the highest subband that carries audio in any of its subframes and channels, in whole hertz. The 32 subbands are each 1/64 of the core's sampling frequency wide (5.4.3); the LFE channel is left out. A frame the data cuts short or that cannot be read has none.";
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the core frames that start in each second of audio.";
     public const string StatSubframesRead = "Subframes of core frames that were read to their end, each ending with the synchronization word 5.6 requires (5.5, 5.6).";
@@ -372,8 +385,8 @@ internal static class Explain
     public const string CategoryBlockLong = "A subframe in which no subband has a transient: one scale factor for each subband (5.5.1), or transients are not coded because the subframe has a single subsubframe.";
     public const string StatStoredChecksums = "The core frames whose header sets CPF, so that they store CRC words (5.4.2); the analyzer does not test these words (see Header CRCs).";
     public const string StatFlags = "How many frames set each optional feature of the core's header: a time stamp, auxiliary data, a CRC (5.4.2).";
-    public const string StatDynamicRange = "How many frames state dynamic range coefficients: in the core's header (DYNF, 5.4.2), or in an active asset of an extension substream (nuDRCCode or revision 2 codes; 7.5.3.3, 7.5.3.4). A frame with both counts once.";
-    public const string StatCrcErrors = "How many frames have a CRC that fails, in an extension substream's or an extension's header (Annex B).";
+    public const string StatDynamicRange = "How many frames state dynamic range coefficients: in the core's header (DYNF, 5.4.2), in its Rev2 auxiliary data chunk (5.8.3), or in an active asset of an extension substream (nuDRCCode or revision 2 codes; 7.5.3.3, 7.5.3.4). A frame with several counts once.";
+    public const string StatCrcErrors = "How many frames have a CRC that fails, in an extension substream's header, an extension's header or the core's Rev2 auxiliary data chunk (Annex B, 5.8.3).";
     public const string StatComponents = "The coding components the frames hold, by Table E-2's names, and the StreamConstruction value that table gives them (E.2.2.3.2).";
     public const string StatAssets = "How many audio assets the first extension substream describes, and their channels.";
     public const string MisalignedSubstream = "An extension substream whose sync word is not on a 32-bit boundary of the unit, where 7.5.1 puts it; its bytes are not read, as FFmpeg's decoder does not find it.";

@@ -1,0 +1,49 @@
+{
+ "description": "Four 3/2 core frames with joint intensity coding and the XCh extension, whose own audio header has none.",
+ "length": 4096,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1024
+  ],
+  [
+   1024,
+   1024
+  ],
+  [
+   2048,
+   1024
+  ],
+  [
+   3072,
+   1024
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/3",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "front center",
+    "back center",
+    "side left",
+    "side right"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}

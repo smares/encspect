@@ -246,6 +246,33 @@ def to_form(frame, form):
 
 
 
+def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False):
+    """The core's Rev2 auxiliary data chunk (5.8.3, Table 5-33), padded to a whole number of 4 bytes so that it stays DWORD aligned at the end of a frame:
+    drc the 8-bit codes, one per 256 samples (version 1), dialnorm the 5-bit value, es the ES downmix scale index."""
+    broadcast = drc is not None or dialnorm is not None
+    # The first 7 bits are the size, written once it is known.
+    bits = Bits().put(0, 7).put(1 if es is not None else 0, 1)
+    if es is not None:
+        bits.put(es, 8)
+    if broadcast:
+        bits.put(1, 1).put(1 if drc is not None else 0, 1).put(1 if dialnorm is not None else 0, 1)
+        if drc is not None:
+            bits.put(version, 4)
+    bits.align()
+    for code in drc or ():
+        bits.put(code, 8)
+    if dialnorm is not None:
+        bits.put(dialnorm, 5)
+    body = bytearray(bits.align().bytes())
+    if broadcast and len(body) + 2 <= 4:
+        body += bytes(3)
+    size = len(body) + 2
+    body[0] = (body[0] & 1) | ((size - 1) << 1)
+    crc = crc16(body) ^ (0x55 if bad_crc else 0)
+    chunk = bytes.fromhex("7004c070") + bytes(body) + crc.to_bytes(2, "big")
+    return chunk + bytes(-len(chunk) % 4)
+
+
 # --- core extensions ---------------------------------------------------------------------------
 
 def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0):
@@ -856,9 +883,9 @@ def exss(assets, index=0, wide=False, static=True, ref_clock=2, duration_code=0,
         head.put(len(assets) - 1, 3)
         for _ in range(presentations):
             head.put((1 << (index + 1)) - 1, index + 1)
-        for _ in range(presentations):
+        for _presentation in range(presentations):
             for _ in range(index + 1):
-                head.put(active, 8)  # nuActiveAssetMask, a bit per asset index
+                head.put(active[_presentation] if isinstance(active, (list, tuple)) else active, 8)  # nuActiveAssetMask, a bit per asset index
         head.put(1 if mix else 0, 1)
         if mix:
             head.put(0, 2)  # nuMixMetadataAdjLevel

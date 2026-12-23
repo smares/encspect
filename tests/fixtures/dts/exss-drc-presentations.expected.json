@@ -1,0 +1,43 @@
+{
+ "description": "Three units of a core frame and an extension substream of index 1 with three LBR assets (dynamic range codes -5, -10 and -30 dB) and two audio presentations that activate the first and the second.",
+ "length": 1992,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   664
+  ],
+  [
+   664,
+   664
+  ],
+  [
+   1328,
+   664
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": false
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Audio Assets": "3 assets"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}

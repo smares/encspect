@@ -1,0 +1,53 @@
+{
+ "description": "Four extension substreams alone, each with an LBR asset and a dynamic range code (-5, -10, 0 and -15 dB); the first two do not state the static fields, so their duration is not known.",
+ "length": 224,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   52
+  ],
+  [
+   52,
+   52
+  ],
+  [
+   104,
+   60
+  ],
+  [
+   164,
+   60
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS Express",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1024,
+   "is_vbr": false
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "decode_error": "No valid DCA sub-stream found",
+  "skip": {
+   "ffprobe": "ffmpeg rejects the LBR stub",
+   "decode": "ffmpeg rejects the LBR stub",
+   "libdca": "libdca reads core frames only."
+  }
+ }
+}

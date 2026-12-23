@@ -237,6 +237,7 @@ def build_substreams():
             [stream("DTS Express", 48000, STEREO, None, 4 * 512)], [],
             crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg's parser reads the sampling frequency and the profile (DTS Express) from the LBR header, but its decoder rejects the substream ('No valid DCA sub-stream found', dcadec.c), so ffprobe gets no channels", "decode": "ffmpeg rejects the LBR stub, whose component is a header followed by filler", "libdca": "libdca reads core frames only."}))
     build_substream_drc()
+    build_component_cores()
     return build_damage()
 
 
@@ -272,6 +273,56 @@ def build_substream_drc():
             [stream("DTS-HD Master Audio", 48000, STEREO, "2/0", 5 * 512, vbr=True)], [],
             fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames", "DTS/Frame[0]/Extension Substream/Asset Descriptor 1/Dynamic Range Revision 2 Codes": "2 codes"},
             crosscheck=cc_lossless())
+
+
+    # The core's Rev2 auxiliary data chunk (5.8.3): its codes replace RANGE (-5.75 dB, or none in the last frame); a version other than 1 and a failing CRC-16.
+    chunks = [m.rev2aux(drc=[107, 127], es=200), m.rev2aux(drc=[87, 67], dialnorm=4), m.rev2aux(drc=[7, 7], version=2), b"", m.rev2aux(dialnorm=4), m.rev2aux(drc=[7, 7], bad_crc=True)]
+    parts = [m.core_frame(size=512, dynf=1, range=104, extensions=[chunk] if chunk else []) for chunk in chunks]
+    parts.append(m.core_frame(size=512, extensions=[m.rev2aux(drc=[127, 127])]))
+    fixture("core-rev2-aux", ".dts", "Seven core frames with Rev2 auxiliary data chunks: dynamic range codes that replace the core's -5.75 dB coefficient (lowest -5 and -15 dB), codes of a version "
+            "other than 1, no chunk, a chunk with a dialogue normalization only, a chunk whose CRC-16 fails, and codes of 0 dB in a frame without coefficients.", b"".join(parts), rows(parts),
+            [stream("DTS", 48000, STEREO, "2/0", 7 * 512)], [("dts.crc-mismatch", "Rev2 auxiliary data chunk's CRC-16")],
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "7 frames", "DTS/Frame[0]/Core Substream/Core Audio Data/Rev2 Auxiliary Data Chunk/Chunk CRC/Check": "verified"},
+            crosscheck=cc())
+
+
+    # Dynamic range codes before the sampling frequency is known: the first two substreams of a stream without a core have no static fields, so no duration.
+    parts = [m.exss([dict(lbr, drc=code)], static=i >= 2) for i, code in enumerate((107, 87, 127, 67))]
+    fixture("exss-drc-late-static", ".dts", "Four extension substreams alone, each with an LBR asset and a dynamic range code (-5, -10, 0 and -15 dB); the first two do not state the static fields, "
+            "so their duration is not known.", b"".join(parts), rows(parts), [stream("DTS Express", 48000, STEREO, None, 2 * 512)], [],
+            fields={"DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames"},
+            crosscheck=cc(ffprobe=False, decode=False, decode_error="No valid DCA sub-stream found", libdca=False, skip={"ffprobe": "ffmpeg rejects the LBR stub", "decode": "ffmpeg rejects the LBR stub", "libdca": "libdca reads core frames only."}))
+
+    # Substream index 1, two presentations that activate the first and the second of three assets: the third (-30 dB) is not active.
+    assets = [dict(lbr, index=i, drc=code) for i, code in enumerate((107, 87, 7))]
+    parts = [m.core_frame(size=512) + m.exss(assets, index=1, presentations=2, active=(1, 2)) for _ in range(3)]
+    fixture("exss-drc-presentations", ".dts", "Three units of a core frame and an extension substream of index 1 with three LBR assets (dynamic range codes -5, -10 and -30 dB) and two audio "
+            "presentations that activate the first and the second.", b"".join(parts), rows(parts), [stream("DTS", 48000, STEREO, "2/0", 3 * 512)], [],
+            fields={"DTS/Statistics/Audio Assets": "3 assets"}, crosscheck=cc())
+
+
+def build_component_cores():
+    """A core component in an extension substream and the XCh extension have audio headers of their own, which do not replace the core's channels and joint intensity."""
+    def component(**options):
+        frame = bytearray(m.core_frame(**options))
+        frame[:4] = bytes.fromhex("02b09261")
+        return bytes(frame)
+
+    def with_component(inner, **outer):
+        return m.core_frame(size=512, **outer) + m.exss([dict(components=["core"], sizes={"core": len(inner)}, raw={"core": inner}, channels=2, mask=0x02)])
+
+    mono = component(size=512, amode=0, nch=1, subs=[30], vqsub=[31], joinx=[0], thuff=[0], shuff=[6], bhuff=[5], sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7]])
+    parts = [with_component(mono, joinx=[0, 1]) for _ in range(3)]
+    # A component cut inside its audio header.
+    parts.append(with_component(mono[:16], joinx=[0, 1]))
+    fixture("exss-core-component-mono", ".dts", "Four units of a stereo core frame with joint intensity coding and an extension substream whose core component is mono without it; "
+            "the last unit's component is cut inside its header.", b"".join(parts), rows(parts), [stream("DTS-HD", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.header-overrun", "core frame ends inside its header")],
+            fields={}, crosscheck=cc(ffprobe=False, decode=False, libdca=False))
+
+    five = dict(size=1024, amode=9, nch=5, subs=[30] * 5, vqsub=[31] * 5, thuff=[0] * 5, shuff=[6] * 5, bhuff=[5] * 5, sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(5)])
+    parts = [m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], joinx=[0, 0, 0, 1, 2], **five) for _ in range(4)]
+    fixture("core-joint-xch", ".dts", "Four 3/2 core frames with joint intensity coding and the XCh extension, whose own audio header has none.", b"".join(parts), rows(parts),
+            [stream("DTS-ES", 48000, ["front left", "front right", "front center", "back center", "side left", "side right"], "3/3", 4 * 512)], [], fields={}, crosscheck=cc())
 
 
 def build_damage():
