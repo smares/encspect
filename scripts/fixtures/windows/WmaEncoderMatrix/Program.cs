@@ -4,6 +4,7 @@
 //   wma-encoder-matrix --list-signals <plan> --codec c   one line per WAV the plan needs: kind channels rate bits seconds
 //   wma-encoder-matrix --list-jobs [--plan p]     every file name of the plan
 //   wma-encoder-matrix --list-properties          the property table as Markdown
+//   --video cbr|quality   writes a Windows Media Video 9 stream beside the audio (VideoTrack.cs)
 //
 // Writes <out>/wma/<file>.wma, <out>/records/<file>.json (one record per file), <out>/summary.jsonl and <out>/environment.json.
 using System.Diagnostics;
@@ -30,6 +31,7 @@ public static class Program
             Plan.AvgBitrate = avgBitrate;
         }
 
+        Plan.Video = Arg("--video", "none");
         if (args.Contains("--list-signals"))
         {
             foreach (var (kind, f) in Plan.SignalFiles(Arg("--list-signals", "full"), Arg("--codec", "std") switch { "std" => "S", "pro" => "P", _ => "L" }))

@@ -79,6 +79,11 @@ public static class Runner
         }
 
         string wma = Path.Combine(outDir, "wma", job.File);
+        if (Plan.Video != "none" && File.Exists(Path.ChangeExtension(wma, ".wmv")))
+        {
+            File.Move(Path.ChangeExtension(wma, ".wmv"), wma, true);
+        }
+
         rec["bytes"] = File.Exists(wma) ? new FileInfo(wma).Length : 0;
         rec["status"] = failed == null ? "ok" : "failed at " + failed;
         return rec;
@@ -215,6 +220,11 @@ public static class Runner
         // The Sink Writer.
         Directory.CreateDirectory(Path.Combine(outDir, "wma"));
         string path = Path.GetFullPath(Path.Combine(outDir, "wma", job.File));
+        if (Plan.Video != "none")
+        {
+            path = Path.ChangeExtension(path, ".wmv");
+        }
+
         if (File.Exists(path))
         {
             File.Delete(path);
@@ -272,6 +282,16 @@ public static class Runner
             return;
         }
 
+        VideoTrack? video = null;
+        if (Plan.Video != "none")
+        {
+            video = new VideoTrack(Plan.Video == "quality");
+            if (!video.Add(writer, com, (name, result) => Stage(name, result)))
+            {
+                return;
+            }
+        }
+
         // The encoder's own property store.
         IPropertyStore? live = null;
         {
@@ -308,6 +328,12 @@ public static class Runner
         long position = 0;
         for (int offset = 0; offset < pcm.Data.Length; offset += chunk)
         {
+            if (video != null && (hr = video.WriteNext(writer)) < 0)
+            {
+                Stage("writeVideo", hr);
+                return;
+            }
+
             int n = Math.Min(chunk, pcm.Data.Length - offset);
             Native.MFCreateSample(out var sample);
             Native.MFCreateMemoryBuffer((uint)n, out var buffer);
@@ -355,7 +381,7 @@ public static class Runner
     };
 
     // The result of SetValue; Commit is called after a successful one and its result is kept apart (the standalone encoder answers E_NOTIMPL after a value that was set).
-    private static int SetValue(IPropertyStore? store, PropDef def, object value, out int commit)
+    internal static int SetValue(IPropertyStore? store, PropDef def, object value, out int commit)
     {
         commit = 0;
         if (store == null)
