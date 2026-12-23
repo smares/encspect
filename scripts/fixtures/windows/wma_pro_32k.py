@@ -31,6 +31,7 @@ PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 
 SECTIONS = ((0.7, 1, -1.2), (0.6, 2, -1.6), (0.5, 3, 1.2))
 LARGEST_POWER = 25
 LARGEST_LEVEL = 27
+LONGEST_RUN = 24  # of the third table; past a group's end it stands for the run alone
 BEFORE, INTERPOLATED, OWN = "before", "interpolated", "own"
 
 
@@ -226,7 +227,7 @@ def first_level(r):
 
 
 def upper_code(r, group):
-    """(run, value) of one code"""
+    """(run, value) of one code; None, None: all that is left of the group"""
     if group == OWN and r.b.startswith(ESCAPE, r.p):
         r.p += len(ESCAPE)
         run, value = r.u(4), r.u(3)
@@ -269,7 +270,7 @@ def upper_tiles(r, coded):
         return tiles
     if r.u(1):
         return [i for i in tiles if r.u(1)]
-    ends, at = r.u(1), r.u(max(1, (len(coded) - 2).bit_length())) + 1
+    ends, at = r.u(1), r.u(3) + 1
     return tiles[:at] if ends else tiles[at:]
 
 
@@ -311,7 +312,9 @@ def read_upper(r, coded, state):
             else:
                 # what passes the group's end goes on in the list of all signs
                 past = run - len(cells)
-                if group == INTERPOLATED:
+                if group == INTERPOLATED and run == LONGEST_RUN:
+                    signs += "0" * past
+                elif group == INTERPOLATED:
                     signs += f"{value:0{past + 1}b}"[-past - 1:]
                     unsent = value == 0
                 else:
