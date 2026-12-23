@@ -352,7 +352,7 @@ u(1) after the extended header, 0 in nearly every subframe; where it is 1 the su
 
 - The value of a further sample: u = q · 2^k + the u(k) bits; the residual is u / 2 where u is even and −(u + 1) / 2 where it is odd; the sample is ((61 × the sample before + 32) >> 6) + the residual. Bits 5 to 10 of the head are 61; the meaning of the others is not known.
 - The samples are the block's folded ones (windowed and aliased, before the transform), of the subframe's channels as they are.
-- **What Encspect reads:** only the form above: the one head value, no extended header in the subframe, two channels and 16 bits. Anything else makes the frame invalid, as does a sample outside ±2^23. The rules were solved against Microsoft's decoder as a black box with the script `scripts/fixtures/windows/wma_pro_long_and_lossless.py`.
+- **What Encspect reads:** only the form above: the one head value, no extended header in the subframe, two channels and 16 bits. A frame with any other form is not decoded and is reported as such (`decode.lossless-subframe-not-decoded`); a sample outside ±2^23 makes the frame invalid. The rules were solved against Microsoft's decoder as a black box with the script `scripts/fixtures/windows/wma_pro_long_and_lossless.py`.
 
 ### Channel transform
 
@@ -711,7 +711,7 @@ The reasons of `wma.frame-invalid` and of the "invalid: …" values:
 | --- | --- |
 | "its tile header lays out subframes the stream cannot have" | no bit for a length, a length outside m to F, a 33rd subframe, a sum above F |
 | "an extended header skips more bits than the frame has" | fill bits past the frame's end |
-| "a subframe sets the bit of a lossless block in a form Encspect does not read" | the head, an extended header, the channel count or the sample size |
+| "a lossless subframe is in a form Encspect does not decode" (its own finding, `decode.lossless-subframe-not-decoded`) | the head, an extended header, the channel count or the sample size |
 | "a lossless subframe's samples leave the range a decoder holds" | a sample outside ±2^23 |
 | "a channel transform that FFmpeg's decoder does not support" | the channel transform bit, or `1 1` for a pair |
 | "a subframe states more vector-coded coefficients than it has coefficients" | a vector count above L |
