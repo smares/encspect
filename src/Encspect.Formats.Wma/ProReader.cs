@@ -622,6 +622,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         }
 
         _trace.Put(channels);
+        Span<int> kinds = stackalloc int[4];
         for (int i = 0; i < members; i++)
         {
             int count = layer.Count[i];
@@ -632,7 +633,6 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 continue;
             }
 
-            Span<int> kinds = stackalloc int[4];
             kinds.Clear();
             foreach (ref readonly LayerBand band in layer.Bands[i].AsSpan(0, count))
             {

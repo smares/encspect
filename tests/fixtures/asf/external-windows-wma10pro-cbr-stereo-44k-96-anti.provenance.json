@@ -1,0 +1,50 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional, constant bitrate of 96 kbit/s at 44.1 kHz, of noise whose right channel is the left inverted. Its upper band layer holds copies, noise bands, copies with noise and quiet bands.",
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "codec": "Windows Media Audio 10 Professional",
+  "mode": "cbr",
+  "format_tag": "0x0162",
+  "route": "config",
+  "properties": [],
+  "properties_read_back_after_the_encode": {
+   "DECODERCOMPLEXITYPROFILE": "M0"
+  },
+  "output_format": "6201020044ac0000e32e00006b11100012001000030000000000000000000000e00042c0"
+ },
+ "input": {
+  "signal": "arnoise-mid-anti",
+  "channels": 2,
+  "rate": 44100,
+  "bits": 16,
+  "seconds": 3.0,
+  "generator": "wma_signals.py",
+  "wav_sha256": "15c08fae880a757e01abfa8cb854e782d960665342701f43f2ae4a8d80bf4cd7"
+ },
+ "runner": {
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "mfStartup": "0x00000000",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+   "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+   "mfasfsrcsnk.dll": "10.0.26100.34029 (WinBuild.160101.0800)",
+   "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+  }
+ },
+ "requested_name": "pro-2ch-44100-16-arnoise-mid-anti-96k.wma",
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 44100,
+  "bytes_per_second": 12003,
+  "bits": 16
+ },
+ "bytes": 42091,
+ "sha256": "fe8f8bcccfc0e944ed88351d1263347141a6dbac80cd6a17fb975ece8f34eeb1",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

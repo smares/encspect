@@ -1,0 +1,69 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional with 24-bit samples, variable bitrate at quality 10, of noise in the left channel and silence in the right. Most bands of its upper band layer are quiet ones.",
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "codec": "Windows Media Audio 10 Professional",
+  "mode": "vbr",
+  "format_tag": "0x0162",
+  "route": "config",
+  "properties": [
+   {
+    "name": "VBRENABLED",
+    "value": true,
+    "base": false
+   },
+   {
+    "name": "CONSTRAIN_ENUMERATED_VBRQUALITY",
+    "value": true,
+    "base": false
+   },
+   {
+    "name": "DESIRED_VBRQUALITY",
+    "value": 10,
+    "base": false
+   }
+  ],
+  "properties_read_back_after_the_encode": {
+   "CONSTRAIN_ENUMERATED_VBRQUALITY": true,
+   "DECODERCOMPLEXITYPROFILE": "M1",
+   "DESIRED_VBRQUALITY": 10,
+   "VBRENABLED": true
+  },
+  "output_format": "6201020044ac0000431f00009d0b180012001800030000000000000000000000e00042c0"
+ },
+ "input": {
+  "signal": "arnoise-mid-left",
+  "channels": 2,
+  "rate": 44100,
+  "bits": 24,
+  "seconds": 3.0,
+  "generator": "wma_signals.py",
+  "wav_sha256": "51475013a0c2694145d305e4503feca472f87601c824a9ffd0d29790fa718025"
+ },
+ "runner": {
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "mfStartup": "0x00000000",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+   "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+   "mfasfsrcsnk.dll": "10.0.26100.34029 (WinBuild.160101.0800)",
+   "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+  }
+ },
+ "requested_name": "pro-2ch-44100-24-arnoise-mid-left-vbrq10.wma",
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 44100,
+  "bytes_per_second": 8003,
+  "bits": 24
+ },
+ "bytes": 7703,
+ "sha256": "1f50a12db8f9353f3852cf0309b244f23eb83be1c5ae28e7799b2d8bd8d2c9c5",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

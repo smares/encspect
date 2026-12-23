@@ -1,0 +1,50 @@
+{
+ "description": "Encoded by Media Foundation's Sink Writer with Microsoft's WMA encoder as Windows Media Audio 10 Professional, constant bitrate of 48 kbit/s at 48 kHz, of noise in the left channel and silence in the right. Its subframes code an upper band layer for the one channel, with noise bands.",
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "codec": "Windows Media Audio 10 Professional",
+  "mode": "cbr",
+  "format_tag": "0x0162",
+  "route": "config",
+  "properties": [],
+  "properties_read_back_after_the_encode": {
+   "DECODERCOMPLEXITYPROFILE": "M0"
+  },
+  "output_format": "6201020080bb0000701700000008100012001000030000000000000000000000600042c0"
+ },
+ "input": {
+  "signal": "arnoise-mid-left",
+  "channels": 2,
+  "rate": 48000,
+  "bits": 16,
+  "seconds": 3.0,
+  "generator": "wma_signals.py",
+  "wav_sha256": "819016977c4a3a59bfb45547ec3e2722809f94a5f60c695ee7f52c93bc4e5269"
+ },
+ "runner": {
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "mfStartup": "0x00000000",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.33648 (WinBuild.160101.0800)",
+   "wmadmod.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "mfreadwrite.dll": "10.0.26100.33296 (WinBuild.160101.0800)",
+   "mfasfsrcsnk.dll": "10.0.26100.34029 (WinBuild.160101.0800)",
+   "mfplat.dll": "10.0.26100.32995 (WinBuild.160101.0800)"
+  }
+ },
+ "requested_name": "pro-2ch-48000-16-arnoise-mid-left-48k.wma",
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 48000,
+  "bytes_per_second": 6000,
+  "bits": 16
+ },
+ "bytes": 20392,
+ "sha256": "5cdfcbaf88de67922052e7a5d85bc3bafbcc13890476625029ef1b9755204297",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}
