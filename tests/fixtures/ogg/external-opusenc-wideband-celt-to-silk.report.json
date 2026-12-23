@@ -10944,6 +10944,25 @@
         "averageBitrate": 13.617610062893082,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              0,
+              8,
+              6
+            ]
+          }
+        ],
         "encoder": "libopus 1.4",
         "encoderConfidence": "Medium",
         "writer": "opusenc 0.2",
