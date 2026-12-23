@@ -65,6 +65,8 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     // A case that comes near the factor is fixed by raising the charge of the stage it undercharges and measuring again, never by raising the factor.
     private const double Factor = 2.0;
 
+    private const int Measurements = 3;
+
     private const double MinimumDecodingShare = 0.2;
 
     public static TheoryData<string> CaseNames()
@@ -86,9 +88,15 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         Case work = Cases[name]();
         Case reference = Cases["flac-reference"]();
 
-        Measurement result = Measure(reference, work);
+        // The lowest ratio of up to three measurements: a weight that is too low exceeds the factor each time, a shared runner that slows
+        // down for some seconds does not.
+        Measurement result = MeasureAndWrite(name, reference, work);
+        for (int again = 1; again < Measurements && result.Ratio > Factor; again++)
+        {
+            Measurement next = MeasureAndWrite(name, reference, work);
+            result = next.Ratio < result.Ratio ? next : result;
+        }
 
-        output.WriteLine($"{name}: {result.Case.NanosecondsPerUnit:F3} ns a unit over {result.Case.Units:N0} units; the reference {result.Reference.NanosecondsPerUnit:F3} ns over {result.Reference.Units:N0}; ratio {result.Ratio:F2}; decoding {result.Case.Share:P0} of the analysis with decoding on");
         Assert.True(result.Case.Units > Target / 8, $"The case charged only {result.Case.Units:N0} units.");
         Assert.True(result.Case.Share >= MinimumDecodingShare, $"Decoding is only {result.Case.Share:P0} of the analysis with decoding on, so the parse dominates the figure.");
         Assert.True(result.Ratio <= Factor, $"The case takes {result.Case.NanosecondsPerUnit:F3} ns a unit against the reference's {result.Reference.NanosecondsPerUnit:F3}: {result.Ratio:F2} times, at most {Factor} are allowed. A weight is too low.");
@@ -256,6 +264,13 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("pcm", StringComparison.Ordinal) => ".wav",
         _ => ".wv",
     };
+
+    private Measurement MeasureAndWrite(string name, Case reference, Case work)
+    {
+        Measurement result = Measure(reference, work);
+        output.WriteLine($"{name}: {result.Case.NanosecondsPerUnit:F3} ns a unit over {result.Case.Units:N0} units; the reference {result.Reference.NanosecondsPerUnit:F3} ns over {result.Reference.Units:N0}; ratio {result.Ratio:F2}; decoding {result.Case.Share:P0} of the analysis with decoding on");
+        return result;
+    }
 
     private static Measurement Measure(Case reference, Case work)
     {

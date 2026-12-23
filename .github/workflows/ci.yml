@@ -1,7 +1,9 @@
 name: CI
+# A manual run limited to one platform or shard says so in the run list; every other run keeps GitHub's own title.
+run-name: ${{ (inputs.platform && inputs.platform != 'all' || inputs.shard) && format('CI, limited to {0} {1}', inputs.platform, inputs.shard) || '' }}
 
-# Pull requests run what the change needs, on four platforms; a push to main, the nightly schedule and a
-# manual run run everything, on six. The nightly run and a manual one also write every long input with all
+# Pull requests run what the change needs and a push to main every job, both on Linux x64 only; the nightly schedule and a
+# manual run run every job, on all six platforms. The nightly run and a manual one also write every long input with all
 # three writers on more threads, time the decoders against a reference (DecoderWorkTests, the trait Category=Nightly,
 # which the filters of the other events exclude: scripts/ci/changes.py), and fuzz for half an hour. Every Linux job is pinned to ubuntu-26.04. The
 # cross-check jobs run that image's packaged tools (GPAC's MP4Box, which it lacks, is built from source) and fail
@@ -16,6 +18,18 @@ on:
   schedule:
     - cron: "17 2 * * *"
   workflow_dispatch:
+    # all and no shard: everything, on all six platforms. Set, to find the merge that broke a nightly run: only that platform's
+    # build and unit tests, or only that shard ("CI" in docs/development.md).
+    inputs:
+      platform:
+        description: One platform only (such as osx-arm64)
+        type: choice
+        default: all
+        options: [all, linux-x64, win-x64, osx-arm64, win-arm64, linux-arm64, osx-x64]
+      shard:
+        description: One shard of scripts/ci/shards.json only (such as memory-a)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -40,8 +54,8 @@ env:
 jobs:
   # Decides, from the files a pull request changes, which jobs it needs (scripts/ci/changes.py). Every
   # job's output is named like the job; the aggregate job accepts a skipped job only when its output is
-  # false. Anything but a pull request, and anything the script cannot place, runs everything.
-  # A pull request runs no macOS test shard (scripts/ci/changes.py, test_platforms: GitHub drops queued macOS jobs).
+  # false. Anything but a pull request (and a limited manual run), and anything the script cannot place, runs every job.
+  # A pull request and a push run on Linux x64 only (scripts/ci/changes.py, FAST_PLATFORMS).
   changes:
     name: what changed
     runs-on: ubuntu-26.04
@@ -103,6 +117,9 @@ jobs:
 
       - name: Decide which jobs run
         id: decide
+        env:
+          ONLY_PLATFORM: ${{ inputs.platform }}
+          ONLY_SHARD: ${{ inputs.shard }}
         run: python3 scripts/ci/changes.py
 
   # The light check a documentation change still gets, and the tests of the scripts the pipeline runs.
@@ -116,7 +133,7 @@ jobs:
           fetch-depth: 2
           # The golden is the real report test_golden_additions.py checks the script against; the conformance
           # lists are what test_sources_plan.py lists the addresses of; the Matroska element table is what
-          # matroska_model.py, which test_alac_model.py imports, reads its schema from; src and the test sources are what test_changes.py checks areas.json against;
+          # matroska_model.py, which test_alac_model.py imports, reads its schema from; src, the test sources and ci.yml are what test_changes.py checks areas.json and the platforms of a manual run against;
           # the six-channel TAK fixture is the file test_tak_sdk_pairs.py walks; the manifests, provenance records and READMEs are what
           # make_fixture_readmes.py --check reads (the file names come from git, the commit before it is what the lists are compared with).
           sparse-checkout: |
@@ -132,6 +149,7 @@ jobs:
             /tests/fixtures/mpeg-audio/channel-mode-change.report.json
             /tests/fixtures/tak/external-format-5.1-mask.tak
             /tests/conformance/
+            /.github/workflows/ci.yml
             /.github/workflows/sources.yml
           sparse-checkout-cone-mode: false
 
@@ -172,7 +190,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build-test == 'true'
     runs-on: ${{ matrix.os }}
-    # macOS Intel needs about 50 minutes on main and in the nightly run (three NativeAOT builds: the CLI compared over the corpus, then, on x64, the x86-64-v3 CLI compared too, and the GUI).
+    # macOS Intel needs about 50 minutes in the nightly run (three NativeAOT builds: the CLI compared over the corpus, then, on x64, the x86-64-v3 CLI compared too, and the GUI).
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -186,8 +204,8 @@ jobs:
           dotnet-version: 10.0.x
 
       # The packages of this job are 1.5 GB unpacked (the SkiaSharp native assets of every platform), so they are
-      # restored on every run and saved by none but the runs of main, once per platform and package set (the last
-      # step). Pull requests add no entry; docs/development.md has the numbers.
+      # restored on every run and saved by none but the runs of main (Linux x64 by a push, the other platforms by the nightly run), once per
+      # platform and package set (the last step). Pull requests and manual runs of a branch add no entry; docs/development.md has the numbers.
       - name: Restore the NuGet packages
         id: nuget
         uses: actions/cache/restore@v6
@@ -290,7 +308,7 @@ jobs:
           echo "ENCSPECT_SYSROOT=/crossrootfs/$dir" >> "$GITHUB_ENV"
 
       - name: Save the sysroot layer
-        if: runner.os == 'Linux' && steps.sysroot-cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        if: runner.os == 'Linux' && steps.sysroot-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/sysroot-layer
@@ -322,7 +340,7 @@ jobs:
 
       # The x64 platforms ship a second CLI for processors with AVX2 (Haswell, 2013, and later; AMD Excavator and Zen): the same code compiled
       # for x86-64-v3, which the default build (x86-64-v2: Intel Core since Nehalem (2008), AMD since Bulldozer (2011) and Jaguar (2013); not Phenom II, Athlon II, Bobcat or Atom before Silvermont) cannot use. It gets the same checks. On a pull
-      # request only linux-x64 builds it, to keep the time down; main, the nightly run and the release build it on every x64 platform.
+      # request only linux-x64 builds it, to keep the time down, and main has only that platform; the nightly run and the release build it on every x64 platform.
       - name: Publish the NativeAOT CLI for x86-64-v3
         if: endsWith(matrix.rid, '-x64') && (matrix.rid == 'linux-x64' || github.event_name != 'pull_request')
         run: dotnet publish src/Encspect.Cli --configuration Release --runtime ${{ matrix.rid }} -p:PublishAot=true -p:IlcInstructionSet=x86-64-v3 --output publish/${{ matrix.rid }}-v3
@@ -436,7 +454,7 @@ jobs:
           grep -q 'ENCSPECT_GUI_BACKEND' "$RUNNER_TEMP/no-x11.err"
 
       - name: Save the NuGet packages
-        if: github.event_name != 'pull_request' && steps.nuget.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/main' && steps.nuget.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ~/.nuget/packages
@@ -846,7 +864,8 @@ jobs:
       - name: Record how the decoders trim by a LAME tag
         run: python3 -I scripts/fixtures/crosscheck_mpeg_gapless.py
 
-      # ISO/IEC 13818-4's reference output of the conformance streams the decoder covers, within 1 LSB of 16 bits (full accuracy for the 24-bit one).
+      # ISO/IEC 13818-4's reference output of the conformance streams the decoder covers, within 1 LSB of 16 bits (full accuracy for the 24-bit one),
+      # and the compliance bitstreams of ISO/IEC 11172-4 from the private repository (tests/conformance/mpeg1-audio.json; skipped without the token).
       - name: Compare the decoded PCM of the conformance streams
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
@@ -2098,7 +2117,9 @@ jobs:
         run: python3 scripts/fixtures/crosscheck_sample_kit_fixtures.py
 
   all-checks:
-    name: all checks passed
+    # The ruleset requires the check of this name, and a manual run on a pull request's branch reports to the same commit: a limited
+    # run must not publish it.
+    name: ${{ (inputs.platform && inputs.platform != 'all' || inputs.shard) && 'limited run passed' || 'all checks passed' }}
     if: always()
     needs:
       - changes
