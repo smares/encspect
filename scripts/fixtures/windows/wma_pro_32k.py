@@ -268,7 +268,7 @@ def read_upper(r, coded, state):
     for _ in out["tiles"][1:]:
         kinds.append((BEFORE, OWN, INTERPOLATED)[kind(r)])
         firsts.append(first_level(r) if kinds[-1] == OWN else 0)
-    values, signs = {}, ""
+    values, signs, unsent = {}, "", False
     for group in (OWN, BEFORE, INTERPOLATED):
         cells = [(t, b) for t, k in enumerate(kinds) if k == group for b in range(1 if group == OWN else 0, 6)]
         while cells:
@@ -277,11 +277,16 @@ def read_upper(r, coded, state):
             if run < len(cells):
                 values[cells[run]] = value
             else:
-                # the code that passes the group's end goes on in the list of all signs
-                signs += ("0" if group == INTERPOLATED else "1") * (run - len(cells)) + str(min(value, 1))
+                # what passes the group's end goes on in the list of all signs
+                past = run - len(cells)
+                if group == INTERPOLATED:
+                    signs += f"{value:0{past + 1}b}"[-past - 1:]
+                    unsent = value == 0
+                else:
+                    signs += "1" * past + str(min(value, 1))
             cells = cells[run + 1:]
     signed = [cell for cell, value in values.items() if value]
-    signs += r.text(max(0, len(signed) - len(signs)))
+    signs += r.text(max(0, len(signed) - len(signs) - unsent))
     for cell, sign in zip(signed, signs):
         if sign == "1":
             values[cell] = -values[cell]
