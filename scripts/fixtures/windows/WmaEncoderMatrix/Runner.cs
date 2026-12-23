@@ -207,7 +207,7 @@ public static class Runner
         bool vbr = props.LastOrDefault(p => p.Def.Name == "VBRENABLED").Value is true;
         var chosen = vbr
             ? fmtMatches.OrderBy(t => Math.Abs(t.Quality - DesiredQuality(props, job.Codec))).First()
-            : fmtMatches.OrderBy(t => Math.Abs((long)BinaryPrimitives.ReadUInt32LittleEndian(t.Wfx.AsSpan(8, 4)) - Plan.TargetBytesPerSecond(job.Codec, job.Format))).First();
+            : fmtMatches.OrderBy(t => Math.Abs((long)BinaryPrimitives.ReadUInt32LittleEndian(t.Wfx.AsSpan(8, 4)) - (job.TargetBytes ?? Plan.TargetBytesPerSecond(job.Codec, job.Format)))).First();
         rec["chosenIndex"] = types.IndexOf(chosen);
         rec["outputFormat"] = Format.Hex(chosen.Wfx, 80);
         Stage("selectOutputType", 0);

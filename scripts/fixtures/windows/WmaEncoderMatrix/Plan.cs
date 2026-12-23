@@ -13,6 +13,9 @@ public sealed record PropSet(string Name, object Value, bool Base = false);
 
 public sealed record Job(string Id, char Codec, Fmt Format, string Signal, List<PropSet> Props, string Route, bool Probe = false)
 {
+    // Bytes per second of the CBR type to take, where the job asks for one (the plan lowrate); the plan's own target otherwise.
+    public int? TargetBytes { get; init; }
+
     public string File => $"{CodecName}-{Format.Name}-{Signal}-{Id}.wma";
     public string CodecName => Codec switch { 'S' => "std", 'P' => "pro", _ => "lossless" };
     public int FormatTag => Codec switch { 'S' => 0x161, 'P' => 0x162, _ => 0x163 };
@@ -141,6 +144,30 @@ public static class Plan
                     foreach (uint c in new uint[] { 50, 75, 100 })
                     {
                         Add($"complexity{c}", fmt, sig, "config", ("CONSTRAINENCCOMPLEXITY", true), ("ENCCOMPLEXITY", c));
+                    }
+                }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "lowrate")
+        {
+            // Every low bitrate of the Professional encoder, whose files keep the upper part of the spectrum in the extended header (docs/design/wma-pro-decoding.md, "Round 7").
+            if (codec == 'P')
+            {
+                foreach (int channels in new[] { 2, 1 })
+                {
+                    foreach (int rate in new[] { 44100, 48000, 32000, 22050, 16000 })
+                    {
+                        foreach (int kbps in new[] { 16, 24, 32, 48, 64, 80, 96 })
+                        {
+                            foreach (string signal in new[] { "speech", "noise", "clicks" })
+                            {
+                                Add($"{kbps}k", new Fmt(channels, rate, 16), signal, "config");
+                                jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
+                            }
+                        }
                     }
                 }
             }
