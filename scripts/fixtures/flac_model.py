@@ -606,11 +606,11 @@ class Stream:
         if walk and walk["complete"] and not ({"extent", "unreadable"} & status):
             if walk["padding_set"]:
                 self.finding("flac.padding-bits-set")
-            for sub in walk["subframes"]:
-                if sub.get("tight"):
-                    self.finding("flac.partition-order-too-high")
-                if sub.get("min_residual"):
-                    self.finding("flac.residual-out-of-range")
+            # Both findings count frames, however many subframes of a frame have the fault.
+            if any(sub.get("tight") for sub in walk["subframes"]):
+                self.finding("flac.partition-order-too-high")
+            if any(sub.get("min_residual") for sub in walk["subframes"]):
+                self.finding("flac.residual-out-of-range")
         if "crc8" in frame["status"]:
             self.finding("flac.header-crc-mismatch")
         if "crc16" in frame["status"]:
