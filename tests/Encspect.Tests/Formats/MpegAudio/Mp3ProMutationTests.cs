@@ -325,7 +325,8 @@ public class Mp3ProMutationTests
 
         long unwrittenCount = unwritten.Count(u => u);
         Assert.Equal(lostCount * 1152L, measurements.LostSamples);
-        Assert.Equal((unwrittenCount - lostCount) * 1152L - mainDataUnavailable, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        long delayed = Enumerable.Range(1, frames - 1).Count(i => !unwritten[i] && unwritten[i - 1]) * (long)Mp3ProSpanTests.Delayed;
+        Assert.Equal((unwrittenCount - lostCount) * 1152L - mainDataUnavailable + delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
 
         var failed = new bool[frames];
         int failedRecords = 0;
@@ -346,7 +347,8 @@ public class Mp3ProMutationTests
             failed[i] &= isWritten[i];
         }
 
-        Assert.Equal(failed.Count(f => f) * 1152L, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        long Failed(int count) => Enumerable.Range(0, count).Sum(i => Mp3ProSpanTests.LeftOut(failed, unwritten, i));
+        Assert.Equal(Failed(frames), measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
         ChecksumTally tally = stream.Verification!.Checksums.Single(c => c.Name == "SBR CRC-7");
         Assert.True(tally.Failed >= failedRecords, $"{what}: the tally counts {tally.Failed} failed CRCs, the records {failedRecords}");
         int baselineFailed = (int)baseline.Streams.Single(s => s.Codec is not null).Verification!.Checksums.Single(c => c.Name == "SBR CRC-7").Failed;
@@ -367,7 +369,7 @@ public class Mp3ProMutationTests
 
             (Report cut, _) = Decode(data[..(int)frameNodes[n].Offset]);
             long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
-            Assert.True(count == failed.Take(n).Count(f => f) * 1152L, $"{what}: {count / 1152} frames are withheld as checksum failed before frame {n}, expected {failed.Take(n).Count(f => f)}");
+            Assert.True(count == Failed(n), $"{what}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
         }
 
         string[] added = report.Findings.Select(f => f.Code).Distinct().Except(baselineCodes).ToArray();
@@ -445,10 +447,10 @@ public class Mp3ProMutationTests
 
         Assert.DoesNotContain(written, w => w.Position == 0);
         Assert.DoesNotContain(written, w => w.Position == 1152);
-        Assert.Contains(written, w => w.Position == 5 * 1152);
+        Assert.Contains(written, w => w.Position == (5 * 1152) + Mp3ProSpanTests.Delayed);
         StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
         Assert.Equal(2 * 1152, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
-        Assert.Equal(3 * 1152, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal((3 * 1152) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
         Assert.True(measurements.WithheldByReason[WithholdReason.NoSbrHeader] > 0);
     }
 
@@ -464,7 +466,8 @@ public class Mp3ProMutationTests
 
         StreamMeasurements measurements = report.Streams.Single(s => s.Codec is not null).Measurements!;
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3pro-crc-mismatch");
-        Assert.Equal(1152, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        // The failed frame and the delayed output of it at the start of the next.
+        Assert.Equal(1152 + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.True(measurements.Gaps > 0);
     }
 

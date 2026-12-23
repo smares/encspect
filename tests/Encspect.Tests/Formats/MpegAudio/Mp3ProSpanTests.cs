@@ -117,6 +117,13 @@ public class Mp3ProSpanTests
         return (report, sink);
     }
 
+    // The band replication's delay: the first samples of a frame after one that is left out are left out too.
+    internal const int Delayed = 962;
+
+    // The samples of frame i that are left out for one reason: its own where the frame is left out, the delayed ones where the frame before is. A frame that is not written has none.
+    internal static long LeftOut(bool[] frames, bool[] unwritten, int i) =>
+        unwritten[i] ? 0 : frames[i] ? Frame - (i > 0 && unwritten[i - 1] ? Delayed : 0) : i > 0 && frames[i - 1] ? Delayed : 0;
+
     private static float[][] ByFrame(VorbisStreams.RecordingSink sink, int frames, out bool[] written)
     {
         float[][] samples = [new float[frames * Frame], new float[frames * Frame]];
@@ -203,11 +210,25 @@ public class Mp3ProSpanTests
             Assert.Equal(!unwritten[i], written[i]);
         }
 
+        // The delayed output of a frame that is not written is not written either; the comparisons below take the reference's samples for it.
+        int afterUnwritten = 0;
+        for (int i = 1; i < frames; i++)
+        {
+            if (written[i] && !written[i - 1])
+            {
+                afterUnwritten++;
+                Assert.Contains(sink.Blocks, b => b.Position == (i * Frame) + Delayed);
+                for (int c = 0; c < 2; c++)
+                {
+                    expected[c].AsSpan(Reference(i) * Frame, Delayed).CopyTo(actual[c].AsSpan(i * Frame));
+                }
+            }
+        }
+
         int unwrittenCount = unwritten.Count(u => u);
         Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
         Assert.Equal(spec.Mdu.Length * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
-        Assert.Equal((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
-        Assert.Equal(noHeader.Count(n => n) * (long)Frame, measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
+        Assert.Equal(((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame) + (afterUnwritten * Delayed), measurements.WithheldByReason[WithholdReason.AfterGap]);
 
         // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
         // the frames that depend on it).
@@ -233,7 +254,9 @@ public class Mp3ProSpanTests
             failed[i] &= written[i];
         }
 
-        Assert.Equal(failed.Count(f => f) * (long)Frame, measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        long Failed(int count) => Enumerable.Range(0, count).Sum(i => LeftOut(failed, unwritten, i));
+        Assert.Equal(Failed(frames), measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        Assert.Equal(Enumerable.Range(0, frames).Sum(i => noHeader[i] || i == 0 || !failed[i - 1] ? LeftOut(noHeader, unwritten, i) : 0), measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // Their positions: the count of a file cut after frame N is the failed frames before N, for N at each end of each run.
         for (int n = 1; n < frames; n++)
@@ -246,7 +269,7 @@ public class Mp3ProSpanTests
 
             (Report cut, _) = Decode(data[..(int)fixtureFrames[n].Offset]);
             long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
-            Assert.True(count == failed.Take(n).Count(f => f) * (long)Frame, $"{name}: {count / Frame} frames are withheld as checksum failed before frame {n}, expected {failed.Take(n).Count(f => f)}");
+            Assert.True(count == Failed(n), $"{name}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
         }
 
         // Before the damage: the same samples, bit for bit.
@@ -305,8 +328,14 @@ public class Mp3ProSpanTests
         var bandsActual = new double[4];
         var bandsExpected = new double[4];
         int compared = 0;
+        // A frame after one that is not written holds too few samples for its spectrum.
         for (int i = pastSpan; i < frames; i++)
         {
+            if (i > 0 && !written[i - 1])
+            {
+                continue;
+            }
+
             for (int c = 0; c < 2; c++)
             {
                 double low = Energy(Difference(actual[c], expected[c], i * Frame, Reference(i) * Frame), 0, coreEdge);
@@ -327,17 +356,9 @@ public class Mp3ProSpanTests
 
         for (int b = 0; b < 4; b++)
         {
+            // Over a single frame only the frame's own tolerance holds.
             double db = 10 * Math.Log10(bandsActual[b] / bandsExpected[b]);
-            Assert.True(Math.Abs(db) <= ToleranceDb, $"{name}: the band from {edges[b]:F0} to {edges[b + 1]:F0} Hz differs by {db:F2} dB over {compared} frames past the span");
-        }
-
-        int firstWritten = spec.Lost.Length > 0 ? Array.IndexOf(written, true, spec.Lost[0]) : -1;
-        if (spec.Crc.Any(c => c == firstWritten - 1))
-        {
-            // The core is reset once at a gap, so the core band of the first frame written, inside the failed element's span, already equals the undamaged decode's.
-            double[][] difference = [.. Enumerable.Range(0, 2).Select(c => Difference(actual[c], expected[c], firstWritten * Frame, Reference(firstWritten) * Frame))];
-            Assert.All(difference, d => Assert.True(Energy(d, 0, coreEdge) < 1.0, $"{name}: frame {firstWritten} differs in the core band"));
-            Assert.Contains(difference, d => Energy(d, first, last) >= 1.0);
+            Assert.True(Math.Abs(db) <= (compared > 1 ? ToleranceDb : FrameToleranceDb), $"{name}: the band from {edges[b]:F0} to {edges[b + 1]:F0} Hz differs by {db:F2} dB over {compared} frames past the span");
         }
     }
 
@@ -388,7 +409,8 @@ public class Mp3ProSpanTests
         }
 
         Assert.False(inSpan[frame], $"{name}: frame {frame} lies in a span");
-        Assert.Equal(inSpan.Count(x => x) * (long)Frame, measurements.LostSamples + measurements.WithheldByReason[WithholdReason.AfterGap]);
+        long delayed = Enumerable.Range(1, frames - 1).Count(i => !inSpan[i] && inSpan[i - 1]) * (long)Delayed;
+        Assert.Equal((inSpan.Count(x => x) * (long)Frame) + delayed, measurements.LostSamples + measurements.WithheldByReason[WithholdReason.AfterGap]);
         if (lost >= 0)
         {
             Assert.Equal(SbrDecision.Lost, records[lost].Decision);

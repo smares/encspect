@@ -20,9 +20,6 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
     // sequences also hold a few from 8 to 16, among the known differences of docs/plan.md.
     private const double Bound = 8;
 
-    // The first samples of the first measured frame after frames that are not still hold what the last of those processed: the output's delay is part of it.
-    private const int CarriedOver = 704;
-
     private enum Fault { Lost, ElementChecksum, CoreChecksum, LevelOutOfRange }
 
     private sealed record Source(byte[][] Frames, int[][] Element, bool IsMono);
@@ -148,7 +145,6 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
     private static readonly Dictionary<(bool, int, bool), byte[]?> OutOfRange = [];
     private static readonly int[] Histogram = new int[23];
-    private static double CarriedSeen;
 
     private static string Headers(Source source) => string.Join(" ", source.Frames.Select((f, i) => source.Element[i].Length == 0 ? "none" : Header(f, source.Element[i], source.IsMono)).GroupBy(h => h).Select(g => $"{g.Count()}x[{g.Key}]"));
 
@@ -333,7 +329,8 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
             }));
     }
 
-    private sealed record Decoded(Dictionary<long, float[][]> Blocks, HashSet<long> Unmeasured, long SyncLost);
+    // Per channel the samples at the stream's positions, NaN where nothing was written, and which positions the measurements leave out.
+    private sealed record Decoded(float[][] Samples, bool[] Unmeasured, long SyncLost);
 
     private static Decoded Decode(byte[][] frames)
     {
@@ -342,8 +339,23 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d is Encspect.Formats.MpegAudio.Decoding.Mp3ProDecoder ? new RecordingDecoder(new Encspect.Formats.MpegAudio.Decoding.Mp3ProDecoder { ForComparison = true }, withheld) : d)];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
         Report report = analyzer.Analyze("sequence.mp3", new MemoryStream([.. frames.SelectMany(f => f)]), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
-        return new Decoded(sink.Blocks.ToDictionary(b => b.Position, b => b.Channels),
-            [.. withheld.SelectMany(w => Enumerable.Range(0, (int)(w.Samples / Frame)).Select(i => w.Position + (i * Frame)))],
+        int length = frames.Length * Frame;
+        float[][] samples = [.. Enumerable.Range(0, sink.Blocks[0].Channels.Length).Select(_ => Enumerable.Repeat(float.NaN, length).ToArray())];
+        foreach ((long position, float[][] channels) in sink.Blocks)
+        {
+            for (int c = 0; c < channels.Length; c++)
+            {
+                channels[c].CopyTo(samples[c], position);
+            }
+        }
+
+        bool[] unmeasured = new bool[length];
+        foreach ((long position, long count) in withheld)
+        {
+            unmeasured.AsSpan((int)position, (int)Math.Min(count, length - position)).Fill(true);
+        }
+
+        return new Decoded(samples, unmeasured,
             report.Findings.Where(f => f.Code == "mpeg-audio.sync-lost").Sum(f => long.Parse(Regex.Match(f.Message, "for ([0-9]+) bytes").Groups[1].Value, CultureInfo.InvariantCulture)));
     }
 
@@ -352,7 +364,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         public bool Skipped { get; init; }
     }
 
-    private static Outcome Run(Sequence sequence, double carriedBound)
+    private static Outcome Run(Sequence sequence)
     {
         Decoded expected = Decode(sequence.Intact);
         Decoded actual = Decode(sequence.Damaged);
@@ -366,8 +378,6 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         int unwritten = 0, unmeasured = 0, within = 0;
         string? miss = null;
         int shift = 0;
-        // Whether the frame before was not measured: what the last frame processed, and this one still writes first, is then no part of any claim.
-        bool afterLeftOut = false;
         var map = new StringBuilder();
         for (int i = 0; i < sequence.Intact.Length; i++)
         {
@@ -378,38 +388,47 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
                 continue;
             }
 
-            long position = (long)(i - shift) * Frame;
-            if (!actual.Blocks.TryGetValue(position, out float[][]? got) || !expected.Blocks.TryGetValue((long)i * Frame, out float[][]? want))
+            int position = (i - shift) * Frame;
+            int written = 0, measured = 0;
+            // The largest difference of the samples that are measured, and of all that are written.
+            double difference = 0, all = 0;
+            for (int n = 0; n < Frame; n++)
+            {
+                for (int c = 0; c < expected.Samples.Length; c++)
+                {
+                    float got = position + n < actual.Samples[c].Length ? actual.Samples[c][position + n] : float.NaN;
+                    float want = expected.Samples[c][(i * Frame) + n];
+                    if (float.IsNaN(got) || float.IsNaN(want))
+                    {
+                        continue;
+                    }
+
+                    double apart = Math.Abs(want - got) * 32768.0;
+                    written++;
+                    all = Math.Max(all, apart);
+                    if (!actual.Unmeasured[position + n])
+                    {
+                        measured++;
+                        difference = Math.Max(difference, apart);
+                    }
+                }
+            }
+
+            if (written == 0)
             {
                 unwritten++;
-                afterLeftOut = true;
                 map.Append('-');
                 continue;
             }
 
-            double difference = 0;
-            for (int c = 0; c < want.Length; c++)
-            {
-                for (int n = 0; n < Math.Min(want[c].Length, got[c].Length); n++)
-                {
-                    double apart = Math.Abs(want[c][n] - got[c][n]) * 32768.0;
-                    bool inCarry = afterLeftOut && n < CarriedOver && !actual.Unmeasured.Contains(position);
-                    CarriedSeen = inCarry ? Math.Max(CarriedSeen, apart) : CarriedSeen;
-                    bool carried = inCarry && apart <= carriedBound;
-                    difference = Math.Max(difference, carried ? 0 : apart);
-                }
-            }
-
-            if (actual.Unmeasured.Contains(position))
+            if (measured == 0)
             {
                 unmeasured++;
-                afterLeftOut = true;
-                within += difference <= Bound ? 1 : 0;
-                map.Append(difference <= Bound ? 'x' : 'X');
+                within += all <= Bound ? 1 : 0;
+                map.Append(all <= Bound ? 'x' : 'X');
                 continue;
             }
 
-            afterLeftOut = false;
             Histogram[(int)Math.Clamp(Math.Ceiling(Math.Log2(Math.Max(difference, 1.0 / 128))) + 7, 0, 22)]++;
             map.Append(difference <= Bound ? "." : $"!{difference:F0};");
             if (difference <= Bound)
@@ -437,48 +456,40 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
     [InlineData("SSSSSSSSSSSSSSSSSSSS[Lost]SS[ElementChecksum]MMMMMMMM")]
     public void Sequences_found_by_hand_withhold_what_depends_on_the_damage(string spec)
     {
-        Sequence sequence = Build(spec);
-        // Here the carried samples are bounded too: what the fixed decoder leaves there is under 80 steps, and each of these sequences left more than 100 before.
-        Outcome outcome = Run(sequence, carriedBound: 100);
+        Outcome outcome = Run(Build(spec));
 
         Assert.False(outcome.Skipped);
         Assert.Null(outcome.Miss);
     }
 
+    // Seed 4503 has a level out of range after a failed core CRC-16. The delayed output of the last frame left out reaches more than three times full scale in the frame after it, which
+    // used to be written and measured.
+    [Fact]
+    public void TheDelayedOutputOfALeftOutFrameIsNotMeasured()
+    {
+        Sequence sequence = Build(4503);
+
+        Assert.Contains("[LevelOutOfRange]", sequence.Name, StringComparison.Ordinal);
+        Assert.Null(Run(sequence).Miss);
+        Assert.True(SamplePeakTenths(sequence.Damaged) <= SamplePeakTenths(sequence.Intact));
+    }
+
+    private static int SamplePeakTenths(byte[][] frames)
+    {
+        Report report = Analyzer.CreateDefault().Analyze("sequence.mp3", new MemoryStream([.. frames.SelectMany(f => f)]), new AnalysisOptions { Decoding = new DecodeOptions { Measure = DecodeGoldenCounts.Measure } });
+        return report.Streams.Single(s => s.Measurements?.Levels is not null).Measurements!.Levels!.Stream.SamplePeakTenths;
+    }
+
     [Fact]
     public void Every_written_and_measured_sample_of_a_damaged_sequence_is_the_undamaged_one()
     {
-        if (int.TryParse(Environment.GetEnvironmentVariable("MP3PRO_FAULT_SEED"), out int one))
-        {
-            Sequence sequence = Build(one);
-            var lines = new List<string> { sequence.Name, Run(sequence, double.PositiveInfinity).Miss ?? "no miss" };
-            foreach (byte[][] stream in new[] { sequence.Intact, sequence.Damaged })
-            {
-                var sink = new VorbisStreams.RecordingSink();
-                Report decoded = Analyzer.CreateDefault().Analyze("sequence.mp3", new MemoryStream([.. stream.SelectMany(f => f)]), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
-                lines.Add(string.Join("\n", decoded.Findings.Select(f => f.Code + " " + f.Message)));
-                lines.Add("blocks " + string.Join(" ", sink.Blocks.Select(b => $"{b.Position / Frame}{(b.Channels[0].Length == Frame ? "" : "/" + b.Channels[0].Length)}")));
-                if (!decoded.Root.Children.Any(n => n.Name == "MPEG Audio" && n.Children.Any(c => c.Name == "SBR Elements")))
-                {
-                    lines.Add("no SBR Elements " + string.Join(",", decoded.Root.Children.Select(n => n.Name + ":" + string.Join("/", n.Children.Select(c => c.Name).Distinct()))) + " " + string.Join(";", decoded.Streams.Select(x => x.Codec + " " + x.SampleRate + " " + x.Channels)));
-                    continue;
-                }
-
-                SbrRecord[] records = Mp3ProSpanTests.Records([.. stream.SelectMany(f => f)], stream.Length);
-                lines.Add(string.Join(" ", records.Select((r, i) => $"{i}:{r.Decision}/{r.Reason}{((r.Flags & SbrFlags.CrcFailed) != 0 ? "/crc" : "")}{((r.Flags & SbrFlags.HasHeader) != 0 ? "/H" : "")}{(r.HasElement ? "" : "-")}")));
-            }
-
-            File.WriteAllLines(Environment.GetEnvironmentVariable("MP3PRO_FAULT_REPORT")!, lines);
-            return;
-        }
-
         int count = int.TryParse(Environment.GetEnvironmentVariable("MP3PRO_FAULT_SEQUENCES"), out int n) ? n : Committed;
         var outcomes = new Outcome[count];
         Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = 2 }, seed =>
         {
             try
             {
-                outcomes[seed] = Run(Build(seed), double.PositiveInfinity);
+                outcomes[seed] = Run(Build(seed));
             }
             catch (Exception e)
             {
@@ -491,7 +502,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
         output.WriteLine(summary);
         if (Environment.GetEnvironmentVariable("MP3PRO_FAULT_REPORT") is { } report)
         {
-            File.WriteAllLines(report, [summary, Headers(Stereo.Value), Headers(Mono.Value), "differences by power of two from 1/128: " + string.Join(" ", Histogram) + $" carried {CarriedSeen}", .. outcomes.Where(o => o.Miss is not null).Select(o => o.Miss!)]);
+            File.WriteAllLines(report, [summary, Headers(Stereo.Value), Headers(Mono.Value), "differences by power of two from 1/128: " + string.Join(" ", Histogram), .. outcomes.Where(o => o.Miss is not null).Select(o => o.Miss!)]);
         }
 
         Assert.True(outcomes.All(o => o.Miss is null), summary + "\n" + string.Join("\n", outcomes.Where(o => o.Miss is not null).Take(10).Select(o => o.Miss)));

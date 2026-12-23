@@ -19,6 +19,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // The frames after a frame whose core CRC-16 fails that depend on it: 2 x (576 + 1,056) + 962 = 4,226 output samples from its first, which end 770 samples into the third frame after it.
     private const int CoreDependentFrames = 3;
 
+    // The band replication's delay at the output rate: so many samples at the start of a frame are the delayed output of the frame before.
+    private const int DelaySamples = 962;
+
     private readonly DecodeContext _context;
     private readonly FrameDecoder _core;
     private readonly MpegHeader _stream;
@@ -36,6 +39,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private Mp3ProScan? _replay;
     private int _replayed;
     private IPcmSink? _sink;
+    // Why the frame before was left out, if it was: its delayed output is left out of this one the same way.
+    private WithholdReason? _leftOut;
     private bool _isFresh = true;
     // The span a gap or a lost frame opens (its frames are not written) and the span a failed checksum opens (its frames are written and left out of the measurements); they end
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
@@ -145,6 +150,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             // Also for a stream's first frame, which restarts nothing: the second channel's core has no state either.
             _lostSecond = CoreDependentFrames;
             _context.Withhold(frame.FirstSample, samples, WithholdReason.MainDataUnavailable);
+            _leftOut = WithholdReason.AfterGap;
             BeginSpan();
             return 0;
         }
@@ -165,6 +171,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             Restart();
             BeginSpan();
+            _leftOut = WithholdReason.AfterGap;
             return 0;
         }
 
@@ -248,6 +255,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isRangeLost)
         {
             _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            _leftOut = WithholdReason.AfterGap;
             return 0;
         }
 
@@ -343,29 +351,44 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         ToPlanar(samples);
 
+        WithholdReason? before = _leftOut;
+        bool isChecksum = isCrcSpan || isCoreSpan || failsCrc;
+        bool isUnheaded = isBeforeHeader || isHeadSpan;
+        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? WithholdReason.NoSbrHeader : null;
         if (isGapSpan)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
             return 0;
         }
 
-        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
-        if (isCrcSpan || isCoreSpan || failsCrc)
+        // Delayed output of a frame that was not written is not written either.
+        int skipped = before == WithholdReason.AfterGap ? DelaySamples : 0;
+        if (skipped > 0)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, samples);
+            _context.Withhold(frame.FirstSample, skipped, WithholdReason.AfterGap);
+            for (int c = 0; c < _channels; c++)
+            {
+                _planar.AsSpan((c * 1152) + skipped, samples - skipped).CopyTo(_planar.AsSpan(c * 1152));
+            }
         }
 
-        if (isBeforeHeader || isHeadSpan)
+        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
+        if (isChecksum || before == WithholdReason.ChecksumFailed)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples);
+        }
+
+        if (isUnheaded || before == WithholdReason.NoSbrHeader)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
         {
             ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : _stream.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo,
         });
-        _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 1152, _planar));
-        return samples;
+        _sink.Write(new PcmBlock(frame.FirstSample + skipped, samples - skipped, _channels, 1152, _planar));
+        return samples - skipped;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]

@@ -48,11 +48,11 @@ public class Mp3ProChannelSpanTests
         return (report.Streams.Single(s => s.Codec is not null).Measurements!, samples, written);
     }
 
-    private static void Same(float[][] expected, int expectedFrame, float[][] actual, int actualFrame)
+    private static void Same(float[][] expected, int expectedFrame, float[][] actual, int actualFrame, int from = 0)
     {
         for (int c = 0; c < 2; c++)
         {
-            for (int n = 0; n < Frame; n++)
+            for (int n = from; n < Frame; n++)
             {
                 float difference = Math.Abs(expected[c][(expectedFrame * Frame) + n] - actual[c][(actualFrame * Frame) + n]);
                 Assert.True(difference < 1e-6, $"channel {c} of frame {actualFrame} differs by {difference} at sample {n}");
@@ -73,13 +73,13 @@ public class Mp3ProChannelSpanTests
         {
             if (written[i])
             {
-                Same(expected, i < damaged ? i : i + 1, actual, i);
+                Same(expected, i < damaged ? i : i + 1, actual, i, i > 0 && !written[i - 1] ? Mp3ProSpanTests.Delayed : 0);
             }
         }
 
         // Not written: the three mono frames after the gap, and the first three stereo frames after them.
         Assert.Equal(Enumerable.Range(damaged, Mono + 3), Enumerable.Range(0, frames.Length - 1).Where(i => !written[i]));
-        Assert.Equal((Mono + 3) * Frame, measurements.WithheldByReason[WithholdReason.AfterGap]);
+        Assert.Equal(((Mono + 3) * Frame) + Mp3ProSpanTests.Delayed, measurements.WithheldByReason[WithholdReason.AfterGap]);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class Mp3ProChannelSpanTests
         for (int n = damaged; n <= frames.Length; n++)
         {
             long count = n == frames.Length ? measurements.WithheldByReason[WithholdReason.ChecksumFailed] : Decode(frames.Take(n)).Measurements.WithheldByReason[WithholdReason.ChecksumFailed];
-            withheld[n - 1] = count > before;
+            withheld[n - 1] = count - before is not (0 or Mp3ProSpanTests.Delayed);
             before = count;
         }
 
@@ -206,7 +206,7 @@ public class Mp3ProChannelSpanTests
         throw new InvalidOperationException("No bit of the element puts a level out of range");
     }
 
-    // The frames (by their place in the output) that hold samples left out of the measurements for the reason, from the counts of the file cut after each frame.
+    // The frames (by their place in the output) left out of the measurements for the reason, not only for the delayed output of the frame before, from the counts of the file cut after each frame.
     private static int[] LeftOut(byte[][] frames, WithholdReason reason, int from)
     {
         var result = new List<int>();
@@ -214,7 +214,7 @@ public class Mp3ProChannelSpanTests
         for (int n = from + 1; n <= frames.Length; n++)
         {
             long count = Decode(frames.Take(n)).Measurements.WithheldByReason[reason];
-            if (count > before)
+            if (count - before is not (0 or Mp3ProSpanTests.Delayed))
             {
                 result.Add(n - 1);
             }
@@ -291,10 +291,10 @@ public class Mp3ProChannelSpanTests
         byte[][] frames = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 10)];
 
         // The five frames without a header, the header's mono frame and the one after it, and two stereo frames.
-        Assert.Equal((5 + 2 + 2) * 1152, Decode(frames).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
+        Assert.Equal(((5 + 2 + 2) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(frames).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // A mono frame after the first of those two stereo frames takes its output through the band replication's delay.
         byte[][] tail = [.. headerless, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 1), .. FramesOf(MonoFile, Mono)];
-        Assert.Equal((5 + 2 + 1 + 1) * 1152, Decode(tail).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
+        Assert.Equal(((5 + 2 + 1 + 1) * 1152) + (2 * Mp3ProSpanTests.Delayed), Decode(tail).Measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
     }
 }

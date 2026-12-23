@@ -301,16 +301,18 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
   - **Frames after them, of the core's state:** a two-channel frame withheld for the second channel's core state is itself wrong to its last sample, and what follows depends on it: the first such frame also withholds the next two frames, the second the next one, the third none, whatever their channels.
   - **Mono frames after them, of the coded references:** a mono frame right after a two-channel frame withheld for the second channel's after-gap span, element CRC or settling is withheld for the same reason, since the 962-sample delay carries that frame's output into it; not after the last frame of a span, and flush frames never.
 - **A frame without a usable header inside a span** (a failed header CRC in the frames a gap withholds): the next header restarts band replication, and the mono frames after it are left out of the measurements as "no SBR header" through the frame after the first one coded across frequency. Two-channel frames are not: they decode as in the undamaged file.
+- **The delayed output** of a frame that is left out, the band replication's 962 samples at the start of the frame after it, is left out the same way: not written after a frame that is not written (`AfterGap`), left out of the measurements after one the measurements leave out ("checksum failed" or "no SBR header"). The frame's other samples are written and measured as the rules above say. The output rate is twice the core's at every sampling frequency, so the figure is the same for all of them.
 - **After a parser gap** the core stage resets itself before it decodes the next frame, and the band replication restarts with it, once: the core keeps the state that frame gives it.
-- **Not withheld:** flush frames (off frames at the end of every encode, neither lost nor withheld), re-bordered frames, frames decoded as read after a continuity mismatch, and gated streams.
+- **Not withheld** (but for the delayed output of a left-out frame before them): flush frames (off frames at the end of every encode, neither lost nor withheld), re-bordered frames, frames decoded as read after a continuity mismatch, and gated streams.
 
 Step 3 checks the spans on derived files: past each span, the output equals the undamaged file's decode, but for the noise floor's phase after a gap; for a stream cut mid-way, it equals the uncut file's decode at the same positions, but for that phase.
 
 `Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with the noise floor, the chirp factors' smoothing and the last frame's prediction left out of both decodes, is within 8 LSB of the undamaged decode. What still differs past a span, and why the test's bound does not cover it, is listed with the plan's residuals:
 
-- The first 704 samples of the first measured frame after a span, which hold the delayed output of the last frame left out: more than 100 LSB in 122 of 2,000 sequences (at most 591), and in 3 of 20,000, after a level out of range, up to several times full scale.
-- After a level out of range in LAME-X's VBR files: 50 to 110 LSB for one or two frames.
+- After a level out of range in LAME-X's VBR files: 50 to 85 LSB for one or two frames.
 - With two faults, mostly one of them a failed core CRC-16: 8 to 17 LSB for one frame.
+
+In 20,000 sequences 31 have such a frame, each of them on `main`'s decoder too.
 
 ### The three groups of damaged input
 
