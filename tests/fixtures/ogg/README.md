@@ -209,7 +209,7 @@ Back to the [index of the folders](../README.md).
   - No description yet.
   - Alongside: [manifest](external-opusenc-hard-cbr.expected.json), [report](external-opusenc-hard-cbr.report.json), [decode golden](external-opusenc-hard-cbr.decode.json), [measurements](external-opusenc-hard-cbr.measure.json).
 - [`external-opusenc-hard-cbr-celt-to-silk.opus`](external-opusenc-hard-cbr-celt-to-silk.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
-  - opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, on 4.0 s of the same speech and pink noise: CELT-only and then SILK-only without a redundant frame.
+  - opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, on 4 s of the same speech and pink noise: CELT-only and then SILK-only without a redundant frame.
   - Alongside: [manifest](external-opusenc-hard-cbr-celt-to-silk.expected.json).
 - [`external-opusenc-music-5ms.opus`](external-opusenc-music-5ms.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
