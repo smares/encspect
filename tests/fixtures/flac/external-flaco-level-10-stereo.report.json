@@ -1,0 +1,1731 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-flaco-level-10-stereo.flac",
+    "root": {
+      "name": "File",
+      "value": "FLAC",
+      "offset": 0,
+      "length": 53761,
+      "children": [
+        {
+          "name": "FLAC",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 53761,
+          "children": [
+            {
+              "name": "Stream Marker",
+              "value": "fLaC",
+              "offset": 0,
+              "length": 4
+            },
+            {
+              "name": "Metadata Block",
+              "value": "STREAMINFO",
+              "offset": 4,
+              "length": 38,
+              "children": [
+                {
+                  "name": "Block Header",
+                  "offset": 4,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "IsLastBlock",
+                      "value": false,
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Type",
+                      "value": "STREAMINFO (0)",
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Block Length",
+                      "value": 34,
+                      "unit": "bytes",
+                      "offset": 5,
+                      "length": 3
+                    }
+                  ]
+                },
+                {
+                  "name": "Minimum Block Size",
+                  "value": 512,
+                  "unit": "samples",
+                  "offset": 8,
+                  "length": 2
+                },
+                {
+                  "name": "Maximum Block Size",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 10,
+                  "length": 2
+                },
+                {
+                  "name": "Minimum Frame Size",
+                  "value": 413,
+                  "unit": "bytes",
+                  "offset": 12,
+                  "length": 3
+                },
+                {
+                  "name": "Maximum Frame Size",
+                  "value": 4178,
+                  "unit": "bytes",
+                  "offset": 15,
+                  "length": 3
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 18,
+                  "length": 3,
+                  "bitOffset": 0,
+                  "bitLength": 20
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 20,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 3
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 20,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 5
+                },
+                {
+                  "name": "Total Samples",
+                  "value": 49152,
+                  "unit": "samples",
+                  "offset": 21,
+                  "length": 5,
+                  "bitOffset": 4,
+                  "bitLength": 36
+                },
+                {
+                  "name": "MD5 Signature",
+                  "value": "9d3c6f25323ec2afdc9ac6fff0ce362d",
+                  "offset": 26,
+                  "length": 16
+                }
+              ]
+            },
+            {
+              "name": "Metadata Block",
+              "value": "VORBIS_COMMENT",
+              "offset": 42,
+              "length": 23,
+              "children": [
+                {
+                  "name": "Block Header",
+                  "offset": 42,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "IsLastBlock",
+                      "value": false,
+                      "offset": 42,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Type",
+                      "value": "VORBIS_COMMENT (4)",
+                      "offset": 42,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Block Length",
+                      "value": 19,
+                      "unit": "bytes",
+                      "offset": 43,
+                      "length": 3
+                    }
+                  ]
+                },
+                {
+                  "name": "Vorbis Comment",
+                  "kind": "Tag",
+                  "value": 0,
+                  "unit": "comments",
+                  "offset": 46,
+                  "length": 19,
+                  "children": [
+                    {
+                      "name": "Vendor Length",
+                      "value": 11,
+                      "unit": "bytes",
+                      "offset": 46,
+                      "length": 4
+                    },
+                    {
+                      "name": "Vendor",
+                      "value": "flaco 0.1.1",
+                      "offset": 50,
+                      "length": 11
+                    },
+                    {
+                      "name": "Comment Count",
+                      "value": 0,
+                      "offset": 61,
+                      "length": 4
+                    },
+                    {
+                      "name": "Detection",
+                      "value": "High",
+                      "offset": 46,
+                      "length": 19,
+                      "children": [
+                        {
+                          "name": "Evidence",
+                          "value": "The vendor string and 0 comments fit the data",
+                          "offset": 46,
+                          "length": 19
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Metadata Block",
+              "value": "SEEKTABLE",
+              "offset": 65,
+              "length": 22,
+              "children": [
+                {
+                  "name": "Block Header",
+                  "offset": 65,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "IsLastBlock",
+                      "value": false,
+                      "offset": 65,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Type",
+                      "value": "SEEKTABLE (3)",
+                      "offset": 65,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Block Length",
+                      "value": 18,
+                      "unit": "bytes",
+                      "offset": 66,
+                      "length": 3
+                    }
+                  ]
+                },
+                {
+                  "name": "Seek Points",
+                  "value": 1,
+                  "unit": "seek points",
+                  "offset": 69,
+                  "length": 18
+                },
+                {
+                  "name": "Seek Point",
+                  "value": 0,
+                  "unit": "samples",
+                  "offset": 69,
+                  "length": 18,
+                  "children": [
+                    {
+                      "name": "Sample Number",
+                      "value": 0,
+                      "unit": "samples",
+                      "offset": 69,
+                      "length": 8
+                    },
+                    {
+                      "name": "Stream Offset",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 77,
+                      "length": 8
+                    },
+                    {
+                      "name": "Frame Samples",
+                      "value": 1024,
+                      "unit": "samples",
+                      "offset": 85,
+                      "length": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Metadata Block",
+              "value": "PADDING",
+              "offset": 87,
+              "length": 8196,
+              "children": [
+                {
+                  "name": "Block Header",
+                  "offset": 87,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "IsLastBlock",
+                      "value": true,
+                      "offset": 87,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Block Type",
+                      "value": "PADDING (1)",
+                      "offset": 87,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 7
+                    },
+                    {
+                      "name": "Block Length",
+                      "value": 8192,
+                      "unit": "bytes",
+                      "offset": 88,
+                      "length": 3
+                    }
+                  ]
+                },
+                {
+                  "name": "Padding",
+                  "value": 8192,
+                  "unit": "bytes",
+                  "offset": 91,
+                  "length": 8192
+                }
+              ]
+            },
+            {
+              "name": "Encoder",
+              "value": "flaco 0.1.1",
+              "offset": 50,
+              "length": 11,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "High",
+                  "offset": 50,
+                  "length": 11
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Vorbis comment vendor string \"flaco 0.1.1\", the form flaco writes",
+                  "offset": 50,
+                  "length": 11
+                }
+              ]
+            },
+            {
+              "name": "Compression Level",
+              "value": "flaco 10",
+              "offset": 0,
+              "length": 53761,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Medium",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The frame headers state variable block sizes, up to 4,096 samples, which of flaco's levels only 9 and 10 write.",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The highest linear predictor order is 17; 68 of 68 subframes are linear predictors.",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "The highest partition order is 6.",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "8 of 34 frames code the channels as left/side, side/right or mid/side, which level 0 never does.",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Level 10 sets a highest linear predictor order of 32, a highest partition order of 8 and frames of variable block sizes.",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Every level the frames fit sets the same figures: the frames exceed the limits of all the others, or, with two channels, their stereo coding rules the others out.",
+                  "offset": 0,
+                  "length": 53761
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 53761,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 34,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Samples",
+                  "value": 49152,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Duration",
+                  "value": 1.1145578231292517,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Container Duration",
+                  "value": 1.1145578231292517,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Container Samples",
+                  "value": 49152,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "stereo (front left, front right)",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 16,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Blocking Strategy",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Smallest Block Size",
+                  "value": 512,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Largest Block Size",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 34,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 53761,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "26 frames (76.5%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Left/side stereo",
+                      "value": "2 frames (5.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Side/right stereo",
+                      "value": "3 frames (8.8%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Mid/side stereo",
+                      "value": "3 frames (8.8%)",
+                      "offset": 0,
+                      "length": 53761
+                    }
+                  ]
+                },
+                {
+                  "name": "Subframe Types",
+                  "value": 68,
+                  "unit": "subframes",
+                  "offset": 0,
+                  "length": 53761,
+                  "children": [
+                    {
+                      "name": "Constant",
+                      "value": "0 subframes (0.0%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Verbatim",
+                      "value": "0 subframes (0.0%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Fixed Predictor",
+                      "value": "0 subframes (0.0%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Linear Predictor",
+                      "value": "68 subframes (100.0%)",
+                      "offset": 0,
+                      "length": 53761
+                    }
+                  ]
+                },
+                {
+                  "name": "Average Predictor Order",
+                  "value": 6.705882352941177,
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Highest Predictor Order",
+                  "value": 17,
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Coefficient Precision",
+                  "value": "10 to 14 bits",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Subframes With Wasted Bits",
+                  "value": "0 subframes (0.0%)",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Partition Orders",
+                  "value": 68,
+                  "unit": "residuals",
+                  "offset": 0,
+                  "length": 53761,
+                  "children": [
+                    {
+                      "name": "Order 0",
+                      "value": "30 subframes (44.1%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 1",
+                      "value": "4 subframes (5.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 2",
+                      "value": "6 subframes (8.8%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 3",
+                      "value": "9 subframes (13.2%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 4",
+                      "value": "6 subframes (8.8%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 5",
+                      "value": "9 subframes (13.2%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Order 6",
+                      "value": "4 subframes (5.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    }
+                  ]
+                },
+                {
+                  "name": "Rice With 5-Bit Parameters",
+                  "value": "0 subframes (0.0%)",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Escaped Partitions",
+                  "value": 0,
+                  "unit": "partitions",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Compression Level",
+                  "value": "flaco 10",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Verified Header Checksums",
+                  "value": 34,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Verified Frame Checksums",
+                  "value": 34,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "MD5 Signature",
+                  "value": "9d3c6f25323ec2afdc9ac6fff0ce362d",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 326.42900390625,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 413,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 4178,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 239.966015625,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 458.915625,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 53761
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 53761,
+                  "children": [
+                    {
+                      "name": "224 to 255 kbps",
+                      "value": "1 frame (2.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "256 to 287 kbps",
+                      "value": "8 frames (23.5%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "288 to 319 kbps",
+                      "value": "11 frames (32.4%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "320 to 351 kbps",
+                      "value": "1 frame (2.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "352 to 383 kbps",
+                      "value": "3 frames (8.8%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "384 to 415 kbps",
+                      "value": "2 frames (5.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "416 to 447 kbps",
+                      "value": "7 frames (20.6%)",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "448 to 479 kbps",
+                      "value": "1 frame (2.9%)",
+                      "offset": 0,
+                      "length": 53761
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 53761,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 17,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 23.1,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 53761
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 32.5,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 53761
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "FLAC",
+        "codingClass": "lossless",
+        "sampleRate": 44100,
+        "channels": 2,
+        "channelMode": "Stereo, joint in some frames",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "bitsPerSample": 16,
+        "samples": 49152,
+        "duration": 1.1145578231292517,
+        "averageBitrate": 326.42900390625,
+        "isVbr": true,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame header CRC-8",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 34,
+              "checked": 34,
+              "failed": 0
+            },
+            {
+              "name": "frame CRC-16",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 34,
+              "checked": 34,
+              "failed": 0
+            },
+            {
+              "name": "STREAMINFO MD5",
+              "covers": "decodedAudio",
+              "coversAllAudio": true,
+              "stored": 1,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "encoder": "flaco 0.1.1",
+        "encoderConfidence": "High",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              8283,
+              9375,
+              10171,
+              10959,
+              11993,
+              13539,
+              15356,
+              16749,
+              17925,
+              18746,
+              22232,
+              23068,
+              24289,
+              25827,
+              26240,
+              26906,
+              28134,
+              29969,
+              31199,
+              32052,
+              32890,
+              34112,
+              37759,
+              39681,
+              40931,
+              41834,
+              42711,
+              43165,
+              43815,
+              45641,
+              46447,
+              47671,
+              48465,
+              49583
+            ],
+            "values": [
+              376.228125,
+              274.246875,
+              271.490625,
+              356.2453125,
+              266.32265625,
+              313.006640625,
+              239.966015625,
+              405.16875,
+              282.86015625,
+              300.258984375,
+              288.028125,
+              420.67265625,
+              264.94453125,
+              284.5828125,
+              458.915625,
+              423.084375,
+              316.107421875,
+              423.7734375,
+              293.88515625,
+              288.7171875,
+              421.0171875,
+              314.1263671875,
+              331.09453125,
+              430.6640625,
+              311.11171875,
+              302.15390625,
+              312.834375,
+              447.890625,
+              314.55703125,
+              277.6921875,
+              421.70625,
+              273.5578125,
+              385.1859375,
+              359.862890625
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              323,
+              360
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              8283,
+              9375,
+              10171,
+              10959,
+              11993,
+              13539,
+              15356,
+              16749,
+              17925,
+              18746,
+              22232,
+              23068,
+              24289,
+              25827,
+              26240,
+              26906,
+              28134,
+              29969,
+              31199,
+              32052,
+              32890,
+              34112,
+              37759,
+              39681,
+              40931,
+              41834,
+              42711,
+              43165,
+              43815,
+              45641,
+              46447,
+              47671,
+              48465,
+              49583
+            ],
+            "values": [
+              26.7,
+              19.4,
+              19.2,
+              25.2,
+              18.9,
+              22.2,
+              17,
+              28.7,
+              20,
+              21.3,
+              20.4,
+              29.8,
+              18.8,
+              20.2,
+              32.5,
+              30,
+              22.4,
+              30,
+              20.8,
+              20.5,
+              29.8,
+              22.3,
+              23.5,
+              30.5,
+              22,
+              21.4,
+              22.2,
+              31.7,
+              22.3,
+              19.7,
+              29.9,
+              19.4,
+              27.3,
+              25.5
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              22.9,
+              25.5
+            ]
+          },
+          {
+            "name": "Highest Predictor Order",
+            "unit": "order",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              8283,
+              9375,
+              10171,
+              10959,
+              11993,
+              13539,
+              15356,
+              16749,
+              17925,
+              18746,
+              22232,
+              23068,
+              24289,
+              25827,
+              26240,
+              26906,
+              28134,
+              29969,
+              31199,
+              32052,
+              32890,
+              34112,
+              37759,
+              39681,
+              40931,
+              41834,
+              42711,
+              43165,
+              43815,
+              45641,
+              46447,
+              47671,
+              48465,
+              49583
+            ],
+            "values": [
+              8,
+              9,
+              6,
+              6,
+              7,
+              7,
+              5,
+              6,
+              11,
+              17,
+              6,
+              9,
+              6,
+              3,
+              5,
+              7,
+              11,
+              10,
+              7,
+              6,
+              5,
+              11,
+              11,
+              6,
+              8,
+              8,
+              6,
+              5,
+              6,
+              5,
+              5,
+              5,
+              13,
+              11
+            ]
+          },
+          {
+            "name": "Highest Predictor Order Over Time",
+            "unit": "order",
+            "axis": "seconds",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              17,
+              11
+            ]
+          },
+          {
+            "name": "Coefficient Precision",
+            "unit": "bits",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Coefficient Precision",
+            "x": [
+              8283,
+              9375,
+              10171,
+              10959,
+              11993,
+              13539,
+              15356,
+              16749,
+              17925,
+              18746,
+              22232,
+              23068,
+              24289,
+              25827,
+              26240,
+              26906,
+              28134,
+              29969,
+              31199,
+              32052,
+              32890,
+              34112,
+              37759,
+              39681,
+              40931,
+              41834,
+              42711,
+              43165,
+              43815,
+              45641,
+              46447,
+              47671,
+              48465,
+              49583
+            ],
+            "values": [
+              14,
+              13,
+              14,
+              14,
+              14,
+              14,
+              12,
+              13,
+              13,
+              12,
+              13,
+              14,
+              13,
+              11,
+              14,
+              14,
+              14,
+              14,
+              14,
+              13,
+              14,
+              13,
+              13,
+              14,
+              14,
+              14,
+              13,
+              14,
+              13,
+              12,
+              14,
+              12,
+              13,
+              13
+            ]
+          },
+          {
+            "name": "Coefficient Precision Over Time",
+            "unit": "bits",
+            "axis": "seconds",
+            "concept": "prediction",
+            "quantity": "Coefficient Precision",
+            "x": [
+              0,
+              1
+            ],
+            "values": [
+              14,
+              13
+            ]
+          },
+          {
+            "name": "Block Size",
+            "unit": "samples",
+            "axis": "frameOffset",
+            "x": [
+              8283,
+              9375,
+              10171,
+              10959,
+              11993,
+              13539,
+              15356,
+              16749,
+              17925,
+              18746,
+              22232,
+              23068,
+              24289,
+              25827,
+              26240,
+              26906,
+              28134,
+              29969,
+              31199,
+              32052,
+              32890,
+              34112,
+              37759,
+              39681,
+              40931,
+              41834,
+              42711,
+              43165,
+              43815,
+              45641,
+              46447,
+              47671,
+              48465,
+              49583
+            ],
+            "values": [
+              1024,
+              1024,
+              1024,
+              1024,
+              2048,
+              2048,
+              2048,
+              1024,
+              1024,
+              4096,
+              1024,
+              1024,
+              2048,
+              512,
+              512,
+              1024,
+              2048,
+              1024,
+              1024,
+              1024,
+              1024,
+              4096,
+              2048,
+              1024,
+              1024,
+              1024,
+              512,
+              512,
+              2048,
+              1024,
+              1024,
+              1024,
+              1024,
+              4096
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 26
+              },
+              {
+                "name": "Left/side stereo",
+                "count": 2
+              },
+              {
+                "name": "Side/right stereo",
+                "count": 3
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 3
+              }
+            ],
+            "total": 34,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                9
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Subframe Types",
+            "concept": "prediction",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Constant",
+                "count": 0
+              },
+              {
+                "name": "Verbatim",
+                "count": 0
+              },
+              {
+                "name": "Fixed Predictor",
+                "count": 0
+              },
+              {
+                "name": "Linear Predictor",
+                "count": 68
+              }
+            ],
+            "total": 68,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                34
+              ]
+            ],
+            "runs": [
+              [
+                3,
+                68
+              ]
+            ]
+          },
+          {
+            "name": "Partition Orders",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Order 0",
+                "count": 30
+              },
+              {
+                "name": "Order 1",
+                "count": 4
+              },
+              {
+                "name": "Order 2",
+                "count": 6
+              },
+              {
+                "name": "Order 3",
+                "count": 9
+              },
+              {
+                "name": "Order 4",
+                "count": 6
+              },
+              {
+                "name": "Order 5",
+                "count": 9
+              },
+              {
+                "name": "Order 6",
+                "count": 4
+              },
+              {
+                "name": "Order 7",
+                "count": 0
+              },
+              {
+                "name": "Order 8",
+                "count": 0
+              },
+              {
+                "name": "Order 9",
+                "count": 0
+              },
+              {
+                "name": "Order 10",
+                "count": 0
+              },
+              {
+                "name": "Order 11",
+                "count": 0
+              },
+              {
+                "name": "Order 12",
+                "count": 0
+              },
+              {
+                "name": "Order 13",
+                "count": 0
+              },
+              {
+                "name": "Order 14",
+                "count": 0
+              },
+              {
+                "name": "Order 15",
+                "count": 0
+              }
+            ],
+            "total": 68,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                34
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                3,
+                2
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                6,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                6,
+                2
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                6
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Rice With 5-Bit Parameters",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "Rice with 5-bit parameters",
+                "count": 0
+              },
+              {
+                "name": "Rice",
+                "count": 68
+              }
+            ],
+            "total": 68,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                34
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                68
+              ]
+            ]
+          },
+          {
+            "name": "Subframes With Wasted Bits",
+            "valueLabel": "subframe",
+            "categories": [
+              {
+                "name": "With wasted bits",
+                "count": 0
+              },
+              {
+                "name": "Without wasted bits",
+                "count": 68
+              }
+            ],
+            "total": 68,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                2,
+                34
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                68
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

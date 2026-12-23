@@ -154,6 +154,11 @@ def manifest(path, encoder, description):
     # flac refuses the samples that leave the bit depth, and an MD5 mismatch fails its test.
     broken = result["verification"]["verify"]["isVerified"] is False
     result["crosscheck"] = {"flac_test": not broken}
+    # FLACCL's broken frames: the predictor runs far out of range, where the model's exact sums and a decoder's 32-bit sums (libFLAC's rule, and the
+    # analyzer's: docs/formats/flac.md, "Samples outside the bit depth") give different samples, so no PCM is expected of this file.
+    if path.stem.endswith("flaccl-wasted-bits"):
+        del result["decoded_pcm_md5"]
+        result["pcm_depends_on_arithmetic"] = True
     # The frames of these files are checked against the manifest; the golden report need not repeat them.
     result["golden_hides"] = ["frames"]
     return result

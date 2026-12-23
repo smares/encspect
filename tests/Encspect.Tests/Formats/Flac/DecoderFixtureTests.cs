@@ -95,6 +95,10 @@ public class DecoderFixtureTests
             Assert.Equal(verification.DecodedSamples, sink.Samples);
             Assert.Equal(md5.GetString(), sink.Hash());
         }
+        else if (manifest.TryGetProperty("pcm_depends_on_arithmetic", out _))
+        {
+            Assert.Equal(manifest.GetProperty("decoded_samples").GetInt64(), sink.Samples);
+        }
         else
         {
             Assert.Equal(0, sink.Samples);
