@@ -1079,8 +1079,7 @@
                                                             },
                                                             {
                                                               "name": "ELD Extension",
-                                                              "value": 1,
-                                                              "unit": "bytes",
+                                                              "value": "ELDEXT_SAOC, 1 byte",
                                                               "offset": 499,
                                                               "length": 3,
                                                               "bitOffset": 2,
@@ -1088,7 +1087,7 @@
                                                               "children": [
                                                                 {
                                                                   "name": "Type",
-                                                                  "value": 1,
+                                                                  "value": "1 (ELDEXT_SAOC)",
                                                                   "offset": 499,
                                                                   "length": 1,
                                                                   "bitOffset": 2,

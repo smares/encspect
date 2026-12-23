@@ -422,6 +422,15 @@ FIXTURES = [
     ("xaac-eld-v2-32-480", ".m4a", ["make_eld_mps_fixtures.py", "--encoder", "xaacenc", "xaac-eld-v2-32-480"],
      [stream("ER AAC ELD with SBR and MPEG Surround", 32000, 1, "Mono", 960, True, None, "ELD")], {}, [],
      {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-split-frame", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "split-frame"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-data-not-read", "segment of a split"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-header-differs", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "header-differs"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-header-differs", "differs from the one"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
+    ("xaac-eld-v2-frame-length", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "frame-length"],
+     [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [["aac.ld-mps-frame-length", "15 time slots"]],
+     {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
     ("xaac-eld-v2-decorr-1", ".m4a", ["make_eld_mps_fixtures.py", "--derive", "decorr-1"],
      [stream("ER AAC ELD with SBR and MPEG Surround", 48000, 1, "Mono", 1024, True, None, "ELD")], {}, [],
      {"skip": {"faad": "faad2 reads AAC LD and ELD in no MP4 file here.", "faad_trace": "faad2 does not decode the file."}}),
@@ -642,6 +651,9 @@ def description(command, name=None):
         return (f"{' '.join(command)}: libxaac's encoder (xaacenc -aot:39 -mps:1) on one second of gated tones and clicks in stereo: ER AAC ELD with low-delay SBR and low-delay MPEG Surround 2-1-2.")
     if command[0] == "make_eld_mps_fixtures.py":
         return {
+            "split-frame": "xaac-eld-v2-48-512.m4a with IsStart 0 in its 21st access unit: a segment of a split MPEG Surround frame (make_eld_mps_fixtures.py --derive).",
+            "header-differs": "xaac-eld-v2-48-512.m4a with a header of ancType 1 in its 21st access unit whose bsDecorrConfig differs (make_eld_mps_fixtures.py --derive).",
+            "frame-length": "xaac-eld-v2-48-512.m4a with bsFrameLength 14, 15 time slots for an access unit of 16 (make_eld_mps_fixtures.py --derive).",
             "decorr-1": "xaac-eld-v2-48-512.m4a with bsDecorrConfig 1 (make_eld_mps_fixtures.py --derive).",
             "decorr-2": "xaac-eld-v2-48-512.m4a with bsDecorrConfig 2 (make_eld_mps_fixtures.py --derive).",
             "reserved-resolution": "xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).",

@@ -6,7 +6,7 @@
 
 The first form runs libxaac's encoder, built from the commit libxaac_tool.py pins (cmake target xaacenc), with -aot:39 -mps:1 on a synthetic stereo signal (FFmpeg) and wraps its access units in the
 minimal MP4 of make_usac_fixtures.py. --derive writes the files derived from the committed xaac-eld-v2-48-512.m4a: other decorrelator configurations, a reserved frequency resolution, another tree
-configuration, no configuration, and two damaged ones. The manifests are written by make_external_aac_fixtures.py --manifests-only.
+configuration, a frame length that does not fit, no configuration, a split frame's segment, a header that differs, and two damaged ones. The manifests are written by make_external_aac_fixtures.py --manifests-only.
 """
 
 import argparse
@@ -31,6 +31,7 @@ BASE = "xaac-eld-v2-48-512"
 FREQUENCY_RESOLUTION = (9, 3)
 TREE_CONFIGURATION = (12, 4)
 DECORRELATION_CONFIGURATION = (24, 2)
+FRAME_LENGTH = (4, 5)
 # The access unit the damaged files change.
 DAMAGED_UNIT = 20
 
@@ -88,11 +89,38 @@ def without_extension(config):
     return bytes_of(bits_of(config)[:extension_at(config)] + "0000" + "00")
 
 
+def ld_payload_at(unit):
+    """The bit position of ancType in a unit of libxaac's: after the extension type EXT_LDSAC_DATA (9) stand ancType 0, IsStart and IsStop."""
+    bits = bits_of(unit)
+    pattern = "1001" + "00" + "1" + "1"
+    assert bits.count(pattern) == 1
+    return bits.index(pattern) + 4
+
+
+def split_frame(unit):
+    bits, at = bits_of(unit), ld_payload_at(unit)
+    return bytes_of(bits[:at + 2] + "0" + bits[at + 3:])
+
+
+def with_header(unit, config):
+    """The unit with ancType 1 and a header before its frame: bsTimeAlignFlag 0, the length, then the configuration of ELDSpecificConfig with bsDecorrConfig 1."""
+    start = extension_at(config) + 8
+    header = bits_of(patched(config, DECORRELATION_CONFIGURATION, 1))[start:start + 32]
+    bits, at = bits_of(unit), ld_payload_at(unit)
+    return bytes_of(bits[:at] + "01" + "11" + "0" + format(4, "07b") + header + bits[at + 4:])
+
+
 def derive(out):
     config, units = usac.read_units(out / f"{BASE}.m4a")
     cut = list(units)
     cut[DAMAGED_UNIT] = cut[DAMAGED_UNIT][:-8]
+    split, headed = list(units), list(units)
+    split[DAMAGED_UNIT] = split_frame(units[DAMAGED_UNIT])
+    headed[DAMAGED_UNIT] = with_header(units[DAMAGED_UNIT], config)
     derived = {
+        "xaac-eld-v2-split-frame": (config, split),
+        "xaac-eld-v2-header-differs": (config, headed),
+        "xaac-eld-v2-frame-length": (patched(config, FRAME_LENGTH, 14), units),
         "xaac-eld-v2-decorr-1": (patched(config, DECORRELATION_CONFIGURATION, 1), units),
         "xaac-eld-v2-decorr-2": (patched(config, DECORRELATION_CONFIGURATION, 2), units),
         "xaac-eld-v2-reserved-resolution": (patched(config, FREQUENCY_RESOLUTION, 0), units),

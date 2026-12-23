@@ -89,7 +89,7 @@ public class LdMpsTests
     [InlineData("aac/apple-aacg-m4a-dual-b32-st44.m4a")]
     public void Apples_frames_without_smoothing_data_are_named(string name)
     {
-        Finding finding = Assert.Single(Fixtures.Analyze(name).Findings, f => f.Code == "aac.ld-mps-smoothing-missing");
+        Finding finding = Assert.Single(Fixtures.AnalyzeMpeg(name).Findings, f => f.Code == "aac.ld-mps-smoothing-missing");
 
         Assert.Equal(Severity.Info, finding.Severity);
     }
@@ -104,7 +104,7 @@ public class LdMpsTests
     [InlineData("aac/apple-aacg-m4a-dual-b32-st44.m4a", 15)]
     public void The_encoders_files_are_read_whole(string name, int bands)
     {
-        Report report = Fixtures.Analyze(name);
+        Report report = Fixtures.AnalyzeMpeg(name);
 
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("aac.ld-mps", StringComparison.Ordinal) && f.Code != "aac.ld-mps-smoothing-missing");
         StreamInfo stream = Assert.Single(report.Streams);
@@ -116,13 +116,16 @@ public class LdMpsTests
     [InlineData("aac/xaac-eld-v2-decorr-1.m4a")]
     [InlineData("aac/xaac-eld-v2-decorr-2.m4a")]
     public void The_other_decorrelator_configurations_are_read(string name) =>
-        Assert.DoesNotContain(Fixtures.Analyze(name).Findings, f => f.Code.StartsWith("aac.ld-mps", StringComparison.Ordinal));
+        Assert.DoesNotContain(Fixtures.AnalyzeMpeg(name).Findings, f => f.Code.StartsWith("aac.ld-mps", StringComparison.Ordinal));
 
     [Theory]
     [InlineData("aac/xaac-eld-v2-reserved-resolution.m4a", "aac.ld-mps-config-invalid")]
     [InlineData("aac/xaac-eld-v2-no-configuration.m4a", "aac.ld-mps-missing")]
     [InlineData("aac/xaac-eld-v2-payload-cut.m4a", "aac.ld-mps-data-invalid")]
-    public void Damaged_and_reserved_values_are_reported(string name, string code) => Assert.Contains(Fixtures.Analyze(name).Findings, f => f.Code == code);
+    [InlineData("aac/xaac-eld-v2-split-frame.m4a", "aac.ld-mps-data-not-read")]
+    [InlineData("aac/xaac-eld-v2-header-differs.m4a", "aac.ld-mps-header-differs")]
+    [InlineData("aac/xaac-eld-v2-frame-length.m4a", "aac.ld-mps-frame-length")]
+    public void Damaged_and_reserved_values_are_reported(string name, string code) => Assert.Contains(Fixtures.AnalyzeMpeg(name).Findings, f => f.Code == code);
 
     [Fact]
     public void Another_tree_is_named_and_its_frames_are_not_read()

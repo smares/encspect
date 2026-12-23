@@ -37,7 +37,7 @@ internal sealed partial class BlockReader
                 if (ancType > 1 || !start || !stop)
                 {
                     Soft("aac.ld-mps-data-not-read", ancType > 1 ? "MPEG Surround data with an undefined ancillary type, which is not read" : "a segment of a split MPEG Surround frame, which is not read",
-                        dataStart, dataStart + length, "Extension Type", Severity.Info);
+                        dataStart, dataStart + length, "MPEG Surround Data", Severity.Info);
                 }
                 else
                 {
@@ -77,13 +77,13 @@ internal sealed partial class BlockReader
 
         if (problem is not null)
         {
-            Soft("aac.ld-mps-data-invalid", problem, start, end, "Extension Type");
+            Soft("aac.ld-mps-data-invalid", problem, start, end, "MPEG Surround Data");
             return;
         }
 
         if (figures[UsacMps.FigureSmoothingMissing] != 0)
         {
-            Soft("aac.ld-mps-smoothing-missing", "MPEG Surround data that ends before its smoothing data, read as not smoothed", start, end, "Extension Type", Severity.Info);
+            Soft("aac.ld-mps-smoothing-missing", "MPEG Surround data that ends before its smoothing data, read as not smoothed", start, end, "MPEG Surround Data", Severity.Info);
         }
 
         _blockLdMpsFrames++;
@@ -120,7 +120,7 @@ internal sealed partial class BlockReader
 
         if (header != config)
         {
-            Soft("aac.ld-mps-header-differs", "an MPEG Surround header whose configuration differs from the one of the ELDSpecificConfig", start, end, "Extension Type");
+            Soft("aac.ld-mps-header-differs", "an MPEG Surround header whose configuration differs from the one of the ELDSpecificConfig", start, end, "MPEG Surround Data");
         }
 
         return null;
