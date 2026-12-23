@@ -170,6 +170,9 @@ def manifest(out, tsv, environment):
         info = out / "info" / (row["name"] + ".afinfo.txt")
         row["afinfo"] = f"info/{info.name}" if info.is_file() else None
         row["source_sha256"] = sources[row["source"]]["sha256"] if row["source"] in sources else None
+        reference = out / "ref" / (row["name"] + ".ref.wav")
+        if reference.is_file():
+            row["reference"] = {"decoder": "AudioConverter", "bytes": reference.stat().st_size, "sha256": sha256(reference)}
         encodes.append(row)
     record = {
         "schema": 1,

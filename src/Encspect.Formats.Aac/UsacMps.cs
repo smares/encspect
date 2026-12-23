@@ -1,17 +1,19 @@
 namespace Encspect.Formats.Aac;
 
-// The MPEG Surround 2-1-2 frame of a channel pair element of USAC (Mps212Data, ISO/IEC 23003-3 Table 41; libxaac ixheaacd_mps_frame_parsing, Apache License 2.0): the number of parameter
+// The MPEG Surround 2-1-2 frame of a channel pair element of USAC (Mps212Data, ISO/IEC 23003-3 Table 41; libxaac ixheaacd_mps_frame_parsing, Apache License 2.0) and, in its low-delay mode, of
+// ER AAC ELD (LDSpatialFrame, ISO/IEC 23003-2 Annex B; libxaac ixheaacd_ld_mps_frame_parsing): the number of parameter
 // sets and their time slots, then the entropy-coded level differences (CLD), correlations (ICC) and, with phase coding, phase differences (IPD) of each set, the smoothing data and the
 // temporal shaping data. The walk decodes the codewords, which it needs to find where the data ends (the sign bits and escapes depend on the values), and stores what it decodes in
 // the frame's slot of the record (MpsRecord) for the decoder.
 internal static class UsacMps
 {
     // The figures Read states of a frame.
-    public const int Figures = 4;
+    public const int Figures = 5;
     public const int FigureParameterSets = 0;
     public const int FigurePhase = 1;
     public const int FigureTemporalShaping = 2;
     public const int FigureSmoothing = 3;
+    public const int FigureSmoothingMissing = 4;
 
     private static readonly int[] StrideTable = [1, 2, 5, 28];
     private static readonly int[] TsdLength32 = [5, 9, 13, 16, 18, 20, 22, 24, 25, 26, 27, 28, 29, 29, 30, 30];
@@ -22,10 +24,10 @@ internal static class UsacMps
     private const int Ipd = MpsRecord.Ipd;
 
     // The fields of Mps212Config that the frame's syntax depends on.
-    public readonly record struct Config(int ParameterBands, int PhaseBands, bool HasHighRateMode, bool HasPhaseCoding, int TemporalShaping, int TimeSlots);
+    public readonly record struct Config(int ParameterBands, int PhaseBands, bool HasHighRateMode, bool HasPhaseCoding, int TemporalShaping, int TimeSlots, bool IsLowDelay = false, bool HasArbitraryDownmix = false);
 
     // Reads the frame and stores its values in record (MpsRecord.End ints, cleared): the parameter sets and their slots, the data of each kind, the smoothing and the temporal shaping.
-    public static string? Read(ref AacBits bits, in Config config, bool independent, scoped Span<int> figures, Span<int> record)
+    public static string? Read(ref AacBits bits, in Config config, bool independent, scoped Span<int> figures, Span<int> record, Span<int> gains = default)
     {
         if (config.ParameterBands is < 1 or > MpsRecord.MaxBands)
         {
@@ -39,7 +41,12 @@ internal static class UsacMps
 
         int sets = 1;
         bool framed = false;
-        if (config.HasHighRateMode)
+        if (config.IsLowDelay)
+        {
+            framed = bits.ReadBit();
+            sets = (int)bits.Read(1) + 1;
+        }
+        else if (config.HasHighRateMode)
         {
             framed = bits.ReadBit();
             sets = (int)bits.Read(3) + 1;
@@ -49,9 +56,11 @@ internal static class UsacMps
         figures[FigurePhase] = 0;
         figures[FigureTemporalShaping] = 0;
         figures[FigureSmoothing] = 0;
+        figures[FigureSmoothingMissing] = 0;
         record[MpsRecord.Sets] = sets;
         record[MpsRecord.Framed] = framed ? 1 : 0;
-        int slotBits = config.TimeSlots == 32 ? 5 : config.TimeSlots == 64 ? 6 : 0;
+        // Low delay: ceil(log2(numSlots)) bits (ISO/IEC 23003-2 Table B.3).
+        int slotBits = config.IsLowDelay ? 32 - int.LeadingZeroCount(config.TimeSlots - 1) : config.TimeSlots switch { 32 => 5, 64 => 6, _ => 0 };
         if (framed)
         {
             int previous = -1;
@@ -77,12 +86,12 @@ internal static class UsacMps
 
         bool frameIndependent = independent || bits.ReadBit();
         record[MpsRecord.Independent] = frameIndependent ? 1 : 0;
-        string? error = Data(ref bits, MpsRecord.Cld, config.ParameterBands, sets, frameIndependent, record);
+        string? error = Data(ref bits, MpsRecord.Cld, config.ParameterBands, sets, frameIndependent, config.IsLowDelay, record);
         if (error is not null)
         {
             return error;
         }
-        if ((error = Data(ref bits, MpsRecord.Icc, config.ParameterBands, sets, frameIndependent, record)) is not null)
+        if ((error = Data(ref bits, MpsRecord.Icc, config.ParameterBands, sets, frameIndependent, config.IsLowDelay, record)) is not null)
         {
             return error;
         }
@@ -91,16 +100,23 @@ internal static class UsacMps
             figures[FigurePhase] = 1;
             record[MpsRecord.PhaseMode] = 1;
             record[MpsRecord.OpdSmoothing] = bits.ReadBit() ? 1 : 0;
-            if ((error = Data(ref bits, MpsRecord.Ipd, config.PhaseBands, sets, frameIndependent, record)) is not null)
+            if ((error = Data(ref bits, MpsRecord.Ipd, config.PhaseBands, sets, frameIndependent, false, record)) is not null)
             {
                 return error;
             }
         }
 
-        if (config.HasHighRateMode)
+        if (config.HasHighRateMode || config.IsLowDelay)
         {
             for (int set = 0; set < sets; set++)
             {
+                // Apple's AudioToolbox ends a low-delay frame before its smoothing data where that would need another byte (seen in Encspect's test files), so no room for it is no smoothing.
+                if (config.IsLowDelay && bits.Remaining < 2)
+                {
+                    figures[FigureSmoothingMissing] = 1;
+                    break;
+                }
+
                 int mode = (int)bits.Read(2);
                 record[MpsRecord.SmoothMode + set] = mode;
                 if (mode >= 2)
@@ -127,7 +143,7 @@ internal static class UsacMps
         }
 
         bool tsd = false;
-        if (config.TemporalShaping == 3)
+        if (config.TemporalShaping == 3 && !config.IsLowDelay)
         {
             tsd = bits.ReadBit();
         }
@@ -156,6 +172,20 @@ internal static class UsacMps
             }
 
             figures[FigureTemporalShaping] = 1;
+        }
+
+        // The arbitrary downmix gains, which are read for their length and not kept: one more set of level differences in the same coding.
+        if (config.HasArbitraryDownmix)
+        {
+            if (gains.IsEmpty)
+            {
+                gains = new int[MpsRecord.End];
+            }
+
+            if ((error = Data(ref bits, MpsRecord.Cld, config.ParameterBands, sets, frameIndependent, config.IsLowDelay, gains)) is not null)
+            {
+                return error;
+            }
         }
 
         if (tsd)
@@ -228,7 +258,7 @@ internal static class UsacMps
 
     // The entropy-coded data of one kind (ixheaacd_mps_ecdata_decoding): a mode for each parameter set and, for each set that sends data, a pair flag, the quantizer, the stride and the
     // codewords of one or two sets. The data sets are stored in the order they are coded in.
-    private static string? Data(ref AacBits bits, int type, int bands, int sets, bool frameIndependent, Span<int> record)
+    private static string? Data(ref AacBits bits, int type, int bands, int sets, bool frameIndependent, bool lowDelay, Span<int> record)
     {
         int kindAt = MpsRecord.KindAt(type);
         Span<int> modes = record.Slice(kindAt + MpsRecord.Modes, MpsRecord.MaxSets);
@@ -270,8 +300,8 @@ internal static class UsacMps
                 second[MpsRecord.Bands] = dataBands;
             }
 
-            // ISO/IEC 23003-3 Table 63: a difference across time is allowed by the index of the coded data set, not of the parameter set, so a frame coded on its own has none in its first one.
-            string? error = PairData(ref bits, type, dataBands, coarse, !frameIndependent || setIndex > 0, first, second);
+            // A difference across time is allowed by the index of the coded data set, not of the parameter set (ISO/IEC 23003-2 Table B.4, ISO/IEC 23003-3 Table 63).
+            string? error = PairData(ref bits, type, dataBands, coarse, !frameIndependent || setIndex > 0, lowDelay, first, second);
             if (error is not null)
             {
                 return error;
@@ -285,7 +315,7 @@ internal static class UsacMps
     }
 
     // ixheaacd_mps_ecdatapairdec: PCM coded data, or Huffman coded differences across frequency or time of one set or a pair of sets (second is empty for one set).
-    private static string? PairData(ref AacBits bits, int type, int bands, bool coarse, bool diffTimeBack, Span<int> first, Span<int> second)
+    private static string? PairData(ref AacBits bits, int type, int bands, bool coarse, bool diffTimeBack, bool lowDelay, Span<int> first, Span<int> second)
     {
         bool pair = !second.IsEmpty;
         (int levels, int offset) = type switch
@@ -330,7 +360,7 @@ internal static class UsacMps
             diff1 = bits.ReadBit() ? 1 : 0;
         }
 
-        string? failure = Huffman(ref bits, type, diff0, diff1, bands, pair, v0, v1, out bool timePair);
+        string? failure = Huffman(ref bits, type, diff0, diff1, bands, pair, lowDelay, v0, v1, out bool timePair);
         if (failure is not null)
         {
             return failure;
@@ -341,7 +371,8 @@ internal static class UsacMps
         {
             second[MpsRecord.Coding] = diff1 == 1 ? MpsRecord.CodingTime : MpsRecord.CodingFrequency;
             int direction = 0;
-            if (diff0 == 1 || diff1 == 1)
+            // Low delay reads no direction: the differences across time are taken backwards (ISO/IEC 23003-2 Table B.5); libxaac reads one. No file at hand decides it.
+            if ((diff0 == 1 || diff1 == 1) && !lowDelay)
             {
                 // The direction of a pair coded across time is sent where the two sets leave it open.
                 if (diff0 == 1 && !diffTimeBack)
@@ -380,14 +411,15 @@ internal static class UsacMps
 
     // ixheaacd_huff_decode: the coding scheme (one or two dimensions, and for two a pair of frequency or time), then the codewords. The values of each set land in v0 and v1 as libxaac's
     // out_data_1 and out_data_2 hold them; timePair says whether two-dimensional codewords pair the sets across time.
-    private static string? Huffman(ref AacBits bits, int type, int diff0, int diff1, int bands, bool pair, Span<int> v0, Span<int> v1, out bool timePair)
+    private static string? Huffman(ref AacBits bits, int type, int diff0, int diff1, int bands, bool pair, bool lowDelay, Span<int> v0, Span<int> v1, out bool timePair)
     {
         timePair = false;
         bool twoDimensions = bits.ReadBit();
         int pairType = 0;
         if (twoDimensions)
         {
-            pairType = pair ? (bits.ReadBit() ? 1 : 0) : 0;
+            // Low delay pairs a set of two-dimensional codewords across frequency only, so no bit chooses the direction (libxaac ixheaacd_huff_decode).
+            pairType = pair && !lowDelay ? (bits.ReadBit() ? 1 : 0) : 0;
         }
 
         if (!twoDimensions)
