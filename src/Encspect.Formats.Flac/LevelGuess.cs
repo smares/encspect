@@ -310,7 +310,9 @@ internal static partial class LevelGuess
             evidence.Add($"{Format(adaptiveBreaks)} {(adaptiveBreaks == 1 ? "frame has" : "frames have")} a stereo assignment that the adaptive choice of levels 1 and 4 does not write in this release, which rules those levels out.");
         }
 
-        evidence.Add($"{Noun(named.Count, true)} {Join(numbers)} {(named.Count == 1 ? "sets" : "set")} {Settings(named, isVariable ? s.MaxBlockSize : s.FirstBlockSize, isVariable)}.");
+        string settings = Settings(named, isVariable ? s.MaxBlockSize : s.FirstBlockSize, isVariable);
+        // "Level 1 sets" would read as a count of one with a plural after it.
+        evidence.Add(Join(numbers) == "1" ? $"The settings of level 1 are {settings}." : $"{Noun(named.Count, true)} {Join(numbers)} {(named.Count == 1 ? "sets" : "set")} {settings}.");
         evidence.Add(isOneGroup
             ? "Every level the frames fit sets the same figures: the frames exceed the limits of all the others, or, with two channels, their stereo coding rules the others out."
             : isReached
