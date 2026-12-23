@@ -17,6 +17,9 @@ namespace Encspect.Formats.Wma;
 //       for each member that sends coefficients: its L values, signed, 0 where nothing is coded (a value past what 32 bits hold is kept at the 32 bits' limit, which rounds to the same single)
 //     where the subframe has a layer: for each member the line the layer starts at and the count of its bands (0 where it takes no part), and for each band the nine values of
 //     LayerBand (from, to, kind, twice the level, exponent, inverted, source, twice the noise level, noise place)
+//   after the subframes of a stream of the 32 kbit/s mode: the frame's LowRateStatus, and where it is Read whether the stereo part has a set (then twice its tile and its 20 levels,
+//     correlations and phases) and whether there is an upper band (then the count of its tiles, the tiles of its region, the start line, per tile its place in the region, kind and first level,
+//     the 6 values per tile, and per band of the one set of vectors: noise, exponent, sign, vector)
 internal sealed class ProRecordWriter
 {
     // Set in a frame's first position to write where media objects are missing or short before the frame, which a frame that failed to read is not.
@@ -30,6 +33,10 @@ internal sealed class ProRecordWriter
 
     // Set in a subframe's size index where it is coded losslessly: after the start follow, for each member, its L folded samples, and nothing else.
     public const int IsLossless = 1 << 10;
+
+    // Set in a subframe's size index of the 32 kbit/s mode where it has a coding-domain extension, whose bands follow the subframe's lines: the start line, the number of bands and for each
+    // the nine values of LowRateBand.
+    public const int HasCoding = 1 << 11;
 
     public const int OnDefault = 1;
     public const int OnMatrix = 2;

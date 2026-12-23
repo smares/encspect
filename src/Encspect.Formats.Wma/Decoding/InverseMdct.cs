@@ -22,6 +22,7 @@ internal sealed class InverseMdct
     private readonly float[] _re;
     private readonly float[] _im;
     private readonly float[] _u;
+    private float[]? _folded;
 
     public InverseMdct(int n, float scale)
     {
@@ -81,6 +82,62 @@ internal sealed class InverseMdct
     public void Transform(ReadOnlySpan<float> spectrum, Span<float> output)
     {
         int m = _m;
+        Dct(spectrum);
+        float[] u = _u;
+        float scale = Scale;
+        int quarter = m / 2;
+        for (int i = 0; i < quarter; i++)
+        {
+            output[i] = u[i + quarter] * scale;
+        }
+
+        for (int i = quarter; i < quarter + m; i++)
+        {
+            output[i] = -u[(3 * quarter) - 1 - i] * scale;
+        }
+
+        for (int i = quarter + m; i < _n; i++)
+        {
+            output[i] = -u[i - (3 * quarter)] * scale;
+        }
+    }
+
+    // The forward transform, the transpose of Transform: X[k] = scale * sum over i of x[i] cos(2 pi / n * (i + 1/2 + n/4) * (k + 1/2)), x of n samples and X of n/2 lines.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public void Forward(ReadOnlySpan<float> input, Span<float> spectrum)
+    {
+        int m = _m;
+        int quarter = m / 2;
+        float[] folded = _folded ??= new float[m];
+        Array.Clear(folded);
+        for (int i = 0; i < quarter; i++)
+        {
+            folded[i + quarter] += input[i];
+        }
+
+        for (int i = quarter; i < quarter + m; i++)
+        {
+            folded[(3 * quarter) - 1 - i] -= input[i];
+        }
+
+        for (int i = quarter + m; i < _n; i++)
+        {
+            folded[i - (3 * quarter)] -= input[i];
+        }
+
+        Dct(folded);
+        float scale = Scale;
+        for (int k = 0; k < m; k++)
+        {
+            spectrum[k] = _u[k] * scale;
+        }
+    }
+
+    // The DCT-IV of m values into _u.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Dct(ReadOnlySpan<float> spectrum)
+    {
+        int m = _m;
         int h = _h;
         float[] re = _re;
         float[] im = _im;
@@ -126,23 +183,6 @@ internal sealed class InverseMdct
             float wi = (im[k] * qc) - (re[k] * qs);
             u[2 * k] = wr;
             u[m - 1 - (2 * k)] = -wi;
-        }
-
-        float scale = Scale;
-        int quarter = m / 2;
-        for (int i = 0; i < quarter; i++)
-        {
-            output[i] = u[i + quarter] * scale;
-        }
-
-        for (int i = quarter; i < quarter + m; i++)
-        {
-            output[i] = -u[(3 * quarter) - 1 - i] * scale;
-        }
-
-        for (int i = quarter + m; i < _n; i++)
-        {
-            output[i] = -u[i - (3 * quarter)] * scale;
         }
     }
 }

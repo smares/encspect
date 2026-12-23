@@ -349,6 +349,7 @@ internal sealed class WmaPacketReader
     {
         _isLoss = true;
         Losses++;
+        _reader.Lose();
     }
 
     private void ReadPacket(MappedBytes packet)
@@ -1383,6 +1384,7 @@ internal sealed class WmaPacketReader
         FrameOutcome result = _reader.Read(bits, start, limit, declared, _trace);
         if (isLost)
         {
+            _reader.Lose();
             _lastFrameNumber = -1;
             LostRead?.Invoke();
             return result;

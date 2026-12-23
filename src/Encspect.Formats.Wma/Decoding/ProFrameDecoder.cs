@@ -20,6 +20,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private const int DequantizeUnits = 2;
     private const int OverlapUnits = 2;
     private const int LayerUnits = 4;
+    private const int LowRateUnits = 160;
 
     // The values a band of the upper band layer takes in the record, and the lowest noise level read: (level + 2 d - 1) reaches it from the lowest difference.
     private const int BandValues = 9;
@@ -72,6 +73,14 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private long _lastFirstSample = -1;
     private bool _followsFailedUnit;
     private bool _hasLast;
+
+    // The 32 kbit/s mode: the reconstruction after the coded channel, the frame's parts as parsed, where its record holds them, and the frames whose headers were not read.
+    private readonly ProLowRateSynthesis? _lowRate;
+    private readonly LowRateInput? _parsed;
+    private readonly LowRateOutput? _lowOutput;
+    private LowRateStatus _lowStatus;
+    private long _refusedFrames;
+    private long _firstRefusedOffset;
     private int _from;
     private int _to;
 
@@ -172,6 +181,13 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
         }
 
+        if (parameters.IsLowRate)
+        {
+            _lowRate = new ProLowRateSynthesis();
+            _parsed = new LowRateInput();
+            _lowOutput = new LowRateOutput();
+        }
+
         Reset();
         Array.Fill(_lastSize, -1);
         Array.Fill(_lastStep, 1);
@@ -180,6 +196,14 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
+        if (_refusedFrames > 0)
+        {
+            string count = Counts.Of(_refusedFrames, "frame", "frames");
+            _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
+                $"{count} of the 32 kbit/s mode, first at 0x{_firstRefusedOffset:X}, hold headers that are not read, so their stereo part and upper band are not rebuilt: both channels are the coded one, without the sound that Microsoft's decoder adds from those parts, and the measurements show what was rebuilt.",
+                null, (int)Math.Min(_refusedFrames, int.MaxValue));
+        }
+
         if (_extendedSubframes > 0)
         {
             string which = _extendedSubframes == 1
@@ -204,6 +228,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         public bool HasExtendedHeader;
         public bool HasLayer;
         public bool IsLossless;
+        public bool HasCoding;
+        public int CodingStart;
+        public int CodingCount;
+        public int CodingAt;
         public readonly int[] LayerStart = new int[MaxMembers];
         public readonly int[] LayerCount = new int[MaxMembers];
         public readonly int[] LayerAt = new int[MaxMembers];
@@ -316,7 +344,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
 
         _lastFirstSample = frame.FirstSample;
-        int written = Emit(frame.FirstSample, _from, _to) + tail;
+        int written = tail + (_lowRate is null ? Emit(frame.FirstSample, _from, _to) : Reconstruct(frame));
         Array.Copy(_marks, _frame, _marks, 0, _frame);
         Array.Clear(_marks, _frame, _frame);
         return written;
@@ -328,9 +356,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int FlushBeforeGap(out int positions)
     {
         positions = 0;
+        int before = _lowRate is null ? 0 : FlushSynthesis();
         if (!_hasLast || _lastFirstSample < 0)
         {
-            return 0;
+            return before;
         }
 
         _hasLast = false;
@@ -343,10 +372,15 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int count = (_frame - longest) / 2;
         if (count <= 0)
         {
-            return 0;
+            return before;
         }
 
         positions = count;
+        if (_lowRate is not null)
+        {
+            return before + EmitTail(_lastFirstSample + _frame, count);
+        }
+
         _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
         for (int c = 0; c < _channels; c++)
         {
@@ -367,16 +401,22 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     // The part of the last overlap that no subframe changes any more, at the end of the stream; frame.Samples is what the feed states of it.
     private int Flush(in CodedFrame frame)
     {
+        int before = _lowRate is null ? 0 : FlushSynthesis();
         if (!_hasLast)
         {
-            return 0;
+            return before;
         }
 
         _hasLast = false;
         int count = Math.Min(frame.Samples, _frame);
         if (count <= 0)
         {
-            return 0;
+            return before;
+        }
+
+        if (_lowRate is not null)
+        {
+            return before + EmitTail(frame.FirstSample, count);
         }
 
         _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
@@ -393,17 +433,74 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         return Emit(frame.FirstSample, 0, count);
     }
 
-    // Writes the planar frame's samples from first to end (positions within it), leaving out the runs that depend on lost state.
-    private int Emit(long first, int from, int end)
+    // The 32 kbit/s mode: the frame's coded channel and parts go to the reconstruction, which gives a frame of output two frames later.
+    private int Reconstruct(in CodedFrame frame)
     {
+        LowRateInput input = _lowRate!.Next;
+        _parsed!.CopyTo(input);
+        Array.Copy(_planar, 0, input.Mono, 0, _frame);
+        input.FirstSample = frame.FirstSample;
+        input.From = _from;
+        input.To = _to;
+        if (_lowStatus == LowRateStatus.AfterLoss)
+        {
+            Array.Fill(input.Marks, (byte)1);
+        }
+        else
+        {
+            Array.Copy(_marks, input.Marks, _frame);
+        }
+
+        if (_lowStatus == LowRateStatus.Refused && _refusedFrames++ == 0)
+        {
+            _firstRefusedOffset = frame.Bytes.FileStart;
+        }
+
+        if (frame.FailsChecksum)
+        {
+            _lowRate.MarkNeighbors(2);
+        }
+
+        return _lowRate.Push(_lowOutput!) ? EmitOutput(_lowOutput!) : 0;
+    }
+
+    private int FlushSynthesis()
+    {
+        int written = 0;
+        while (_lowRate!.Flush(_lowOutput!))
+        {
+            written += EmitOutput(_lowOutput!);
+        }
+
+        return written;
+    }
+
+    private int EmitTail(long first, int count)
+    {
+        _context.AddWork(DecodeWork.ForSample(4) * count * _channels);
+        _lowRate!.Tail(_lowOutput!, count);
+        _lowOutput!.FirstSample = first;
+        return EmitOutput(_lowOutput);
+    }
+
+    private int EmitOutput(LowRateOutput output)
+    {
+        Array.Copy(output.Planar, 0, _planar, 0, 2 * _frame);
+        return Emit(output.FirstSample, output.From, output.To, output.Marks);
+    }
+
+    // Writes the planar frame's samples from first to end (positions within it), leaving out the runs that depend on lost state.
+    private int Emit(long first, int from, int end, byte[]? marks = null)
+    {
+        marks ??= _marks;
         _sink ??= _context.DeclareOutput(new PcmFormat(_p.SampleRate, _channels, 32, SampleFormat.Float32) { ChannelLayout = Layout() });
         int written = 0;
         int i = from;
         while (i < end)
         {
-            byte mark = _marks[i];
+            byte mark = marks[i];
             int j = i + 1;
-            while (j < end && _marks[j] == mark)
+            while (j < end && marks[j] == mark)
             {
                 j++;
             }
@@ -477,6 +574,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
         Array.Clear(_marks);
         _followsFailedUnit = false;
+        _lowRate?.Reset();
     }
 
     // Finds where each subframe's values lie in the record and checks that they are all there.
@@ -511,7 +609,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             s.HasExtendedHeader = (size & ProRecordWriter.ExtendedHeader) != 0;
             s.HasLayer = (size & ProRecordWriter.HasLayer) != 0;
             s.IsLossless = (size & ProRecordWriter.IsLossless) != 0;
-            s.Size = size & ~(ProRecordWriter.ExtendedHeader | ProRecordWriter.HasLayer | ProRecordWriter.IsLossless);
+            s.HasCoding = (size & ProRecordWriter.HasCoding) != 0;
+            s.Size = size & ~(ProRecordWriter.ExtendedHeader | ProRecordWriter.HasLayer | ProRecordWriter.IsLossless | ProRecordWriter.HasCoding);
             s.Start = At(r, at++);
             if ((uint)s.Size >= (uint)_sizes || s.Mask <= 0 || (s.Mask >> _channels) != 0)
             {
@@ -643,6 +742,16 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             {
                 at = ParseLayer(s, r, at, length);
             }
+
+            if (s.HasCoding)
+            {
+                at = ParseCoding(s, r, at, length);
+            }
+        }
+
+        if (_lowRate is not null)
+        {
+            ParseLowRate(r, at, count);
         }
 
         for (int c = 0; c < _channels; c++)
@@ -656,6 +765,261 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         return count;
 
         static int At(ReadOnlySpan<int> r, int index) => (uint)index < (uint)r.Length ? r[index] : throw new InvalidDataException("the walk's values end inside a subframe");
+    }
+
+    private static int ParseCoding(Subframe s, ReadOnlySpan<int> r, int at, int length)
+    {
+        if (at + 2 > r.Length)
+        {
+            throw new InvalidDataException("the walk's values end inside a subframe");
+        }
+
+        int start = r[at];
+        int count = r[at + 1];
+        at += 2;
+        if (start < 0 || start > length || count < 1 || count > LowRateCoding.MaxBands || at + (count * BandValues) > r.Length)
+        {
+            throw new InvalidDataException("a coding-domain extension is outside its subframe");
+        }
+
+        s.CodingStart = start;
+        s.CodingCount = count;
+        s.CodingAt = at;
+        for (int b = 0; b < count; b++, at += BandValues)
+        {
+            if (r[at] < start || r[at + 1] < r[at] || r[at + 1] > length || (uint)r[at + 2] > (uint)LowRateKind.Quiet || (uint)r[at + 4] > 2
+                || (uint)r[at + 6] > 63 || (uint)r[at + 7] > 63)
+            {
+                throw new InvalidDataException("a coding-domain extension's band is outside its ranges");
+            }
+        }
+
+        return at;
+    }
+
+    // The frame's parts of the 32 kbit/s mode, after its subframes, and the tiles of its first channel.
+    private void ParseLowRate(ReadOnlySpan<int> r, int at, int count)
+    {
+        LowRateInput parsed = _parsed!;
+        parsed.TileCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Subframe s = _subframes[i];
+            if ((s.Mask & 1) == 0)
+            {
+                continue;
+            }
+
+            int length = _frame >> s.Size;
+            int n = ProLowRate.TilesOf(length);
+            for (int t = 0; t < n; t++)
+            {
+                if (parsed.TileCount == parsed.Tiles.Length)
+                {
+                    throw new InvalidDataException("a frame has more tiles than the reconstruction holds");
+                }
+
+                parsed.Tiles[parsed.TileCount++] = (s.Start + (t * length / n), length / n);
+            }
+        }
+
+        int Value(ReadOnlySpan<int> values) => (uint)at < (uint)values.Length ? values[at++] : throw new InvalidDataException("the walk's values end inside a frame's parts");
+
+        int status = Value(r);
+        if ((uint)status > (uint)LowRateStatus.Refused)
+        {
+            throw new InvalidDataException("a frame's parts have an unknown state");
+        }
+
+        _lowStatus = (LowRateStatus)status;
+        parsed.HasStereo = false;
+        parsed.HasUpper = false;
+        if (_lowStatus != LowRateStatus.Read)
+        {
+            return;
+        }
+
+        parsed.HasStereo = Value(r) != 0;
+        if (parsed.HasStereo)
+        {
+            parsed.AtTwice = Math.Clamp(Value(r), 0, 2 * parsed.TileCount);
+            for (int b = 0; b < LowRateStereo.Bands; b++)
+            {
+                parsed.Levels[b] = Math.Clamp(Value(r), -1000, 1000);
+            }
+
+            for (int b = 0; b < LowRateStereo.Bands; b++)
+            {
+                parsed.Correlations[b] = Math.Clamp(Value(r), 0, 10);
+            }
+
+            for (int b = 0; b < LowRateStereo.Bands; b++)
+            {
+                parsed.Phases[b] = Value(r) & 7;
+            }
+        }
+
+        parsed.HasUpper = Value(r) != 0;
+        if (!parsed.HasUpper)
+        {
+            return;
+        }
+
+        LowRateUpper upper = parsed.Upper;
+        upper.Count = Value(r);
+        upper.RegionTiles = Value(r);
+        upper.Start = Value(r);
+        if (upper.Count < 1 || upper.Count > LowRateUpper.MaxTiles || upper.Start is < 0 or >= ProLowRate.UpperEnd)
+        {
+            throw new InvalidDataException("an upper band is outside its ranges");
+        }
+
+        for (int t = 0; t < upper.Count; t++)
+        {
+            upper.Tiles[t] = Value(r);
+            upper.Kinds[t] = Value(r);
+            upper.Firsts[t] = Value(r);
+            if ((uint)upper.Tiles[t] >= LowRateUpper.MaxTiles || (t > 0 && upper.Tiles[t] <= upper.Tiles[t - 1]) || (uint)upper.Kinds[t] > LowRateUpper.Interpolated
+                || upper.Firsts[t] is < 0 or > 40)
+            {
+                throw new InvalidDataException("an upper band's tiles are outside their ranges");
+            }
+        }
+
+        for (int i = 0; i < upper.Count * LowRateUpper.Bands; i++)
+        {
+            upper.Values[i] = Value(r);
+        }
+
+        for (int b = 0; b < LowRateUpper.Bands; b++)
+        {
+            upper.IsNoise[b] = Value(r) != 0;
+            upper.Exponent[b] = Value(r);
+            upper.IsInverted[b] = Value(r) != 0;
+            upper.Vector[b] = Value(r);
+            if ((uint)upper.Exponent[b] > 2 || (uint)upper.Vector[b] > 63)
+            {
+                throw new InvalidDataException("an upper band's vector is outside its ranges");
+            }
+        }
+    }
+
+    // The coding-domain extension of the first channel, over its dequantized lines: each band copies the coded lines below it or takes noise, is shaped and scaled to its level.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Extend(Subframe s, ReadOnlySpan<int> r, int member)
+    {
+        float[] lines = _lines[member];
+        int start = s.CodingStart;
+        for (int x = 0; x < start; x++)
+        {
+            _source[x] = lines[x];
+        }
+
+        ReadOnlySpan<float> noise = ProLayerNoise.Values;
+        int at = s.CodingAt;
+        for (int b = 0; b < s.CodingCount; b++, at += BandValues)
+        {
+            int from = r[at];
+            int width = r[at + 1] - from;
+            var kind = (LowRateKind)r[at + 2];
+            double level = ProLowRateSynthesis.Amplitude(r[at + 3]);
+            int exponent = r[at + 4];
+            bool isInverted = r[at + 5] != 0;
+            int vector = r[at + 6];
+            Span<double> target = _band.AsSpan(0, width);
+            if (kind is LowRateKind.Noise or LowRateKind.Quiet)
+            {
+                int first = kind == LowRateKind.Quiet ? 0 : (4 * vector) + 2;
+                for (int i = 0; i < width; i++)
+                {
+                    target[i] = first + i < noise.Length ? noise[first + i] : 0;
+                }
+            }
+            else
+            {
+                int starts = start - width + 1;
+                int position = starts <= 64 ? vector : (int)(((((2L * vector) + 1) * starts) + 64) / 128);
+                position = Math.Max(0, position);
+                for (int i = 0; i < width; i++)
+                {
+                    target[i] = position + i < start ? _source[position + i] : 0;
+                }
+            }
+
+            if (kind == LowRateKind.CopyWithNoise)
+            {
+                MixNoise(target, level, ProLowRateSynthesis.Amplitude(r[at + 8]), (4 * r[at + 7]) + 2, isInverted, noise);
+            }
+            else
+            {
+                ShapeToLevel(target, exponent, isInverted, level);
+            }
+
+            for (int i = 0; i < width; i++)
+            {
+                lines[from + i] = (float)target[i];
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void ShapeToLevel(Span<double> target, int exponent, bool isInverted, double level)
+    {
+        double sum = 0;
+        for (int i = 0; i < target.Length; i++)
+        {
+            double x = target[i];
+            x = exponent == 0 ? (x < 0 ? -Math.Sqrt(-x) : Math.Sqrt(x)) : exponent == 2 ? x * Math.Abs(x) : x;
+            target[i] = isInverted ? -x : x;
+            sum += x * x;
+        }
+
+        if (!(sum > 0))
+        {
+            return;
+        }
+
+        double gain = level / Math.Sqrt(sum / target.Length);
+        for (int i = 0; i < target.Length; i++)
+        {
+            target[i] *= gain;
+        }
+    }
+
+    // A copy with noise: the lines that are 0 take the noise table at their own places, scaled to the noise level, and the others share what is left of the band's level.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void MixNoise(Span<double> target, double level, double noiseLevel, int first, bool isInverted, ReadOnlySpan<float> noise)
+    {
+        int width = target.Length;
+        int empty = 0;
+        double noiseSum = 0;
+        double keptSum = 0;
+        for (int i = 0; i < width; i++)
+        {
+            if (target[i] == 0)
+            {
+                empty++;
+                double n = first + i < noise.Length ? noise[first + i] : 0;
+                noiseSum += n * n;
+            }
+            else
+            {
+                keptSum += target[i] * target[i];
+            }
+        }
+
+        double share = width == 0 ? 0 : (double)empty / width;
+        double noiseGain = empty > 0 ? noiseLevel / Math.Max(Math.Sqrt(noiseSum / empty), 1e-30) : 0;
+        double gain = share < 1 && keptSum > 0 ? (level - (share * noiseLevel)) / ((1 - share) * Math.Sqrt(keptSum / (width - empty))) : 0;
+        if (isInverted)
+        {
+            gain = -gain;
+        }
+
+        for (int i = 0; i < width; i++)
+        {
+            target[i] = target[i] == 0 ? (first + i < noise.Length ? noise[first + i] * noiseGain : 0) : target[i] * gain;
+        }
     }
 
     // Finds the bands of the upper band layer that follow a subframe's lines and checks them: every line, place and level in the range the walk reads them in.
@@ -743,6 +1107,12 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private void Charge(int count)
     {
         long units = DecodeWork.ForSample(4) * _frame * _channels;
+        if (_lowRate is not null)
+        {
+            // Nine transforms of 128 or 256 lines and the all-pass filters of two channels for each tile, over the frame's samples.
+            units += (long)LowRateUnits * _frame;
+        }
+
         for (int i = 0; i < count; i++)
         {
             Subframe s = _subframes[i];
@@ -752,6 +1122,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             {
                 units += (long)DequantizeUnits * length * s.Count;
                 continue;
+            }
+
+            if (s.HasCoding)
+            {
+                units += (long)LayerUnits * length;
             }
 
             if (s.HasLayer)
@@ -874,6 +1249,12 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             if (s.HasLayer && s.LayerCount[m] > 0)
             {
                 RebuildLayer(s, r, m);
+                isNonZero = true;
+            }
+
+            if (s.HasCoding && s.Channel[m] == 0)
+            {
+                Extend(s, r, m);
                 isNonZero = true;
             }
 

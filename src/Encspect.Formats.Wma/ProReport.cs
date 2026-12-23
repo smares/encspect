@@ -49,13 +49,19 @@ internal static class ProReport
         new("Without an upper band layer", ProExplain.CategoryWithoutLayer) { Topic = Topics.WmaUpperBand },
     ];
 
+    public static readonly Category[] ParametricStereoCategories =
+    [
+        new("With parametric stereo", ProExplain.CategoryWithStereoParameters) { Topic = Topics.ParametricStereo },
+        new("Without parametric stereo", ProExplain.CategoryWithoutStereoParameters) { Topic = Topics.ParametricStereo },
+    ];
+
     public static readonly Category[] LosslessCategories =
     [
         new("Lossless", ProExplain.CategoryLossless) { Topic = Topics.WmaSubframes },
         new("Transform coded", ProExplain.CategoryTransformed) { Topic = Topics.WmaSubframes },
     ];
 
-    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse, CategorySeriesBuilder? layers, CategorySeriesBuilder lossless)
+    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse, CategorySeriesBuilder? layers, CategorySeriesBuilder lossless, CategorySeriesBuilder? stereoParameters)
     {
         var categories = new List<CategorySeries>();
         if (series.Count == 0 || series[0].Name != "Bitrate")
@@ -83,6 +89,11 @@ internal static class ProReport
         if (layers is not null && statistics?.Children.FirstOrDefault(c => c.Name == "Subframes with an Upper Band Layer") is { } layerNode && layers.Count == series[0].X.Length)
         {
             categories.Add(layers.Build(series[0].X, series[0], layerNode, ProExplain.LayerSeries, Topics.WmaUpperBand));
+        }
+
+        if (stereoParameters is not null && statistics?.Children.FirstOrDefault(c => c.Name == "Parametric Stereo") is { } psNode && stereoParameters.Count == series[0].X.Length)
+        {
+            categories.Add(stereoParameters.Build(series[0].X, series[0], psNode, ProExplain.ParametricStereoSeries, Topics.ParametricStereo));
         }
 
         if (statistics?.Children.FirstOrDefault(c => c.Name == "Lossless Subframes") is { } losslessNode && lossless.Count == series[0].X.Length)
@@ -193,7 +204,17 @@ internal static class ProReport
             Add("Lossless Subframes", NodeValue.Text(WmaText.Share(tally.LosslessSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLosslessSubframes, Topics.WmaSubframes);
         }
 
-        if (p.HasUpperBandLayer)
+        if (p.IsLowRate)
+        {
+            Add("Superframe Headers", NodeValue.Integer(tally.SuperframeHeaders), ProExplain.StatSuperframeHeaders, Topics.WmaUpperBand);
+            Add("Parametric Stereo", NodeValue.Text(WmaText.Share(tally.ParametricStereoFrames, frames, "frame", "frames")), ProExplain.StatParametricStereo, Topics.ParametricStereo);
+            if (tally.RefusedFrames > 0)
+            {
+                Add("Frames with Headers not Read", NodeValue.Integer(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
+            }
+        }
+
+        if (p.HasUpperBandLayer || p.IsLowRate)
         {
             Add("Subframes with an Upper Band Layer", NodeValue.Text(WmaText.Share(tally.LayerSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLayerSubframes, Topics.WmaUpperBand);
         }

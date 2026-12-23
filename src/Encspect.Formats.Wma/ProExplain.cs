@@ -48,10 +48,28 @@ internal static class ProExplain
 
     // Subframes.
     public const string Subframe = "A stretch of the frame's samples in one or more channels: the channels whose next subframes start at the same sample and have the same length are coded together.";
-    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow. In low-bitrate files they code an upper band layer that Microsoft's decoder adds to the coefficients; Encspect rebuilds it for one of the forms.";
+    public const string ExtendedHeader = "A flag, and where it is set a count of fill bits that follow. In low-bitrate files they code what Microsoft's decoder adds to the coefficients: an upper band layer, or at 32 kbit/s the stereo part and two forms of an upper band. Encspect rebuilds those of the forms it has seen.";
     public const string LayerHeader = "The header of the upper band layer: where the layer ends, how many bands each channel has and which shapes they use (Tables 35 and 37 of Microsoft's patent US 7,885,819 B2).";
     public const string LayerChannel = "The bands of the upper band layer of one channel, from the line after its last coded line to the end of the layer: each band copies lower lines or takes noise and is scaled to its level.";
     public const string LayerNotRebuilt = "The extended header's bits hold header options or codes that Microsoft's encoder was not seen to write, so they are not rebuilt.";
+    public static string Refused(LowRateRefusal refusal) => refusal switch
+    {
+        LowRateRefusal.SuperframeHeader => "a superframe header whose fixed bits or start line are not those seen",
+        LowRateRefusal.SecondChannel => "the second channel sends coefficients",
+        LowRateRefusal.Stereo => "stereo parameters in a form not seen",
+        LowRateRefusal.Coding => "a coding-domain extension in a form not seen",
+        LowRateRefusal.UpperBand => "an upper band part in a form not seen",
+        LowRateRefusal.BitsLeft => "bits are left after the last part",
+        LowRateRefusal.Truncated => "the bits end inside a part",
+        _ => "no reason",
+    };
+
+    public const string SuperframeHeader = "The header of every tenth frame of the 32 kbit/s mode: 74 bits that are the same in every one, the line at which the upper band starts and 8 more fixed bits. Frames between it and the next one build on it.";
+    public const string NoSuperframeHeader = "The first bit of the frame's first extended header: 0, so no superframe header follows.";
+    public const string StereoPart = "The stereo part of the 32 kbit/s mode: from one coded signal, the sum of the channels, it gives each of 20 bands a level ratio, a correlation and a phase between left and right (Tables 55 and 56 of Microsoft's patent US 7,885,819 B2).";
+    public const string CodingExtension = "Bands above the subframe's last coded line, up to 15.5 kHz, that Microsoft's decoder adds to the coefficients before the inverse transform: each copies lower lines or takes noise, at a level of its own (Tables 44, 46 and 52 of the patent).";
+    public const string UpperBandPart = "The upper band of the frame's region in the tiles of the second transform: six bands from the start line to 15.5 kHz, each with levels per tile and one vector that copies lower lines or takes noise (Tables 41, 44, 45 and 47 of the patent).";
+    public const string HeaderNotRead = "The extended header holds a form that Microsoft's encoder was not seen to write, so its parts are not read and Encspect adds nothing from them or from the headers after it, up to the next superframe header.";
     public const string LosslessBit = "Whether the subframe is coded losslessly: in place of spectral coefficients its folded samples follow (windowed and aliased, before the transform). Seen only in a few loud onsets of 16-bit stereo files.";
     public const string LosslessHead = "The 20 bits that start a lossless subframe, the same in every one seen; six of them hold 61, the factor of the predictor in 64ths. Another value is refused.";
     public const string LosslessSamples = "One channel's folded samples of a lossless subframe: a Rice parameter, the first sample in 17 bits, then each further sample as the Rice-coded difference from 61/64 of the sample before.";
@@ -115,6 +133,12 @@ internal static class ProExplain
     public const string StatLayerLowestEnd = "The lowest end of the layer of any channel of a subframe.";
     public const string StatLayerHighestEnd = "The highest end of the layer of any channel of a subframe.";
     public const string LayerSeries = "Whether each subframe codes an upper band layer, a frame being the unit and its subframes the values.";
+    public const string StatSuperframeHeaders = "How many superframe headers there are; the 32 kbit/s mode writes one every tenth frame.";
+    public const string StatParametricStereo = "The frames whose stereo part has parameters, with their share: the level, correlation and phase between the channels, from which Microsoft's decoder rebuilds both channels from the one coded signal.";
+    public const string StatRefusedFrames = "Frames whose extended headers are not read, either because one holds a form Microsoft's encoder was not seen to write or because they depend on frames that are missing.";
+    public const string ParametricStereoSeries = "Whether each frame's stereo part has parameters.";
+    public const string CategoryWithStereoParameters = "A frame whose stereo part has parameters.";
+    public const string CategoryWithoutStereoParameters = "A frame without parameters, whose channels are equal, or whose headers are not read.";
     public const string CategoryWithLayer = "A subframe whose extended header codes an upper band layer.";
     public const string CategoryWithoutLayer = "A subframe without an upper band layer, or with one that is not rebuilt.";
     public const string StatVectorCounts = "How many subframes state how many coefficients are coded as vectors.";
