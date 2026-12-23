@@ -238,15 +238,22 @@ def tile_levels(kinds, firsts, values):
     return levels
 
 
+def upper_tiles(r, coded):
+    if not r.u(1):
+        return [i for i, c in enumerate(coded) if not c]
+    tiles = list(range(len(coded)))
+    if not r.u(1):
+        return tiles
+    if r.u(1):
+        return [i for i in tiles if r.u(1)]
+    ends, at = r.u(1), r.u(max(1, (len(coded) - 1).bit_length())) + 1
+    return tiles[:at] if ends else tiles[at:]
+
+
 def read_upper(r, coded, state):
     """The levels of the upper band's six bands (dB) and the bands' vectors, for the tiles that no coding-domain extension covers.
     coded: per tile whether one does."""
-    out = {"tiles": [i for i, c in enumerate(coded) if not c]}
-    if r.u(1):
-        if r.u(2) != 2:
-            raise Unreadable(f"upper band switch {r.b[r.p - 2:r.p + 4]}")
-        ends, at = r.u(1), r.u(3) + 1
-        out["tiles"] = list(range(at)) if ends else list(range(at, len(coded)))
+    out = {"tiles": upper_tiles(r, coded)}
     if not out["tiles"]:
         raise Unreadable("no tile for the upper band")
     if r.u(1):
@@ -328,8 +335,9 @@ def read_extension(frames, par):
                     continue
                 final = j == len(frame["subframes"]) - 1
                 if final:
-                    got["stereo"] = last = read_stereo(r, len(tiles), last)
-                if not final or r.u(1):
+                    got["stereo"] = read_stereo(r, len(tiles), last)
+                    last = got["stereo"] or last
+                if not final or got["stereo"] and r.u(1):
                     coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
                     got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
