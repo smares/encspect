@@ -305,14 +305,18 @@ The project's rules hold unchanged: a unit the decoder cannot decode is a gap (t
 - **After a parser gap** the core stage resets itself before it decodes the next frame, and the band replication restarts with it, once: the core keeps the state that frame gives it.
 - **Not withheld** (but for the delayed output of a left-out frame before them): flush frames (off frames at the end of every encode, neither lost nor withheld), re-bordered frames, frames decoded as read after a continuity mismatch, and gated streams.
 
-Step 3 checks the spans on derived files: past each span, the output equals the undamaged file's decode, but for the noise floor's phase after a gap; for a stream cut mid-way, it equals the uncut file's decode at the same positions, but for that phase.
+Step 3 checks the spans on derived files: past each span, the output equals the undamaged file's decode, but for two things after a gap:
 
-`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with the noise floor, the chirp factors' smoothing and the last frame's prediction left out of both decodes, is within 8 LSB of the undamaged decode. What still differs past a span, and why the test's bound does not cover it, is listed with the plan's residuals:
+- the noise floor's phase;
+- in a mono stream with pseudo-stereo, the width, which restarts at 0: the side signal is lower than the undamaged decode's for 10 to 30 frames.
 
-- After a level out of range in LAME-X's VBR files: 50 to 85 LSB for one or two frames.
+For a stream cut mid-way, the output equals the uncut file's decode at the same positions, but for the same two things.
+
+`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with the noise floor, the chirp factors' smoothing and the last frame's prediction left out of both decodes, is within 8 LSB of the undamaged decode. In 20,000 sequences 31 have a frame past a span that differs by more, each of them on `main`'s decoder too:
+
+- After a level out of range: 50 to 85 LSB for one or two frames.
 - With two faults, mostly one of them a failed core CRC-16: 8 to 17 LSB for one frame.
-
-In 20,000 sequences 31 have such a frame, each of them on `main`'s decoder too.
+- The cause of three of them, found by reading and not proved: the first mono frame under other SBR tables than the withheld stereo frames before it. New tables keep the last frame's generated slots in the first six (`Mp3ProChannel`), and the first envelope's energy takes them in, so that envelope's gain is off. The others are unexplained.
 
 ### The three groups of damaged input
 
