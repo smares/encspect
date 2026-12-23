@@ -285,11 +285,13 @@ internal static class Chunks
         // Version 1 reserves 190 bytes, the room of the loudness values and the 180 below, and version 0 the 254 that include the UMID (Tech 3285
         // section 1.1); the finding points to the first of them that is not zero.
         Node? used = version < 1 && umid.Any(x => x != 0) ? umidNode : null;
-        used ??= Loudness(s, f, "Integrated Loudness", Explain.BextLoudnessValue, "LUFS", false, version);
-        used ??= Loudness(s, f, "Loudness Range", Explain.BextLoudnessRange, "LU", true, version);
-        used ??= Loudness(s, f, "Maximum True Peak Level", Explain.BextMaxTruePeak, "dBTP", false, version);
-        used ??= Loudness(s, f, "Maximum Momentary Loudness", Explain.BextMaxMomentary, "LUFS", false, version);
-        used ??= Loudness(s, f, "Maximum Short-Term Loudness", Explain.BextMaxShortTerm, "LUFS", false, version);
+        // Every value is read whatever the earlier ones hold: the fields are at fixed places.
+        Node? loudness = Loudness(s, f, "Integrated Loudness", Explain.BextLoudnessValue, "LUFS", false, version);
+        Node? range = Loudness(s, f, "Loudness Range", Explain.BextLoudnessRange, "LU", true, version);
+        Node? truePeak = Loudness(s, f, "Maximum True Peak Level", Explain.BextMaxTruePeak, "dBTP", false, version);
+        Node? momentary = Loudness(s, f, "Maximum Momentary Loudness", Explain.BextMaxMomentary, "LUFS", false, version);
+        Node? shortTerm = Loudness(s, f, "Maximum Short-Term Loudness", Explain.BextMaxShortTerm, "LUFS", false, version);
+        used ??= loudness ?? range ?? truePeak ?? momentary ?? shortTerm;
         long reservedAt = f.Position;
         byte[] reserved = f.Reader.ReadBytes(180);
         Node reservedNode = f.Node.Add("Reserved", reservedAt, 180, NodeValue.Integer(180, "bytes"), Explain.BextReserved, Topics.Bext);
