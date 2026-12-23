@@ -219,8 +219,9 @@ def upper_code(r, group):
     return code(r, {OWN: INTRA, BEFORE: INTER, INTERPOLATED: BETWEEN}[group], "upper band level")
 
 
-def tile_levels(kinds, firsts, values):
-    """The levels in steps of 3 dB; a difference is from the band's last level that is not interpolated."""
+def tile_levels(kinds, firsts, values, places):
+    """The levels in steps of 3 dB; a difference is from the band's last level that is not interpolated, and the line between
+    two levels runs over the places of the tiles in the frame's region, those the part does not cover included."""
     levels = np.zeros((len(kinds), 6))
     for b in range(6):
         point = 0
@@ -231,7 +232,7 @@ def tile_levels(kinds, firsts, values):
                 level = levels[t, b - 1] + values[t, b] if b else firsts[t]
             else:
                 level = levels[point, b] + values[t, b]
-            levels[point:t + 1, b] = np.linspace(levels[point, b] if t else level, level, t - point + 1)
+            levels[point:t + 1, b] = np.interp(places[point:t + 1], (places[point], places[t]), (levels[point, b], level)) if t else level
             point = t
         levels[point:, b] = levels[point, b]
     return levels
@@ -284,7 +285,7 @@ def read_upper(r, coded, state):
     for cell, sign in zip(signed, signs):
         if sign == "1":
             values[cell] = -values[cell]
-    levels = tile_levels(kinds, firsts, values)
+    levels = tile_levels(kinds, firsts, values, out["tiles"])
     if r.u(1):
         raise Unreadable("vectors for some of the tiles")
     out["levels"], out["bands"] = 3 * levels, []
@@ -492,14 +493,16 @@ def decode(path, parts=("coding", "upper", "stereo")):
 
 
 def add_upper(real, upper, region, tiles):
+    first = tiles[region[upper["tiles"][0]]][1]
     for n, t in enumerate(upper["tiles"]):
         i = region[t]
         size = tiles[i][1]
         start = upper["start"] * size // TILE
-        edges, whole, source = layer_edges(start, UPPER_END * size // TILE, 6), layer_edges(upper["start"], UPPER_END, 6), real[i].copy()
+        edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
+        widths = np.diff(layer_edges(upper["start"] * first // TILE, UPPER_END * first // TILE, 6))
         for b, band in enumerate(upper["bands"]):
-            position = copy_from(band["vector"], upper["start"] - (whole[b + 1] - whole[b]) + 1) * size // TILE
-            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, t)
+            position = copy_from(band["vector"], upper["start"] * first // TILE - widths[b] + 1) * size // first
+            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, n)
         real[i][edges[-1]:] = 0
 
 
