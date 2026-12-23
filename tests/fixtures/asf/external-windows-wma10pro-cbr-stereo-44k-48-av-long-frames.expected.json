@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by the Windows Media Format SDK's writer in a constant bitrate format of Windows Media Audio 10 Professional marked (A/V), 48 kbit/s at 44.1 kHz, of tones with noise bursts, without video. Four of its frames are longer than the 8,920 bits their length prefix states.",
+ "format": "ASF",
+ "encoder": "Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll)",
+ "encoder_path": "windows-media-format-sdk",
+ "mode": "cbr",
+ "sha256": "52e841aae366a200bd57bdfb63a3a28f8207b002cd77fca77a1dd264079465c7",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 44100,
+  "block_align": null,
+  "bit_rate": 48024,
+  "extradata_size": 18,
+  "packets": 26,
+  "packet_sizes": [
+   1115
+  ],
+  "decoded_samples": 133836,
+  "file_bytes": 34841
+ }
+}

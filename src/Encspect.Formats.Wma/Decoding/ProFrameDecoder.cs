@@ -203,6 +203,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         public int Size;
         public bool HasExtendedHeader;
         public bool HasLayer;
+        public bool IsLossless;
         public readonly int[] LayerStart = new int[MaxMembers];
         public readonly int[] LayerCount = new int[MaxMembers];
         public readonly int[] LayerAt = new int[MaxMembers];
@@ -509,7 +510,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             int size = At(r, at++);
             s.HasExtendedHeader = (size & ProRecordWriter.ExtendedHeader) != 0;
             s.HasLayer = (size & ProRecordWriter.HasLayer) != 0;
-            s.Size = size & ~(ProRecordWriter.ExtendedHeader | ProRecordWriter.HasLayer);
+            s.IsLossless = (size & ProRecordWriter.IsLossless) != 0;
+            s.Size = size & ~(ProRecordWriter.ExtendedHeader | ProRecordWriter.HasLayer | ProRecordWriter.IsLossless);
             s.Start = At(r, at++);
             if ((uint)s.Size >= (uint)_sizes || s.Mask <= 0 || (s.Mask >> _channels) != 0)
             {
@@ -534,6 +536,23 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
 
             s.GroupCount = 0;
+            s.Sent = 0;
+            if (s.IsLossless)
+            {
+                for (int m = 0; m < s.Count; m++)
+                {
+                    s.LinesAt[m] = at;
+                    at += length;
+                }
+
+                if (at > r.Length)
+                {
+                    throw new InvalidDataException("the walk's values end inside a subframe");
+                }
+
+                continue;
+            }
+
             if (_channels > 1)
             {
                 s.GroupCount = At(r, at++);
@@ -729,6 +748,12 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             Subframe s = _subframes[i];
             int length = _frame >> s.Size;
             units += (long)OverlapUnits * length * s.Count;
+            if (s.IsLossless)
+            {
+                units += (long)DequantizeUnits * length * s.Count;
+                continue;
+            }
+
             if (s.HasLayer)
             {
                 for (int m = 0; m < s.Count; m++)
@@ -792,6 +817,17 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
         }
 
+        if (s.IsLossless)
+        {
+            for (int m = 0; m < s.Count; m++)
+            {
+                Unfold(r.Slice(s.LinesAt[m], length), _y);
+                Place(s.Channel[m], s.Size, s.Start, true);
+            }
+
+            return;
+        }
+
         if (s.Sent == 0)
         {
             for (int m = 0; m < s.Count; m++)
@@ -838,6 +874,30 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
 
             Place(s.Channel[m], s.Size, s.Start, isNonZero);
+        }
+    }
+
+    // A lossless subframe's samples are its folded ones, so the transform's output is their mirroring alone: the inverse MDCT of the lines that are their DCT-IV,
+    // y = -2^(1-B) times the samples unfolded to the window (docs/design/wma-pro-decoding.md, "Lossless subframes"). The values are integers below 2^24, so exact.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Unfold(ReadOnlySpan<int> u, float[] y)
+    {
+        float scale = (float)-DetMath.PowerOfTwo(1 - _p.SampleSize);
+        int n = u.Length;
+        int quarter = n / 2;
+        for (int i = 0; i < quarter; i++)
+        {
+            y[i] = u[i + quarter] * scale;
+        }
+
+        for (int i = quarter; i < quarter + n; i++)
+        {
+            y[i] = -u[(3 * quarter) - 1 - i] * scale;
+        }
+
+        for (int i = quarter + n; i < 2 * n; i++)
+        {
+            y[i] = -u[i - (3 * quarter)] * scale;
         }
     }
 

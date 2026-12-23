@@ -254,9 +254,22 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     nodes.Add(extended);
                     cursor += bits;
                     break;
-                case Tag.ReservedBit:
-                    nodes.Add(N("Is Reserved Bit Set", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.ReservedBit));
+                case Tag.LosslessBit:
+                    nodes.Add(N("Is Lossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
                     cursor += 1;
+                    break;
+                case Tag.LosslessHead:
+                    long headBits = trace.Get();
+                    nodes.Add(N("Lossless Head", cursor, headBits, NodeValue.Text($"0x{trace.Get():X5}"), ProExplain.LosslessHead, Topics.WmaSubframes));
+                    cursor += headBits;
+                    break;
+                case Tag.LosslessChannel:
+                    int lossless = trace.GetInt();
+                    long sampleBits = trace.Get();
+                    long rice = trace.Get();
+                    long firstSample = trace.GetSigned();
+                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {firstSample}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
+                    cursor += sampleBits;
                     break;
                 case Tag.ChannelTransform:
                     long transformBits = trace.Get();

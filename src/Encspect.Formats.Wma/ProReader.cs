@@ -27,6 +27,7 @@ internal enum ProFault
     ScaleFactorRun,
     NeedsMoreBits,
     LengthPrefix,
+    LosslessSample,
 }
 
 // Figures over the subframes read, which the statistics sum up: every subframe counts, also those of frames that turn out invalid.
@@ -47,6 +48,10 @@ internal sealed class ProTally
     public long BandsTransformed;
     public long BandsOfTransformedGroups;
     public long ExtendedHeaders;
+
+    // Subframes coded losslessly, and per subframe of the frame being read, 0 where it is and 1 where it is not, for the series; null where nothing drains them.
+    public long LosslessSubframes;
+    public List<byte>? FrameLossless;
 
     // The upper band layer of low-bitrate files (ProLayerReader): the subframes that code one, its bands by kind and the lowest and highest end of the layer in hertz.
     public long LayerSubframes;
@@ -144,6 +149,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             bits.Position += p.CountWidth;
             trace.Put(Tag.FrameLength);
             trace.Put(declaredLength);
+
+            // A frame longer than a packet states the packet's size at most, and ends where its bits do (docs/design/wma-pro-format.md, "Frames longer than their length prefix").
+            if (declaredLength == p.BlockAlignment * 8 && limit - start > declaredLength)
+            {
+                declaredLength = limit - start;
+            }
         }
 
         int tileStart = bits.Position;
@@ -435,7 +446,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             _sizeAt = writer?.Add(size) ?? 0;
             writer?.Add(start);
             stored++;
+            long lossless = tally.LosslessSubframes;
             ProFault fault = ReadSubframe(members, length, size);
+            tally.FrameLossless?.Add(tally.LosslessSubframes > lossless ? (byte)0 : (byte)1);
             if (fault == ProFault.None)
             {
                 ReadLayer(members, length, size);
@@ -502,12 +515,13 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace.Put(bits.Position - at);
         _trace.Put(fill);
 
-        bool isReserved = bits.ReadBit() != 0;
-        _trace.Put(Tag.ReservedBit);
-        _trace.Put(isReserved ? 1 : 0);
-        if (isReserved)
+        bool isLossless = bits.ReadBit() != 0;
+        _trace.Put(Tag.LosslessBit);
+        _trace.Put(isLossless ? 1 : 0);
+        if (isLossless)
         {
-            return ProFault.ReservedBit;
+            // Only the form that was seen is read: without an extended header, two channels and 16 bits.
+            return fill == 0 && p.Channels == 2 && p.SampleSize == 16 ? ReadLossless(members, length, size) : ProFault.ReservedBit;
         }
 
         int bands = p.BandEdges[size].Length - 1;
@@ -574,6 +588,69 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
 
         ReadQuantizationStep(members);
         return ReadScaleFactorsAndCoefficients(members, length, size, bands);
+    }
+
+    // A lossless subframe (docs/design/wma-pro-format.md, "Lossless subframes"): a head of 20 bits that has one known value, then for each channel a Rice parameter, the first sample
+    // and a Rice code for each further one, the residual of a first-order predictor. The samples are the folded ones of the block, which the decoder unfolds without a transform.
+    private ProFault ReadLossless(int members, int length, int size)
+    {
+        const int Head = 0x3F400;
+        const int HeadBits = 20;
+        const int Factor = 61;
+        const int LargestSample = 1 << 23;
+        Bits bits = _bits;
+        int at = bits.Position;
+        if ((int)bits.Read(HeadBits) != Head)
+        {
+            return ProFault.ReservedBit;
+        }
+
+        ProRecordWriter? writer = Writer;
+        writer?.Set(_sizeAt, size | ProRecordWriter.IsLossless);
+        _trace.Put(Tag.LosslessHead);
+        _trace.Put(bits.Position - at);
+        _trace.Put(Head);
+        for (int i = 0; i < members; i++)
+        {
+            at = bits.Position;
+            int k = (int)bits.Read(5);
+            int first = (int)bits.Read(17);
+            first = (first << 15) >> 15;
+            writer?.Add(first);
+            long previous = first;
+            for (int n = 1; n < length; n++)
+            {
+                long q = 0;
+                while (bits.Position < _limit && bits.ReadBit() != 0)
+                {
+                    q++;
+                }
+
+                long u = (q << k) | bits.Read(k);
+                if (bits.Position > _limit)
+                {
+                    return ProFault.NeedsMoreBits;
+                }
+
+                long residual = (u & 1) != 0 ? -((u + 1) >> 1) : u >> 1;
+                previous = (((Factor * previous) + 32) >> 6) + residual;
+                if (previous is < -LargestSample or > LargestSample)
+                {
+                    return ProFault.LosslessSample;
+                }
+
+                writer?.Add((int)previous);
+            }
+
+            _trace.Put(Tag.LosslessChannel);
+            _trace.Put(i);
+            _trace.Put(bits.Position - at);
+            _trace.Put(k);
+            _trace.PutSigned(first);
+        }
+
+        tally.LosslessSubframes++;
+        return ProFault.None;
     }
 
     // The upper band layer in the subframe's extended header, read after the coefficients, whose last lines it starts at. The record's mark that the header is not rebuilt is

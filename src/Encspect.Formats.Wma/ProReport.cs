@@ -49,7 +49,13 @@ internal static class ProReport
         new("Without an upper band layer", ProExplain.CategoryWithoutLayer) { Topic = Topics.WmaUpperBand },
     ];
 
-    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse, CategorySeriesBuilder? layers)
+    public static readonly Category[] LosslessCategories =
+    [
+        new("Lossless", ProExplain.CategoryLossless) { Topic = Topics.WmaSubframes },
+        new("Transform coded", ProExplain.CategoryTransformed) { Topic = Topics.WmaSubframes },
+    ];
+
+    public static IReadOnlyList<CategorySeries> Categories(WmaPacketReader reader, IReadOnlyList<Series> series, Node stream, CategorySeriesBuilder sizes, CategorySeriesBuilder reuse, CategorySeriesBuilder? layers, CategorySeriesBuilder lossless)
     {
         var categories = new List<CategorySeries>();
         if (series.Count == 0 || series[0].Name != "Bitrate")
@@ -77,6 +83,11 @@ internal static class ProReport
         if (layers is not null && statistics?.Children.FirstOrDefault(c => c.Name == "Subframes with an Upper Band Layer") is { } layerNode && layers.Count == series[0].X.Length)
         {
             categories.Add(layers.Build(series[0].X, series[0], layerNode, ProExplain.LayerSeries, Topics.WmaUpperBand));
+        }
+
+        if (statistics?.Children.FirstOrDefault(c => c.Name == "Lossless Subframes") is { } losslessNode && lossless.Count == series[0].X.Length)
+        {
+            categories.Add(lossless.Build(series[0].X, series[0], losslessNode, ProExplain.LosslessSeries, Topics.WmaSubframes));
         }
 
         return categories;
@@ -177,6 +188,11 @@ internal static class ProReport
 
         Add("Trimmed Frames", NodeValue.Integer(reader.TrimmedFrames), ProExplain.StatTrimmedFrames);
         Add("Subframes with an Extended Header", NodeValue.Integer(tally.ExtendedHeaders), ProExplain.StatExtendedHeaders, Topics.WmaSubframes);
+        if (tally.LosslessSubframes > 0)
+        {
+            Add("Lossless Subframes", NodeValue.Text(WmaText.Share(tally.LosslessSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLosslessSubframes, Topics.WmaSubframes);
+        }
+
         if (p.HasUpperBandLayer)
         {
             Add("Subframes with an Upper Band Layer", NodeValue.Text(WmaText.Share(tally.LayerSubframes, tally.Subframes, "subframe", "subframes")), ProExplain.StatLayerSubframes, Topics.WmaUpperBand);

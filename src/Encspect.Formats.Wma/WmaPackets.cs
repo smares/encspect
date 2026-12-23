@@ -209,6 +209,9 @@ internal sealed class WmaPacketReader
     // Whether the bits kept for the next run begin where a packet's header points (its count of bits that finish the frame before was passed on).
     private bool _isSavedDeclared;
 
+    // Whether the saved run is a frame that goes on past a whole packet.
+    private bool _isHeld;
+
     // The frame that the last packet starts and no packet finishes, in a stream that has one.
     public long UnfinishedFrames => !_isLossless && UnfinishedBits > 0 && ValidFrames > 0 ? 1 : 0;
 
@@ -265,6 +268,11 @@ internal sealed class WmaPacketReader
         if (_isLossless && !_p.HasLengthPrefix)
         {
             DecodeRun(true, false, false);
+        }
+
+        if (!_isLossless)
+        {
+            FlushHeld();
         }
 
         if (!_isLossless && !_p.HasLengthPrefix && Data.Packets.Count > 0)
@@ -518,7 +526,7 @@ internal sealed class WmaPacketReader
         Data.Packets.Add(record);
         if (p.HasLengthPrefix)
         {
-            ReadWithPrefix(bits, index, packetBits, payloadStart, count, isDropped);
+            ReadWithPrefix(bits, index, packetBits, payloadStart, count, isDropped, stated);
         }
         else if (_isLossless)
         {
@@ -605,7 +613,7 @@ internal sealed class WmaPacketReader
 
     private ref PacketRecord Record(int packet) => ref System.Runtime.InteropServices.CollectionsMarshal.AsSpan(Data.Packets)[packet];
 
-    private void ReadWithPrefix(Bits bits, int packet, int end, int payloadStart, int count, bool isDropped)
+    private void ReadWithPrefix(Bits bits, int packet, int end, int payloadStart, int count, bool isDropped, int stated = 0)
     {
         IStreamParameters p = _p;
         int position = payloadStart;
@@ -615,7 +623,7 @@ internal sealed class WmaPacketReader
             DropSaved();
             position += count;
         }
-        else if (count == 0)
+        else if (count == 0 && !_isHeld)
         {
             DropSaved();
         }
@@ -636,7 +644,24 @@ internal sealed class WmaPacketReader
                 BitCopy.Copy(_packetBuffer, payloadStart, buffer, _savedBits, count);
                 var joined = new Bits(buffer, total);
                 int declared = total > p.CountWidth ? (int)joined.Peek(p.CountWidth) : 0;
-                int extent = declared > 0 && declared < total ? declared : total;
+                // A count of the packet's whole payload that does not end the frame: it goes on into the packet after (docs/design/wma-pro-format.md, "Frames longer than their length
+                // prefix"). Where the prefix states the packet's size, that does not bound the frame.
+                bool isLongest = !_isLossless && declared == p.BlockAlignment * 8;
+                if (!_isLossless && stated >= end - payloadStart && (isLongest || declared > total))
+                {
+                    if (!Append(packet, payloadStart, count))
+                    {
+                        MarkLoss();
+                    }
+
+                    _isHeld = _savedBits > 0;
+                    Record(packet).TailStart = end;
+                    UnfinishedBits = 0;
+                    return;
+                }
+
+                // A frame that states the packet's size and is longer ends where the count says.
+                int extent = declared > 0 && declared < total && !isLongest ? declared : total;
                 // Microsoft's decoder drops the whole media object after an invalid frame that goes on in it, where FFmpeg reads the frames that start in it.
                 isCrossingInvalid = !ReadOne(joined, 0, extent, declared, extent < total ? Slice(parts, 0, extent) : parts).IsValid;
             }
@@ -751,6 +776,30 @@ internal sealed class WmaPacketReader
             bits.Position = position - 1;
             isFollowed = bits.ReadBit() != 0;
         }
+    }
+
+    // The last packet's count covered its padding: the held frame is read as far as its prefix says.
+    private void FlushHeld()
+    {
+        IStreamParameters p = _p;
+        if (_savedBits == 0 || !_isHeld)
+        {
+            return;
+        }
+
+        int declared = (int)new Bits(_savedBuffer, _savedBits).Peek(p.CountWidth);
+        if (declared > 0 && declared <= _savedBits)
+        {
+            byte[] buffer = new byte[((_savedBits + 7) / 8) + 8];
+            BitCopy.Copy(_savedBuffer, 0, buffer, 0, _savedBits);
+            ReadOne(new Bits(buffer, _savedBits), 0, declared, declared, Slice(_saved, 0, declared));
+        }
+        else
+        {
+            UnfinishedBits = _savedBits;
+        }
+
+        ClearSaved();
     }
 
     // The frames that start in the last packet: no packet follows to supply their last bits, but the saved run holds whole frames and is read
@@ -1233,6 +1282,7 @@ internal sealed class WmaPacketReader
         }
 
         _saved.Clear();
+        _isHeld = false;
         _savedBits = 0;
         _savedOff = 0;
         _isSavedDeclared = false;

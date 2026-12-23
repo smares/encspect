@@ -5,6 +5,7 @@ namespace Encspect.Formats.Wma;
 //
 //   the first frame position to write and the first not to write (the feed's start and end cuts), then the count of subframes, then for each subframe
 //     members (bit mask over the stream's channels), size index (with ExtendedHeader or HasLayer set), start (the sample of the frame it starts at)
+//     where the subframe is lossless (IsLossless): for each member its L folded samples, and nothing of the lines below
 //     where the stream has more than one channel: the number of channel groups, then for each
 //       its members (bit mask over the subframe's members, 0 for a group with none), its transform (0 off, 1 on with the default matrix, 2 on with a matrix sent), the bands it is on in (bit mask)
 //       and, where a matrix is sent, its n(n - 1)/2 angles and n sign bits
@@ -26,6 +27,9 @@ internal sealed class ProRecordWriter
 
     // Set in a subframe's size index where its extended header codes an upper band layer, whose bands follow the subframe's lines.
     public const int HasLayer = 1 << 9;
+
+    // Set in a subframe's size index where it is coded losslessly: after the start follow, for each member, its L folded samples, and nothing else.
+    public const int IsLossless = 1 << 10;
 
     public const int OnDefault = 1;
     public const int OnMatrix = 2;

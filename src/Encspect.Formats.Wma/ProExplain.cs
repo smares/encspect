@@ -52,7 +52,9 @@ internal static class ProExplain
     public const string LayerHeader = "The header of the upper band layer: where the layer ends, how many bands each channel has and which shapes they use (Tables 35 and 37 of Microsoft's patent US 7,885,819 B2).";
     public const string LayerChannel = "The bands of the upper band layer of one channel, from the line after its last coded line to the end of the layer: each band copies lower lines or takes noise and is scaled to its level.";
     public const string LayerNotRebuilt = "The extended header's bits hold header options or codes that Microsoft's encoder was not seen to write, so they are not rebuilt.";
-    public const string ReservedBit = "A bit that reads 0 in every file seen; a set bit makes the frame invalid.";
+    public const string LosslessBit = "Whether the subframe is coded losslessly: in place of spectral coefficients its folded samples follow (windowed and aliased, before the transform). Seen only in a few loud onsets of 16-bit stereo files.";
+    public const string LosslessHead = "The 20 bits that start a lossless subframe, the same in every one seen; six of them hold 61, the factor of the predictor in 64ths. Another value is refused.";
+    public const string LosslessSamples = "One channel's folded samples of a lossless subframe: a Rice parameter, the first sample in 17 bits, then each further sample as the Rice-coded difference from 61/64 of the sample before.";
     public const string ChannelTransform = "How the channels of the subframe are grouped for a channel transform such as mid/side coding, and where in the spectrum each group's transform applies.";
     public const string ChannelGroup = "A group of channels that share a transform, and the scale factor bands the transform applies in.";
     public const string CoefficientsSent = "Whether each channel of the subframe sends spectral coefficients; a channel that does not is silent in the subframe.";
@@ -99,6 +101,10 @@ internal static class ProExplain
     public const string StatDynamicRangeFrames = "How many frames carry a dynamic range gain.";
     public const string StatTrimmedFrames = "How many frames state a trim at the start or the end.";
     public const string StatExtendedHeaders = "How many subframes have an extended header, which in low-bitrate files holds the upper band layer.";
+    public const string StatLosslessSubframes = "The subframes coded losslessly, their folded samples in place of spectral coefficients.";
+    public const string LosslessSeries = "Whether each subframe is coded losslessly or with a transform's coefficients, a frame being the unit and its subframes the values.";
+    public const string CategoryLossless = "A subframe whose folded samples are coded losslessly.";
+    public const string CategoryTransformed = "A subframe coded as spectral coefficients.";
     public const string StatLayerSubframes = "The subframes whose upper band layer is read: the bands that Microsoft's decoder adds above the coded coefficients, which Encspect rebuilds.";
     public const string StatLayerBands = "How many bands of the upper band layer there are of each kind.";
     public const string StatLayerCopies = "Bands that copy lines below the layer.";
@@ -144,7 +150,8 @@ internal static class ProExplain
     {
         ProFault.TileHeader => "its tile header lays out subframes the stream cannot have",
         ProFault.FillBits => "an extended header skips more bits than the frame has",
-        ProFault.ReservedBit => "a subframe sets a reserved bit",
+        ProFault.ReservedBit => "a subframe sets the bit of a lossless block in a form Encspect does not read",
+        ProFault.LosslessSample => "a lossless subframe's samples leave the range a decoder holds",
         ProFault.ChannelTransform => "a channel transform that FFmpeg's decoder does not support",
         ProFault.VectorCount => "a subframe states more vector-coded coefficients than it has coefficients",
         ProFault.ScaleFactorRun => "a scale factor run goes past the last band",

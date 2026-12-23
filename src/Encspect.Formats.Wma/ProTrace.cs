@@ -19,7 +19,7 @@ internal static class Tag
 
     // Subframe level.
     public const int ExtendedHeader = 1;
-    public const int ReservedBit = 2;
+    public const int LosslessBit = 2;
     public const int ChannelTransform = 3;
     public const int CoefficientsSent = 4;
     public const int VectorCounts = 5;
@@ -27,6 +27,8 @@ internal static class Tag
     public const int ScaleFactors = 7;
     public const int Coefficients = 8;
     public const int Layer = 9;
+    public const int LosslessHead = 10;
+    public const int LosslessChannel = 11;
 }
 
 internal sealed class TraceWriter
