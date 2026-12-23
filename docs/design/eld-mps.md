@@ -386,7 +386,7 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 - **Apple's AudioToolbox** (macOS 15.8.3, the three `apple-aacg` fixtures) writes frames that end before SmgData: of their 143 frames (49, 49 and 45), 47 have fewer than 2 bits left after the correlation data, and read as written only that way, each then ending in its last byte with zero padding. The parser takes that as no smoothing and says so (`aac.ld-mps-smoothing-missing`, Info). Its streams have no `bsTempShapeConfig` and no arbitrary downmix, so nothing follows.
 - **ISO's conformance streams** wrap the payload in `EXT_DATA_LENGTH` (ISO/IEC 14496-3 4.4.2.7), which the parser reads in ELD.
 - **libxaac's two departures** ([What the standard changed](#what-the-standard-changed)): the parser follows the standard, and no file at hand decides between them. Six frames of Apple's files take the first path (a direction bit), and both readings of each end inside the payload in zero bits; no frame of the ISO streams takes either.
-- **What libxaac's encoder leaves after a frame:** 1 to 30 bytes in every frame of its four files, shown as "Bits After Frame" (the ISO streams leave fewer than 8 zero bits).
+- **What libxaac's encoder leaves after a frame:** 15 to 247 bits in every frame of its four files, shown as "Bits After Frame" (the ISO streams leave fewer than 8 zero bits); what they hold could not be told.
 
 ## Sources read
 
