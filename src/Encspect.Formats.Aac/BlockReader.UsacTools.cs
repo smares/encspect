@@ -901,9 +901,10 @@ internal sealed partial class BlockReader
         StreamSetup? next = (!changed && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
         if (changed)
         {
-            Soft("aac.usac-preroll-config-differs", DiffersInStreamIdOnly(active, layout.ComparedBits, layout.StreamIdBit)
-                ? "an audio pre-roll element whose UsacConfig differs from the one the stream is read with in its stream ID alone"
-                : "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null);
+            bool idAlone = DiffersInStreamIdOnly(active, layout.ComparedBits, layout.StreamIdBit);
+            Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null,
+                alone: idAlone ? "an audio pre-roll element whose UsacConfig differs in its stream ID alone from the one the stream is read with" : null,
+                ofFirst: idAlone ? "in its stream ID alone" : null);
         }
 
         if (next is null)

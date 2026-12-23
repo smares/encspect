@@ -335,7 +335,7 @@ Observed in Encspect's test files made with FFmpeg 9.1 (`ffmpeg91-*` and `xhe-fd
 In the committed files:
 
 - **Version:** "Lavc63.24.100" in a fill element of the first access unit (all three); the encoder is named from it. The muxer writes "Lavf63.16.100" (`ffmpeg91-nmr-mono`).
-- **Rate control:** `-b:a` is the constant bit rate mode, the default of `-aac_rc`.
+- **Rate control:** `-b:a` is the constant bit rate mode: the build's `ffmpeg -h encoder=aac` gives `cbr` as the default of `-aac_rc` (no file shows the mode).
 - **Tools:** the default coder, `nmr`, at 128 kbit/s stereo uses intensity stereo in 65 of 66 channel pairs and no noise substitution (`ffmpeg91-nmr-default`), and at 32 kbit/s mono noise substitution in 88% of the channel streams (`ffmpeg91-nmr-mono`).
 - **Windows:** Kaiser-Bessel derived shape in long and stop windows and sine in start and short windows; no pulse data; ADTS buffer fullness 0x7FF also at a constant bit rate (the two ADTS files); a priming of 1,024 samples in the M4A edit list (`ffmpeg91-nmr-mono`).
 - **Mid/side forced** (`-aac_ms 1`) with the `twoloop` coder sets ms_mask_present 2 in pairs that also use intensity stereo (`ffmpeg91-twoloop-ms-all`, `aac.ms-mask-all-with-intensity`).
@@ -357,7 +357,7 @@ In the committed files:
 - **Configuration extensions:** a stream ID, then loudness information. Without `-stream_id` the ID was the bit rate in kbit/s (`xhe-fdk-stereo-16k`: 16, `-tones-24k` and `-lead-24k`: 24), so unrelated files state the same one; `-stream_id` is written as given (`xhe-fdk-stream-id`: 65535).
 - **DRC:** four DRC sets (noisy; night, limited and dialog; two general ones by target loudness), and for stereo a downmix to mono.
 - **Loudness stated:** the program loudness is the value of `-live_loudness_level`, -24 where the option is not given, with measurement system ITU-R BS.1770-4 and reliability "measured and accurate", also when the value came from the option. The sample peak is -4 dB at -24 and absent at -10 (`xhe-fdk-loudness-10`).
-- **Coding at 48 kHz:** SBR 4:1 for mono at 12 kbit/s (`xhe-fdk-mono-rap1`) and stereo at 16; MPEG Surround 2-1-2 with stereoConfigIndex 1 at 16 (`xhe-fdk-stereo-16k`) and 3, with residual coding, at 64 (`xhe-fdk-stream-id`).
+- **Coding at 48 kHz:** SBR 4:1 for mono at 12 kbit/s (`xhe-fdk-mono-rap1`) and stereo at 16, 8:3 for stereo at 24 (`xhe-fdk-tones-24k`, `-lead-24k`) and 2:1 for stereo at 64 (`xhe-fdk-stream-id`, `-loudness-10`); MPEG Surround 2-1-2 with stereoConfigIndex 1 at 16 (`xhe-fdk-stereo-16k`) and 3, with residual coding, at 64 (`xhe-fdk-stream-id`).
 - **Linear prediction core:** all of the mono file at 12 kbit/s (`xhe-fdk-mono-rap1`) and of the tones at 24 (`xhe-fdk-tones-24k`); `xhe-fdk-lead-24k` switches between the two cores (at 44.1 kHz).
 - **Pre-roll:** two access units with SBR. With `-rap_interval` an audio pre-roll and a sync sample come at that interval, and further independent units without a pre-roll occur between them (`xhe-fdk-mono-rap1`).
 - **Edit list:** media time 0 and the source's length, with no priming stated (all).
@@ -367,7 +367,7 @@ Seen in uncommitted encodes:
 
 - At a variable bit rate the default stream ID was the VBR mode's number.
 - At -16 the sample peak is absent too; at -31, -27 and -24 it is the program loudness plus 20 dB. The level of the decoded audio followed the option: one source of -18 LUFS read -27.6, -20.6 and -7.0 LUFS at -31, -24 and -10.
-- SBR 8:3 for stereo at 24 to 32 kbit/s, 2:1 for mono at 24 to 48 and stereo at 48 to 64, none above; stereo from 96 kbit/s is a channel pair with complex prediction.
+- SBR 8:3 for stereo also at 32 kbit/s, 2:1 for mono at 24 to 48 kbit/s and for stereo at 48, none above; stereo from 96 kbit/s is a channel pair with complex prediction.
 - One pre-roll access unit without SBR.
 
 ## What the sample kit's encoders write

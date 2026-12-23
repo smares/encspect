@@ -135,6 +135,21 @@ public class UsacLpdWithheldTests
         Assert.Equal(idAlone, finding.Message.Contains("in its stream ID alone", StringComparison.Ordinal));
     }
 
+    // Several pre-rolls with another configuration: the finding counts them all, so what it says of the stream ID alone it says of the first. Unit 45's differs in the stream ID, unit 60's in the
+    // channel configuration too.
+    [Fact]
+    public void TheStreamIdAloneIsSaidOfTheFirstOfSeveralOnly()
+    {
+        byte[] real = WithConfigBitChanged(11);
+        (int at, int length) = Unit(real, 45);
+        byte[] data = Replaced(WithConfigBitChanged(84), 60, real.AsSpan(at, length).ToArray());
+
+        Finding finding = Assert.Single(Analyze(data, "two.m4a").Findings, f => f.Code == "aac.usac-preroll-config-differs");
+        Assert.True(finding.Count > 1);
+        Assert.StartsWith($"{finding.Count} access units hold an audio pre-roll element whose UsacConfig differs from the one the stream is read with; the first, at 0x", finding.Message);
+        Assert.EndsWith(", in its stream ID alone.", finding.Message);
+    }
+
     // 6.1.15.2: the configuration extensions after the stream ID need not be compared (here the loudness info), so the running decoder skips the pre-roll as for an unchanged configuration.
     [Fact]
     public void AChangeAfterTheStreamIdDoesNotRebuildTheDecoder()

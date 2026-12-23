@@ -169,6 +169,7 @@ public class UsacLayoutTests
 
     // ISO/IEC 23003-3 6.1.15.2: a stream ID extension holds 2 bytes, and there is one at the most. Each has its node, and the next extension is read where it ends.
     [Theory]
+    [InlineData(0, null, "too short to hold an identifier")]
     [InlineData(1, null, "too short to hold an identifier")]
     [InlineData(2, 0x1234L, null)]
     [InlineData(3, 0x1234L, null)]
