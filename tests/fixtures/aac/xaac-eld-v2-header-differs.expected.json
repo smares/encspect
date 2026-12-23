@@ -1,5 +1,5 @@
 {
- "description": "xaac-eld-v2-48-512.m4a with a header of ancType 1 in its 21st access unit whose bsDecorrConfig differs (make_eld_mps_fixtures.py --derive).",
+ "description": "xaac-eld-v2-48-512.m4a with a header of ancType 1 in two access units: one whose bsDecorrConfig differs, and one with the stream's own configuration, a time alignment and an escaped length (make_eld_mps_fixtures.py --derive).",
  "encoder": {
   "command": [
    "make_eld_mps_fixtures.py",
@@ -7,7 +7,7 @@
    "header-differs"
   ]
  },
- "length": 6882,
+ "length": 7014,
  "format": "MP4",
  "boxes": [
   [
@@ -118,7 +118,7 @@
   [
    "mdat",
    null,
-   6096
+   6228
   ]
  ],
  "streams": [
@@ -302,7 +302,7 @@
   ],
   [
    null,
-   125
+   257
   ],
   [
    null,

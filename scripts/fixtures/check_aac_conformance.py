@@ -8,7 +8,9 @@ decoder delivers, and compare_pcm.py compares it by position with the reference 
 difference at most 2^-15 / sqrt(12) of full scale and its largest magnitude at most 2^-14 (docs/design/lossy-decoders.md, "The PCM cross-checks").
 
 The manifest's "structure" streams (ISO's second edition's ELD v2 streams, which its portal holds only inside one ZIP) are fetched one member at a time by byte range and
-analyzed with the encspect CLI: each must be ER AAC ELD with MPEG Surround and give exactly the AAC findings the manifest lists. Their references are for the decoder's check.
+analyzed with the encspect CLI: each must be ER AAC ELD with MPEG Surround, give exactly the AAC findings the manifest lists and the figures it pins (access units, frames read, one for
+each unit, parameter bands and sets, and no payload that leaves a byte or a set bit after its frame). They are kept in the download cache; the private repository holds no copy. Their
+references are for the decoder's check.
 
     python3 scripts/fixtures/check_aac_conformance.py [--pcmdump CMD] [--cli PATH] [cache directory]
 
@@ -25,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.parse
+import zlib
 
 import downloads
 import usac_conformance
@@ -77,30 +80,67 @@ def reference_floats(files):
     return out, len(channels)
 
 
+def figures(report):
+    """What the analyzer read of an ELD v2 stream: its access units and the low-delay MPEG Surround frames read in them, the parameter bands and sets, and the payloads that leave a
+    whole byte or a set bit after their frame."""
+    nodes = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "name" in node:
+                nodes.append(node)
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(report)
+
+    def count(value):
+        return int(str(value).split()[0].replace(",", ""))
+
+    named = {}
+    for node in nodes:
+        named.setdefault(node["name"], []).append(node)
+    sets = next((n for n in named.get("MPEG Surround Parameter Sets", []) if n.get("children")), {})
+    return {
+        "access_units": len(named.get("Access Unit", [])),
+        "frames": next((count(n["value"]) for n in named.get("MPEG Surround", []) if "value" in n), 0),
+        "bands": next((n["value"] for n in named.get("Frequency Resolution", [])), None),
+        "parameter_sets": {c["name"]: count(c["value"]) for c in sets.get("children", [])},
+        "bits_after_frame": len(named.get("Bits After Frame", [])),
+    }
+
+
 def check_structure(entries, cli, cache):
-    """Fetches the streams missing from the cache out of ISO's ZIP by byte range, checks their SHA-256 and the analyzer's findings, and returns how many failed."""
+    """Fetches each stream (from the download cache, else out of ISO's ZIP by byte range), checks its SHA-256, the analyzer's findings and the figures the manifest pins, and returns
+    how many failed."""
     failed = 0
-    members = None
+    found_members = []
     for entry in entries:
         path = cache / entry["file"]
-        if not (path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == entry["sha256"]):
-            usac_conformance.URL = STRUCTURE_ZIP
-            members = members or usac_conformance.members()
-            data = usac_conformance.fetch(members, entry["member"])
-            if hashlib.sha256(data).hexdigest() != entry["sha256"]:
-                failed += 1
-                print(f"FAIL {entry['file']}: the ZIP's member does not have the pinned SHA-256")
-                continue
-            path.write_bytes(data)
+        try:
+            data = usac_conformance.stream_bytes(found_members, entry, STRUCTURE_ZIP)
+        except (OSError, AssertionError, KeyError, struct.error, zlib.error) as error:
+            failed += 1
+            print(f"FAIL {entry['file']}: cannot be fetched from {STRUCTURE_ZIP} ({type(error).__name__}: {error})")
+            continue
+        if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            failed += 1
+            print(f"FAIL {entry['file']}: the ZIP's member does not have the pinned SHA-256")
+            continue
+        path.write_bytes(data)
         result = subprocess.run([*shlex.split(cli), "--json", str(path)], capture_output=True, text=True)
         report = json.loads(result.stdout)[0] if result.stdout else {}
         codecs = [s.get("codec", "") for s in report.get("streams", [])]
         found = sorted({f["code"] for f in report.get("findings", []) if f["code"].startswith(("aac.", "parse.", "decode."))})
-        if not any("MPEG Surround" in c for c in codecs) or found != entry["findings"]:
+        read = figures(report)
+        if not any("MPEG Surround" in c for c in codecs) or found != entry["findings"] or read != entry["figures"] or read["frames"] != read["access_units"]:
             failed += 1
-            print(f"FAIL {entry['file']}: codecs {codecs}, findings {found}, expected {entry['findings']}")
+            print(f"FAIL {entry['file']}: codecs {codecs}, findings {found} (expected {entry['findings']}), figures {read} (expected {entry['figures']})")
         else:
-            print(f"ok   {entry['file']}")
+            print(f"ok   {entry['file']}: {read['frames']} frames")
     print(f"{len(entries)} structure streams, {failed} failed")
     return failed
 

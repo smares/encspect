@@ -1020,7 +1020,8 @@ jobs:
         run: python3 scripts/fixtures/crosscheck_usac_pcm.py --libxaac --every 6 --always eSbr_1_c3_Pvc_ --always eSbr_1_c3_Est_ --always eSbr_1_c2_ --always eSbr_1_c4_ --always Lpd_1_c0_Tcx --always Lpd_1_c1_Tcx --always Lpd_2_c0_Tcx --always Lpd_2_c1_Tcx --always Lpd_1_c0_Lpc --always Lpd_1_c1_Lpc --always Lpd_2_c0_Lpc --always Lpd_2_c1_Lpc --always Mps_ --always eSbr_2_
 
       # The ISO/IEC 14496-26 streams of AAC Main and LTP and their reference waveforms (tests/conformance/aac-conformance.json), pinned by SHA-256: from ISO's site, else the private repository's copies.
-      - name: Check the AAC Main and LTP conformance streams
+      # The ELD v2 streams of the same file are analyzed with the CLI; they come from ISO's site or the download cache only.
+      - name: Check the AAC Main, LTP and ELD v2 conformance streams
         run: |
           dotnet build --configuration Release src/Encspect.Cli
           python3 scripts/fixtures/check_aac_conformance.py .cache/aac-conformance

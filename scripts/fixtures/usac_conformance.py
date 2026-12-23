@@ -39,10 +39,10 @@ SUFFIX = re.compile(r"_0x[0-9a-f]{2}\.mp4$")
 TOOLS = ("Fd", "Lpd", "Cct", "eSbr", "Mps", "Ext")
 
 
-def request(first, last, retries=4):
+def request(first, last, retries=4, url=URL):
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(URL, headers={"Range": f"bytes={first}-{last}"})
+            req = urllib.request.Request(url, headers={"Range": f"bytes={first}-{last}"})
             with urllib.request.urlopen(req, timeout=180) as response:
                 return response.read()
         except OSError:
@@ -51,19 +51,19 @@ def request(first, last, retries=4):
             time.sleep(2 * (attempt + 1))
 
 
-def length():
-    req = urllib.request.Request(URL, method="HEAD")
+def length(url=URL):
+    req = urllib.request.Request(url, method="HEAD")
     with urllib.request.urlopen(req, timeout=60) as response:
         return int(response.headers["Content-Length"])
 
 
-def members():
+def members(url=URL):
     """Name -> (compressed size, size, method, offset of the local header, CRC-32) from the ZIP's central directory (read by range, 215 KB)."""
-    size = length()
-    tail = request(size - 70000, size - 1)
+    size = length(url)
+    tail = request(size - 70000, size - 1, url=url)
     end = tail.rfind(b"PK\x05\x06")
     entries, directory_size, directory_offset = struct.unpack("<HII", tail[end + 10:end + 20][0:2] + tail[end + 12:end + 20])
-    directory = request(directory_offset, directory_offset + directory_size - 1)
+    directory = request(directory_offset, directory_offset + directory_size - 1, url=url)
     found = {}
     at = 0
     while at < len(directory):
@@ -94,13 +94,13 @@ def subset(found):
     return [sorted(names, key=lambda n: (0 if "_0x03" in n else 1, n))[0] for _, names in sorted(groups.items())]
 
 
-def fetch(found, member):
+def fetch(found, member, url=URL):
     """The bytes of a member, by range: its local header, then its deflated data, checked against the directory's CRC-32."""
     compressed, plain, method, offset, crc = found[member]
-    header = request(offset, offset + 29)
+    header = request(offset, offset + 29, url=url)
     name_length, extra_length = struct.unpack("<HH", header[26:30])
     start = offset + 30 + name_length + extra_length
-    data = request(start, start + compressed - 1) if compressed else b""
+    data = request(start, start + compressed - 1, url=url) if compressed else b""
     if method == 8:
         data = zlib.decompressobj(-15).decompress(data)
     assert method in (0, 8) and len(data) == plain and zlib.crc32(data) == crc, member
@@ -147,15 +147,15 @@ FRAGMENTS = {
 }
 
 
-def stream_bytes(found, entry):
+def stream_bytes(found, entry, url=URL):
     """A stream of the manifest, checked against its SHA-256: from the download cache (ENCSPECT_DOWNLOAD_CACHE, which CI keeps between runs by the manifest's hash) or, where it is not
     there, by range from ISO's ZIP, whose directory is read at the first stream that needs it (found is a list that holds it once read). A stream fetched is kept in the cache."""
     cached = downloads.cached(entry["sha256"])
     if cached is not None:
         return cached.read_bytes()
     if not found:
-        found.append(members())
-    data = fetch(found[0], entry["member"])
+        found.append(members(url))
+    data = fetch(found[0], entry["member"], url)
     if hashlib.sha256(data).hexdigest() == entry["sha256"]:
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "stream"

@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 121.
-- With a manifest: 121, of which without a description: 0.
+- Fixtures: 122.
+- With a manifest: 122, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (121)
+## Written by an encoder (122)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -290,7 +290,7 @@ Back to the [index of the folders](../README.md).
   - xaac-eld-v2-48-512.m4a with bsFrameLength 14, 15 time slots for an access unit of 16 (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-frame-length.expected.json), [report](xaac-eld-v2-frame-length.report.json), [decode golden](xaac-eld-v2-frame-length.decode.json).
 - [`xaac-eld-v2-header-differs.m4a`](xaac-eld-v2-header-differs.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive header-differs`.
-  - xaac-eld-v2-48-512.m4a with a header of ancType 1 in its 21st access unit whose bsDecorrConfig differs (make_eld_mps_fixtures.py --derive).
+  - xaac-eld-v2-48-512.m4a with a header of ancType 1 in two access units: one whose bsDecorrConfig differs, and one with the stream's own configuration, a time alignment and an escaped length (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-header-differs.expected.json), [report](xaac-eld-v2-header-differs.report.json), [decode golden](xaac-eld-v2-header-differs.decode.json).
 - [`xaac-eld-v2-no-configuration.m4a`](xaac-eld-v2-no-configuration.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive no-configuration`.
   - xaac-eld-v2-48-512.m4a without the ELDEXT_LDSAC extension of its ELDSpecificConfig (make_eld_mps_fixtures.py --derive).
@@ -298,6 +298,9 @@ Back to the [index of the folders](../README.md).
 - [`xaac-eld-v2-payload-cut.m4a`](xaac-eld-v2-payload-cut.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payload-cut`.
   - xaac-eld-v2-48-512.m4a with the last 8 bytes of its 21st access unit cut off (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-payload-cut.expected.json), [report](xaac-eld-v2-payload-cut.report.json), [decode golden](xaac-eld-v2-payload-cut.decode.json).
+- [`xaac-eld-v2-payloads.m4a`](xaac-eld-v2-payloads.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payloads`.
+  - xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data) an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payloads.expected.json).
 - [`xaac-eld-v2-reserved-resolution.m4a`](xaac-eld-v2-reserved-resolution.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive reserved-resolution`.
   - xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-reserved-resolution.expected.json), [report](xaac-eld-v2-reserved-resolution.report.json), [decode golden](xaac-eld-v2-reserved-resolution.decode.json).
