@@ -9,7 +9,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 
 ## Folders
 
-- [`aac`](aac/README.md): 120 fixtures. MP4 and AAC.
+- [`aac`](aac/README.md): 121 fixtures. MP4 and AAC.
 - [`aac/adts`](aac/adts/README.md): 131 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/hydrogenaudio`](aac/hydrogenaudio/README.md): 3 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.

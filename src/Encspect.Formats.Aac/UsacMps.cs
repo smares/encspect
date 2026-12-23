@@ -296,9 +296,8 @@ internal static class UsacMps
                 second[MpsRecord.Bands] = dataBands;
             }
 
-            // Low delay counts the coded data sets (ISO/IEC 23003-2 Table B.4); the USAC form keeps the parameter set, as libxaac does.
-            bool diffTimeBack = lowDelay ? !frameIndependent || setIndex > 0 : (!(frameIndependent && i == 0)) || setIndex > 0;
-            string? error = PairData(ref bits, type, dataBands, coarse, diffTimeBack, lowDelay, first, second);
+            // A difference across time is allowed by the index of the coded data set, not of the parameter set (ISO/IEC 23003-2 Table B.4, ISO/IEC 23003-3 Table 63).
+            string? error = PairData(ref bits, type, dataBands, coarse, !frameIndependent || setIndex > 0, lowDelay, first, second);
             if (error is not null)
             {
                 return error;

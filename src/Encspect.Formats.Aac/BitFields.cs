@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
@@ -52,6 +53,22 @@ internal sealed class BitFields(MappedBytes bytes, int first = 0)
         }
 
         return value;
+    }
+
+    // The bits from start to end as their number (four bytes) and then the bits packed from the first byte's highest, the last byte filled with zeros.
+    public byte[] Copy(int start, int end)
+    {
+        int count = end - start;
+        byte[] copy = new byte[4 + ((count + 7) / 8)];
+        BinaryPrimitives.WriteInt32BigEndian(copy, count);
+        ReadOnlySpan<byte> data = bytes.Span;
+        for (int i = 0; i < count; i++)
+        {
+            int bit = start + i;
+            copy[4 + (i >> 3)] |= (byte)(((data[bit >> 3] >> (7 - (bit & 7))) & 1) << (7 - (i & 7)));
+        }
+
+        return copy;
     }
 
     public void Skip(long width)

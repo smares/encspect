@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 120.
-- With a manifest: 120, of which without a description: 0.
+- Fixtures: 121.
+- With a manifest: 121, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (120)
+## Written by an encoder (121)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -353,7 +353,7 @@ Back to the [index of the folders](../README.md).
   - xaacenc -aot:42 -usac:2 -ccfl_idx:0 -br:24000 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-lpd-768.expected.json), [report](xaac-lpd-768.report.json), [decode golden](xaac-lpd-768.decode.json).
 - [`xaac-lpd-cut-preroll.m4a`](xaac-lpd-cut-preroll.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-lpd-random-access`.
-  - xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld (decode.preroll-state-unknown).
+  - xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it (make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first access unit then depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).
   - Alongside: [manifest](xaac-lpd-cut-preroll.expected.json), [report](xaac-lpd-cut-preroll.report.json), [decode golden](xaac-lpd-cut-preroll.decode.json).
 - [`xaac-lpd-random-access.m4a`](xaac-lpd-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000`.
   - xaacenc -aot:42 -usac:2 -ccfl_idx:1 -br:24000 -rap:1000 on a synthetic three-second mono signal (make_usac_fixtures.py: noise, tones and clicks): the linear prediction domain core with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units; the encoder's output differs from run to run, so this file is committed and xaac-lpd-cut-preroll derives from it.
@@ -361,6 +361,9 @@ Back to the [index of the folders](../README.md).
 - [`xaac-mps212.m4a`](xaac-mps212.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json), [decode golden](xaac-mps212.decode.json).
+- [`xaac-mps212-lpd.m4a`](xaac-mps212-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000`.
+  - xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-mps212-lpd.expected.json), [report](xaac-mps212-lpd.report.json), [decode golden](xaac-mps212-lpd.decode.json).
 - [`xaac-random-access.m4a`](xaac-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-random-access.expected.json), [report](xaac-random-access.report.json), [decode golden](xaac-random-access.decode.json).
@@ -368,10 +371,10 @@ Back to the [index of the folders](../README.md).
   - xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-switched.expected.json), [report](xaac-switched.report.json), [decode golden](xaac-switched.decode.json).
 - [`xaac-switched-cut-preroll.m4a`](xaac-switched-cut-preroll.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-switched-random-access`.
-  - xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with the pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1), 2 (a frequency domain unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the first access unit starts from state that the pre-roll rebuilds, so nothing is withheld.
+  - xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with the pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1), 2 (a frequency domain unit) and 3 (a linear prediction unit after it; make_usac_fixtures.py --derive): the last pre-roll unit starts from its own filter; what may depend on unit 43's filter reaches the first access unit only through the eSBR delay, and is left out of the measurements (start-up filter).
   - Alongside: [manifest](xaac-switched-cut-preroll.expected.json), [report](xaac-switched-cut-preroll.report.json), [decode golden](xaac-switched-cut-preroll.decode.json).
 - [`xaac-switched-cut-preroll-one.m4a`](xaac-switched-cut-preroll-one.m4a): MP4; encoder: `make_usac_fixtures.py --derive xaac-switched-random-access`.
-  - xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it is withheld as after a gap (decode.preroll-state-unknown).
+  - xaac-switched-random-access.m4a cut at its access unit 45 (the 46th; numbers count from 0) with a one-unit pre-roll, its access unit 43 (a linear prediction unit stating Previous Core 1; make_usac_fixtures.py --derive): the first access unit depends on state before the pre-roll that the pre-roll does not rebuild, so it starts from the stand-in filter of ISO/IEC 23003-3 7.13.12: written, and what may depend on it is left out of the measurements (start-up filter, decode.preroll-state-unknown).
   - Alongside: [manifest](xaac-switched-cut-preroll-one.expected.json), [report](xaac-switched-cut-preroll-one.report.json), [decode golden](xaac-switched-cut-preroll-one.decode.json).
 - [`xaac-switched-random-access.m4a`](xaac-switched-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000`.
   - xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two xaac-switched-cut-preroll files derive from it.

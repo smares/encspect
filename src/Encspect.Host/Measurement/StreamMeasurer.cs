@@ -1165,6 +1165,7 @@ internal sealed class StreamMeasurer
     // A jump from the received position to the next block's: the pending spans of withheld output are withheld, the rest is lost.
     private void RecordJump(long from, long to)
     {
+        long startUpBefore = _withheld[(int)WithholdReason.StartUpFilter];
         long withheld = Overlap(_pending, from, to, _withheld);
 
         // A jump before the first measured sample (a first block the syntax trims whole): its withheld positions lie before the figures' span, as leading ones.
@@ -1174,9 +1175,14 @@ internal sealed class StreamMeasurer
         }
 
         _lost += Math.Max(0, to - from - withheld - _overflow);
+        // Output of a start-up filter is written and follows on (7.13.12, also where the decoder is re-initialized in mid-stream), so leaving it alone out is no gap.
+        if (_overflow > 0 || _withheld[(int)WithholdReason.StartUpFilter] - startUpBefore != to - from)
+        {
+            _gaps++;
+        }
+
         _overflow = 0;
         Array.Clear(_overflowBy);
-        _gaps++;
         Prune(_pending, to);
     }
 
@@ -1825,9 +1831,9 @@ internal sealed class StreamMeasurer
             Overlap(_pending, _received, Math.Min(_codedEnd, Math.Max(_trimEnd, _received)), trailingByReason);
         }
 
-        // Output before the first SBR header is written, so withholding it from the measurements is no gap either.
-        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader];
-        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader];
+        // Output before the first SBR header and of a start-up filter is written, so withholding it from the measurements is no gap either.
+        long leadingEdges = leadingByReason[(int)WithholdReason.FilterEdge] + leadingByReason[(int)WithholdReason.NoSbrHeader] + leadingByReason[(int)WithholdReason.StartUpFilter];
+        long trailingEdges = trailingByReason[(int)WithholdReason.FilterEdge] + trailingByReason[(int)WithholdReason.NoSbrHeader] + trailingByReason[(int)WithholdReason.StartUpFilter];
 
         if (leading == 0)
         {
