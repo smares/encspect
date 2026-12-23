@@ -1993,7 +1993,7 @@ Not settled: the Format SDK's Lossless sweep and this one cover Microsoft's enco
 
 ### WMA audio beside video
 
-Does Microsoft's encoder use WMA features only where the audio goes with video? `windows-wma-formats.yml` asks the Windows Media Format SDK for its formats, encodes generated signals in them, and writes the same audio with and without a Windows Media Video 9 stream (constant bitrate, and quality-based). Runs 51221369025 and 51225771381 (Windows Server 2025, SDK 12.0.26100.34029); `wma-formats-compare.yml` compares our samples with Microsoft's (runs 51225347868 and 51227243862). In short: no; a video stream changes nothing in the audio.
+Does Microsoft's encoder use WMA features only where the audio goes with video? `windows-wma-formats.yml` asks the Windows Media Format SDK for its formats, encodes generated signals in them, and writes the same audio with and without a Windows Media Video 9 stream (constant bitrate, and quality-based). Runs 51221369025 and 51225771381 (Windows Server 2025, SDK 12.0.26100.34029); runs 51225347868 and 51227243862 compared our samples with Microsoft's (a workflow removed once the figures below were recorded). In short: no; a video stream changes nothing in the audio.
 
 **Lossless.** Formats: 16-bit stereo at 44.1 kHz, 24-bit stereo at 44.1 kHz and 24-bit 5.1 at 48 kHz (the encoder offers no 16-bit 5.1); the targeted signals, tones, speech and the extreme values.
 

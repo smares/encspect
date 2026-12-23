@@ -108,28 +108,47 @@ jobs:
         timeout-minutes: 25
         run: |
           if [ "$PART" = repeats ]; then
-            # the files with frames the analyzer cannot read, with Microsoft's samples and the comparison
+            # the files with lossless subframes, long frames or frames the analyzer does not read, with Microsoft's samples and the comparison
             ./cli-bin/encspect.exe --hide frames --ndjson sdk/hunt/*.wma > hunt.ndjson || true
             python - <<'EOF'
           import json, pathlib, shutil
+          CODES = ("wma.frame-invalid", "decode.lossless-subframe-not-decoded")
+
+          def figures(node, found):
+              if node.get("name") in ("Block Alignment", "Largest Frame", "Lossless Subframes") and "value" in node:
+                  found[node["name"]] = node["value"]
+              for child in node.get("children", []):
+                  figures(child, found)
+              return found
+
           rows = [json.loads(line) for line in open("hunt.ndjson", encoding="utf-8")]
-          bad = [(r["source"].replace("\\", "/"), [f["message"] for f in r["findings"] if f["code"] == "wma.frame-invalid"]) for r in rows]
-          bad = [(name, text) for name, text in bad if text]
-          print(len(rows), "files,", len(bad), "with invalid frames")
+          picked = []
+          for r in rows:
+              found = figures(r["root"], {})
+              text = [f["message"] for f in r["findings"] if f["code"] in CODES]
+              if "Lossless Subframes" in found:
+                  text.append(f"{found['Lossless Subframes']} lossless subframes")
+              # A frame of Professional states no more than the block alignment's bytes where it is longer.
+              if found.get("Largest Frame", 0) > found.get("Block Alignment", 1 << 30):
+                  text.append(f"largest frame {found['Largest Frame']} bytes")
+              if text:
+                  picked.append((r["source"].replace("\\", "/"), text))
+          print(len(rows), "files,", len(picked), "picked")
           pathlib.Path("out/files").mkdir(parents=True)
-          with open("out/invalid.txt", "w") as out:
-              for name, text in bad:
+          with open("out/picked.txt", "w") as out:
+              for name, text in picked:
                   print(name, *text, file=out)
-          with open("invalid.lst", "w", newline="\n") as out:
-              for name, _ in bad[:120]:
+          with open("picked.lst", "w", newline="\n") as out:
+              for name, _ in picked[:120]:
                   shutil.copy(name, "out/files/")
                   print(name, file=out)
           EOF
-            xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/hunt < invalid.lst >> out/pcm.txt 2>&1 || true
+            xargs -r -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm pcm/hunt < picked.lst >> out/pcm.txt 2>&1 || true
             dotnet build --configuration Release tests/Encspect.PcmDump
-            pip install numpy
+            pip install numpy==2.3.5
             python scripts/fixtures/windows/compare_wma_format_pcm.py tests/Encspect.PcmDump/bin/Release/net10.0/Encspect.PcmDump.dll out/compare-pcm.jsonl sdk pcm/hunt | tee out/compare-pcm.txt | tail -20
-            mkdir -p out/pcm && ls pcm/hunt/*.f32 | head -12 | xargs -r -I {} cp {} out/pcm/
+            mkdir -p out/pcm
+            if compgen -G 'pcm/hunt/*.f32' > /dev/null; then ls pcm/hunt/*.f32 | head -12 | xargs -r -I {} cp {} out/pcm/; fi
           elif [ "$PART" = formats ]; then
             tar -czf out/files.tgz sdk
             for folder in cbr quality; do
@@ -147,7 +166,7 @@ jobs:
             done
             cp signals/extremes-*.wav out/extremes/
             # A public file whose lowest samples decode one step off its original (samples.ffmpeg.org, ticket 4134): what does Microsoft's decoder write there?
-            curl -sSfL --retry 3 -o org.wma https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org.wma
+            python -c "import pathlib, sys; sys.path.insert(0, 'scripts/fixtures'); from downloads import fetch; fetch(['https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org.wma'], '2d4cbb4474b54d6d961f7cba8cc1a7e9c25f7e7ea00ec83a3814816a27315127', pathlib.Path('org.wma'))"
             sha256sum org.wma | tee out/org.sha256
             ./probe-bin/wma-decode-probe.exe wma-pcm orgpcm org.wma | tee -a out/pcm.txt
             python scripts/fixtures/windows/count_wma_extremes.py orgpcm/org.wma.f32 24 | tee out/org.txt
