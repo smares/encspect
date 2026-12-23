@@ -106,7 +106,7 @@ FIXTURE_DIFFERENCES = {
     "exhale-sbr-silent-lead.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index, 4.6.18.7.6, one frame behind in every frame); the first channel is within 1 LSB, and the second channel of this file, white noise coded as the eSBR band's noise, shows it most (made by write_silent_lead)",
     "xaac-switched.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, and the second channel's difference lies above 10 kHz, in the band eSBR builds",
     "xaac-switched-random-access.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB, the second channel's difference lies in the band eSBR builds, as in xaac-switched.m4a",
-    "xaac-switched-cut-preroll-one.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from; the first unit is withheld)",
+    "xaac-switched-cut-preroll-one.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 4 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
@@ -131,6 +131,12 @@ ANALYZER_NOTHING = {
     "usac-time-warped-mdct.m4a": "time-warped MDCT: the time warping data is read, not applied, so the decoder does not take the stream",
     "usac-units-not-read.m4a": "the UsacConfig lists 66 channel streams, more than the walk reads (aac.usac-units-not-read)",
     "xhe-aac-mps212-sbr-after-upmix-harmonic.m4a": "harmonic SBR after the MPEG Surround upmix, which the decoder refuses as the standard does not define it",
+}
+
+# The positions of a fixture that rest on the stand-in filter of ISO/IEC 23003-3 7.13.12, which libxaac does not apply (docs/design/usac.md, "Where libxaac departs from the standard"):
+# name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
+LIBXAAC_START_UP = {
+    "xaac-switched-cut-preroll-one.m4a": "0:2048",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
@@ -344,7 +350,15 @@ def fixture_run(args, base, dump_command, xaacdec):
             print(f"FAIL {path.name}: libxaac decodes it, so its LIBXAAC_NOTHING entry is not needed: remove it")
         reference = base / "xaac.pcm"
         reference.write_bytes(values.tobytes())
-        result, problem = aac.compare(manifest, reference, channels, 0, ["--skip-full-scale", "--max-lsb", str(aac.LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16")
+        bounds = ["--skip-full-scale", "--max-lsb", str(aac.LIBXAAC_MAX_LSB), "--rms-lsb", "1"]
+        span = LIBXAAC_START_UP.get(path.name)
+        if span is not None:
+            whole, _ = aac.compare(manifest, reference, channels, 0, bounds, fmt="int16")
+            if whole and whole["channels"][0]["max"] <= aac.LIBXAAC_MAX_LSB and whole["channels"][0]["rms"] <= 1:
+                failed += 1
+                print(f"FAIL {path.name}: listed in LIBXAAC_START_UP, but its first channel meets the bound with those positions")
+            bounds += ["--exclude", span]
+        result, problem = aac.compare(manifest, reference, channels, 0, bounds, fmt="int16")
         compared += 1
         listed = FIXTURE_DIFFERENCES.get(path.name)
         first = result["channels"][0] if result else None
