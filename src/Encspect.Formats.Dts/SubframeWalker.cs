@@ -96,6 +96,7 @@ internal sealed class SubframeWalker
             walk.Subframes++;
         }
 
+        walk.EndBit = _pos;
         return walk;
     }
 

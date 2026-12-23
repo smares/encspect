@@ -621,6 +621,7 @@ internal static class AudioSpecificConfig
 
             usac.Add(f.Span("UsacDecoderConfig", decoderStart, NodeValue.Integer(elements, "elements"), Explain.UsacDecoderConfig, decoder));
             var extensionLayouts = new List<UsacExtensionLayout>();
+            int? streamIdEnd = null;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -640,6 +641,11 @@ internal static class AudioSpecificConfig
                     }
 
                     f.Skip(bodyStart + (length * 8) - f.Position);
+                    if (extensionType == 7)
+                    {
+                        streamIdEnd ??= f.Position;
+                    }
+
                     extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, loudness?.IsSingleMeasurement ?? false) { Loudness = loudness });
                 }
 
@@ -657,7 +663,7 @@ internal static class AudioSpecificConfig
                 report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate };
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate, ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position) };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);
