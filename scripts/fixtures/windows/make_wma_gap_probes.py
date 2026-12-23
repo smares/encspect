@@ -6,7 +6,9 @@
 Microsoft's decoder withholds 896 samples after the third media object of external-windows-wma92-cbr-stereo-44k-128.wma is lost and none after the seventh. One Windows run
 decides which property of the stream decides it, so the set varies the state at the gap: for each of many Microsoft-encoded WMA files, every interior media object lost once
 (its packet removed, the later objects keep their numbers: make_wma_damaged_variants.lose_packet), with other block structures, bit reservoir use (the bufferless file has
-none), frame lengths, rates and bit rates; on the 44.1 kHz 128 kbit/s file also two and three adjacent objects lost, and each object made short. Professional files: each object
+none), frame lengths, rates and bit rates; on the 44.1 kHz 128 kbit/s file also two and three adjacent objects lost, and each object made short.
+Streams without the bit reservoir: the bufferless file also has two adjacent objects lost, and three other files (ffmpeg's version 1 and 2, Microsoft's version 1 of the second
+build) have some objects lost. No short object there: shorten_object does not fit the bufferless file's packets. Professional files: each object
 lost and each sequence number changed (the 960 samples of `sequence-changed`). The undamaged sources are written too (`<key>-source.asf`), as the references the analysis aligns to.
 
 File names: gap-<key>-<kind>[-<index>].asf, with <key> the source's name without `external-windows-` and `.wma`, and <kind> one of source, lost (one object from index),
@@ -42,6 +44,10 @@ STANDARD_SOURCES = [
 BASE = "external-windows-wma92-cbr-stereo-44k-128.wma"
 VERSION1 = "external-msaudio-wma1-stereo-44k-128.wma"
 VERSION1_INDEXES = (3, 10, 20, 30, 40)
+# Streams without the bit reservoir. All are read with one block size (the bufferless file sets variable block lengths, which its encode options disable).
+BUFFERLESS = "external-windows-wma92-cbr-stereo-44k-128-bufferless.wma"
+NO_RESERVOIR_SOURCES = ["external-ffmpeg-wmav2-stereo-44k-128k.wma", "external-ffmpeg-wmav1-stereo-44k-128k.wma", "external-msaudio-v2-wma1-stereo-44k-128.wma"]
+NO_RESERVOIR_INDEXES = (3, 5, 10, 20)
 PROFESSIONAL_SOURCES = [
     "external-windows-wma10pro-cbr-stereo-44k-128.wma",
     "external-windows-wma10pro-cbr-stereo-44k-256.wma",
@@ -56,7 +62,7 @@ def key(source):
 def variants():
     """(name, source, builder) for every file of the set."""
     out = []
-    for source in STANDARD_SOURCES + [VERSION1] + PROFESSIONAL_SOURCES:
+    for source in STANDARD_SOURCES + [VERSION1] + NO_RESERVOIR_SOURCES + PROFESSIONAL_SOURCES:
         out.append((f"gap-{key(source)}-source", source, lambda raw: raw))
     for source in STANDARD_SOURCES:
         count = len(v.packets((FOLDER / source).read_bytes()))
@@ -70,6 +76,12 @@ def variants():
         out.append((f"gap-{key(BASE)}-lost3-{i}", BASE, lambda raw, i=i: v.lose_packets(raw, i, 3)))
     for i in range(1, 7):
         out.append((f"gap-{key(BASE)}-short-{i}", BASE, lambda raw, i=i: v.shorten_object(raw, i, 1000)))
+    for source in NO_RESERVOIR_SOURCES:
+        count = len(v.packets((FOLDER / source).read_bytes()))
+        for i in (i for i in NO_RESERVOIR_INDEXES if i < count - 1):
+            out.append((f"gap-{key(source)}-lost-{i}", source, lambda raw, i=i: v.lose_packet(raw, i)))
+    for i in range(1, 7):
+        out.append((f"gap-{key(BUFFERLESS)}-lost2-{i}", BUFFERLESS, lambda raw, i=i: v.lose_packets(raw, i, 2)))
     for source in PROFESSIONAL_SOURCES:
         count = len(v.packets((FOLDER / source).read_bytes()))
         for i in range(1, count - 1):
