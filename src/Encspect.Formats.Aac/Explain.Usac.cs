@@ -104,10 +104,10 @@ internal static partial class Explain
     public const string LdMpsAncType = "ancType: what the data is, a frame (0) or a header and a frame (1) (ISO/IEC 14496-3 Table 4.66; ISO/IEC 23003-2 8.2.3, Table 59).";
     public const string LdMpsAncStart = "ancStart: whether this segment starts a frame; a frame can be split over several payloads (ISO/IEC 23003-2 8.2.3).";
     public const string LdMpsAncStop = "ancStop: whether this segment ends a frame (ISO/IEC 14496-3 Table 4.66).";
-    public const string LdMpsTimeAlignFlag = "bsTimeAlignFlag: whether a time alignment field follows the header's configuration (ISO/IEC 23003-2 Table B.18).";
-    public const string LdMpsHeaderLength = "bsSacHeaderLen: the bytes of the configuration and its fill bits, with 16 more bits where the first 7 are 127 (ISO/IEC 23003-2 Table B.18).";
+    public const string LdMpsTimeAlignFlag = "ldsacTimeAlignFlag: whether a time alignment field follows the header's configuration (ISO/IEC 23003-2 Table B.18).";
+    public const string LdMpsHeaderLength = "ldsacHeaderLen: the bytes of the configuration and its fill bits, with 16 more bits where the first 7 are 127 (ISO/IEC 23003-2 Table B.18).";
     public const string LdMpsHeaderConfiguration = "The LDSpatialSpecificConfig of the header and its fill bits, compared with the one of ELDSpecificConfig, which the frame is read with (ISO/IEC 23003-2 Table B.18 and 8.2.3).";
-    public const string LdMpsTimeAlignment = "ldsacTimeAlign: a time alignment of 16 bits (ISO/IEC 23003-2 Table B.18).";
+    public const string LdMpsTimeAlignment = "ldsacTimeAlign: a signed time alignment of 16 bits (ISO/IEC 23003-2 Table B.18).";
     public const string LdMpsBitsAfterFrame = "The bits of the payload after the end of the LDSpatialFrame, for which ISO/IEC 23003-2 Table B.18 has no field and which the analyzer does not read.";
     public const string IndependentSeries = "Whether each access unit is independent, over time.";
     public const string ComplexBandsSeries = "The share of the bands of each unit's common window pairs that use complex prediction.";

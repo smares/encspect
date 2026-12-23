@@ -16,6 +16,7 @@ left out). The references of the comparison (referencesWav/<stream>.wav, 24 bits
 import argparse
 import collections
 import hashlib
+import http.client
 import json
 import pathlib
 import re
@@ -45,16 +46,22 @@ def request(first, last, retries=4, url=URL):
             req = urllib.request.Request(url, headers={"Range": f"bytes={first}-{last}"})
             with urllib.request.urlopen(req, timeout=180) as response:
                 return response.read()
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == retries - 1:
                 raise
             time.sleep(2 * (attempt + 1))
 
 
-def length(url=URL):
-    req = urllib.request.Request(url, method="HEAD")
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return int(response.headers["Content-Length"])
+def length(url=URL, retries=4):
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, method="HEAD")
+            with urllib.request.urlopen(req, timeout=60) as response:
+                return int(response.headers["Content-Length"])
+        except (OSError, http.client.HTTPException):
+            if attempt == retries - 1:
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def members(url=URL):

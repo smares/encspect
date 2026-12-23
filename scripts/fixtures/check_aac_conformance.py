@@ -19,6 +19,7 @@ Exit status 0 where every stream is within the bound, 1 where one is not or one 
 
 import array
 import hashlib
+import http.client
 import json
 import pathlib
 import shlex
@@ -118,11 +119,18 @@ def check_structure(entries, cli, cache):
     how many failed."""
     failed = 0
     found_members = []
+    unreachable = False
     for entry in entries:
         path = cache / entry["file"]
+        # A ZIP whose directory could not be read is not asked again for the next stream; the cached streams are still checked.
+        if unreachable and downloads.cached(entry["sha256"]) is None:
+            failed += 1
+            print(f"FAIL {entry['file']}: not fetched, {STRUCTURE_ZIP} did not answer")
+            continue
         try:
             data = usac_conformance.stream_bytes(found_members, entry, STRUCTURE_ZIP)
-        except (OSError, AssertionError, KeyError, struct.error, zlib.error) as error:
+        except (OSError, http.client.HTTPException, AssertionError, KeyError, struct.error, zlib.error) as error:
+            unreachable = not found_members
             failed += 1
             print(f"FAIL {entry['file']}: cannot be fetched from {STRUCTURE_ZIP} ({type(error).__name__}: {error})")
             continue

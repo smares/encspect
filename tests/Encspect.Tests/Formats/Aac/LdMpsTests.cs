@@ -204,6 +204,7 @@ public class LdMpsTests
         Assert.Equal("aac.ld-mps-header-differs", Assert.Single(report.Findings).Code);
         string golden = Fixtures.ToGoldenJson("aac/xaac-eld-v2-header-differs.m4a", report);
         Assert.Contains("Time Alignment", golden, StringComparison.Ordinal);
+        Assert.Contains("\"value\": -3", golden, StringComparison.Ordinal);
         Assert.Contains("\"value\": 127", golden, StringComparison.Ordinal);
     }
 

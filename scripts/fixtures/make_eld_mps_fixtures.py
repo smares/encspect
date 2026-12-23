@@ -103,15 +103,15 @@ def split_frame(unit):
 
 
 def with_header(unit, config, aligned=False, escaped=False):
-    """The unit with ancType 1 and a header before its frame: bsTimeAlignFlag, the length, then the configuration of ELDSpecificConfig. escaped writes the length as 127 and 16 more bits, with
-    the fill bits it then needs; aligned adds ldsacTimeAlign after the configuration."""
+    """The unit with ancType 1 and a header before its frame: ldsacTimeAlignFlag, the length, then the configuration of ELDSpecificConfig. escaped writes the length as 127 and 16 more bits, with
+    the fill bits it then needs; aligned adds ldsacTimeAlign, -3, after the configuration."""
     start = extension_at(config) + 8
     header = bits_of(config)[start:start + 32]
     length = format(127, "07b") + format(0, "016b") if escaped else format(4, "07b")
     if escaped:
         header += "0" * (127 * 8 - len(header))
     bits, at = bits_of(unit), ld_payload_at(unit)
-    return bytes_of(bits[:at] + "01" + "11" + ("1" if aligned else "0") + length + header + ("0" * 16 if aligned else "") + bits[at + 4:])
+    return bytes_of(bits[:at] + "01" + "11" + ("1" if aligned else "0") + length + header + (format(0xFFFD, "016b") if aligned else "") + bits[at + 4:])
 
 
 # extension_payload(cnt) of dynamic_range_info (type 11) with no optional field and one band, whose control value is 0: two bytes (ISO/IEC 14496-3 Tables 4.57 and 4.58).

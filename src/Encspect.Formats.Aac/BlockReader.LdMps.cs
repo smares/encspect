@@ -9,6 +9,7 @@ internal sealed partial class BlockReader
 {
     private bool _blockHasLdMpsPayload;
     private int[]? _scratchGains;
+    private List<(string Name, int At, int End, NodeValue Value, string Description)>? _ldMpsFields;
     private int _blockLdMpsFrames;
 
     private void LdMpsPayload(ref AacBits bits, Node? n, int end)
@@ -26,7 +27,8 @@ internal sealed partial class BlockReader
         _blockHasLdMpsPayload = true;
         int dataStart = bits.Original;
         int length = Math.Max(0, end - dataStart);
-        var fields = new List<(string Name, int At, int End, NodeValue Value, string Description)>();
+        List<(string Name, int At, int End, NodeValue Value, string Description)> fields = _ldMpsFields ??= [];
+        fields.Clear();
         // The unit's skeleton leaves out the frame, or the whole data where it was not read, and keeps the header and the bits after the frame, which have nodes.
         if (bits.IsSkeleton)
         {
@@ -183,7 +185,7 @@ internal sealed partial class BlockReader
         if (aligned)
         {
             int alignAt = bits.Original;
-            int alignment = (int)bits.Read(16);
+            int alignment = (short)bits.Read(16);
             fields.Add(("Time Alignment", alignAt, bits.Original, NodeValue.Integer(alignment), Explain.LdMpsTimeAlignment));
         }
 
