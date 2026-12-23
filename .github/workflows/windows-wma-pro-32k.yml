@@ -1,0 +1,55 @@
+name: WMA Professional at 32 kbit/s through Microsoft's encoder and decoder
+
+# Encodes the signals of scripts/fixtures/windows/wma_pro_32k_signals.py in the 32 kbit/s mode at 32 kHz (codec data word C6 20),
+# decodes the files with the Source Reader as floats and uploads both (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode").
+# Run by pushing the branch ci/windows-wma-pro-32k. Not part of ci.yml and not a check.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/windows-wma-pro-32k]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  encode:
+    name: encode and decode on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the probe and the encoder
+        shell: bash
+        run: |
+          dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+          python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+
+      - name: Encode the signals and decode the files
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          python -m pip install --quiet numpy==2.3.5
+          python scripts/fixtures/windows/wma_pro_32k_signals.py signals
+          mkdir -p out/pcm
+          ./tool-bin/wma-encoder-matrix.exe --codec pro --plan wma32k --signals signals --out out | tail -20
+          find out/wma -name '*.wma' -size +0 | sort | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm out/pcm > out/log.txt 2>&1 || true
+          tail -3 out/log.txt
+          tar -czf out.tgz out
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-pro-32k
+          path: out.tgz
+          retention-days: 7
+          if-no-files-found: error
