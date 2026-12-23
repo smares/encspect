@@ -1,0 +1,32 @@
+{
+ "description": "The first 12 of 29 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of clicks: coding-domain bands at a level of 2 dB or less, silent stretches and short tiles.",
+ "source": {
+  "file": "pro-2ch-32000-16-iclicks-32k.wma",
+  "sha256": "62faeb6b1127d77ed9759265f5849f4a50d345f572045aa64f7a490a7975d7d7",
+  "packets": 29
+ },
+ "encoder": {
+  "tool": "the Windows Media Format SDK writer (wmvcore.dll)",
+  "path": "wmf-sdk",
+  "mode": "cbr"
+ },
+ "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 32000,
+  "bytes_per_second": 4000,
+  "bits": 16
+ },
+ "run": 51319813073,
+ "runner": {
+  "image_os": "windows-2025-vs2026",
+  "image_version": "20261213.340.1",
+  "windows": "Microsoft Windows Server 2025",
+  "windows_version": "10.0.26100",
+  "architecture": "AMD64"
+ },
+ "bytes": 20479,
+ "sha256": "4d340f7c8c8d4c42359444002f993dd144413df603d8f30e20a254fda087c6ef",
+ "reproducible": false
+}

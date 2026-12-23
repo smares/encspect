@@ -1,0 +1,23 @@
+{
+ "description": "The first 6 of 108 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of tones in separate bands: superframe headers, stereo parameters, tiles of 128 lines, the upper band, and coding-domain copies, copies with noise, noise bands and both other exponents.",
+ "format": "ASF",
+ "encoder": "the Windows Media Format SDK writer (wmvcore.dll)",
+ "encoder_path": "wmf-sdk",
+ "mode": "cbr",
+ "sha256": "2f35246149253c0556d58fa24e7786ac11b73e3a54a4d24b166210a01353d35d",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 32000,
+  "block_align": null,
+  "bit_rate": 32000,
+  "extradata_size": 18,
+  "packets": 6,
+  "packet_sizes": [
+   1536
+  ],
+  "decoded_samples": 43008,
+  "file_bytes": 11089
+ }
+}
