@@ -162,6 +162,30 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
   - **Not covered:** the VBRI seek table checks of the description's acceptance list (scale 1, entry sum equal to the file's bytes and the like): the VBRI header's own counts are compared as before; the minimum frame length it asks for; a trim applied to anything (Encspect shows the figures and trims no audio).
 - **A VBR header in the middle of a stream,** after any earlier frame of it, across gaps and tags, is a warning: files were probably joined, so the first header's counts and TOC cover only part of the stream, and players that only look at the first frame play the second as a frame of silence.
 
+#### The tag left out at low constant bitrates
+
+- LAME writes neither the Info header nor the LAME tag where one frame, unpadded, is smaller than the frame header, the CRC where there is one, the side information and the 156 bytes of the Info header (120) and the LAME tag (36): LAME then writes no header frame at all (`libmp3lame/VbrTag.c` of LAME, facts only, confirmed by running libmp3lame 3.100).
+- The highest constant bitrate without the tag, in kbps, at that output sample rate (LAME 3.100, without CRC protection):
+
+| Sample rate | Stereo, joint stereo or dual channel | Mono |
+| --- | --- | --- |
+| 48 kHz | 56 | 56 |
+| 44.1 kHz | 56 | 48 |
+| 32 kHz | 40 | 32 |
+| 24 kHz | 56 | 56 |
+| 22.05 kHz | 48 | 48 |
+| 16 kHz | 32 | 32 |
+| 12 kHz and 11.025 kHz | 24 | 24 |
+| 8 kHz | 16 | 16 |
+
+- With CRC protection (`-p`) the frame needs 2 more bytes, which changes one cell: at 48 kHz stereo the tag is also left out at 64 kbps.
+- **Free format:** the rule holds as above, also between the table's bitrates (at 44.1 kHz stereo no header up to 58 kbps). LAME also leaves the header out where the frame is larger than 2,880 bytes: from 321 kbps at 8 kHz, from 442 kbps at 11.025 kHz and from 481 kbps at 12 kHz.
+- **Other ways the tag is missing** (LAME 3.100, at any bitrate, in constant, average and variable bitrate): `-t`; output to a pipe; and `--nogap` without `--nogaptags`.
+- Otherwise VBR and ABR files kept the tag in runs of LAME 3.100 at all nine sample rates: their header frame has a bitrate of its own.
+- **Other versions:** LAME 3.90.1, 3.93.1, 3.97, 3.98.4 and 4.0 switch at the same bitrates in the 11 pairs of sample rate and channel count checked. No fixture backs this.
+- **Fixtures:** `external-lame-cbr56-tag-omitted` and `external-lame-cbr64-tag` (LAME 3.100, 44.1 kHz stereo).
+- **Without the tag** the report states no delay, padding or trimmed sample count; the encoder is known from the "LAME3.100" in ancillary data (low confidence), and the bitrate mode from the frames. The absence of the tag does not speak against LAME.
+
 ### Layer III entropy pass
 
 - **What is read:** the scalefactors of each granule and channel (with scfsi, and the MPEG-2 partitions of intensity stereo), and the Huffman-coded values of the big-values and count1 regions with the tables of ISO/IEC 11172-3 Annex B. The tables, the scalefactor band widths and the polyphase window come from minimp3 as format data (`scripts/fixtures/mpeg_tables.py`, `--check` in CI), which names each table's source ([development.md](../development.md#mpeg-audio-decoding)).
