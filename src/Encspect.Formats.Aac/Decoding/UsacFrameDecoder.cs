@@ -122,6 +122,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // from the curve of docs/design/usac.md, "As built: MPEG Surround 2-1-2": the difference from an undisturbed decode is at most 1 percent of the peak from the fifth frame on).
     internal const int MpsUntrusted = 4;
     private readonly bool _hasMps;
+
+    // UsacDecoder.ForComparison.
+    public bool ForComparison { get; init; }
     private IPcmSink? _sink;
     private int _esbrUnits;
     private long _firstEsbrOffset;
@@ -895,7 +898,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             // libxaac's harmonic flag is stream-wide (ixheaacd_create.c ORs it over the elements, ixheaacd_sbrdecoder.c copies it to every SBR channel), so an LFE element, which has no SbrConfig of its own, is delayed like the others.
             bool isMps = _mps[e] is not null;
             bool isUpmixFirst = isMps && layout.StereoConfigIndex == 3;
-            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 });
+            SbrElement element = _sbrElements[e] ??= new SbrElement(_setup.SbrSampleRate, _lines, false, false, true, layout.Kind == "LFE" ? _isHarmonic : layout.HarmonicSbr, _setup.SbrRatioIndex switch { 1 => 16, 2 => 24, _ => 32 }) { ForComparison = ForComparison };
             element.Configure(isMps && !isUpmixFirst ? 1 : width);
             element.Regroup = isMps && !isUpmixFirst;
             ReadOnlySpan<int> slot = default;
@@ -1223,7 +1226,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isFilling = (noise & (1 << 16)) != 0;
         int level = noise & 0xFF;
         int noiseOffset = (noise >> 8) & 0xFF;
-        float noiseAmplitude = level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
+        float noiseAmplitude = !ForComparison && level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
         int fillStart = _lines == 768 ? (isShort ? 15 : 120) : (isShort ? 20 : 160);
         ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, 1024);
         int groups = isShort ? slot[BlockRecord.Groups] : 1;

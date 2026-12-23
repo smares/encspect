@@ -47,6 +47,18 @@ internal sealed class SbrElement
     // esbr: USAC's enhanced SBR (the tables of ISO/IEC 23003-3 7.5, envelopes of up to 8, bs_sbr_preprocessing and inter-TES); isHarmonic: the stream's configuration has harmonic SBR, which
     // delays the low band by ESBR_HBE_DELAY_OFFSET slots whichever patching a frame uses.
     // bands: the analysis bank's width (32; 24 for the ratio 8:3 and 16 for 4:1, whose core frames of 768 and 1,024 samples make 32 and 64 slots).
+    // UsacDecoder.ForComparison.
+    public bool ForComparison
+    {
+        init
+        {
+            foreach (SbrChannel channel in _channel)
+            {
+                channel.ForComparison = value;
+            }
+        }
+    }
+
     public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false, int bands = 32, bool isLdMps = false)
     {
         _bands = bands;
