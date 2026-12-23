@@ -2361,6 +2361,32 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(report);
     }
 
+    // A voiced SILK packet keeps the lags of its subframes besides: four points of 16 bytes in the "Pitch" series of a 20 ms mono packet (a narrowband packet of
+    // external-libopus-mono-silk-nb-20ms-pitched, repeated; each packet starts its lags anew, so every copy is voiced): 128 bytes a packet in all on linux-x64, and a peak of 160
+    // (measured 2026-12-23).
+    [Fact]
+    public void ManyVoicedOpusPacketsStayCompact()
+    {
+        const int packets = 100_000;
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 0x01, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var builder = new OggBuilder()
+            .Page(6, 0, 2, head)
+            .Page(6, 0, 0, [.. "OpusTags"u8, .. OggBuilder.VorbisComment("Encspect")]);
+        byte[] packet = [0x08, 0xA2, 0x76, 0xA7, 0x2B, 0x17, 0xB1, 0x95, 0x31, 0xE1, 0x15, 0x84, 0xFB, 0x66, 0x05, 0x37, 0xEC, 0xF2, 0xFB, 0x7F, 0x20];
+        for (int done = 0; done < packets; done += 200)
+        {
+            builder.Page(6, (done + 200) * 960L, done + 200 == packets ? (byte)4 : (byte)0, [.. Enumerable.Repeat(packet, 200)]);
+        }
+
+        (Report report, long kept, long peak) = Measure("opus-voiced.opus", builder.Bytes);
+
+        Assert.Equal(packets * 4, report.Streams.Single().Series.Single(s => s.Name == "Pitch").Values.Length);
+        Output.WriteLine($"{kept / packets} bytes kept and {peak / packets} bytes peak per packet");
+        Assert.True(kept < packets * 160L, $"The report keeps {kept / packets} bytes per packet.");
+        Assert.True(peak < packets * 210L, $"The live heap grew by {peak / packets} bytes per packet.");
+        GC.KeepAlive(report);
+    }
+
     // The decoding of an Opus file holds one packet's frames per stream and the layers' state, so what it holds does not grow with the packets. Measured as the Vorbis
     // test does, at 50,000 and 200,000 packets of CELT silence (a 20 ms frame of three bytes, no pre-skip).
     [Fact]
