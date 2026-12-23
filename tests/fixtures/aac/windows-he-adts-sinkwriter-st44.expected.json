@@ -165,10 +165,6 @@
    ""
   ],
   [
-   "aac.implicit-sbr",
-   ""
-  ],
-  [
    "aac.sbr-before-header",
    ""
   ],
@@ -178,7 +174,7 @@
   ]
  ],
  "crosscheck": {
-  "ffprobe": false,
+  "ffprobe": true,
   "mp4box": false,
   "mp4box_samples": false,
   "faad": null,

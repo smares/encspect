@@ -116,10 +116,10 @@ def to_ffmpeg_order(samples, layout):
     return samples[:, order]
 
 
-# Files that use noise substitution in most of their channel streams: each decoder fills the substituted bands with its own noise, so they are compared by the energy of each channel in
+# Files that use noise substitution (most channel streams of FAAC's two, 6 to 22 % of those of the Windows files): each decoder fills the substituted bands with its own noise, so they are compared by the energy of each channel in
 # bands of the spectrum (a Hann-windowed average over frames of 2,048 samples with half overlap, which keeps the strong band's leakage out of the weak ones), at most BAND_DB apart; a band
 # more than QUIET_DB below the channel's total is left out. Measured with FFmpeg 6.1.1: 1.24 dB for FAAC 2.2's file and 0.41 dB for 2.1's (libxaac's test decoder, the outlier, differs from both FFmpeg and
-# the analyzer by about 8.5 dB on the 2.2 file).
+# the analyzer by about 8.5 dB on the 2.2 file). The Windows files' bands differ by 0.02 to 0.06 dB.
 NOISE_BANDS = ["faac-2.1-he-51-adts.aac", "faac-2.2-he-51-adts.aac", "windows-he-m4a-cbr-st44.m4a", "windows-he-m4a-vbr-st44.m4a", "windows-he-m4a-cbr-six44.m4a",
                "windows-hev2-m4a-vbr-st44.m4a"]
 # Files FFmpeg reads with -strict 1: without it FFmpeg takes channel configuration 7 for another layout than the front pairs of ISO/IEC 14496-3 Table 1.23.

@@ -1570,23 +1570,7 @@
       {
         "severity": "Warning",
         "code": "aac.header-rate-not-core",
-        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 15 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, with SBR data. Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two. The frame and coding figures here, read at the stated rate, are not the audio's.",
-        "offset": 0,
-        "length": 190,
-        "count": 1
-      },
-      {
-        "severity": "Warning",
-        "code": "aac.sbr-inconsistent",
-        "message": "The first raw data block that is read to its end holds none, which decides the stream as plain as FFmpeg 6.1.1 does, but 4 of 5 raw data blocks hold SBR data; the first block that disagrees is raw data block 18.",
-        "offset": 0,
-        "length": 190,
-        "count": 1
-      },
-      {
-        "severity": "Info",
-        "code": "aac.sbr-data-sparse",
-        "message": "ADTS signals no SBR, and the first raw data block that is read to its end and not in a damaged frame holds none, which decides the stream as plain AAC LC as FFmpeg 6.1.1 does, so the report shows the core alone; 4 of 5 raw data blocks hold SBR data after a channel element.",
+        "message": "The ADTS header states 44100 Hz, which is the output rate where it has to state the core's: 15 of the first 16 raw data blocks cannot be read at that rate, and all 16 read to their end at 22050 Hz, 16 of them with SBR data. Its channel configuration 2 is that of the output too: each block holds one channel, which parametric stereo makes two. The codec, sampling rate, channels and frame and coding figures here follow the header, as a decoder has to: the core runs at 22050 Hz, so the audio lasts twice as long as the duration shown, at half the bitrate.",
         "offset": 0,
         "length": 190,
         "count": 1

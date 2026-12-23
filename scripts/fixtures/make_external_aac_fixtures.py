@@ -76,7 +76,7 @@ STATS = "ADTS/Statistics"
 
 
 # The speakers of one and two channels: AAC's channel configurations 1 and 2 (ISO/IEC 14496-3 Table
-# 1.19), parametric stereo's output, and MPEG audio's mono and stereo.
+# 1.23), parametric stereo's output, and MPEG audio's mono and stereo.
 SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front center", "front left", "front right", "back left", "back right", "LFE"],
             8: ["front center", "front left of center", "front right of center", "front left", "front right", "back left", "back right", "LFE"]}
 
@@ -102,9 +102,9 @@ WINDOWS_DURATION = ["mp4.duration-mismatch", ""]
 SMALL_GOLDEN = {"golden_hides": ["frames", "side-info"]}
 WRONG_RATE = ["aac.header-rate-not-core", "read to their end at 22050 Hz"]
 # What reading the blocks at the stated rate breaks, besides.
-WRONG_RATE_HE = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("codebook-reserved", "implicit-sbr", "sbr-before-header", "section-overrun")]
+WRONG_RATE_HE = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("codebook-reserved", "sbr-before-header", "section-overrun")]
 WRONG_RATE_HEV2 = [WRONG_RATE] + [[f"aac.{code}", ""] for code in ("block-trailing-bytes", "codebook-reserved", "element-past-end", "elements-mismatch", "ics-reserved-bit", "max-sfb-too-large",
-                                                                  "prediction-not-allowed", "sbr-before-header", "sbr-data-sparse", "sbr-inconsistent", "section-overrun")]
+                                                                  "prediction-not-allowed", "sbr-before-header", "section-overrun")]
 # FFmpeg's layout of channel configuration 7 without -strict 1: not the standard's pairs.
 FFMPEG_7_1 = ["front left", "front right", "front center", "LFE", "back left", "back right", "side left", "side right"]
 WINDOWS_BROKEN = {
@@ -481,9 +481,9 @@ FIXTURES = [
     ("windows-hev2-m4a-vbr-st44", ".m4a", ["aac-fixtures", "windows-hev2-m4a-vbr-st44"],
      [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, True, None, "HE-AACv2")], {}, [MOOV_AFTER, WINDOWS_DURATION], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("windows-he-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-he-adts-sinkwriter-st44"],
-     [stream("HE-AAC", 88200, 2, "Stereo", 2048, False, None, lost_samples=57344)], {}, WRONG_RATE_HE, {**SMALL_GOLDEN, "ffprobe": False, "skip": WINDOWS_BROKEN}),
+     [stream("HE-AAC", 88200, 2, "Stereo", 2048, False, None, lost_samples=57344)], {}, WRONG_RATE_HE, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
     ("windows-hev2-adts-sinkwriter-st44", ".aac", ["aac-fixtures", "windows-hev2-adts-sinkwriter-st44"],
-     [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, lost_samples=27648)], {}, WRONG_RATE_HEV2, {**SMALL_GOLDEN, "ffprobe": False, "skip": WINDOWS_BROKEN}),
+     [stream("AAC LC", 44100, 2, "Stereo", 1024, False, None, lost_samples=27648)], {}, WRONG_RATE_HEV2, {**SMALL_GOLDEN, "skip": WINDOWS_BROKEN}),
 ]
 
 
