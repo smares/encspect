@@ -19,7 +19,9 @@ internal sealed class VoiceStream
     // State that carries across packets and media objects and is never reset.
     private bool _residual;
     private int _remaining;
-    private readonly byte[] _cache = new byte[VoiceParameters.CacheBytes];
+    // The start of a superframe that goes on in the next packet, and its spillover bits. FFmpeg keeps 256 bytes of it and reads old bytes where an end is longer;
+    // Microsoft's decoder reads the whole end (docs/development.md, "Where our samples differ from Microsoft's", rule 2). It grows to what the packets hold.
+    private byte[] _cache = new byte[VoiceParameters.CacheBytes];
     private int _put;
     private int _cached;
     private int _skip;
@@ -30,7 +32,6 @@ internal sealed class VoiceStream
     // What the cached start is: where it came from.
     private int _tailPacket = -1;
     private int _tailStart;
-    private bool _tailCopied;
 
     // What a packet did that the next header judges: whether the last superframe to fail in a packet since the header before was music.
     private VoiceOutcome _lastFailure = VoiceOutcome.Read;
@@ -149,7 +150,7 @@ internal sealed class VoiceStream
             sf.IsLast = true;
             sf.Packet = _tailPacket;
             sf.Start = _tailStart;
-            sf.TailBits = _tailCopied ? count : 0;
+            sf.TailBits = count;
             sf.SpillPacket = -1;
             int index = AddSuperframe(ref sf);
             if (_tailPacket >= 0)
@@ -158,11 +159,7 @@ internal sealed class VoiceStream
             }
 
             _cached = 0;
-            if (!_tailCopied)
-            {
-                Totals.BitsAfterLast = count;
-            }
-            else if (sf.Outcome == VoiceOutcome.Read)
+            if (sf.Outcome == VoiceOutcome.Read)
             {
                 Totals.BitsAfterLast = count - sf.Needed;
             }
@@ -461,10 +458,11 @@ internal sealed class VoiceStream
         if (_cached > 0)
         {
             int g = Math.Min(spillover, objectBits);
-            bool copy = g <= bits - headerEnd && _put + g <= VoiceParameters.CacheBits;
+            bool copy = g <= bits - headerEnd;
             int at = _put;
             if (copy)
             {
+                Reserve(_put + g);
                 CopyBits(data, headerEnd, _cache, _put, g);
                 _put += g;
             }
@@ -481,11 +479,11 @@ internal sealed class VoiceStream
             sf.IsCached = true;
             sf.Packet = _tailPacket;
             sf.Start = _tailStart;
-            sf.TailBits = _tailCopied ? PacketRecords[_tailPacket].TailLength : 0;
+            sf.TailBits = _tailPacket >= 0 ? PacketRecords[_tailPacket].TailLength : 0;
             sf.SpillPacket = index;
             sf.SpillStart = headerEnd;
-            sf.SpillBits = (ushort)(copy ? g : 0);
-            sf.SpillAt = (ushort)at;
+            sf.SpillBits = copy ? g : 0;
+            sf.SpillAt = at;
             _cached = 0;
             int finished = AddSuperframe(ref sf);
             packet.Finished = finished;
@@ -507,15 +505,15 @@ internal sealed class VoiceStream
                 Totals.SpanningPackets++;
                 position = headerEnd + g;
                 int packet0Tail = _tailPacket >= 0 ? PacketRecords[_tailPacket].TailLength : 0;
-                int copied = (_tailCopied ? packet0Tail : 0) + (copy ? g : 0);
+                int copied = packet0Tail + (copy ? g : 0);
                 int unused = copied - sf.Needed;
                 if (unused > 0)
                 {
                     Totals.IgnoredBits += unused;
                     _findings.Add(Severity.Info, "wma.voice-superframe-padding", () => _superframeNode(finished),
                         n => n == 1
-                            ? $"A superframe ends before the bits the packets give it ({unused} bits); a decoder ignores them and goes on at the position the next packet's header states."
-                            : $"{n} superframes end before the bits the packets give them (the first leaves {unused} bits); a decoder ignores them and goes on at the position the next packet's header states.");
+                            ? $"A superframe ends before the bits the packets give it ({unused} bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states."
+                            : $"{n} superframes end before the bits the packets give them (the first leaves {unused} bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.");
                 }
 
                 packet.Lead = copy ? VoiceLead.Finished : VoiceLead.FinishedNotCopied;
@@ -628,19 +626,10 @@ internal sealed class VoiceStream
                 packet.TailStart = position;
                 packet.TailLength = length;
                 packet.Begun++;
-                if (length <= VoiceParameters.CacheBits)
-                {
-                    CopyBits(data, position, _cache, 0, length);
-                    _put = length;
-                    _tailCopied = true;
-                    packet.Tail = VoiceTail.Cached;
-                }
-                else
-                {
-                    _tailCopied = false;
-                    packet.Tail = VoiceTail.Refused;
-                    _findings.Add(Severity.Info, "wma.voice-cache-overflow", () => _packetNode(index), OverflowMessage);
-                }
+                Reserve(length);
+                CopyBits(data, position, _cache, 0, length);
+                _put = length;
+                packet.Tail = VoiceTail.Cached;
             }
 
             break;
@@ -648,8 +637,18 @@ internal sealed class VoiceStream
     }
 
     private static string OverflowMessage(int count) => count == 1
-        ? "A packet starts or finishes a superframe that does not fit the 256 bytes a decoder keeps of one that goes on in the next packet, or whose spillover bits are not in the packet; FFmpeg's decoder copies none of the bits that do not fit, so it reads the cache's old bytes in their place."
-        : $"{count} packets start or finish a superframe that does not fit the 256 bytes a decoder keeps of one that goes on in the next packet, or whose spillover bits are not in the packet; FFmpeg's decoder copies none of the bits that do not fit, so it reads the cache's old bytes in their place.";
+        ? "A packet states more spillover bits than it holds after its header; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place."
+        : $"{count} packets state more spillover bits than they hold after their headers; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place.";
+
+    // Makes the cache hold that many bits. A tail and a spillover copied to it each lie in a packet, and the array at least doubles when it grows, so it stays below four packets' size.
+    private void Reserve(int bits)
+    {
+        int bytes = (bits + 7) / 8;
+        if (bytes > _cache.Length)
+        {
+            Array.Resize(ref _cache, Math.Max(bytes, 2 * _cache.Length));
+        }
+    }
 
     // The bits of the last byte written to the cache that lie after the put position are cleared.
     private void ClearAfterPut()
@@ -662,17 +661,25 @@ internal sealed class VoiceStream
 
     private static void CopyBits(ReadOnlySpan<byte> source, int sourceBit, byte[] target, int targetBit, int count)
     {
-        for (int i = 0; i < count; i++)
+        // Up to 8 bits at a time: they lie in at most two bytes of the source and of the target.
+        for (int i = 0; i < count; i += 8)
         {
-            int s = sourceBit + i;
-            int t = targetBit + i;
-            if (((source[s >> 3] >> (7 - (s & 7))) & 1) != 0)
+            int n = Math.Min(8, count - i);
+            int from = sourceBit + i;
+            int to = targetBit + i;
+            int word = source[from >> 3] << 8;
+            if ((from & 7) + n > 8)
             {
-                target[t >> 3] |= (byte)(1 << (7 - (t & 7)));
+                word |= source[(from >> 3) + 1];
             }
-            else
+
+            int value = (word >> (16 - (from & 7) - n)) & ((1 << n) - 1);
+            int shift = 16 - (to & 7) - n;
+            int mask = ((1 << n) - 1) << shift;
+            target[to >> 3] = (byte)((target[to >> 3] & ~(mask >> 8)) | ((value << shift) >> 8));
+            if ((mask & 0xFF) != 0)
             {
-                target[t >> 3] &= (byte)~(1 << (7 - (t & 7)));
+                target[(to >> 3) + 1] = (byte)((target[(to >> 3) + 1] & ~mask) | (value << shift));
             }
         }
     }

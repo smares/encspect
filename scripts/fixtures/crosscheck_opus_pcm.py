@@ -39,6 +39,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import opus_tool  # noqa: E402
+import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -300,7 +301,7 @@ def main(argv=None):
     parser.add_argument("--containers", action="store_true", help="also the Opus tracks of the Matroska and MP4 fixtures: FFmpeg copies the first audio track into an Ogg file (the packets stay), which libopus decodes")
     args = parser.parse_args(argv)
     files = [p for p in (args.files or default_files()) if p.read_bytes()[:4] == b"OggS" and b"OpusHead" in p.read_bytes()[:600]]
-    work = args.work or pathlib.Path(tempfile.mkdtemp(prefix="opus-"))
+    work = args.work or work_folder.temporary("opus-")
     work.mkdir(parents=True, exist_ok=True)
     binary = opus_tool.build_pcm(work)
     failed = compared = 0

@@ -237,6 +237,24 @@ internal sealed class CodingTally
 
     public long UsacMpsShaping { get; set; }
 
+    // Low-delay MPEG Surround (ER AAC ELD): the access units with a payload of it and with a frame read, the frames, their parameter sets and those that are independent.
+    public long LdMpsPayloadBlocks { get; set; }
+
+    public long LdMpsBlocks { get; set; }
+
+    public long LdMpsFrames { get; set; }
+
+    public long[] LdMpsParameterSets { get; } = new long[9];
+
+    public long LdMpsIndependent { get; set; }
+
+    public void LdMpsFrame(ReadOnlySpan<int> figures, bool independent)
+    {
+        LdMpsFrames++;
+        LdMpsParameterSets[Math.Min(figures[UsacMps.FigureParameterSets], 8)]++;
+        LdMpsIndependent += independent ? 1 : 0;
+    }
+
     public void UsacMpsFrame(ReadOnlySpan<int> figures)
     {
         UsacMpsFrames++;

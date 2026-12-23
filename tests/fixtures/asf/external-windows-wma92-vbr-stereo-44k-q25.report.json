@@ -4036,12 +4036,6 @@
                           "length": 24082
                         },
                         {
-                          "name": "Superframes Inside a Frame",
-                          "value": 1,
-                          "offset": 4943,
-                          "length": 24082
-                        },
-                        {
                           "name": "Exponent Coding",
                           "value": "scale factor codes",
                           "offset": 4943,
@@ -5018,7 +5012,7 @@
                         {
                           "name": "Superframe",
                           "kind": "Frame",
-                          "value": "middle of a frame",
+                          "value": "end of a frame",
                           "offset": 26048,
                           "length": 2973,
                           "children": [
@@ -5039,11 +5033,31 @@
                               "bitLength": 4
                             },
                             {
-                              "name": "Frame Middle",
-                              "value": 23776,
+                              "name": "Last Frame Bit Offset",
+                              "value": 742,
                               "unit": "bits",
                               "offset": 26049,
-                              "length": 2972
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Frame End",
+                              "value": 742,
+                              "unit": "bits",
+                              "offset": 26050,
+                              "length": 94,
+                              "bitOffset": 4,
+                              "bitLength": 742
+                            },
+                            {
+                              "name": "Unused Bits",
+                              "value": 23022,
+                              "unit": "bits",
+                              "offset": 26143,
+                              "length": 2878,
+                              "bitOffset": 2,
+                              "bitLength": 23022
                             }
                           ]
                         }
@@ -25992,7 +26006,7 @@
       {
         "severity": "Info",
         "code": "wma.reservoir-at-end",
-        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 1596 bits, and then 23022 bits that no frame uses; the frame is counted in the samples.",
+        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 1584 bits, and then 23022 bits that no frame uses; the frame is counted in the samples.",
         "offset": 4943,
         "length": 24082,
         "path": [

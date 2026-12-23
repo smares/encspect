@@ -32,6 +32,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import speex_tool  # noqa: E402
+import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "ogg"
@@ -143,7 +144,7 @@ def main(argv=None):
     parser.add_argument("--work", type=pathlib.Path, help="build libspeex in this folder")
     args = parser.parse_args(argv)
     files = args.files or sorted(p for p in FIXTURES.iterdir() if p.suffix in (".spx", ".ogg"))
-    work = args.work or pathlib.Path(tempfile.mkdtemp(prefix="speex-"))
+    work = args.work or work_folder.temporary("speex-")
     work.mkdir(parents=True, exist_ok=True)
     binary = speex_tool.build_pcm(work / "libspeex")
     failed = compared = other = 0

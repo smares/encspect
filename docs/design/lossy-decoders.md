@@ -933,7 +933,7 @@ What the WMA Professional pull request (rollout step 12) did. The decoder is `sr
 - **Gaps and withheld output (decision 4):** a lost frame is not decoded; the next frame decodes on empty overlaps and withholds its first F/2 + L/2 samples ("after a gap", L the longest first subframe), exact for the overlap; a subframe that keeps scale factors from before the gap withholds its window of 2L (`WmaProDecoderTests.ASubframeThatKeepsScaleFactorsFromBeforeAGapWithholdsItsWindow` pins it with crafted records: a first subframe that sends no coefficients, then 1,152 withheld with no kept set, 1,664 with the second subframe of 256 keeping a set no subframe has sent yet, and 1,152 again with that keep in the third subframe after a set in the second). A frame whose container check fails is written and left out of the measurements with the span after it. A group of more than six channels without a matrix is a gap.
 - **Cost:** the weights of the supplement's table; `DecoderWorkTests` has five `wma-pro-*` cases; the declared allowance is 4,096 units a byte.
 - **Memory:** per channel two frames of accumulated output and one of the pending half, per member a frame of lines, beside the output frame (floats); the record is one frame of ints.
-- **Not built:** the extended header's content (the spectral figures of such files describe the coded part), the postprocessing transform and the dynamic range gain (read and dropped).
+- **Not built:** extended header content other than the [upper band layer of low-bitrate files](wma-pro-decoding.md#the-layer-of-low-bitrate-files) (the spectral figures of such files describe the coded part), the postprocessing transform and the dynamic range gain (read and dropped).
 
 ## As built: WMA Voice
 

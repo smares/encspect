@@ -66,7 +66,7 @@ internal enum VoiceLead : byte
     // It finished the cached superframe, and the bits were copied.
     Finished,
 
-    // It finished the cached superframe, but the bits were not in the cache.
+    // It finished the cached superframe, but the packet does not hold the bits.
     FinishedNotCopied,
 
     // It had no start to finish and was skipped.
@@ -79,9 +79,6 @@ internal enum VoiceTail : byte
 
     // The tail was cached, to be finished by a later packet.
     Cached,
-
-    // The cache refused the tail.
-    Refused,
 }
 
 internal enum VoiceOutcome : byte
@@ -183,8 +180,8 @@ internal struct VoiceSuperframe
     // A cached one finished by spillover: the packet, the bit in it, how many bits were copied and where in the cache.
     public int SpillPacket;
     public int SpillStart;
-    public ushort SpillBits;
-    public ushort SpillAt;
+    public int SpillBits;
+    public int SpillAt;
 
     public VoiceFrame Frame0;
     public VoiceFrame Frame1;
