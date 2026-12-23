@@ -195,8 +195,8 @@ public class WmaProDecoderTests
         Node[] headers = [.. All(report.Root).Where(n => n.Name == "Extended Header")];
         Finding finding = Assert.Single(found);
         Assert.Equal(Severity.Info, finding.Severity);
-        Assert.Equal(headers.Count(n => n.Value.ToString() != "none"), finding.Count);
-        Node first = All(report.Root).First(n => n.Name == "Frame" && n.Children.SelectMany(All).Any(c => c.Name == "Extended Header" && c.Value.ToString() != "none"));
+        Assert.Equal(headers.Count(n => n.Value?.ToString() != "none"), finding.Count);
+        Node first = All(report.Root).First(n => n.Name == "Frame" && n.Children.SelectMany(All).Any(c => c.Name == "Extended Header" && c.Value?.ToString() != "none"));
         Assert.StartsWith($"{finding.Count} of {headers.Length} decoded subframes have an extended header, first in the frame at 0x{first.Offset:X};", finding.Message, StringComparison.Ordinal);
 
         using var file = new FileStream(Path.Combine(Fixtures.FixtureDirectory, name), FileMode.Open, FileAccess.Read);
