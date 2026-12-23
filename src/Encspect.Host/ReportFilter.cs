@@ -11,6 +11,7 @@ public enum ReportSections
     SideInfo = 4,
     Statistics = 8,
     Measurements = 16,
+    Stated = 32,
 }
 
 // Which parts of a report the writers leave out, by the kinds the parsers give their nodes, never
@@ -33,6 +34,9 @@ public sealed class ReportFilter
 
     public bool ShowsMeasurements => !Hidden.HasFlag(ReportSections.Measurements);
 
+    // The stated gain and loudness (StreamInfo.StatedLevels): a section of its own, which hiding tags or measurements leaves in.
+    public bool ShowsStated => !Hidden.HasFlag(ReportSections.Stated);
+
     // Section names as the command line takes them.
     public static IReadOnlyDictionary<string, ReportSections> Names { get; } = new Dictionary<string, ReportSections>(StringComparer.OrdinalIgnoreCase)
     {
@@ -41,6 +45,7 @@ public sealed class ReportFilter
         ["side-info"] = ReportSections.SideInfo,
         ["statistics"] = ReportSections.Statistics,
         ["measurements"] = ReportSections.Measurements,
+        ["stated"] = ReportSections.Stated,
     };
 
     public bool Includes(Node node)

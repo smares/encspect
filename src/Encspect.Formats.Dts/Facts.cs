@@ -170,6 +170,9 @@ internal sealed class AssetFacts
 {
     public int Index { get; set; }
 
+    // The asset's dialog normalization gain in dB (nuDialNormCode, 7.5.3.3), or null where its descriptor states none.
+    public int? DialogNormalization { get; set; }
+
     // The coding mode (Table 7-14) and the components in Table E-2's bits for the extension substream.
     public int CodingMode { get; set; }
 

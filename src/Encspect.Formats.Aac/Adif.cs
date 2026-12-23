@@ -211,6 +211,8 @@ internal static class Adif
             WriterConfidence = writerConfidence,
             Series = series,
             CategorySeries = categories,
+            StatedLevels = nodes.Stated.Items,
+            StatedLevelsOmitted = nodes.Stated.Omitted,
             Verification = log.Feed?.Finish(BlockLog.StoredChecksums(log.Tally)),
         });
     }

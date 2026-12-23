@@ -36899,6 +36899,26 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -31.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              1,
+              10
+            ]
+          }
+        ],
         "writer": "FFmpeg (Lavf60.16.100)",
         "writerConfidence": "Low",
         "series": [

@@ -3778,6 +3778,24 @@
         "duration": 0.7466439909297052,
         "averageBitrate": 152.85307112068966,
         "isVbr": true,
+        "statedLevels": [
+          {
+            "quantity": "samplePeak",
+            "scope": null,
+            "value": -8.74,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Max Level",
+            "carrier": "Musepack SV7",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              1,
+              0,
+              10
+            ]
+          }
+        ],
         "encoder": "MP+ 1.7.8 to 1.7.9c (Buschmann)",
         "encoderConfidence": "High",
         "series": [

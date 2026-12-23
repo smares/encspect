@@ -475,6 +475,11 @@ public sealed class RawAacParser : IFormatParser
         CrcState overall = CrcState.None;
         int next = headerLength;
         bool readable = true;
+        if (header.IsProtected)
+        {
+            log.Tally.BeginCheckedFrame();
+        }
+
         for (int i = 0; i < blocks && readable; i++)
         {
             int start;
@@ -594,6 +599,11 @@ public sealed class RawAacParser : IFormatParser
                 crc16.AddElements(frame[headerLength..], log.LastElements);
                 overall = crc16.Value == crc ? CrcState.Verified : CrcState.Mismatch;
             }
+        }
+
+        if (header.IsProtected)
+        {
+            log.Tally.EndCheckedFrame(damaged || overall == CrcState.Mismatch);
         }
 
         int skippedBefore = log.Skipped;
@@ -1222,6 +1232,8 @@ public sealed class RawAacParser : IFormatParser
             WriterConfidence = writerConfidence,
             Series = series,
             CategorySeries = categories,
+            StatedLevels = nodes.Stated.Items,
+            StatedLevelsOmitted = nodes.Stated.Omitted,
             Verification = found.Feed?.Finish(BlockLog.StoredChecksums(found.Tally, crcsStored == 0 ? null : new ChecksumTally
             {
                 Name = FrameCrc,

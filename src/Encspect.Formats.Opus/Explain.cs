@@ -29,6 +29,7 @@ internal static class Explain
     public const string Channels = "The number of output channels, at least 1; how they come from the streams is the channel mapping's (section 5.1).";
     public const string PreSkip = "Samples at 48 kHz the decoder drops at the start, the encoder's delay, before the first sample of audio (section 5.1, and section 4.2).";
     public const string InputSampleRate = "The sample rate of the encoder's input, for information only: Opus always decodes at 48 kHz, and a player may resample to this rate (section 5.1).";
+    public const string StatedOutputGain = "The output gain of the identification header: a gain a decoder applies to its output (RFC 7845 section 5.1), which the analyzer's decoder does, so measured figures already contain it. Written by the file's creator, not checked here.";
     public const string OutputGain = "A gain in dB that the decoder applies to its output, stored in steps of 1/256 dB (section 5.1).";
     public const string MappingFamily = "The channel mapping family: 0 for one stream of mono or stereo, 1 for up to eight channels in the Vorbis order, 2 and 3 for ambisonics (RFC 8486), 255 for channels without a defined layout (RFC 7845, section 5.1.1).";
     public const string StreamCount = "How many Opus streams each packet holds (section 5.1.1).";

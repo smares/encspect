@@ -115,6 +115,7 @@ public sealed class Wave64Parser : IFormatParser
         }
 
         DataChunks.Finish(state);
+        Chunks.AttachStatedLevels(state);
 
         if (!isPlaceholder && end < reader.End)
         {

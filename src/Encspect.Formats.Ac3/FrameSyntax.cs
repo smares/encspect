@@ -409,6 +409,10 @@ internal sealed partial class FrameSyntax
             {
                 _r.Dialnorm = dialnorm;
             }
+            else
+            {
+                _r.Dialnorm2 = dialnorm;
+            }
 
             if (dialnorm == 0)
             {
@@ -579,6 +583,10 @@ internal sealed partial class FrameSyntax
             if (channel == 0)
             {
                 _r.Dialnorm = dialnorm;
+            }
+            else
+            {
+                _r.Dialnorm2 = dialnorm;
             }
 
             if (dialnorm == 0)

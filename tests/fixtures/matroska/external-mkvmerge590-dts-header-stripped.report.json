@@ -62323,6 +62323,26 @@
         "averageBitrate": 768,
         "isVbr": false,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "DIALNORM",
+            "carrier": "DTS core",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              1,
+              20
+            ]
+          }
+        ],
         "writer": "mkvmerge v5.9.0 ('On The Loose') built on Dec  9 2012 15:37:01",
         "writerConfidence": "Low",
         "series": [

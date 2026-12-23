@@ -123,6 +123,7 @@ S/PDIF passthrough captured or rendered to a WAVE file (or a Wave64 file) writes
 - `wav.format-extra-size`, `wav.b-format-channels` (info: a B-format file whose channel count is not 3 to 6), `wav.extensible-incomplete` (a cbSize under 22, or a fmt chunk of 16 or 17 bytes with no cbSize; the samples are then read as integer PCM of the stated channels and container size, the sub-format the structure defines first, since no coding is stated and the sub-format is unknown there: a float file in such a chunk decodes as noise), `wav.extensible-container-bits` (a container size that is not a whole number of bytes, which WAVEFORMATEXTENSIBLE requires), `wav.valid-bits-exceed-container` and `wav.channel-mask-mismatch` (info: a mask that names a different number of speakers than the channels, which Microsoft's rules cover; see below).
 - `wav.processor-claim-differs` (info), `wav.fact-missing` (info: a format that is not PCM or floating point, or PCM in a `wavl` list, needs a `fact` chunk), `wav.fact-samples-mismatch` (the `fact` samples against the audio, silence of a `wavl` list included, and against the samples the blocks of ADPCM and GSM 6.10 hold, where it is a count past them), `wav.fact-text-unrecognized` (info: a `fact` chunk before the data that starts with `lossyWAV ` but has not lossyWAV's form), `wav.partial-sample-frame` (a data size that is not a whole number of sample frames), `wav.no-data-chunk`, `wav.no-audio`.
 - `bext`: `wav.bext-reserved-not-zero` (info) checks the bytes reserved in the version: 254 in version 0 (the UMID and loudness area included), 190 in version 1 and 180 in version 2 (EBU Tech 3285, section 1.1).
+- `wav.bext-loudness-out-of-range` (warning): a loudness value of a version 2 `bext` chunk outside the range of EBU Tech 3285.
 
 ## BW64 chunks: chna and the XML chunks
 
@@ -134,6 +135,13 @@ S/PDIF passthrough captured or rendered to a WAVE file (or a Wave64 file) writes
   - `wav.chna-track-index-out-of-range`: a track index beyond the channels of the `fmt ` chunk.
 - The XML chunks (section 9): `wav.xml-chunk-repeated` for a second `axml`, `bxml` or `sxml` chunk, and `wav.adm-without-chna` when an `axml` chunk, or an uncompressed `bxml` chunk, holds the Audio Definition Model's root element `audioFormatExtended` (found by a scan of its first MiB) and the file has no `chna` chunk. XML is not parsed or checked, a `bxml` chunk of gzip is not decompressed, and ADM in both `axml` and `bxml` is not detected as such, since only the first chunk that holds the root element is kept (also where both are uncompressed) and a compressed chunk is not scanned.
 - `ubxt` and the XML structure for converting `bext` (section 11) are not read; a file named `.bw64` (section 12 asks readers to be tolerant of it) is detected by its bytes like any other, and `--as bw64` is an alias of `--as wav`.
+
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **`bext` (version 2):** Integrated Loudness, Loudness Range, Maximum True Peak Level and the maximum momentary and short-term loudness, from the fields set (0x7FFF means not set), for every audio stream of the file.
+- A value outside the field's range gives no entry and the warning `wav.bext-loudness-out-of-range`.
 
 ## Channel layout
 

@@ -243,6 +243,14 @@ Each stream whose blocks are read reports category series and numeric series for
 
 Cross-checks: `crosscheck_mp4_fixtures.py` holds the series of every golden report to faad2's trace per unit (window sequences, the pair classification computed from its flags and codebooks, and the bandwidth from its max_sfb), and `AacCodingSeriesTests` holds them to the nodes of the units' own raw data blocks.
 
+## Stated gain and loudness
+
+What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **`prog_ref_level`:** Program Reference Level in dBFS.
+- **loudnessInfoSet** (MPEG-D, in USAC and AAC): the loudness and peak values of each entry, with its track or album scope, DRC set, downmix, EQ set, measurement system and reliability. A reserved measurement system is listed with its code.
+- **A set that changes:** in AAC's `EXT_UNI_DRC` payloads, only the last loudnessInfoSet of the stream is listed, so an earlier one that differs is neither in the list nor part of a range. In ADTS frames with a CRC, it is the first set of a frame whose CRC holds; a set of a failed frame is never listed.
+
 ## Channel layout
 
 The channel configuration, a program config element, or parametric stereo.

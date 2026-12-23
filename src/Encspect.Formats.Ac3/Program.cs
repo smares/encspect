@@ -8,6 +8,13 @@ namespace Encspect.Formats.Ac3;
 internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 {
     private readonly List<int> _dialnorms = [];
+    private readonly List<int> _dialnorms2 = [];
+
+    // Those of frames whose checksums did not fail: what the stream is taken to state (docs/design/stated-gain.md).
+    private readonly List<int> _statedDialnorms = [];
+    private readonly List<int> _statedDialnorms2 = [];
+    private Node? _dialnormNode;
+    private Node? _dialnorm2Node;
     private readonly List<int> _bsmods = [];
     private readonly HashSet<int> _nominal = [];
     private readonly HashSet<int> _sizes = [];
@@ -182,6 +189,24 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             if (result.Dialnorm >= 0 && !_dialnorms.Contains(result.Dialnorm))
             {
                 _dialnorms.Add(result.Dialnorm);
+            }
+
+            if (result.Dialnorm2 >= 0 && !_dialnorms2.Contains(result.Dialnorm2))
+            {
+                _dialnorms2.Add(result.Dialnorm2);
+            }
+
+            if (!crcError)
+            {
+                if (result.Dialnorm >= 0 && !_statedDialnorms.Contains(result.Dialnorm))
+                {
+                    _statedDialnorms.Add(result.Dialnorm);
+                }
+
+                if (result.Dialnorm2 >= 0 && !_statedDialnorms2.Contains(result.Dialnorm2))
+                {
+                    _statedDialnorms2.Add(result.Dialnorm2);
+                }
             }
 
             if (result.Bsmod >= 0 && !_bsmods.Contains(result.Bsmod))
@@ -518,11 +543,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 Explain.StatNominalBitrate, Topics.BitrateModes);
         }
 
-        if (_dialnorms.Count > 0)
-        {
-            Add("Dialogue Normalization", _dialnorms.Count == 1 ? Ac3Names.DialogueNormalization(_dialnorms[0])
-                : string.Join(", ", _dialnorms.Select(d => d == 0 ? "0 (reserved)" : $"-{d} dB")), Explain.StatDialnorm, Topics.DialogueNormalization);
-        }
+        _dialnormNode = AddDialnorm("Dialogue Normalization", _dialnorms);
+        _dialnorm2Node = AddDialnorm("Dialogue Normalization 2", _dialnorms2);
+
+        Node? AddDialnorm(string name, List<int> values) => values.Count == 0 ? null
+            : Add(name, values.Count == 1 ? Ac3Names.DialogueNormalization(values[0])
+                : string.Join(", ", values.Select(d => d == 0 ? "0 (reserved)" : $"-{d} dB")), Explain.StatDialnorm, Topics.DialogueNormalization);
 
         if (_bsmods.Count > 0)
         {
@@ -591,6 +617,35 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         coding = new CodingNodes(switching, coupling, rematrixing, spectral, bandwidth);
         return statistics;
+    }
+
+    // The dialogue levels of the program's frames as claims (docs/design/stated-gain.md), after Statistics built the nodes they point at. The level is in dB below full scale: a
+    // code of 1 to 31 is -1 to -31 dB, and the reserved 0 is read as -31 (A/52 5.4.2.8). A 1+1 stream states one for each of its two programs.
+    public void AddStatedLevels(StatedLevelList levels)
+    {
+        Add(_statedDialnorms, _dialnormNode, "dialnorm");
+        Add(_statedDialnorms2, _dialnorm2Node, "dialnorm2");
+
+        void Add(List<int> codes, Node? node, string field)
+        {
+            if (node is null || codes.Count == 0)
+            {
+                return;
+            }
+
+            List<int> hundredths = [.. codes.Select(c => c == 0 ? -3100 : -100 * c)];
+            levels.Add(new StatedLevel
+            {
+                Quantity = StatedQuantity.DialogueLevel,
+                Lowest = hundredths.Min(),
+                Highest = hundredths.Max(),
+                Unit = "dBFS",
+                Field = field,
+                Carrier = Codec,
+                Source = node,
+                Description = Explain.StatedDialnorm,
+            });
+        }
     }
 
     private static NodeValue Range(int low, int high, string? unit, string? singular) =>

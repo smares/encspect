@@ -107,6 +107,9 @@ public sealed record ReportSummary(
 
     public int? LoudnessRangeTenths { get; init; }
 
+    // What the first audio stream states about its gain and loudness; null without an audio stream.
+    public StatedSummary? Stated { get; init; }
+
     // The schemes and systems as lists even for a summary made without them.
     public IReadOnlyList<string> ProtectionSchemes { get; init; } = ProtectionSchemes ?? [];
 
@@ -174,6 +177,7 @@ public sealed record ReportSummary(
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
             IsVerified = verified,
+            Stated = first is null ? null : StatedSummary.From(first),
             Processor = processed?.Processor,
             ProcessorConfidence = processed?.ProcessorConfidence,
             LossyPart = lossyPart?.Value,
