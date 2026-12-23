@@ -1,0 +1,45 @@
+name: AAC fixtures from Windows' encoder
+
+# Encodes the project's test signals with the AAC encoder of the runner image (mfAACEnc.dll, the Media Foundation transform and the Sink Writer) and
+# uploads the files with a manifest of the image, the DLL's version and each file's settings. Run by hand (Actions, Run workflow) or by pushing the
+# branch fixtures/windows-aac. scripts/fixtures/import_windows_aac_fixtures.py takes the artifact into tests/fixtures/aac. The files are committed
+# once: the muxer stamps the time of the encode, and a later image may carry another encoder.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fixtures/windows-aac]
+
+permissions:
+  contents: read
+
+jobs:
+  encode:
+    name: encode on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            .github
+            scripts
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the tool
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/AacFixtures -c Release -o aac-fixtures-bin
+
+      - name: Encode
+        shell: bash
+        run: |
+          python scripts/fixtures/windows/AacFixtures/make_signals.py signals
+          ./aac-fixtures-bin/aac-fixtures.exe signals out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-aac-fixtures
+          path: out
+          retention-days: 7
