@@ -43,6 +43,15 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
         return new LdMpsConfig(rate, slots, resolution, tree, quant, arbitrary, gain, shaping, decorrelation, envelope, IsCut: false);
     }
 
+    // Why the upmix is not applied to a stream, or null where it is. coreChannels and outputSamples are the core's channel count and a unit's samples per channel after any SBR.
+    public string? NotApplied(int coreChannels, int outputSamples, bool isSbrAtCoreRate, bool isSbrDualRate) =>
+        TreeConfig != Tree212 && TreeConfig < Tree212 ? $"the tree configuration {TreeConfig}, of more than two output channels"
+        : Invalid(coreChannels) is { } invalid ? invalid
+        : QuantMode != 0 ? $"bsQuantMode {QuantMode}, the energy dependent quantization"
+        : HasArbitraryDownmix ? "arbitrary downmix data"
+        : TemporalShaping == 2 ? "guided envelope shaping, for which ISO/IEC 23003-2 does not say which bands it works on"
+        : FrameLengthProblem(outputSamples, isSbrAtCoreRate, isSbrDualRate);
+
     // Why the configuration holds a value the syntax reserves or has no room for, or null. coreChannels is the configuration's channelConfiguration.
     public string? Invalid(int coreChannels) =>
         IsCut ? "a length that cuts its fields short"
@@ -56,8 +65,9 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
         : coreChannels != 1 ? "the 2-1-2 tree over a core that is not mono"
         : null;
 
-    // Why the filter bank cannot work with a unit of outputSamples samples per channel, or null. SBR at the core's rate with 64 bands has no stream that shows how it would feed it.
-    public string? FrameLengthProblem(int outputSamples, bool isSbrAtCoreRate)
+    // Why the filter bank cannot work with a unit of outputSamples samples per channel, or null. SBR at the core's rate with 64 bands has no stream that shows how it would feed it, and neither
+    // has dual-rate SBR with 32 bands: SBR's synthesis has 64, which ISO/IEC 23003-2 Annex B does not say how to divide.
+    public string? FrameLengthProblem(int outputSamples, bool isSbrAtCoreRate, bool isSbrDualRate)
     {
         if (TreeConfig != Tree212 || IsCut || SamplingFrequency == 0)
         {
@@ -68,6 +78,7 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
         return bands == 128 ? "more than 64 filter bank bands"
             : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {bands} bands, {TimeSlots * bands} samples, where an access unit has {outputSamples}"
             : isSbrAtCoreRate && bands == 64 ? "SBR at the core's rate with 64 filter bank bands"
+            : isSbrDualRate && bands == 32 ? "dual-rate SBR with 32 filter bank bands"
             : null;
     }
 }
