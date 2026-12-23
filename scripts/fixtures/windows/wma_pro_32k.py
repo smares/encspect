@@ -1,0 +1,493 @@
+#!/usr/bin/env python3
+"""The 32 kbit/s mode of WMA Professional (codec data word C6 20, 32 kHz, two channels) rebuilt as an investigation tool
+(docs/design/wma-pro-decoding.md, "The 32 kbit/s mode"). Not part of the analyzer. Needs numpy.
+
+    python3 wma_pro_32k.py <file.wma> <Microsoft's samples, interleaved 32-bit floats>
+
+It decodes the coded channel, adds the coding-domain extension, the upper band of the reconstruction domain and the stereo
+part, and prints the error against Microsoft's samples. All rules and tables were measured from Microsoft's encoder and
+decoder as black boxes, with US 7,885,819 B2 as the outline; wma_pro_32k_tables.json holds the codes.
+"""
+
+import functools
+import json
+import math
+import pathlib
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from wma_pro_layer import NOISE, coded_lines, cosines, extra_data, layer_edges, rms, window  # noqa: E402
+from wma_pro_stream import Params, ProFile, Reader, Unreadable, frame_bits, read_frame  # noqa: E402
+
+TABLES = json.loads((pathlib.Path(__file__).resolve().parent / "wma_pro_32k_tables.json").read_text())
+INTRA, INTER, BETWEEN = ({code: tuple(map(int, key.split(","))) for key, code in TABLES[name].items()} for name in ("intra", "inter", "between"))
+DIFFERENCE, NOISE_LEVEL = ({code: int(key) for key, code in TABLES[name].items()} for name in ("coding difference", "coding noise level"))
+ESCAPE = TABLES["intra escape"]
+ESCAPE_RUNS = {0: 13, 2: 10, 3: 8, 4: 7, 5: 5}
+FRAME, TILE, START, UPPER_END, CODING_END = 2048, 256, 128, 248, 1984
+STEREO_EDGES = [0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256]
+PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 6, "1010": 7}
+SECTIONS = ((0.7, 1, -1.2), (0.6, 2, -1.6), (0.5, 3, 1.2))
+LARGEST_SCALE = 2.5
+BEFORE, INTERPOLATED, OWN = "before", "interpolated", "own"
+
+
+def code(r, table, name):
+    for n in range(1, 25):
+        value = table.get(r.b[r.p:r.p + n])
+        if value is not None:
+            r.p += n
+            return value
+    raise Unreadable(f"{name} code {r.b[r.p:r.p + 20]}")
+
+
+def kind(r):
+    """0, 10 or 11 as 0, 1 or 2"""
+    return 1 + r.u(1) if r.u(1) else 0
+
+
+def read_header(r):
+    """A superframe's header; its fields are not known, its end is."""
+    end = r.b.find("10100000", r.p + 75)
+    if end < 0 or end > r.p + 86:
+        raise Unreadable("superframe header")
+    r.p = end + 8
+
+
+# stereo part
+
+def level_step(r):
+    if not r.u(1):
+        return 0
+    m = 1
+    while m < 8 and not r.u(1):
+        m += 1
+    if m == 8:
+        while m < 13 and r.u(1):
+            m += 1
+        if m == 13:
+            m += r.u(6)
+    return m if r.u(1) else -m
+
+
+def level_alone(r):
+    if r.u(1):
+        return 0
+    m = 1
+    while r.u(1):
+        m += 1
+    return m if r.u(1) else -m
+
+
+def correlation_step(r, at):
+    largest, m = max(at, 10 - at), 0
+    while m < largest and r.u(1):
+        m += 1
+    if m == 0:
+        return 0
+    if m > at:
+        return m
+    if m > 10 - at:
+        return -m
+    return -m if r.u(1) else m
+
+
+def read_stereo(r, tiles, last):
+    """The parameters of a frame: the tile position they hold at (in tiles) and, per band, level, correlation index, phase."""
+    if not r.u(1):
+        return None
+    anchors = []
+    for i in range(tiles):
+        if r.u(1):
+            if anchors:
+                raise Unreadable("more than one tile with stereo parameters")
+            even = r.u(1)
+            if even != (tiles % 2 == 0) or i != tiles // 2:
+                raise Unreadable("stereo parameters at another tile")
+            anchors.append(read_parameters(r, last))
+    if not anchors:
+        raise Unreadable("no stereo parameters")
+    return anchors[0]
+
+
+def read_parameters(r, last):
+    levels, correlations, phases = [], [], []
+    level_type, correlation_type, phase_type = kind(r), r.u(1), kind(r)
+    if last is None and (level_type == 0 or correlation_type == 0 or phase_type == 0):
+        raise Unreadable("stereo parameters predicted from a frame that is not there")
+    for b in range(len(STEREO_EDGES) - 1):
+        if level_type == 2:
+            levels.append(level_alone(r))
+        else:
+            levels.append(level_step(r) + (last[0][b] if level_type == 0 else levels[-1] if b else 0))
+        at = (correlations[-1] if b else 0) if correlation_type else last[1][b]
+        correlations.append(at + correlation_step(r, at))
+        if correlations[-1] == 10:
+            phases.append(0)
+        else:
+            phases.append((code(r, PHASES, "phase") + (last[2][b] if phase_type == 0 else phases[-1] if phase_type == 1 and b else 0)) % 8)
+    return levels, correlations, phases
+
+
+# coding-domain extension
+
+def read_coding(r, start, size):
+    """The bands above the coded lines of one subframe."""
+    if r.u(1):
+        raise Unreadable("coding-domain parameter update")
+    floor, exponent, sign = r.u(1), r.u(1), r.u(1)
+    count = r.u(5)
+    if count % 3 != 1:
+        raise Unreadable(f"coding-domain bands {count}")
+    if not r.u(1):
+        raise Unreadable("coding-domain first level")
+    count = (count + 14) // 3
+    levels = [r.u(7)]
+    while len(levels) < count:
+        levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
+    edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
+    for level, a, e in zip(levels, edges, edges[1:]):
+        band = {"level": level, "from": a, "to": e, "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
+        if floor and not band["noise"]:
+            band["mixed"] = r.u(1)
+        if exponent and not band["mixed"]:
+            band["exponent"] = (0.5, 1, 2)[kind(r)]
+        if sign:
+            band["sign"] = r.u(1)
+        band["vector"] = r.u(6)
+        if band["mixed"]:
+            band["noise vector"] = r.u(6)
+            band["noise level"] = level + code(r, NOISE_LEVEL, "noise level")
+        bands.append(band)
+    return bands
+
+
+def copy_from(vector, starts):
+    return vector if starts <= 64 else math.floor((vector + 0.5) * starts / 64 + 0.5)
+
+
+def noise_lines(first, count):
+    lines = NOISE[first:first + count]
+    return np.concatenate([lines, np.zeros(count - len(lines))])
+
+
+def shaped(x, band, level):
+    x = np.sign(x) * np.abs(x) ** band["exponent"] * (-1 if band["sign"] else 1)
+    return x * (level / rms(x)) if rms(x) else x
+
+
+def fill(lines, band, source, start, tile=0):
+    a, e = band["from"], band["to"]
+    width, level = e - a, 10 ** (band["level"] / 20)
+    if band["noise"]:
+        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + tile * width, width), band, level)
+        return
+    p = copy_from(band["vector"], start - width + 1)
+    x = np.concatenate([source[:start], np.zeros(width)])[p:p + width]
+    if not band["mixed"]:
+        lines[a:e] = shaped(x, band, level)
+        return
+    noise, empty = noise_lines(4 * band["noise vector"] + 2, width), x == 0
+    noise_level, share = 10 ** (band["noise level"] / 20), empty.mean()
+    y = np.where(empty, noise * noise_level / rms(noise), 0)
+    if share < 1:
+        kept = (level - share * noise_level) / (1 - share)
+        y += x * (kept / math.sqrt(np.mean(x[~empty] ** 2))) * (-1 if band["sign"] else 1)
+    lines[a:e] = y
+
+
+# upper band in the reconstruction domain
+
+def first_level(r):
+    level = r.u(5)
+    return level + r.u(3) if level == 31 else level
+
+
+def upper_code(r, group):
+    """(run, value) of one code"""
+    if group == OWN and r.b.startswith(ESCAPE, r.p):
+        r.p += len(ESCAPE)
+        run, value = r.u(4), r.u(3)
+        if value == 7:
+            value += r.u(3)
+            if value == 14:
+                value += r.u(3)
+        value = value + 1 if value else 0
+        return run + ESCAPE_RUNS.get(value, 4), value
+    return code(r, {OWN: INTRA, BEFORE: INTER, INTERPOLATED: BETWEEN}[group], "upper band level")
+
+
+def read_upper(r, tiles, state):
+    """The levels of the upper band's six bands in every tile (dB) and the bands' vectors."""
+    out = {"first": 0}
+    if r.u(1):
+        out["switch"] = r.u(2)
+        if out["switch"] != 2:
+            raise Unreadable(f"tiles with an upper band {out['switch']}")
+        out["starts"], out["at"] = r.u(1), r.u(3)
+        out["first"], out["end"] = (out["at"], tiles) if out["starts"] else (0, out["at"])
+    if r.u(1):
+        raise Unreadable("upper band parameter update")
+    if r.u(1):
+        step = 2 << r.u(2)
+        state["start"] += -step if r.u(1) else step
+    out["start"] = state["start"]
+    if not r.u(1):
+        raise Unreadable("upper band first level")
+    first, end = out["first"], out.get("end", tiles)
+    kinds, firsts = [OWN], [first_level(r)]
+    for _ in range(end - first - 1):
+        kinds.append((BEFORE, OWN, INTERPOLATED)[kind(r)])
+        firsts.append(first_level(r) if kinds[-1] == OWN else 0)
+    places = [(g, t, b) for g in (OWN, BEFORE, INTERPOLATED) for t, k in enumerate(kinds) if k == g for b in range(1 if g == OWN else 0, 6)]
+    values, i = {}, 0
+    while i < len(places):
+        group = places[i][0]
+        run, value = upper_code(r, group)
+        for place in places[i:i + run]:
+            values[place[1:]] = None if place[0] == INTERPOLATED else 1
+        i += run
+        if i < len(places):
+            values[places[i][1:]] = value
+            i += 1
+    for _, t, b in places:
+        if values[t, b] and r.u(1):
+            values[t, b] = -values[t, b]
+    levels = np.zeros((end - first, 6))
+    for b in range(6):
+        point = None
+        for t, k in enumerate(kinds):
+            if k == INTERPOLATED:
+                if values[t, b] is None:
+                    continue
+                level = levels[point, b] + values[t, b]
+            elif k == OWN:
+                level = levels[t, b - 1] + values[t, b] if b else firsts[t]
+            else:
+                level = levels[t - 1, b] + values[t, b]
+            levels[t, b] = level
+            if point is not None and t - point > 1:
+                levels[point:t + 1, b] = np.linspace(levels[point, b], level, t - point + 1)
+            point = t
+        levels[point:, b] = levels[point, b]
+    if r.u(1):
+        raise Unreadable("vectors for some of the tiles")
+    out["levels"], out["bands"] = 3 * levels, []
+    for b in range(6):
+        band = {"noise": r.u(1), "mixed": 0, "exponent": 1}
+        if not band["noise"]:
+            band["exponent"] = (0.5, 1, 2)[kind(r)]
+        band["sign"], band["vector"] = r.u(1), r.u(6)
+        out["bands"].append(band)
+    return out
+
+
+# one stream
+
+def recon_tiles(frame):
+    return sum(max(1, s["size"] // TILE) for s in frame["subframes"])
+
+
+def read_extension(frames, par):
+    """What the extended headers hold: per frame a dictionary, with "problem" where a header was not read."""
+    out, last, started, state = [], None, False, {"start": START}
+    for frame in frames:
+        got = {"coding": {}}
+        out.append(got)
+        first = True
+        for j, s in enumerate(frame["subframes"]):
+            if not s["ext"]:
+                continue
+            r = Reader(s["ext"])
+            try:
+                if first and r.u(1):
+                    r.p = 0
+                    read_header(r)
+                    started, state["start"] = True, START
+                first = False
+                if not started:
+                    continue
+                if j == len(frame["subframes"]) - 1:
+                    got["stereo"] = last = read_stereo(r, recon_tiles(frame), last)
+                if r.u(1):
+                    coded = s["coefficients"][0]["values"] if s["coefficients"][0] else {}
+                    start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
+                    got["coding"][j] = start, read_coding(r, start, s["size"])
+                if j == len(frame["subframes"]) - 1 and "1" in r.b[r.p:]:
+                    got["upper"] = read_upper(r, recon_tiles(frame), state)
+                if "1" in r.b[r.p:]:
+                    raise Unreadable(f"{len(r.b) - r.p} bits left")
+            except (Unreadable, IndexError, ValueError) as problem:
+                got["problem"] = f"subframe {j}: {problem}"
+                if "stereo" not in got:
+                    last = None
+    return out
+
+
+@functools.lru_cache(None)
+def transforms(before, size, after):
+    """windowed cosine and sine transforms of a tile, one row per line"""
+    n, k = np.arange(2 * size), np.arange(size)[:, None]
+    c, s = (f(np.pi / size * (n + 0.5 + size / 2) * (k + 0.5)) for f in (np.cos, np.sin))
+    sign = np.sign(cosines(size)[3, 5] * c[3, 5])
+    w = window(before, size, after)
+    return sign * np.abs(cosines(size)).max() * c * w, sign * np.abs(cosines(size)).max() * s * w
+
+
+def places(tiles):
+    """per tile: its first sample (one frame of silence put in front) and its two transforms"""
+    for i, (at, size) in enumerate(tiles):
+        before = tiles[i - 1][1] if i else size
+        after = tiles[i + 1][1] if i + 1 < len(tiles) else size
+        yield at + FRAME // 2 - size // 2, *transforms(before, size, after)
+
+
+def analyze(x, tiles, imaginary=False):
+    pad = np.concatenate([x, np.zeros(2 * FRAME)])
+    return [-32768 * ((c @ pad[p:p + c.shape[1]]) + (1j * (s @ pad[p:p + c.shape[1]]) if imaginary else 0)) for p, c, s in places(tiles)]
+
+
+def synthesize(lines, tiles, length):
+    out = np.zeros(length + 2 * FRAME)
+    for x, (p, c, s) in zip(lines, places(tiles)):
+        y = (x.real @ c + x.imag @ s) / 2 if np.iscomplexobj(x) else x @ c
+        out[p:p + c.shape[1]] -= y / 32768 * 2 / len(x)
+    return out[:length]
+
+
+def second_signal(x):
+    """the all-pass cascade of every band, scaled down where it is stronger than the band"""
+    size, grid = TILE, x
+    out = np.zeros_like(grid)
+    for a, e in zip(STEREO_EDGES, STEREO_EDGES[1:]):
+        y = np.zeros((len(grid), e - a), complex)
+        y[1:] = grid[:-1, a:e]
+        for g, n, slope in SECTIONS[:1 if a >= 140 else 2 if a >= 72 else 3]:
+            w = np.exp(1j * np.pi * (1 + slope * (a + e) / 2 / size))
+            z = g * y
+            z[n:] -= w * y[:-n]
+            for t in range(n, len(z)):
+                z[t] += g * w * z[t - n]
+            y = z
+        power = (np.abs(y) ** 2).sum(1)
+        out[:, a:e] = y * np.minimum(1, np.sqrt((np.abs(grid[:, a:e]) ** 2).sum(1) / np.maximum(power, 1e-30)))[:, None]
+    return out
+
+
+def stereo_track(frames, extension, tiles, owners):
+    """level (dB), correlation and phase (45 degrees) of every tile and band, between the frames' parameters on straight lines"""
+    points = []
+    for k, got in enumerate(extension):
+        own = [i for i, o in enumerate(owners) if o == k]
+        if got.get("stereo") and own:
+            level, index, phase = map(np.array, got["stereo"])
+            points.append((own[0] + len(own) / 2, 2.0 * level, 1 - index / 10, np.where(phase > 4, phase - 8, phase).astype(float)))
+    level, correlation, phase = np.zeros((len(tiles), 20)), np.ones((len(tiles), 20)), np.zeros((len(tiles), 20))
+    if not points:
+        return level, correlation, phase
+    points = [(-1e9, *points[0][1:])] + points + [(1e9, *points[-1][1:])]
+    n = 0
+    for i in range(len(tiles)):
+        while points[n + 1][0] <= i + 0.5:
+            n += 1
+        a, b = points[n], points[n + 1]
+        f = (i + 0.5 - a[0]) / (b[0] - a[0])
+        turn = b[3] - a[3]
+        turn = np.where(turn > 4, turn - 8, np.where(turn < -4, turn + 8, turn))
+        level[i], correlation[i], phase[i] = a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2]), a[3] + f * turn
+    return level, correlation, phase
+
+
+def stereo(mid, track):
+    """both channels' complex lines"""
+    width = np.diff(STEREO_EDGES)
+    level, c, phase = (np.repeat(x, width, axis=1) for x in track)
+    l, angle = 10 ** (level / 20), -np.pi / 4 * phase
+    sine, cosine = np.sin(angle), np.cos(angle)
+    sine[np.abs(sine) < 1e-9] = 0
+    along = l + c * cosine
+    along[np.abs(along) < 1e-9] = 0
+    power = 4 * l * l / np.maximum(l * l + 1 + 2 * l * c * cosine, 1e-9)
+    scale = np.minimum(np.sqrt(power / (l * l + 2 * l * c + 1)), LARGEST_SCALE)
+    left = np.exp(1j * np.arctan2(c * sine, along))
+    second = np.sqrt(np.maximum(0, 1 - c * c))
+    out = []
+    for share, turn, sign in ((l + c, left, 1), (1 / l + c, left * np.exp(-1j * angle), -1)):
+        part = mid * scale * share * turn
+        out.append(part + sign * second / share * second_signal(part))
+    return out
+
+
+def decode(path, parts=("coding", "upper", "stereo")):
+    """The two channels from the stream's first output position on, the tiles and what the extended headers hold."""
+    pro = ProFile(pathlib.Path(path).read_bytes())
+    par = Params(pro)
+    par.bits = int.from_bytes(extra_data(pro)[:2], "little")
+    frames = [read_frame(t, par) for t in frame_bits(pro)]
+    extension = read_extension(frames, par)
+    coded = coded_lines(frames, par)
+    base, lines = [], []
+    for k, frame in enumerate(frames):
+        for j, s in enumerate(frame["subframes"]):
+            x = coded[k, j][0].copy()
+            if "coding" in parts and j in extension[k]["coding"]:
+                start, bands = extension[k]["coding"][j]
+                source = x.copy()
+                for band in bands:
+                    fill(x, band, source, start)
+            base.append((k * FRAME + s["at"], s["size"]))
+            lines.append(x)
+    length = (len(frames) + 2) * FRAME
+    x = synthesize(lines, base, length)
+    tiles, owners = [], []
+    for k, frame in enumerate(frames):
+        for s in frame["subframes"]:
+            n = max(1, s["size"] // TILE)
+            tiles += [(k * FRAME + s["at"] + i * s["size"] // n, s["size"] // n) for i in range(n)]
+            owners += [k] * n
+    if "upper" in parts:
+        real = analyze(x, tiles)
+        for k, got in enumerate(extension):
+            if "upper" in got:
+                add_upper(real, got["upper"], [i for i, (at, _) in enumerate(tiles) if (k - 1) * FRAME + 768 <= at < k * FRAME + 768], tiles)
+        x = synthesize(real, tiles, length)
+    if "stereo" in parts:
+        # open: what the filter does in tiles shorter than 256 lines; here each line stands for two
+        mid = np.array([np.repeat(v, TILE // len(v)) for v in analyze(x, tiles, True)])
+        track = stereo_track(frames, extension, tiles, owners)
+        sides = [[v.reshape(size, -1).mean(1) for v, (_, size) in zip(side, tiles)] for side in stereo(mid, track)]
+        out = np.stack([synthesize(side, tiles, length) for side in sides], 1)
+    else:
+        out = np.stack([x, x], 1)
+    return out[FRAME:], extension, tiles
+
+
+def add_upper(real, upper, region, tiles):
+    for t, i in enumerate(region):
+        if not upper["first"] <= t < upper.get("end", len(region)) or t - upper["first"] >= len(upper["levels"]):
+            continue
+        size = tiles[i][1]
+        start = upper["start"] * size // TILE
+        edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
+        for b, band in enumerate(upper["bands"]):
+            fill(real[i], {**band, "level": upper["levels"][t - upper["first"]][b], "from": edges[b], "to": edges[b + 1]}, source, start, t)
+
+
+def main():
+    y, extension, tiles = decode(sys.argv[1])
+    x = np.frombuffer(pathlib.Path(sys.argv[2]).read_bytes(), "<f4").reshape(-1, 2).astype(float)
+    n = min(len(x), len(y))
+    error, signal = np.sum((x[:n] - y[:n]) ** 2), np.sum(x[:n] ** 2)
+    blocks = n // FRAME
+    e, s = (((v[:blocks * FRAME]) ** 2).reshape(blocks, -1).sum(1) for v in (x[:n] - y[:n], x[:n]))
+    ratio = 10 * np.log10(np.maximum(e, 1e-20) / np.maximum(s, 1e-20))
+    problems = [(k, got["problem"]) for k, got in enumerate(extension) if "problem" in got]
+    print(f"frames {len(extension)}, not read {len(problems)}, error {10 * math.log10(max(error, 1e-20) / signal):.1f} dB, median frame {np.median(ratio[s > 1e-6]):.1f} dB")
+    for k, problem in problems[:8]:
+        print("  frame", k, problem)
+
+
+if __name__ == "__main__":
+    main()
