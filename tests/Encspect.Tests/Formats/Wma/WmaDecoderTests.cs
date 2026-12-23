@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Formats.Wma;
 using Encspect.Formats.Wma.Decoding;
@@ -122,5 +123,80 @@ public class WmaDecoderTests
         Assert.True(measurements.WithheldSamples > 0);
         Assert.Equal(measurements.WithheldSamples, measurements.WithheldByReason.AfterGap);
         Assert.True(stream.LostSamples > 0);
+    }
+
+    // Without the bit reservoir, a stream with one block size: what is written after a lost or short media object is what the whole file holds there, and one frame is withheld, the one
+    // that overlaps the lost one. lostFrames is how far the later positions lie before the whole file's (the media objects a lost packet holds are not declared, so the positions
+    // close up); a short object is declared by its own first byte and keeps its position.
+    [Theory]
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-128-bufferless.wma", 8, 1, 0, 1, 1)]
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-128-bufferless.wma", 8, 2, 0, 2, 2)]
+    [InlineData("asf/external-msaudio-v2-wma1-stereo-44k-128.wma", 3, 1, 0, 1, 1)]
+    [InlineData("asf/external-ffmpeg-wmav1-stereo-44k-128k.wma", 2, 1, 0, 4, 4)]
+    [InlineData("asf/external-windows-wma92-cbr-stereo-44k-128-bufferless.wma", 8, 0, 100, 0, 1)]
+    public void AfterAGapWithoutTheBitReservoirTheWrittenSamplesAreTheWholeFiles(string name, int packet, int removed, int padded, int lostFrames, int framesGone)
+    {
+        const int Frame = 2048;
+        byte[] whole = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        Dictionary<long, (float, float)> source = Stereo(whole);
+        Dictionary<long, (float, float)> damaged = Stereo(Damage(whole, packet, removed, padded));
+
+        // The dropped first frame aside, the frames that are gone and the one after the gap.
+        Assert.Equal(source.Count - ((framesGone + 1) * Frame), damaged.Count);
+        long gap = damaged.Keys.Order().First(p => !damaged.ContainsKey(p + 1)) + 1;
+        foreach ((long position, (float, float) value) in damaged)
+        {
+            Assert.Equal(source[position < gap ? position : position + (lostFrames * Frame)], value);
+        }
+    }
+
+    // The fixture's packets from packet on removed, or the padding length of that packet raised, which cuts its media object short.
+    private static byte[] Damage(byte[] file, int packet, int removed, int padded)
+    {
+        Guid data = new("75b22636-668e-11cf-a6d9-00aa0062ce6c");
+        Guid properties = new("8cabdca1-a947-11cf-8ee4-00c00c205365");
+        int dataAt = file.AsSpan().IndexOf(data.ToByteArray());
+        int size = BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(file.AsSpan().IndexOf(properties.ToByteArray()) + 92));
+        int at = dataAt + 50 + (packet * size);
+        if (removed > 0)
+        {
+            byte[] result = [.. file.AsSpan(0, at), .. file.AsSpan(at + (removed * size))];
+            BinaryPrimitives.WriteInt64LittleEndian(result.AsSpan(dataAt + 16), BinaryPrimitives.ReadInt64LittleEndian(file.AsSpan(dataAt + 16)) - (removed * size));
+            return result;
+        }
+
+        byte[] shortened = [.. file];
+
+        // Error correction data of two bytes, then the length type flags; the padding length follows them and the property flags.
+        Assert.Equal(0x82, shortened[at]);
+        int width = (shortened[at + 3] >> 3) & 3;
+        Assert.Equal(2, width);
+        BinaryPrimitives.WriteUInt16LittleEndian(shortened.AsSpan(at + 5), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(shortened.AsSpan(at + 5)) + padded));
+        return shortened;
+    }
+
+    private static Dictionary<long, (float, float)> Stereo(byte[] data)
+    {
+        var sink = new ValueSink();
+        using var file = new MemoryStream(data);
+        Analyzer.CreateDefault().Analyze("probe.wma", file, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        return sink.Values;
+    }
+
+    private sealed class ValueSink : IPcmSink
+    {
+        public Dictionary<long, (float, float)> Values { get; } = [];
+
+        public void Write(PcmBlock block)
+        {
+            for (int i = 0; i < block.Length; i++)
+            {
+                Values.Add(block.Position + i, (block.Floats[i], block.Floats[block.Stride + i]));
+            }
+        }
+
+        public void End(long samples)
+        {
+        }
     }
 }
