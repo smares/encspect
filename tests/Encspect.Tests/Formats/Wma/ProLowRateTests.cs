@@ -71,6 +71,68 @@ public class ProLowRateTests
         Assert.Equal(LowRateRefusal.Coding, refusal);
     }
 
+    // A set of parameters that needs no earlier one: levels alone, correlations and phases from the band below, 20 bands of level 0, correlation step 0 and phase step 0.
+    private static readonly string Parameters = "11" + "1" + "10" + string.Concat(Enumerable.Repeat("100", 20));
+
+    // A second set, in the tile after the middle one.
+    [Fact]
+    public void TwoSetsOfStereoParametersAreRefused()
+    {
+        string one = Header + "1" + "0000" + "11" + Parameters;
+        Assert.Equal(LowRateRefusal.None, Read(one + "000" + "0").Item1);
+        Assert.Equal(LowRateRefusal.Stereo, Read(one + "11" + "00" + "0").Item1);
+    }
+
+    // The start line is 236 after the superframe header (112, three more steps and an offset of 12), and a change of +16 takes it to 252.
+    [Fact]
+    public void AStartLineThatAChangeTakesOutOfRangeIsRefused()
+    {
+        string header = Constant + "1" + "111101" + "110" + "10100000";
+        (LowRateRefusal refusal, ProLowRateReader reader) = Read(header + "0");
+        Assert.Equal((LowRateRefusal.None, 236), (refusal, reader.StartLine));
+        Assert.Equal(LowRateRefusal.UpperBand, Read(header + "0" + "0" + "0" + "1" + "11" + "0").Item1);
+    }
+
+    [Fact]
+    public void TheShortFormOfTheTileListIsRefusedInARegionOfThreeTiles()
+    {
+        Assert.Equal(LowRateRefusal.UpperBand, Read(Header + "0" + "110" + "0000000000000000000000000000000000000000").Item1);
+    }
+
+    // Three tiles with values of their own, all 0 (the code "01"), up to the sets of vectors.
+    private static readonly string Levels = Header + "0" + "0" + "0" + "0" + "1" + "00000" + "1000000" + "1000000" + string.Concat(Enumerable.Repeat("01", 15));
+
+    [Fact]
+    public void MoreThanOneSetOfVectorsIsRefused()
+    {
+        Assert.Equal(LowRateRefusal.UpperBand, Read(Levels + "1" + new string('0', 80)).Item1);
+    }
+
+    // The last band is 44 lines wide, so a copy has 97 - 44 = 53 places to start: the vector 63 is past them.
+    [Fact]
+    public void ACopyVectorPastTheStartsIsRefusedInTheUpperBand()
+    {
+        string five = string.Concat(Enumerable.Repeat("000000000", 5));
+        Assert.Equal(LowRateRefusal.None, Read(Levels + "0" + five + "000000000").Item1);
+        Assert.Equal(LowRateRefusal.UpperBand, Read(Levels + "0" + five + "000111111").Item1);
+    }
+
+    [Fact]
+    public void ACopyVectorPastTheStartsIsRefusedInTheCodingExtension()
+    {
+        // Four bands from line 320 to 1,984, the first 277 lines wide (44 places to start): a level of 100 and three differences of 0, then a copy with the vector 63.
+        string bits = Header + "0" + "1" + "0" + "000" + "00001" + "1" + "1100100" + "101101101" + "0" + "111111" + new string('0', 40);
+        Assert.Equal(LowRateRefusal.Coding, Read(bits, sends: true, ends: 320).Item1);
+    }
+
+    [Fact]
+    public void ALevelFarOutOfRangeIsRefused()
+    {
+        // 15 bands (the value 31): a level of 127 and differences of +96.
+        string bits = Header + "0" + "1" + "0" + "000" + "11111" + "1" + "1111111" + string.Concat(Enumerable.Repeat("00110001111110", 14)) + new string('0', 40);
+        Assert.Equal(LowRateRefusal.Coding, Read(bits, sends: true, ends: 320).Item1);
+    }
+
     [Fact]
     public void ASecondChannelThatSendsIsRefused()
     {

@@ -577,8 +577,8 @@ After the last frame the time signals of steps 3 and 5 count as 0 from the end o
 **What Encspect refuses.** No encode has any of these (15,586 frames of R1 and V4 to V6), and all can be seen from the bits:
 
 - other constant bits or a start line of 240 or more in the superframe header;
-- a parameter update bit in any of the three parts, and a first-level bit of 0;
-- in the stereo part: a first bit of 1 and no tile with parameters, parameters in another tile than the middle one or in more than one, a prediction from a set where there is none, a correlation outside 0 to 10;
+- a parameter update bit in the coding-domain extension or the upper band, and a first-level bit of 0;
+- in the stereo part: a first bit of 1 and no tile with parameters, parameters in another tile than the middle one or in more than one, a prediction from a set where there is none;
 - in the coding-domain extension: pairs of bands, a start at or past the end, a level more than 1,000 from 0, a copy's vector of R or more where R is at most 64;
 - in the upper band: no tile covered, the `110` form in a region of fewer than 8 or more than 10 tiles, a start line outside 0 to 239, more than one set of vectors (which crafted streams confirm, so it could be read), a copy's vector of R or more where R is at most 64;
 - a second channel that sends coefficients, or a subframe whose channel transform is not the pair's in every band;
