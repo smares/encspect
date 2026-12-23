@@ -177,6 +177,7 @@ The details of the plan's items that are not formats and have no design of their
 - **The figure:** one entry per stated value on the stream: the value with its unit and the reference level its specification gives, track or album where the field says so, and the field it came from. It is the file's claim, shown as such; the measured integrated loudness stands beside it as a second figure, with no difference or verdict drawn from the two.
 - **DTS extension substream:** built: its dynamic range codes are in the "DRC Gain" series beside the core's RANGE, so a stream without a core has one ([dts.md](dts.md)).
 - **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`), shown as an unread box today.
+- **Matroska and ASF** (the lead, 2026-12-23): Matroska's ReplayGain and EBU R 128 SimpleTags and ASF's `replaygain_*` attributes, which the tree shows as plain text or bytes today, are entries too.
 - **Not in it:** applying any of these values when decoding; the decoders keep the coded samples, as the AC-3 design decided (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md#decisions)).
 
 ### One page of the reference tools' differences

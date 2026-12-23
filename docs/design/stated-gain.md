@@ -1,6 +1,6 @@
 # Stated gain and loudness: the design of the 0.6 plan item
 
-Status: decided by the lead on 2026-12-23 but for decision 6 ([Decisions](#decisions)); pull request 1 (the DTS series) is built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
+Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull request 1 (the DTS series) is built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
 
 ## In short
 
@@ -338,13 +338,13 @@ Sizes are estimates in lines of code and tests, without goldens and fixtures.
 3. **Tags** (about 1,100): the claim route on `TagProbe` and the contexts, `StatedLevelText`, ReplayGain in APEv2, Vorbis comments and TXXX, the R128 tags, RVA2 and RVAD, their findings.
 4. **MP4 and Sound Check** (about 700): `LoudnessInfoTables` moved, `ludt`, iTunNORM's words in MP4 and ID3v2 with the peak entry, the `sound-check` article.
 5. **E-AC-3's EMDF payloads 1 and 4** (about 500).
-6. **Matroska and ASF** (about 400), if [decision 6](#decisions) takes them in.
+6. **Matroska and ASF** (about 400; [decision 6](#decisions)).
 
 Pull request 1 can run beside 2. After 2, the others are independent of each other but for 4, which needs 3's route for iTunNORM in ID3v2.
 
 ## Decisions
 
-Decisions 1 to 5 and 7 to 9 are taken as recommended by the lead on 2026-12-23. Decision 6 is open.
+All nine are taken as recommended by the lead on 2026-12-23.
 
 1. **The unit of the record.**
    - (a) Hundredths of a dB for stated values.
