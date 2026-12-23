@@ -547,6 +547,25 @@ def libxaac_difference(mine, values, channels, lag, first=0, runs=None):
 USAC_UNIT_PAD = 4
 
 
+def decoder_specific_info(stsd):
+    """The DecoderSpecificInfo of the sample entry's esds box, by walking its descriptors (ISO/IEC 14496-1 7.2.6): a tag byte, a length of seven bits a byte, then the body. A search for
+    the tag bytes would stop at a bit rate of the DecoderConfigDescriptor that holds them."""
+    at = stsd.index(b"esds") + 8
+    for tag, fixed in ((3, 3), (4, 13), (5, 0)):
+        if stsd[at] != tag:
+            raise SystemExit(f"esds: descriptor {stsd[at]} where {tag} belongs")
+        at += 1
+        length = 0
+        while True:
+            length = length << 7 | stsd[at] & 0x7F
+            at += 1
+            if not stsd[at - 1] & 0x80:
+                break
+        if tag == 5:
+            return stsd[at:at + length]
+        at += fixed
+
+
 def er_inputs(path, base):
     """What xaacdec's MP4 mode reads for an MP4 file of one error resilient track: the AudioSpecificConfig followed by the access units, and the metadata file that lists their sizes
     (xaacdec takes no ADTS for these types, which have no ADTS form). The boxes are walked here, not by the analyzer."""
@@ -568,10 +587,7 @@ def er_inputs(path, base):
     start, end = find(0, len(data), ["moov", "trak", "mdia", "minf", "stbl"])
     tables = {name: (a, b) for name, a, b in children(start, end)}
     esds = data[tables["stsd"][0] + 8:tables["stsd"][1]]
-    marker = esds.index(b"\x05", esds.index(b"\x04"))
-    length = esds[marker + 1] if esds[marker + 1] < 0x80 else esds[marker + 4]
-    body = marker + 5 if esds[marker + 1] >= 0x80 else marker + 2
-    config = esds[body:body + length]
+    config = decoder_specific_info(esds)
     at = tables["stsz"][0]
     count = int.from_bytes(data[at + 8:at + 12], "big")
     sizes = [int.from_bytes(data[at + 12 + 4 * i:at + 16 + 4 * i], "big") for i in range(count)]
