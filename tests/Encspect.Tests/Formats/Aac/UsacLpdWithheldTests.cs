@@ -88,11 +88,29 @@ public class UsacLpdWithheldTests
         Assert.Equal((0L, 0), (m.WithheldByReason.AfterGap, m.Gaps));
     }
 
-    // ISO/IEC 23003-3 4.4.1.2 and 7.18.3.3: a pre-roll element with another configuration re-initializes the decoder, which is a start of decoding, so 7.13.12's stand-in applies to a pre-roll
-    // that starts without lpc0: the samples are written and left out of the measurements, and there is no gap. Unit 45 is the cut file's (its pre-roll units start without lpc0), with one bit of
-    // the pre-roll's UsacConfig changed (bit 5 of its 18th byte).
+    // ISO/IEC 23003-3 4.4.1.2, 6.1.15.2 and 7.18.3.3: a pre-roll element with another configuration re-initializes the decoder, which is a start of decoding, so 7.13.12's stand-in applies to a
+    // pre-roll that starts without lpc0: the samples are written and left out of the measurements, and there is no gap. Unit 45 is the cut file's (its pre-roll units start without lpc0), with one
+    // bit of the pre-roll's UsacConfig changed: of the stream ID (its value is what tells two otherwise identical configurations apart) or of the channel configuration.
+    [Theory]
+    [InlineData(84)]
+    [InlineData(11)]
+    public void AChangeOfConfigurationInMidStreamIsAStartOfDecoding(int configBit)
+    {
+        StreamMeasurements m = Measurements(WithConfigBitChanged(configBit));
+        Assert.True(m.WithheldByReason.StartUpFilter > 0);
+        Assert.Equal((0L, 0, 0L), (m.WithheldByReason.AfterGap, m.Gaps, m.LostSamples));
+    }
+
+    // 6.1.15.2: the configuration extensions after the stream ID need not be compared (here the loudness info), so the running decoder skips the pre-roll as for an unchanged configuration.
     [Fact]
-    public void AChangeOfConfigurationInMidStreamIsAStartOfDecoding()
+    public void AChangeAfterTheStreamIdDoesNotRebuildTheDecoder()
+    {
+        StreamMeasurements m = Measurements(WithConfigBitChanged(141));
+        Assert.Equal((0L, 0L), (m.WithheldByReason.StartUpFilter, (long)m.Gaps));
+    }
+
+    // The random access file with its unit 45 replaced by the cut file's and one bit of that pre-roll's UsacConfig, which starts at the unit's bit 35, changed.
+    private static byte[] WithConfigBitChanged(int configBit)
     {
         const string file = "xaac-lpd-random-access.m4a";
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", file));
@@ -101,14 +119,9 @@ public class UsacLpdWithheldTests
         (int from, int cutLength) = Unit(cutData, 0);
         Assert.Equal(length, cutLength);
         cutData.AsSpan(from, cutLength).CopyTo(data.AsSpan(at));
-        const int bit = 35 + (8 * 18) + 5;
+        int bit = 35 + configBit;
         data[at + (bit >> 3)] ^= (byte)(0x80 >> (bit & 7));
-
-        Report report = Analyze(data, file);
-        Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-config-differs");
-        StreamMeasurements m = Measurements(data);
-        Assert.True(m.WithheldByReason.StartUpFilter > 0);
-        Assert.Equal((0L, 0, 0L), (m.WithheldByReason.AfterGap, m.Gaps, m.LostSamples));
+        return data;
     }
 
     // Where the access unit of the number starts in the file and how long it is, by its sample tables (one chunk).
