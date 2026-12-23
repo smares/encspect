@@ -86,10 +86,8 @@ internal sealed partial class BlockReader
             }
 
             left -= used;
-            if (bits.Original != blockEnd - (left * 8) && blockEnd - (left * 8) >= bits.Original)
-            {
-                bits.MoveTo(blockEnd - (left * 8));
-            }
+            // The next payload starts where this one's bytes end: payloads need not start on a byte of the access unit, so the end of the unit is no anchor.
+            bits.MoveTo(payloadStart + (used * 8));
 
             if (type is 13 or 14)
             {

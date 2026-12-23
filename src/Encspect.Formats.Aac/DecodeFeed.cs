@@ -5,7 +5,7 @@ namespace Encspect.Formats.Aac;
 // What the decoder takes from the parser about a stream (DecodeSetup.Shared): the configuration the raw data blocks are read with, and the speakers of the channels where
 // the stream states them. IsPsSignaled: the configuration signals PS; the feed sets it once the session starts for a single channel with SBR that decodes to two channels (PS signaled absent leaves it unset).
 internal sealed record DecodeConfig(int ObjectType, int SampleRate, int SampleRateIndex, int FrameLength, bool IsSbrSignaled, bool IsPsSignaled, IReadOnlyList<Speaker>? Layout,
-    string? Refusal = null, bool IsPsDenied = false, bool IsDownsampled = false, bool IsSbrDenied = false, UsacSetup? Usac = null)
+    string? Refusal = null, bool IsPsDenied = false, bool IsDownsampled = false, bool IsSbrDenied = false, UsacSetup? Usac = null, LdMpsConfig? LdMps = null)
 {
     // Samples a block decodes to, per channel: SBR doubles the core's, except downsampled SBR (ER AAC ELD with the core's rate, 4.6.19.4.3), which stays at it.
     public int OutputLength => IsSbrSignaled && !IsDownsampled ? 2 * FrameLength : FrameLength;

@@ -86,6 +86,49 @@ public class AacHeaderRateTests
         Assert.Contains(report.Findings, f => f.Code == "aac.implicit-sbr");
     }
 
+    // Downsampled SBR and AAC LC at a low rate: the header states the core's rate, at which every block reads.
+    [Theory]
+    [InlineData("mp4/sbr-downsampled.m4a", 7, 2)]
+    [InlineData("aac/sample-kit/external-qaac-8k-mono-lc-cbr16.m4a", 11, 1)]
+    public void AHeaderThatStatesTheCoresRateOfTheseStreamsHasNoWarning(string name, int rateIndex, int channels)
+    {
+        Report report = Analyze([InAdts(Path.Combine(Fixtures.FixtureDirectory, name), rateIndex, channels)]);
+        Assert.Null(Warning(report));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "aac.element-past-end" or "aac.section-overrun" or "aac.codebook-reserved");
+    }
+
+    // The access units of an M4A's AAC track, each behind an ADTS header of AAC LC without a CRC.
+    private static byte[] InAdts(string path, int rateIndex, int channels)
+    {
+        byte[] file = File.ReadAllBytes(path);
+        using var stream = new MemoryStream(file);
+        var adts = new List<byte>();
+        var nodes = new Stack<Node>([Analyzer.CreateDefault().Analyze(path, stream).Root]);
+        var units = new List<Node>();
+        while (nodes.TryPop(out Node? node))
+        {
+            if (node.Name == "Access Unit")
+            {
+                units.Add(node);
+            }
+
+            foreach (Node child in node.Children)
+            {
+                nodes.Push(child);
+            }
+        }
+
+        foreach (Node unit in units.OrderBy(u => u.Offset))
+        {
+            int length = (int)unit.Length + 7;
+            adts.AddRange([0xFF, 0xF1, (byte)((1 << 6) | (rateIndex << 2) | (channels >> 2)), (byte)(((channels & 3) << 6) | (length >> 11)), (byte)(length >> 3), (byte)(((length & 7) << 5) | 0x1F), 0xFC]);
+            adts.AddRange(file.AsSpan((int)unit.Offset, (int)unit.Length));
+        }
+
+        Assert.True(units.Count >= 8);
+        return [.. adts];
+    }
+
     [Theory]
     [InlineData("windows-he-adts-sinkwriter-st44.aac", false)]
     [InlineData("windows-hev2-adts-sinkwriter-st44.aac", true)]

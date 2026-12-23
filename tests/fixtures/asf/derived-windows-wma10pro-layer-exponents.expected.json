@@ -1,0 +1,217 @@
+{
+ "description": "Crafted frames of subframes of 512 samples whose upper bands have the exponents 0.5, 1 and 2.",
+ "format": "ASF",
+ "length": 13707,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   1649
+  ],
+  [
+   "Data Object",
+   1649,
+   12058
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Bitrate Properties Object",
+   134,
+   32
+  ],
+  [
+   "Stream Properties Object",
+   166,
+   122
+  ],
+  [
+   "Header Extension Object",
+   288,
+   225
+  ],
+  [
+   "Padding Object",
+   513,
+   1024
+  ],
+  [
+   "Extended Content Description Object",
+   1537,
+   112
+  ]
+ ],
+ "extension_objects": [
+  [
+   "Language List Object",
+   334,
+   39
+  ],
+  [
+   "Extended Stream Properties Object",
+   373,
+   88
+  ],
+  [
+   "Metadata Object",
+   461,
+   52
+  ]
+ ],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 36,
+   "tag": 354,
+   "channels": 2,
+   "rate": 44100,
+   "avg_bytes": 8003,
+   "block_align": 2973,
+   "bits": 16,
+   "codec_data": "1000030000000000000000000000e00042c0"
+  }
+ ],
+ "packets": [
+  [
+   1699,
+   3002,
+   1
+  ],
+  [
+   4701,
+   3002,
+   1
+  ],
+  [
+   7703,
+   3002,
+   1
+  ],
+  [
+   10705,
+   3002,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   0,
+   0,
+   8,
+   2973,
+   false,
+   false
+  ],
+  [
+   1,
+   1,
+   1,
+   0,
+   8,
+   2973,
+   false,
+   false
+  ],
+  [
+   2,
+   1,
+   2,
+   0,
+   8,
+   2973,
+   false,
+   false
+  ],
+  [
+   3,
+   1,
+   3,
+   0,
+   8,
+   2973,
+   false,
+   false
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   0,
+   2973,
+   3000,
+   [
+    [
+     1727,
+     2973
+    ]
+   ]
+  ],
+  [
+   1,
+   1,
+   2973,
+   3371,
+   [
+    [
+     4729,
+     2973
+    ]
+   ]
+  ],
+  [
+   1,
+   2,
+   2973,
+   3650,
+   [
+    [
+     7731,
+     2973
+    ]
+   ]
+  ],
+  [
+   1,
+   3,
+   2973,
+   3928,
+   [
+    [
+     10733,
+     2973
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 13707,
+  "packets": 4,
+  "play_duration": 60340000,
+  "send_duration": 37209518,
+  "preroll": 3000,
+  "flags": 2,
+  "min_packet": 3002,
+  "max_packet": 3002,
+  "max_bitrate": 64582
+ },
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-stereo-44k-64.wma",
+  "tool": "scripts/fixtures/windows/make_wma_pro_layer_fixtures.py",
+  "note": "Not an encoder's output: the source file's header and packets with frames written from chosen values."
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "reason": "the frames are crafted."
+ }
+}
