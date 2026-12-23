@@ -791,7 +791,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
 
     // Frames of two linear predictor subframes, which have every series of the subframes: the codes and count bytes of five category series (at most 15
     // bytes), and the numeric series of the order and the precision, whose values take 8 bytes each and whose x values are the bitrate series' where every frame has
-    // a predictor, and the compression ratio, which takes 8 bytes more with the bitrate series' x values, so that the series keep 39 bytes for a stereo frame, within the design's 48 (docs/design/coding-graphs.md, "Memory budget").
+    // a predictor, and the compression ratio and the share of escaped partitions, which take 8 bytes each with the bitrate series' x values (every frame has a residual), so that
+    // the series keep 45 bytes for a stereo frame (measured), within the design's 64, whose worst case is a stream that needs own x values (docs/design/coding-graphs.md, "Memory budget").
     [Fact]
     public void ManyFlacFramesOfLinearPredictorsKeepTheirCodingSeriesWithinTheBudget()
     {
@@ -821,9 +822,10 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         arrays.Remove(shared.Array!);
         long numeric = arrays.Values.Sum();
         Assert.Contains(stream.Series, s => s.Name == "Highest Predictor Order");
+        Assert.Contains(stream.Series, s => s.Name == "Escaped Partitions");
         Assert.Contains(stream.CategorySeries, c => c.Name == "Partition Orders");
         Output.WriteLine($"{categories / frames} bytes of category series and {numeric / frames} of numeric series per frame");
-        Assert.True(categories + numeric <= (frames * 39L) + index, $"The coding series keep {(categories + numeric) / (double)frames} bytes per frame.");
+        Assert.True(categories + numeric <= (frames * 47L) + index, $"The coding series keep {(categories + numeric) / (double)frames} bytes per frame.");
         CheckCompressionRatio(report.Streams.Single(s => s.Series.Any(x => x.Name == "Bitrate")));
         GC.KeepAlive(report);
     }

@@ -215,7 +215,8 @@ internal sealed class PredictionSeries(long sampleRate)
             return;
         }
 
-        var x = new double[_escapeFrames];
+        // The bitrate series' x where every frame has a residual, so that the series keeps its values alone.
+        double[]? own = _escapeFrames == _escapeShares.Count ? null : new double[_escapeFrames];
         var y = new double[_escapeFrames];
         for (int i = 0, n = 0; i < _escapeShares.Count; i++)
         {
@@ -226,12 +227,16 @@ internal sealed class PredictionSeries(long sampleRate)
 
             if (_escapeShares[i] >= 0)
             {
-                x[n] = bitrate.X.Span[i];
+                if (own is not null)
+                {
+                    own[n] = bitrate.X.Span[i];
+                }
+
                 y[n++] = _escapeShares[i] / 10.0;
             }
         }
 
-        series.Add(new Series("Escaped Partitions", "%", SeriesAxis.FrameOffset, x, y, anchor)
+        series.Add(new Series("Escaped Partitions", "%", SeriesAxis.FrameOffset, own is null ? bitrate.X : own, y, anchor)
         {
             Description = Explain.EscapedPartitionsSeries,
             Quantity = "Escaped Partitions",
