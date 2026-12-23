@@ -162,6 +162,8 @@ internal sealed class Analysis
 
     public bool SignalsAtmos { get; private set; }
 
+    public DialogueLevels Dialogue { get; } = new();
+
     public long[] LosslessStored { get; } = new long[ParsedSubstreams];
 
     public MajorSync? FirstSync => _firstSync;
@@ -653,6 +655,12 @@ internal sealed class Analysis
                 Findings.Add(Severity.Info, "truehd.stream-parameters-change", () => Nodes.MajorSyncOf(records, index), count =>
                     $"The major sync at 0x{offset + 4:X} changes the stream's format, sampling rate or substream count from the earlier ones{(count > 1 ? $"; {count - 1} more major syncs change the stream's parameters" : string.Empty)}; {effect}, and the duration counts each stretch at its own sampling rate.", "format");
             }
+        }
+
+        // What the syncs state, for the stream's claims; a sync whose checksum fails adds nothing.
+        if (sync.IsTrueHd && sync.IsCrcValid)
+        {
+            Dialogue.Add(sync);
         }
 
         if (_firstSync is null)

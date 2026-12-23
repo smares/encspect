@@ -781,6 +781,49 @@ def samples_out_of_range():
     return b
 
 
+# --- the channel meaning (Dolby TrueHD high-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4) --------------------------
+
+def sync_indices(b):
+    return [i for i, piece in enumerate(b.pieces) if piece[1][4:8] == m.SYNC_WORD + b"\xba"]
+
+
+def set_meaning(unit, offset, width, value):
+    """Sets a field of the 64 bits of channel meaning, which start at byte 18 of the major sync (byte 22 of the unit)."""
+    m.set_bits(unit, (4 + 18) * 8 + offset, width, value)
+
+
+@builder("dialogue-normalization")
+def dialogue_normalization():
+    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges.")
+    for n, index in enumerate(sync_indices(b)):
+        unit = b.unit(index)
+        two, six, eight = (23, 27, 31) if n == 0 else (26, 0, 29)
+        set_meaning(unit, 17, 6, two)
+        set_meaning(unit, 23, 6, 35)
+        set_meaning(unit, 29, 5, six)
+        set_meaning(unit, 34, 6, 30)
+        set_meaning(unit, 45, 5, eight)
+        set_meaning(unit, 50, 6, 25)
+        b.refresh(index)
+    return b
+
+
+@builder("sixteen-channel-meaning")
+def sixteen_channel_meaning():
+    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose major syncs set bit 7 of the substream info and carry an extension of one word with a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL for a 16-channel presentation. It has two substreams, so it is not taken as Dolby Atmos.")
+    for index in sync_indices(b):
+        unit = b.unit(index)
+        # Bit 7 of the substream info, the extension flag, the extension after the 64 bits (length 0, level, mixing level, one bit of 0) and the longer access unit.
+        unit[4 + 17] |= 0x80
+        unit[4 + 25] |= 0x01
+        unit[4 + 26:4 + 26] = ((27 << 7) | (35 << 1)).to_bytes(2, "big")
+        length = ((unit[0] & 0x0F) << 8 | unit[1]) + 1
+        unit[0] = (unit[0] & 0xF0) | (length >> 8)
+        unit[1] = length & 0xFF
+        b.refresh(index)
+    return b
+
+
 # --- the manifests --------------------------------------------------------------------------------------------------------------------------
 
 def framing_of(pieces):

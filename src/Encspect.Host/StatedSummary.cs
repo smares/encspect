@@ -41,7 +41,8 @@ public sealed record StatedSummary
             TruePeak = First(StatedQuantity.TruePeak),
             IntegratedLoudness = First(StatedQuantity.IntegratedLoudness),
             LoudnessRange = First(StatedQuantity.LoudnessRange),
-            DialogueLevel = First(StatedQuantity.DialogueLevel),
+            // The column is in dBFS; Dolby TrueHD states its levels in LUFS and has its own values per presentation, so they are not in it.
+            DialogueLevel = Constant(levels.FirstOrDefault(l => l is { Quantity: StatedQuantity.DialogueLevel, Unit: "dBFS" })),
         };
 
         // The stream's (program's) value before the album's, which a loudnessInfoSet states first.

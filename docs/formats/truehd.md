@@ -10,7 +10,8 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
   - the AES paper "MLP Lossless Compression" (Stuart, Craven, Gerzon, Law and Wilson, AES 9th Regional Convention, Tokyo, 1999).
     - The plan listed it as read, but the clean-room record says it was not read for the format description ([truehd-format.md](../design/truehd-format.md#sources), "Sources"), so nothing in the parser or this page rests on it.
     - As cited, it describes the stream's CRC check information, its lossless self-check and the substreams, but no bit layout.
-- **Not read:** Dolby's "Dolby TrueHD high-level bitstream description" (2018) and "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009), both on developer.dolby.com, which refused connections from the session that wrote the description (2026-10-24). A field is added to the scope only if one of them or FFmpeg's source states it.
+- **Dolby's description:** "Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018", read for the major sync's flags, substream info, channel meaning and extension. It is kept in the project's private copy of the specifications and not in the repository.
+- **Not read:** Dolby's "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009). A field is added to the scope only if a document or FFmpeg's source states it.
 
 ## What is read
 
@@ -43,6 +44,13 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 - "Highest Predictor Order", a numeric series (concept `prediction`, unit "order") that shares the x of "Bitrate": per run, the highest prediction filter order of any coded channel of substream 0 in the run's units, the FIR and IIR taps together (at most 8); a run without a read unit has no point;
 - "Stereo Coding", a tally under Statistics and a category series (concept `stereoCoding`, value label "access unit") that shares the x of "Bitrate" and the time index of "Bitrate Over Time" (see [Stereo coding](#stereo-coding));
 - statistics: the units and major syncs, the substreams and the presentations, whether the stream signals Dolby Atmos (`SignalsAtmos`), the restart headers, the checksums that held and failed (a substream of which the parity byte and the CRC-8 both differ counts once), the stored lossless checks, and the shortest and longest unit.
+
+## Stated gain and loudness
+
+What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)); MLP has nothing, since no document describes its channel meaning.
+
+- **Dialogue normalization** of the 2-, 6- and 8-channel presentations, and of the 16-channel one where the extension states it: a Dialogue Level in LUFS (the document's LKFS) with the presentation as scope, lowest and highest where the major syncs differ. The reserved code 0 is read as -31. A major sync whose CRC fails adds nothing. The CSV column `Stated Dialogue Level (dBFS)` does not take it.
+- **Not entries:** the mixing levels (the studio's level), the dynamic range control start-up gain (no unit) and the `drc_gain_update` of the substream directory (a gain that follows the signal; no unit).
 
 ## Channel layout
 
@@ -153,7 +161,8 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Not covered
 
-- **Dialogue normalization:** the value FFmpeg's encoder writes into the channel meaning is shown with the raw 64 bits and is not in the stream's Stated block ([stated gain](../design/stated-gain.md)).
+- **MLP's channel meaning:** shown as the raw 64 bits; no document describes it.
+- **Control flags and dynamic range:** the control enabled flags and the start-up gain are shown as written; the document describes neither's meaning or unit.
 
 - The coding of presentations of more than two channels: no category describes how a matrix over more channels combines them, and no committed file has such matrices (FFmpeg's encoder writes none; the real 5.1 file `TrueHD.raw` has them, and is not committed). A committed file whose larger presentation carries matrices, or a user's request, would bring it back (the plan's "Not planned").
 - A protected Dolby TrueHD track in MP4 is named by its sample entry and not analyzed. Matroska routes `A_TRUEHD` and `A_MLP` to the codec parser (`truehd` and `mlp`), which reads the packets, one access unit each; a track whose frames are zlib-compressed or header-stripped is not routed (`matroska.track-encoding-not-read`).

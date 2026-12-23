@@ -56,7 +56,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | `MaximumLoudnessRange` | Maximum of Loudness Range | LUFS (the value is coded as a loudness level, -57.75 dB upward) | MPEG-D, `ludt` |
 | `MaximumMomentaryLoudness` | Maximum Momentary Loudness | LUFS | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
 | `MaximumShortTermLoudness` | Maximum Short-Term Loudness | LUFS | the same |
-| `DialogueLevel` | Dialogue Level | dBFS | AC-3 and E-AC-3 dialnorm |
+| `DialogueLevel` | Dialogue Level | dBFS (AC-3), LUFS (TrueHD) | AC-3 and E-AC-3 dialnorm, TrueHD dialogue normalization per presentation |
 | `ProgramReferenceLevel` | Program Reference Level | dBFS | AAC dynamic_range_info |
 | `SamplePeak` | Sample Peak | dBFS | MPEG-D, `ludt`, Musepack SV7 Max Level |
 | `TruePeak` | Maximum True Peak Level | dBTP | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
@@ -132,7 +132,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
 | MP4, `ludt` with `tlou` and `alou` | ISO/IEC 14496-12:2022 12.2.7, as cited by 23003-4 | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
 | Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
-| TrueHD, the channel meaning's dialogue normalization | no specification at hand; FFmpeg's encoder writes one | not established | not established | none | the 64 bits, raw | none yet |
+| TrueHD, the channel meaning's dialogue normalization | Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4 | code 1 to 63 (2-channel) or 1 to 31, read as LKFS; 0 reserved, read as -31 | absolute | the presentation | yes, per presentation | entries `DialogueLevel` in LUFS |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
 
 - **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment stay nodes; the maxima are entries.
@@ -350,7 +350,7 @@ Which pull request brings each carrier:
 - **4:** MP4's `ludt` and iTunNORM.
 - **5:** E-AC-3's EMDF payloads 1 and 4.
 - **6:** Matroska's and ASF's tags.
-- **None yet:** TrueHD's dialogue normalization, whose coding needs a source to cite first.
+- **TrueHD,** once its document was at hand (2026-12-23): dialogue normalization per presentation; the mixing levels stay nodes.
 
 Pull request 1 can run beside 2. After 2, the others are independent of each other but for 4, which needs 3's route for iTunNORM in ID3v2.
 
