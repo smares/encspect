@@ -30452,6 +30452,26 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -31.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              1,
+              11
+            ]
+          }
+        ],
         "writer": "mkvmerge v5.4.0 ('Piper') built on Mar 10 2012 13:34:39",
         "writerConfidence": "Low",
         "series": [

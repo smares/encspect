@@ -47,7 +47,7 @@ internal sealed class SbrElement
     // esbr: USAC's enhanced SBR (the tables of ISO/IEC 23003-3 7.5, envelopes of up to 8, bs_sbr_preprocessing and inter-TES); isHarmonic: the stream's configuration has harmonic SBR, which
     // delays the low band by ESBR_HBE_DELAY_OFFSET slots whichever patching a frame uses.
     // bands: the analysis bank's width (32; 24 for the ratio 8:3 and 16 for 4:1, whose core frames of 768 and 1,024 samples make 32 and 64 slots).
-    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false, int bands = 32)
+    public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false, int bands = 32, bool isLdMps = false)
     {
         _bands = bands;
         _borderUnit = lowDelay ? 1 : bands == 16 ? 4 : 2;
@@ -63,7 +63,7 @@ internal sealed class SbrElement
         _im = new float[2][];
         for (int c = 0; c < 2; c++)
         {
-            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay * (_borderUnit / 2) : 0, esbr, bands);
+            _channel[c] = new SbrChannel(_slots, lowDelay, isHarmonic ? EsbrHarmonicDelay * (_borderUnit / 2) : 0, esbr, bands, isLdMps);
             _re[c] = new float[_slots * 64];
             _im[c] = new float[_slots * 64];
         }

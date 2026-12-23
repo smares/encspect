@@ -13,7 +13,7 @@ namespace Encspect.Host;
 // plain detected one (other formats match, or the analysis was forced) also has detection, with
 // the format that ran, its evidence, whether it was forced, the format detection would have chosen
 // then, and the alternatives with their evidence (class, offset, frames, verifiedFrames, note). A stream whose coding has a class has codingClass
-// after codec (lossless, lossy or hybrid). A stream of a coding that
+// after codec (lossless, lossy or hybrid). A stream whose headers or metadata state its gain or loudness has statedLevels after verification and correction, before measurements (--hide stated leaves them out). A stream of a coding that
 // stores checksums has verification after protection: isVerified (where known), isLossy and isCorrected (where true), decoding,
 // decodedSamples and checksums (name, covers, coversAllAudio, stored, checked, failed). A stream with category series
 // has categorySeries after series (name, concept, valueLabel, valuesPerUnit, valueNames, categories with their counts
@@ -375,6 +375,11 @@ public static class ReportJsonWriter
         if (stream.Correction is { } correction)
         {
             WriteCorrection(writer, correction);
+        }
+
+        if (filter.ShowsStated && stream.StatedLevels.Count > 0)
+        {
+            WriteStatedLevels(writer, stream, root, filter, explain);
         }
 
         if (stream.Measurements is { } measurements && filter.ShowsMeasurements)
@@ -1935,6 +1940,114 @@ public static class ReportJsonWriter
         writer.WriteString("unit", unit);
         writer.WriteEndObject();
     }
+
+    // Spelled out, so that renaming a member does not change the output.
+    private static string QuantityName(StatedQuantity quantity) => quantity switch
+    {
+        StatedQuantity.Gain => "gain",
+        StatedQuantity.IntegratedLoudness => "integratedLoudness",
+        StatedQuantity.AnchorLoudness => "anchorLoudness",
+        StatedQuantity.SpeechGatedLoudness => "speechGatedLoudness",
+        StatedQuantity.LoudnessRange => "loudnessRange",
+        StatedQuantity.MaximumLoudnessRange => "maximumLoudnessRange",
+        StatedQuantity.MaximumMomentaryLoudness => "maximumMomentaryLoudness",
+        StatedQuantity.MaximumShortTermLoudness => "maximumShortTermLoudness",
+        StatedQuantity.DialogueLevel => "dialogueLevel",
+        StatedQuantity.ProgramReferenceLevel => "programReferenceLevel",
+        StatedQuantity.SamplePeak => "samplePeak",
+        StatedQuantity.TruePeak => "truePeak",
+        StatedQuantity.Peak => "peak",
+        _ => throw new ArgumentOutOfRangeException(nameof(quantity)),
+    };
+
+    // statedLevels: per entry quantity, scope, value (lowest and highest where it changes over the stream), unit, reference, field, carrier, isFileLevel, isApplied and path, with
+    // drcSetId, downmixId, eqSetId, measurementSystem and reliability where MPEG-D or ludt state them; statedLevelsOmitted only where a limit left entries out.
+    private static void WriteStatedLevels(Utf8JsonWriter writer, StreamInfo stream, Node root, ReportFilter filter, bool explain)
+    {
+        writer.WriteStartArray("statedLevels");
+        foreach (StatedLevel level in stream.StatedLevels)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("quantity", QuantityName(level.Quantity));
+            if (level.Scope is { } scope)
+            {
+                writer.WriteString("scope", scope == StatedScope.Track ? "track" : "album");
+            }
+            else
+            {
+                writer.WriteNull("scope");
+            }
+
+            if (level.Lowest == level.Highest)
+            {
+                writer.WriteNumber("value", Hundredths(level.Lowest));
+            }
+            else
+            {
+                writer.WriteNumber("lowest", Hundredths(level.Lowest));
+                writer.WriteNumber("highest", Hundredths(level.Highest));
+            }
+
+            writer.WriteString("unit", level.Unit);
+            if (level.Reference is { } reference)
+            {
+                writer.WriteStartObject("reference");
+                writer.WriteNumber("value", Hundredths(reference.Level));
+                writer.WriteString("unit", reference.Unit);
+                writer.WriteEndObject();
+            }
+            else
+            {
+                writer.WriteNull("reference");
+            }
+
+            writer.WriteString("field", level.Field);
+            writer.WriteString("carrier", level.Carrier);
+            writer.WriteBoolean("isFileLevel", level.IsFileLevel);
+            writer.WriteBoolean("isApplied", level.IsApplied);
+            if (level.Context is { } context)
+            {
+                writer.WriteNumber("drcSetId", context.DrcSetId);
+                writer.WriteNumber("downmixId", context.DownmixId);
+                if (context.EqSetId is { } eqSet)
+                {
+                    writer.WriteNumber("eqSetId", eqSet);
+                }
+
+                if (context.MeasurementSystem is { } system)
+                {
+                    writer.WriteString("measurementSystem", system);
+                }
+
+                if (context.Reliability is { } reliability)
+                {
+                    writer.WriteString("reliability", reliability);
+                }
+            }
+
+            if (level.Path is { } path && FilteredPath(root, filter, path) is { } shown)
+            {
+                WritePath(writer, "path", shown);
+            }
+
+            if (explain)
+            {
+                writer.WriteString("description", level.Description);
+                writer.WriteString("topic", StatedText.Topic);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        if (stream.StatedLevelsOmitted > 0)
+        {
+            writer.WriteNumber("statedLevelsOmitted", stream.StatedLevelsOmitted);
+        }
+    }
+
+    // Hundredths as a number with two decimal places, placed and not formatted from a double.
+    private static decimal Hundredths(int hundredths) => new(unchecked((int)Math.Abs((long)hundredths)), 0, 0, hundredths < 0, 2);
 
     private static void WriteCorrection(Utf8JsonWriter writer, CorrectionPairing correction)
     {

@@ -242,6 +242,7 @@ public sealed class WavParser : IFormatParser
         }
 
         DataChunks.Finish(state);
+        Chunks.AttachStatedLevels(state);
     }
 
     private static void Ds64Checks(State state, RiffHeader header, Node size, Ds64 ds64)

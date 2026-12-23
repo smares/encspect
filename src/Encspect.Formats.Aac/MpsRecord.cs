@@ -46,6 +46,9 @@ internal static class MpsRecord
     public const int SmoothStride = 80;
     public const int SmoothData = 88;
 
+    // Of low delay MPEG Surround only: ldsacTimeAlign of the header that precedes the frame, 0 where there is none.
+    public const int TimeAlignment = 100;
+
     public const int MaxSets = 8;
     public const int MaxBands = 28;
 

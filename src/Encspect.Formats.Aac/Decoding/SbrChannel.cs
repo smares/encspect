@@ -76,7 +76,7 @@ internal sealed class SbrChannel
     private readonly bool[] _harmonic = new bool[64];
 
     // bands: the analysis bank's width (32, 24 for the ratio 8:3, 16 for 4:1), which sets the slots' rate: 4 QMF slots to a border unit at 4:1, 2 for the other ratios (1 for low delay SBR).
-    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false, int bands = 32)
+    public SbrChannel(int slots = SbrQmf.Slots, bool lowDelay = false, int extraDelay = 0, bool esbr = false, int bands = 32, bool isLdMps = false)
     {
         _bands = bands;
         _slots = slots;
@@ -85,7 +85,7 @@ internal sealed class SbrChannel
         _lowDelay = lowDelay;
         _rate = lowDelay ? 1 : bands == 16 ? 4 : 2;
         _delay = lowDelay ? 2 : 2 + (3 * _rate);
-        _qmf = new SbrQmf(lowDelay, bands);
+        _qmf = new SbrQmf(lowDelay, bands, isLdMps);
         LowRe = new float[(_delay + _extra + slots) * 64];
         LowIm = new float[(_delay + _extra + slots) * 64];
         HighRe = new float[(_delay + slots) * 64];

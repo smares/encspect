@@ -2,8 +2,13 @@
   "streams": [
     {
       "decoding": "Decoded",
-      "decodedSamples": 48128,
-      "pcmSha256": "2b565dd7454721c85260a8df139a35aded41c319022d2f01b480c3e43047b3f6"
+      "decodedSamples": 41984,
+      "withheldSamples": 6144,
+      "withheldReasons": {
+        "afterGap": 6144
+      },
+      "gaps": 1,
+      "pcmSha256": "bfe2c61bb96e2c47893e2dfd167183e84f13603fff7e3f2b17016019a0a28496"
     }
   ],
   "findings": [
@@ -11,7 +16,7 @@
       "code": "decode.mps-not-applied",
       "severity": "Info",
       "count": 1,
-      "message": "The stream holds low-delay MPEG Surround 2-1-2, which Encspect reads but does not apply yet: the mono core is decoded, and the measurements are of it."
+      "message": "1 access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out."
     }
   ]
 }

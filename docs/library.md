@@ -17,6 +17,7 @@ Encspect ships two programs, the command line tool `encspect` and the GUI `encsp
 
 - Any program, in any language, can run `encspect` and read its JSON output (see [cli.md](cli.md)). This is how tools such as MediaInfo or ffprobe are usually used from other languages.
 - The JSON carries `schemaVersion`. Its version changes when a field changes meaning or type or goes away, not when one is added, so a reader that ignores unknown fields keeps working.
+- Figures of the report that other programs may want, such as what a file states about its gain and loudness (`statedLevels`), are fields of the streams; in code they are `StreamInfo.StatedLevels` (`StatedLevel`, in `Encspect.Core.Abstractions`).
 - The CSV output serves spreadsheets and simple scripts.
 - Nothing more is needed on the caller's side than starting a process and parsing JSON.
 

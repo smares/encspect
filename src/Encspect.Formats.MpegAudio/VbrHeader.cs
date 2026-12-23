@@ -437,10 +437,14 @@ internal sealed class VbrHeader
 
     // LAME before 3.95 computed ReplayGain against an 83 dB reference (LAME's
     // ChangeLog of 2004-01-13: "ReplayGain ->89dB", and the LAME 3.90.1 fixtures).
-    private bool HasOldGainReference =>
+    private bool HasOldGainReference => Lame3Minor < 95;
+
+    // The NN of a "LAME3.NN" encoder string; null for any other.
+    private int? Lame3Minor =>
         LameEncoder.StartsWith("LAME3.", StringComparison.Ordinal) && LameEncoder.Length >= 8 && char.IsAsciiDigit(LameEncoder[6])
         && char.IsAsciiDigit(LameEncoder[7]) && (LameEncoder.Length == 8 || !char.IsAsciiDigit(LameEncoder[8]))
-        && int.Parse(LameEncoder.AsSpan(6, 2), CultureInfo.InvariantCulture) < 95;
+            ? int.Parse(LameEncoder.AsSpan(6, 2), CultureInfo.InvariantCulture)
+            : null;
 
     private void ReadLame(int position, string encoder)
     {
@@ -757,6 +761,47 @@ internal sealed class VbrHeader
 
         Node Field(string name, int offset, int length, NodeValue? value, string description, string? topic = null) =>
             new(name, frameOffset + p + offset, length, value) { Description = description, Topic = topic };
+    }
+
+    // What the LAME tag states about gain and peak (docs/design/stated-gain.md), with Source nodes equal to the fields the tree builds. A peak of 0, a gain with the name code
+    // "Not set" and a reserved name or originator code give no entry, and neither does a tag whose CRC fails.
+    public void AddStatedLevels(long frameOffset, StatedLevelList levels)
+    {
+        // A tag whose CRC fails states nothing, except ffmpeg's, whose CRC covers other bytes than LAME's (see FfmpegTagCrc).
+        if (!HasLameTag || (!IsTagCrcValid && StoredTagCrc != FfmpegTagCrc))
+        {
+            return;
+        }
+
+        int p = LameOffset;
+        uint peak = UInt32At(p + 11);
+        // Only LAME 3.94 and later are known to store the peak in this form.
+        if (peak != 0 && !(Lame3Minor < 94))
+        {
+            levels.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(peak / (double)(1 << 23)), "dBFS", null, null, "Peak", "LAME tag",
+                Source("Peak", 11, 4), Explain.StatedPeak));
+        }
+
+        AddGain("Radio Replay Gain", 15, StatedScope.Track, Explain.StatedTrackGain);
+        AddGain("Audiophile Replay Gain", 17, StatedScope.Album, Explain.StatedAlbumGain);
+
+        void AddGain(string name, int offset, StatedScope scope, string description)
+        {
+            int value = UInt16At(p + offset);
+            int gainName = value >> 13;
+            if (gainName == 0 || gainName >= GainNames.Length || ((value >> 10) & 7) >= GainOriginators.Length)
+            {
+                return;
+            }
+
+            int adjustment = value & 0x1FF;
+            int hundredths = ((value & 0x200) != 0 ? -adjustment : adjustment) * 10;
+            bool isOldReference = ((value >> 10) & 7) == 3 && HasOldGainReference;
+            levels.Add(StatedLevel.Single(StatedQuantity.Gain, hundredths, "dB", new LevelReference(isOldReference ? 8300 : 8900, "dB SPL"), scope, name, "LAME tag",
+                Source(name, offset, 2), description));
+        }
+
+        Node Source(string name, int offset, int length) => new(name, frameOffset + p + offset, length) { Description = Explain.LameTag };
     }
 
     // The settings LAME 3.90 to 3.92 write for their presets while the tag's preset field is 0. Each row

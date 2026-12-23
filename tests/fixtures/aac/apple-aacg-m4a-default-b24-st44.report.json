@@ -2695,7 +2695,7 @@
                                 },
                                 {
                                   "name": "SBR Delay",
-                                  "value": 32,
+                                  "value": 128,
                                   "unit": "samples",
                                   "offset": 61440,
                                   "length": 3782
@@ -17244,12 +17244,13 @@
         "codec": "ER AAC ELD with SBR and MPEG Surround",
         "codingClass": "lossy",
         "sampleRate": 24000,
-        "channels": 1,
-        "channelMode": "Mono",
+        "channels": 2,
+        "channelMode": "Stereo",
         "channelLayout": [
-          "front center"
+          "front left",
+          "front right"
         ],
-        "channelLayoutName": "mono",
+        "channelLayoutName": "stereo",
         "samples": 25088,
         "duration": 1.0453333333333332,
         "averageBitrate": 28.943877551020407,

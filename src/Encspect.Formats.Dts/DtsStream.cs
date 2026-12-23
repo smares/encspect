@@ -68,6 +68,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private readonly HashSet<int> _nominal = [];
     private readonly HashSet<int> _revisions = [];
     private readonly List<int> _dialnorms = [];
+
+    // The dialog normalization gains of the extension substreams' assets, per substream and asset index.
+    private readonly SortedDictionary<(int Substream, int Asset), List<int>> _assetDialnorms = [];
+    private Node? _dialnormNode;
+    private readonly List<((int Substream, int Asset) Key, Node Node)> _assetDialnormNodes = [];
     private readonly HashSet<int> _resolutions = [];
     private readonly HashSet<int> _sizes = [];
     private readonly HashSet<int> _constructions = [];
@@ -225,6 +230,28 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         if (facts.Substreams.Count > 0)
         {
             SubstreamFrames++;
+            foreach (SubstreamFacts substream in facts.Substreams)
+            {
+                foreach (AssetFacts asset in substream.Assets)
+                {
+                    // The header's CRC-16 covers the descriptor, so a header that fails it states nothing.
+                    if (!substream.IsCrcValid || asset.DialogNormalization is not { } assetGain)
+                    {
+                        continue;
+                    }
+
+                    if (!_assetDialnorms.TryGetValue((substream.Index, asset.Index), out List<int>? gains))
+                    {
+                        _assetDialnorms[(substream.Index, asset.Index)] = gains = [];
+                    }
+
+                    if (!gains.Contains(assetGain))
+                    {
+                        gains.Add(assetGain);
+                    }
+                }
+            }
+
             foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
             {
                 _extensionRate = Math.Max(_extensionRate, StreamKey.RateOf(asset));
@@ -324,6 +351,36 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public Node? StereoCodingNode { get; private set; }
 
+    // The dialog normalization gains as claims (docs/design/stated-gain.md), after Statistics built the nodes they point at: the core's DIALNORM and, per asset, the extension
+    // substream's nuDialNormCode. Both are gains, so 0 dB means no change.
+    public void AddStatedLevels(StatedLevelList levels)
+    {
+        if (_dialnormNode is { } core)
+        {
+            levels.Add(Level(_dialnorms, "DIALNORM", "DTS core", core, Explain.StatedDialnorm));
+        }
+
+        foreach (((int Substream, int Asset) id, Node node) in _assetDialnormNodes)
+        {
+            // Several assets are told apart by their carrier, numbered as the tree numbers them.
+            string carrier = _assetDialnorms.Count == 1 ? "DTS extension substream" : $"DTS extension substream {id.Substream}, asset {id.Asset + 1}";
+            levels.Add(Level(_assetDialnorms[id], "nuDialNormCode", carrier, node, Explain.StatedAssetDialnorm));
+        }
+
+        static StatedLevel Level(List<int> gains, string field, string carrier, Node node, string description) =>
+            new()
+            {
+                Quantity = StatedQuantity.Gain,
+                Lowest = 100 * gains.Min(),
+                Highest = 100 * gains.Max(),
+                Unit = "dB",
+                Field = field,
+                Carrier = carrier,
+                Source = node,
+                Description = description,
+            };
+    }
+
     public Node Statistics(Func<string, NodeValue?, NodeKind, string, string?, Node> cover, out Node bitrate)
     {
         Figures.StatedVariable = HasLossless ? true : _nominal.Count > 0 && SubstreamFrames == 0 ? _nominal.Count > 1 || _nominal.Any(code => code is Tables.RateOpen or Tables.RateVariable or Tables.RateLossless) : null;
@@ -390,7 +447,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         if (_dialnorms.Count > 0)
         {
-            Add("Dialogue Normalization", string.Join(", ", _dialnorms.Select(d => $"{d} dB")), Explain.StatDialnorm, Topics.DialogueNormalization);
+            _dialnormNode = Add("Dialogue Normalization", string.Join(", ", _dialnorms.Select(d => $"{d} dB")), Explain.StatDialnorm, Topics.DialogueNormalization);
+        }
+
+        _assetDialnormNodes.Clear();
+        foreach (((int Substream, int Asset) id, List<int> gains) in _assetDialnorms)
+        {
+            string name = _assetDialnorms.Count == 1 ? "Asset Dialogue Normalization" : $"Asset Dialogue Normalization (substream {id.Substream}, asset {id.Asset + 1})";
+            _assetDialnormNodes.Add((id, Add(name, string.Join(", ", gains.Select(d => $"{d} dB")), Explain.StatAssetDialnorm, Topics.DialogueNormalization)));
         }
 
         if (_resolutions.Count > 0)

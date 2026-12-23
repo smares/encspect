@@ -38,8 +38,8 @@ public class Mp3ProDamagedStateTests
     }
 
     // The largest difference in the frame, in 16-bit steps.
-    private static double Lsb(float[][] a, float[][] b, int frame) =>
-        Enumerable.Range(0, Frame).Max(i => Math.Max(Math.Abs(a[0][(frame * Frame) + i] - b[0][(frame * Frame) + i]), Math.Abs(a[1][(frame * Frame) + i] - b[1][(frame * Frame) + i]))) * 32768;
+    private static double Lsb(float[][] a, float[][] b, int frame, int from = 0) =>
+        Enumerable.Range(from, Frame - from).Max(i => Math.Max(Math.Abs(a[0][(frame * Frame) + i] - b[0][(frame * Frame) + i]), Math.Abs(a[1][(frame * Frame) + i] - b[1][(frame * Frame) + i]))) * 32768;
 
     [Fact]
     public void A_frame_lost_to_a_level_out_of_range_leaves_the_frames_after_its_span_equal_to_the_undamaged_decode()
@@ -47,9 +47,11 @@ public class Mp3ProDamagedStateTests
         float[][] damaged = Decode(Load(Prefix + "second-channel-failed.mp3"), Frames);
         float[][] undamaged = Decode(Load(Source), Frames);
 
+        // Frame 40 follows frames that are not written: its delayed output is not written either.
         for (int i = 40; i < Frames; i++)
         {
-            Assert.True(Lsb(damaged, undamaged, i) <= 2.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i):F1} LSB");
+            int from = i == 40 ? Mp3ProSpanTests.Delayed : 0;
+            Assert.True(Lsb(damaged, undamaged, i, from) <= 2.5, $"frame {i} differs from the undamaged decode by {Lsb(damaged, undamaged, i, from):F1} LSB");
         }
     }
 

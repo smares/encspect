@@ -3974,6 +3974,25 @@
         "duration": 0.18575963718820862,
         "averageBitrate": 33.1611328125,
         "isVbr": true,
+        "statedLevels": [
+          {
+            "quantity": "programReferenceLevel",
+            "scope": null,
+            "lowest": -31.75,
+            "highest": -20.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "prog_ref_level",
+            "carrier": "AAC",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              28
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

@@ -326,6 +326,8 @@ public sealed class AacCodecParser : ICodecParser
             WriterConfidence = writerConfidence,
             Series = series,
             CategorySeries = categories,
+            StatedLevels = nodes?.Stated.Items ?? [],
+            StatedLevelsOmitted = nodes?.Stated.Omitted ?? 0,
             Verification = verification,
         });
     }

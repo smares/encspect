@@ -6415,6 +6415,25 @@
         "averageBitrate": 148.67368421052632,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              2,
+              0,
+              6
+            ]
+          }
+        ],
         "writer": "mkvmerge v82.0 ('I'm The President') 64-bit",
         "writerConfidence": "Low",
         "series": [

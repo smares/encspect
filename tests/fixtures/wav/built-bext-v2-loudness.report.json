@@ -346,6 +346,72 @@
         "duration": 0.0011337868480725624,
         "averageBitrate": 1411.2,
         "isVbr": false,
+        "statedLevels": [
+          {
+            "quantity": "integratedLoudness",
+            "scope": null,
+            "value": -23.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "Integrated Loudness",
+            "carrier": "bext",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              3,
+              10
+            ]
+          },
+          {
+            "quantity": "loudnessRange",
+            "scope": null,
+            "value": 8.00,
+            "unit": "LU",
+            "reference": null,
+            "field": "Loudness Range",
+            "carrier": "bext",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              3,
+              11
+            ]
+          },
+          {
+            "quantity": "truePeak",
+            "scope": null,
+            "value": -1.00,
+            "unit": "dBTP",
+            "reference": null,
+            "field": "Maximum True Peak Level",
+            "carrier": "bext",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              3,
+              12
+            ]
+          },
+          {
+            "quantity": "maximumMomentaryLoudness",
+            "scope": null,
+            "value": -18.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "Maximum Momentary Loudness",
+            "carrier": "bext",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              3,
+              13
+            ]
+          }
+        ],
         "series": []
       }
     ],

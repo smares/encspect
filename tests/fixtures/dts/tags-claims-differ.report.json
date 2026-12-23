@@ -4626,6 +4626,24 @@
         "duration": 0.05333333333333334,
         "averageBitrate": 384,
         "isVbr": false,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "DIALNORM",
+            "carrier": "DTS core",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              1,
+              2,
+              19
+            ]
+          }
+        ],
         "encoder": "dtsenc 1.0",
         "encoderConfidence": "Low",
         "writer": "FFmpeg (Lavf60.16.100)",

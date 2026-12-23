@@ -11,6 +11,9 @@ internal sealed class State(ParseContext context)
 
     public FindingCollector Findings { get; } = new();
 
+    // The loudness values of the bext chunks (docs/design/stated-gain.md), which every audio stream of the file gets once the chunks are read.
+    public StatedLevelList Stated { get; } = new();
+
     // The RIFF chunk: its first byte, its identifier and whether integers are big-endian (RIFX).
     public long Start { get; set; }
 
