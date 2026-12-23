@@ -325,7 +325,7 @@ Cases this gives:
 
 - u(1); where it is 1: n = u(2); where n is 0, k = u(4) and n = u(k) + 1 (with u(0) = 0, so n = 1 for k = 0). Then n bits follow, which FFmpeg skips.
 - The n bits must lie within the frame: where they would end past the frame's end, the frame is invalid ("invalid number of fill bits").
-- Several low-bitrate test files use it in nearly every subframe (see [Observations](#observations-on-the-test-files)); what the bits carry is not known.
+- Several low-bitrate test files use it in nearly every subframe (see [Observations](#observations-on-the-test-files)); what the bits carry is known only in part ([wma-pro-decoding.md](wma-pro-decoding.md)).
 
 ### Reserved bit
 
