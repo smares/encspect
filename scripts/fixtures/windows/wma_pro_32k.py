@@ -133,17 +133,18 @@ def read_parameters(r, last):
 
 # coding-domain extension
 
-def read_coding(r, start, size):
-    """The bands above the coded lines of one subframe."""
-    if r.u(1):
+def read_coding(r, start, size, first):
+    """The bands above the coded lines of one subframe; first: whether it is the frame's first with this part."""
+    if first and r.u(1):
         raise Unreadable("coding-domain parameter update")
     floor, exponent, sign = r.u(1), r.u(1), r.u(1)
     count = r.u(5)
-    if count % 3 != 1:
-        raise Unreadable(f"coding-domain bands {count}")
+    # seen: 10, 13, 16, 19, 22 for 8 to 12 bands, in shorter subframes 1 and 3 for 4 and 5
+    count, rest = divmod(count + 14, 3) if size == FRAME else divmod(count + 7, 2)
+    if rest:
+        raise Unreadable(f"coding-domain bands for {count}")
     if not r.u(1):
         raise Unreadable("coding-domain first level")
-    count = (count + 14) // 3
     levels = [r.u(7)]
     while len(levels) < count:
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
@@ -325,13 +326,14 @@ def read_extension(frames, par):
                     started, state["start"] = True, START
                 if not started or r.p == len(r.b):
                     continue
-                if j == len(frame["subframes"]) - 1:
+                final = j == len(frame["subframes"]) - 1
+                if final:
                     got["stereo"] = last = read_stereo(r, len(tiles), last)
-                if r.u(1):
+                if not final or r.u(1):
                     coded = s["coefficients"][0]["values"] if s.get("coefficients") and s["coefficients"][0] else {}
                     start = 1 + max((i for i, v in (coded.items() if isinstance(coded, dict) else enumerate(coded)) if v), default=-1)
-                    got["coding"][j] = start, read_coding(r, start, s["size"])
-                if j == len(frame["subframes"]) - 1 and "1" in r.b[r.p:]:
+                    got["coding"][j] = start, read_coding(r, start, s["size"], not got["coding"])
+                if final and "1" in r.b[r.p:]:
                     region = waiting + [j in got["coding"] for at, size, j in tiles if upper_owner(at, size) == k]
                     got["upper"] = read_upper(r, region, state)
                 if "1" in r.b[r.p:]:
