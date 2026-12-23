@@ -281,6 +281,11 @@ internal sealed class StdNodes(StdParameters parameters, StdStream stream)
             }
         }
 
+        if (record.State == SuperframeState.Middle && record.BitOffset >= 0 && 8 + w + record.BitOffset < 8 * align)
+        {
+            node.Add(Bits("Unused Bits", 8 + w + record.BitOffset, 8 * align, NodeValue.Integer((8L * align) - 8 - w - record.BitOffset, "bits"), StdText.AfterFrameEnd, Topics.WmaBitReservoir));
+        }
+
         if (record.State == SuperframeState.Middle && record.BitOffset < 0)
         {
             node.Add(Bits("Frame Middle", 8, 8 * align, NodeValue.Integer(8L * (align - 1), "bits"), StdText.FrameMiddle, Topics.WmaBitReservoir));
