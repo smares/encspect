@@ -1,0 +1,56 @@
+{
+ "description": "Five units of a core frame and an extension substream whose asset has revision 2 dynamic range codes (lowest -10 and 0 dB), codes of a version other than 1, a dynamic range code alone (-10 dB) and none.",
+ "length": 3520,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   704
+  ],
+  [
+   704,
+   704
+  ],
+  [
+   1408,
+   704
+  ],
+  [
+   2112,
+   704
+  ],
+  [
+   2816,
+   704
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2560,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Frames With Dynamic Range Coefficients": "4 frames",
+  "DTS/Frame[0]/Extension Substream/Asset Descriptor 1/Dynamic Range Revision 2 Codes": "2 codes, lowest -10.00 dB"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

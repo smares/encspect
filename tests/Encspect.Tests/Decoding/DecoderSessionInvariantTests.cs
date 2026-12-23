@@ -179,6 +179,8 @@ public class DecoderSessionInvariantTests
         ["ogg/header-bad-mode.spx"] = "a header mode that decoders reject (speex.mode-invalid), so its frames are not read and the stream is parsed and not decoded",
         ["dts/exss-only-static-first-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/exss-only.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
+        ["dts/exss-drc-late-static.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
+        ["dts/exss-only-drc.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/zero-bytes-before-extension-substream.dts"] = "a DTS Express stream: an extension substream with no core frame (the zero byte before it ends its unit), and the DTS session starts at the first core frame",
         ["aiff/built-chunk-id-invalid.aiff"] = NotDescribable,
         ["aiff/built-no-frames.aiff"] = NotDescribable,

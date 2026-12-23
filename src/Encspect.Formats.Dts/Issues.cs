@@ -22,6 +22,7 @@ internal enum Issue
     ExtensionSizeLegacy,
     CrcMismatch,
     SubstreamOverrun,
+    Rev2Overrun,
     AssetDescriptorOverrun,
     ComponentSync,
     CodingModeAuxiliary,

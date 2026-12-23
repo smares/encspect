@@ -15,7 +15,7 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
   - the object type with its escape, the sampling frequency index or explicit rate, the channel configuration;
   - GASpecificConfig, with a program config element (4.4.1.1) where the channel configuration is 0;
   - ELDSpecificConfig with its low-delay SBR headers and extensions, among them the LDSpatialSpecificConfig of low-delay MPEG Surround (ELD v2; extension type 2) and the downscaled sampling rate (type 3);
-  - of UsacConfig: its rate, coreSbrFrameLengthIndex, channel configuration, the elements with their core and SBR defaults, and the configuration extensions, with a channel pair element's Mps212Config (ISO/IEC 23003-3 5.2);
+  - of UsacConfig: its rate, coreSbrFrameLengthIndex, channel configuration, the elements with their core and SBR defaults, and the configuration extensions, the stream ID's identifier among them (6.1.15; a length other than 2 and a second one are warnings, `aac.usac-stream-id-length` and `aac.usac-stream-id-repeated`; an audio pre-roll's configuration whose bits up to and including the ID differ from the active one's is another configuration, `aac.usac-preroll-config-differs`, which says so when only the ID differs, 6.1.15.2), with a channel pair element's Mps212Config (ISO/IEC 23003-3 5.2);
   - a fill or audio pre-roll element reads no configuration, as Table 17 says and libxaac reads it; a configuration length it declares anyway is a warning.
 - **Explicit SBR and PS:**
   - hierarchical (object type 5 or 29 first) and backward compatible (the sync extensions 0x2B7 and 0x548);
@@ -121,7 +121,7 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
   - **DRC and loudness (MPEG-D DRC, ISO/IEC 23003-4:2025, [the article](../../src/Encspect.Host/Topics/mpeg-d-drc.md), [the design](../design/drc-loudness.md)):** stated, never applied, so the measurements measure the coded audio.
     - **Read:** the uniDrcConfig of extension element type 4 (Table 57: the channel layout, downmix instructions, basic and full coefficients and instructions, version 1 forms included, and the config extensions: type 2 flags, type 4 leveling instructions with their ducking-only sets; other extensions are skipped by their declared size) and the loudnessInfoSet of configuration extension type 2 (Tables 58 to 61: method, value, measurement system and reliability of every measurement, sample and true peak, album and per-set entries), under the configuration's nodes.
     - **Per unit:** the uniDrcGain payload of each access unit (Table 55, Table 77: the time-delta codes and the gain deltas as exact multiples of 1/8 dB) as a `UniDrcGain` node with one child per gain sequence. A pre-roll unit is read without counting.
-    - **Statistics:** "DRC Sets" (each set with its effects and downmix), "Loudness (Stated)" (each entry's measurements with system and reliability, and the peaks) and "Units With DRC Gain".
+    - **Statistics:** "Stream ID" (the identifier of the configuration's stream ID extension, where it has one), "DRC Sets" (each set with its effects and downmix), "Loudness (Stated)" (each entry's measurements with system and reliability, and the peaks) and "Units With DRC Gain".
     - **Series:** "DRC Gain" in dB, one point per unit that carries a payload, its lowest gain over all nodes of all sequences; a unit without a payload has no point.
     - **Findings:** `aac.drc-config-unreadable` and `aac.loudness-unreadable` (the structure ends inside its declared size or holds a value the tables forbid; the rest of the stream is walked), `aac.drc-config-extension-size` (Info), `aac.drc-reserved-effect` (Info), `aac.loudness-reserved-method` and `aac.loudness-reserved-system` (Warning), `aac.drc-without-loudness` (Info), `aac.drc-gain-trailing` and `aac.drc-gain-unreadable` (a payload with bits left over, or one that cannot be read).
     - **Checked against:** libxaac's decoder instrumented to print its DRC sets, loudness values and gains (`scripts/fixtures/usac_drc_trace.py`; [development](../development.md)), on `xaac-drc-sets`, `xaac-drc-stereo` and `xaac-drc-mono`.
@@ -334,6 +334,50 @@ Encoder:
   - an ADTS file of 2.x LC, or a 1.x file cut after its first access units, shows no signature, so only the ©too claim in MP4 names its writer, and the encoder is not named.
 - FAAC 3.0 cannot be named by the stream in Encspect's test files: its HE-AAC and HE-AAC v2 files (`faac-3.0-he*`) do not match the SBR layout rule of 2.x and are not named, and what its LC streams write (KBD long windows, `--drc` in fill elements as dynamic range payloads, intensity stereo and noise substitution as the signal and the stereo mode lead to) is not a signature that the analyzer applies. Only the ©too claim in MP4 names the writer.
 - Noise substitution by encoder (an observation without a fixture check of encoder versions and settings, moved here from the article `pns`): FFmpeg's native encoder has the tool on by default (visible in `ffmpeg -h encoder=aac`), the FAAC files of the test files use it and the fdk-aac files show none. It is not a detection rule.
+
+## What FFmpeg 9.1's encoders write
+
+Observed in Encspect's test files made with FFmpeg 9.1 (`ffmpeg91-*` and `xhe-fdk-*`, `make_ffmpeg91_aac_fixtures.py`). Each statement names the file that shows it; what was seen only in other encodes of the same build, which are not committed, is listed apart. The `ffmpeg-*` files and the other statements in this document about what FFmpeg's encoder writes are FFmpeg 6.1.1's; those about its decoder name their versions. Nothing here is a detection rule, except the version text.
+
+### Its own encoder (AAC LC)
+
+In the committed files:
+
+- **Version:** "Lavc63.24.100" in a fill element of the first access unit (all three); the encoder is named from it. The muxer writes "Lavf63.16.100" (`ffmpeg91-nmr-mono`).
+- **Rate control:** `-b:a` is the constant bit rate mode: the build's `ffmpeg -h encoder=aac` gives `cbr` as the default of `-aac_rc` (no file shows the mode).
+- **Tools:** the default coder, `nmr`, at 128 kbit/s stereo uses intensity stereo in 65 of 66 channel pairs and no noise substitution (`ffmpeg91-nmr-default`), and at 32 kbit/s mono noise substitution in 88% of the channel streams (`ffmpeg91-nmr-mono`).
+- **Windows:** Kaiser-Bessel derived shape in long and stop windows and sine in start and short windows; no pulse data; ADTS buffer fullness 0x7FF also at a constant bit rate (the two ADTS files); a priming of 1,024 samples in the M4A edit list (`ffmpeg91-nmr-mono`).
+- **Mid/side forced** (`-aac_ms 1`) with the `twoloop` coder sets ms_mask_present 2 in pairs that also use intensity stereo (`ffmpeg91-twoloop-ms-all`, `aac.ms-mask-all-with-intensity`). Encspect decodes those bands in phase, as ISO/IEC 14496-3 4.6.8.2.3 has it and as the file's source is; FFmpeg's and libxaac's decoders invert them.
+
+Seen in uncommitted encodes:
+
+- "Lavc63.24.100" again every 256th access unit, as 6.1.1 writes its version.
+- AAC LC only: 9.1 refuses AAC Main and AAC LTP, which 6.1.1 writes (`ffmpeg-main*`, `ffmpeg-ltp`).
+- The default coder is `nmr` (6.1.1: `twoloop`). On the signals of the `ffmpeg-*` files at 96 and 128 kbit/s and VBR it used intensity stereo in 4.5% of channel pairs (6.1.1: 12 to 98%) and no noise substitution.
+- The `fast` coder with `-aac_ms 1` writes the same ms_mask_present 2 with intensity stereo.
+- The average bit rate mode (`-aac_rc abr`) showed no structural marker.
+
+### libfdk_xhe_aac (xHE-AAC, fdk-aac 3.0.0)
+
+In the committed files:
+
+- **Encoder:** no text in the stream names it, and Encspect names none; the writer is FFmpeg's muxer (all).
+- **Elements:** an audio pre-roll element, an MPEG-D DRC element, one single channel or channel pair element and a fill element (all).
+- **Configuration extensions:** a stream ID, then loudness information. Without `-stream_id` the ID was the bit rate in kbit/s (`xhe-fdk-stereo-16k`: 16, `-tones-24k` and `-lead-24k`: 24), so unrelated files state the same one; `-stream_id` is written as given (`xhe-fdk-stream-id`: 65535).
+- **DRC:** four DRC sets (noisy; night, limited and dialog; two general ones by target loudness), and for stereo a downmix to mono.
+- **Loudness stated:** the program loudness is the value of `-live_loudness_level`, -24 where the option is not given, with measurement system ITU-R BS.1770-4 and reliability "measured and accurate", also when the value came from the option. The sample peak is -4 dB at -24 and absent at -10 (`xhe-fdk-loudness-10`).
+- **Coding at 48 kHz:** SBR 4:1 for mono at 12 kbit/s (`xhe-fdk-mono-rap1`) and stereo at 16, 8:3 for stereo at 24 (`xhe-fdk-tones-24k`, `-lead-24k`) and 2:1 for stereo at 64 (`xhe-fdk-stream-id`, `-loudness-10`); MPEG Surround 2-1-2 with stereoConfigIndex 1 at 16 (`xhe-fdk-stereo-16k`) and 3, with residual coding, at 64 (`xhe-fdk-stream-id`).
+- **Linear prediction core:** all of the mono file at 12 kbit/s (`xhe-fdk-mono-rap1`) and of the tones at 24 (`xhe-fdk-tones-24k`); `xhe-fdk-lead-24k` switches between the two cores (at 44.1 kHz).
+- **Pre-roll:** two access units with SBR. With `-rap_interval` an audio pre-roll and a sync sample come at that interval, and further independent units without a pre-roll occur between them (`xhe-fdk-mono-rap1`).
+- **Edit list:** media time 0 and the source's length, with no priming stated (all).
+- **Start of decoding:** some files start with a linear prediction pre-roll that does not rebuild the filter it starts from (`xhe-fdk-stereo-16k`, `-tones-24k`, `-lead-24k`; `decode.preroll-state-unknown`).
+
+Seen in uncommitted encodes:
+
+- At a variable bit rate the default stream ID was the VBR mode's number.
+- At -16 the sample peak is absent too; at -31, -27 and -24 it is the program loudness plus 20 dB. The level of the decoded audio followed the option: one source of -18 LUFS read -27.6, -20.6 and -7.0 LUFS at -31, -24 and -10.
+- SBR 8:3 for stereo also at 32 kbit/s, 2:1 for mono at 24 to 48 kbit/s and for stereo at 48, none above; stereo from 96 kbit/s is a channel pair with complex prediction.
+- One pre-roll access unit without SBR.
 
 ## What the sample kit's encoders write
 

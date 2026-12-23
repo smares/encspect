@@ -233,9 +233,11 @@ internal sealed class BlockLog
             Node node = soft.Node ?? unitNode();
             long offset = node.Offset;
             string what = soft.Message;
+            string alone = soft.Alone ?? what;
+            string ofFirst = soft.OfFirst is null ? $"; the first at 0x{offset:X}" : $"; the first, at 0x{offset:X}, {soft.OfFirst}";
             findings.Add(soft.Level ?? SeverityOf(soft.Code), soft.Code, node, count => count == 1
-                ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {what}."
-                : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}; the first at 0x{offset:X}.");
+                ? $"The {(setup.IsUsac ? "access unit" : "raw data block")} at 0x{offset:X} holds {alone}."
+                : $"{count} {(setup.IsUsac ? "access units hold" : "raw data blocks hold")} {what}{ofFirst}.");
         }
 
         Count++;

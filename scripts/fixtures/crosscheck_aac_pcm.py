@@ -87,6 +87,8 @@ NOISE = {
     "faac-adts.aac": "codes noise substitution",
     "faac.m4a": "codes noise substitution",
     "ffmpeg-adts.aac": "codes noise substitution",
+    "ffmpeg91-nmr-mono.m4a": "codes noise substitution",
+    "ffmpeg91-twoloop-ms-all.aac": "codes noise substitution",
     "er-lc-twin-plain.m4a": "codes noise substitution",
     "er-ld-twin-plain.m4a": "codes noise substitution",
     "er-ld-window-sequence.m4a": "codes noise substitution",
@@ -154,6 +156,9 @@ LIBXAAC_DIFFERENCES = {
                           "intensity stereo inverts bands by the pair before's flags, where the standard transmits none and inverts nothing", [10], 8111),
     "stereo-tool-order.aac": ("intensity bands under ms_mask_present 2 and noise substitution, as for FFmpeg's decoder (DIFFERENCES): libxaac's output differs from the analyzer's in the same stretches, "
                               "block 1 (and 2, the overlap) and blocks 5 to 14, up to 993 LSB; each decoder draws its own noise, and the cause of the rest is not established", [1, 2, 5, 6, 9, 10, 11, 12, 13, 14], 993),
+    "ffmpeg91-twoloop-ms-all.aac": ("intensity bands under ms_mask_present 2: libxaac inverts them by ms_used, which that mask sets for every band (ixheaacd_intensity_stereo_process in "
+                                    "ixheaacd_stereo.c), where 4.6.8.2.3 inverts under mask 1 alone; the source's right channel is its left at 0.8, and the analyzer's output keeps them in phase. The noise "
+                                    "bands differ sample by sample as each decoder draws its own (their energies agree within 0.05 dB), the bands below them agree", list(range(66)), 3801),
     "sbr-in-one-block.aac": (LIBXAAC_SBR_SPARSE.format(11154), [6, 7, 8, 9], 961),
     "sbr-in-three-blocks.aac": (LIBXAAC_SBR_SPARSE.format(13202), [4, 5, 6, 7, 8, 9], 8479),
     "sbr-in-all-but-first-block.aac": (LIBXAAC_SBR_SPARSE.format(19346), [5, 6, 7, 8, 9], 8479),
@@ -582,6 +587,25 @@ def libxaac_difference(mine, values, channels, lag, first=0, runs=None):
 USAC_UNIT_PAD = 4
 
 
+def decoder_specific_info(stsd):
+    """The DecoderSpecificInfo of the sample entry's esds box, by walking its descriptors (ISO/IEC 14496-1 7.2.6): a tag byte, a length of seven bits a byte, then the body. A search for
+    the tag bytes would stop at a bit rate of the DecoderConfigDescriptor that holds them."""
+    at = stsd.index(b"esds") + 8
+    for tag, fixed in ((3, 3), (4, 13), (5, 0)):
+        if stsd[at] != tag:
+            raise SystemExit(f"esds: descriptor {stsd[at]} where {tag} belongs")
+        at += 1
+        length = 0
+        while True:
+            length = length << 7 | stsd[at] & 0x7F
+            at += 1
+            if not stsd[at - 1] & 0x80:
+                break
+        if tag == 5:
+            return stsd[at:at + length]
+        at += fixed
+
+
 def er_inputs(path, base):
     """What xaacdec's MP4 mode reads for an MP4 file of one error resilient track: the AudioSpecificConfig followed by the access units, and the metadata file that lists their sizes
     (xaacdec takes no ADTS for these types, which have no ADTS form). The boxes are walked here, not by the analyzer."""
@@ -603,10 +627,7 @@ def er_inputs(path, base):
     start, end = find(0, len(data), ["moov", "trak", "mdia", "minf", "stbl"])
     tables = {name: (a, b) for name, a, b in children(start, end)}
     esds = data[tables["stsd"][0] + 8:tables["stsd"][1]]
-    marker = esds.index(b"\x05", esds.index(b"\x04"))
-    length = esds[marker + 1] if esds[marker + 1] < 0x80 else esds[marker + 4]
-    body = marker + 5 if esds[marker + 1] >= 0x80 else marker + 2
-    config = esds[body:body + length]
+    config = decoder_specific_info(esds)
     at = tables["stsz"][0]
     count = int.from_bytes(data[at + 8:at + 12], "big")
     sizes = [int.from_bytes(data[at + 12 + 4 * i:at + 16 + 4 * i], "big") for i in range(count)]

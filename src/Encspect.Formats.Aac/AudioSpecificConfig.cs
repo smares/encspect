@@ -749,7 +749,10 @@ internal static class AudioSpecificConfig
 
             usac.Add(f.Span("UsacDecoderConfig", decoderStart, NodeValue.Integer(elements, "elements"), Explain.UsacDecoderConfig, decoder));
             var extensionLayouts = new List<UsacExtensionLayout>();
+            long? streamId = null;
+            int streamIds = 0;
             int? streamIdEnd = null;
+            int streamIdBit = -1;
             if (f.Flag(usac, "HasConfigExtension", Explain.HasConfigExtension))
             {
                 int extensionStart = f.Position;
@@ -762,6 +765,18 @@ internal static class AudioSpecificConfig
                     long length = f.Escaped(extensions, "Extension Length", Explain.ConfigExtensionLength, 4, 8, 16);
                     LoudnessInfoSet? loudness = null;
                     int bodyStart = f.Position;
+                    Node lengthNode = extensions.Children[^1];
+                    if (extensionType == 7 && length >= 2)
+                    {
+                        // streamId() of ID_CONFIG_EXT_STREAM_ID (ISO/IEC 23003-3 5.2): streamIdentifier.
+                        int identifierAt = f.Position;
+                        long identifier = f.Read(extensions, "Stream ID", 16, Explain.StreamId);
+                        if (streamId is null)
+                        {
+                            (streamId, streamIdBit) = (identifier, identifierAt - usacStart);
+                        }
+                    }
+
                     if (extensionType == 2 && length > 0)
                     {
                         // The loudnessInfoSet() of ID_CONFIG_EXT_LOUDNESS_INFO (ISO/IEC 23003-4:2025 Tables 58 and 59, carried as in Annex C.5.1, Table C.4).
@@ -772,6 +787,24 @@ internal static class AudioSpecificConfig
                     if (extensionType == 7)
                     {
                         streamIdEnd ??= f.Position;
+
+                        if (length < 2)
+                        {
+                            extensions.Add(f.Span("Stream ID", bodyStart, "too short to hold an identifier", Explain.StreamId, null));
+                        }
+
+                        // ISO/IEC 23003-3 6.1.15.2: usacConfigExtLength of a stream ID extension shall be 2, and a stream shall not have more than one.
+                        if (length != 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-length",
+                                $"A stream ID extension declares a length of {length} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
+                        }
+
+                        if (++streamIds == 2)
+                        {
+                            defer(Severity.Warning, "aac.usac-stream-id-repeated",
+                                "The configuration holds more than one stream ID extension, where ISO/IEC 23003-3 6.1.15.2 allows one; the statistic shows the first identifier.", lengthNode);
+                        }
                     }
 
                     extensionLayouts.Add(new UsacExtensionLayout(extensionType, length, loudness?.IsSingleMeasurement ?? false) { Loudness = loudness });
@@ -791,7 +824,13 @@ internal static class AudioSpecificConfig
                 report(Severity.Info, "aac.drc-without-loudness", "The configuration holds a uniDrcConfig but no loudnessInfoSet in its configuration extensions, which ISO/IEC 23003-4:2025 6.11.1 expects with it.", config);
             }
 
-            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts) { SampleRate = rate, ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position) };
+            state.UsacLayout = new UsacLayout(config, (int)frameIndex, layouts, extensionLayouts)
+            {
+                SampleRate = rate,
+                StreamId = streamId,
+                StreamIdBit = streamIdBit,
+                ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
+            };
             if (index == 31)
             {
                 ReportImplausibleRate(rate, rateNode, report);
