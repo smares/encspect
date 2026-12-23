@@ -184,14 +184,14 @@ def fill(lines, band, source, start, tile=0):
     if band["noise"]:
         lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + tile * width, width), band, level)
         return
-    p = copy_from(band["vector"], start - width + 1)
+    p = band.get("copy", copy_from(band["vector"], start - width + 1))
     x = np.concatenate([source[:start], np.zeros(width)])[p:p + width]
     if not band["mixed"]:
         lines[a:e] = shaped(x, band, level)
         return
     noise, empty = noise_lines(4 * band["noise vector"] + 2, width), x == 0
     noise_level, share = 10 ** (band["noise level"] / 20), empty.mean()
-    y = np.where(empty, noise * noise_level / rms(noise), 0)
+    y = np.where(empty, noise * noise_level / max(math.sqrt(np.mean(noise[empty] ** 2)), 1e-30), 0) if share else noise * 0
     if share < 1:
         kept = (level - share * noise_level) / (1 - share)
         y += x * (kept / math.sqrt(np.mean(x[~empty] ** 2))) * (-1 if band["sign"] else 1)
@@ -495,9 +495,10 @@ def add_upper(real, upper, region, tiles):
         i = region[t]
         size = tiles[i][1]
         start = upper["start"] * size // TILE
-        edges, source = layer_edges(start, UPPER_END * size // TILE, 6), real[i].copy()
+        edges, whole, source = layer_edges(start, UPPER_END * size // TILE, 6), layer_edges(upper["start"], UPPER_END, 6), real[i].copy()
         for b, band in enumerate(upper["bands"]):
-            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1]}, source, start, t)
+            position = copy_from(band["vector"], upper["start"] - (whole[b + 1] - whole[b]) + 1) * size // TILE
+            fill(real[i], {**band, "level": upper["levels"][n][b], "from": edges[b], "to": edges[b + 1], "copy": position}, source, start, t)
 
 
 def main():
