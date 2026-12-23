@@ -30458,6 +30458,26 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -31.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              1,
+              11
+            ]
+          }
+        ],
         "writer": "mkvmerge v5.9.0 ('On The Loose') built on Dec  9 2012 15:37:01",
         "writerConfidence": "Low",
         "series": [
