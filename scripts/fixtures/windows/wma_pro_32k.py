@@ -32,6 +32,7 @@ PHASES = {"0": 0, "100": 1, "1011": 2, "1101": 3, "1111": 4, "1110": 5, "1100": 
 SECTIONS = ((0.7, 1, -1.2), (0.6, 2, -1.6), (0.5, 3, 1.2))
 LARGEST_POWER = 25
 LARGEST_LEVEL = 27
+LOWEST_LEVEL = 2  # of the coding-domain extension, dB; up to it a band is noise from the table's start
 LONGEST_RUN = 24  # of the third table; past a group's end it stands for the run alone
 BEFORE, INTERPOLATED, OWN = "before", "interpolated", "own"
 
@@ -171,10 +172,13 @@ def read_coding(r, start, size, first):
         levels.append(levels[-1] + code(r, DIFFERENCE, "level difference"))
     edges, bands = layer_edges(start, CODING_END * size // FRAME, count), []
     for i, n in zip(firsts, firsts[1:] + [count]):
-        if max(levels[i:n]) <= 1:  # silent, and nothing follows for it
-            continue
         band = {"level": levels[i], "levels": list(zip(edges[i:n], edges[i + 1:n + 1], levels[i:n])), "from": edges[i], "to": edges[n],
-                "noise": r.u(1), "mixed": 0, "exponent": 1, "sign": 0}
+                "noise": 1, "mixed": 0, "exponent": 1, "sign": 0, "first": 0}
+        bands.append(band)
+        if levels[len(bands) - 1] <= LOWEST_LEVEL:  # the level of this number, also where bands are joined; nothing follows
+            continue
+        band["noise"] = r.u(1)
+        del band["first"]
         if floor and not band["noise"]:
             band["mixed"] = r.u(1)
         if exponent and not band["mixed"]:
@@ -185,7 +189,6 @@ def read_coding(r, start, size, first):
         if band["mixed"]:
             band["noise vector"] = r.u(6)
             band["noise level"] = levels[i] + code(r, NOISE_LEVEL, "noise level")
-        bands.append(band)
     return bands
 
 
@@ -209,7 +212,7 @@ def shaped(x, band):
     for a, e, level in band.get("levels", [(band["from"], band["to"], band["level"])]):
         part = slice(a - band["from"], e - band["from"])
         if rms(x[part]):
-            x[part] *= 10 ** (level / 20) / rms(x[part]) if level or "levels" not in band else 0
+            x[part] *= 10 ** (level / 20) / rms(x[part])
     return x
 
 
@@ -217,14 +220,14 @@ def fill(lines, band, source, start, passed=0):
     a, e = band["from"], band["to"]
     width = e - a
     if band["noise"]:
-        lines[a:e] = shaped(noise_lines(4 * band["vector"] + 2 + passed, width), band)
+        lines[a:e] = shaped(noise_lines(band["first"] if "first" in band else 4 * band["vector"] + 2 + passed, width), band)
         return
     p = max(0, band.get("copy", copy_from(band["vector"], start - width + 1)))
     x = np.concatenate([source[:start], np.zeros(width + 64)])[p:p + width]
     if not band["mixed"]:
         lines[a:e] = shaped(x, band)
         return
-    # open: a copy with noise for two bands with a level; here the first one's level counts for both
+    # open: the noise of the second band where two are joined; the encoder does not join bands
     level = 10 ** (band["level"] / 20)
     noise, empty = noise_lines(4 * band["noise vector"] + 2, width), x == 0
     noise_level, share = 10 ** (band["noise level"] / 20), empty.mean()
@@ -246,9 +249,10 @@ def upper_code(r, group):
     """(run, value) of one code; None, None: all that is left of the group"""
     if group == OWN and r.b.startswith(ESCAPE, r.p):
         r.p += len(ESCAPE)
-        run = r.u(4)
-        if run == 15:
-            run += r.u(4)
+        run, more = 0, 15
+        while more == 15:
+            more = r.u(4)
+            run += more
         value = r.u(3)
         if value == 7:
             value += r.u(3)
