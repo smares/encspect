@@ -307,6 +307,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // decorrelators cross that unit, the after-gap span from it (MpsUntrusted frames in all).
     private int AfterGapSpan => _hasMps ? MpsUntrusted : _isHarmonic ? 2 : 1;
 
+    // After a failed checksum the same, and with SBR the units a gap withholds for the QMF histories (SbrSettleUnits after the first), which hold what was built from the failed unit: without
+    // them up to 455 LSB of 16 bits were left in the first measured unit of the fdk-aac files.
+    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SbrSettleUnits + 1 : 1);
+
     // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
     private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
 
@@ -508,7 +512,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
         _isLpdTainted = false;
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
 
         int skip = _delayed.Next(_context, frame.FirstSample, _outputLines, isWithheld, isFailWithheld, false);
