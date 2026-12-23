@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 103.
-- With a manifest: 103, of which without a description: 0.
+- Fixtures: 104.
+- With a manifest: 104, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (103)
+## Written by an encoder (104)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -310,6 +310,9 @@ Back to the [index of the folders](../README.md).
 - [`xaac-mps212.m4a`](xaac-mps212.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1`.
   - xaacenc -aot:42 -usac:1 -mps:1 -ccfl_idx:3 -br:24000 -harmonic_sbr:1 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-mps212.expected.json), [report](xaac-mps212.report.json), [decode golden](xaac-mps212.decode.json).
+- [`xaac-mps212-lpd.m4a`](xaac-mps212-lpd.m4a): MP4; encoder: `xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000`.
+  - xaacenc -aot:42 -usac:2 -mps:1 -ccfl_idx:3 -br:24000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): MPEG Surround 2-1-2 on the linear prediction domain core with a random access point every second; UsacStartUpIndependenceTests cuts it at its access units 43 and 44; the encoder's output differs from run to run, so this file is committed.
+  - Alongside: [manifest](xaac-mps212-lpd.expected.json).
 - [`xaac-random-access.m4a`](xaac-random-access.m4a): MP4; encoder: `xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500`.
   - xaacenc -aot:42 -usac:1 -ccfl_idx:3 -br:48000 -rap:500 on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](xaac-random-access.expected.json), [report](xaac-random-access.report.json), [decode golden](xaac-random-access.decode.json).
