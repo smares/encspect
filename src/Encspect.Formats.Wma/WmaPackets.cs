@@ -517,6 +517,8 @@ internal sealed class WmaPacketReader
 
         if (isGap)
         {
+            // What a parser keeps from earlier frames is that of the frames before the gap.
+            _reader.Lose();
             Feed?.Gap();
         }
 
