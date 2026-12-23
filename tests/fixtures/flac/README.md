@@ -66,7 +66,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-first-frame-removed-md5-zero.expected.json), [report](built-first-frame-removed-md5-zero.report.json), [decode golden](built-first-frame-removed-md5-zero.decode.json).
 - [`built-fixed-unequal-sizes-gap.flac`](built-fixed-unequal-sizes-gap.flac): FLAC; hand-built.
   - Fixed block sizes of 32 samples with a STREAMINFO smallest size of 16, and frames 1 to 31 missing without a trace: the one step of 32 from frame 0 to frame 32 does not make the numbers sample numbers.
-  - Alongside: [manifest](built-fixed-unequal-sizes-gap.expected.json).
+  - Alongside: [manifest](built-fixed-unequal-sizes-gap.expected.json), [report](built-fixed-unequal-sizes-gap.report.json), [decode golden](built-fixed-unequal-sizes-gap.decode.json).
 - [`built-frame-differs-from-streaminfo.flac`](built-frame-differs-from-streaminfo.flac): FLAC; hand-built.
   - The frames code 44,100 Hz, 16 bits and two channels in their headers; STREAMINFO says 48,000 Hz, 24 bits and one channel.
   - Alongside: [manifest](built-frame-differs-from-streaminfo.expected.json), [report](built-frame-differs-from-streaminfo.report.json), [decode golden](built-frame-differs-from-streaminfo.decode.json).
@@ -144,25 +144,25 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-no-streaminfo.expected.json), [report](built-no-streaminfo.report.json), [decode golden](built-no-streaminfo.decode.json).
 - [`built-old-variable-first-damaged.flac`](built-old-variable-first-damaged.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with one bit of the first frame's sync code flipped: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-first-damaged.expected.json).
+  - Alongside: [manifest](built-old-variable-first-damaged.expected.json), [report](built-old-variable-first-damaged.report.json), [decode golden](built-old-variable-first-damaged.decode.json).
 - [`built-old-variable-first-removed.flac`](built-old-variable-first-removed.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) without the first frame: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-first-removed.expected.json).
+  - Alongside: [manifest](built-old-variable-first-removed.expected.json), [report](built-old-variable-first-removed.report.json), [decode golden](built-old-variable-first-removed.decode.json).
 - [`built-old-variable-first-repeated.flac`](built-old-variable-first-repeated.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with the first frame twice: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-first-repeated.expected.json).
+  - Alongside: [manifest](built-old-variable-first-repeated.expected.json), [report](built-old-variable-first-repeated.report.json), [decode golden](built-old-variable-first-repeated.decode.json).
 - [`built-old-variable-past-2-31.flac`](built-old-variable-past-2-31.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with 2^31 added to every sample number, so that each takes seven bytes.
-  - Alongside: [manifest](built-old-variable-past-2-31.expected.json).
+  - Alongside: [manifest](built-old-variable-past-2-31.expected.json), [report](built-old-variable-past-2-31.report.json), [decode golden](built-old-variable-past-2-31.decode.json).
 - [`built-old-variable-second-damaged.flac`](built-old-variable-second-damaged.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with one bit of the second frame's sync code flipped: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-second-damaged.expected.json).
+  - Alongside: [manifest](built-old-variable-second-damaged.expected.json), [report](built-old-variable-second-damaged.report.json), [decode golden](built-old-variable-second-damaged.decode.json).
 - [`built-old-variable-second-removed.flac`](built-old-variable-second-removed.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) without the second frame: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-second-removed.expected.json).
+  - Alongside: [manifest](built-old-variable-second-removed.expected.json), [report](built-old-variable-second-removed.report.json), [decode golden](built-old-variable-second-removed.decode.json).
 - [`built-old-variable-second-repeated.flac`](built-old-variable-second-repeated.flac): FLAC; hand-built.
   - Flake 0.11's variable block sizes of before July 2007 (external-flake-vbr1) with the second frame twice: the numbers are still read as sample numbers.
-  - Alongside: [manifest](built-old-variable-second-repeated.expected.json).
+  - Alongside: [manifest](built-old-variable-second-repeated.expected.json), [report](built-old-variable-second-repeated.report.json), [decode golden](built-old-variable-second-repeated.decode.json).
 - [`built-padding-bits-set.flac`](built-padding-bits-set.flac): FLAC; hand-built.
   - The padding bits that bring a frame to a byte boundary are set; its CRC-16 is recomputed.
   - Alongside: [manifest](built-padding-bits-set.expected.json), [report](built-padding-bits-set.report.json), [decode golden](built-padding-bits-set.decode.json).

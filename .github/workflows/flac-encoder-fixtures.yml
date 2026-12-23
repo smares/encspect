@@ -24,7 +24,7 @@ jobs:
 
       - name: Install the build tools and the OpenCL CPU device
         run: |
-          sudo apt-get update
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y cmake flac ffmpeg libogg-dev libssl-dev libmbedtls-dev pocl-opencl-icd ocl-icd-libopencl1
           dpkg -l flac ffmpeg pocl-opencl-icd ocl-icd-libopencl1
 
