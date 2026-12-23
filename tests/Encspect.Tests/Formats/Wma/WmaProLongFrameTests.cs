@@ -128,4 +128,56 @@ public class WmaProLongFrameTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
     }
+
+    // Packets of 16 bytes that each give their whole payload to one frame: the held run grows to the frame buffer's 32,768 bytes over some 2,300 of them, is refused, and the
+    // packets that continue the lost frame are skipped. No frame is read from their bits.
+    [Fact]
+    public void AFrameThatGoesOnOverManySmallPacketsIsHeldOnceAndRefused()
+    {
+        const int Block = 16;
+        const int Count = 20_000;
+        byte[] codec = new byte[18];
+        codec[0] = 16;
+        codec[2] = 3;
+        codec[14] = 0xE0;
+        byte[] stream = AsfBuilder.StreamProperties(1, 0x0162, 2, 44100, 16000, Block, 16, codec);
+        var packets = new List<byte[]>(Count);
+        for (int i = 0; i < Count; i++)
+        {
+            byte[] packet = AsfBuilder.Packet(23 + Block, 1, i, 0, Block, (uint)i, 0);
+            // The packet's header: the sequence number, two bits and the count of 8 bits. The first packet starts a frame whose length prefix states 128 bits, the size of a packet.
+            int stated = i == 0 ? 0 : (Block * 8) - 14;
+            int header = ((i & 15) << 10) | stated;
+            packet[23] = (byte)(header >> 6);
+            packet[24] = (byte)(header << 2);
+            if (i == 0)
+            {
+                // Bit 14 on: 1000 0000, the prefix.
+                packet[24] |= 0x02;
+            }
+
+            packets.Add(packet);
+        }
+
+        (Report report, _) = Decode(AsfBuilder.Assemble(stream, 23 + Block, packets));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "wma.frame-invalid" or "wma.packet-sequence");
+        // Every packet is read, and none of its bits is taken for a frame of its own.
+        Assert.Equal(Count, WmaStandardStreams.FindAll(report.Root, "Packet").Count(n => n.Children.Any(c => c.Name == "Packet Sequence Number")));
+        Assert.Empty(WmaStandardStreams.FindAll(report.Root, "Frame"));
+    }
+
+    // A file cut after the first packet of a long frame whose last packet is shorter than the block alignment: the held run is not read.
+    [Fact]
+    public void AShortLastPacketAfterAHeldRunReadsNothingOfIt()
+    {
+        byte[] data = Read(Long);
+        (Report whole, _) = Decode(data);
+        List<Node> packets = [.. WmaStandardStreams.FindAll(whole.Root, "Packet").Where(n => n.Length == 1024)];
+        foreach (Node packet in packets.Skip(1))
+        {
+            (Report report, _) = Decode(data.AsSpan(0, (int)packet.Offset + 512).ToArray());
+            Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "wma.frame-invalid");
+        }
+    }
 }
