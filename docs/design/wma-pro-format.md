@@ -799,12 +799,13 @@ What FFmpeg does with each broken rule ("frame invalid" and "loss" as in [Sequen
 | Media object shorter than the block alignment | rejected, loss ("Input packet too small") | `wma.packet-short`, packet "not read", next packet after a loss |
 | Media object longer | the rest read as packets | `wma.packet-long`; the rest not read |
 | Sequence number does not follow | loss of the crossing frame | `wma.packet-sequence`; the same frames are lost |
-| Tile header, fill bits, lossless subframe, channel transform, vector count, scale factor run | frame invalid | `wma.frame-invalid` |
+| Tile header, fill bits, channel transform, vector count, scale factor run, a lossless subframe's samples out of range | frame invalid | `wma.frame-invalid` |
+| A lossless subframe in a form that was not determined | frame invalid | `decode.lossless-subframe-not-decoded`, the frame lost |
 | Length check | frame invalid ("would have to skip") | `wma.frame-invalid` |
 | Damaged coefficient code | ignored | ", damaged" on the channel, "Damaged Coefficient Codes" |
 | Frame larger than the buffer | not read, loss; a crossing frame's bits are not skipped (see [Frames in packets](#frames-in-packets-with-the-length-prefix)) | not read, loss, without a finding of its own; a crossing frame's bits are skipped |
 | Bits left at the end that begin a frame never finished | dropped | `wma.frame-unfinished` |
-| Frame that spans three packets | read too early, fails | the same: `wma.frame-invalid` |
+| Frame that spans three packets | read too early, fails | with the length prefix, held over the packets and read whole |
 | A packet states bits that finish a frame where none was kept | reads garbage | the same; the frame is likely invalid |
 
 Not checked by either and worth knowing: the two unread header bits, decode flags bits 0 and 8–15, the codec data bytes not read, a postprocessing transform, a dynamic range gain not 0, a trim at the start on a frame that is not the first, the skipped bit before the trailer bit, and nonzero padding.
@@ -834,7 +835,7 @@ Frame 1 of `external-windows-wma10pro-cbr-stereo-44k-128.wma` (44.1 kHz, B = 16,
 | 19–26 | dynamic range gain | `00000000` | 0 | 0 |
 | 27 | trim | `0` | none | "Trim" = none |
 | 28 | extended header | `0` | none | "Extended Header" = none |
-| 29 | reserved bit | `0` | | false |
+| 29 | lossless bit | `0` | | false |
 | 30 | channel transform bit | `0` | | "Channel Transform" = 1 group |
 | 31 | pair: transform type | `0` | transform on | "Channel Group" = channels 1 2, transform in 26 bands |
 | 32 | all bands | `1` | all 26 bands of 2,048 samples | |
@@ -857,12 +858,12 @@ Observed behavior of the encoders behind the test files (Microsoft's, by the ver
 - **Trims:** in every file with the length prefix the first frame states a trim of F at the start and, unless the file is cut, the last frame one at the end, so that the decoded length is the source's; no other frame states a trim.
 - **Two header bits:** `10` in every packet of every file (those without the length prefix included), except the last packet (index 10) of `external-windows-wma10pro-cbr-stereo-44k-64.wma` (`00`).
 - **The bit before the trailer bit** is 1 in every frame.
-- **Packets that continue only:** one, the last of the 44k-64 fixture, stating 8 × block alignment.
+- **Packets that continue only:** the last of the 44k-64 fixture, stating 8 × block alignment, and the middle packet of a frame of three in `…-44k-48-av-long-frames.wma`.
 - **Padding** after the last frame of a packet (trailer bit 0): zero in most packets; nonzero in some packets of most files, committed and public.
 - **Unused bits mid-stream without the length prefix:** in the three public files without the prefix, 26, 1 and 1 packets end with bits no frame uses, after a last frame with trailer bit 0, and the next packet starts with a new frame.
 - **Tiles:** the stereo and mono files use aligned tiles in every frame; the 5.1 and 8-channel files mix aligned and non-aligned ones (64 of 72 frames not aligned in the committed 5.1 files), except `Classical_96_24_6_Q75_2_13.wma`, which has no non-aligned frame.
 - **Subframes:** from 128 to 2,048 samples at 44.1 and 48 kHz with M = 16, up to 8 per channel and frame. Half the frames of the committed stereo files (33 of 66) are one subframe of F samples, 46 of 66 at 64 kbit/s, and 8 of 72 of the 5.1 ones.
-- **Never seen:** a postprocessing transform, a dynamic range gain other than 0, the channel transform bit, a pair type `1 1`, vector counts, a damaged code, a frame that spans three packets, a frame above the buffer limit.
+- **Never seen:** a postprocessing transform, a dynamic range gain other than 0, the channel transform bit, a pair type `1 1`, vector counts, a damaged code, a frame above the buffer limit. A frame that spans three packets occurs in `…-44k-48-av-long-frames.wma` only.
 - **Extended headers:** in the committed files of Microsoft's encoder at 48, 64 and 96 kbit/s and VBR quality 10, stereo at 44.1 and 48 kHz (157 subframes and up to 426 fill bits at 64 kbit/s, 215 and up to 672 at quality 10, 96 to 99 in each of the other three), in every subframe of the two 22.05 kHz files of WMFSDKVersion 11 and in 346 of the 7,018 of its 16 kHz file. The committed files of 128 kbit/s and more, of the qualities 50 and 98 and of 5.1 have none. In `classical_22_16_2_16000_v3c_0_exclusive_0_29.wma` every one of the 4,314 subframes has an extended header of up to 1,391 bits and no channel sends coefficients, and ffmpeg 6.1.1 decodes it to digital silence (−91 dB): the audio is in the extended header, which FFmpeg does not read. Its mono sibling (`…_extend_…`) codes coefficients as well.
 - **Run-level codes without the end symbol:** common at high bitrates (55 to 90 channels of a committed file at 256 kbit/s and above).
 - **Scale factor steps:** 1 to 4; some files use one step throughout (quality 10: 3, quality 50: 2, quality 98: 1), others mix them.
@@ -875,7 +876,6 @@ Observed behavior of the encoders behind the test files (Microsoft's, by the ver
 - The other bits of a lossless subframe's head and another value of it, a lossless subframe of 24 bits or more than two channels; the channel transform bit, which FFmpeg rejects; the pair type `1 1`.
 - Whether the bit before the trailer bit must be 1 with the length prefix (it is in every file), and whether FFmpeg's length check is a rule.
 - The default channel transform matrices of groups above 6 channels.
-- Whether a frame may span three packets, and the meaning of a count of 8 × block alignment.
 - The meaning of decode flags bit 0 and bits 8 to 15, and of the codec data bytes not read.
 - Whether a trim at the start of a frame other than the first is allowed.
 - Whether the format intends the cutoff of the low-frequency channel that FFmpeg 6.1.1 prepares and then overwrites.

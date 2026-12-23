@@ -37,7 +37,7 @@ internal static class ProExplain
     // Frames.
     public const string Frames = "Every frame read from the packets, in order, with its layout. A frame holds the same number of samples of every channel.";
     public const string Frame = "A frame: a block of samples of every channel, coded as one string of bits that may start anywhere in a packet and may end in the next.";
-    public const string FrameLength = "The length of the frame in bits, from this field to the trailer bit.";
+    public const string FrameLength = "The length of the frame in bits, from this field to the trailer bit; a frame longer than a packet states the packet's size in bits instead.";
     public const string TileHeader = "Divides each channel's samples of the frame into subframes, and says which channels share a subframe.";
     public const string ChannelSubframes = "The lengths in samples of the subframes that hold this channel, in order.";
     public const string PostprocessingTransform = "A bit that says whether a postprocessing transform of the channels follows. Encspect reads and does not use it.";

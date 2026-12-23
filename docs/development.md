@@ -2019,7 +2019,7 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
 **Two forms of Professional frames that we did not read** (read since, [wma-pro-format.md](design/wma-pro-format.md#frames-longer-than-their-length-prefix)). Microsoft's decoder decodes both (its output follows the input there as well as elsewhere); at the time of the runs our parser reported `wma.frame-invalid` and dropped frames, and FFmpeg 8.0.1 fails on them. Neither needs video. `wma_pro_long_and_lossless.py` reads both: every frame of the 10 files ends on its last bit, and the 8 files with Microsoft's samples at hand equal them to 0.055 of a 16-bit step.
 
 - **Frames longer than a packet** (5 files, all "(A/V)" at 32 to 64 kbit/s, 14 frames; short packets make them likelier).
-  - The length prefix states at most the packet's size in bits (8,192 for 1,024 bytes), while the frame goes on (up to 10,865 bits there).
+  - The length prefix states at most the packet's size in bits (8,192 for 1,024 bytes), while the frame goes on (up to 11,364 bits there).
   - The frame ends where the next packet's count of bits that finish the frame before says.
   - A count of the packet's whole room or more, where another packet follows, means that the frame goes on into the packet after. In the last packet such a count covers padding, and the prefix holds.
 - **Lossless blocks** ([lossless subframes](design/wma-pro-format.md#lossless-subframes), the bit that was taken as reserved; 5 different files in 1,218 Professional encodes, plain and marked, all 16-bit stereo at 192 and 256 kbit/s, blocks of 128 samples at loud onsets).
@@ -2027,11 +2027,12 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
   - Then per channel: u(5) = k, the first sample s(17), and for each other sample a Rice code with k remainder bits (even u: u / 2, odd u: −(u + 1) / 2), added to (61 × the sample before + 32) >> 6.
   - The samples are the block's folded ones (windowed and aliased, before the transform), left and right.
 - **Fixtures:** three files of these runs are committed (`external-windows-wma10pro-*-av-long-frames.wma`, two, and `*-lossless-subframe.wma`, their `.provenance.json` naming the runs). `crosscheck_wma_pcm.py` lists them as differing from FFmpeg with the cause, and compares them with Microsoft's samples from a run of `windows-wma-decode.yml`.
+  - Run 51273536713: the largest difference from Microsoft's samples, of full scale, and its RMS: 6.6 x 10^-7 and 1.5 x 10^-7 (48 kHz long frames), 6.9 x 10^-7 and 1.7 x 10^-7 (44.1 kHz long frames), 3.9 x 10^-7 and 6.0 x 10^-8 (lossless subframe), over all 144,000, 132,300 and 144,000 samples.
 
 **Our samples against Microsoft's** in the 952 files without video:
 
 - Professional without an upper band layer: 535 of 540 within half a 16-bit step where both decode. The other five are 5.1 files with one block that differs by up to 22 steps, plain and marked alike.
-- Professional with codec data `42 C0` or `C6 20`: they differ because the released decoder does not have the upper band layer yet.
+- Professional with codec data `42 C0` or `C6 20`: they differed because the decoder of these runs did not rebuild the upper band layer. It rebuilds the `42 C0` form since; `C6 20` is not rebuilt.
 - Standard: 284 of 312 within half a step up to the last two frames (the announced last frame is a known open point, [WMA versions 1 and 2 decoding](#wma-versions-1-and-2-decoding)). The other 28 are at 8 to 22 kHz, at the same places in plain formats and their "(A/V)" twins. The cause is open.
 - Voice was not examined here.
 
