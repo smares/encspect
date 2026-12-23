@@ -681,16 +681,18 @@ public sealed class SummaryCache : IDisposable
     }
 
     // The arguments are read in the order WriteStated wrote them.
-    private static StatedSummary ReadStated(BinaryReader reader) => new(
-        reader.ReadInt32(),
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        ReadText(reader),
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        reader.ReadBoolean() ? reader.ReadInt32() : null,
-        reader.ReadBoolean() ? reader.ReadInt32() : null);
+    private static StatedSummary ReadStated(BinaryReader reader) => new()
+    {
+        Count = reader.ReadInt32(),
+        TrackGain = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        AlbumGain = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        GainReference = ReadText(reader),
+        Peak = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        TruePeak = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        IntegratedLoudness = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        LoudnessRange = reader.ReadBoolean() ? reader.ReadInt32() : null,
+        DialogueLevel = reader.ReadBoolean() ? reader.ReadInt32() : null,
+    };
 
     private static void WriteText(BinaryWriter writer, string? text)
     {

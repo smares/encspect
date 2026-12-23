@@ -11,43 +11,6 @@ namespace Encspect.Host;
 // and DRM systems the protected streams name, without repeats, in stream order. Tags are the file's, those its container holds in its chunks and
 // those held by the node a stream starts at (Ogg's Logical Stream), one entry per tag in tree order, so
 // two tags of one kind are listed twice.
-// The stated gain and loudness of the first audio stream, in hundredths of their units, as the CSV writes them (docs/design/stated-gain.md): per column the first entry in the
-// record's order that has the quantity, with DRC set 0 and downmix 0 where it has them, empty where it varies; the album gain and the reference from the carrier that gave the
-// track gain. Count is how many entries the stream has, those a limit left out included.
-public sealed record StatedSummary(
-    int Count,
-    int? TrackGain = null,
-    int? AlbumGain = null,
-    string? GainReference = null,
-    int? Peak = null,
-    int? TruePeak = null,
-    int? IntegratedLoudness = null,
-    int? LoudnessRange = null,
-    int? DialogueLevel = null)
-{
-    internal static StatedSummary From(StreamInfo stream)
-    {
-        List<StatedLevel> levels = [.. stream.StatedLevels.Where(l => l.Context is null or { DrcSetId: 0, DownmixId: 0 })];
-        StatedLevel? track = levels.FirstOrDefault(l => l is { Quantity: StatedQuantity.Gain, Scope: StatedScope.Track, IsApplied: false });
-        StatedLevel? album = levels.FirstOrDefault(l => l is { Quantity: StatedQuantity.Gain, Scope: StatedScope.Album, IsApplied: false } && (track is null || l.Carrier == track.Carrier));
-        LevelReference? reference = (track ?? album)?.Reference;
-        return new StatedSummary(
-            stream.StatedLevels.Count + stream.StatedLevelsOmitted,
-            Constant(track),
-            Constant(album),
-            reference is null ? null : StatedText.Reference(reference),
-            First(StatedQuantity.Peak),
-            First(StatedQuantity.TruePeak),
-            First(StatedQuantity.IntegratedLoudness),
-            First(StatedQuantity.LoudnessRange),
-            First(StatedQuantity.DialogueLevel));
-
-        int? First(StatedQuantity quantity) => Constant(levels.FirstOrDefault(l => l.Quantity == quantity));
-
-        static int? Constant(StatedLevel? level) => level is not null && level.Lowest == level.Highest ? level.Lowest : null;
-    }
-}
-
 public sealed record ReportSummary(
     string Source,
     string? Format,

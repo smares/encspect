@@ -85,6 +85,23 @@ public class StatedLevelTests
         Assert.Null(gain.Scope);
     }
 
+    // A loudnessInfoSet states its album entries first; the CSV's column is the stream's (program's), and an EQ set's entry is not the plain one.
+    [Fact]
+    public void TheCsvColumnsTakeTheProgramsValueBeforeTheAlbums()
+    {
+        StatedLevel Loudness(int value, StatedScope? scope, int? eqSet = null) =>
+            StatedLevel.Single(StatedQuantity.IntegratedLoudness, value, "LUFS", null, scope, "Program Loudness", "loudnessInfoSet", new Node("Field", offset: 0, length: 1), "d")
+                with
+            { Context = new LoudnessContext(0, 0, eqSet) };
+
+        Assert.Equal(-1800, Summary(Loudness(-1400, StatedScope.Album), Loudness(-900, null, 5), Loudness(-1800, null)).IntegratedLoudness);
+        Assert.Equal(-1400, Summary(Loudness(-1400, StatedScope.Album)).IntegratedLoudness);
+        Assert.Null(Summary(Loudness(-900, null, 5)).IntegratedLoudness);
+    }
+
+    private static StatedSummary Summary(params StatedLevel[] levels) =>
+        ReportSummary.From(new Report("x", new Node("File", offset: 0, length: 1), [], [new StreamInfo { Nodes = [], Codec = "Test", Kind = StreamKind.Audio, StatedLevels = levels }])).Stated!;
+
     [Fact]
     public void TheListStopsAtItsLimitAndCountsTheRest()
     {
