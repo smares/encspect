@@ -424,7 +424,8 @@ public sealed partial class AsfParser
             }
         }
 
-        if (state.IsVbr is { } isVbr)
+        // The header layout is the file's: what the writer says of the first audio stream stands for it.
+        if (state.IsVbrOf(state.Streams.FirstOrDefault(s => s.IsAudio)?.Number ?? 0) is { } isVbr)
         {
             parts.Add($"IsVBR {(isVbr ? "true" : "false")}");
         }
@@ -473,7 +474,7 @@ public sealed partial class AsfParser
         {
             Duration = DurationOf(state),
             DurationSamples = SamplesOf(state, (int)Math.Min(format.SamplesPerSecond, int.MaxValue)),
-            IsVbr = state.IsVbr,
+            IsVbr = state.IsVbrOf(stream.Number),
             Format = new AudioFormat(format.EffectiveTag, format.Channels, format.SamplesPerSecond, format.AverageBytesPerSecond, format.BlockAlign, format.BitsPerSample)
             {
                 ChannelMask = format.ChannelMask,

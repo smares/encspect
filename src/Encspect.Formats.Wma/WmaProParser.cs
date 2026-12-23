@@ -73,7 +73,9 @@ public sealed class WmaProParser : ICodecParser
         WmaEncoder.Detected detected = WmaEncoder.Apply(context, stream, findings);
         var sizes = new CategorySeriesBuilder("Subframe Sizes", ProReport.SizeCategories(p.FrameLength, p.MinSubframe), "subframe", isOrdered: true, concept: GraphConcept.BlockSwitching);
         var reuse = new CategorySeriesBuilder("Channel Subframes Reusing Scale Factors", ProReport.ReuseCategories, "channel subframe");
-        var tally = new ProTally { FrameSizes = [] };
+        var layers = p.HasUpperBandLayer ? new CategorySeriesBuilder("Subframes with an Upper Band Layer", ProReport.LayerCategories, "subframe", concept: GraphConcept.CodedBandwidth) : null;
+        var lossless = new CategorySeriesBuilder("Lossless Subframes", ProReport.LosslessCategories, "subframe");
+        var tally = new ProTally { FrameSizes = [], FrameLayer = layers is null ? null : [], FrameLossless = [] };
         long pairsSeen = 0;
         long midSideSeen = 0;
         int? FrameStereo()
@@ -105,6 +107,8 @@ public sealed class WmaProParser : ICodecParser
                 {
                     ProReport.AddSizes(p.FrameLength, p.MinSubframe, sizes, tally.FrameSizes!);
                     reuse.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameReuse));
+                    layers?.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameLayer!));
+                    lossless.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.FrameLossless!));
                 }
 
                 tally.FrameSizes!.Clear();
@@ -173,7 +177,7 @@ public sealed class WmaProParser : ICodecParser
             Writer = detected.Writer,
             WriterConfidence = detected.WriterConfidence,
             Series = series,
-            CategorySeries = ProReport.Categories(reader, series, stream, sizes, reuse),
+            CategorySeries = ProReport.Categories(reader, series, stream, sizes, reuse, layers, lossless),
             Verification = verification,
         });
 

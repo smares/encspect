@@ -1,0 +1,19 @@
+{
+ "description": "FFmpeg 9.1: ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac on pink noise with a 440 Hz tone, the right channel the left at 0.8, 1.5 s (make_ffmpeg91_aac_fixtures.py).",
+ "encoder": {
+  "tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py",
+  "sources_sha256": {
+   "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "fdk-aac-3.0.0.tar.gz": "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82"
+  },
+  "command": "ffmpeg -i mix2-44100-1.5.wav -c:a aac -b:a 128k ffmpeg91-nmr-default.aac"
+ },
+ "input": {
+  "name": "mix2-44100-1.5.wav",
+  "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"
+ },
+ "bytes": 25379,
+ "sha256": "50b3de83fcf6be6280d2b81481d58b2fe8041db9ffc18c92add10ff14ae497a1",
+ "reproducible": true,
+ "reproducible_checked": "the same bytes on a GitHub ubuntu-24.04 runner and on a second x86-64 machine"
+}

@@ -9,7 +9,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 
 ## Folders
 
-- [`aac`](aac/README.md): 104 fixtures. MP4 and AAC.
+- [`aac`](aac/README.md): 113 fixtures. MP4 and AAC.
 - [`aac/adts`](aac/adts/README.md): 131 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/hydrogenaudio`](aac/hydrogenaudio/README.md): 3 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
@@ -22,7 +22,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`alac`](alac/README.md): 110 fixtures, 35 without a description. ALAC.
 - [`alac/hydrogenaudio`](alac/hydrogenaudio/README.md): 2 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`asf`](asf/README.md): 248 fixtures. ASF and WMA.
+- [`asf`](asf/README.md): 258 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
 - [`flac`](flac/README.md): 243 fixtures, 173 without a description. FLAC.

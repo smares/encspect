@@ -107,7 +107,8 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
 
         for (int i = 0; i < subframes.Count; i++)
         {
-            children[subframes[i].Slot] = SubframeNode(subframes[i], parts, record.Fault != 0 && i == subframes.Count - 1);
+            children[subframes[i].Slot] = SubframeNode(subframes[i], parts, record.Fault == 0 || i != subframes.Count - 1 ? string.Empty
+                    : (ProFault)record.Fault == ProFault.LosslessForm ? ", not read" : ", invalid");
         }
 
         if (tileSlot >= 0)
@@ -136,7 +137,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
 
         string value = record.Fault == 0
             ? $"{Counts.Of(subframes.Count, "subframe", "subframes")}, {Counts.Of(record.Bits, "bit", "bits")}"
-            : $"invalid: {ProExplain.Reason((ProFault)record.Fault)}";
+            : $"{((ProFault)record.Fault == ProFault.LosslessForm ? "not read" : "invalid")}: {ProExplain.Reason((ProFault)record.Fault)}";
         var frame = BitNodes.Make(_table, parts, 0, total, "Frame", NodeValue.Text(value), ProExplain.Frame, Topics.WmaPro, NodeKind.Frame, false);
         foreach (Node child in children)
         {
@@ -146,7 +147,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         return frame;
     }
 
-    private Node SubframeNode(Subframe sub, FramePart[] parts, bool isInvalid)
+    private Node SubframeNode(Subframe sub, FramePart[] parts, string failure)
     {
         int length = _p.FrameLength >> sub.Size;
         var channels = new List<int>();
@@ -158,7 +159,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             }
         }
 
-        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{(isInvalid ? ", invalid" : string.Empty)}";
+        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {
@@ -166,6 +167,55 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         }
 
         return node;
+    }
+
+    // The layer's header and the bands of each channel, as children of the extended header whose fill bits hold them.
+    private void AddLayer(ref TraceReader trace, Node extended, long start, Func<string, long, long, NodeValue, string, string?, Node> place)
+    {
+        var result = (LayerResult)trace.GetInt();
+        long fill = trace.Get();
+        if (result == LayerResult.NotRebuilt)
+        {
+            extended.Add(place("Upper Band Layer", start, fill, NodeValue.Text("not rebuilt"), ProExplain.LayerNotRebuilt, Topics.WmaUpperBand));
+            return;
+        }
+
+        if (result == LayerResult.None)
+        {
+            extended.Add(place("Upper Band Layer", start, Math.Min(fill, 2), NodeValue.Text("none"), ProExplain.LayerHeader, Topics.WmaUpperBand));
+            return;
+        }
+
+        long header = trace.Get();
+        long count = trace.Get();
+        extended.Add(place("Upper Band Layer Header", start, header, NodeValue.Text(Counts.Of(count, "channel", "channels")), ProExplain.LayerHeader, Topics.WmaUpperBand));
+        long at = start + header;
+        for (long i = 0; i < count; i++)
+        {
+            int member = trace.GetInt();
+            long bits = trace.Get();
+            long bands = trace.Get();
+            var kinds = new long[4];
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                kinds[k] = trace.Get();
+            }
+
+            long from = trace.Get();
+            long to = trace.Get();
+            var names = new List<string>(4);
+            foreach ((LayerBandKind kind, string name) in new[] { (LayerBandKind.Copy, "copies"), (LayerBandKind.Noise, "noise"), (LayerBandKind.CopyWithNoise, "copies with noise"), (LayerBandKind.Quiet, "quiet") })
+            {
+                if (kinds[(int)kind] > 0)
+                {
+                    names.Add($"{name}: {kinds[(int)kind]}");
+                }
+            }
+
+            string text = $"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}";
+            extended.Add(place($"Upper Band Layer (channel {member + 1})", at, bits, NodeValue.Text(text), ProExplain.LayerChannel, Topics.WmaUpperBand));
+            at += bits;
+        }
     }
 
     private long ReadSubframe(ref TraceReader trace, Subframe sub, long cursor, Func<string, long, long, NodeValue, string, string?, bool, Node> place)
@@ -184,6 +234,8 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
         var coefficients = new Dictionary<int, Node>();
         uint sent = 0;
         var nodes = new List<Node>();
+        Node? extended = null;
+        long extendedAt = cursor;
         Node N(string name, long start, long bits, NodeValue value, string description, string? topic = null) => place(name, start, bits, value, description, topic, true);
         while (!trace.IsEnd)
         {
@@ -198,12 +250,27 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 case Tag.ExtendedHeader:
                     long bits = trace.Get();
                     long fill = trace.Get();
-                    nodes.Add(N("Extended Header", cursor, bits, NodeValue.Text(fill == 0 ? "none" : $"{Counts.Of(fill, "fill bit", "fill bits")}"), ProExplain.ExtendedHeader, Topics.WmaSubframes));
+                    extended = N("Extended Header", cursor, bits, NodeValue.Text(fill == 0 ? "none" : $"{Counts.Of(fill, "fill bit", "fill bits")}"), ProExplain.ExtendedHeader, Topics.WmaSubframes);
+                    extendedAt = cursor + bits - fill;
+                    nodes.Add(extended);
                     cursor += bits;
                     break;
-                case Tag.ReservedBit:
-                    nodes.Add(N("Is Reserved Bit Set", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.ReservedBit));
+                case Tag.LosslessBit:
+                    nodes.Add(N("Is Lossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
                     cursor += 1;
+                    break;
+                case Tag.LosslessHead:
+                    long headBits = trace.Get();
+                    nodes.Add(N("Lossless Head", cursor, headBits, NodeValue.Text($"0x{trace.Get():X5}"), ProExplain.LosslessHead, Topics.WmaSubframes));
+                    cursor += headBits;
+                    break;
+                case Tag.LosslessChannel:
+                    int lossless = trace.GetInt();
+                    long sampleBits = trace.Get();
+                    long rice = trace.Get();
+                    long firstSample = trace.GetSigned();
+                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {firstSample}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
+                    cursor += sampleBits;
                     break;
                 case Tag.ChannelTransform:
                     long transformBits = trace.Get();
@@ -296,6 +363,9 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     string codeText = $"{nonZero} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
                     coefficients[owner] = N($"Coefficients (channel {members[owner] + 1})", cursor, codeBits, NodeValue.Text(codeText), ProExplain.Coefficients, Topics.WmaCoefficients);
                     cursor += codeBits;
+                    break;
+                case Tag.Layer:
+                    AddLayer(ref trace, extended!, extendedAt, N);
                     break;
                 default:
                     break;

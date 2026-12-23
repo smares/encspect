@@ -7,6 +7,7 @@ name: WMA Professional variants through Microsoft's decoder
 # and the decoder DMO (docs/development.md, "WMA decoding by Microsoft's decoder"). The variants are generated in
 # the job and not committed. scripts/fixtures/windows/check_wma_pro_variants.py compares the records with the rule
 # under test and runs on Linux.
+# With "layer", the crafted streams of make_wma_pro_layer_probes.py instead (docs/design/wma-pro-decoding.md, "Round 7").
 # Run by hand (Actions, Run workflow) or by pushing the branch ci/windows-wma-pro. Not part of ci.yml and not a check.
 on:
   workflow_dispatch:
@@ -22,6 +23,16 @@ on:
         options: [extra, zero, enum, gain, list]
         required: false
         default: extra
+      layer:
+        description: "Only the crafted streams of make_wma_pro_layer_probes.py: the name of a set (r1, ...), through the Source Reader's samples"
+        type: string
+        required: false
+        default: ""
+      lowrate:
+        description: "With layer: also encode at every low bitrate of Microsoft's Professional encoder and decode the files"
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [ci/windows-wma-pro]
 
@@ -34,6 +45,7 @@ env:
 
 jobs:
   decode:
+    if: ${{ !inputs.layer }}
     name: decode variants on windows-2025
     runs-on: windows-2025
     timeout-minutes: 60
@@ -86,5 +98,60 @@ jobs:
         with:
           name: windows-wma-pro-variants
           path: decode-out
+          retention-days: 7
+          if-no-files-found: error
+
+  layer:
+    if: ${{ inputs.layer }}
+    name: decode crafted layer streams on windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      LAYER_SET: ${{ inputs.layer }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the probe
+        shell: bash
+        run: dotnet publish scripts/fixtures/windows/WmaDecodeProbe -c Release -o probe-bin
+
+      - name: Write the streams and decode them
+        shell: bash
+        timeout-minutes: 40
+        run: |
+          python -m pip install --quiet numpy==2.3.5
+          python scripts/fixtures/windows/make_wma_pro_layer_probes.py "$LAYER_SET" tests/fixtures/asf/external-windows-wma10pro-cbr-stereo-44k-64.wma layer
+          mkdir -p out/pcm
+          (cd layer && sha256sum *.wma | sha256sum) | tee out/streams.sha256
+          find layer -name '*.wma' | sort | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm out/pcm > out/log.txt 2>&1 || true
+          tail -3 out/log.txt
+          tar -C out -czf pcm.tgz pcm && rm -r out/pcm && mv pcm.tgz out/
+
+      - name: Encode at the low bitrates and decode the files
+        if: ${{ always() && inputs.lowrate }}
+        shell: bash
+        timeout-minutes: 40
+        run: |
+          python scripts/fixtures/windows/gen_wma_keys.py "C:/Program Files (x86)/Windows Kits/10/Include" scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet publish scripts/fixtures/windows/WmaEncoderMatrix -c Release -o tool-bin
+          mkdir -p signals out/low
+          ./tool-bin/wma-encoder-matrix.exe --list-signals lowrate --codec pro > signals.txt
+          while read -r kind ch rate bits seconds; do
+            python scripts/fixtures/wma_signals.py "signals/$kind-${ch}ch-$rate-$bits.wav" --channels "$ch" --rate "$rate" --bits "$bits" --seconds "$seconds" --kind "$kind"
+          done < signals.txt
+          ./tool-bin/wma-encoder-matrix.exe --codec pro --plan lowrate --signals signals --out low | tail -5
+          mkdir -p low/pcm
+          find low/wma -name '*.wma' -size +0 | sort | xargs -n 40 ./probe-bin/wma-decode-probe.exe wma-pcm low/pcm > low/log.txt 2>&1 || true
+          tar -czf out/low/low.tgz low
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-wma-pro-layer
+          path: out
           retention-days: 7
           if-no-files-found: error

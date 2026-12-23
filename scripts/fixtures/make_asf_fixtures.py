@@ -22,6 +22,7 @@ import asf_model as m
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "windows"))
 import make_wma_pro_no_length_prefix as no_prefix  # noqa: E402
 import make_wma_damaged_variants as damaged  # noqa: E402
+import make_wma_pro_layer_fixtures as layer  # noqa: E402
 import make_wma_exponent_fixtures as exponents  # noqa: E402
 import make_wma_noise_fixtures as noise  # noqa: E402
 import make_wma_noise_probe_fixtures as probe  # noqa: E402
@@ -1060,6 +1061,24 @@ fixture("protected-ac3", "AC-3 (format tag 0x2000) in a file with a Content Encr
         scheme("Microsoft Digital Rights Manager version 1"))
 
 
+_LAYER: dict = {}
+
+
+def layer_fixture(name, findings):
+    def data():
+        if not _LAYER:
+            _LAYER.update(layer.build(OUT))
+        return _LAYER[name]
+
+    fixture(name, layer.FIXTURES[name][1], data, findings, {"ffprobe": False, "reason": "the frames are crafted."})
+
+
+layer_fixture(layer.PREFIX + "copy-noise", [])
+layer_fixture(layer.PREFIX + "exponents", [])
+layer_fixture(layer.PREFIX + "transform", [])
+layer_fixture(layer.PREFIX + "not-rebuilt", [])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -1084,6 +1103,11 @@ def main():
             derived = {"derived": {"from": exponents.source(name), "tool": exponents.TOOL, "note": exponents.NOTE}}
         elif name == LONG_OBJECTS:
             derived = {"derived": {"from": DERIVED_FROM, "note": "Not an encoder's output: the source file with every two consecutive media objects joined into one."}}
+        elif name in layer.FIXTURES:
+            source = json.loads((OUT / (layer.TEMPLATE[:-4] + ".provenance.json")).read_text(encoding="utf-8"))
+            record = layer.provenance(name, data, source)
+            derived = {"derived": {"from": layer.TEMPLATE, "tool": layer.TOOL, "note": layer.NOTE}}
+            (OUT / f"{name}.provenance.json").write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         elif name.startswith("derived-"):
             derived = {"derived": {"from": DERIVED_FROM, "note": "Not an encoder's output: the source file with one attribute added to its header."}}
         manifest = {"description": description, "format": "ASF", **model, **derived, "findings": unparsed(name, model["streams"]) + findings, "crosscheck": crosscheck}
