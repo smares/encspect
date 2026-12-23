@@ -1,0 +1,24 @@
+{
+  "description": "ID3v2.4 RVA2 frames: identification strings \"track\", \"album\" and \"normalize\", master volume and other channels, peaks of 0, 8, 16 and 24 bits, and one frame that ends inside a peak.",
+  "length": 1791,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.4.0",
+      "confidence": "Medium",
+      "offset": 0,
+      "length": 123
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 123,
+      "length": 1668
+    }
+  ],
+  "findings": [
+    {
+      "code": "id3v2.rva2-invalid",
+      "contains": "ends after the frame"
+    }
+  ]
+}

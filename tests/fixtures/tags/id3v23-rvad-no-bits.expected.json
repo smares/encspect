@@ -1,0 +1,24 @@
+{
+  "description": "An ID3v2.3 RVAD frame whose bits used for volume description is 0, which it may not be.",
+  "length": 1710,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.3.0",
+      "confidence": "Medium",
+      "offset": 0,
+      "length": 42
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 42,
+      "length": 1668
+    }
+  ],
+  "findings": [
+    {
+      "code": "id3v2.rvad-invalid",
+      "contains": "0 bits"
+    }
+  ]
+}

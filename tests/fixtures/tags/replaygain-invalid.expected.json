@@ -1,0 +1,35 @@
+{
+  "description": "ReplayGain values that are no number: a gain and a negative peak in ID3v2.3 TXXX frames and a gain in an APEv2 tag, next to values that read.",
+  "length": 1943,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.3.0",
+      "confidence": "High",
+      "offset": 0,
+      "length": 140
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 140,
+      "length": 1668
+    },
+    {
+      "name": "APE",
+      "version": "2.0",
+      "confidence": "High",
+      "offset": 1808,
+      "length": 135
+    }
+  ],
+  "findings": [
+    {
+      "code": "id3v2.replaygain-invalid",
+      "contains": "2 ReplayGain fields"
+    },
+    {
+      "code": "ape.replaygain-invalid",
+      "contains": "REPLAYGAIN_ALBUM_PEAK holds"
+    }
+  ]
+}

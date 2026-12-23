@@ -1,0 +1,22 @@
+{
+  "description": "An ID3v2.2 RVA frame of 16 bits for the right and left channels.",
+  "length": 1710,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.2.0",
+      "confidence": "High",
+      "fields": {
+        "RVA/Relative Volume Change, Left": "128"
+      },
+      "offset": 0,
+      "length": 42
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 42,
+      "length": 1668
+    }
+  ],
+  "findings": []
+}

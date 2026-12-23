@@ -1,0 +1,26 @@
+{
+  "description": "ReplayGain in an ID3v2.4 TXXX frame and, with other values, in an APEv2 tag: signs, a reference loudness of the ID3v2 tag in LUFS and a peak of 0, which has no level. Both tags' figures are listed.",
+  "length": 2070,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.4.0",
+      "confidence": "High",
+      "offset": 0,
+      "length": 196
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 196,
+      "length": 1668
+    },
+    {
+      "name": "APE",
+      "version": "2.0",
+      "confidence": "High",
+      "offset": 1864,
+      "length": 206
+    }
+  ],
+  "findings": []
+}

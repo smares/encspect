@@ -1,0 +1,260 @@
+{
+ "length": 510,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 510
+  }
+ ],
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 252642596,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 166,
+   "serial": 252642596,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 213,
+   "length": 297,
+   "serial": 252642596,
+   "sequence": 2,
+   "granule": 1200,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x0F0F0524",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 3,
+   "packets": 12,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "-2.32 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "Encspect fixture",
+     "comments": [
+      "R128_TRACK_GAIN=-1234",
+      "R128_ALBUM_GAIN=+00256",
+      "R128_ALBUM_GAIN=1",
+      "REPLAYGAIN_TRACK_GAIN=-2.00 dB"
+     ]
+    },
+    "packets": [
+     [
+      250,
+      26
+     ],
+     [
+      276,
+      26
+     ],
+     [
+      302,
+      26
+     ],
+     [
+      328,
+      26
+     ],
+     [
+      354,
+      26
+     ],
+     [
+      380,
+      26
+     ],
+     [
+      406,
+      26
+     ],
+     [
+      432,
+      26
+     ],
+     [
+      458,
+      26
+     ],
+     [
+      484,
+      26
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       28,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "10",
+     "Frames": "10",
+     "Coded Samples": "1200 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "0 samples",
+     "Samples": "888 samples",
+     "Duration": "0.018 s",
+     "Average Bitrate": "83.2 kbps",
+     "Minimum Bitrate": "83.2 kbps",
+     "Maximum Bitrate": "83.2 kbps",
+     "Bitrate Mode": "constant",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/64 to 95 kbps": "10 packets (100.0%)",
+     "Packet Sizes": "all 26 bytes, as CBR encoding writes them",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "10 frames (100.0%)",
+     "Bandwidths": "1 bandwidth",
+     "Bandwidths/Fullband (20 kHz)": "10 frames (100.0%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "20000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/2.5 ms": "10 frames (100.0%)",
+     "Channel Coding": "10 stereo packets",
+     "Channel Coding/Stereo": "10 packets (100.0%)",
+     "Channel Coding/Mono": "0 packets (0.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "10 packets (100.0%)"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 888,
+   "lost_samples": 0,
+   "duration": 0.0185,
+   "average_bitrate": 83.2,
+   "is_vbr": false,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1
+  }
+ ],
+ "findings": [
+  {
+   "code": "opus.r128-gain-duplicate",
+   "contains": "at most once"
+  },
+  {
+   "code": "opus.replaygain-tags",
+   "contains": "1 REPLAYGAIN comment"
+  }
+ ],
+ "crosscheck": {
+  "valid": true
+ }
+}
