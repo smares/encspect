@@ -271,7 +271,7 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
 
 - **A value with a finding gives no entry,** since the player that follows the specification ignores it. The two exceptions are `opus.replaygain-tags`, whose values are valid, and the dialnorm mismatch, where both entries stay.
-- **Repeated frames:** a second RVA2 with the same identification string and a second RVAD are `id3v2.frame-duplicate`, whose check learns the two rules.
+- **Repeated frames:** a second RVA2 with the same identification string and a second RVAD are `id3v2.frame-duplicate` already.
 - **LAME tag:** a reserved name or originator code is shown as "Reserved" today and gives no entry; a name that contradicts the field ("Audiophile" in the radio field) is left without a finding, because the tag's page states no rule for it.
 - **Existing findings stay:** `ac-3.dialnorm-reserved` (its entry is -31 dBFS, as the clause has a decoder read it), `musepack.replaygain-version` and `musepack.replaygain-missing`.
 - **Contradiction between carriers is never a finding.**
