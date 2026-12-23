@@ -21,7 +21,7 @@ internal enum ProFault
     None,
     TileHeader,
     FillBits,
-    ReservedBit,
+    LosslessForm,
     ChannelTransform,
     VectorCount,
     ScaleFactorRun,
@@ -114,6 +114,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private readonly int[] _ends = new int[parameters.Channels];
     private readonly ProLayerReader _layerReader = new(parameters);
     private readonly ProLayer _layer = new();
+
+    // Whether the subframe being read sets the lossless bit, a form that is not read included.
+    private bool _isLosslessBlock;
 
     // The subframe being read: where its fill bits start and how many they are, where its size index lies in the record, and whether the pair's transform is on.
     private int _fillAt;
@@ -447,9 +450,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             _sizeAt = writer?.Add(size) ?? 0;
             writer?.Add(start);
             stored++;
-            long lossless = tally.LosslessSubframes;
+            _isLosslessBlock = false;
             ProFault fault = ReadSubframe(members, length, size);
-            tally.FrameLossless?.Add(tally.LosslessSubframes > lossless ? (byte)0 : (byte)1);
+            tally.FrameLossless?.Add(_isLosslessBlock ? (byte)0 : (byte)1);
             if (fault == ProFault.None)
             {
                 ReadLayer(members, length, size);
@@ -517,12 +520,13 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         _trace.Put(fill);
 
         bool isLossless = bits.ReadBit() != 0;
+        _isLosslessBlock = isLossless;
         _trace.Put(Tag.LosslessBit);
         _trace.Put(isLossless ? 1 : 0);
         if (isLossless)
         {
             // Only the form that was seen is read: without an extended header, two channels and 16 bits.
-            return fill == 0 && p.Channels == 2 && p.SampleSize == 16 ? ReadLossless(members, length, size) : ProFault.ReservedBit;
+            return fill == 0 && p.Channels == 2 && p.SampleSize == 16 ? ReadLossless(members, length, size) : ProFault.LosslessForm;
         }
 
         int bands = p.BandEdges[size].Length - 1;
@@ -603,7 +607,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         int at = bits.Position;
         if ((int)bits.Read(HeadBits) != Head)
         {
-            return ProFault.ReservedBit;
+            return ProFault.LosslessForm;
         }
 
         ProRecordWriter? writer = Writer;

@@ -109,9 +109,9 @@ internal static class ProReport
 
         Add("Packets", NodeValue.Integer(reader.Packets), ProExplain.StatPackets, Topics.WmaPackets);
         Add("Frames", NodeValue.Integer(frames), ProExplain.StatFrames);
-        if (reader.InvalidFrames > 0)
+        if (reader.InvalidFrames > reader.NotReadFrames)
         {
-            Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames), ProExplain.StatInvalidFrames);
+            Add("Invalid Frames", NodeValue.Integer(reader.InvalidFrames - reader.NotReadFrames), ProExplain.StatInvalidFrames);
         }
 
         Add("Frame Length", NodeValue.Integer(p.FrameLength, "samples"), ProExplain.StatFrameLength);

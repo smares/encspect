@@ -150,7 +150,7 @@ internal static class ProExplain
     {
         ProFault.TileHeader => "its tile header lays out subframes the stream cannot have",
         ProFault.FillBits => "an extended header skips more bits than the frame has",
-        ProFault.ReservedBit => "a subframe sets the bit of a lossless block in a form Encspect does not read",
+        ProFault.LosslessForm => "a lossless subframe is in a form Encspect does not decode",
         ProFault.LosslessSample => "a lossless subframe's samples leave the range a decoder holds",
         ProFault.ChannelTransform => "a channel transform that FFmpeg's decoder does not support",
         ProFault.VectorCount => "a subframe states more vector-coded coefficients than it has coefficients",

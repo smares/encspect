@@ -159,6 +159,9 @@ internal sealed class WmaPacketReader
 
     public long InvalidFrames { get; private set; }
 
+    // Those of the invalid frames that were not read rather than broken.
+    public long NotReadFrames { get; private set; }
+
     public long ValidFrames { get; private set; }
 
     public long SpanningFrames { get; private set; }
@@ -211,6 +214,7 @@ internal sealed class WmaPacketReader
 
     // Whether the saved run is a frame that goes on past a whole packet.
     private bool _isHeld;
+    private bool _isCarried;
 
     // The frame that the last packet starts and no packet finishes, in a stream that has one.
     public long UnfinishedFrames => !_isLossless && UnfinishedBits > 0 && ValidFrames > 0 ? 1 : 0;
@@ -618,10 +622,16 @@ internal sealed class WmaPacketReader
         IStreamParameters p = _p;
         int position = payloadStart;
         bool isCrossingInvalid = false;
-        if (isDropped)
+        // A count of the packet's whole payload or more (Professional): no frame starts in the packet.
+        bool isWholeCount = !_isLossless && stated >= end - payloadStart;
+        bool isCarried = _isCarried;
+        _isCarried = false;
+        if (isDropped || (isCarried && _savedBits == 0))
         {
+            // Where the frame that was lost goes on into the packet after this one, that packet's count finishes it too.
             DropSaved();
             position += count;
+            _isCarried = isWholeCount;
         }
         else if (count == 0 && !_isHeld)
         {
@@ -630,7 +640,6 @@ internal sealed class WmaPacketReader
         else
         {
             int total = _savedBits + count;
-            var parts = new List<FramePart>(_saved) { new(packet, payloadStart, count) };
             if (((total + 7) / 8) > _bufferBytes)
             {
                 DropSaved();
@@ -639,15 +648,12 @@ internal sealed class WmaPacketReader
             }
             else
             {
-                byte[] buffer = new byte[((total + 7) / 8) + 8];
-                BitCopy.Copy(_savedBuffer, 0, buffer, 0, _savedBits);
-                BitCopy.Copy(_packetBuffer, payloadStart, buffer, _savedBits, count);
-                var joined = new Bits(buffer, total);
-                int declared = total > p.CountWidth ? (int)joined.Peek(p.CountWidth) : 0;
+                int declared = total > p.CountWidth ? PeekRun(payloadStart, count, p.CountWidth) : 0;
                 // A count of the packet's whole payload that does not end the frame: it goes on into the packet after (docs/design/wma-pro-format.md, "Frames longer than their length
                 // prefix"). Where the prefix states the packet's size, that does not bound the frame.
                 bool isLongest = !_isLossless && declared == p.BlockAlignment * 8;
-                if (!_isLossless && stated >= end - payloadStart && (isLongest || declared > total))
+                // The run is only appended to here, never copied: a frame can go on over many packets.
+                if (isWholeCount && (isLongest || declared > total))
                 {
                     if (!Append(packet, payloadStart, count))
                     {
@@ -659,6 +665,12 @@ internal sealed class WmaPacketReader
                     UnfinishedBits = 0;
                     return;
                 }
+
+                var parts = new List<FramePart>(_saved) { new(packet, payloadStart, count) };
+                byte[] buffer = new byte[((total + 7) / 8) + 8];
+                BitCopy.Copy(_savedBuffer, 0, buffer, 0, _savedBits);
+                BitCopy.Copy(_packetBuffer, payloadStart, buffer, _savedBits, count);
+                var joined = new Bits(buffer, total);
 
                 // A frame that states the packet's size and is longer ends where the count says.
                 int extent = declared > 0 && declared < total && !isLongest ? declared : total;
@@ -784,6 +796,13 @@ internal sealed class WmaPacketReader
         IStreamParameters p = _p;
         if (_savedBits == 0 || !_isHeld)
         {
+            return;
+        }
+
+        if (_isLoss)
+        {
+            // A short last packet leaves the run before it unfinished (as FlushWithoutPrefix does).
+            DropSaved();
             return;
         }
 
@@ -1170,6 +1189,20 @@ internal sealed class WmaPacketReader
     // A save of bits to the buffer; false where the buffer is too small for them: the run is dropped, which counts as a loss only where the
     // bits are a packet's own tail (Save), not the next packet's bits that finish the frame (the loss set here is cleared in the same header
     // handling).
+    // The first bits of the saved run joined with the packet's: the length prefix of the frame that goes on.
+    private int PeekRun(int payloadStart, int count, int width)
+    {
+        if (_savedBits >= width)
+        {
+            return (int)new Bits(_savedBuffer, _savedBits).Peek(width);
+        }
+
+        byte[] head = new byte[16];
+        BitCopy.Copy(_savedBuffer, 0, head, 0, _savedBits);
+        BitCopy.Copy(_packetBuffer, payloadStart, head, _savedBits, Math.Min(count, width - _savedBits));
+        return (int)new Bits(head, width).Peek(width);
+    }
+
     private bool Append(int packet, int startBit, int bits)
     {
         int total = _savedBits + bits;
@@ -1183,7 +1216,8 @@ internal sealed class WmaPacketReader
         int bytes = ((total + 7) / 8) + 16;
         if (_savedBuffer.Length < bytes)
         {
-            Array.Resize(ref _savedBuffer, bytes);
+            // Doubled, so that a long run is copied a number of times that does not grow with its packets.
+            Array.Resize(ref _savedBuffer, Math.Max(bytes, 2 * _savedBuffer.Length));
         }
 
         BitCopy.Copy(_packetBuffer, startBit, _savedBuffer, _savedBits, bits);
@@ -1470,7 +1504,19 @@ internal sealed class WmaPacketReader
             offset = BitNodes.OffsetOf(Data.Table, parts.ToArray(), 0);
         }
 
-        if (!result.IsValid)
+        // A frame with a lossless subframe in a form that is not known may be sound: it is lost like an invalid one, but not called that.
+        bool isNotRead = !_isLossless && !result.IsValid && result.Fault == (int)ProFault.LosslessForm;
+        if (isNotRead)
+        {
+            InvalidFrames++;
+            NotReadFrames++;
+            int fault = result.Fault;
+            _findings.Add(Severity.Warning, "decode.lossless-subframe-not-decoded", () => isRecorded ? FrameNode(index) : FramesListNode(), count =>
+                count == 1
+                    ? $"A frame has a lossless subframe in a form that is not decoded (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; {DroppedFor(fault)}. It is at 0x{WmaText.Hex(offset)}."
+                    : $"{count} frames have a lossless subframe in a form that is not decoded (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; {DroppedFor(fault)}. The first is at 0x{WmaText.Hex(offset)}.");
+        }
+        else if (!result.IsValid)
         {
             InvalidFrames++;
             int fault = result.Fault;

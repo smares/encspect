@@ -55,19 +55,23 @@ public class WmaProLongFrameTests
     {
         (Report report, _) = Decode(Read(name));
         int size = (int)WmaStandardStreams.FindAll(report.Root, "Block Alignment").First().Value!.AsInteger()!.Value * 8;
-        int count = WmaStandardStreams.FindAll(report.Root, "Frame Length").Count(n => n.Value!.AsInteger() == size);
+        List<Node> stated = [.. WmaStandardStreams.FindAll(report.Root, "Frame").Where(f => WmaStandardStreams.FindAll(f, "Frame Length").Any(n => n.Value!.AsInteger() == size))];
 
-        Assert.Equal(longer, count);
+        Assert.Equal(longer, stated.Count);
+        // The frame's ranges are its bits, to whole bytes.
+        Assert.All(stated, f => Assert.True((f.Ranges is { } ranges ? ranges.Sum(r => r.Length) : f.Length) * 8 > size + 8, $"{f.Offset}"));
     }
 
-    // A packet missing from the middle of a long frame takes the frame with it, as with any frame that crosses packets.
-    [Fact]
-    public void ALostPacketInsideALongFrameLosesItAndNoMore()
+    // A packet missing from the middle takes the frames that cross into it and out of it, at most two, and the gap's withheld samples; no other frame is read from its bits.
+    [Theory]
+    [InlineData(Long, 1024)]
+    [InlineData(LongAt44, 1115)]
+    public void ALostPacketInsideALongFrameLosesItAndNoMore(string name, int block)
     {
-        byte[] data = Read(Long);
+        byte[] data = Read(name);
         (Report whole, _) = Decode(data);
         // The codec's packets are as long as the block alignment, ASF's own data packets longer.
-        List<Node> packets = [.. WmaStandardStreams.FindAll(whole.Root, "Packet").Where(n => n.Length == 1024)];
+        List<Node> packets = [.. WmaStandardStreams.FindAll(whole.Root, "Packet").Where(n => n.Length == block)];
         Assert.NotEmpty(packets);
         foreach (Node packet in packets.Skip(1))
         {
@@ -77,9 +81,9 @@ public class WmaProLongFrameTests
             (Report report, long written) = Decode(damaged);
             StreamInfo stream = Assert.Single(report.Streams);
 
-            Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
+            Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "wma.frame-invalid");
             Assert.True(written <= stream.Samples);
-            Assert.True(stream.LostSamples <= 3 * 2048L * 2);
+            Assert.True(stream.LostSamples <= 2 * 2048L * 2, $"packet at {packet.Offset}: {stream.LostSamples}");
         }
     }
 
@@ -118,8 +122,9 @@ public class WmaProLongFrameTests
         data[head.Offset + 1] ^= 0x04;
         (Report report, _) = Decode(data);
 
-        Finding invalid = Assert.Single(report.Findings, f => f.Code == "wma.frame-invalid");
-        Assert.Contains("lossless block in a form Encspect does not read", invalid.Message);
+        Finding notRead = Assert.Single(report.Findings, f => f.Code == "decode.lossless-subframe-not-decoded");
+        Assert.Contains("form that is not decoded", notRead.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wma.frame-invalid");
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
         Assert.True(Assert.Single(report.Streams).LostSamples > 0);
     }
