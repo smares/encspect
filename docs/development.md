@@ -2009,8 +2009,52 @@ Does Microsoft's encoder use WMA features only where the audio goes with video? 
 
 - Professional without an upper band layer: 535 of 540 within half a 16-bit step where both decode. The other five are 5.1 files with one block that differs by up to 22 steps, plain and marked alike.
 - Professional with codec data `42 C0` or `C6 20`: they differ because the released decoder does not have the upper band layer yet.
-- Standard: 284 of 312 within half a step up to the last two frames (the announced last frame is a known open point, [WMA versions 1 and 2 decoding](#wma-versions-1-and-2-decoding)). The other 28 are at 8 to 22 kHz, at the same places in plain formats and their "(A/V)" twins. The cause is open.
-- Voice was not examined here.
+- Standard: 284 of 312 within half a step up to the last two frames (the announced last frame is a known open point, [WMA versions 1 and 2 decoding](#wma-versions-1-and-2-decoding)). The other 28 are at 8 to 22 kHz, at the same places in plain formats and their "(A/V)" twins.
+- Voice was not examined in that run.
+- The causes were found afterwards: [Where our samples differ from Microsoft's](#where-our-samples-differ-from-microsofts).
+
+### Where our samples differ from Microsoft's
+
+The causes of the differences listed in [WMA audio beside video](#wma-audio-beside-video), found by analysis of the encodes and Microsoft's PCM of run 51221369025 (no further Windows run). Five rules, in the order of what a user hears or reads. None is in the analyzer yet: rules 1 and 4 were checked in a Python model of the standard decoder on all 312 files, rules 2 and 3 with changed copies of the encodes, rule 5 on the lines of the differing blocks.
+
+**1. Standard: the superframe that ends the last frame has a bit offset.**
+
+- A superframe with a frame count of 0 and a frame in progress also has the bit offset field after its 8 header bits. The field states how many bits finish the frame.
+- We read the field as the first bits of the frame's data. The last frame is then garbage: up to 156,660 16-bit steps, a burst of 4.8 times full scale (`0161-cbr1-051-av-tones`).
+- ffmpeg's end of that file is off too (up to 12,965 steps), but its output also differs elsewhere in the file, so this does not show that it has the same cause.
+- In all 52 files with such a superframe the frame ends exactly at the stated bit; without the field, in none. 47 of the 312 files change by more than half a step.
+- It also closes the known open point of the announced last frame: `external-windows-wma92-vbr-stereo-44k-q25` (field 742) and `-q90` (2,090) end exactly there too. The rule for the number of samples then holds in 312 of 312 files, among them eight where we wrote 512 to 2,048 samples too few.
+- Not determined: a count of 0 before the end of the stream, and a count of 1 with no frame in progress. No file has either.
+
+**2. Voice: the last superframe of a packet may be longer than 256 bytes with its padding.**
+
+- Where the encoder has bits to spare, it fills the packet with zeros after its last superframe. The parser follows FFmpeg's buffer of 256 bytes for the end of a packet: a longer end is not copied, and old bytes are read in its place.
+- In four files with loud noise (10 to 20 kbit/s) one superframe per packet is lost this way: 7 of 69, 10 of 100 (twice) and 7 of 138. The old bytes read as "music" (`wma.voice-music`). There is no music: the packet's own bits hold an ordinary speech superframe.
+- ffmpeg drops only those superframes (29,760 of 33,075 samples). We also withhold 0.65 seconds after each, so 4,320 samples are left (9,120 in the file at 22,050 Hz).
+- The check: with the padding moved into the additional data of earlier superframes, so that the last one fits, ours and ffmpeg's outputs have Microsoft's length, and the superframes that were lost agree with Microsoft's samples like all others (15 to 25 dB).
+- A smaller case is a file's last superframe: a speech encode at 11,025 Hz has 45 samples too many (its own bits state 435 samples), and `external-windows-wmavoice-cbr-mono-8k-8-speech.wma` gets a last superframe from old bytes.
+- The rule: keep the end of a packet whole, whatever its length. The fixture `voice-cache-overflow.asf` was built for the buffer and needs new expectations. The music superframes of `wmav_8.wma` were not examined.
+
+**3. Voice: Microsoft's decoder ignores the tilt correction flag.**
+
+- [Round 3](design/wma-voice-decoding-microsoft.md#round-3-impulse-probes) had shown that the flag changes nothing in Microsoft's output. The decoder still applies it, as FFmpeg does.
+- The 8 kbit/s files are the ones that set it. With the flag cleared in the file, the ratio to Microsoft's samples rises from 6.1 to 20.1 dB (noise), 18.3 to 20.8 (speech), 20.1 to 22.1 (clicks) and 20.7 to 23.8 (tones). On noise our spectrum was 3 dB too strong at the bottom and 7 dB too weak at the top.
+- The other 24 files are at 12.6 to 23.3 dB, the known difference but for one file of clicks (12.6). No denoise strength is best for all of them.
+
+**4. Standard: the first high band of a block of 256 at 22,050 Hz.**
+
+- With noise substitution from 0.7 of half the sampling rate, the first high band of this block is one line wide: line 179, the last line of its exponent band.
+- Microsoft's decoder uses the exponent of the next line (180, the next band) for it, whether the line is noise or coded, and whether the exponents are sent or kept.
+- This removes the difference in all 18 files at 22,050 Hz (up to 365 steps). It is also the remaining 0.004 and 0.008 RMS in [wma-standard-decoding.md](design/wma-standard-decoding.md).
+- Of the standard sampling rates, only this block size has a band edge directly after the start of the high bands. A one-line band that is flagged was not seen.
+
+**5. Professional 5.1: a matrix entry next to a tie.**
+
+- Matrices sent as angles are rounded to steps of 1/256. In the one block that differs in each of the five files, one entry is 184.4999925 / 256. Single precision makes it exactly 184.5, which we round up to 185. Microsoft's decoder has 184.
+- The entry is in the row of the channel that differs. In `0162-cbr1-020-clicks` (up to 22.2 steps) and `-072-clicks` (12.8) the difference fits that entry changed by -1.01 and -1.06 steps of 1/256. In `-104-av-speech` (1.2) it is a single line, which cannot tell the entries apart.
+- The rule: compute the matrix in double precision before it is rounded. No other matrix in the five files changes.
+
+**What remains in standard files:** ten files of tones at 8 and 16 kHz with exponents sent as line spectral pairs, at most 1.52 steps (relative 1e-4). A whole block is off by a constant factor: the largest value of the curve depends on the rounding of the cosines at a sharp peak. Microsoft's table was not found (not rounded exact cosines, angle sums, Chebyshev, fixed point or another order of single-precision products). It is inaudible, so no rule is proposed. With rules 1 and 4, every other file is within 0.06 steps over its whole length.
 
 ### Damaged input
 
