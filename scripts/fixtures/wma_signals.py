@@ -16,6 +16,9 @@ the Windows Media Format SDK on a Windows runner encode the same audio.
   vowel with other resonances (the pulses 130 Hz gliding to 100 Hz) and a pause. The same for every
   channel.
 
+- "extremes": samples at both ends of the integer range, -2^(B-1) and 2^(B-1)-1, and next to them: each half second in turn holds a faint noise
+  with a single extreme every 97 samples (the two in turn), a clipped 110 Hz tone, and a loud noise. The channels start at different extremes.
+
 - Targeted kinds, "<type>-<level>-<relation>" (for the Lossless encoder probe of docs/development.md, "WMA Lossless LPC and arithmetic coding probe"): signals a short-term predictor
   could win on. Types: intnoise (integrated noise, 6 dB per octave tilt), int2noise (twice integrated, 12 dB), arnoise (noise through two resonators with poles at radius 0.998 near
   0.5 and 2 percent of the sampling rate's half), lftone (20 Hz tone), lfstack (five tones from 20 to 109 Hz), dc (a large offset with faint noise), ramp (a triangle of 0.7 Hz with faint
@@ -212,12 +215,33 @@ def targeted(rate, channels, bits, seconds, kind):
     return [columns[ch][i] for i in range(n) for ch in range(channels)]
 
 
+def extremes(rate, channels, bits, seconds):
+    """Interleaved integer samples that reach both ends of the range of the bit depth."""
+    low, high = -(1 << (bits - 1)), (1 << (bits - 1)) - 1
+    part, out, state = rate // 2, [], 4242
+    for i in range(int(rate * seconds)):
+        for ch in range(channels):
+            state = (state * 1103515245 + 12345) & 0x7FFFFFFF
+            noise = (state >> 8) / (1 << 22) - 1.0
+            if i // part % 3 == 0:
+                at = i // 97 + ch
+                value = (low if at % 2 else high) if i % 97 == 0 else (low + 1 if at % 2 else high - 1) if i % 97 == 1 else int(noise * high / 64)
+            elif i // part % 3 == 1:
+                value = int(1.5 * high * math.sin(2 * math.pi * 110 * i / rate + ch))
+            else:
+                value = int(noise * 1.05 * high)
+            out.append(max(low, min(high, value)))
+    return out
+
+
 def write(path, rate, channels, bits, seconds, kind):
     if bits not in (16, 24):
         raise SystemExit("Bits are 16 or 24.")
     pack = (lambda v: struct.pack("<h", v)) if bits == 16 else (lambda v: struct.pack("<i", v)[:3])
     if kind.split("-")[0] in TARGETED_TYPES:
         data = b"".join(pack(v) for v in targeted(rate, channels, bits, seconds, kind))
+    elif kind == "extremes":
+        data = b"".join(pack(v) for v in extremes(rate, channels, bits, seconds))
     elif kind == "speech":
         full = (1 << (bits - 1)) - 1
         data = b"".join(pack(int(value * full * 0.98)) * channels for value in speech(rate, seconds))
@@ -237,9 +261,9 @@ def main():
     parser.add_argument("--rate", type=int, default=44100)
     parser.add_argument("--bits", type=int, default=16)
     parser.add_argument("--seconds", type=float, default=3)
-    parser.add_argument("--kind", default="tones", help="tones, quiet, clicks, speech, noise, silence or <type>-<level>-<relation> (see above)")
+    parser.add_argument("--kind", default="tones", help="tones, quiet, clicks, speech, noise, silence, extremes or <type>-<level>-<relation> (see above)")
     args = parser.parse_args()
-    if args.kind not in ("tones", "quiet", "clicks", "speech", "noise", "silence") and args.kind.split("-")[0] not in TARGETED_TYPES:
+    if args.kind not in ("tones", "quiet", "clicks", "speech", "noise", "silence", "extremes") and args.kind.split("-")[0] not in TARGETED_TYPES:
         parser.error(f"unknown kind {args.kind}")
     write(pathlib.Path(args.output), args.rate, args.channels, args.bits, args.seconds, args.kind)
     return 0

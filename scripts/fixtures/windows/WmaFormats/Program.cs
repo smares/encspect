@@ -44,7 +44,7 @@ public static class Program
     private static readonly string[] Kinds = ["tones", "noise", "speech", "clicks"];
     private static readonly string[] LosslessKinds =
     [
-        "tones", "speech",
+        "tones", "speech", "extremes",
         .. from type in new[] { "intnoise", "int2noise", "arnoise", "lftone", "lfstack", "dc", "ramp", "switch" }
            from variant in new[] { "mid-indep", "full-same", "full-anti", "quiet-corr" }
            select $"{type}-{variant}",

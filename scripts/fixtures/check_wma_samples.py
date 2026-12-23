@@ -2,8 +2,8 @@
 """Checks tests/conformance/wma-samples.json against real Windows Media Audio Professional and Lossless files from the FFmpeg sample archive
 and FATE suite, which this repository does not commit: 24 Professional files (stereo, 5.1 and 8 channels at 16 to 96 kHz from Windows Media
 Format SDK 9, 10 and 11 and Windows Media Audio 10 Professional, among them three whose frames have no length prefix, three cut inside a media
-object, one whose audio is in the extended header of its subframes and files of frames of 512, 1,024 and 4,096 samples) and 6 Lossless files
-(WMFSDK 9 and 12, one of 24 bits with 8 zero low bits, one of raw samples, two cut inside a media object). The script downloads them into a cache
+object, one whose audio is in the extended header of its subframes and files of frames of 512, 1,024 and 4,096 samples) and 12 Lossless files
+(WMFSDK 9, 10, 11 and 12, one of 24 bits with 8 zero low bits, one of raw samples, two cut inside a media object, two beside a video stream). The script downloads them into a cache
 directory and checks each file's SHA-256 against the manifest before using it.
 
 They exercise what the committed fixtures, all of one encoder build and signal, do not: the packets of 8,192 and 16,384 bytes, the frames

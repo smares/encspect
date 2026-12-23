@@ -1,5 +1,5 @@
 {
- "description": "Real Windows Media Audio Professional and Lossless files from the FFmpeg sample archive (samples.ffmpeg.org: A-codecs/WMA9, A-codecs/lossless) and the FATE suite (fate-suite.ffmpeg.org: wmapro, lossless-audio): 24 Professional files and 6 Lossless files. None may be redistributed here, so they are downloaded and checked against their SHA-256 rather than committed. Per file: what ffprobe, ffmpeg (the samples and frames it outputs, and the messages it prints) and MediaInfo must report, and what the analyzer must report (its samples, which equal ffmpeg's unless the sample says \"samples_differ\" and why (Microsoft's rule gives Windows' count where ffmpeg's differs), its frames and packets, and the codes of its warnings and errors \"findings\" and of its infos \"info_findings\", each as a set). \"archived\": false marks a file whose Wayback Machine capture was not looked for, so no Wayback address is listed.",
+ "description": "Real Windows Media Audio Professional and Lossless files from the FFmpeg sample archive (samples.ffmpeg.org: A-codecs/WMA9, A-codecs/lossless, and the files of the bug tickets 2308, 2993, 4134 and 4714) and the FATE suite (fate-suite.ffmpeg.org: wmapro, lossless-audio): 24 Professional files and 12 Lossless files. None may be redistributed here, so they are downloaded and checked against their SHA-256 rather than committed. Per file: what ffprobe, ffmpeg (the samples and frames it outputs, and the messages it prints) and MediaInfo must report, and what the analyzer must report (its samples, which equal ffmpeg's unless the sample says \"samples_differ\" and why (Microsoft's rule gives Windows' count where ffmpeg's differs), its frames and packets, and the codes of its warnings and errors \"findings\" and of its infos \"info_findings\", each as a set). \"archived\": false marks a file whose Wayback Machine capture was not looked for, so no Wayback address is listed.",
  "sources": {
   "ffmpeg": {
    "page": "https://samples.ffmpeg.org/A-codecs/WMA9/",
@@ -783,6 +783,163 @@
    "samples": 10143,
    "frames": 5,
    "packets": 5,
+   "findings": [],
+   "info_findings": []
+  },
+  {
+   "file": "testfile3.wmv",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket2308/testfile3.wmv",
+   "sha256": "b107e8a2eaa3ebb02d9e0fec840c79be08b479dd0c2f7a9c890abecbe90eefd6",
+   "size": 38500384,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 44100,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 1152000
+   },
+   "ffmpeg_samples": 2559638,
+   "ffmpeg_frames": 1250,
+   "ffmpeg_errors": [],
+   "samples": 2559638,
+   "lost_samples": 0,
+   "frames": 1250,
+   "packets": 426,
+   "findings": [],
+   "info_findings": [
+    "asf.stream-not-analyzed",
+    "asf.unknown-object",
+    "wma.frame-stuffing"
+   ]
+  },
+  {
+   "file": "vc1.wmv",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket2993/vc1.wmv",
+   "sha256": "902d23e320f352a224664a6b6a0f48b53dcac22dd166c5496b94440f2b61dcf5",
+   "size": 23884094,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 44100,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 677032
+   },
+   "ffmpeg_samples": 7576000,
+   "ffmpeg_frames": 3700,
+   "ffmpeg_errors": [],
+   "samples": 7576000,
+   "lost_samples": 0,
+   "frames": 3700,
+   "packets": 1087,
+   "findings": [],
+   "info_findings": [
+    "asf.stream-not-analyzed",
+    "wma.frame-filler"
+   ]
+  },
+  {
+   "file": "org.wma",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org.wma",
+   "sha256": "2d4cbb4474b54d6d961f7cba8cc1a7e9c25f7e7ea00ec83a3814816a27315127",
+   "size": 47208807,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 44100,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 1152000
+   },
+   "ffmpeg_samples": 12432384,
+   "ffmpeg_frames": 6071,
+   "ffmpeg_errors": [],
+   "samples": 12432384,
+   "lost_samples": 0,
+   "frames": 6071,
+   "packets": 3521,
+   "findings": [],
+   "info_findings": []
+  },
+  {
+   "file": "org_0_99.wma",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org_0_99.wma",
+   "sha256": "f5fd3076919ee0e37e37b36ed04b7fe524791d91c217a393e20b5750dd5f8831",
+   "size": 37502863,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 44100,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 1152000
+   },
+   "ffmpeg_samples": 12432384,
+   "ffmpeg_frames": 6071,
+   "ffmpeg_errors": [],
+   "samples": 12432384,
+   "lost_samples": 0,
+   "frames": 6071,
+   "packets": 2797,
+   "findings": [],
+   "info_findings": []
+  },
+  {
+   "file": "wma9_24bit.wma",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/wma9_24bit.wma",
+   "sha256": "2a7c89d24a70b53453f98e9d9bd2de36025ce0243d0e4ed23e3ded1722387d45",
+   "size": 6509709,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 48000,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 1152000
+   },
+   "ffmpeg_samples": 1440705,
+   "ffmpeg_frames": 704,
+   "ffmpeg_errors": [],
+   "samples": 1440705,
+   "lost_samples": 0,
+   "frames": 704,
+   "packets": 528,
+   "findings": [],
+   "info_findings": []
+  },
+  {
+   "file": "ticket4714-test.wma",
+   "source": "ffmpeg",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4714/test.wma",
+   "sha256": "2c562653cdad51e83b49d9574eaa17ee9cdab661709c6c10a192f5e1dc313bfc",
+   "size": 3356773,
+   "archived": false,
+   "container": "ASF",
+   "codec": "wma-lossless",
+   "rate": 44100,
+   "channels": 2,
+   "mediainfo": {},
+   "ffprobe": {
+    "bit_rate": 1152000
+   },
+   "ffmpeg_samples": 1323648,
+   "ffmpeg_frames": 647,
+   "ffmpeg_errors": [],
+   "samples": 1323648,
+   "lost_samples": 0,
+   "frames": 647,
+   "packets": 250,
    "findings": [],
    "info_findings": []
   }

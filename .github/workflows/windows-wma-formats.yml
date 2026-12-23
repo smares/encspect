@@ -16,7 +16,25 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
 
 jobs:
+  build:
+    name: compile the tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: ./.github/actions/setup-dotnet
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: |
+          echo 'namespace WmaEncoderMatrix; public static partial class Keys { public static readonly (string Name, System.Guid Guid, uint Pid)[] All = []; }' > scripts/fixtures/windows/WmaEncoderMatrix/Keys.g.cs
+          dotnet build scripts/fixtures/windows/WmaFormats -c Release
+          dotnet build scripts/fixtures/windows/WmaEncoderMatrix -c Release
+
   encode:
+    needs: build
     name: ${{ matrix.part }} on windows-2025
     runs-on: windows-2025
     timeout-minutes: 100
@@ -101,8 +119,15 @@ jobs:
             mkdir -p out/sample
             for folder in sdk/none sdk/cbr sdk/quality sink/none/wma sink/cbr/wma sink/quality/wma; do
               mkdir -p "out/sample/$folder"
-              cp $folder/*speech*.wma "out/sample/$folder/" || true
+              cp $folder/*speech*.wma $folder/*extremes*.wma "out/sample/$folder/" || true
+              ls $folder/*extremes*.wma | xargs -r ./probe-bin/wma-decode-probe.exe wma-pcm "out/extremes/$folder" >> out/pcm.txt 2>&1 || true
             done
+            cp signals/extremes-*.wav out/extremes/
+            # A public file whose lowest samples decode one step off its original (samples.ffmpeg.org, ticket 4134): what does Microsoft's decoder write there?
+            curl -sSfL --retry 3 -o org.wma https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket4134/org.wma
+            sha256sum org.wma | tee out/org.sha256
+            ./probe-bin/wma-decode-probe.exe wma-pcm orgpcm org.wma | tee -a out/pcm.txt
+            python scripts/fixtures/windows/count_wma_extremes.py orgpcm/org.wma.f32 24 | tee out/org.txt
           fi
 
       - uses: actions/upload-artifact@v7

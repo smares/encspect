@@ -198,7 +198,7 @@ public static class Plan
             Seconds = 2;
             foreach (var f in new[] { new Fmt(2, 44100, 16), new Fmt(2, 44100, 24), new Fmt(6, 48000, 24) })
             {
-                foreach (string signal in TargetedSignals.Concat(new[] { "tones", "speech" }))
+                foreach (string signal in TargetedSignals.Concat(new[] { "tones", "speech", "extremes" }))
                 {
                     Add("base", f, signal, "config");
                 }
