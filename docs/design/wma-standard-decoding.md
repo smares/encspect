@@ -128,6 +128,7 @@ Each line of a coded channel takes the next noise value r, in line order from li
 | x ≥ E_k | r × X(E_k − 1) × m |
 
 - So noise is added to every coded line, also where c(x) is 0, at a level well below one quantization step.
+- At 22,050 Hz the first high band of a block of 256 is one line wide (line 179), the last of its exponent band. Microsoft's decoder takes X(180) for it, coded or noise, and so does this decoder ([development.md](../development.md#where-our-samples-differ-from-microsofts), rule 4; version 2).
 - The level of a flagged band j:
   - m_j = √(p_j / p_last) × 10^(ℓ_j / 20) / (M × a) × N, where ℓ_j is the band's noise level ([Noise substitution](wma-standard-format.md#noise-substitution) of the syntax: the first flagged band's u(7) − 19, the others' differences added in band order), a the noise amplitude of the generator below, p_j the mean of X(x)² over the band's lines and p_last that of the channel's last flagged band.
   - The total gain does not enter m_j.
