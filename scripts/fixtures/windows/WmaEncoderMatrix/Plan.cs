@@ -153,21 +153,34 @@ public static class Plan
 
         if (plan == "lowrate")
         {
-            // Every low bitrate of the Professional encoder, whose files keep the upper part of the spectrum in the extended header (docs/design/wma-pro-decoding.md, "Round 7").
+            // The low bitrates of the Professional encoder, whose files keep the upper part of the spectrum in the extended header (docs/design/wma-pro-decoding.md, "Round 7"),
+            // the low VBR qualities and the lowest 5.1 bitrates. The encoder refuses mono and the rates below 32 kHz (run 51207005540).
             if (codec == 'P')
             {
-                foreach (int channels in new[] { 2, 1 })
+                string[] signals =
                 {
-                    foreach (int rate in new[] { 44100, 48000, 32000, 22050, 16000 })
+                    "speech", "noise", "clicks", "tones", "quiet", "arnoise-mid-corr", "arnoise-mid-same", "arnoise-mid-anti", "switch-full-indep",
+                };
+                foreach (string signal in signals)
+                {
+                    foreach (var (rate, kbps) in new[] { (44100, 48), (44100, 64), (44100, 80), (44100, 96), (48000, 48), (48000, 64), (48000, 80), (48000, 96), (32000, 32) })
                     {
-                        foreach (int kbps in new[] { 16, 24, 32, 48, 64, 80, 96 })
-                        {
-                            foreach (string signal in new[] { "speech", "noise", "clicks" })
-                            {
-                                Add($"{kbps}k", new Fmt(channels, rate, 16), signal, "config");
-                                jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
-                            }
-                        }
+                        Add($"{kbps}k", new Fmt(2, rate, 16), signal, "config");
+                        jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
+                    }
+
+                    foreach (uint q in new uint[] { 10, 25, 50 })
+                    {
+                        Add($"vbrq{q}", new Fmt(2, 44100, 24), signal, "config", ("VBRENABLED", true), ("CONSTRAIN_ENUMERATED_VBRQUALITY", true), ("DESIRED_VBRQUALITY", q));
+                    }
+                }
+
+                foreach (string signal in new[] { "noise", "arnoise-mid-corr" })
+                {
+                    foreach (int kbps in new[] { 96, 128, 192 })
+                    {
+                        Add($"{kbps}k", new Fmt(6, 48000, 24), signal, "config");
+                        jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
                     }
                 }
             }

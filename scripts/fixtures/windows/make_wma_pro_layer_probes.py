@@ -282,7 +282,56 @@ def set_r1(mk, out):
         mk.add(out, f"i-{name}", frames, notes)
 
 
-SETS = {"r1": set_r1}
+# codes known after run 1, for the levels run 2 needs
+LEVEL = {0: "010010101100000000", 150: "00001011100000110"}
+# leaves of the two prefix codes that no encoder file showed after run 1: (code, the code of the first level or of a difference)
+LEAVES = [(c, "first") for c in ("0100101011001", "000010111000001110000", "000010111000001111111")]
+LEAVES += [("0001010110100101" + ub(v, 6), "delta") for v in range(26, 32)] + [("0001010110100101" + ub(v, 5), "delta") for v in range(16, 26)]
+
+
+def set_r2(mk, out):
+    """One untested code per file (a wrong one stops the file), the noise table as wide bands, silent channels."""
+    r = random.Random(11)
+
+    def noise(sf, mv=0, **more):
+        return {"sf": sf, "cb": 1, "mv": mv, **more}
+
+    def one(name, frames):
+        """frames: (cut of left, cut of right, layer bits, notes)"""
+        done, notes = [], []
+        for a, b, ext, note in frames:
+            base = [signs(r, a), signs(r, b)]
+            done.append(mk.frame([mk.tile(2048, base, ext)]))
+            notes.append([{"cut": (a, b), "base": base, "ext": ext, **note}])
+        mk.add(out, name, done, notes)
+
+    # A: the leaves. The bands are noise bands of vector 0; the level follows from the output
+    for i, (code, where) in enumerate(LEAVES):
+        if where == "first":
+            chans = [[noise(code)], [noise(DELTA[0])]]
+        else:
+            chans = [[noise(LEVEL[150]), noise(code)], [noise(DELTA[0]), noise(DELTA[0])]]
+        one(f"a-{i:02d}", [(1200, 1200, layer(True, chans), {"code": code, "where": where})] * 2)
+
+    # B: the noise table: a quiet band (a level code alone) of 1,856 lines, then vectors 0 and 63 as wide bands, plain and with both exponents
+    quiet = layer(True, [[], []], nb=0, tail=LEVEL[0] + DELTA[0])
+    wide = [(8, 8, quiet, {"kind": "quiet"})] * 4
+    for mv in (0, 1, 31, 63):
+        wide.append((8, 8, layer(True, [[noise(LEVEL[150], mv)], [noise(DELTA[0], mv)]]), {"kind": "noise", "mv": mv}))
+        wide.append((8, 8, layer(True, [[noise(LEVEL[150], mv, exp=0)], [noise(DELTA[0], mv, exp=2)]], flags=((1, 0, 0), (1, 0, 0))), {"kind": "exp", "mv": mv}))
+    one("b-table", wide)
+
+    # C: a silent channel, with the layer's bits for both channels, for one, and for one without the flag for the rest
+    for name, (a, b) in {"left": (600, 0), "right": (0, 600), "none": (0, 0)}.items():
+        both = layer(True, [[noise(LEVEL[150], 5), noise(DELTA[-4], 9)], [noise(DELTA[0], 13), noise(DELTA[-4], 17)]])
+        single = "01" + "11100000" + "0" + "000" + "0000" + "10" + "000001"
+        bands = LEVEL[150] + "1" + ub(5, 6) + DELTA[-4] + "1" + ub(9, 6)
+        one(f"c-{name}-both", [(a, b, both, {})] * 2)
+        one(f"c-{name}-one", [(a, b, single + bands, {})] * 2)
+        one(f"c-{name}-one1", [(a, b, single + "1" + bands, {})] * 2)
+
+
+SETS = {"r1": set_r1, "r2": set_r2}
 
 
 def main():
