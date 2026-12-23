@@ -338,7 +338,7 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 
 - **Single units differ more:** up to -75 dBFS on four of the streams (`param_12`, `_15`, `_23` and `24khz`), in both decoders. Both are fixed-point; whether a float decoder stays within the bound there is for pull request 2 to show.
 - **They also give low-delay SBR its first reference waveforms:** the 2010 set has none for the `er_eld_sbr_*` streams.
-- **In the repository:** pinned in `tests/conformance/aac-conformance.json` and fetched by byte range as `usac_conformance.py` does, never committed. ISO's license on the new portal is to be read first; the one of the older site is recorded in [lossy-decoders.md](lossy-decoders.md#conformance-material-per-format).
+- **In the repository:** pinned in `tests/conformance/aac-conformance.json` and fetched by byte range as `usac_conformance.py` does, never committed. The page that offers the file allows this use as for the USAC streams (recorded with them in [lossy-decoders.md](lossy-decoders.md#conformance-material-per-format)); the Customer Licence Agreement it links could not be read (403).
 
 ### The comparisons
 
