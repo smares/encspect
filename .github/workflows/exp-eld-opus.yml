@@ -1,49 +1,35 @@
 name: Experiment - ELD v2 and Opus mode switches
 
-# Temporary, on the branch ci/exp-eld-opus only: see scripts/experiments. Never merged.
+# Temporary, on the branch ci/exp-eld-opus only. Never merged. Now: makes the Opus mode switch fixtures of feat/opus-switch-fixtures again and compares the bytes.
 on:
   push:
     branches: [ci/exp-eld-opus]
-    paths: [.github/workflows/exp-eld-opus.yml, "scripts/experiments/**"]
+    paths: [.github/workflows/exp-eld-opus.yml]
 
 permissions:
   contents: read
 
 jobs:
-  eld:
-    name: Apple AAC-ELD v2
-    runs-on: macos-15
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - name: Encode and decode with AudioConverter
-        run: bash scripts/experiments/eld_report.sh eld-out
-      - name: Print the configurations
-        if: always()
-        continue-on-error: true
-        run: cat eld-out/environment.txt eld-out/configs.jsonl; head -c 100000 eld-out/attempts.jsonl
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: eld-apple
-          path: eld-out
-          retention-days: 14
-          if-no-files-found: error
-
-  opus:
-    name: Opus mode switches
+  again:
+    name: Opus switch fixtures again
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: feat/opus-switch-fixtures
       - name: Install libogg and opusenc
         run: sudo apt-get update -q && sudo apt-get install -y -q libogg-dev opus-tools
-      - name: Run the matrix
-        run: bash scripts/experiments/opus_job.sh opus-out
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: opus-switches
-          path: opus-out
-          retention-days: 14
-          if-no-files-found: error
+      - name: Make them again and compare
+        run: |
+          git rev-parse HEAD; opusenc --version; lscpu | grep "Model name"
+          mkdir committed
+          names="external-opusenc-wideband-silk-to-celt external-opusenc-wideband-celt-to-silk external-opusenc-hard-cbr-celt-to-silk external-libopus-mono-mode-switches"
+          for n in $names; do cp tests/fixtures/ogg/$n.opus committed/; done
+          for n in $names; do python3 scripts/fixtures/make_external_vorbis_opus_fixtures.py --only $n; done
+          status=0
+          for n in $names; do
+            sha256sum committed/$n.opus tests/fixtures/ogg/$n.opus
+            if cmp -s committed/$n.opus tests/fixtures/ogg/$n.opus; then echo "IDENTICAL $n"; else echo "DIFFERENT $n"; status=1; fi
+          done
+          exit $status
