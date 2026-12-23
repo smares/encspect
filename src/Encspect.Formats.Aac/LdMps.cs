@@ -1,0 +1,51 @@
+namespace Encspect.Formats.Aac;
+
+// The configuration of low-delay MPEG Surround 2-1-2 in ER AAC ELD (LDSpatialSpecificConfig, ISO/IEC 14496-3 Table 4.201 for where it sits; the fields are ISO/IEC 23003-2 Annex B's and
+// 14496-26 7.26.1.2.1 names them), read as libxaac's ixheaacd_ld_spatial_specific_config does (decoder/ixheaacd_ld_mps_config.c, Apache License 2.0). Only the 2-1-2 tree is read in full.
+// SamplingFrequency is 0 where the index is reserved; FrequencyResolution, the tree and the rest are as coded.
+internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int FrequencyResolution, int TreeConfig, int QuantMode, bool HasArbitraryDownmix, int FixedGainDownmix, int TemporalShaping,
+    int DecorrelationConfig, int EnvelopeQuantizationMode, bool IsCut)
+{
+    public const int Tree212 = 7;
+
+    // The parameter bands of bsFreqRes 1 to 7 (ISO/IEC 23003-2 Table B.9, libxaac's ixheaacd_freq_res_table): not those of USAC.
+    private static readonly int[] Bands = [0, 23, 15, 12, 9, 7, 5, 4];
+
+    public static int ParameterBandsOf(int resolution) => resolution is >= 1 and <= 7 ? Bands[resolution] : 0;
+
+    public int ParameterBands => ParameterBandsOf(FrequencyResolution);
+
+    // The bands of the filter bank the upmix works in, from the output rate (libxaac ixheaacd_mps_header_decode): 32 below 27,713 Hz, 64 below 55,426 Hz, else 128.
+    public int FilterBankBands => SamplingFrequency < 27713 ? 32 : SamplingFrequency < 55426 ? 64 : 128;
+
+    // Whether the frames can be read: the syntax depends on the tree, the bands, the slots (whose numbers have a width only for these) and the temporal shaping.
+    public bool CanReadFrames => !IsCut && TreeConfig == Tree212 && ParameterBands > 0 && TemporalShaping != 3 && TimeSlots is 8 or 15 or 16 or 32 or 64;
+
+    // Why the configuration holds a value the syntax reserves or has no room for, or null. coreChannels is the configuration's channelConfiguration.
+    public string? Invalid(int coreChannels) =>
+        IsCut ? "a length that cuts its fields short"
+        : SamplingFrequency == 0 ? "a reserved sampling frequency index"
+        : FrequencyResolution == 0 ? "bsFreqRes 0, which is reserved"
+        : TreeConfig > Tree212 ? $"bsTreeConfig {TreeConfig}, which is reserved"
+        : TreeConfig != Tree212 ? null
+        : QuantMode == 3 ? "bsQuantMode 3, which is reserved"
+        : TemporalShaping == 3 ? "bsTempShapeConfig 3, which is reserved"
+        : DecorrelationConfig == 3 ? "bsDecorrConfig 3, which is reserved"
+        : coreChannels != 1 ? "the 2-1-2 tree over a core that is not mono"
+        : null;
+
+    // Why the filter bank cannot work with a unit of outputSamples samples per channel, or null. SBR at the core's rate with 64 bands has no stream that shows how it would feed it.
+    public string? FrameLengthProblem(int outputSamples, bool isSbrAtCoreRate)
+    {
+        if (TreeConfig != Tree212 || IsCut || SamplingFrequency == 0)
+        {
+            return null;
+        }
+
+        int bands = FilterBankBands;
+        return bands == 128 ? "more than 64 filter bank bands"
+            : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {bands} bands, {TimeSlots * bands} samples, where an access unit has {outputSamples}"
+            : isSbrAtCoreRate && bands == 64 ? "SBR at the core's rate with 64 filter bank bands"
+            : null;
+    }
+}

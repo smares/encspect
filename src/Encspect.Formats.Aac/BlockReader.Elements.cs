@@ -503,7 +503,7 @@ internal sealed partial class BlockReader
         Field(n, "Extension Type", start, start + 4, $"{type} ({AacTables.ExtensionTypeName(type)})", Explain.FillExtensionType);
         int end = start + (count * 8);
         int used = count;
-        string? topic = type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
+        string? topic = type == 9 && _setup.IsEld ? Topics.Mps212 : type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
         int limit = bits.Narrow(end);
         try
         {
@@ -520,6 +520,9 @@ internal sealed partial class BlockReader
                     break;
                 case 1:
                     FillData(ref bits, n, count, start);
+                    break;
+                case 9 when _setup.IsEld:
+                    LdMpsPayload(ref bits, n, end);
                     break;
                 case 2:
                     used = DataElement(ref bits, n, count, end);

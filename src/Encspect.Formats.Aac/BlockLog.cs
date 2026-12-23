@@ -119,7 +119,7 @@ internal sealed class BlockLog
         }
 
         return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
-            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false), reason is null, config.Channels ?? 1);
+            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null), reason is null, config.Channels ?? 1);
     }
 
     // The delay SBR adds to the decoded output against the core's, in samples per channel at the output rate, and what the figure says (the "SBR Delay" node); null for a stream
@@ -353,6 +353,15 @@ internal sealed class BlockLog
             string lacks = tally.DynamicRangeBlocks == 0 ? (tally.CompressionValueSeen ? "dynamic_range_info" : "neither dynamic_range_info nor a compression_value") : "a compression_value";
             findings.AddNow(Severity.Warning, "aac.ancillary-presentation-mode-incomplete",
                 $"The stream uses drc_presentation_mode 1 but no raw data block holds {lacks}, where ETSI TS 101 154 C.5.4 asks for both with it; a value sent once stays in force until it is sent again (C.5.2.8).", modeOne);
+        }
+
+        if (config.ObjectType == 39 && config.LdMps is null && tally.LdMpsPayloadBlocks > 0)
+        {
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{tally.LdMpsPayloadBlocks} of {tally.Blocks} raw data blocks carry low-delay MPEG Surround data, but {where} holds no LDSpatialSpecificConfig to read it with.", node);
+        }
+        else if (config.ObjectType == 39 && config.LdMps is not null && tally.LdMpsPayloadBlocks == 0 && tally.Blocks > tally.DamagedBlocks)
+        {
+            findings.AddNow(Severity.Warning, "aac.ld-mps-missing", $"{where} configures low-delay MPEG Surround, but none of the {tally.Blocks} raw data blocks carries its data.", node);
         }
 
         if (config.Ps != false && config.Channels is > 1 && (config.Ps == true || tally.PsEvidenceBlocks > 0))

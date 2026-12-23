@@ -39,6 +39,17 @@ internal static class CodingCategories
     public const byte UsacComplexPrediction = 2;
     public const byte UsacMps212 = 3;
 
+    // The one code of an ER AAC ELD stream with low-delay MPEG Surround, whose core is mono and has no channel pair: an access unit with a frame.
+    public const byte LdMps212 = 0;
+
+    public static readonly Category[] LdMpsStereoCodings = [new("MPEG Surround 2-1-2", Explain.CodingLdMps212) { Topic = Topics.Mps212 }];
+
+    public static readonly Category[] LdMpsIndependent =
+    [
+        new("Independent", Explain.FlagLdMpsIndependent) { Topic = Topics.Mps212 },
+        new("Dependent", Explain.FlagLdMpsDependent) { Topic = Topics.Mps212 },
+    ];
+
     public static readonly Category[] WindowShapes =
     [
         new("Sine", Explain.ShapeSine) { Topic = Topics.Windows },
@@ -307,6 +318,11 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
     public Node? DrcGain { get; init; }
 
     public Node? CompressionGain { get; init; }
+
+    // Low-delay MPEG Surround of ER AAC ELD.
+    public Node? LdMpsSets { get; init; }
+
+    public Node? LdMpsIndependent { get; init; }
 }
 
 // The statistics nodes of USAC's series.
@@ -446,6 +462,10 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly CategorySeriesBuilder? _harmonicSeries = setup.IsUsac ? new("Harmonic Transposer", CodingCategories.WithHarmonicTransposer, "SBR frame") : null;
     private readonly CategorySeriesBuilder? _pvcSeries = setup.IsUsac ? new("PVC", CodingCategories.WithPvc, "SBR frame") : null;
     private readonly CategorySeriesBuilder? _mpsSetSeries = setup.IsUsac ? new("MPEG Surround Parameter Sets", CodingCategories.MpsParameterSets, "frame") : null;
+    private readonly List<byte> _ldMpsSets = [];
+    private readonly List<byte> _ldMpsIndependent = [];
+    private readonly CategorySeriesBuilder? _ldMpsSetSeries = setup.LdMps is not null ? new("MPEG Surround Parameter Sets", CodingCategories.MpsParameterSets, "frame") : null;
+    private readonly CategorySeriesBuilder? _ldMpsIndependentSeries = setup.LdMps is not null ? new("Independent MPEG Surround Frames", CodingCategories.LdMpsIndependent, "frame") : null;
     private readonly CategorySeriesBuilder? _preRollSeries = setup.IsUsac ? new("Pre-Roll Access Units", CodingCategories.WithPreRoll, "access unit") : null;
     private readonly CategorySeriesBuilder? _independentSeries = setup.IsUsac ? new("Independent Access Units", CodingCategories.IndependentUnits, "access unit") : null;
     private readonly ChunkedList<short> _complexShare = new();
@@ -519,6 +539,13 @@ internal sealed class CodingRecorder(StreamSetup setup)
     public void Pair(byte code) => _pairs.Add(code);
 
     // The MPEG Surround 2-1-2 frame of a pair of USAC: its parameter sets.
+    // A low-delay MPEG Surround frame of ER AAC ELD: its parameter sets and whether it is independent.
+    public void LdMpsFrame(ReadOnlySpan<int> figures, bool independent)
+    {
+        _ldMpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
+        _ldMpsIndependent.Add(independent ? (byte)0 : (byte)1);
+    }
+
     public void UsacMpsFrame(ReadOnlySpan<int> figures) => _mpsSets.Add((byte)Math.Max(0, Math.Min(figures[UsacMps.FigureParameterSets], 8) - 1));
 
     // The SBR data of a channel element of USAC, with the figures Sbr.ReadUsac states of it.
@@ -797,6 +824,14 @@ internal sealed class CodingRecorder(StreamSetup setup)
             _unitInterTesEnvelopes = 0;
         }
 
+        if (setup.LdMps is not null)
+        {
+            _ldMpsSetSeries!.Add(CollectionsMarshal.AsSpan(_ldMpsSets));
+            _ldMpsIndependentSeries!.Add(CollectionsMarshal.AsSpan(_ldMpsIndependent));
+            _ldMpsSets.Clear();
+            _ldMpsIndependent.Clear();
+        }
+
         AddSbr();
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
@@ -811,7 +846,9 @@ internal sealed class CodingRecorder(StreamSetup setup)
         if (_pairs.Count > 0 && _pairSeries is null)
         {
             // The first pair: the units before it have no pair and get empty units, so that a stream without pairs keeps nothing.
-            _pairSeries = new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
+            _pairSeries = setup.LdMps is not null
+                ? new("Stereo Coding", CodingCategories.LdMpsStereoCodings, "access unit", concept: GraphConcept.StereoCoding)
+                : new("Stereo Coding", setup.IsUsac ? CodingCategories.UsacStereoCodings : CodingCategories.StereoCodings, "channel pair", concept: GraphConcept.StereoCoding);
             for (; _pairUnits < Count; _pairUnits++)
             {
                 _pairSeries.Add([]);
@@ -944,6 +981,8 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_ltpSeries, nodes.LongTermPrediction, Explain.LtpSeries, Topics.LongTermPrediction);
         Add(_pulseSeries, nodes.Pulses, Explain.PulseSeries, Topics.PulseData);
         Add(_noiseSeries, nodes.Noise, Explain.NoiseSeries, Topics.Pns);
+        Add(_ldMpsSetSeries, nodes.LdMpsSets, Explain.MpsSetsSeries, Topics.Mps212);
+        Add(_ldMpsIndependentSeries, nodes.LdMpsIndependent, Explain.LdMpsIndependentSeries, Topics.Mps212);
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
         Add(_sbrEnvelopes.Builder, nodes.SbrEnvelopes, Explain.SbrEnvelopesSeries, Topics.Sbr);
         Add(_sbrDecisions.Builder, nodes.SbrDecisions, Explain.SbrDecisionsSeries, Topics.Sbr);
