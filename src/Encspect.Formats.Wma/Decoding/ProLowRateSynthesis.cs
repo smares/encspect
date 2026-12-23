@@ -697,8 +697,7 @@ internal sealed class ProLowRateSynthesis
         else
         {
             otherFrame = tile.Frame - 1;
-            LowRateInput previous = _slots[(int)(otherFrame % Slots)];
-            if (otherFrame >= 0 && previous.HasStereo)
+            if (otherFrame >= 0 && _slots[(int)(otherFrame % Slots)] is { HasStereo: true } previous)
             {
                 other = previous;
             }

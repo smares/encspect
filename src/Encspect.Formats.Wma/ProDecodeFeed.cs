@@ -156,7 +156,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
     }
 
     // Hands the held frame over, with the positions of the timeline it is to write: from the start cut, and where it is the last, up to the end cut.
-    private void Release(bool isLast)
+    private void Release(bool isLast, bool isNoFlush = false)
     {
         if (!_isHeld)
         {
@@ -172,7 +172,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         if (!lent.IsEmpty)
         {
             lent.Narrow[0] = from | (_isHeldFollowsGap ? ProRecordWriter.AfterMissingInput : 0);
-            lent.Narrow[1] = to;
+            lent.Narrow[1] = to | (isNoFlush ? ProRecordWriter.IsLastFrame : 0);
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }
 
@@ -214,7 +214,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost);
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0 && _isLastValid && _next <= _tailFrame);
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {

@@ -170,7 +170,6 @@ internal sealed class ProLowRateReader
     private readonly char[] _signs = new char[LowRateUpper.MaxTiles * LowRateUpper.Bands * 3];
     private readonly int[] _signed = new int[LowRateUpper.MaxTiles * LowRateUpper.Bands];
     private bool _hasHeader;
-    private bool _isLost;
     private bool _hasLast;
     private int _start;
 
@@ -183,7 +182,11 @@ internal sealed class ProLowRateReader
 
     public LowRateRefusal Refusal { get; private set; }
 
-    public LowRateStatus Status => _hasHeader ? LowRateStatus.Read : _isLost ? LowRateStatus.AfterLoss : LowRateStatus.Refused;
+    // AfterLoss: no superframe header yet, at the start of the stream as after a lost or refused frame.
+    public LowRateStatus Status => _hasHeader ? LowRateStatus.Read : LowRateStatus.AfterLoss;
+
+    // Whether the frame has bits after its upper band, which Microsoft's decoder ignores.
+    public bool HasBitsAfterUpper { get; private set; }
 
     public bool HasUpper { get; private set; }
 
@@ -209,13 +212,13 @@ internal sealed class ProLowRateReader
         Stereo.IsPresent = false;
         HasUpper = false;
         IsSuperframeStart = false;
+        HasBitsAfterUpper = false;
     }
 
     // A frame was lost or could not be read: what follows depends on it until the next superframe header.
     public void Lose()
     {
         _hasHeader = false;
-        _isLost = true;
         _hasLast = false;
         _waiting.Clear();
     }
@@ -266,7 +269,6 @@ internal sealed class ProLowRateReader
             isCoded = false;
             coding.Count = 0;
             Lose();
-            _isLost = false;
         }
     }
 
@@ -283,7 +285,6 @@ internal sealed class ProLowRateReader
             }
 
             _hasHeader = true;
-            _isLost = false;
             IsSuperframeStart = true;
         }
 
@@ -339,7 +340,13 @@ internal sealed class ProLowRateReader
         }
 
         UpperBits = bits.Position - at;
-        return HasOne(bits.Position) ? LowRateRefusal.BitsLeft : LowRateRefusal.None;
+        if (!HasOne(bits.Position))
+        {
+            return LowRateRefusal.None;
+        }
+
+        HasBitsAfterUpper = HasUpper;
+        return HasUpper ? LowRateRefusal.None : LowRateRefusal.BitsLeft;
     }
 
     private bool HasOne(int from)
@@ -643,7 +650,7 @@ internal sealed class ProLowRateReader
         }
 
         int end = ProLowRate.CodingEnd * length / ProLowRate.FrameLength;
-        if (ends > end)
+        if (ends >= end)
         {
             return false;
         }
@@ -697,7 +704,12 @@ internal sealed class ProLowRateReader
                 band.IsInverted = bits.ReadBit() != 0;
             }
 
-            band.Vector = (int)bits.Read(ProLowRate.VectorBits(band.Kind == LowRateKind.Noise, ends - (band.To - band.From) + 1));
+            int starts = ends - (band.To - band.From) + 1;
+            band.Vector = (int)bits.Read(ProLowRate.VectorBits(band.Kind == LowRateKind.Noise, starts));
+            if (band.Kind != LowRateKind.Noise && starts <= 64 && band.Vector >= starts)
+            {
+                return false;
+            }
             if (band.Kind == LowRateKind.CopyWithNoise)
             {
                 band.NoiseVector = (int)bits.Read(6);
@@ -761,6 +773,12 @@ internal sealed class ProLowRateReader
         }
         else
         {
+            // The 3 bits of this form have been seen with regions of 8 to 10 tiles only.
+            if (region is < 8 or > 10)
+            {
+                return false;
+            }
+
             bool ends = bits.ReadBit() != 0;
             int at = (int)bits.Read(3) + 1;
             for (int i = ends ? 0 : at; i < (ends ? Math.Min(at, region) : region); i++)
@@ -820,7 +838,12 @@ internal sealed class ProLowRateReader
             upper.IsNoise[b] = isNoise;
             upper.Exponent[b] = isNoise ? 1 : Kind() switch { 0 => 0, 1 => 1, _ => 2 };
             upper.IsInverted[b] = bits.ReadBit() != 0;
-            upper.Vector[b] = (int)bits.Read(ProLowRate.VectorBits(isNoise, start + 1 - (edges[b + 1] - edges[b])));
+            int starts = start + 1 - (edges[b + 1] - edges[b]);
+            upper.Vector[b] = (int)bits.Read(ProLowRate.VectorBits(isNoise, starts));
+            if (!isNoise && starts <= 64 && upper.Vector[b] >= starts)
+            {
+                return false;
+            }
         }
 
         return bits.Position <= _end;

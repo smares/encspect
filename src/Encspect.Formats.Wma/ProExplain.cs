@@ -55,7 +55,7 @@ internal static class ProExplain
     public static string Refused(LowRateRefusal refusal) => refusal switch
     {
         LowRateRefusal.SuperframeHeader => "a superframe header whose fixed bits or start line are not those seen",
-        LowRateRefusal.SecondChannel => "the second channel sends coefficients",
+        LowRateRefusal.SecondChannel => "the second channel sends coefficients, or the channel transform is not the pair's in every band",
         LowRateRefusal.Stereo => "stereo parameters in a form not seen",
         LowRateRefusal.Coding => "a coding-domain extension in a form not seen",
         LowRateRefusal.UpperBand => "an upper band part in a form not seen",

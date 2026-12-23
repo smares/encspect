@@ -57,6 +57,7 @@ internal sealed class ProTally
     public long SuperframeHeaders;
     public long ParametricStereoFrames;
     public long RefusedFrames;
+    public long BitsAfterUpper;
     public LowRateRefusal FirstRefusal;
 
     // The upper band layer of low-bitrate files (ProLayerReader): the subframes that code one, its bands by kind and the lowest and highest end of the layer in hertz.
@@ -131,6 +132,9 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private readonly (int At, int Size, bool Coded)[] _tiles = new (int, int, bool)[2 * MaxPerChannel];
     private int _tileCount;
     private bool _isCodingSeen;
+
+    // Whether the subframe's channel transform is the pair's sum and difference in every band.
+    private bool _isFullTransform;
 
     public void Lose() => _lowRate?.Lose();
 
@@ -830,7 +834,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             int at = bits.Position;
             bits.Position = _fillAt;
             bool isRefused = state.Refusal != LowRateRefusal.None;
-            state.Read(bits, _fillAt + _fill, length, start == 0, isFinal, _sends[0] || (members > 1 && _sends[1]), _ends[0], members != 2 || _sends[1], _isCodingSeen,
+            state.Read(bits, _fillAt + _fill, length, start == 0, isFinal, _sends[0] || (members > 1 && _sends[1]), _ends[0], members != 2 || _sends[1] || !_isFullTransform, _isCodingSeen,
                 _tiles.AsSpan(0, _tileCount), _coding, out isCoded);
             bits.Position = at;
             tally.SuperframeHeaders += state.IsSuperframeStart && headers == 0 ? 1 : 0;
@@ -989,6 +993,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             }
         }
 
+        tally.BitsAfterUpper += state.HasBitsAfterUpper ? 1 : 0;
         writer?.Add((int)status);
         if (status == LowRateStatus.Read)
         {
@@ -1060,6 +1065,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     {
         Bits bits = _bits;
         int at = bits.Position;
+        _isFullTransform = false;
         bool isUnsupported = bits.ReadBit() != 0;
         if (isUnsupported)
         {
@@ -1161,6 +1167,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 }
             }
 
+            _isFullTransform |= size == 2 && members == 2 && kind == ProRecordWriter.OnDefault && onBands == bands;
             groups.Add((group, bits.Position - groupAt, onBands));
             tally.Groups++;
             if (IsPair(size, isValid, parameters.Channels))

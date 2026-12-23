@@ -83,6 +83,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private long _firstRefusedOffset;
     private int _from;
     private int _to;
+    private bool _isLastFrame;
 
     // The subframes decoded, and those of them with an extended header (Finish).
     private long _decodedSubframes;
@@ -200,7 +201,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         {
             string count = Counts.Of(_refusedFrames, "frame", "frames");
             _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
-                $"{count} of the 32 kbit/s mode, first at 0x{_firstRefusedOffset:X}, hold headers that are not read, so their stereo part and upper band are not rebuilt: both channels are the coded one, without the sound that Microsoft's decoder adds from those parts, and the measurements show what was rebuilt.",
+                $"{count} of the 32 kbit/s mode, first at 0x{_firstRefusedOffset:X}, hold headers that are not read, so their output, that of the frames beside them and that of the frames up to the next superframe header are withheld.",
                 null, (int)Math.Min(_refusedFrames, int.MaxValue));
         }
 
@@ -345,6 +346,11 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
         _lastFirstSample = frame.FirstSample;
         int written = tail + (_lowRate is null ? Emit(frame.FirstSample, _from, _to) : Reconstruct(frame));
+        if (_lowRate is not null && _isLastFrame)
+        {
+            written += FlushSynthesis();
+        }
+
         Array.Copy(_marks, _frame, _marks, 0, _frame);
         Array.Clear(_marks, _frame, _frame);
         return written;
@@ -442,7 +448,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         input.FirstSample = frame.FirstSample;
         input.From = _from;
         input.To = _to;
-        if (_lowStatus == LowRateStatus.AfterLoss)
+        if (_lowStatus != LowRateStatus.Read)
         {
             Array.Fill(input.Marks, (byte)1);
         }
@@ -456,7 +462,12 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             _firstRefusedOffset = frame.Bytes.FileStart;
         }
 
-        if (frame.FailsChecksum)
+        // The output of the frames around depends on this one's input and parameters.
+        if (_lowStatus == LowRateStatus.Refused)
+        {
+            _lowRate.MarkNeighbors(1);
+        }
+        else if (frame.FailsChecksum)
         {
             _lowRate.MarkNeighbors(2);
         }
@@ -586,7 +597,8 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         }
 
         _from = Math.Clamp(r[0] & ~ProRecordWriter.AfterMissingInput, 0, _frame);
-        _to = Math.Clamp(r[1], _from, _frame);
+        _isLastFrame = (r[1] & ProRecordWriter.IsLastFrame) != 0;
+        _to = Math.Clamp(r[1] & ~ProRecordWriter.IsLastFrame, _from, _frame);
         int count = r[2];
         if (count < 1 || count > _channels * 32)
         {
