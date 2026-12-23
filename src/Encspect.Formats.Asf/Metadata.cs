@@ -179,9 +179,9 @@ public sealed partial class AsfParser
             state.ExtendedContentNames.Add(name);
         }
 
-        if (name == "IsVBR" && state.IsVbr is null && (value.AsBoolean() ?? (value.AsInteger() is { } flag ? flag != 0 : null)) is { } isVbr)
+        if (name == "IsVBR" && (value.AsBoolean() ?? (value.AsInteger() is { } flag ? flag != 0 : null)) is { } isVbr)
         {
-            state.IsVbr = isVbr;
+            state.AddIsVbr(stream, isVbr);
         }
 
         if (EncoderAttributes.Contains(name) && type == 0 && value.AsText() is { Length: > 0 } text)
@@ -210,8 +210,6 @@ public sealed partial class AsfParser
                 { IsLastItem = isLast });
             }
         }
-
-        _ = stream;
     }
 
     private static string ReadName(Fields d, ushort nameLength, List<(Severity Severity, string Code, string Message, Node? Node)> problems)
