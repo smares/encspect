@@ -87,7 +87,7 @@ def build(name):
             library = tree / "libflac"
             unpack("flaccid-libflac", library)
             run(["cmake", "-S", ".", "-B", "build", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF", "-DBUILD_CXXLIBS=OFF", "-DBUILD_PROGRAMS=OFF",
-                 "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_DOCS=OFF", "-DINSTALL_MANPAGES=OFF", "-DWITH_OGG=OFF"], library)
+                 "-DBUILD_EXAMPLES=OFF", "-DBUILD_TESTING=OFF", "-DBUILD_DOCS=OFF", "-DINSTALL_MANPAGES=OFF", "-DWITH_OGG=OFF", "-DENABLE_MULTITHREADING=OFF"], library)
             run(["cmake", "--build", "build", "-j4"], library)
             archive = next(library.glob("build/**/libFLAC*.a"))
             units = ["chunk", "common", "fixed", "flaccid", "gasc", "gset", "load", "peakset", "seektable"]
