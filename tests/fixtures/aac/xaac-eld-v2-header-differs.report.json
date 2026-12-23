@@ -10,13 +10,13 @@
       "name": "File",
       "value": "MP4",
       "offset": 0,
-      "length": 6882,
+      "length": 7014,
       "children": [
         {
           "name": "MP4",
           "value": "mp42 (MP4 version 2)",
           "offset": 0,
-          "length": 6882,
+          "length": 7014,
           "children": [
             {
               "name": "ftyp",
@@ -1651,7 +1651,7 @@
                                     },
                                     {
                                       "name": "Entry Size",
-                                      "value": 125,
+                                      "value": 257,
                                       "unit": "bytes",
                                       "offset": 742,
                                       "length": 4
@@ -1775,11 +1775,11 @@
               "name": "mdat",
               "value": "Media Data",
               "offset": 786,
-              "length": 6096,
+              "length": 6228,
               "children": [
                 {
                   "name": "Size",
-                  "value": 6096,
+                  "value": 6228,
                   "unit": "bytes",
                   "offset": 786,
                   "length": 4
@@ -1792,17 +1792,17 @@
                 },
                 {
                   "name": "Data",
-                  "value": 6088,
+                  "value": 6220,
                   "unit": "bytes",
                   "offset": 794,
-                  "length": 6088
+                  "length": 6220
                 },
                 {
                   "name": "Track 1 Samples",
                   "value": 47,
                   "unit": "samples",
                   "offset": 794,
-                  "length": 6088,
+                  "length": 6220,
                   "children": [
                     {
                       "name": "AAC",
@@ -1810,106 +1810,112 @@
                       "value": 47,
                       "unit": "access units",
                       "offset": 794,
-                      "length": 6088,
+                      "length": 6220,
                       "children": [
                         {
                           "name": "Statistics",
                           "kind": "Statistics",
                           "offset": 794,
-                          "length": 6088,
+                          "length": 6220,
                           "children": [
                             {
                               "name": "Access Units",
                               "value": 47,
                               "unit": "access units",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Samples",
                               "value": 48128,
                               "unit": "samples",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Duration",
                               "value": 1.0026666666666666,
                               "unit": "s",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Average Bitrate",
-                              "value": 48.57446808510638,
+                              "value": 49.62765957446808,
                               "unit": "kbps",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Smallest Access Unit",
                               "value": 116,
                               "unit": "bytes",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Largest Access Unit",
-                              "value": 177,
+                              "value": 257,
                               "unit": "bytes",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Minimum Bitrate",
                               "value": 43.5,
                               "unit": "kbps",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Maximum Bitrate",
-                              "value": 66.375,
+                              "value": 96.375,
                               "unit": "kbps",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Bitrate Mode",
                               "value": "variable",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Bitrate Distribution",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "32 to 63 kbps",
-                                  "value": "46 access units (97.9%)",
+                                  "value": "45 access units (95.7%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "64 to 95 kbps",
                                   "value": "1 access unit (2.1%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
+                                },
+                                {
+                                  "name": "96 to 127 kbps",
+                                  "value": "1 access unit (2.1%)",
+                                  "offset": 794,
+                                  "length": 6220
                                 }
                               ]
                             },
                             {
                               "name": "First Elements",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "SCE",
                                   "value": 47,
                                   "unit": "access units",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -1918,21 +1924,21 @@
                               "value": 47,
                               "unit": "blocks",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Elements",
                               "value": 47,
                               "unit": "elements",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "SCE",
                                   "value": 47,
                                   "unit": "elements",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -1941,20 +1947,20 @@
                               "value": 47,
                               "unit": "channel streams",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Noise Substitution",
                               "value": "0 channel streams (0.0%)",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Noise Bands",
                                   "value": 0,
                                   "unit": "%",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -1962,20 +1968,20 @@
                               "name": "TNS",
                               "value": "47 channel streams (100.0%)",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Only Long",
                                   "value": "47 of 47 (100.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Filters",
                                   "value": 47,
                                   "unit": "filters",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -1983,68 +1989,68 @@
                               "name": "Pulse Data",
                               "value": "0 channel streams (0.0%)",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Codebooks",
                               "value": 1081,
                               "unit": "bands",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Codebook 0",
                                   "value": "2 bands (0.2%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 1",
                                   "value": "249 bands (23.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 2",
                                   "value": "32 bands (3.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 3",
                                   "value": "21 bands (1.9%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 4",
                                   "value": "44 bands (4.1%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 6",
                                   "value": "33 bands (3.1%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 8",
                                   "value": "25 bands (2.3%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 10",
                                   "value": "77 bands (7.1%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Codebook 11",
                                   "value": "598 bands (55.3%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -2053,69 +2059,69 @@
                               "value": 1,
                               "unit": "values",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "23",
                                   "value": "47 channel streams (100.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
                             {
                               "name": "Coded Bandwidth",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Lowest",
                                   "value": 6000,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Most Common",
                                   "value": 6000,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Highest",
                                   "value": 6000,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
                             {
                               "name": "Last Non-Zero Coefficient",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Lowest",
                                   "value": 5391,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Most Common",
                                   "value": 5977,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Highest",
                                   "value": 6000,
                                   "unit": "Hz",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -2124,35 +2130,35 @@
                               "value": 5752,
                               "unit": "coefficients",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Escape-Coded Coefficients",
                               "value": "987 coefficients (17.2%)",
                               "offset": 794,
-                              "length": 6088
+                              "length": 6220
                             },
                             {
                               "name": "Global Gain",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Channel 0",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "Minimum",
                                       "value": 120,
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     },
                                     {
                                       "name": "Maximum",
                                       "value": 151,
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 }
@@ -2162,39 +2168,39 @@
                               "name": "SBR",
                               "value": "47 access units (100.0%)",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "Parametric Stereo",
                                   "value": "0 access units (0.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "SBR Headers",
                                   "value": 1,
                                   "unit": "headers",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "SBR Frame Classes",
                                   "value": 47,
                                   "unit": "SBR channels",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "FIXFIX",
                                       "value": "2 SBR channels (4.3%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     },
                                     {
                                       "name": "LD_TRAN",
                                       "value": "45 SBR channels (95.7%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 },
@@ -2203,25 +2209,25 @@
                                   "value": 47,
                                   "unit": "SBR channels",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "1 envelope",
                                       "value": "1 SBR channel (2.1%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     },
                                     {
                                       "name": "2 envelopes",
                                       "value": "23 SBR channels (48.9%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     },
                                     {
                                       "name": "3 envelopes",
                                       "value": "23 SBR channels (48.9%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 },
@@ -2230,13 +2236,13 @@
                                   "value": 47,
                                   "unit": "SBR payloads",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "Applied",
                                       "value": "47 SBR payloads (100.0%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 },
@@ -2244,38 +2250,38 @@
                                   "name": "Start Frequency",
                                   "value": "8 (QMF band 16, about 6000 Hz)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Stop Frequency",
                                   "value": "9 (QMF band 45, about 16875 Hz)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Crossover Band",
                                   "value": 0,
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "Amplitude Resolution",
                                   "value": "3 dB",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "HasHeaderChanges",
                                   "value": false,
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 },
                                 {
                                   "name": "SBR Delay",
                                   "value": 64.5,
                                   "unit": "samples",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -2284,13 +2290,13 @@
                               "value": 47,
                               "unit": "access units",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "MPEG Surround 2-1-2",
                                   "value": "47 access units (100.0%)",
                                   "offset": 794,
-                                  "length": 6088
+                                  "length": 6220
                                 }
                               ]
                             },
@@ -2298,20 +2304,20 @@
                               "name": "MPEG Surround",
                               "value": "47 access units (100.0%)",
                               "offset": 794,
-                              "length": 6088,
+                              "length": 6220,
                               "children": [
                                 {
                                   "name": "MPEG Surround Parameter Sets",
                                   "value": 47,
                                   "unit": "frames",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "1 parameter set",
                                       "value": "47 frames (100.0%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 },
@@ -2320,19 +2326,19 @@
                                   "value": 47,
                                   "unit": "frames",
                                   "offset": 794,
-                                  "length": 6088,
+                                  "length": 6220,
                                   "children": [
                                     {
                                       "name": "Independent",
                                       "value": "3 frames (6.4%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     },
                                     {
                                       "name": "Dependent",
                                       "value": "44 frames (93.6%)",
                                       "offset": 794,
-                                      "length": 6088
+                                      "length": 6220
                                     }
                                   ]
                                 }
@@ -2711,8 +2717,26 @@
                                   "length": 16,
                                   "bitOffset": 5,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 966,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 970,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -3013,8 +3037,26 @@
                                   "length": 17,
                                   "bitOffset": 6,
                                   "bitLength": 128
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 1105,
+                                  "length": 4,
+                                  "bitOffset": 0,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 1108,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -3293,8 +3335,26 @@
                                   "length": 9,
                                   "bitOffset": 7,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 1244,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -3579,8 +3639,26 @@
                                   "length": 8,
                                   "bitOffset": 4,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 1375,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 1378,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -3857,8 +3935,26 @@
                                   "length": 5,
                                   "bitOffset": 7,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 1505,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 1507,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -4151,8 +4247,26 @@
                                   "length": 9,
                                   "bitOffset": 2,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 1638,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 1642,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -4437,8 +4551,26 @@
                                   "length": 5,
                                   "bitOffset": 5,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 1764,
+                                  "length": 4,
+                                  "bitOffset": 6,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 1767,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -4723,8 +4855,26 @@
                                   "length": 8,
                                   "bitOffset": 2,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 22,
+                                  "unit": "bits",
+                                  "offset": 1896,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 22
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 1899,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -5009,8 +5159,26 @@
                                   "length": 5,
                                   "bitOffset": 4,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 2020,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 2023,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -5295,8 +5463,26 @@
                                   "length": 8,
                                   "bitOffset": 2,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 2151,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 2155,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -5581,8 +5767,26 @@
                                   "length": 5,
                                   "bitOffset": 2,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 2276,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 2279,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -5867,8 +6071,26 @@
                                   "length": 7,
                                   "bitOffset": 3,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 17,
+                                  "unit": "bits",
+                                  "offset": 2411,
+                                  "length": 3,
+                                  "bitOffset": 2,
+                                  "bitLength": 17
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 2413,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -6153,8 +6375,26 @@
                                   "length": 4,
                                   "bitOffset": 3,
                                   "bitLength": 24
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 15,
+                                  "unit": "bits",
+                                  "offset": 2535,
+                                  "length": 3,
+                                  "bitOffset": 4,
+                                  "bitLength": 15
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 2537,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -6439,8 +6679,26 @@
                                   "length": 7,
                                   "bitOffset": 1,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 17,
+                                  "unit": "bits",
+                                  "offset": 2664,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 17
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 2666,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -6725,8 +6983,26 @@
                                   "length": 16,
                                   "bitOffset": 4,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 2815,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 2818,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -7011,8 +7287,26 @@
                                   "length": 16,
                                   "bitOffset": 7,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 2949,
+                                  "length": 4,
+                                  "bitOffset": 6,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 2952,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -7293,8 +7587,26 @@
                                   "length": 13,
                                   "bitOffset": 2,
                                   "bitLength": 96
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 3086,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 3089,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -7567,8 +7879,26 @@
                                   "length": 9,
                                   "bitOffset": 1,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 3220,
+                                  "length": 5,
+                                  "bitOffset": 3,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 3224,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -7853,8 +8183,26 @@
                                   "length": 16,
                                   "bitOffset": 1,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 29,
+                                  "unit": "bits",
+                                  "offset": 3337,
+                                  "length": 5,
+                                  "bitOffset": 4,
+                                  "bitLength": 29
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 3341,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -8127,6 +8475,15 @@
                                   "unit": "bits",
                                   "offset": 3451,
                                   "length": 12
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 3459,
+                                  "length": 4,
+                                  "bitOffset": 7,
+                                  "bitLength": 25
                                 }
                               ]
                             }
@@ -8413,8 +8770,52 @@
                                   "length": 21,
                                   "bitOffset": 4,
                                   "bitLength": 160
+                                },
+                                {
+                                  "name": "HasTimeAlignment",
+                                  "value": false,
+                                  "offset": 3568,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Header Length",
+                                  "value": 4,
+                                  "unit": "bytes",
+                                  "offset": 3568,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 7
+                                },
+                                {
+                                  "name": "Header Configuration",
+                                  "value": 4,
+                                  "unit": "bytes",
+                                  "offset": 3569,
+                                  "length": 5,
+                                  "bitOffset": 4,
+                                  "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 29,
+                                  "unit": "bits",
+                                  "offset": 3584,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 29
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 3588,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -8699,8 +9100,26 @@
                                   "length": 11,
                                   "bitOffset": 1,
                                   "bitLength": 80
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 3703,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 3707,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -8985,8 +9404,26 @@
                                   "length": 8,
                                   "bitOffset": 1,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 16,
+                                  "unit": "bits",
+                                  "offset": 3824,
+                                  "length": 3,
+                                  "bitOffset": 1,
+                                  "bitLength": 16
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 3826,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -9271,8 +9708,26 @@
                                   "length": 19,
                                   "bitOffset": 6,
                                   "bitLength": 144
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 32,
+                                  "unit": "bits",
+                                  "offset": 3962,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 32
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 3966,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -9557,8 +10012,26 @@
                                   "length": 9,
                                   "bitOffset": 4,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 4080,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 4084,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -9843,8 +10316,26 @@
                                   "length": 18,
                                   "bitOffset": 4,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 4204,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 4208,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -10129,8 +10620,26 @@
                                   "length": 5,
                                   "bitOffset": 7,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 4326,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 4328,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -10413,6 +10922,15 @@
                                   "unit": "bits",
                                   "offset": 4448,
                                   "length": 4
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 4449,
+                                  "length": 3,
+                                  "bitOffset": 1,
+                                  "bitLength": 23
                                 }
                               ]
                             }
@@ -10699,8 +11217,26 @@
                                   "length": 6,
                                   "bitOffset": 6,
                                   "bitLength": 40
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 4575,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 4579,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -10981,8 +11517,26 @@
                                   "length": 7,
                                   "bitOffset": 4,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 17,
+                                  "unit": "bits",
+                                  "offset": 4701,
+                                  "length": 3,
+                                  "bitOffset": 3,
+                                  "bitLength": 17
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 4703,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -11267,8 +11821,26 @@
                                   "length": 5,
                                   "bitOffset": 7,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 4830,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 4832,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -11561,8 +12133,26 @@
                                   "length": 8,
                                   "bitOffset": 6,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 4953,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 4956,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -11855,8 +12445,26 @@
                                   "length": 16,
                                   "bitOffset": 3,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 5098,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 24
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 5101,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -12133,8 +12741,26 @@
                                   "length": 9,
                                   "bitOffset": 1,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 5226,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 5230,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -12423,8 +13049,26 @@
                                   "length": 13,
                                   "bitOffset": 5,
                                   "bitLength": 96
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 5370,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 5373,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -12715,6 +13359,15 @@
                                   "unit": "bits",
                                   "offset": 5485,
                                   "length": 7
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 5488,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 28
                                 }
                               ]
                             }
@@ -13009,8 +13662,26 @@
                                   "length": 7,
                                   "bitOffset": 3,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 22,
+                                  "unit": "bits",
+                                  "offset": 5604,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 22
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 5607,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -13293,6 +13964,15 @@
                                   "unit": "bits",
                                   "offset": 5737,
                                   "length": 15
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 29,
+                                  "unit": "bits",
+                                  "offset": 5748,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 29
                                 }
                               ]
                             }
@@ -13579,8 +14259,26 @@
                                   "length": 9,
                                   "bitOffset": 3,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 26,
+                                  "unit": "bits",
+                                  "offset": 5867,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 26
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 5870,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -13865,8 +14563,26 @@
                                   "length": 18,
                                   "bitOffset": 7,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 5988,
+                                  "length": 4,
+                                  "bitOffset": 7,
+                                  "bitLength": 24
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 5991,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -14147,17 +14863,35 @@
                                   "length": 18,
                                   "bitOffset": 2,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 6132,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 6135,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "125 bytes, SCE",
+                          "value": "257 bytes, SCE",
                           "offset": 6136,
-                          "length": 125,
+                          "length": 257,
                           "children": [
                             {
                               "name": "SCE",
@@ -14387,11 +15121,11 @@
                             },
                             {
                               "name": "Extension Payload",
-                              "value": "EXT_LDSAC_DATA, 15 bytes",
+                              "value": "EXT_LDSAC_DATA, 147 bytes",
                               "offset": 6245,
-                              "length": 16,
+                              "length": 148,
                               "bitOffset": 5,
-                              "bitLength": 120,
+                              "bitLength": 1176,
                               "children": [
                                 {
                                   "name": "Extension Type",
@@ -14403,7 +15137,7 @@
                                 },
                                 {
                                   "name": "Ancillary Type",
-                                  "value": "0 (frame)",
+                                  "value": "1 (header and frame)",
                                   "offset": 6246,
                                   "length": 1,
                                   "bitOffset": 1,
@@ -14427,14 +15161,66 @@
                                 },
                                 {
                                   "name": "MPEG Surround Data",
-                                  "value": 112,
+                                  "value": 1168,
                                   "unit": "bits",
                                   "offset": 6246,
-                                  "length": 15,
+                                  "length": 147,
                                   "bitOffset": 5,
-                                  "bitLength": 112
+                                  "bitLength": 1168
+                                },
+                                {
+                                  "name": "HasTimeAlignment",
+                                  "value": true,
+                                  "offset": 6246,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Header Length",
+                                  "value": 127,
+                                  "unit": "bytes",
+                                  "offset": 6246,
+                                  "length": 4,
+                                  "bitOffset": 6,
+                                  "bitLength": 23
+                                },
+                                {
+                                  "name": "Header Configuration",
+                                  "value": 127,
+                                  "unit": "bytes",
+                                  "offset": 6249,
+                                  "length": 128,
+                                  "bitOffset": 5,
+                                  "bitLength": 1016
+                                },
+                                {
+                                  "name": "Time Alignment",
+                                  "value": 0,
+                                  "offset": 6376,
+                                  "length": 3,
+                                  "bitOffset": 5,
+                                  "bitLength": 16
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 6389,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 24
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 6392,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -14442,13 +15228,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "119 bytes, SCE",
-                          "offset": 6261,
+                          "offset": 6393,
                           "length": 119,
                           "children": [
                             {
                               "name": "SCE",
                               "value": "single channel element, tag 0",
-                              "offset": 6261,
+                              "offset": 6393,
                               "length": 99,
                               "bitOffset": 0,
                               "bitLength": 789,
@@ -14457,7 +15243,7 @@
                                   "name": "Channel",
                                   "kind": "SideInfo",
                                   "value": "global gain 128",
-                                  "offset": 6261,
+                                  "offset": 6393,
                                   "length": 99,
                                   "bitOffset": 0,
                                   "bitLength": 789,
@@ -14465,14 +15251,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 128,
-                                      "offset": 6261,
+                                      "offset": 6393,
                                       "length": 1
                                     },
                                     {
                                       "name": "ICS Info",
                                       "kind": "SideInfo",
                                       "value": "low delay window, max_sfb 23",
-                                      "offset": 6262,
+                                      "offset": 6394,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 6,
@@ -14480,7 +15266,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 23,
-                                          "offset": 6262,
+                                          "offset": 6394,
                                           "length": 1,
                                           "bitOffset": 0,
                                           "bitLength": 6
@@ -14492,7 +15278,7 @@
                                       "kind": "SideInfo",
                                       "value": 3,
                                       "unit": "sections",
-                                      "offset": 6262,
+                                      "offset": 6394,
                                       "length": 5,
                                       "bitOffset": 6,
                                       "bitLength": 27,
@@ -14500,7 +15286,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-13",
-                                          "offset": 6262,
+                                          "offset": 6394,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 9
@@ -14508,7 +15294,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 6 (signed pairs up to 4), bands 14-16",
-                                          "offset": 6263,
+                                          "offset": 6395,
                                           "length": 2,
                                           "bitOffset": 7,
                                           "bitLength": 9
@@ -14516,7 +15302,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 1 (signed quadruples up to 1), bands 17-22",
-                                          "offset": 6265,
+                                          "offset": 6397,
                                           "length": 2,
                                           "bitOffset": 0,
                                           "bitLength": 9
@@ -14528,7 +15314,7 @@
                                       "kind": "SideInfo",
                                       "value": 55,
                                       "unit": "bits",
-                                      "offset": 6266,
+                                      "offset": 6398,
                                       "length": 7,
                                       "bitOffset": 1,
                                       "bitLength": 55
@@ -14536,7 +15322,7 @@
                                     {
                                       "name": "HasTnsData",
                                       "value": true,
-                                      "offset": 6273,
+                                      "offset": 6405,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 1
@@ -14546,7 +15332,7 @@
                                       "kind": "SideInfo",
                                       "value": 1,
                                       "unit": "filters",
-                                      "offset": 6273,
+                                      "offset": 6405,
                                       "length": 7,
                                       "bitOffset": 1,
                                       "bitLength": 49,
@@ -14555,7 +15341,7 @@
                                           "name": "Window",
                                           "value": 1,
                                           "unit": "filters",
-                                          "offset": 6273,
+                                          "offset": 6405,
                                           "length": 7,
                                           "bitOffset": 1,
                                           "bitLength": 49,
@@ -14563,7 +15349,7 @@
                                             {
                                               "name": "Filters",
                                               "value": 1,
-                                              "offset": 6273,
+                                              "offset": 6405,
                                               "length": 1,
                                               "bitOffset": 1,
                                               "bitLength": 2
@@ -14571,7 +15357,7 @@
                                             {
                                               "name": "Coefficient Resolution",
                                               "value": "1 (4 bits)",
-                                              "offset": 6273,
+                                              "offset": 6405,
                                               "length": 1,
                                               "bitOffset": 3,
                                               "bitLength": 1
@@ -14579,7 +15365,7 @@
                                             {
                                               "name": "Filter",
                                               "value": "order 11, 19 bands, upward",
-                                              "offset": 6273,
+                                              "offset": 6405,
                                               "length": 7,
                                               "bitOffset": 4,
                                               "bitLength": 46,
@@ -14588,7 +15374,7 @@
                                                   "name": "Length",
                                                   "value": 19,
                                                   "unit": "bands",
-                                                  "offset": 6273,
+                                                  "offset": 6405,
                                                   "length": 2,
                                                   "bitOffset": 4,
                                                   "bitLength": 6
@@ -14596,7 +15382,7 @@
                                                 {
                                                   "name": "Order",
                                                   "value": 11,
-                                                  "offset": 6274,
+                                                  "offset": 6406,
                                                   "length": 1,
                                                   "bitOffset": 2,
                                                   "bitLength": 5
@@ -14604,7 +15390,7 @@
                                                 {
                                                   "name": "Direction",
                                                   "value": "0 (upward)",
-                                                  "offset": 6274,
+                                                  "offset": 6406,
                                                   "length": 1,
                                                   "bitOffset": 7,
                                                   "bitLength": 1
@@ -14612,7 +15398,7 @@
                                                 {
                                                   "name": "Coefficient Compression",
                                                   "value": 1,
-                                                  "offset": 6275,
+                                                  "offset": 6407,
                                                   "length": 1,
                                                   "bitOffset": 0,
                                                   "bitLength": 1
@@ -14620,7 +15406,7 @@
                                                 {
                                                   "name": "Coefficients",
                                                   "value": "11 of 3 bits",
-                                                  "offset": 6275,
+                                                  "offset": 6407,
                                                   "length": 5,
                                                   "bitOffset": 1,
                                                   "bitLength": 33
@@ -14635,7 +15421,7 @@
                                       "name": "Spectral Data",
                                       "value": 643,
                                       "unit": "bits",
-                                      "offset": 6279,
+                                      "offset": 6411,
                                       "length": 81,
                                       "bitOffset": 2,
                                       "bitLength": 643
@@ -14647,7 +15433,7 @@
                             {
                               "name": "Low Delay SBR Data",
                               "value": "single channel element",
-                              "offset": 6359,
+                              "offset": 6491,
                               "length": 12,
                               "bitOffset": 5,
                               "bitLength": 86,
@@ -14655,7 +15441,7 @@
                                 {
                                   "name": "HasSbrHeader",
                                   "value": false,
-                                  "offset": 6359,
+                                  "offset": 6491,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -14664,7 +15450,7 @@
                                   "name": "SBR Data",
                                   "value": 85,
                                   "unit": "bits",
-                                  "offset": 6359,
+                                  "offset": 6491,
                                   "length": 12,
                                   "bitOffset": 6,
                                   "bitLength": 85
@@ -14674,7 +15460,7 @@
                             {
                               "name": "Extension Payload",
                               "value": "EXT_LDSAC_DATA, 9 bytes",
-                              "offset": 6370,
+                              "offset": 6502,
                               "length": 10,
                               "bitOffset": 3,
                               "bitLength": 72,
@@ -14682,7 +15468,7 @@
                                 {
                                   "name": "Extension Type",
                                   "value": "9 (EXT_LDSAC_DATA)",
-                                  "offset": 6370,
+                                  "offset": 6502,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 4
@@ -14690,7 +15476,7 @@
                                 {
                                   "name": "Ancillary Type",
                                   "value": "0 (frame)",
-                                  "offset": 6370,
+                                  "offset": 6502,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 2
@@ -14698,7 +15484,7 @@
                                 {
                                   "name": "IsStart",
                                   "value": true,
-                                  "offset": 6371,
+                                  "offset": 6503,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -14706,7 +15492,7 @@
                                 {
                                   "name": "IsStop",
                                   "value": true,
-                                  "offset": 6371,
+                                  "offset": 6503,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -14715,12 +15501,30 @@
                                   "name": "MPEG Surround Data",
                                   "value": 64,
                                   "unit": "bits",
-                                  "offset": 6371,
+                                  "offset": 6503,
                                   "length": 9,
                                   "bitOffset": 3,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 6507,
+                                  "length": 5,
+                                  "bitOffset": 5,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 6511,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -14728,13 +15532,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "117 bytes, SCE",
-                          "offset": 6380,
+                          "offset": 6512,
                           "length": 117,
                           "children": [
                             {
                               "name": "SCE",
                               "value": "single channel element, tag 0",
-                              "offset": 6380,
+                              "offset": 6512,
                               "length": 99,
                               "bitOffset": 0,
                               "bitLength": 790,
@@ -14743,7 +15547,7 @@
                                   "name": "Channel",
                                   "kind": "SideInfo",
                                   "value": "global gain 125",
-                                  "offset": 6380,
+                                  "offset": 6512,
                                   "length": 99,
                                   "bitOffset": 0,
                                   "bitLength": 790,
@@ -14751,14 +15555,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 125,
-                                      "offset": 6380,
+                                      "offset": 6512,
                                       "length": 1
                                     },
                                     {
                                       "name": "ICS Info",
                                       "kind": "SideInfo",
                                       "value": "low delay window, max_sfb 23",
-                                      "offset": 6381,
+                                      "offset": 6513,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 6,
@@ -14766,7 +15570,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 23,
-                                          "offset": 6381,
+                                          "offset": 6513,
                                           "length": 1,
                                           "bitOffset": 0,
                                           "bitLength": 6
@@ -14778,7 +15582,7 @@
                                       "kind": "SideInfo",
                                       "value": 3,
                                       "unit": "sections",
-                                      "offset": 6381,
+                                      "offset": 6513,
                                       "length": 5,
                                       "bitOffset": 6,
                                       "bitLength": 27,
@@ -14786,7 +15590,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-11",
-                                          "offset": 6381,
+                                          "offset": 6513,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 9
@@ -14794,7 +15598,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 8 (unsigned pairs up to 7), bands 12-15",
-                                          "offset": 6382,
+                                          "offset": 6514,
                                           "length": 2,
                                           "bitOffset": 7,
                                           "bitLength": 9
@@ -14802,7 +15606,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 3 (unsigned quadruples up to 2), bands 16-22",
-                                          "offset": 6384,
+                                          "offset": 6516,
                                           "length": 2,
                                           "bitOffset": 0,
                                           "bitLength": 9
@@ -14814,7 +15618,7 @@
                                       "kind": "SideInfo",
                                       "value": 72,
                                       "unit": "bits",
-                                      "offset": 6385,
+                                      "offset": 6517,
                                       "length": 10,
                                       "bitOffset": 1,
                                       "bitLength": 72
@@ -14822,7 +15626,7 @@
                                     {
                                       "name": "HasTnsData",
                                       "value": true,
-                                      "offset": 6394,
+                                      "offset": 6526,
                                       "length": 1,
                                       "bitOffset": 1,
                                       "bitLength": 1
@@ -14832,7 +15636,7 @@
                                       "kind": "SideInfo",
                                       "value": 1,
                                       "unit": "filters",
-                                      "offset": 6394,
+                                      "offset": 6526,
                                       "length": 7,
                                       "bitOffset": 2,
                                       "bitLength": 49,
@@ -14841,7 +15645,7 @@
                                           "name": "Window",
                                           "value": 1,
                                           "unit": "filters",
-                                          "offset": 6394,
+                                          "offset": 6526,
                                           "length": 7,
                                           "bitOffset": 2,
                                           "bitLength": 49,
@@ -14849,7 +15653,7 @@
                                             {
                                               "name": "Filters",
                                               "value": 1,
-                                              "offset": 6394,
+                                              "offset": 6526,
                                               "length": 1,
                                               "bitOffset": 2,
                                               "bitLength": 2
@@ -14857,7 +15661,7 @@
                                             {
                                               "name": "Coefficient Resolution",
                                               "value": "1 (4 bits)",
-                                              "offset": 6394,
+                                              "offset": 6526,
                                               "length": 1,
                                               "bitOffset": 4,
                                               "bitLength": 1
@@ -14865,7 +15669,7 @@
                                             {
                                               "name": "Filter",
                                               "value": "order 11, 19 bands, upward",
-                                              "offset": 6394,
+                                              "offset": 6526,
                                               "length": 7,
                                               "bitOffset": 5,
                                               "bitLength": 46,
@@ -14874,7 +15678,7 @@
                                                   "name": "Length",
                                                   "value": 19,
                                                   "unit": "bands",
-                                                  "offset": 6394,
+                                                  "offset": 6526,
                                                   "length": 2,
                                                   "bitOffset": 5,
                                                   "bitLength": 6
@@ -14882,7 +15686,7 @@
                                                 {
                                                   "name": "Order",
                                                   "value": 11,
-                                                  "offset": 6395,
+                                                  "offset": 6527,
                                                   "length": 1,
                                                   "bitOffset": 3,
                                                   "bitLength": 5
@@ -14890,7 +15694,7 @@
                                                 {
                                                   "name": "Direction",
                                                   "value": "0 (upward)",
-                                                  "offset": 6396,
+                                                  "offset": 6528,
                                                   "length": 1,
                                                   "bitOffset": 0,
                                                   "bitLength": 1
@@ -14898,7 +15702,7 @@
                                                 {
                                                   "name": "Coefficient Compression",
                                                   "value": 1,
-                                                  "offset": 6396,
+                                                  "offset": 6528,
                                                   "length": 1,
                                                   "bitOffset": 1,
                                                   "bitLength": 1
@@ -14906,7 +15710,7 @@
                                                 {
                                                   "name": "Coefficients",
                                                   "value": "11 of 3 bits",
-                                                  "offset": 6396,
+                                                  "offset": 6528,
                                                   "length": 5,
                                                   "bitOffset": 2,
                                                   "bitLength": 33
@@ -14921,7 +15725,7 @@
                                       "name": "Spectral Data",
                                       "value": 627,
                                       "unit": "bits",
-                                      "offset": 6400,
+                                      "offset": 6532,
                                       "length": 79,
                                       "bitOffset": 3,
                                       "bitLength": 627
@@ -14933,7 +15737,7 @@
                             {
                               "name": "Low Delay SBR Data",
                               "value": "single channel element",
-                              "offset": 6478,
+                              "offset": 6610,
                               "length": 11,
                               "bitOffset": 6,
                               "bitLength": 78,
@@ -14941,7 +15745,7 @@
                                 {
                                   "name": "HasSbrHeader",
                                   "value": false,
-                                  "offset": 6478,
+                                  "offset": 6610,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -14950,7 +15754,7 @@
                                   "name": "SBR Data",
                                   "value": 77,
                                   "unit": "bits",
-                                  "offset": 6478,
+                                  "offset": 6610,
                                   "length": 11,
                                   "bitOffset": 7,
                                   "bitLength": 77
@@ -14960,7 +15764,7 @@
                             {
                               "name": "Extension Payload",
                               "value": "EXT_LDSAC_DATA, 8 bytes",
-                              "offset": 6488,
+                              "offset": 6620,
                               "length": 9,
                               "bitOffset": 4,
                               "bitLength": 64,
@@ -14968,7 +15772,7 @@
                                 {
                                   "name": "Extension Type",
                                   "value": "9 (EXT_LDSAC_DATA)",
-                                  "offset": 6488,
+                                  "offset": 6620,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 4
@@ -14976,7 +15780,7 @@
                                 {
                                   "name": "Ancillary Type",
                                   "value": "0 (frame)",
-                                  "offset": 6489,
+                                  "offset": 6621,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 2
@@ -14984,7 +15788,7 @@
                                 {
                                   "name": "IsStart",
                                   "value": true,
-                                  "offset": 6489,
+                                  "offset": 6621,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -14992,7 +15796,7 @@
                                 {
                                   "name": "IsStop",
                                   "value": true,
-                                  "offset": 6489,
+                                  "offset": 6621,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -15001,12 +15805,30 @@
                                   "name": "MPEG Surround Data",
                                   "value": 56,
                                   "unit": "bits",
-                                  "offset": 6489,
+                                  "offset": 6621,
                                   "length": 8,
                                   "bitOffset": 4,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 6625,
+                                  "length": 4,
+                                  "bitOffset": 0,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 6628,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -15014,13 +15836,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "122 bytes, SCE",
-                          "offset": 6497,
+                          "offset": 6629,
                           "length": 122,
                           "children": [
                             {
                               "name": "SCE",
                               "value": "single channel element, tag 0",
-                              "offset": 6497,
+                              "offset": 6629,
                               "length": 101,
                               "bitOffset": 0,
                               "bitLength": 806,
@@ -15029,7 +15851,7 @@
                                   "name": "Channel",
                                   "kind": "SideInfo",
                                   "value": "global gain 126",
-                                  "offset": 6497,
+                                  "offset": 6629,
                                   "length": 101,
                                   "bitOffset": 0,
                                   "bitLength": 806,
@@ -15037,14 +15859,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 126,
-                                      "offset": 6497,
+                                      "offset": 6629,
                                       "length": 1
                                     },
                                     {
                                       "name": "ICS Info",
                                       "kind": "SideInfo",
                                       "value": "low delay window, max_sfb 23",
-                                      "offset": 6498,
+                                      "offset": 6630,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 6,
@@ -15052,7 +15874,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 23,
-                                          "offset": 6498,
+                                          "offset": 6630,
                                           "length": 1,
                                           "bitOffset": 0,
                                           "bitLength": 6
@@ -15064,7 +15886,7 @@
                                       "kind": "SideInfo",
                                       "value": 3,
                                       "unit": "sections",
-                                      "offset": 6498,
+                                      "offset": 6630,
                                       "length": 5,
                                       "bitOffset": 6,
                                       "bitLength": 27,
@@ -15072,7 +15894,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-9",
-                                          "offset": 6498,
+                                          "offset": 6630,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 9
@@ -15080,7 +15902,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 10 (unsigned pairs up to 12), bands 10-15",
-                                          "offset": 6499,
+                                          "offset": 6631,
                                           "length": 2,
                                           "bitOffset": 7,
                                           "bitLength": 9
@@ -15088,7 +15910,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 1 (signed quadruples up to 1), bands 16-22",
-                                          "offset": 6501,
+                                          "offset": 6633,
                                           "length": 2,
                                           "bitOffset": 0,
                                           "bitLength": 9
@@ -15100,7 +15922,7 @@
                                       "kind": "SideInfo",
                                       "value": 69,
                                       "unit": "bits",
-                                      "offset": 6502,
+                                      "offset": 6634,
                                       "length": 9,
                                       "bitOffset": 1,
                                       "bitLength": 69
@@ -15108,7 +15930,7 @@
                                     {
                                       "name": "HasTnsData",
                                       "value": true,
-                                      "offset": 6510,
+                                      "offset": 6642,
                                       "length": 1,
                                       "bitOffset": 6,
                                       "bitLength": 1
@@ -15118,7 +15940,7 @@
                                       "kind": "SideInfo",
                                       "value": 1,
                                       "unit": "filters",
-                                      "offset": 6510,
+                                      "offset": 6642,
                                       "length": 7,
                                       "bitOffset": 7,
                                       "bitLength": 49,
@@ -15127,7 +15949,7 @@
                                           "name": "Window",
                                           "value": 1,
                                           "unit": "filters",
-                                          "offset": 6510,
+                                          "offset": 6642,
                                           "length": 7,
                                           "bitOffset": 7,
                                           "bitLength": 49,
@@ -15135,7 +15957,7 @@
                                             {
                                               "name": "Filters",
                                               "value": 1,
-                                              "offset": 6510,
+                                              "offset": 6642,
                                               "length": 2,
                                               "bitOffset": 7,
                                               "bitLength": 2
@@ -15143,7 +15965,7 @@
                                             {
                                               "name": "Coefficient Resolution",
                                               "value": "1 (4 bits)",
-                                              "offset": 6511,
+                                              "offset": 6643,
                                               "length": 1,
                                               "bitOffset": 1,
                                               "bitLength": 1
@@ -15151,7 +15973,7 @@
                                             {
                                               "name": "Filter",
                                               "value": "order 11, 19 bands, upward",
-                                              "offset": 6511,
+                                              "offset": 6643,
                                               "length": 6,
                                               "bitOffset": 2,
                                               "bitLength": 46,
@@ -15160,7 +15982,7 @@
                                                   "name": "Length",
                                                   "value": 19,
                                                   "unit": "bands",
-                                                  "offset": 6511,
+                                                  "offset": 6643,
                                                   "length": 1,
                                                   "bitOffset": 2,
                                                   "bitLength": 6
@@ -15168,7 +15990,7 @@
                                                 {
                                                   "name": "Order",
                                                   "value": 11,
-                                                  "offset": 6512,
+                                                  "offset": 6644,
                                                   "length": 1,
                                                   "bitOffset": 0,
                                                   "bitLength": 5
@@ -15176,7 +15998,7 @@
                                                 {
                                                   "name": "Direction",
                                                   "value": "0 (upward)",
-                                                  "offset": 6512,
+                                                  "offset": 6644,
                                                   "length": 1,
                                                   "bitOffset": 5,
                                                   "bitLength": 1
@@ -15184,7 +16006,7 @@
                                                 {
                                                   "name": "Coefficient Compression",
                                                   "value": 1,
-                                                  "offset": 6512,
+                                                  "offset": 6644,
                                                   "length": 1,
                                                   "bitOffset": 6,
                                                   "bitLength": 1
@@ -15192,7 +16014,7 @@
                                                 {
                                                   "name": "Coefficients",
                                                   "value": "11 of 3 bits",
-                                                  "offset": 6512,
+                                                  "offset": 6644,
                                                   "length": 5,
                                                   "bitOffset": 7,
                                                   "bitLength": 33
@@ -15207,7 +16029,7 @@
                                       "name": "Spectral Data",
                                       "value": 646,
                                       "unit": "bits",
-                                      "offset": 6517,
+                                      "offset": 6649,
                                       "length": 81,
                                       "bitOffset": 0,
                                       "bitLength": 646
@@ -15219,7 +16041,7 @@
                             {
                               "name": "Low Delay SBR Data",
                               "value": "single channel element",
-                              "offset": 6597,
+                              "offset": 6729,
                               "length": 16,
                               "bitOffset": 6,
                               "bitLength": 117,
@@ -15227,7 +16049,7 @@
                                 {
                                   "name": "HasSbrHeader",
                                   "value": false,
-                                  "offset": 6597,
+                                  "offset": 6729,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -15236,7 +16058,7 @@
                                   "name": "SBR Data",
                                   "value": 116,
                                   "unit": "bits",
-                                  "offset": 6597,
+                                  "offset": 6729,
                                   "length": 16,
                                   "bitOffset": 7,
                                   "bitLength": 116
@@ -15246,7 +16068,7 @@
                             {
                               "name": "Extension Payload",
                               "value": "EXT_LDSAC_DATA, 6 bytes",
-                              "offset": 6612,
+                              "offset": 6744,
                               "length": 7,
                               "bitOffset": 3,
                               "bitLength": 48,
@@ -15254,7 +16076,7 @@
                                 {
                                   "name": "Extension Type",
                                   "value": "9 (EXT_LDSAC_DATA)",
-                                  "offset": 6612,
+                                  "offset": 6744,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 4
@@ -15262,7 +16084,7 @@
                                 {
                                   "name": "Ancillary Type",
                                   "value": "0 (frame)",
-                                  "offset": 6612,
+                                  "offset": 6744,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 2
@@ -15270,7 +16092,7 @@
                                 {
                                   "name": "IsStart",
                                   "value": true,
-                                  "offset": 6613,
+                                  "offset": 6745,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -15278,7 +16100,7 @@
                                 {
                                   "name": "IsStop",
                                   "value": true,
-                                  "offset": 6613,
+                                  "offset": 6745,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -15287,12 +16109,30 @@
                                   "name": "MPEG Surround Data",
                                   "value": 40,
                                   "unit": "bits",
-                                  "offset": 6613,
+                                  "offset": 6745,
                                   "length": 6,
                                   "bitOffset": 3,
                                   "bitLength": 40
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 6746,
+                                  "length": 5,
+                                  "bitOffset": 4,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 6750,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -15300,13 +16140,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "120 bytes, SCE",
-                          "offset": 6619,
+                          "offset": 6751,
                           "length": 120,
                           "children": [
                             {
                               "name": "SCE",
                               "value": "single channel element, tag 0",
-                              "offset": 6619,
+                              "offset": 6751,
                               "length": 100,
                               "bitOffset": 0,
                               "bitLength": 797,
@@ -15315,7 +16155,7 @@
                                   "name": "Channel",
                                   "kind": "SideInfo",
                                   "value": "global gain 125",
-                                  "offset": 6619,
+                                  "offset": 6751,
                                   "length": 100,
                                   "bitOffset": 0,
                                   "bitLength": 797,
@@ -15323,14 +16163,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 125,
-                                      "offset": 6619,
+                                      "offset": 6751,
                                       "length": 1
                                     },
                                     {
                                       "name": "ICS Info",
                                       "kind": "SideInfo",
                                       "value": "low delay window, max_sfb 23",
-                                      "offset": 6620,
+                                      "offset": 6752,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 6,
@@ -15338,7 +16178,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 23,
-                                          "offset": 6620,
+                                          "offset": 6752,
                                           "length": 1,
                                           "bitOffset": 0,
                                           "bitLength": 6
@@ -15350,7 +16190,7 @@
                                       "kind": "SideInfo",
                                       "value": 3,
                                       "unit": "sections",
-                                      "offset": 6620,
+                                      "offset": 6752,
                                       "length": 5,
                                       "bitOffset": 6,
                                       "bitLength": 27,
@@ -15358,7 +16198,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-11",
-                                          "offset": 6620,
+                                          "offset": 6752,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 9
@@ -15366,7 +16206,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 8 (unsigned pairs up to 7), bands 12-15",
-                                          "offset": 6621,
+                                          "offset": 6753,
                                           "length": 2,
                                           "bitOffset": 7,
                                           "bitLength": 9
@@ -15374,7 +16214,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 1 (signed quadruples up to 1), bands 16-22",
-                                          "offset": 6623,
+                                          "offset": 6755,
                                           "length": 2,
                                           "bitOffset": 0,
                                           "bitLength": 9
@@ -15386,7 +16226,7 @@
                                       "kind": "SideInfo",
                                       "value": 67,
                                       "unit": "bits",
-                                      "offset": 6624,
+                                      "offset": 6756,
                                       "length": 9,
                                       "bitOffset": 1,
                                       "bitLength": 67
@@ -15394,7 +16234,7 @@
                                     {
                                       "name": "HasTnsData",
                                       "value": true,
-                                      "offset": 6632,
+                                      "offset": 6764,
                                       "length": 1,
                                       "bitOffset": 4,
                                       "bitLength": 1
@@ -15404,7 +16244,7 @@
                                       "kind": "SideInfo",
                                       "value": 1,
                                       "unit": "filters",
-                                      "offset": 6632,
+                                      "offset": 6764,
                                       "length": 7,
                                       "bitOffset": 5,
                                       "bitLength": 49,
@@ -15413,7 +16253,7 @@
                                           "name": "Window",
                                           "value": 1,
                                           "unit": "filters",
-                                          "offset": 6632,
+                                          "offset": 6764,
                                           "length": 7,
                                           "bitOffset": 5,
                                           "bitLength": 49,
@@ -15421,7 +16261,7 @@
                                             {
                                               "name": "Filters",
                                               "value": 1,
-                                              "offset": 6632,
+                                              "offset": 6764,
                                               "length": 1,
                                               "bitOffset": 5,
                                               "bitLength": 2
@@ -15429,7 +16269,7 @@
                                             {
                                               "name": "Coefficient Resolution",
                                               "value": "1 (4 bits)",
-                                              "offset": 6632,
+                                              "offset": 6764,
                                               "length": 1,
                                               "bitOffset": 7,
                                               "bitLength": 1
@@ -15437,7 +16277,7 @@
                                             {
                                               "name": "Filter",
                                               "value": "order 11, 19 bands, upward",
-                                              "offset": 6633,
+                                              "offset": 6765,
                                               "length": 6,
                                               "bitOffset": 0,
                                               "bitLength": 46,
@@ -15446,7 +16286,7 @@
                                                   "name": "Length",
                                                   "value": 19,
                                                   "unit": "bands",
-                                                  "offset": 6633,
+                                                  "offset": 6765,
                                                   "length": 1,
                                                   "bitOffset": 0,
                                                   "bitLength": 6
@@ -15454,7 +16294,7 @@
                                                 {
                                                   "name": "Order",
                                                   "value": 11,
-                                                  "offset": 6633,
+                                                  "offset": 6765,
                                                   "length": 2,
                                                   "bitOffset": 6,
                                                   "bitLength": 5
@@ -15462,7 +16302,7 @@
                                                 {
                                                   "name": "Direction",
                                                   "value": "0 (upward)",
-                                                  "offset": 6634,
+                                                  "offset": 6766,
                                                   "length": 1,
                                                   "bitOffset": 3,
                                                   "bitLength": 1
@@ -15470,7 +16310,7 @@
                                                 {
                                                   "name": "Coefficient Compression",
                                                   "value": 1,
-                                                  "offset": 6634,
+                                                  "offset": 6766,
                                                   "length": 1,
                                                   "bitOffset": 4,
                                                   "bitLength": 1
@@ -15478,7 +16318,7 @@
                                                 {
                                                   "name": "Coefficients",
                                                   "value": "11 of 3 bits",
-                                                  "offset": 6634,
+                                                  "offset": 6766,
                                                   "length": 5,
                                                   "bitOffset": 5,
                                                   "bitLength": 33
@@ -15493,7 +16333,7 @@
                                       "name": "Spectral Data",
                                       "value": 639,
                                       "unit": "bits",
-                                      "offset": 6638,
+                                      "offset": 6770,
                                       "length": 81,
                                       "bitOffset": 6,
                                       "bitLength": 639
@@ -15505,7 +16345,7 @@
                             {
                               "name": "Low Delay SBR Data",
                               "value": "single channel element",
-                              "offset": 6718,
+                              "offset": 6850,
                               "length": 10,
                               "bitOffset": 5,
                               "bitLength": 75,
@@ -15513,7 +16353,7 @@
                                 {
                                   "name": "HasSbrHeader",
                                   "value": false,
-                                  "offset": 6718,
+                                  "offset": 6850,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -15522,7 +16362,7 @@
                                   "name": "SBR Data",
                                   "value": 74,
                                   "unit": "bits",
-                                  "offset": 6718,
+                                  "offset": 6850,
                                   "length": 10,
                                   "bitOffset": 6,
                                   "bitLength": 74
@@ -15532,13 +16372,13 @@
                             {
                               "name": "Extension Payload",
                               "value": "EXT_LDSAC_DATA, 11 bytes",
-                              "offset": 6728,
+                              "offset": 6860,
                               "length": 11,
                               "children": [
                                 {
                                   "name": "Extension Type",
                                   "value": "9 (EXT_LDSAC_DATA)",
-                                  "offset": 6728,
+                                  "offset": 6860,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 4
@@ -15546,7 +16386,7 @@
                                 {
                                   "name": "Ancillary Type",
                                   "value": "0 (frame)",
-                                  "offset": 6728,
+                                  "offset": 6860,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -15554,7 +16394,7 @@
                                 {
                                   "name": "IsStart",
                                   "value": true,
-                                  "offset": 6728,
+                                  "offset": 6860,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -15562,7 +16402,7 @@
                                 {
                                   "name": "IsStop",
                                   "value": true,
-                                  "offset": 6728,
+                                  "offset": 6860,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -15571,8 +16411,17 @@
                                   "name": "MPEG Surround Data",
                                   "value": 80,
                                   "unit": "bits",
-                                  "offset": 6729,
+                                  "offset": 6861,
                                   "length": 10
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 37,
+                                  "unit": "bits",
+                                  "offset": 6866,
+                                  "length": 5,
+                                  "bitOffset": 3,
+                                  "bitLength": 37
                                 }
                               ]
                             }
@@ -15582,13 +16431,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "143 bytes, SCE",
-                          "offset": 6739,
+                          "offset": 6871,
                           "length": 143,
                           "children": [
                             {
                               "name": "SCE",
                               "value": "single channel element, tag 0",
-                              "offset": 6739,
+                              "offset": 6871,
                               "length": 121,
                               "bitOffset": 0,
                               "bitLength": 964,
@@ -15597,7 +16446,7 @@
                                   "name": "Channel",
                                   "kind": "SideInfo",
                                   "value": "global gain 132",
-                                  "offset": 6739,
+                                  "offset": 6871,
                                   "length": 121,
                                   "bitOffset": 0,
                                   "bitLength": 964,
@@ -15605,14 +16454,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 132,
-                                      "offset": 6739,
+                                      "offset": 6871,
                                       "length": 1
                                     },
                                     {
                                       "name": "ICS Info",
                                       "kind": "SideInfo",
                                       "value": "low delay window, max_sfb 23",
-                                      "offset": 6740,
+                                      "offset": 6872,
                                       "length": 1,
                                       "bitOffset": 0,
                                       "bitLength": 6,
@@ -15620,7 +16469,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 23,
-                                          "offset": 6740,
+                                          "offset": 6872,
                                           "length": 1,
                                           "bitOffset": 0,
                                           "bitLength": 6
@@ -15632,7 +16481,7 @@
                                       "kind": "SideInfo",
                                       "value": 4,
                                       "unit": "sections",
-                                      "offset": 6740,
+                                      "offset": 6872,
                                       "length": 6,
                                       "bitOffset": 6,
                                       "bitLength": 36,
@@ -15640,7 +16489,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-12",
-                                          "offset": 6740,
+                                          "offset": 6872,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 9
@@ -15648,7 +16497,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 6 (signed pairs up to 4), bands 13-16",
-                                          "offset": 6741,
+                                          "offset": 6873,
                                           "length": 2,
                                           "bitOffset": 7,
                                           "bitLength": 9
@@ -15656,7 +16505,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 2 (signed quadruples up to 1), bands 17-20",
-                                          "offset": 6743,
+                                          "offset": 6875,
                                           "length": 2,
                                           "bitOffset": 0,
                                           "bitLength": 9
@@ -15664,7 +16513,7 @@
                                         {
                                           "name": "Section",
                                           "value": "codebook 1 (signed quadruples up to 1), bands 21-22",
-                                          "offset": 6744,
+                                          "offset": 6876,
                                           "length": 2,
                                           "bitOffset": 1,
                                           "bitLength": 9
@@ -15676,7 +16525,7 @@
                                       "kind": "SideInfo",
                                       "value": 69,
                                       "unit": "bits",
-                                      "offset": 6745,
+                                      "offset": 6877,
                                       "length": 9,
                                       "bitOffset": 2,
                                       "bitLength": 69
@@ -15684,7 +16533,7 @@
                                     {
                                       "name": "HasTnsData",
                                       "value": true,
-                                      "offset": 6753,
+                                      "offset": 6885,
                                       "length": 1,
                                       "bitOffset": 7,
                                       "bitLength": 1
@@ -15694,7 +16543,7 @@
                                       "kind": "SideInfo",
                                       "value": 1,
                                       "unit": "filters",
-                                      "offset": 6754,
+                                      "offset": 6886,
                                       "length": 5,
                                       "bitOffset": 0,
                                       "bitLength": 36,
@@ -15703,7 +16552,7 @@
                                           "name": "Window",
                                           "value": 1,
                                           "unit": "filters",
-                                          "offset": 6754,
+                                          "offset": 6886,
                                           "length": 5,
                                           "bitOffset": 0,
                                           "bitLength": 36,
@@ -15711,7 +16560,7 @@
                                             {
                                               "name": "Filters",
                                               "value": 1,
-                                              "offset": 6754,
+                                              "offset": 6886,
                                               "length": 1,
                                               "bitOffset": 0,
                                               "bitLength": 2
@@ -15719,7 +16568,7 @@
                                             {
                                               "name": "Coefficient Resolution",
                                               "value": "1 (4 bits)",
-                                              "offset": 6754,
+                                              "offset": 6886,
                                               "length": 1,
                                               "bitOffset": 2,
                                               "bitLength": 1
@@ -15727,7 +16576,7 @@
                                             {
                                               "name": "Filter",
                                               "value": "order 5, 19 bands, upward",
-                                              "offset": 6754,
+                                              "offset": 6886,
                                               "length": 5,
                                               "bitOffset": 3,
                                               "bitLength": 33,
@@ -15736,7 +16585,7 @@
                                                   "name": "Length",
                                                   "value": 19,
                                                   "unit": "bands",
-                                                  "offset": 6754,
+                                                  "offset": 6886,
                                                   "length": 2,
                                                   "bitOffset": 3,
                                                   "bitLength": 6
@@ -15744,7 +16593,7 @@
                                                 {
                                                   "name": "Order",
                                                   "value": 5,
-                                                  "offset": 6755,
+                                                  "offset": 6887,
                                                   "length": 1,
                                                   "bitOffset": 1,
                                                   "bitLength": 5
@@ -15752,7 +16601,7 @@
                                                 {
                                                   "name": "Direction",
                                                   "value": "0 (upward)",
-                                                  "offset": 6755,
+                                                  "offset": 6887,
                                                   "length": 1,
                                                   "bitOffset": 6,
                                                   "bitLength": 1
@@ -15760,7 +16609,7 @@
                                                 {
                                                   "name": "Coefficient Compression",
                                                   "value": 0,
-                                                  "offset": 6755,
+                                                  "offset": 6887,
                                                   "length": 1,
                                                   "bitOffset": 7,
                                                   "bitLength": 1
@@ -15768,7 +16617,7 @@
                                                 {
                                                   "name": "Coefficients",
                                                   "value": "5 of 4 bits",
-                                                  "offset": 6756,
+                                                  "offset": 6888,
                                                   "length": 3,
                                                   "bitOffset": 0,
                                                   "bitLength": 20
@@ -15783,7 +16632,7 @@
                                       "name": "Spectral Data",
                                       "value": 808,
                                       "unit": "bits",
-                                      "offset": 6758,
+                                      "offset": 6890,
                                       "length": 102,
                                       "bitOffset": 4,
                                       "bitLength": 808
@@ -15795,7 +16644,7 @@
                             {
                               "name": "Low Delay SBR Data",
                               "value": "single channel element",
-                              "offset": 6859,
+                              "offset": 6991,
                               "length": 10,
                               "bitOffset": 4,
                               "bitLength": 74,
@@ -15803,7 +16652,7 @@
                                 {
                                   "name": "HasSbrHeader",
                                   "value": false,
-                                  "offset": 6859,
+                                  "offset": 6991,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -15812,7 +16661,7 @@
                                   "name": "SBR Data",
                                   "value": 73,
                                   "unit": "bits",
-                                  "offset": 6859,
+                                  "offset": 6991,
                                   "length": 10,
                                   "bitOffset": 5,
                                   "bitLength": 73
@@ -15822,7 +16671,7 @@
                             {
                               "name": "Extension Payload",
                               "value": "EXT_LDSAC_DATA, 13 bytes",
-                              "offset": 6868,
+                              "offset": 7000,
                               "length": 14,
                               "bitOffset": 6,
                               "bitLength": 104,
@@ -15830,7 +16679,7 @@
                                 {
                                   "name": "Extension Type",
                                   "value": "9 (EXT_LDSAC_DATA)",
-                                  "offset": 6868,
+                                  "offset": 7000,
                                   "length": 2,
                                   "bitOffset": 6,
                                   "bitLength": 4
@@ -15838,7 +16687,7 @@
                                 {
                                   "name": "Ancillary Type",
                                   "value": "0 (frame)",
-                                  "offset": 6869,
+                                  "offset": 7001,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 2
@@ -15846,7 +16695,7 @@
                                 {
                                   "name": "IsStart",
                                   "value": true,
-                                  "offset": 6869,
+                                  "offset": 7001,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -15854,7 +16703,7 @@
                                 {
                                   "name": "IsStop",
                                   "value": true,
-                                  "offset": 6869,
+                                  "offset": 7001,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -15863,12 +16712,30 @@
                                   "name": "MPEG Surround Data",
                                   "value": 96,
                                   "unit": "bits",
-                                  "offset": 6869,
+                                  "offset": 7001,
                                   "length": 13,
                                   "bitOffset": 6,
                                   "bitLength": 96
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 37,
+                                  "unit": "bits",
+                                  "offset": 7009,
+                                  "length": 5,
+                                  "bitOffset": 1,
+                                  "bitLength": 37
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 7013,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         }
@@ -15903,7 +16770,7 @@
         "channelLayoutName": "mono",
         "samples": 48128,
         "duration": 1.0026666666666666,
-        "averageBitrate": 48.57446808510638,
+        "averageBitrate": 49.62765957446808,
         "isVbr": true,
         "playbackGroup": 1,
         "series": [
@@ -15956,11 +16823,11 @@
               5871,
               5992,
               6136,
-              6261,
-              6380,
-              6497,
-              6619,
-              6739
+              6393,
+              6512,
+              6629,
+              6751,
+              6871
             ],
             "values": [
               66.375,
@@ -16004,7 +16871,7 @@
               44.625,
               45.375,
               54,
-              46.875,
+              96.375,
               44.625,
               43.875,
               45.75,
@@ -16022,7 +16889,7 @@
               0
             ],
             "values": [
-              49
+              50
             ]
           },
           {
@@ -16074,11 +16941,11 @@
               5871,
               5992,
               6136,
-              6261,
-              6380,
-              6497,
-              6619,
-              6739
+              6393,
+              6512,
+              6629,
+              6751,
+              6871
             ],
             "values": [
               6000,
@@ -16192,11 +17059,11 @@
               5871,
               5992,
               6136,
-              6261,
-              6380,
-              6497,
-              6619,
-              6739
+              6393,
+              6512,
+              6629,
+              6751,
+              6871
             ],
             "values": [
               5648,
@@ -16309,11 +17176,11 @@
               5871,
               5992,
               6136,
-              6261,
-              6380,
-              6497,
-              6619,
-              6739
+              6393,
+              6512,
+              6629,
+              6751,
+              6871
             ],
             "values": [
               31.9,

@@ -299,8 +299,8 @@ Back to the [index of the folders](../README.md).
   - xaac-eld-v2-48-512.m4a with the last 8 bytes of its 21st access unit cut off (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-payload-cut.expected.json), [report](xaac-eld-v2-payload-cut.report.json), [decode golden](xaac-eld-v2-payload-cut.decode.json).
 - [`xaac-eld-v2-payloads.m4a`](xaac-eld-v2-payloads.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive payloads`.
-  - xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data) an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).
-  - Alongside: [manifest](xaac-eld-v2-payloads.expected.json).
+  - xaac-eld-v2-48-512.m4a with access units whose two extension payloads do not start on a byte (dynamic range and fill data; MPEG Surround data in EXT_DATA_LENGTH and fill data), an MPEG Surround payload of no data and one of ancillary type 2 (make_eld_mps_fixtures.py --derive).
+  - Alongside: [manifest](xaac-eld-v2-payloads.expected.json), [report](xaac-eld-v2-payloads.report.json), [decode golden](xaac-eld-v2-payloads.decode.json).
 - [`xaac-eld-v2-reserved-resolution.m4a`](xaac-eld-v2-reserved-resolution.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive reserved-resolution`.
   - xaac-eld-v2-48-512.m4a with bsFreqRes 0, a reserved value (make_eld_mps_fixtures.py --derive).
   - Alongside: [manifest](xaac-eld-v2-reserved-resolution.expected.json), [report](xaac-eld-v2-reserved-resolution.report.json), [decode golden](xaac-eld-v2-reserved-resolution.decode.json).

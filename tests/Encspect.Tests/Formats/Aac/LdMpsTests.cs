@@ -72,7 +72,7 @@ public class LdMpsTests
         (string? error, _, int bits) = Run("01" + "0" + "1111" + "1" + "0" + "00" + "0" + "1" + "0" + new string('0', 200), LowDelay());
 
         Assert.Null(error);
-        Assert.Equal(-1, bits);
+        Assert.Equal(36, bits);
     }
 
     // An independent frame whose first coded data set is at the second parameter set reads no bsDiffType for it (Table B.4 counts coded data sets); libxaac counts parameter sets and reads one.
@@ -82,7 +82,7 @@ public class LdMpsTests
         (string? error, _, int bits) = Run("01" + "1" + "0011" + "0" + "00" + "0" + new string('0', 200), LowDelay());
 
         Assert.Null(error);
-        Assert.Equal(-1, bits);
+        Assert.Equal(29, bits);
     }
 
     // bsSmoothMode 2 and 3 (Table B.2 refers to ISO/IEC 23003-1 Table 19): a smoothing time, and with mode 3 a stride and a flag for each group of bands.

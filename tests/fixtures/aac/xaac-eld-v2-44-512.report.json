@@ -2696,8 +2696,26 @@
                                   "length": 17,
                                   "bitOffset": 7,
                                   "bitLength": 128
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 36,
+                                  "unit": "bits",
+                                  "offset": 946,
+                                  "length": 5,
+                                  "bitOffset": 3,
+                                  "bitLength": 36
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 950,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -2984,8 +3002,26 @@
                                   "length": 17,
                                   "bitOffset": 6,
                                   "bitLength": 128
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 1090,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 1094,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -3282,6 +3318,15 @@
                                   "unit": "bits",
                                   "offset": 1235,
                                   "length": 5
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 1236,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 31
                                 }
                               ]
                             }
@@ -3568,8 +3613,26 @@
                                   "length": 8,
                                   "bitOffset": 7,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 1383,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 1386,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -3846,8 +3909,26 @@
                                   "length": 6,
                                   "bitOffset": 6,
                                   "bitLength": 40
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 1521,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 1525,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -4132,8 +4213,26 @@
                                   "length": 9,
                                   "bitOffset": 4,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 1664,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 1667,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -4426,8 +4525,26 @@
                                   "length": 6,
                                   "bitOffset": 7,
                                   "bitLength": 40
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 1804,
+                                  "length": 4,
+                                  "bitOffset": 0,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 1807,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -4712,8 +4829,26 @@
                                   "length": 8,
                                   "bitOffset": 3,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 1946,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 1949,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -4990,8 +5125,26 @@
                                   "length": 6,
                                   "bitOffset": 7,
                                   "bitLength": 40
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 2081,
+                                  "length": 4,
+                                  "bitOffset": 0,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 2084,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -5276,8 +5429,26 @@
                                   "length": 7,
                                   "bitOffset": 1,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 20,
+                                  "unit": "bits",
+                                  "offset": 2221,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 20
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 2224,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -5562,8 +5733,26 @@
                                   "length": 5,
                                   "bitOffset": 4,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 2360,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 2363,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -5848,8 +6037,26 @@
                                   "length": 8,
                                   "bitOffset": 6,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 22,
+                                  "unit": "bits",
+                                  "offset": 2503,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 22
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 2505,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -6128,6 +6335,15 @@
                                   "unit": "bits",
                                   "offset": 2642,
                                   "length": 7
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 2645,
+                                  "length": 4,
+                                  "bitOffset": 7,
+                                  "bitLength": 25
                                 }
                               ]
                             }
@@ -6410,8 +6626,26 @@
                                   "length": 15,
                                   "bitOffset": 4,
                                   "bitLength": 112
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 27,
+                                  "unit": "bits",
+                                  "offset": 2805,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 27
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 2808,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -6704,8 +6938,26 @@
                                   "length": 11,
                                   "bitOffset": 6,
                                   "bitLength": 80
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 39,
+                                  "unit": "bits",
+                                  "offset": 2940,
+                                  "length": 6,
+                                  "bitOffset": 7,
+                                  "bitLength": 39
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 2945,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -6990,8 +7242,26 @@
                                   "length": 10,
                                   "bitOffset": 1,
                                   "bitLength": 72
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 22,
+                                  "unit": "bits",
+                                  "offset": 3105,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 22
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 3108,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -7276,8 +7546,26 @@
                                   "length": 8,
                                   "bitOffset": 2,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 3229,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 3232,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -7578,8 +7866,26 @@
                                   "length": 14,
                                   "bitOffset": 7,
                                   "bitLength": 104
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 26,
+                                  "unit": "bits",
+                                  "offset": 3356,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 26
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 3359,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -7856,8 +8162,26 @@
                                   "length": 14,
                                   "bitOffset": 2,
                                   "bitLength": 104
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 21,
+                                  "unit": "bits",
+                                  "offset": 3489,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 21
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 3492,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -8138,8 +8462,26 @@
                                   "length": 16,
                                   "bitOffset": 5,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 31,
+                                  "unit": "bits",
+                                  "offset": 3621,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 31
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 3625,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -8432,8 +8774,26 @@
                                   "length": 15,
                                   "bitOffset": 6,
                                   "bitLength": 112
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 3758,
+                                  "length": 4,
+                                  "bitOffset": 6,
+                                  "bitLength": 24
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 3761,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         },
@@ -8718,8 +9078,26 @@
                                   "length": 18,
                                   "bitOffset": 5,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 3912,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 24
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 3915,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -8996,8 +9374,26 @@
                                   "length": 9,
                                   "bitOffset": 3,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 4037,
+                                  "length": 5,
+                                  "bitOffset": 5,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 4041,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -9282,8 +9678,26 @@
                                   "length": 18,
                                   "bitOffset": 1,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 4176,
+                                  "length": 5,
+                                  "bitOffset": 3,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 4180,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -9576,8 +9990,26 @@
                                   "length": 5,
                                   "bitOffset": 1,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 4311,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 4314,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -9856,8 +10288,26 @@
                                   "length": 9,
                                   "bitOffset": 2,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 4453,
+                                  "length": 5,
+                                  "bitOffset": 4,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 4457,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -10142,8 +10592,26 @@
                                   "length": 4,
                                   "bitOffset": 1,
                                   "bitLength": 24
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 15,
+                                  "unit": "bits",
+                                  "offset": 4583,
+                                  "length": 3,
+                                  "bitOffset": 2,
+                                  "bitLength": 15
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 4585,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -10428,8 +10896,26 @@
                                   "length": 7,
                                   "bitOffset": 3,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 20,
+                                  "unit": "bits",
+                                  "offset": 4719,
+                                  "length": 4,
+                                  "bitOffset": 7,
+                                  "bitLength": 20
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 4722,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -10702,8 +11188,26 @@
                                   "length": 5,
                                   "bitOffset": 2,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 4856,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 4859,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -10988,8 +11492,26 @@
                                   "length": 7,
                                   "bitOffset": 2,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 17,
+                                  "unit": "bits",
+                                  "offset": 4998,
+                                  "length": 3,
+                                  "bitOffset": 1,
+                                  "bitLength": 17
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 5000,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -11282,8 +11804,26 @@
                                   "length": 16,
                                   "bitOffset": 7,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 29,
+                                  "unit": "bits",
+                                  "offset": 5169,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 29
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 5172,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -11584,8 +12124,26 @@
                                   "length": 13,
                                   "bitOffset": 1,
                                   "bitLength": 96
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 5316,
+                                  "length": 4,
+                                  "bitOffset": 0,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 5319,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -11882,8 +12440,26 @@
                                   "length": 13,
                                   "bitOffset": 4,
                                   "bitLength": 96
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 5448,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 5452,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -12176,8 +12752,26 @@
                                   "length": 8,
                                   "bitOffset": 7,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 5573,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 1,
+                              "unit": "bits",
+                              "offset": 5576,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
                             }
                           ]
                         },
@@ -12454,8 +13048,26 @@
                                   "length": 16,
                                   "bitOffset": 2,
                                   "bitLength": 120
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 5714,
+                                  "length": 5,
+                                  "bitOffset": 4,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 5718,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
                             }
                           ]
                         },
@@ -12726,8 +13338,26 @@
                                   "length": 8,
                                   "bitOffset": 1,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 22,
+                                  "unit": "bits",
+                                  "offset": 5837,
+                                  "length": 4,
+                                  "bitOffset": 3,
+                                  "bitLength": 22
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 5840,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -13020,8 +13650,26 @@
                                   "length": 18,
                                   "bitOffset": 5,
                                   "bitLength": 136
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 25,
+                                  "unit": "bits",
+                                  "offset": 5966,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 25
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 5969,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -13314,8 +13962,26 @@
                                   "length": 9,
                                   "bitOffset": 1,
                                   "bitLength": 64
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 26,
+                                  "unit": "bits",
+                                  "offset": 6099,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 26
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 6103,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -13608,8 +14274,26 @@
                                   "length": 15,
                                   "bitOffset": 5,
                                   "bitLength": 112
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 6239,
+                                  "length": 4,
+                                  "bitOffset": 1,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 6242,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -13918,8 +14602,26 @@
                                   "length": 5,
                                   "bitOffset": 1,
                                   "bitLength": 32
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 23,
+                                  "unit": "bits",
+                                  "offset": 6387,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 23
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 7,
+                              "unit": "bits",
+                              "offset": 6390,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 7
                             }
                           ]
                         },
@@ -14204,8 +14906,26 @@
                                   "length": 14,
                                   "bitOffset": 4,
                                   "bitLength": 104
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 30,
+                                  "unit": "bits",
+                                  "offset": 6521,
+                                  "length": 5,
+                                  "bitOffset": 6,
+                                  "bitLength": 30
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 4,
+                              "unit": "bits",
+                              "offset": 6525,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
                             }
                           ]
                         },
@@ -14490,8 +15210,26 @@
                                   "length": 7,
                                   "bitOffset": 5,
                                   "bitLength": 48
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 20,
+                                  "unit": "bits",
+                                  "offset": 6657,
+                                  "length": 3,
+                                  "bitOffset": 1,
+                                  "bitLength": 20
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 3,
+                              "unit": "bits",
+                              "offset": 6659,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 3
                             }
                           ]
                         },
@@ -14774,8 +15512,26 @@
                                   "length": 8,
                                   "bitOffset": 3,
                                   "bitLength": 56
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 28,
+                                  "unit": "bits",
+                                  "offset": 6795,
+                                  "length": 5,
+                                  "bitOffset": 7,
+                                  "bitLength": 28
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 5,
+                              "unit": "bits",
+                              "offset": 6799,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 5
                             }
                           ]
                         },
@@ -15048,8 +15804,26 @@
                                   "length": 14,
                                   "bitOffset": 6,
                                   "bitLength": 104
+                                },
+                                {
+                                  "name": "Bits After Frame",
+                                  "value": 26,
+                                  "unit": "bits",
+                                  "offset": 6947,
+                                  "length": 4,
+                                  "bitOffset": 4,
+                                  "bitLength": 26
                                 }
                               ]
+                            },
+                            {
+                              "name": "Byte Alignment",
+                              "value": 2,
+                              "unit": "bits",
+                              "offset": 6950,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
                             }
                           ]
                         }
