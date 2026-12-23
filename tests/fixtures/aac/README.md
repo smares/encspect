@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`.
 
-- Fixtures: 131.
-- With a manifest: 131, of which without a description: 0.
+- Fixtures: 133.
+- With a manifest: 133, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (131)
+## Written by an encoder (133)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -49,6 +49,12 @@ Back to the [index of the folders](../README.md).
 - [`apple-lc-m4a-cbr-st44.m4a`](apple-lc-m4a-cbr-st44.m4a): MP4; encoder: `afconvert -f m4af -d aac -s 0 -b 128000 pcm/st44.wav {out}`.
   - afconvert -f m4af -d aac -s 0 -b 128000 pcm/st44.wav {out} on the deterministic signal of wma_signals.py (pcm/st44.wav).
   - Alongside: [manifest](apple-lc-m4a-cbr-st44.expected.json), [report](apple-lc-m4a-cbr-st44.report.json), [decode golden](apple-lc-m4a-cbr-st44.decode.json), [provenance](apple-lc-m4a-cbr-st44.provenance.json).
+- [`eld-mps-smoothing-480.m4a`](eld-mps-smoothing-480.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive eld-mps-smoothing-480`.
+  - Written by make_eld_mps_fixtures.py --derive: 480-sample frames of ER AAC ELD with no SBR, mono at 24000 Hz (a pattern, not audio), and low-delay MPEG Surround 2-1-2 frames with smoothing modes 0 to 3 (bsSmoothMode), which none of the encoded streams uses.
+  - Alongside: [manifest](eld-mps-smoothing-480.expected.json), [report](eld-mps-smoothing-480.report.json), [decode golden](eld-mps-smoothing-480.decode.json).
+- [`eld-mps-temporal-shaping-512.m4a`](eld-mps-temporal-shaping-512.m4a): MP4; encoder: `make_eld_mps_fixtures.py --derive eld-mps-temporal-shaping-512`.
+  - Written by make_eld_mps_fixtures.py --derive: 512-sample frames of ER AAC ELD with no SBR, mono at 24000 Hz (a pattern, not audio), and low-delay MPEG Surround 2-1-2 frames with subband temporal processing (bsTempShapeConfig 1) on neither, one and both channels, which none of the encoded streams uses.
+  - Alongside: [manifest](eld-mps-temporal-shaping-512.expected.json), [report](eld-mps-temporal-shaping-512.report.json), [decode golden](eld-mps-temporal-shaping-512.decode.json).
 - [`exhale.m4a`](exhale.m4a): MP4; encoder: `{exhale} 3 {in} {out}`.
   - {exhale} 3 {in} {out} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](exhale.expected.json), [report](exhale.report.json), [decode golden](exhale.decode.json).

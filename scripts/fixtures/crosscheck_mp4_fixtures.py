@@ -656,6 +656,8 @@ MEDIAINFO_READS_OTHERWISE = {
     "mp4/eld-sbr-stereo": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-truncated": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-unfilled-bands": {"sample rate": LD_SBR_DUAL_RATE},
+    "aac/eld-mps-smoothing-480": {**dict.fromkeys(["channels", "channel layout"], LD_MPS_CHANNELS)},
+    "aac/eld-mps-temporal-shaping-512": {**dict.fromkeys(["channels", "channel layout"], LD_MPS_CHANNELS)},
     "aac/apple-aacg-m4a-default-b24-st44": {**dict.fromkeys(["channels", "channel layout"], LD_MPS_CHANNELS)},
     "aac/apple-aacg-m4a-default-b64-st44": {**dict.fromkeys(["channels", "channel layout"], LD_MPS_CHANNELS)},
     "aac/xaac-eld-v2-payloads": {"sample rate": LD_SBR_DUAL_RATE, **dict.fromkeys(["channels", "channel layout"], LD_MPS_CHANNELS)},

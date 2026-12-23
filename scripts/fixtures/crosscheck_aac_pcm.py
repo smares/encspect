@@ -192,6 +192,10 @@ ELD_MPS_CORE = ("low-delay SBR over the core: the same blocks differ where the M
 ELD_MPS_APPLE = ("Apple's AudioConverter ends some MPEG Surround payloads before their smoothing data, which the analyzer reads as not smoothed (aac.ld-mps-smoothing-missing); libxaac writes no "
                  "output for some of those units (in dual-b32 for 11 of the 16, and for no other unit), so its samples fall out of step")
 ELD_MPS_MONO = "the analyzer does not apply this configuration's upmix (decode.mps-not-applied) and writes the mono core, where libxaac writes two channels"
+# ELD v2 without SBR: FFmpeg's decoder writes the mono core. libxaac's test decoder writes the upmix at about a third of the level of the analyzer's on these two files, so they are not in
+# the libxaac comparison; FDK AAC 2.0.2, run as a black box by hand, has the analyzer's output to 1 LSB for the smoothing file and applies temporal processing from hybrid band numbers where
+# ISO/IEC 23003-1 6.7 states filter bank subbands (docs/design/eld-mps.md).
+ELD_MPS_NO_SBR = "low-delay MPEG Surround without SBR, which FFmpeg's decoder does not apply: it writes the mono core"
 # The ELD v2 files libxaac's output cannot be compared with by position or channel, each with the reason. An entry whose channels and length agree fails the run.
 LIBXAAC_ER_NOT_COMPARED = {
     "apple-aacg-m4a-default-b24-st44.m4a": ELD_MPS_APPLE,
@@ -368,6 +372,8 @@ LIBXAAC_NOTHING = {
 # in what the specification leaves to the decoder and the hand-built files exercise.
 
 DIFFERENCES = {
+    "eld-mps-smoothing-480.m4a": ("samples", ELD_MPS_NO_SBR),
+    "eld-mps-temporal-shaping-512.m4a": ("samples", ELD_MPS_NO_SBR),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
