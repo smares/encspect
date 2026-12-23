@@ -1,0 +1,33 @@
+name: experiment, FFmpeg 9.1 AAC encoders
+
+# Temporary, on the experiment branch only: builds FFmpeg 9.1 with its native AAC encoder and
+# libfdk_xhe_aac (fdk-aac 3.0.0), both run as black boxes, and uploads the encodes of a settings
+# matrix over the project's test signals (docs/plan.md, "FFmpeg 9.1's AAC encoders as fixtures").
+on:
+  push:
+    branches: [ci/exp-ffmpeg91]
+    paths:
+      - .github/workflows/exp-ffmpeg91.yml
+      - scripts/fixtures/exp_ffmpeg91.py
+
+permissions:
+  contents: read
+
+jobs:
+  encode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the build tools and the signal generator
+        run: |
+          bash scripts/ci/apt_update.sh
+          sudo apt-get install -y ffmpeg cmake nasm pkg-config g++ make
+      - name: Build and encode
+        run: python3 scripts/fixtures/exp_ffmpeg91.py "$RUNNER_TEMP/exp" exp-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exp-ffmpeg91
+          path: exp-out
+          retention-days: 14
