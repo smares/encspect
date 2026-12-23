@@ -1,0 +1,51 @@
+{
+ "description": "Four units of a stereo core frame with joint intensity coding and an extension substream whose core component is mono without it; the last unit's component is cut inside its header.",
+ "length": 3712,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1052
+  ],
+  [
+   1052,
+   1052
+  ],
+  [
+   2104,
+   1052
+  ],
+  [
+   3156,
+   556
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": true,
+   "lost_samples": 512
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.header-overrun",
+   "core frame ends inside its header"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}

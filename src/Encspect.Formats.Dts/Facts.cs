@@ -32,6 +32,9 @@ internal sealed class UnitFacts
     // The dialog normalization gain in dB, or null where VERNUM carries none.
     public int? DialogNormalization { get; set; }
 
+    // DIALNORM_rev2aux of a Rev2 auxiliary data chunk whose CRC-16 holds, which takes priority over DIALNORM (5.8.3.3); null where there is none.
+    public int? Rev2DialogNormalization { get; set; }
+
     // The primary audio coding header was read to its end.
     public bool HasAudioHeader { get; set; }
 
@@ -48,6 +51,12 @@ internal sealed class UnitFacts
 
     public int PrimaryChannels { get; set; }
 
+    // The core's Rev2 auxiliary data chunk, with a CRC-16 that holds, states dynamic range values (5.8.3), which replace the core's RANGE; the lowest of them in quarter
+    // dB, or SubframeWalk.NoRange where their version is not one a decoder reads.
+    public bool HasRev2Drc { get; set; }
+
+    public int Rev2DrcLowest { get; set; } = SubframeWalk.NoRange;
+
     public int Subframes { get; set; }
 
     // The core extension found by its sync word and distance: 0 none, XCh, X96 or XXCH.
@@ -60,6 +69,36 @@ internal sealed class UnitFacts
     public int XxchCoreMask { get; set; }
 
     public List<SubstreamFacts> Substreams { get; } = [];
+
+    // What the active assets of the unit's extension substreams state: whether any carries dynamic range coefficients, and the lowest gain of those in quarter dB
+    // (SubframeWalk.NoRange where none is readable). An asset is active where some audio presentation of the unit's substream headers activates it (7.5.2,
+    // nuActiveAssetMask); a header without static fields has one asset and one presentation.
+    public (bool HasDrc, bool HasRevision2, int Lowest) AssetDrc()
+    {
+        bool has = false;
+        bool hasRevision2 = false;
+        int lowest = SubframeWalk.NoRange;
+        foreach (SubstreamFacts substream in Substreams)
+        {
+            int mask = substream.HasStaticFields ? 0 : -1;
+            foreach (SubstreamFacts header in Substreams)
+            {
+                mask |= header.ActiveAssetMasks[substream.Index];
+            }
+
+            foreach (AssetFacts asset in substream.Assets)
+            {
+                if (asset.HasDrc && ((mask >> asset.Index) & 1) != 0)
+                {
+                    has = true;
+                    hasRevision2 |= asset.HasRevision2;
+                    lowest = Math.Min(lowest, asset.DrcLowest);
+                }
+            }
+        }
+
+        return (has, hasRevision2, lowest);
+    }
 
     // The core frame's size in bytes of the bit-packed stream (FSIZE + 1), or the substream core's.
     public int CorePackedLength { get; set; }
@@ -121,6 +160,9 @@ internal sealed class SubstreamFacts
 
     public bool IsCrcValid { get; set; }
 
+    // The assets this header's audio presentations activate in each substream, by the substream's index: a bit per asset index.
+    public int[] ActiveAssetMasks { get; } = new int[4];
+
     public List<AssetFacts> Assets { get; } = [];
 }
 
@@ -146,6 +188,15 @@ internal sealed class AssetFacts
 
     // bOne2OneMapChannels2Speakers (7.5.3.2): each channel is a loudspeaker feed.
     public bool IsOneToOne { get; set; }
+
+    // The asset states dynamic range coefficients: nuDRCCode, or revision 2 metadata (7.5.3.3, 7.5.3.4).
+    public bool HasDrc { get; set; }
+
+    // The asset states revision 2 metadata, which also replaces the Rev2 auxiliary values of the core (7.5.3.4).
+    public bool HasRevision2 { get; set; }
+
+    // The lowest gain of those coefficients in quarter dB, or SubframeWalk.NoRange where the asset states none a decoder can read.
+    public int DrcLowest { get; set; } = SubframeWalk.NoRange;
 
     // The loudspeaker activity mask where the asset has one, else 0.
     public int SpeakerMask { get; set; }

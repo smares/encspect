@@ -273,8 +273,13 @@ internal sealed class DtsAnalysis
                     $"The extension's size field gives the distance itself, not one less, which 6.4.2's note accepts for legacy streams: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.CrcMismatch:
+                string covered = field == "Chunk CRC" ? "chunk" : "header";
                 Findings.AddInFile(Severity.Warning, "dts.crc-mismatch", Field, count =>
-                    $"{detail}. A decoder that checks it does not trust the header. First in {at} ({Times(count)}).");
+                    $"{detail}. A decoder that checks it does not trust the {covered}. First in {at} ({Times(count)}).");
+                break;
+            case Issue.Rev2Overrun:
+                Findings.AddInFile(Severity.Warning, "dts.rev2-overrun", Field, count =>
+                    $"The fields of a Rev2 auxiliary data chunk run past its size: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubstreamOverrun:
                 Findings.AddInFile(Severity.Warning, "dts.substream-overrun", Field, count =>
@@ -529,11 +534,16 @@ internal static class UnitRecord
     public static uint Write(ByteStore store, UnitLayout layout, Verdicts verdicts, UnitView view, out int kept)
     {
         var buffer = new List<byte>(256);
-        int flags = (int)layout.Form | (layout.CoreLength > 0 ? 4 : 0) | (layout.IsCut ? 8 : 0) | (layout.IsTruncated ? 16 : 0) | (layout.Extension is { IsLegacySize: true } ? 32 : 0);
+        int flags = (int)layout.Form | (layout.CoreLength > 0 ? 4 : 0) | (layout.IsCut ? 8 : 0) | (layout.IsTruncated ? 16 : 0) | (layout.Extension is { IsLegacySize: true } ? 32 : 0) | (layout.Rev2Aux > 0 ? 64 : 0);
         buffer.Add((byte)flags);
         Put16(buffer, layout.CoreLength);
         buffer.Add((byte)(layout.Extension?.Kind ?? CoreExtension.None));
         Put16(buffer, layout.Extension?.Byte ?? 0);
+        if (layout.Rev2Aux > 0)
+        {
+            Put16(buffer, layout.Rev2Aux);
+        }
+
         buffer.Add((byte)layout.Substreams.Count);
         foreach (ExssRef substream in layout.Substreams)
         {
@@ -613,6 +623,12 @@ internal static class UnitRecord
         if (kind != CoreExtension.None)
         {
             layout.Extension = new FoundExtension(kind, position, (flags & 32) != 0);
+        }
+
+        if ((flags & 64) != 0)
+        {
+            layout.Rev2Aux = BinaryPrimitives.ReadUInt16BigEndian(data[at..]);
+            at += 2;
         }
 
         int substreams = data[at++];

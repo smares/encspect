@@ -28,11 +28,15 @@ public enum WithholdReason
     // Output of a block that carries the core band alone because no SBR header has been accepted yet (ISO/IEC 14496-3 4.5.2.8.2: the SBR decoder upsamples and adjusts the delay only): written like
     // the checksum failed output, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
     NoSbrHeader,
+
+    // Output that may depend on a filter the stream does not state where decoding starts (ISO/IEC 23003-3 7.13.12: xHE-AAC whose first decoded frame is of the linear prediction
+    // domain without lpc0), computed from the clause's stand-in filter: written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
+    StartUpFilter,
 }
 
 public static class WithholdReasons
 {
-    public const int Count = 7;
+    public const int Count = 8;
 
     // The reason as the writers spell it in text: "after a gap".
     public static string Text(WithholdReason reason) => reason switch
@@ -44,6 +48,7 @@ public static class WithholdReasons
         WithholdReason.ChecksumFailed => "checksum failed",
         WithholdReason.FilterEdge => "filter edge",
         WithholdReason.NoSbrHeader => "no SBR header",
+        WithholdReason.StartUpFilter => "start-up filter",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
@@ -57,12 +62,13 @@ public static class WithholdReasons
         WithholdReason.ChecksumFailed => "checksumFailed",
         WithholdReason.FilterEdge => "filterEdge",
         WithholdReason.NoSbrHeader => "noSbrHeader",
+        WithholdReason.StartUpFilter => "startUpFilter",
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 }
 
 // The withheld samples of a stream by reason; a struct, so that records holding it compare by value.
-public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0)
+public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, long MainDataUnavailable, long ModeTransition, long ChecksumFailed = 0, long FilterEdge = 0, long NoSbrHeader = 0, long StartUpFilter = 0)
 {
     public long this[WithholdReason reason] => reason switch
     {
@@ -73,10 +79,11 @@ public readonly record struct WithheldCounts(long AfterGap, long EmptyFrame, lon
         WithholdReason.ChecksumFailed => ChecksumFailed,
         WithholdReason.FilterEdge => FilterEdge,
         WithholdReason.NoSbrHeader => NoSbrHeader,
+        WithholdReason.StartUpFilter => StartUpFilter,
         _ => throw new ArgumentOutOfRangeException(nameof(reason)),
     };
 
-    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader;
+    public long Total => AfterGap + EmptyFrame + MainDataUnavailable + ModeTransition + ChecksumFailed + FilterEdge + NoSbrHeader + StartUpFilter;
 
-    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6]);
+    public static WithheldCounts From(ReadOnlySpan<long> byReason) => new(byReason[0], byReason[1], byReason[2], byReason[3], byReason[4], byReason[5], byReason[6], byReason[7]);
 }
