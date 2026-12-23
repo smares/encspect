@@ -94,7 +94,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 - **Tag nodes are copied for display** (`ShowTag`), so the host maps each `Source` through the same table it uses for findings before it resolves the path.
 - **Text values are read in one place:** `StatedLevelText` in `Core.Abstractions` reads a ReplayGain gain or peak, an R128 integer and the iTunNORM words. The tag and container parsers share it, as they share `FactText`.
 - **The loudnessInfo code tables** (23003-4 Tables A.47 to A.53) move from the AAC project to `Core.Abstractions` (`LoudnessInfoTables`), because the MP4 parser needs them for `ludt` and may not reference the AAC project.
-- Both new types join the lists of `Core.Abstractions` in CLAUDE.md in the pull request that adds them.
+- Both new types join the lists of `Core.Abstractions` in [CLAUDE.md](../../CLAUDE.md) in the pull request that adds them.
 
 ### Several streams, several claims
 
@@ -183,3 +183,103 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 ### WMA Professional, later
 
 Its dynamic range gain is a gain that follows the signal, so once its mapping to dB is known (planned after 0.6) it becomes a "DRC Gain" series like the others. It needs no entry in this record and no change to it.
+
+## How it appears
+
+### Text report
+
+A block under the stream's first node, right before "Measured:", printed with or without `--measure`:
+
+```text
+Stated: what the file says about its gain and loudness, not checked here
+  Track Gain: -6.50 dB (REPLAYGAIN_TRACK_GAIN, APEv2; reference 89 dB SPL)
+  Peak: -0.92 dBFS (REPLAYGAIN_TRACK_PEAK, APEv2; track)
+  Integrated Loudness: -23.00 LUFS (Integrated Loudness, bext)
+  Dialogue Level: -31.00 to -24.00 dBFS (dialnorm, AC-3)
+Measured: ...
+  Integrated Loudness: -20.4 LUFS
+```
+
+- **One line per entry,** in the record's order, with the field, the carrier, the reference level where there is one, and the DRC set and downmix where they are not 0.
+- **Two digits always,** so a stated value is told from a measured one at a glance and loses nothing.
+- **An applied gain** says so: "(Output Gain, OpusHead; applied by the decoder)". The measured loudness already contains it.
+- **Left out by the limit:** a last line with the count.
+- **No difference, no arrow, no color** between the two blocks.
+- `--explain` prints each entry's description and article, as for the measured lines.
+- `--hide stated` leaves the block, the JSON array and the CSV columns' values out. It is a section of its own: `--hide measurements` keeps the stated values, and `--hide tags` too, since the entry is the stream's.
+
+### JSON
+
+`statedLevels` in the stream object, after `verification` and `correction` and before `measurements`; absent when empty. The schema version stays 1, since the field is new.
+
+```json
+"statedLevels": [
+  {
+    "quantity": "gain",
+    "scope": "track",
+    "value": -6.50,
+    "unit": "dB",
+    "reference": { "value": 89.00, "unit": "dB SPL" },
+    "field": "REPLAYGAIN_TRACK_GAIN",
+    "carrier": "APEv2",
+    "isFileLevel": true,
+    "isApplied": false,
+    "path": "File/APEv2/REPLAYGAIN_TRACK_GAIN"
+  }
+]
+```
+
+- **`value`** where the field is constant; `lowest` and `highest` instead where it varies.
+- **`scope` and `reference`** are `null` where nothing is stated.
+- **MPEG-D and `ludt`** add `drcSetId`, `downmixId`, `eqSetId` (`ludt` only), `measurementSystem` and `reliability`, the last two in the words of the tree's nodes.
+- **`path`** is written as a finding's path is.
+- **`statedLevelsOmitted`** only where the limit left entries out.
+
+### CSV
+
+One group, placed right before `Sample Peak (dBFS)` and the measured columns after it, from the first audio stream as the measured columns are:
+
+- `Stated Levels` (how many entries the stream has), `Stated Track Gain (dB)`, `Stated Album Gain (dB)`, `Stated Gain Reference` (text, "89 dB SPL"), `Stated Peak (dBFS)`, `Stated Maximum True Peak Level (dBTP)`, `Stated Integrated Loudness (LUFS)`, `Stated Loudness Range (LU)`, `Stated Dialogue Level (dBFS)`.
+- **Which entry fills a column:** the first in the record's order that has the quantity, with DRC set 0 and downmix 0 where the entry has them. The album gain and the reference are taken from the carrier that gave the track gain. A column whose field varies stays empty. `Stated Levels` above the number of filled cells tells the reader that the JSON holds more.
+- **An applied gain, and a gain without a scope,** fill no gain column: they are no track gain.
+- All but the reference are numeric columns (`NumericColumns`).
+
+### GUI
+
+- **Detail window, stream summary:** a line of its own under the stream's evidence line, "Stated: Track Gain -6.50 dB · Peak -0.92 dBFS", with up to four entries and "and 3 more". `StreamItem.Text`, the long summary line, is not extended. The hover text gives each entry's field, carrier and reference.
+- **Audio, "Figures" panel:** a group "Stated" above the measured lines, worded as the text report, each name linking to its article. The group shows before anything is measured, where today's panel needs a measurement.
+- **"Loudness" panel:** unchanged. A stated line beside the measured one would invite the comparison this design leaves to the reader.
+- **File list:** no new column. The list has thirteen, and the CSV serves comparisons across files.
+- **Graphs:** "DRC Gain" of DTS files without a core appears by itself, since the panel follows the series.
+
+## Findings
+
+| Code | Severity | When | Rule |
+| --- | --- | --- | --- |
+| `opus.r128-gain-invalid` | Warning | an `R128_*` value that is no integer from -32768 to 32767, has whitespace or other characters, or more than 6 characters; a leading `+` and leading zeros are allowed | RFC 7845 5.2.1 |
+| `opus.r128-gain-duplicate` | Warning | a second `R128_TRACK_GAIN` or `R128_ALBUM_GAIN` | the same |
+| `opus.replaygain-tags` | Info | `REPLAYGAIN_*` in an Opus stream's comments (a SHOULD NOT) | the same |
+| `ape.replaygain-invalid`, `vorbis-comment.replaygain-invalid`, `id3v2.replaygain-invalid` | Info | a ReplayGain gain or peak that is no number, or a negative peak | ReplayGain 2.0 specification |
+| `id3v2.rva2-invalid` | Warning | a channel's data or peak that ends after the frame, or a frame without a terminated identification string | ID3v2.4.0 frames 4.11 |
+| `id3v2.rvad-invalid` | Warning | 0 bits for the volume description, or fields that end after the frame | ID3v2.3.0 4.12 |
+| `id3v2.itunnorm-invalid`, `mp4.itunnorm-invalid` | Info | not ten hexadecimal words | the form in Encspect's test files; no specification |
+| `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | ISO/IEC 14496-12 12.2.7 |
+| `mp4.loudness-box-extra-data` | Info | bytes after the last entry | the same |
+| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system of 7 to 11 or a reserved method | 23003-4 Tables A.50, A.51 |
+| `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
+| `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, rounded to 1 dB, is not dialnorm's | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10 |
+| `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
+
+- **A value with a finding gives no entry,** since the player that follows the specification ignores it. The two exceptions are `opus.replaygain-tags`, whose values are valid, and the dialnorm mismatch, where both entries stay.
+- **A repeated RVA2 with the same identification string** already is `id3v2.frame-duplicate` if the frame's rule is added to its table; a second RVAD likewise.
+- **LAME tag:** a reserved name or originator code is shown as "Reserved" today and gives no entry; a name that contradicts the field ("Audiophile" in the radio field) is left without a finding, because the tag's page states no rule for it.
+- **Existing findings stay:** `ac-3.dialnorm-reserved` (its entry is -31 dBFS, as the clause has a decoder read it), `musepack.replaygain-version` and `musepack.replaygain-missing`.
+- **Contradiction between carriers is never a finding.**
+
+## Articles and descriptions
+
+- **New: "Stated Gain and Loudness"** (`stated-gain-and-loudness`): why files carry such values, gain against loudness against peak, the reference levels side by side (89 dB SPL, -18 LUFS, -23 LUFS, -31 dBFS), stated against measured. The record's block and the GUI group link to it.
+- **New: "Sound Check"** (`sound-check`): what iTunes and Music store, iTunNORM and `ludt`, that Apple publishes no description of iTunNORM, and what Encspect's test files show, with the versions that wrote them.
+- **Extended:** `replaygain` (version 2.0, the R128 tags, RVA2), `opus-pre-skip` (the R128 tags add to the output gain), `loudness` and `sample-peak-and-true-peak` (a link to the new article), `itunes-metadata`, `iso-base-media-format` (`ludt`), `dialogue-normalization` (AC-3's level against DTS's gain), `eac3-object-audio` or a short article of its own for the EMDF loudness payload, `dts-extension-substream`.
+- **Descriptions:** one constant per field, naming the clause, the reference level and "written by the file's creator, not checked here". `R128_*` get their own texts; the generic text for an unknown Vorbis field no longer applies to them.
+- **Docs:** the format and tag pages' "what is read" and "not covered" sections, [cli.md](../cli.md) (the block, the JSON fields, the columns, `--hide stated`), [gui.md](../gui.md), and [planned.md](../formats/planned.md) emptied of the item when it is done.
