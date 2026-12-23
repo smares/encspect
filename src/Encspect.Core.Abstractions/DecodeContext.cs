@@ -77,7 +77,7 @@ public sealed class DecodeContext
         }
     }
 
-    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed", or with the reason NoSbrHeader or StartUpFilter): a check over
+    // Positions whose output the decoder still writes but the measurements leave out as withheld samples ("checksum failed", or with the reason AfterGap, NoSbrHeader or StartUpFilter): a check over
     // decoded audio that failed, or the output that depends on a failed unit's state (docs/design/damaged-units.md). A unit the parser flagged
     // with CodedFrame.FailsChecksum is reported by the host. Spans come before the Write of their first position; a span may start before one already reported (it is inserted in order and merged). Zero
     // samples is no span. Throws ArgumentOutOfRangeException for a negative position or count, which reaches the host as decode.failed.
@@ -85,7 +85,7 @@ public sealed class DecodeContext
     {
         ArgumentOutOfRangeException.ThrowIfNegative(firstSample);
         ArgumentOutOfRangeException.ThrowIfNegative(samples);
-        if (reason is not (WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter))
+        if (reason is not (WithholdReason.AfterGap or WithholdReason.ChecksumFailed or WithholdReason.NoSbrHeader or WithholdReason.StartUpFilter))
         {
             throw new ArgumentOutOfRangeException(nameof(reason));
         }

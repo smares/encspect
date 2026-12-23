@@ -108,6 +108,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly int[] _elementFirst;
     private readonly int[] _elementWidth;
     private readonly float[] _sbrPlanar;
+    private DelayedOutput _delayed;
     private readonly int _outChannels;
     private readonly int[] _outFirst;
     private readonly UsacMpsDecoder?[] _mps;
@@ -274,7 +275,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
+        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _hasMps));
     }
+
+    // The delay of eSBR's banks and buffers at the output rate, rounded up (SbrDelayTests): 6 slots of 64 samples behind the analysis at the ratios 2:1 and 8:3, 12 at 4:1; harmonic SBR adds the
+    // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and MPEG Surround 2-1-2 the 6 slots of its hybrid filter.
+    internal static int SbrReach(int ratioIndex, bool isHarmonic, bool hasMps) =>
+        ratioIndex == 0 ? 0
+        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (hasMps ? 384 : 0);
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
     internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
@@ -502,25 +510,36 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterGapSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
 
+        int skip = _delayed.Next(_context, frame.FirstSample, _outputLines, isWithheld, isFailWithheld, false);
         if (isWithheld)
         {
             _context.Withhold(frame.FirstSample, _outputLines, WithholdReason.AfterGap);
             return 0;
         }
 
+        int kept = _outputLines - skip;
         if (isFailWithheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept);
         }
 
         if (isStartUp)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, _outputLines, WithholdReason.StartUpFilter);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.StartUpFilter);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr ? _setup.SbrSampleRate : _config.SampleRate, _outChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, _outputLines, _outChannels, _outputLines, _sbrPlanar));
-        return _outputLines;
+        if (skip > 0)
+        {
+            DelayedOutput.DropStart(_sbrPlanar, _outChannels, _outputLines, _outputLines, skip);
+        }
+
+        if (kept > 0)
+        {
+            _sink.Write(new PcmBlock(frame.FirstSample + skip, kept, _outChannels, _outputLines, _sbrPlanar));
+        }
+
+        return kept;
     }
 
     // The first tool of the access unit's SBR data that the decoder does not take, or null: bs_pvc_mode 3, which libxaac does not decode either. The units of an audio pre-roll

@@ -44,16 +44,21 @@ internal sealed class Mp3ProPseudoStereo
         _widthRise = 1 - DetMath.Exp(-frameSamples / (0.07 * outputRate));
     }
 
+    // Whether the width is still ramping up after a restart, so that the side signal is lower than that of a decode that kept its state.
+    private bool _isSettling;
+
     // Starts again from silence, as after a gap.
     public void Reset()
     {
+        _isSettling = true;
         Array.Clear(_line);
         (_linePosition, _previousInput, _low, _d1, _d2, _width, _side, _target) = (0, 0, 0, 0, 0, 0, 1, 0);
     }
 
-    // Splits one frame of mono samples into left and right, with the header's width index.
+    // Splits one frame of mono samples into left and right, with the header's width index; returns whether the frame belongs to the ramp after a restart, which the measurements leave out. The
+    // ramp ends with the frame that brings the width up to within 1/1,024 of its target.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right)
+    public bool Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right)
     {
         Flush();
         int count = input.Length;
@@ -94,6 +99,9 @@ internal sealed class Mp3ProPseudoStereo
         }
 
         (_width, _side, _target) = (c, s, target);
+        bool isSettling = _isSettling;
+        _isSettling &= target - c > target / 1024;
+        return isSettling;
     }
 
     private void Flush()

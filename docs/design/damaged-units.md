@@ -90,7 +90,10 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 - **Lossy decoders keep their state** (decision 3). After a failed unit they withhold from the measurements the span their after-gap rule withholds ([lossy-decoders.md](lossy-decoders.md#withheld-output)): 1,056 samples for Layer III, 480 for Layers I and II, 768 for MPEG-2 multichannel Layer II, 256 for AC-3 and E-AC-3, and each Ogg codec's own.
   - For an overlap and a polyphase history the span is exact, as after a gap: the output after it is what an undamaged stream decodes to.
   - In MPEG audio each channel of the frames keeps its own state, so mono frames use up the span for the first channel only. The second channel's span counts two-channel frames: after a lost or failed stereo frame and a mono stretch, it is still withheld at the first stereo frames. Positions cannot be withheld for one channel alone, so both channels are. mp3PRO counts its spans the same way ([mp3pro.md](mp3pro.md#what-is-withheld)).
-  - mp3PRO's band replication delays the output by 962 samples, so the first 962 samples of the frame after a left-out one are left out the same way.
+  - Band replication delays the output against the core's, so the start of a frame is the output of the frame before it. After a left-out frame that part is left out the same way, not written after a frame that is not written. The reach, in samples at the output rate:
+    - mp3PRO and SBR in AAC: 962; 481 with downsampled SBR.
+    - xHE-AAC's eSBR: 962 at the ratio 2:1, 963 at 8:3 and 1,348 at 4:1; harmonic SBR adds 2,048 (4,096 at 4:1) and MPEG Surround 2-1-2 adds 384, so the reach can be longer than a frame.
+    - Low delay SBR (AAC-ELD): not applied yet.
   - For recursive state (Opus, Speex) the span is the same estimate as after a gap. Its PCM cross-check on a damaged fixture holds it.
 
 ### Units with no check
@@ -109,7 +112,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 ### Contract (Core.Abstractions)
 
 - `CodedFrame.FailsChecksum`: the parser compared a counting check over the unit and it failed (or is missing where stated). It is set beside `IsDamaged`, whose comment is rewritten to "cut or syntax damage".
-- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
+- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `AfterGap` (mp3PRO's pseudo-stereo width after a restart), `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
   - It is for a check over decoded audio, and for the dependent span after a failed unit.
   - Spans come before the `Write` of their first position, as `Withhold`'s do (which also come in stream order); a span may start before one already reported (it is inserted in order and merged with the ones it meets).
 - `WithholdReason.ChecksumFailed`, the fifth reason: text "checksum failed", JSON `checksumFailed`, with a field in `WithheldCounts`.

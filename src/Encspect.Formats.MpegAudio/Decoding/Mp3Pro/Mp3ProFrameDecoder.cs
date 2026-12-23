@@ -340,14 +340,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
-        if (isActive && _pseudo is not null)
-        {
-            _pseudo.Process(_synth[0], capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1]);
-        }
-        else if (_pseudo is not null)
-        {
-            _pseudo.Process(_synth[0], 0, _synth[0], _synth[1]);
-        }
+        bool isWidthSettling = _pseudo is not null
+            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1]);
 
         ToPlanar(samples);
 
@@ -381,6 +375,11 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isUnheaded || before == WithholdReason.NoSbrHeader)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
+        }
+
+        if (isWidthSettling && !isChecksum && !isUnheaded)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, WithholdReason.AfterGap);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)

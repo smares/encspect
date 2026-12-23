@@ -92,6 +92,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly int[] _layout;
     private readonly SbrElement?[] _elements;
     private readonly float[] _sbrPlanar;
+    private DelayedOutput _delayed;
     private readonly bool _isDownsampledSbr;
     private readonly int _sbrLines;
     private readonly ushort[] _longOffsets;
@@ -207,6 +208,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _isDownsampledSbr = _isSbr && config.IsDownsampled;
         _sbrLines = _isDownsampledSbr ? _lines : 2 * _lines;
         _sbrPlanar = _isSbr ? new float[_outputChannels * _sbrLines] : [];
+        // Table 1.34's delays of the standard SBR. Low delay SBR is left to its own decoder.
+        _delayed = new DelayedOutput(!_isSbr || _isEld ? 0 : _isDownsampledSbr ? 481 : 962);
         int index = Math.Min(config.SampleRateIndex, BandTables.Long.Length - 1);
         _rateIndex = index;
         _longOffsets = _lines switch { 512 => BandTables.Long512[index], 480 => BandTables.Long480[index], 960 => BandTables.Long960[index], _ => BandTables.Long[index] };
@@ -468,6 +471,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
         }
 
+        bool isUnheaded = !isFailWithheld && (noHeader || prePending);
+        int skip = _delayed.Next(_context, frame.FirstSample, count, isGapWithheld, isFailWithheld, isUnheaded);
         if (isGapWithheld)
         {
             _context.Withhold(frame.FirstSample, count, WithholdReason.AfterGap);
@@ -476,16 +481,25 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
         if (isFailWithheld)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, count);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip);
         }
-        else if (noHeader || prePending)
+        else if (isUnheaded)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, count, WithholdReason.NoSbrHeader);
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip, WithholdReason.NoSbrHeader);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
-        _sink.Write(new PcmBlock(frame.FirstSample, count, _outputChannels, stride, pcm));
-        return count;
+        if (skip > 0)
+        {
+            DelayedOutput.DropStart(pcm, _outputChannels, stride, count, skip);
+        }
+
+        if (count > skip)
+        {
+            _sink.Write(new PcmBlock(frame.FirstSample + skip, count - skip, _outputChannels, stride, pcm));
+        }
+
+        return count - skip;
     }
 
     // The SBR stage of every channel element of the block: the high band of its channels, and the 64-band synthesis to samples at twice the core's rate (ISO/IEC 14496-3 4.6.18).
