@@ -1741,7 +1741,7 @@ jobs:
       - name: Check the real WMA Voice samples with ffprobe, ffmpeg and MediaInfo
         run: python3 scripts/fixtures/check_wmavoice_samples.py .cache/wmavoice
 
-      # Real Windows Media Audio Professional and Lossless files (24 and 6) from the FFmpeg sample archive and FATE suite, fetched and checked
+      # Real Windows Media Audio Professional and Lossless files (24 and 12) from the FFmpeg sample archive and FATE suite, fetched and checked
       # against their SHA-256 like the Voice files. ffmpeg's decoder is the one outside check of the frame boundaries the clean-room readers
       # find: the samples and frames it outputs against the manifest, and the analyzer's report against the same manifest.
       - name: Check the real WMA Professional and Lossless samples with ffprobe, ffmpeg and MediaInfo
