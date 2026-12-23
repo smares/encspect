@@ -3482,7 +3482,7 @@
       {
         "severity": "Info",
         "code": "wma.voice-superframe-padding",
-        "message": "A superframe ends before the bits the packets give it (553 bits); a decoder ignores them and goes on at the position the next packet's header states.",
+        "message": "A superframe ends before the bits the packets give it (553 bits); the analyzer and FFmpeg's decoder ignore them and go on at the position the next packet's header states.",
         "offset": 413,
         "length": 49,
         "path": [
@@ -3512,7 +3512,7 @@
       {
         "severity": "Info",
         "code": "wma.voice-cache-overflow",
-        "message": "A packet starts or finishes a superframe that does not fit the 256 bytes a decoder keeps of one that goes on in the next packet, or whose spillover bits are not in the packet; FFmpeg's decoder copies none of the bits that do not fit, so it reads the cache's old bytes in their place.",
+        "message": "A packet states more spillover bits than it holds after its header; FFmpeg's decoder copies none of them, so it reads the cache's old bytes in their place.",
         "offset": 699,
         "length": 120,
         "path": [

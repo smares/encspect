@@ -1,0 +1,43 @@
+{
+ "description": "Encoded by the Windows Media Format SDK's writer as Windows Media Audio 10 Professional, constant bitrate of 256 kbit/s at 48 kHz, of signal types that change every three frames, at middle level and independent between the channels. One subframe of 128 samples is coded losslessly.",
+ "encoder": {
+  "tool": "Windows Media Format SDK's writer (wmvcore.dll) with Microsoft's WMA encoder (wmadmoe.dll)",
+  "path": "windows-media-format-sdk",
+  "codec": "Windows Media Audio 10 Professional",
+  "mode": "cbr",
+  "format_tag": "0x0162"
+ },
+ "input": {
+  "signal": "switch-mid-indep",
+  "channels": 2,
+  "rate": 48000,
+  "bits": 16,
+  "seconds": 3.0,
+  "generator": "wma_signals.py"
+ },
+ "runner": {
+  "workflow": "windows-wma-formats.yml",
+  "runs": [
+   51221369025,
+   51225771381
+  ],
+  "file_of_the_run": "0162-cbr1-029-switch-mid-indep.wma",
+  "environment": {
+   "os": "Microsoft Windows 10.0.26100",
+   "dotnet": ".NET 10.0.16",
+   "wmadmoe.dll": "10.0.26100.33438 (WinBuild.160101.0800)",
+   "wmvcore.dll": "12.0.26100.34029 (WMFSDKVersion in the files)"
+  }
+ },
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 48000,
+  "bytes_per_second": 32001,
+  "bits": 16
+ },
+ "bytes": 125527,
+ "sha256": "f0291b1499425a26ee8617162475f23ff0fe37da4e98d5aa54f3735e762fd6cd",
+ "reproducible": false,
+ "note": "The File Properties object's file ID and creation date change with every run; the file is committed as written."
+}

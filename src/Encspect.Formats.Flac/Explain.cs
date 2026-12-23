@@ -199,6 +199,7 @@ internal static class Explain
     public const string StatPartitionOrders = "How many residuals use each partition order.";
     public const string StatPartitionOrder = "The residuals that use this partition order.";
     public const string StatRice2 = "The residuals coded with 5-bit Rice parameters instead of 4-bit ones.";
+    public const string EscapedPartitionsSeries = "The share of each frame's residual partitions, over its subframes, that are stored with a fixed width instead of Rice coded (RFC 9639, section 9.2.7), in percent; a frame without a residual, only constant and verbatim subframes, has none.";
     public const string EscapedPartitionsStat = "The partitions that are stored with a fixed width instead of Rice coded, over all the residuals.";
     public const string StatHeaderChecksums = "The frames whose header CRC-8 equals the one computed over the header.";
     public const string StatHeaderChecksumsFailed = "The frames whose header CRC-8 differs from the one computed.";

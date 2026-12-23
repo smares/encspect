@@ -212,6 +212,63 @@ public class WmaStandardRuleTests
         Assert.Equal(0, run.Streams[0].LostSamples);
     }
 
+    // A last superframe with a frame count of 0 states where the frame in progress ends, as Microsoft's decoder reads it; what follows is not the frame's.
+    [Fact]
+    public void ALastSuperframeWithNoFrameStatesWhereTheFrameInProgressEnds()
+    {
+        (WmaBitWriter body, byte[] first, byte[] last, int frames) = CutFrame(P, 400);
+
+        var (run, statistics) = Run(first, last);
+
+        Assert.Equal((frames - 2) * F, Value(statistics, "Samples"));
+        Assert.Equal(frames * F, Value(statistics, "Coded Samples"));
+        Assert.DoesNotContain(statistics.Children, c => c.Name == "Lost Samples" && c.Value!.AsInteger() != 0);
+        Finding finding = Assert.Single(run.Findings, f => f.Code == "wma.reservoir-at-end");
+        Assert.Contains("the frame is counted in the samples", finding.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(run.Findings, f => f.Code == "wma.bit-offset");
+        Node superframe = All(run.Parent).Last(n => n.Name == "Superframe");
+        Assert.Equal("end of a frame", superframe.Value!.ToString());
+        Assert.Equal(body.Length - ((400 * 8) - (8 + P.BitOffsetBits)), Child(superframe, "Frame End").Value!.AsInteger());
+    }
+
+    [Fact]
+    public void ALastSuperframeWithNoFrameAndABitOffsetPastItsEndIsRejected()
+    {
+        // Superframes of 100 bytes, where the field can state more than the superframe holds.
+        (_, byte[] first, byte[] last, _) = CutFrame(Small, 100);
+        last[1] = 0xFF;
+        last[2] = 0xE0;
+
+        var (run, statistics) = Run(Small, 100, 0x0007, [first, last]);
+
+        Assert.Contains(run.Findings, f => f.Code == "wma.bit-offset");
+        AssertFallback(statistics);
+    }
+
+    private static IEnumerable<Node> All(Node node) => node.Children.SelectMany(All).Prepend(node);
+
+    // A superframe that holds some whole frames and the start of one more, and the superframe of count 0 that ends that one.
+    private static (WmaBitWriter Body, byte[] First, byte[] Last, int Frames) CutFrame(StdParameters p, int align)
+    {
+        int room = (align * 8) - (8 + p.BitOffsetBits);
+        int count = (room / Frames(p, 1, 150).Length) + 1;
+        WmaBitWriter body = Frames(p, count, 150);
+        Assert.InRange(body.Length - room, 1, room);
+
+        var end = new WmaBitWriter().Write(1 << 4, 8).Write((uint)(body.Length - room), p.BitOffsetBits);
+        for (int i = room; i < body.Length; i++)
+        {
+            end.Write(body[i] ? 1u : 0u, 1);
+        }
+
+        while (end.Length < align * 8)
+        {
+            end.Write(1, 1);
+        }
+
+        return (body, Superframe(p, align, 0, count, body), end.ToBytes(align), count);
+    }
+
     [Fact]
     public void ABitOffsetThatCannotBeHeldFallsBackToTheFramesCount()
     {

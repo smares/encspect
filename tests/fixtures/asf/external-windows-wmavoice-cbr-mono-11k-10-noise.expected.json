@@ -1,0 +1,23 @@
+{
+ "description": "Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, \"10 kbps, 11.025 kHz, mono\", from the noise signal.",
+ "format": "ASF",
+ "encoder": "the Windows Media Format SDK writer (wmvcore.dll)",
+ "encoder_path": "wmf-sdk",
+ "mode": "cbr",
+ "sha256": "dbc79f20d0f140376c83599ccccb5a7df83dd5fe047bb50b839ec46bd7521ad9",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmavoice",
+  "channels": 1,
+  "rate": 11025,
+  "block_align": null,
+  "bit_rate": 10000,
+  "extradata_size": 46,
+  "packets": 7,
+  "packet_sizes": [
+   544
+  ],
+  "decoded_samples": 29760,
+  "file_bytes": 9030
+ }
+}
