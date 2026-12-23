@@ -452,6 +452,37 @@ A channel that codes no line in a subframe without a channel transform takes no 
 
 **Not covered:** the header values marked fixed (other encoders may use them; run 51207005540 decoded crafted files with the other vector ranges and predictions, not analyzed), a frame whose first coded layer has one channel, and the syntaxes of `C6 20` and of the public `v3c` files.
 
+### The 32 kbit/s mode
+
+Codec data word `C6 20`, 32 kbit/s at 32 kHz, two channels, frames of 2,048 samples. **Work in progress**; each item says whether it is established, inferred or open. Evidence: the 11 encodes of run 51215581066 (R0) and the 13 encodes of run 51319813073 (R1, signals of `scripts/fixtures/windows/wma_pro_32k_signals.py`), each compared with Microsoft's float output line by line. The names of the parts are those of US 7,885,819 B2, whose bitstream version 2 (Tables 1 to 4, 22 to 34, 41 to 47 and 52 to 56) the syntax follows.
+
+**Order of the parts**
+
+- Established (R0): the coded first channel is the sum of the channels ("mid" below), at most 8 kHz wide, and passes through the ordinary decoder. The output is a function of its lines in a second transform, the **reconstruction domain**: an MDCT whose tiles are the frame's own subframes, those above 256 lines split into tiles of 256, with sine windows whose slopes follow the smaller neighbor as in the ordinary transform. No delay is added.
+- Established (R0, R1): a frame's parameters for the upper band hold for the reconstruction tiles that start from 1,280 samples before the frame's start up to 1,280 samples before its end, on the time axis of the transform's tiles. These are the tiles whose input is complete once the frame's lines are known.
+- Established (R0): the bits are in the extended header of the frame's last subframe; other subframes have one only where they carry coding-domain frequency extension.
+- Established (R0): the first subframe with an extended header starts with a superframe bit; 1 is followed by 86 more bits that are the same in every file (`101000000001100001000101110111000000000000001110010001000000011000000101011101010100000`), every tenth frame.
+
+**Upper band in the reconstruction domain** (Tables 41, 44, 45, 47, 52), after the stereo part and the bit for the coding-domain extension:
+
+- Established (R0, R1): two bits 0 (all tiles reconstructed; no parameter update).
+- Established (R1): the start line S in units of a 256-line tile: `0` unchanged; `1 nn s` changes it by 2, 4, 8 or 16 lines (nn = 0 to 3), s = 1 downward. A superframe sets 128. Tiles of 128 lines use S/2.
+- Established (R0, R1): six bands from S to line 248 with the weights 1, 1, 2, 2, 4, 4, edges by the rule of the [layer of low-bitrate files](#the-layer-of-low-bitrate-files). The base's own lines from S on are replaced.
+- Established (R1): **levels.** A bit 1, then the first level, then a type per further tile: `0` from the tile before, `10` and a first level for a tile of its own, `11` interpolated. A first level is 5 bits; 31 adds 3 bits more. The band's RMS is 3 dB times the level in the scale of the dequantized lines of a 16-bit stream, exactly.
+- Established (R1): then the differences as absolute values, in the order all tiles of their own (five values each, every band from the band before), all tiles from the tile before (six values each), all interpolated tiles; then one sign bit (1 negative) for every value that is not 0. A code stands for a run of ones and the value that ends it (0, or 2 and up); a run that passes the end of a group goes on in the next one. The first two groups have different codes.
+- Open: the full code tables; how an interpolated tile's differences act (0 leaves the level on the straight line, in dB, between the neighbors that are set).
+- Established (R0, R1): one bit 0 (one set of vectors for all tiles of the frame), then per band: `0` copy, exponent (`0` 0.5, `10` 1, `11` 2), sign bit, 6-bit vector; or `1` noise, sign bit, 6-bit vector. 648 of 649 frames end exactly so.
+- Established (R0): noise starts at line 4 x vector + 2 of the noise table in the first tile and moves on by the band's width with every tile.
+- Copies are lines of mid in the reconstruction domain below S, shaped and scaled as in the other layer; tiles of 128 lines use half the position.
+
+**Stereo part** (Tables 55 and 56), in the last subframe:
+
+- Established (R0): `0` where the first channel is silent; else `1`, then per reconstruction tile of the frame a bit that says whether it carries parameters. In all files one tile does, number floor(N/2) of N, followed by a bit that is 1 where N is even.
+- Established (R0): the parameters are three prediction types (level, correlation, phase), then for each of 20 bands a code for each of the three.
+- Open: their codes and steps, the band edges, the rule from parameters to the two channels, the second signal.
+
+**Coding-domain extension:** present in some tiles (a flag before the reconstruction part; in other subframes the whole extended header); open.
+
 ## Not determined
 
 - The extended header of the public `v3c` files and of the encoder's 32 kbit/s mode at 32 kHz (codec data word `C6 20`); the 64 kbit/s and quality 10 files are [solved](#the-layer-of-low-bitrate-files). For the `v3c` files rounds 4 to 6 above give the shape rule of the copy shapes (exact for 0 1 0; the other shapes leave residuals or are not found), the per-band gain steps and the step's scale, and leave the bands' base level, the second channel's start, the field after the gains, the gain list's grammar and the noise shape.
