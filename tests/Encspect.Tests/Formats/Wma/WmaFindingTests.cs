@@ -36,6 +36,7 @@ public class WmaFindingTests
         ["wma.format-unsupported"] = () => Header(new WmaLosslessParser(), Lossless, 0x0163, s => BinaryPrimitives.WriteUInt16LittleEndian(s.Data, 12)),
         ["wma.frame-boundary"] = () => FromStream(WmaStream.LoadLossless(), s => WmaStream.SetBits(s.Objects[1], 6, 17, 4036), new WmaLosslessParser()),
         ["wma.frame-invalid"] = () => FromStream(WmaStream.LoadPro(), s => WmaStream.SetBits(s.Objects[0], 22, 16, WmaStream.GetBits(s.Objects[0], 22, 16) + 1), new WmaProParser()),
+        ["wma.lossless-subframe-not-read"] = () => FromStream(WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma"), s => s.Data[0] = 24, new WmaProParser()),
         ["wma.frame-unfinished"] = () => FromStream(WmaStream.LoadPro(), s => s.Objects.RemoveAt(s.Objects.Count - 1), new WmaProParser()),
         ["wma.run-too-long"] = () => LosslessBuilder.Run(LosslessBuilder.RawStream(40_000, 4), 1, 40_000).Findings,
         ["wma.trailer-without-frame"] = () => FromStream(WmaStream.LoadLossless(), s => WmaStream.SetBits(s.Objects[1], 23 + 4028 - 1, 1, 1), new WmaLosslessParser()),
