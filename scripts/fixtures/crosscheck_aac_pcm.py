@@ -354,6 +354,7 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    **{name: "an MP4 file of ER AAC ELD with no SBR, which libxaac's test decoder reads in its MP4 mode only, where the run does not take it (ELD_MPS_NO_SBR)" for name in ("eld-mps-smoothing-480.m4a", "eld-mps-temporal-shaping-512.m4a")},
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
