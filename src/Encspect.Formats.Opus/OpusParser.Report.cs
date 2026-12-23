@@ -630,7 +630,7 @@ public sealed partial class OpusParser
                 {
                     Description = SeriesText.Pitch,
                     Quantity = "Pitch",
-                    DeclaredRange = ValueRange.Between(16, 288),
+                    DeclaredRange = ValueRange.Between(96, 864),
                 });
             }
 

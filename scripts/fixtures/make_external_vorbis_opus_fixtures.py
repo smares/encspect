@@ -136,6 +136,10 @@ FIXTURES = {
     "external-libopus-ambisonics-o2-stereo": ("libopus", 48000, 11, 0.5, ["audio", "176000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o3": ("libopus", 48000, 16, 0.5, ["audio", "256000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
     "external-libopus-ambisonics-o3-stereo": ("libopus", 48000, 18, 0.5, ["audio", "288000", "20", "0", "fb", "auto", "ambisonics"], LIBOPUS_152, []),
+    # Voiced narrowband and 10 ms SILK frames, whose pitch contour codebooks no other fixture reads (RFC 6716, section 4.2.7.6.1): dtx_signal's harmonics of a 140 Hz pitch.
+    "external-libopus-mono-silk-nb-20ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "12000", "20", "0", "nb", "silk"], LIBOPUS_152, []),
+    "external-libopus-mono-silk-nb-10ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "16000", "10", "0", "nb", "silk"], LIBOPUS_152, []),
+    "external-libopus-mono-silk-wb-10ms-pitched": ("libopus", 48000, 1, 0.8, ["voip", "24000", "10", "0", "wb", "silk"], LIBOPUS_152, []),
     # Discontinuous transmission (the last argument "dtx"): SILK frames of 20 ms in voice-like bursts with digital silence between them, where the encoder sends packets of no frame data. The
     # decoder's state after such a frame is the one the analyzer's decoder is compared on against libopus reset at each (crosscheck_opus_pcm.py, docs/formats/opus.md). After the ambisonics entries, whose serial numbers are their indexes.
     "external-libopus-mono-silk-dtx": ("libopus", 48000, 1, 7.5, ["voip", "16000", "20", "0", "wb", "silk", "dtx"], LIBOPUS_152, []),
@@ -177,6 +181,9 @@ DESCRIPTIONS = {
     "external-libopus-ambisonics-o2-stereo": "The same encoder on a second-order scene with a non-diegetic stereo pair (11 channels, 176 kbit/s).",
     "external-libopus-ambisonics-o3": "libopus 1.5.2's projection encoder (mapping family 3) on a third-order ambisonic scene of 16 channels at 48 kHz, 0.5 s, with the same two sources as the first-order file.",
     "external-libopus-ambisonics-o3-stereo": "The same encoder on a third-order scene with a non-diegetic stereo pair (18 channels).",
+    "external-libopus-mono-silk-nb-20ms-pitched": "libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 20 ms at 12 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames at SILK's 8 kHz rate.",
+    "external-libopus-mono-silk-nb-10ms-pitched": "The same signal and encoder in narrowband SILK frames of 10 ms at 16 kbit/s: voiced frames of two subframes at 8 kHz.",
+    "external-libopus-mono-silk-wb-10ms-pitched": "The same signal and encoder in wideband SILK frames of 10 ms at 24 kbit/s: voiced frames of two subframes at 16 kHz.",
     "external-opusenc-16-pink-side-12-db": "opusenc at 16 kbit/s on 4 s of stereo pink noise with a side signal 12 dB lower, at 48 kHz, a source for CELT's folded high bands (the replicated bands figure).",
     "external-opusenc-32-pink-side-12-db": "opusenc at 32 kbit/s on the same 4 s of stereo pink noise, again with a side signal 12 dB lower.",
     "external-opusenc-16-harmonic": "opusenc at 16 kbit/s on 4 s of stereo harmonics up to 16 kHz of a pitch that changes every 0.5 s, at 48 kHz, a source for CELT's folded high bands on content that is not noise alone.",
@@ -387,6 +394,8 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
         raw = varied_signal(rate, seconds, "varied" if "-varied-" in name else "bandlimited")
     elif "-pink-" in name:
         raw = pink_signal(rate, "-side-12-db" in name, seconds)
+    elif "-pitched" in name:
+        raw = dtx_signal(rate, seconds)
     elif "-dtx" in name and tool == "libopus":
         raw = dtx_signal(rate, seconds)
     elif "-ambisonics-" in name and tool == "libopus":

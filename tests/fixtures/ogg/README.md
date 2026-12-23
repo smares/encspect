@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 186.
-- With a manifest: 186, of which without a description: 151.
+- Fixtures: 189.
+- With a manifest: 189, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (85)
+## Written by an encoder (88)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -97,6 +97,15 @@ Back to the [index of the folders](../README.md).
 - [`external-libopus-mono-silk-dtx.opus`](external-libopus-mono-silk-dtx.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - libopus 1.5.2's encoder with discontinuous transmission (opus_enc.c, argument dtx): mono SILK frames of 20 ms at 16 kbit/s on voice-like bursts of 0.8 s with 1.7 s of digital silence between them, where the encoder sends packets of no frame data. The decoder starts over at each such frame and withholds 80 ms; the samples after the withheld spans equal libopus reset at each of them bit for bit.
   - Alongside: [manifest](external-libopus-mono-silk-dtx.expected.json), [report](external-libopus-mono-silk-dtx.report.json), [decode golden](external-libopus-mono-silk-dtx.decode.json).
+- [`external-libopus-mono-silk-nb-10ms-pitched.opus`](external-libopus-mono-silk-nb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - The same signal and encoder in narrowband SILK frames of 10 ms at 16 kbit/s: voiced frames of two subframes at 8 kHz.
+  - Alongside: [manifest](external-libopus-mono-silk-nb-10ms-pitched.expected.json).
+- [`external-libopus-mono-silk-nb-20ms-pitched.opus`](external-libopus-mono-silk-nb-20ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - libopus 1.5.2's encoder (opus_enc.c), voip, narrowband SILK frames of 20 ms at 12 kbit/s, mono at 48 kHz on 0.8 s of harmonics of a 140 Hz pitch with vibrato (dtx_signal): voiced frames at SILK's 8 kHz rate.
+  - Alongside: [manifest](external-libopus-mono-silk-nb-20ms-pitched.expected.json).
+- [`external-libopus-mono-silk-wb-10ms-pitched.opus`](external-libopus-mono-silk-wb-10ms-pitched.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
+  - The same signal and encoder in wideband SILK frames of 10 ms at 24 kbit/s: voiced frames of two subframes at 16 kHz.
+  - Alongside: [manifest](external-libopus-mono-silk-wb-10ms-pitched.expected.json).
 - [`external-libopus-stereo-celt-lowdelay.opus`](external-libopus-stereo-celt-lowdelay.opus): Ogg Opus; encoder: opus_enc.c (opus_tool.py) with libopus 1.5.2.
   - No description yet.
   - Alongside: [manifest](external-libopus-stereo-celt-lowdelay.expected.json), [report](external-libopus-stereo-celt-lowdelay.report.json), [decode golden](external-libopus-stereo-celt-lowdelay.decode.json).
