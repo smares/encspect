@@ -56,6 +56,16 @@ public class AacHeAacDamagedInputTests
         Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
     }
 
+    // Three channels of ER AAC ELD with low delay SBR, a unit that breaks after its first "SBR Data": the tree reads the unit again with the SBR headers that were in force before it, so every finding points to a node.
+    [Fact]
+    public void AFindingInABrokenUnitOfThreeChannelsPointsToItsNode()
+    {
+        Report report = Decode("aac-eld-sbr-header-in-force.bin");
+
+        Assert.NotEmpty(report.Findings);
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
+    }
+
     // Fine IID values of 15 and then a coarse header in a frame without envelopes: the carried values are held to the coarse range.
     [Fact]
     public void ParametricStereoIidCarriedIntoACoarseFrameStaysInRange()
