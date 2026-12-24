@@ -318,7 +318,7 @@ def mlp_sync_crc_mismatch():
     return b
 
 
-def with_substreams(units, base_count, add, atmos):
+def with_substreams(units, base_count, add, atmos, fourth_check=True, fourth_bytes=40):
     """Rewrites units of a two-substream stream with one or two more substreams: a copy of the second (the third) and, for Atmos, a fourth of
     other bytes; the major sync states the count, and with atmos, bit 7 of its substream info."""
     out = []
@@ -330,9 +330,9 @@ def with_substreams(units, base_count, add, atmos):
         bodies.append(bodies[1])
         entries.append(dict(entries[1]))
         if add == 2:
-            fourth = bytes((0x3C ^ (i * 29)) & 0xFF for i in range(40))
+            fourth = bytes((0x3C ^ (i * 29)) & 0xFF for i in range(fourth_bytes))
             bodies.append(fourth)
-            entries.append({"extra": False, "non_restart": entries[0]["non_restart"], "check": True, "reserved": False, "end": 0})
+            entries.append({"extra": False, "non_restart": entries[0]["non_restart"], "check": fourth_check, "reserved": False, "end": 0})
         new = bytearray(unit[:4 + sync_length])
         if parsed.sync:
             new[4 + 16] = (len(bodies) << 4) | (new[4 + 16] & 0x0F)
@@ -404,6 +404,28 @@ def atmos_fourth_substream_damaged():
     start, _ = substream(b.unit(3), 3, 4)
     b.unit(3)[start + 8] ^= 0x5A
     b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.substream-parity-mismatch", "substream 3"), finding("truehd.substream-crc-mismatch", "substream 3")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("atmos-fourth-substream-unchecked")
+def atmos_fourth_substream_unchecked():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "As atmos-signaled with the fourth substream's directory entry saying that it has no parity byte and CRC-8, so it is counted as a substream without checksums.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True, fourth_check=False)]
+    b.base.count = 4
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("atmos-fourth-substream-empty")
+def atmos_fourth_substream_empty():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "As atmos-signaled with a fourth substream of no bytes whose directory entry says that it has a parity byte and CRC-8: too short for them, which is a finding, while the unit is still read.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True, fourth_bytes=0)]
+    b.base.count = 4
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.substream-end-invalid", "Substream 3")]
     b.ffmpeg = True
     return b
 

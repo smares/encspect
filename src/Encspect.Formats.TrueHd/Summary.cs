@@ -71,7 +71,7 @@ internal static class Summary
     }
 
     private static bool CoversAllAudio(Analysis a) =>
-        a.SubstreamChecked > 0 && a.SubstreamsWithoutCheck == 0 && !a.HasGap && a.UnreadableUnits == 0 && a.CutUnits == 0 && a.SkippedBytes == 0;
+        a.SubstreamChecked > 0 && a.DecodedSubstreamsWithoutCheck == 0 && !a.HasGap && a.UnreadableUnits == 0 && a.CutUnits == 0 && a.SkippedBytes == 0;
 
     private static StreamVerification? Verify(Analysis a, AnalysisContext context)
     {

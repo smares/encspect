@@ -168,7 +168,7 @@ internal static class Explain
     public const string StatFailedSyncs = "How many major syncs have a CRC that differs from the one computed.";
     public const string StatVerifiedRestarts = "How many restart headers have a CRC-8 that holds.";
     public const string StatFailedRestarts = "How many restart headers have a CRC-8 that differs from the one computed.";
-    public const string StatVerifiedSubstreams = "How many substreams have a parity byte and a CRC-8 that both hold; the fourth substream of a Dolby Atmos stream is not counted.";
+    public const string StatVerifiedSubstreams = "How many substreams have a parity byte and a CRC-8 that both hold.";
     public const string StatFailedSubstreams = "How many substreams have a parity byte or a CRC-8 that differs from the one computed, or both.";
     public const string StatUncheckedSubstreams = "How many substreams the directory says have no parity byte and CRC-8.";
     public const string StatLosslessChecks = "How many restart headers close an interval whose audio their lossless check byte covers: all but the first of each substream and the first after an end of stream marker. The analyzer compares them when it decodes the audio.";

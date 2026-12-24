@@ -131,6 +131,9 @@ internal sealed class Analysis
 
     public long SubstreamsWithoutCheck { get; private set; }
 
+    // Those of the substreams that are decoded, which alone say whether the checksums cover all audio.
+    public long DecodedSubstreamsWithoutCheck { get; private set; }
+
     public long UnreadableUnits { get; private set; }
 
     // The units the analyzer does not read because they use what it leaves aside (a negative output shift, MLP channel groups at different rates).
@@ -730,7 +733,7 @@ internal sealed class Analysis
         {
             SignalsAtmos = true;
             Findings.Add(Severity.Info, "truehd.atmos-signaled", () => Nodes.MajorSyncOf(records, index), _ =>
-                "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and not read.");
+                "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and by its parity byte and CRC-8, and not read.");
         }
 
         if (_sessionSync is { } started)
@@ -825,6 +828,11 @@ internal sealed class Analysis
                         _isIntervalOpen[k] = false;
                         continue;
                     }
+
+                    // The fourth substream is not read, so the unit stays readable.
+                    int unread = k;
+                    Findings.Add(Severity.Warning, "truehd.substream-end-invalid", () => Nodes.SubstreamOf(records, index, unread), count2 =>
+                        $"Substream {unread} of the access unit at 0x{offset:X} is too short for its parity byte and CRC-8, which are not compared{(count2 > 1 ? $"; {count2 - 1} more substreams are" : string.Empty)}.", "fourth substream check data");
                 }
                 else
                 {
@@ -870,9 +878,13 @@ internal sealed class Analysis
                     }
                 }
             }
-            else if (k < ParsedSubstreams)
+            else
             {
                 SubstreamsWithoutCheck++;
+                if (k < ParsedSubstreams)
+                {
+                    DecodedSubstreamsWithoutCheck++;
+                }
             }
 
             _walks[k] = null;

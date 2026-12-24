@@ -6,17 +6,23 @@ Dolby TrueHD and MLP.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
 
-- Fixtures: 89.
-- With a manifest: 89, of which without a description: 39.
+- Fixtures: 91.
+- With a manifest: 91, of which without a description: 39.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (50)
+## Hand-built (52)
 
 - [`built-atmos-fourth-substream-damaged.thd`](built-atmos-fourth-substream-damaged.thd): Dolby TrueHD; hand-built.
   - As atmos-signaled with a byte of the fourth substream of unit 3 changed, so that its parity byte and CRC-8 both differ. The other substreams are decoded and measured as they are.
   - Alongside: [manifest](built-atmos-fourth-substream-damaged.expected.json), [report](built-atmos-fourth-substream-damaged.report.json), [decode golden](built-atmos-fourth-substream-damaged.decode.json).
+- [`built-atmos-fourth-substream-empty.thd`](built-atmos-fourth-substream-empty.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with a fourth substream of no bytes whose directory entry says that it has a parity byte and CRC-8: too short for them, which is a finding, while the unit is still read.
+  - Alongside: [manifest](built-atmos-fourth-substream-empty.expected.json).
+- [`built-atmos-fourth-substream-unchecked.thd`](built-atmos-fourth-substream-unchecked.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with the fourth substream's directory entry saying that it has no parity byte and CRC-8, so it is counted as a substream without checksums.
+  - Alongside: [manifest](built-atmos-fourth-substream-unchecked.expected.json).
 - [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
   - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is checked against the directory and its parity byte and CRC-8.
   - Alongside: [manifest](built-atmos-signaled.expected.json), [report](built-atmos-signaled.report.json), [decode golden](built-atmos-signaled.decode.json).
