@@ -33,7 +33,7 @@ Back to the [index of the folders](../README.md).
   - 37 bytes of junk lie between units 20 and 21: the stream is found again at the next major sync, in unit 32.
   - Alongside: [manifest](built-data-skipped.expected.json), [report](built-data-skipped.report.json), [decode golden](built-data-skipped.decode.json).
 - [`built-dialogue-normalization.thd`](built-dialogue-normalization.thd): Dolby TrueHD; hand-built.
-  - A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges.
+  - A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges. The flags say the 8-channel assignment is read with side and height channels, and it names a top side pair.
   - Alongside: [manifest](built-dialogue-normalization.expected.json), [report](built-dialogue-normalization.report.json), [decode golden](built-dialogue-normalization.decode.json).
 - [`built-directory-end-past-unit.thd`](built-directory-end-past-unit.thd): Dolby TrueHD; hand-built.
   - The directory of unit 40 puts the end of its substream 100 words past the unit: the unit cannot be read and the next seven wait for the next major sync.

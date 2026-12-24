@@ -6,13 +6,13 @@ Tags.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tag_fixtures.py`, `make_external_tag_fixtures.py`.
 
-- Fixtures: 158.
-- With a manifest: 158, of which without a description: 0.
+- Fixtures: 161.
+- With a manifest: 161, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (5)
+## Written by an encoder (8)
 
 - [`external-ffmpeg-id3v23-id3v1.mp3`](external-ffmpeg-id3v23-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.3 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
@@ -20,6 +20,9 @@ Back to the [index of the folders](../README.md).
 - [`external-ffmpeg-id3v24-id3v1.mp3`](external-ffmpeg-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.4 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
   - Alongside: [manifest](external-ffmpeg-id3v24-id3v1.expected.json), [report](external-ffmpeg-id3v24-id3v1.report.json).
+- [`external-mp3gain-apev2.mp3`](external-mp3gain-apev2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - MP3 analyzed by mp3gain 1.6.2, which writes its MP3GAIN_ and REPLAYGAIN_ items into an APEv2 tag and leaves the audio unchanged.
+  - Alongside: [manifest](external-mp3gain-apev2.expected.json), [report](external-mp3gain-apev2.report.json).
 - [`external-mutagen-apev2-id3v1.mp3`](external-mutagen-apev2-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - APEv2 written by mutagen 1.47.0 into a file with ID3v2.3 and ID3v1 tags; mutagen keeps ID3v1 last.
   - Alongside: [manifest](external-mutagen-apev2-id3v1.expected.json), [report](external-mutagen-apev2-id3v1.report.json).
@@ -29,6 +32,12 @@ Back to the [index of the folders](../README.md).
 - [`external-mutagen-id3v24-id3v1.mp3`](external-mutagen-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.4 plus ID3v1.1 written by mutagen 1.47.0 (v1=2 forces the ID3v1 tag, which holds only the first artist).
   - Alongside: [manifest](external-mutagen-id3v24-id3v1.expected.json), [report](external-mutagen-id3v24-id3v1.report.json).
+- [`external-mutagen-id3v24-rva2.mp3`](external-mutagen-id3v24-rva2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.4 with two RVA2 frames written by mutagen 1.47.0: a master volume of -6.5 dB under "track" and of +2.25 dB under "album", each with a 16-bit peak.
+  - Alongside: [manifest](external-mutagen-id3v24-rva2.expected.json), [report](external-mutagen-id3v24-rva2.report.json).
+- [`external-rsgain-id3v2.mp3`](external-rsgain-id3v2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - MP3 tagged by rsgain 3.4: ReplayGain 2.0 track and album gain and peak in ID3v2 TXXX frames.
+  - Alongside: [manifest](external-rsgain-id3v2.expected.json), [report](external-rsgain-id3v2.report.json).
 
 ## Origin not recorded (153)
 

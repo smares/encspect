@@ -457,7 +457,7 @@
                     },
                     {
                       "name": "Volume Adjustment",
-                      "value": -0.001953125,
+                      "value": 0,
                       "unit": "dB",
                       "offset": 81,
                       "length": 2
@@ -2942,7 +2942,7 @@
       {
         "severity": "Warning",
         "code": "id3v2.rva2-invalid",
-        "message": "Frame RVA2 is not read as a volume adjustment: the data of channel 1 or its peak ends after the frame.",
+        "message": "Frame RVA2 is not read in full as a volume adjustment: the data of channel 1 or its peak ends after the frame. The values shown stop there, and nothing is listed as stated from it.",
         "offset": 88,
         "length": 19,
         "path": [

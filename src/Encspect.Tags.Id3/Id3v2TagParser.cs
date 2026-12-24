@@ -305,8 +305,7 @@ public sealed class Id3v2TagParser : ITagParser
     private static StatedLevelList StatedLevels(ParseState state)
     {
         var levels = new StatedLevelList(StatedLevel.MaxPerTag);
-        var fields = new List<(string Key, string Value, Func<Node> Node)>();
-        int unread = 0;
+        var replayGain = new StatedLevelText.ReplayGain("ID3v2");
         foreach (Node frame in state.Frames.Where(f => f.Name is "TXXX" or "TXX"))
         {
             string? key = frame.Children.FirstOrDefault(c => c.Name == "Description")?.Value?.AsText();
@@ -317,25 +316,19 @@ public sealed class Id3v2TagParser : ITagParser
 
             foreach (Node child in frame.Children.Where(c => c.Name == "Text"))
             {
-                string value = child.Value?.AsText() ?? string.Empty;
-                if (fields.Count < StatedLevelText.MaxReplayGainFields)
-                {
-                    fields.Add((key, value.Length > 64 ? value[..64] + "…" : value, () => frame));
-                }
-                else
-                {
-                    unread++;
-                }
+                replayGain.Add(key, child.Value?.AsText() ?? string.Empty, () => frame);
             }
         }
 
-        (int invalid, string invalidKey, string invalidValue, Func<Node>? node) = StatedLevelText.ReplayGain(fields, "ID3v2", levels);
-        if (invalid > 0)
+        replayGain.AddTo(levels);
+        if (replayGain.InvalidCount > 0)
         {
-            state.Findings.Add(new Finding(Severity.Info, "id3v2.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid + unread, invalidKey, invalidValue), node!()) { Count = invalid + unread });
+            state.Findings.Add(new Finding(Severity.Info, "id3v2.replaygain-invalid", replayGain.InvalidMessage, replayGain.InvalidNode!()) { Count = replayGain.InvalidCount });
         }
 
-        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !state.Findings.Any(x => x.Code == "id3v2.rva2-invalid" && x.Node == f)))
+        // The invalid frames once, as a set: a search of the findings for each frame would take time that grows with the square of their number.
+        HashSet<Node?> invalidVolumes = [.. state.Findings.Where(f => f.Code == "id3v2.rva2-invalid").Select(f => f.Node)];
+        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !invalidVolumes.Contains(f)))
         {
             StatedScope? scope = frame.Children.FirstOrDefault(c => c.Name == "Identification")?.Value?.AsText()?.ToUpperInvariant() switch
             {
