@@ -104,6 +104,11 @@ public sealed class TagProbe
 
     public IReadOnlyList<GaplessClaim> GaplessClaims { get; private init; } = [];
 
+    // What the tag states about gain and loudness (docs/design/stated-gain.md), at most StatedLevel.MaxPerTag of them, and how many more it holds.
+    public IReadOnlyList<StatedLevel> StatedLevels { get; private init; } = [];
+
+    public int StatedLevelsOmitted { get; private init; }
+
     public static TagProbe Accept(
         Node tag,
         long signatureOffset,
@@ -112,7 +117,8 @@ public sealed class TagProbe
         IReadOnlyList<Finding> findings,
         long? nextTagOffset = null,
         IReadOnlyList<EncoderClaim>? encoderClaims = null,
-        IReadOnlyList<GaplessClaim>? gaplessClaims = null)
+        IReadOnlyList<GaplessClaim>? gaplessClaims = null,
+        StatedLevelList? statedLevels = null)
     {
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(evidence);
@@ -127,6 +133,8 @@ public sealed class TagProbe
             NextTagOffset = nextTagOffset,
             EncoderClaims = encoderClaims ?? [],
             GaplessClaims = gaplessClaims ?? [],
+            StatedLevels = statedLevels?.Items ?? [],
+            StatedLevelsOmitted = statedLevels?.Omitted ?? 0,
         };
     }
 

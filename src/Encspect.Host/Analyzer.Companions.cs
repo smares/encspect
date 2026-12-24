@@ -162,7 +162,8 @@ public sealed partial class Analyzer
                     .OrderBy(f => f.Node?.Offset ?? 0)
                     .Select(f => f with { Path = paths.Find(f.Node) })
                     .ToList();
-                List<StreamInfo> streams = run.Context.Streams
+                IEnumerable<Claim> tags = run.Scan is { } found ? found.Leading.Concat(found.Embedded).Concat(found.Trailing) : [];
+                List<StreamInfo> streams = WithTagLevels([.. run.Context.Streams.Select(s => StatedLevels.With(s, run.Context.StatedLevels, run.Context.StatedLevelsOmitted))], tags)
                     .Select(s => StatedLevels.Attach(s, paths, shown) with { CodingClass = CodingClasses.Of(s), NodePaths = s.Nodes.Select(paths.Find).ToList(), Measurements = StatedBound.Attach(s, WithChannelReason(s, decoding?.RecordFor(s) ?? s.Measurements)) })
                     .ToList();
                 reports.Add(new CompanionReport(CompanionReport.Correction, new Report(run.Lookup.Path, root, ordered, streams)));

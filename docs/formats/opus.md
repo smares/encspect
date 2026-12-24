@@ -51,7 +51,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 - **Output Gain** of `OpusHead`: a Gain in dB, applied by the decoder (RFC 7845 section 5.1), stated also where it is 0 dB.
 - `OpusHead` is taken without a checksum check; a page whose CRC fails, the header's included, is the finding `ogg.crc-mismatch`, and the gain is listed all the same.
-- **Not yet:** the `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` comments.
+- **`R128_TRACK_GAIN` and `R128_ALBUM_GAIN`** of the comment header (RFC 7845 section 5.2.1): a Gain with scope track or album, in Q7.8 dB on top of the output gain, reference -23 LUFS. A value that is no integer from -32768 to 32767 in at most 6 characters is the finding `opus.r128-gain-invalid`, a second comment of one key `opus.r128-gain-duplicate`; neither is listed. The R128 comments of another codec, and in APEv2, are shown as text only.
+- **`REPLAYGAIN_*` comments**, which the section says an Ogg Opus stream should not carry, are the finding `opus.replaygain-tags`; their values are listed like other ReplayGain.
 
 ## Channel layout
 

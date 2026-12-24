@@ -18,7 +18,7 @@ This is the clean-room description that [decoders.md](decoders.md) rollout step 
 - `libavformat/mlpdec.c` (raw probe and demuxer), `mov.c` (the `dmlp` box reader), `movenc.c` (the `dmlp` box and `mlpa` sample entry writer), `isom_tags.c`, `matroska.c` and `matroskadec.c`.
 - All of these are in the pinned release and listed in `FILES` of `scripts/fixtures/ffmpeg_sources.py`, which `scripts/fixtures/check_sources.py` checks against the archive.
 
-**Not reachable:** developer.dolby.com refused the connection from this session (proxy status 502), so neither "Dolby TrueHD high-level bitstream description" nor "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" was read. The AES paper on MLP was not read for this document either. Nothing here comes from them.
+**Not reachable at first:** developer.dolby.com refused the connection from the session that wrote this (proxy status 502), so no Dolby document was read for the description. "Dolby TrueHD (MLP), High-level bitstream description" (7 February 2018) was read later (2026-12-23); what it states is in the sections it settles, each naming its section. It describes TrueHD (sync 0xBA) only, not MLP. "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" and the AES paper on MLP were not read.
 
 **Test files** (downloaded, never committed; SHA-256 given so that the implementer can fetch the same bytes):
 
@@ -92,7 +92,7 @@ One entry per substream, the count taken from the most recent major sync:
 | 1 | check data present | the substream ends with a parity byte and a CRC-8 |
 | 1 | reserved | FFmpeg skips it; set in some units of every real test file, never in FFmpeg's encoder output; meaning unknown |
 | 12 | substream end | where the substream's data ends, in words, counted from the first byte after the directory |
-| 16 | extra word | only where flagged; FFmpeg skips it; content unknown |
+| 16 | extra word | only where flagged; FFmpeg skips it. Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 3.3, names it dynamic range control: a signed 9-bit drc_gain_update, a 3-bit drc_time_update and 4 reserved bits; it gives neither a unit |
 
 - The ends are cumulative: substream i occupies the bytes from the end of substream i − 1 (0 for the first) to its own end.
 - An end smaller than the previous one is invalid. An end past the unit is invalid (FFmpeg logs it and clamps the substream to the unit).
@@ -134,13 +134,13 @@ Bit positions are counted from the first bit of the sync word (unit byte 4).
 | 24 | 8 | stream type | 0xBB MLP, 0xBA TrueHD; anything else is invalid |
 | 32 | 32 | format info | [MLP](#format-info-mlp) or [TrueHD](#format-info-truehd) |
 | 64 | 16 | signature | 0xB752 in every test file; FFmpeg's decoder does not check it |
-| 80 | 16 | flags | FFmpeg's decoder skips them (see below) |
+| 80 | 16 | flags | see below |
 | 96 | 16 | reserved | 0 in every test file |
 | 112 | 1 | variable rate | 1 where the stream is variable rate; 1 in every test file |
 | 113 | 15 | peak data rate | in sixteenths of a bit per sample period: bits per second = value × sampling rate / 16 (FFmpeg rounds as (value × rate + 8) / 16, truncated) |
 | 128 | 4 | substream count | 1 to 4; 0 is invalid; MLP more than 2 is invalid |
 | 132 | 2 | reserved | 0 in every test file |
-| 134 | 2 | extended substream info | TrueHD: tied to the 16-channel presentation (see [Dolby Atmos](#dolby-atmos)); 1 in both real MLP files, 0 elsewhere |
+| 134 | 2 | extended substream info | TrueHD: which substreams carry the 16-channel presentation (see [Dolby Atmos](#dolby-atmos)); 1 in both real MLP files, 0 elsewhere |
 | 136 | 8 | substream info | see [Presentations and substreams](#presentations-and-substreams) |
 | 144 | 64 | channel meaning | [Channel meaning](#channel-meaning); its last bit (bit 207, bit 0 of byte 25) is the TrueHD extension flag |
 | 208 | 16 + 16·n | extension | TrueHD only, where the extension flag is set ([Extension](#extension)) |
@@ -148,7 +148,7 @@ Bit positions are counted from the first bit of the sync word (unit byte 4).
 
 Size H: 28 bytes; for TrueHD with the extension flag set, 30 + 2·n, where n is the high nibble of byte 26. An MLP major sync is always 28 bytes, whatever bit 0 of its byte 25 holds (it is part of another field there; `440hz.mlp` has it set).
 
-Flags, from FFmpeg's encoder only: it writes 0x4000 for MLP (it ties bit 14 to DVD-Audio) and 0 for TrueHD, and defines bit 15 for a constant FIFO delay. Both real MLP files have 0x4000, the Dolby TrueHD file 0x0000. Meaning **unverified**.
+Flags, TrueHD (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2): bit 15 says the FIFO delay is constant for the whole stream; bit 11 says the 8-channel assignment is read with side and height channels ([TrueHD channel flags](#truehd-channel-flags)), for presentations of more than six channels; the other bits are reserved. MLP: FFmpeg's encoder writes 0x4000 (it ties bit 14 to DVD-Audio). Both real MLP files have 0x4000, the Dolby TrueHD file 0x0000.
 
 ### Format info: MLP
 
@@ -201,7 +201,7 @@ A channel group is a set of channels sharing bit depth and sampling rate (DVD-Au
 
 ### Channel meaning
 
-The 64 bits from bit 144 differ between MLP and TrueHD. FFmpeg's decoder reads none of them except the TrueHD extension flag. The split below is what FFmpeg's encoder writes (all zero except where noted); field meanings are its names, **unverified** against a specification.
+The 64 bits from bit 144 differ between MLP and TrueHD. For MLP, no document at hand describes them; the split below is what FFmpeg's encoder writes (all zero except where noted), with its names, **unverified**. For TrueHD, Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 3.3, gives the fields and sections 4.3 their meanings.
 
 MLP:
 
@@ -222,32 +222,36 @@ The real MLP file agrees with FFmpeg's encoder in every field, which supports th
 
 TrueHD:
 
-| Width | Field (FFmpeg's encoder) | `TrueHD.raw` |
+| Width | Field | `TrueHD.raw` |
 | --- | --- | --- |
 | 6 | reserved | 0 |
 | 1 | 2-channel control enabled | 0 |
 | 1 | 6-channel control enabled | 0 |
 | 1 | 8-channel control enabled | 0 |
 | 1 | reserved | 0 |
-| 7 | dynamic range control start-up gain | 125 |
+| 7 | dynamic range control start-up gain (signed) | 125 |
 | 6 | 2-channel dialogue normalization | 36 |
-| 6 | 2-channel mix level | 40 |
+| 6 | 2-channel mixing level | 40 |
 | 5 | 6-channel dialogue normalization | 31 |
-| 6 | 6-channel mix level | 35 |
+| 6 | 6-channel mixing level | 35 |
 | 5 | 6-channel source format | 0 |
 | 5 | 8-channel dialogue normalization | 31 |
-| 6 | 8-channel mix level | 35 |
+| 6 | 8-channel mixing level | 35 |
 | 6 | 8-channel source format | 0 |
 | 1 | reserved | 0 |
 | 1 | extension present | 0 |
 
-The Dolby file's values are plausible under this split (the 6-channel and 8-channel presentations are the same there and have equal values), but their units and meaning are **unverified**; an analyzer reports them raw.
+- **Dialogue normalization** (section 4.3): the average dialogue level in LKFS, -1 to -63 (2-channel, 6 bits) or -1 to -31 (6- and 8-channel, 5 bits); 0 is reserved and read as -31. A decoder applies (value - 31) dB.
+- **Mixing level** (section 4.3): 70 + value dB SPL, the peak level of a full-scale sine wave in the mixing room.
+- **Source format** (section 4.3): 0, the default, says the content is not of hierarchical origin; nothing says what other values mean.
+- **Control enabled flags and start-up gain:** section 3.3 names them; the document gives no description of the flags and no unit for the gain.
 
 ### Extension
 
 - TrueHD only, present where the last bit of the channel meaning is set.
-- It starts at byte 26 of the major sync: its first nibble n counts further words, and it is 2 + 2·n bytes long, so the CRC moves to bytes 28 + 2·n and 29 + 2·n.
-- FFmpeg's decoder reads only n. Its `truehd_core` filter drops the extension and clears the flag when it strips the Atmos substream, which suggests Atmos streams carry it; no test file does. Content **unknown**.
+- It starts at byte 26 of the major sync: its first nibble n counts further words, one less than the extension's length in 16-bit words (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.3), and it is 2 + 2·n bytes long, so the CRC moves to bytes 28 + 2·n and 29 + 2·n.
+- Where bit 7 of the substream info is set, its data after the nibble are the 16-channel presentation's channel meaning (sections 3.3 and 4.4): dialogue normalization (5 bits, as the 6-channel one), mixing level (6 bits, as above) and further fields on the presentation's content; the rest is reserved. Otherwise it is reserved.
+- FFmpeg's decoder reads only n. Its `truehd_core` filter drops the extension and clears the flag when it strips the Atmos substream.
 
 ### CRC-16
 
@@ -311,6 +315,7 @@ Bit i of a channel assignment (bit 0 the least significant) adds these channels,
 
 - The channel list of a presentation is the channels of its set flags in this order, each pair left before right. 5.1 is 0x000F: left, right, center, LFE, left surround, right surround.
 - The 6-channel assignment has only bits 0 to 4.
+- With flag bit 11 set, the 8-channel assignment's bits 0 to 3 are as above, bit 4 is the top side pair and bits 5 to 12 are reserved (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
 
 ### TrueHD channel modifiers
 
@@ -706,11 +711,14 @@ In the test files:
 - FFmpeg's encoder does the same split for more than two channels and writes one substream for one or two.
 - Both presentations' lossless checks hold in the Dolby file, which supports this model.
 
-Substream info (byte 17 of the major sync; for MLP see [Format info: MLP](#format-info-mlp)) in TrueHD, as far as sources go:
+Substream info (byte 17 of the major sync; for MLP see [Format info: MLP](#format-info-mlp)) in TrueHD (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2):
 
-- FFmpeg's decoder uses bit 7 for Atmos ([below](#dolby-atmos)), bits 2 to 3 and bits 4 to 6 in a rule that skips a substream whose channels overlap the previous one's ([Implementation choices](#ffmpegs-implementation-choices)).
+- Bits 1 and 0 are reserved.
+- Bits 3 and 2, the 6-channel presentation: 1 a copy of the 2-channel one in substream 0, 2 substream 1, 3 substreams 0 and 1; 0 is illegal.
+- Bits 6 to 4, the 8-channel presentation: 1 a copy of the 2-channel one, 2 a copy of the 6-channel one in substream 1, 3 a copy of it in substreams 0 and 1, 4 substream 2, 5 substreams 0 and 2, 6 substreams 1 and 2, 7 substreams 0, 1 and 2; 0 is illegal.
+- Bit 7, a 16-channel presentation exists; the extended substream info says which substreams carry it (0: substream 3; 1: 2 and 3; 2: 1, 2 and 3; 3: 0 to 3), and permits only some values of bits 6 to 2 where there are more than three substreams.
 - The values are 0x3C in the Dolby file and in FFmpeg's encoder for more than two channels, and 0x14 in FFmpeg's encoder for one or two.
-- Inferred, **unverified**: bits 2 to 3 name the substreams the 6-channel presentation uses (bit 2 substream 0, bit 3 substream 1), bits 4 to 6 those of the 8-channel presentation (bit 4 substream 0 to bit 6 substream 2), and a presentation is output by the highest substream it names. 0x3C gives both presentations from substreams 0 and 1, 0x14 both from substream 0, which fits every file. Bits 0 and 1 are 0 in every file; their meaning is unknown.
+- FFmpeg's decoder uses bit 7 for Atmos ([below](#dolby-atmos)) and bits 2 to 6 in a rule that skips a substream whose channels overlap the previous one's ([Implementation choices](#ffmpegs-implementation-choices)).
 
 Which channel list a TrueHD substream's assignment indexes:
 
@@ -730,9 +738,9 @@ MLP:
 
 - FFmpeg names a TrueHD stream "Dolby TrueHD + Dolby Atmos" where it has four substreams and bit 7 of the substream info is set.
 - FFmpeg decodes at most substreams 0 to 2 and never the fourth, which its comment says carries non-audio data for Atmos.
-- The extended substream info (2 bits) is read and unused in 6.1.1; FFmpeg's comment ties it to the 16-channel presentation.
+- The extended substream info (2 bits) is read and unused in FFmpeg 6.1.1; the Dolby document says which substreams carry the 16-channel presentation by it (above).
 - `truehd_core` strips the fourth substream: it keeps three directory entries and their data, sets the substream count to at most 3, clears bit 7 of the substream info, the extended substream info and the extension flag, keeps a 28-byte major sync and recomputes its CRC and the check nibble. The fourth substream's data follows the third's in the unit.
-- Whether the fourth substream's parity and CRC-8 follow the rules above, and what it and the extension hold, is **unknown**; no test file has Atmos.
+- Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.1, 3.3 and 4.6, gives every substream the same segment, parity byte and CRC-8, the fourth included (restart sync word 0x31EC, Table 20 in section 4.7). The analyzer does not compare the fourth substream's two yet. No test file has Atmos.
 
 ## Limits
 
@@ -861,13 +869,13 @@ Observed behavior of the encoders behind Encspect's test files, not rules; none 
 
 ## Not determined
 
-- The meaning of the reserved directory bit, the extra word, the restart header's 16 skipped bits (its 19 skipped bits fit the reading under [Observations](#observations-on-the-test-files), which no specification confirms), the flags word, the multichannel type bits, the channel meaning fields and the extension.
-- The meaning of TrueHD substream info bits 0 to 1, and whether bits 2 to 6 work as inferred above; for MLP, whether the encoder's flag names for the byte are the format's.
+- The meaning of the reserved directory bit, the units of the extra word's drc_gain_update and drc_time_update, the restart header's 16 skipped bits (its 19 skipped bits fit the reading under [Observations](#observations-on-the-test-files), which no specification confirms), the MLP flags word, the multichannel type bits, the MLP channel meaning fields, the TrueHD control enabled flags, start-up gain unit and source format values.
+- For MLP, whether the encoder's flag names for the substream info byte are the format's.
 - Which TrueHD presentation each substream outputs in a three-substream stream and how a single substream chooses between the 6-channel and 8-channel assignment; no test file has three substreams or an 8-channel assignment that differs from the 6-channel one.
 - Whether matrix, output shift and quantizer changes inside a unit apply from their block or to the whole unit.
 - Whether filter histories reset at a restart header.
 - Whether a Matroska block may hold more than one access unit, and the `mlpa` sample entry's rules beyond FFmpeg's muxer: the analyzer compares the entry's channel count and sample rate with the stream's (`mp4.channels-differ`, `mp4.sample-rate-differs`) only because FFmpeg's muxer writes them equal, and reports a difference as an info until Dolby's binding is read.
-- Anything about Dolby Atmos beyond FFmpeg's signaling rule: the fourth substream, its checks, the extended substream info, the extension.
+- What the fourth substream of a Dolby Atmos stream holds.
 - The block size check is described from FFmpeg alone; no file exercises it. Noise type 0 runs in every MLP file and in the Dolby file's substream 0, but no file has a nonzero noise coefficient or noise shift, so the generated noise values never reach the output and are unverified.
 - The channel order of MLP arrangements 18 to 20 (inferred from FFmpeg's reordering) and of every MLP arrangement with more than two channels; all test files are stereo.
 - Whether a restart header may start at a bit other than 2 of its substream; the advice under [Restart header CRC](#restart-header-crc) to use the actual first bit is unverified, as every header in the test files starts at bit 2.
@@ -882,7 +890,7 @@ Written when the parser and decoder were built (rollout step 3, by an agent that
 - **Changes inside a unit:** a block after the first that changes the matrices, output shifts or quantizer step sizes is `truehd.parameters-change-within-unit` (info); the matrices and shifts in force at the end of the unit apply to all its samples, as the description says FFmpeg does. The fixture `built-parameters-change-within-unit` exercises the finding; its audio is not compared with any tool.
 - **Block size check data:** read as described (16 bits before, 8 bits after each block, the position compared), and reported as `truehd.block-size-check` (info), so a file that sets it is visible. `built-block-size-check` is built from this text, and the decoder gives the audio of the same units without the check; no real file sets the flag.
 - **Negative output shift, matrices with more than 5 channels together with noise type 0, MLP channel groups at different rates:** `truehd.unsupported` (info), the substream or unit is not read: for the channel groups, no substream of a unit with such a major sync is walked, decoded or counted. The units after an unsupported one, up to the next major sync that is read, are not read either and are said to follow an unsupported unit, not damage. They are as unsupported in FFmpeg.
-- **Dolby Atmos:** a fourth substream is not read; the stream is reported as signaling Atmos where bit 7 of the substream info is set with four substreams, and nothing more. Its last two bytes are shown as the stored parity byte and CRC-8, without a verdict, since the open point above says nothing of whether that substream follows these rules.
+- **Dolby Atmos:** a fourth substream is not read; the stream is reported as signaling Atmos where bit 7 of the substream info is set with four substreams, and nothing more. Its last two bytes are shown as the stored parity byte and CRC-8, without a verdict: they are not compared yet.
 - **Channels the restart header codes (the two findings the validity table suggests):** a last coded channel above M, and a matrix channel that none of the substreams up to the one being read codes, are `truehd.unexpected-value` (info). A position above M in an MLP restart header's channel assignment is invalid whatever the arrangement lists.
 - **A later major sync that changes the stream's parameters:** the description leaves open what it means for the state, and FFmpeg keeps its accumulators. The analyzer reports it once (`truehd.stream-parameters-change`, info), compares no lossless check across it, does not follow a change of the rate, the format or the substream count (the units of that stretch are not decoded, and the duration counts each stretch at its own rate), and follows a change of the channel assignments or the bit depth while the channel count stays the same.
 - **Presentations:** the highest substream read is the output. The channel list of the major sync that has as many channels as the substream outputs gives the speakers; where none has, or the restart header's assignments do not take each position once, the channels follow the matrix channels (`truehd.channel-assignment`, info).

@@ -9,11 +9,23 @@ internal static class Topics
     public const string Padding = "id3v2-padding";
     public const string TextEncodings = "id3v2-text-encodings";
     public const string EncoderDetection = "encoder-detection";
+    public const string ReplayGain = "replaygain";
 }
 
 // What each ID3 node is. Constants only, shared by every node of their kind.
 internal static class Explain
 {
+    public const string StatedRva2 = "The master volume adjustment of an RVA2 frame (ID3v2.4.0 frames section 4.11), a level change in dB a player adds; the specification names no reference level. Its scope is read from the identification string, a convention of taggers. Written by whoever wrote the tag, not checked here.";
+    public const string Identification = "The situation or device the adjustment applies to; taggers write \"track\" or \"album\", which the specification does not define (ID3v2.4.0 frames section 4.11).";
+    public const string VolumeChannel = "The adjustment of one channel: its type, the change in dB and, where the frame has one, the peak (ID3v2.4.0 frames section 4.11).";
+    public const string ChannelType = "Which channel the adjustment is for: 1 is the master volume (ID3v2.4.0 frames section 4.11).";
+    public const string VolumeAdjustment = "The level change, a signed number in steps of 1/512 dB; a player adds it (ID3v2.4.0 frames section 4.11).";
+    public const string PeakBits = "How many bits the peak volume has, 0 where there is none (ID3v2.4.0 frames section 4.11).";
+    public const string PeakVolume = "The channel's peak, an unsigned number of the stated bits. The specification names no value as full scale, so no level is listed for it (ID3v2.4.0 frames section 4.11).";
+    public const string VolumeIncrement = "Which of the changes are increases: bit 0 the right channel, bit 1 the left, 2 and 3 the back channels, 4 the center, 5 the bass (ID3v2.3.0 section 4.12).";
+    public const string VolumeBits = "How many bits each change and peak has, in whole bytes (ID3v2.3.0 section 4.12).";
+    public const string RvadChange = "The volume change of the channel, a plain number whose sign the increment field gives. The specification names no unit, so no level is listed (ID3v2.3.0 section 4.12).";
+    public const string RvadPeak = "The channel's peak volume, a plain number. The specification names no unit or full scale (ID3v2.3.0 section 4.12).";
     public const string Id3v1Tag = "An ID3v1 tag: the last 128 bytes of the file, with fixed fields for title, artist, album, year, comment and genre; ID3v1.1 takes a track number from the end of the comment.";
     public const string Id3v1Signature = "The signature \"TAG\" that starts an ID3v1 tag.";
     public const string Id3v1Title = "The title, up to 30 characters in ISO-8859-1, padded with zero bytes or spaces.";

@@ -118,6 +118,15 @@ internal readonly struct MajorSync
     // The words the extension holds after its first nibble's word.
     public int ExtensionWords { get; init; }
 
+    // The extension's first 16 bits: the length nibble and, in a stream with a 16-channel presentation, the start of its channel meaning.
+    public int ExtensionHead { get; init; }
+
+    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
+    public bool UsesAlternateEightChannelAssignment => IsTrueHd && (Flags & 0x0800) != 0;
+
+    // Whether the 16-channel presentation's channel meaning is there: bit 7 of the substream info and the extension (sections 3.3 and 4.2).
+    public bool HasSixteenChannelMeaning => HasExtension && (SubstreamInfo & 0x80) != 0;
+
     // The bits per second the peak data rate states.
     public long PeakBitsPerSecond => SampleRate > 0 ? (((long)PeakDataRate * SampleRate) + 8) / 16 : 0;
 
@@ -243,11 +252,12 @@ internal readonly struct MajorSync
             ChannelMeaning = BinaryPrimitives.ReadUInt64BigEndian(data[18..]),
             HasExtension = hasExtension,
             ExtensionWords = words,
+            ExtensionHead = hasExtension ? BinaryPrimitives.ReadUInt16BigEndian(data[26..]) : 0,
         };
     }
 
     // The parameters a change in which the decoder cannot continue its output: the rate, the format and the substream count. Both are usable syncs.
     public bool SameStreamAs(in MajorSync other) =>
         IsTrueHd == other.IsTrueHd && RateCode == other.RateCode && SubstreamCount == other.SubstreamCount && Arrangement == other.Arrangement
-        && SixChannelAssignment == other.SixChannelAssignment && EightChannelAssignment == other.EightChannelAssignment && Group1DepthCode == other.Group1DepthCode;
+        && SixChannelAssignment == other.SixChannelAssignment && EightChannelAssignment == other.EightChannelAssignment && UsesAlternateEightChannelAssignment == other.UsesAlternateEightChannelAssignment && Group1DepthCode == other.Group1DepthCode;
 }

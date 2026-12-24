@@ -1,0 +1,786 @@
+{
+ "length": 13571,
+ "regions": [
+  {
+   "name": "Ogg",
+   "offset": 0,
+   "length": 13571
+  }
+ ],
+ "encoder": {
+  "tool": "opusenc opus-tools 0.2 (using libopus 1.4)",
+  "arguments": [
+   "--bitrate",
+   "64",
+   "--serial",
+   "128"
+  ],
+  "rate": 48000,
+  "channels": 2,
+  "seconds": 1.0
+ },
+ "pages": [
+  {
+   "name": "Page",
+   "offset": 0,
+   "length": 47,
+   "serial": 128,
+   "sequence": 0,
+   "granule": 0,
+   "flags": 2,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 47,
+   "length": 794,
+   "serial": 128,
+   "sequence": 1,
+   "granule": 0,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 841,
+   "length": 12386,
+   "serial": 128,
+   "sequence": 2,
+   "granule": 48000,
+   "flags": 0,
+   "crc_ok": true
+  },
+  {
+   "name": "Page",
+   "offset": 13227,
+   "length": 344,
+   "serial": 128,
+   "sequence": 3,
+   "granule": 48312,
+   "flags": 4,
+   "crc_ok": true
+  }
+ ],
+ "streams": [
+  {
+   "serial": "0x00000080",
+   "codec": "Opus",
+   "link": 1,
+   "pages": 4,
+   "packets": 53,
+   "has_eos": true,
+   "opus": {
+    "header": {
+     "Magic Signature": "OpusHead",
+     "Version": "1",
+     "Channels": "2",
+     "Channel Layout": "Stereo: front left, front right",
+     "Pre-skip": "312 samples",
+     "Input Sample Rate": "48000 Hz",
+     "Output Gain": "-2.32 dB",
+     "Mapping Family": "0 (mono or stereo)"
+    },
+    "comment": {
+     "vendor": "libopus 1.4, libopusenc 0.2.1",
+     "comments": [
+      "ENCODER=opusenc from opus-tools 0.2",
+      "ENCODER_OPTIONS=--bitrate 64 --serial 128",
+      "R128_TRACK_GAIN=-942"
+     ]
+    },
+    "extra": "611 bytes, padding, which may be discarded",
+    "packets": [
+     [
+      937,
+      317
+     ],
+     [
+      1254,
+      333
+     ],
+     [
+      1587,
+      246
+     ],
+     [
+      1833,
+      243
+     ],
+     [
+      2076,
+      244
+     ],
+     [
+      2320,
+      248
+     ],
+     [
+      2568,
+      261
+     ],
+     [
+      2829,
+      256
+     ],
+     [
+      3085,
+      257
+     ],
+     [
+      3342,
+      243
+     ],
+     [
+      3585,
+      236
+     ],
+     [
+      3821,
+      233
+     ],
+     [
+      4054,
+      321
+     ],
+     [
+      4375,
+      285
+     ],
+     [
+      4660,
+      302
+     ],
+     [
+      4962,
+      228
+     ],
+     [
+      5190,
+      225
+     ],
+     [
+      5415,
+      223
+     ],
+     [
+      5638,
+      222
+     ],
+     [
+      5860,
+      221
+     ],
+     [
+      6081,
+      226
+     ],
+     [
+      6307,
+      224
+     ],
+     [
+      6531,
+      224
+     ],
+     [
+      6755,
+      226
+     ],
+     [
+      6981,
+      233
+     ],
+     [
+      7214,
+      315
+     ],
+     [
+      7529,
+      313
+     ],
+     [
+      7842,
+      316
+     ],
+     [
+      8158,
+      293
+     ],
+     [
+      8451,
+      293
+     ],
+     [
+      8744,
+      292
+     ],
+     [
+      9036,
+      286
+     ],
+     [
+      9322,
+      285
+     ],
+     [
+      9607,
+      280
+     ],
+     [
+      9887,
+      276
+     ],
+     [
+      10163,
+      3
+     ],
+     [
+      10166,
+      3
+     ],
+     [
+      10169,
+      314
+     ],
+     [
+      10483,
+      237
+     ],
+     [
+      10720,
+      234
+     ],
+     [
+      10954,
+      227
+     ],
+     [
+      11181,
+      223
+     ],
+     [
+      11404,
+      221
+     ],
+     [
+      11625,
+      222
+     ],
+     [
+      11847,
+      220
+     ],
+     [
+      12067,
+      222
+     ],
+     [
+      12289,
+      227
+     ],
+     [
+      12516,
+      230
+     ],
+     [
+      12746,
+      238
+     ],
+     [
+      12984,
+      243
+     ],
+     [
+      13256,
+      315
+     ]
+    ],
+    "tocs": [
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       27,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       27,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       27,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       31,
+       1,
+       0,
+       1
+      ]
+     ]
+    ],
+    "statistics": {
+     "Packets": "51",
+     "Frames": "51",
+     "Coded Samples": "48960 samples",
+     "Start Trimming": "312 samples",
+     "Start Offset": "0 samples",
+     "End Trimming": "648 samples",
+     "Samples": "48000 samples",
+     "Duration": "1.000 s",
+     "Average Bitrate": "98.9 kbps",
+     "Minimum Bitrate": "1.2 kbps",
+     "Maximum Bitrate": "133.2 kbps",
+     "Bitrate Mode": "variable",
+     "Bitrate Distribution": null,
+     "Bitrate Distribution/0 to 31 kbps": "2 packets (3.9%)",
+     "Bitrate Distribution/64 to 95 kbps": "23 packets (45.1%)",
+     "Bitrate Distribution/96 to 127 kbps": "24 packets (47.1%)",
+     "Bitrate Distribution/128 to 159 kbps": "2 packets (3.9%)",
+     "Packet Sizes": "3 to 333 bytes, 247.2 on average",
+     "Modes": "1 mode",
+     "Modes/CELT-only": "51 frames (100.0%)",
+     "Bandwidths": "2 bandwidths",
+     "Bandwidths/Super-wideband (12 kHz)": "3 frames (5.9%)",
+     "Bandwidths/Fullband (20 kHz)": "48 frames (94.1%)",
+     "Coded Bandwidth": null,
+     "Coded Bandwidth/Lowest": "12000 Hz",
+     "Coded Bandwidth/Most Common": "20000 Hz",
+     "Coded Bandwidth/Highest": "20000 Hz",
+     "Frame Sizes": "1 size",
+     "Frame Sizes/20 ms": "51 frames (100.0%)",
+     "Channel Coding": "51 stereo packets",
+     "Channel Coding/Stereo": "51 packets (100.0%)",
+     "Channel Coding/Mono": "0 packets (0.0%)",
+     "Frame Packing": "1 code",
+     "Frame Packing/Code 0 (one frame)": "51 packets (100.0%)"
+    },
+    "encoder": {
+     "name": "libopus 1.4",
+     "confidence": "Medium"
+    },
+    "writer": {
+     "name": "opusenc 0.2",
+     "confidence": "Low"
+    }
+   }
+  }
+ ],
+ "stream_infos": [
+  {
+   "codec": "Opus",
+   "sample_rate": 48000,
+   "channels": 2,
+   "samples": 48000,
+   "lost_samples": 0,
+   "duration": 1.0,
+   "average_bitrate": 98.86274509803921,
+   "is_vbr": true,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "playback_group": 1,
+   "encoder": "libopus 1.4",
+   "encoder_confidence": "Medium",
+   "writer": "opusenc 0.2",
+   "writer_confidence": "Low"
+  }
+ ],
+ "findings": [],
+ "crosscheck": {
+  "valid": true
+ },
+ "description": "opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN.",
+ "statedLevels": [
+  "- gain -2.32 dB applied; OpusHead Output Gain",
+  "track gain -3.68 dB @ -23.00 LUFS; Vorbis comment R128_TRACK_GAIN"
+ ]
+}

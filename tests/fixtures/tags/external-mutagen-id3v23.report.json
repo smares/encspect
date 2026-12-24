@@ -4648,6 +4648,26 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.50,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "ID3v2",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              5
+            ]
+          }
+        ],
         "encoder": "LAME 3.100",
         "encoderConfidence": "Low",
         "series": [

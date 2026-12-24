@@ -1,0 +1,150 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Host;
+
+// Which stream a tag's entries reach (docs/design/stated-gain.md, "The routes"), how many are listed, and the entries each manifest states.
+public class StatedRouteTests
+{
+    private static byte[] Comment(params string[] comments) => OggBuilder.VorbisComment("test", comments);
+
+    private static OggBuilder Start(OggBuilder ogg, uint serial, params string[] comments) =>
+        ogg.Page(serial, 0, 2, OggBuilder.SpeexHeader(8000, 0)).Page(serial, 0, 0, Comment(comments));
+
+    private static OggBuilder End(OggBuilder ogg, uint serial) => ogg.Page(serial, 160, 4, new byte[38]);
+
+    private static byte[] Id3v2WithTrackGain(string gain)
+    {
+        byte[] content = [0, .. Encoding.ASCII.GetBytes("REPLAYGAIN_TRACK_GAIN\0" + gain)];
+        byte[] frame = [.. "TXXX"u8.ToArray(), 0, 0, 0, (byte)content.Length, 0, 0, .. content];
+        return [.. "ID3"u8.ToArray(), 4, 0, 0, 0, 0, 0, (byte)frame.Length, .. frame];
+    }
+
+    private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("test.ogg", new MemoryStream(data));
+
+    private static (string, int, bool)[][] Gains(Report report) =>
+        [.. report.Streams.Select(s => s.StatedLevels.Select(l => (l.Carrier, l.Lowest, l.IsFileLevel)).ToArray())];
+
+    // Two multiplexed streams and a third chained after them: each comment's entries stay with its stream.
+    [Fact]
+    public void TheEntriesOfAStreamsCommentStayWithThatStream()
+    {
+        var ogg = new OggBuilder();
+        Start(ogg, 1, "REPLAYGAIN_TRACK_GAIN=-1.00 dB");
+        Start(ogg, 2, "REPLAYGAIN_TRACK_GAIN=-2.00 dB");
+        End(ogg, 1);
+        End(ogg, 2);
+        End(Start(ogg, 3), 3);
+        End(Start(ogg, 4, "REPLAYGAIN_TRACK_GAIN=-4.00 dB"), 4);
+
+        (string, int, bool)[][] gains = Gains(Analyze(ogg.Bytes));
+
+        Assert.Equal(4, gains.Length);
+        Assert.Equal([("Vorbis comment", -100, false)], gains[0]);
+        Assert.Equal([("Vorbis comment", -200, false)], gains[1]);
+        Assert.Empty(gains[2]);
+        Assert.Equal([("Vorbis comment", -400, false)], gains[3]);
+    }
+
+    // A tag around the file is about the file: every audio stream lists it, marked as stated for the file, after its own entries.
+    [Fact]
+    public void AFilesGainIsListedOnEveryAudioStreamAfterItsOwn()
+    {
+        var ogg = new OggBuilder();
+        Start(ogg, 1, "REPLAYGAIN_TRACK_GAIN=-1.00 dB");
+        Start(ogg, 2);
+        End(ogg, 1);
+        End(ogg, 2);
+
+        (string, int, bool)[][] gains = Gains(Analyze([.. Id3v2WithTrackGain("-7.50 dB"), .. ogg.Bytes]));
+
+        Assert.Equal(2, gains.Length);
+        Assert.Equal([("Vorbis comment", -100, false), ("ID3v2", -750, true)], gains[0]);
+        Assert.Equal([("ID3v2", -750, true)], gains[1]);
+    }
+
+    [Fact]
+    public void ATagListsItsFirstEntriesAndCountsTheRest()
+    {
+        string[] comments = [.. Enumerable.Repeat("REPLAYGAIN_TRACK_GAIN=-1.00 dB", StatedLevel.MaxPerTag + 6), "REPLAYGAIN_TRACK_GAIN=loud"];
+        var ogg = new OggBuilder();
+        End(Start(ogg, 1, comments), 1);
+
+        Report report = Analyze(ogg.Bytes);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal((64, 6), (stream.StatedLevels.Count, stream.StatedLevelsOmitted));
+        Assert.Equal(1, Assert.Single(report.Findings, f => f.Code == "vorbis-comment.replaygain-invalid").Count);
+    }
+
+    // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
+    private static readonly string[] Listed =
+    [
+        "flac/built-comment-replaygain.expected.json",
+        "flac/built-comment-replaygain-invalid.expected.json",
+        "flac/external-metaflac-replaygain.expected.json",
+        "ogg/external-opusenc-replaygain.expected.json",
+        "ogg/opus-r128-gains.expected.json",
+        "ogg/opus-r128-invalid.expected.json",
+        "tags/external-mp3gain-apev2.expected.json",
+        "tags/external-mutagen-id3v23.expected.json",
+        "tags/external-mutagen-id3v24-rva2.expected.json",
+        "tags/external-rsgain-id3v2.expected.json",
+        "tags/id3v22-rva.expected.json",
+        "tags/id3v23-rvad.expected.json",
+        "tags/id3v23-rvad-no-bits.expected.json",
+        "tags/id3v24-rva2.expected.json",
+        "tags/replaygain-invalid.expected.json",
+        "tags/replaygain-two-tags.expected.json",
+        "truehd/built-dialogue-normalization.expected.json",
+        "truehd/built-sixteen-channel-meaning.expected.json",
+        "wavpack/external-wvgain-replaygain.expected.json",
+    ];
+
+    public static TheoryData<string> ManifestsWithStatedLevels() => new(Listed);
+
+    [Fact]
+    public void NoOtherManifestListsStatedEntries() =>
+        Assert.Equal(Listed.Order(StringComparer.Ordinal), Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.expected.json", SearchOption.AllDirectories)
+            .Where(f => File.ReadAllText(f).Contains("\"statedLevels\"", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(Fixtures.FixtureDirectory, f).Replace('\\', '/'))
+            .Order(StringComparer.Ordinal));
+
+    // The manifest lists each entry as "scope quantity value [to highest] unit [@ reference]; carrier field", from the values its generator or writing tool was given.
+    [Theory]
+    [MemberData(nameof(ManifestsWithStatedLevels))]
+    public void TheFixtureStatesTheEntriesItsManifestLists(string manifest)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, manifest);
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+        string[] expected = [.. document.RootElement.GetProperty("statedLevels").EnumerateArray().Select(e => e.GetString()!)];
+        string stem = path[..^".expected.json".Length];
+        string file = Assert.Single(Directory.EnumerateFiles(Path.GetDirectoryName(path)!, Path.GetFileName(stem) + ".*"),
+            f => !f.EndsWith(".json", StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(f) == Path.GetFileName(stem));
+
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(file), new MemoryStream(File.ReadAllBytes(file)));
+
+        Assert.Equal(expected, report.Streams.SelectMany(s => s.StatedLevels).Select(Describe));
+    }
+
+    private static string Describe(StatedLevel level)
+    {
+        static string Number(int hundredths) => (hundredths / 100.0).ToString("F2", CultureInfo.InvariantCulture);
+        string scope = level.Scope switch
+        {
+            StatedScope.Track => "track",
+            StatedScope.Album => "album",
+            StatedScope.TwoChannelPresentation => "2ch",
+            StatedScope.SixChannelPresentation => "6ch",
+            StatedScope.EightChannelPresentation => "8ch",
+            StatedScope.SixteenChannelPresentation => "16ch",
+            _ => "-",
+        };
+        string quantity = level.Quantity switch { StatedQuantity.Gain => "gain", StatedQuantity.Peak => "peak", _ => level.Quantity.ToString() };
+        string reference = level.Reference is { } at ? $" @ {Number(at.Level)} {at.Unit}" : string.Empty;
+        return $"{scope} {quantity} {Number(level.Lowest)}{(level.Highest == level.Lowest ? string.Empty : $" to {Number(level.Highest)}")} {level.Unit}{reference}{(level.IsApplied ? " applied" : string.Empty)}; {level.Carrier} {level.Field}";
+    }
+}

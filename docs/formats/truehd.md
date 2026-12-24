@@ -10,14 +10,15 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
   - the AES paper "MLP Lossless Compression" (Stuart, Craven, Gerzon, Law and Wilson, AES 9th Regional Convention, Tokyo, 1999).
     - The plan listed it as read, but the clean-room record says it was not read for the format description ([truehd-format.md](../design/truehd-format.md#sources), "Sources"), so nothing in the parser or this page rests on it.
     - As cited, it describes the stream's CRC check information, its lossless self-check and the substreams, but no bit layout.
-- **Not read:** Dolby's "Dolby TrueHD high-level bitstream description" (2018) and "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009), both on developer.dolby.com, which refused connections from the session that wrote the description (2026-10-24). A field is added to the scope only if one of them or FFmpeg's source states it.
+- **Dolby's description:** "Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018", read for the major sync's flags, substream info, channel meaning and extension. It is kept in the project's private copy of the specifications and not in the repository.
+- **Not read:** Dolby's "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009). A field is added to the scope only if a document or FFmpeg's source states it.
 
 ## What is read
 
 - Every access unit:
   - the 4-byte header: the check nibble, the length in words and the input timing;
   - the major sync where there is one: sync word, stream type, format info (sampling rate, bit depth, channel arrangement or flags), signature, flags, variable-rate bit, peak data rate, substream count, extended substream info, substream info, channel meaning, the extension of a TrueHD sync, and the CRC-16;
-  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit and the end in words; the parity of the header and the directory;
+  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit, the end in words and, in the extra word, the dynamic range control's gain and time update as written; the parity of the header and the directory;
   - each substream of the first three (the fourth is not read, see "Dolby Atmos"; its last two bytes are shown as the stored parity byte and CRC-8, not compared): its blocks, with the restart header (sync, noise type, channels, noise shift and seed, block size check flag, lossless check, channel assignment and CRC-8), the decoding parameters (block size, matrices, output shifts, quantizer step sizes, and for each channel the FIR and IIR filters, the Huffman offset, the codebook and the LSB count), the padding, the end of stream marker, the parity byte and the CRC-8.
 - The residuals are walked: every bit of a block's data is read, so a block whose codewords or length break the syntax is found without decoding.
 - Every unit is an entry of the tree, up to 2,097,152 entries (units and skipped stretches); the units past that are read, checked, decoded and counted, and have one node that counts them (`Counted Access Units`, `truehd.units-limit`). The first 512 units (within 4 MiB of their bytes) keep their bytes, so that their blocks are read again for the nodes when the unit is opened; the units with a major sync after them keep their header, major sync, directory and the ends of their substreams (up to 100,000 of them within 32 MiB), and the others their entry alone. A finding that points into a unit whose detail is not kept points to the unit. See "Memory".
@@ -43,6 +44,13 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 - "Highest Predictor Order", a numeric series (concept `prediction`, unit "order") that shares the x of "Bitrate": per run, the highest prediction filter order of any coded channel of substream 0 in the run's units, the FIR and IIR taps together (at most 8); a run without a read unit has no point;
 - "Stereo Coding", a tally under Statistics and a category series (concept `stereoCoding`, value label "access unit") that shares the x of "Bitrate" and the time index of "Bitrate Over Time" (see [Stereo coding](#stereo-coding));
 - statistics: the units and major syncs, the substreams and the presentations, whether the stream signals Dolby Atmos (`SignalsAtmos`), the restart headers, the checksums that held and failed (a substream of which the parity byte and the CRC-8 both differ counts once), the stored lossless checks, and the shortest and longest unit.
+
+## Stated gain and loudness
+
+What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)); MLP has nothing, since no document describes its channel meaning.
+
+- **Dialogue normalization** of the 2-, 6- and 8-channel presentations, and of the 16-channel one where the extension states it: a Dialogue Level in LUFS (the document's LKFS) with the presentation as scope, lowest and highest where the major syncs differ. The reserved code 0 is read as -31. A major sync whose CRC fails adds nothing. The CSV column `Stated Dialogue Level (dBFS)` does not take it.
+- **Not entries:** the mixing levels (the studio's level), the dynamic range control start-up gain (no unit) and the `drc_gain_update` of the substream directory's extra word (a gain that follows the signal; no unit).
 
 ## Channel layout
 
@@ -122,8 +130,8 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Dolby Atmos
 
-- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
-- The fourth substream's own parity byte and CRC-8 are neither checked nor counted: the description does not say that substream follows the rules of the others, so the tree shows its last two bytes as stored, without a verdict, and a failure there would mean nothing the analyzer can tell.
+- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the content of the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
+- The fourth substream's own parity byte and CRC-8 are neither checked nor counted yet, although Dolby's description gives that substream the same ones as the others (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.6); the tree shows its last two bytes as stored, without a verdict.
 
 ## Encoder detection
 
@@ -153,7 +161,8 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Not covered
 
-- **Dialogue normalization:** the value FFmpeg's encoder writes into the channel meaning is shown with the raw 64 bits and is not in the stream's Stated block ([stated gain](../design/stated-gain.md)).
+- **MLP's channel meaning:** shown as the raw 64 bits; no document describes it.
+- **Control flags and dynamic range:** the control enabled flags and the start-up gain are shown as written; the document describes neither's meaning or unit.
 
 - The coding of presentations of more than two channels: no category describes how a matrix over more channels combines them, and no committed file has such matrices (FFmpeg's encoder writes none; the real 5.1 file `TrueHD.raw` has them, and is not committed). A committed file whose larger presentation carries matrices, or a user's request, would bring it back (the plan's "Not planned").
 - A protected Dolby TrueHD track in MP4 is named by its sample entry and not analyzed. Matroska routes `A_TRUEHD` and `A_MLP` to the codec parser (`truehd` and `mlp`), which reads the packets, one access unit each; a track whose frames are zlib-compressed or header-stripped is not routed (`matroska.track-encoding-not-read`).

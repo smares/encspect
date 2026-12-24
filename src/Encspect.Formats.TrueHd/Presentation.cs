@@ -27,7 +27,7 @@ internal static class Presentation
         }
 
         Speaker[]? six = sync.SixChannelAssignment != 0 ? Tables.SpeakersOf(sync.SixChannelAssignment) : null;
-        Speaker[]? eight = sync.EightChannelAssignment != 0 ? Tables.SpeakersOf(sync.EightChannelAssignment) : null;
+        Speaker[]? eight = sync.EightChannelAssignment != 0 ? Tables.SpeakersOf(sync.EightChannelAssignment, sync.UsesAlternateEightChannelAssignment) : null;
         void Add(Speaker[]? list)
         {
             if (list is not null)

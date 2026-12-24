@@ -62,7 +62,8 @@ public sealed record StatedLevel
     public static int Hundredths(double value) => (int)Math.Floor((value * 100) + 0.5);
 
     // What a tree node of the value holds: itself, but where it is a half between two hundredths, the one the record takes, since formatting it would round it to even.
-    public static double Shown(double value) => (value * 100) - Math.Floor(value * 100) == 0.5 ? Hundredths(value) / 100.0 : value;
+    public static double Shown(double value) =>
+        Hundredths(value) == 0 ? 0.0 : (value * 100) - Math.Floor(value * 100) == 0.5 ? Hundredths(value) / 100.0 : value;
 
     // An amplitude as a fraction of full scale, in hundredths of a dB relative to full scale; a peak of 0 has no level and gives no entry.
     public static int AmplitudeHundredths(double fraction) => (int)Math.Floor((2000 * DetMath.Log10(fraction)) + 0.5);
@@ -91,6 +92,12 @@ public enum StatedScope
 {
     Track,
     Album,
+
+    // The presentations of a Dolby TrueHD stream.
+    TwoChannelPresentation,
+    SixChannelPresentation,
+    EightChannelPresentation,
+    SixteenChannelPresentation,
 }
 
 // The level a gain aims at, in hundredths of its unit: -2300 LUFS, 8900 dB SPL.
@@ -101,7 +108,7 @@ public sealed record LevelReference(int Level, string Unit);
 public sealed record LoudnessContext(int DrcSetId, int DownmixId, int? EqSetId = null, string? MeasurementSystem = null, string? Reliability = null);
 
 // The entries a parser gathers for one stream: the first MaxPerStream in the order added, and a count of the rest.
-public sealed class StatedLevelList
+public sealed class StatedLevelList(int max = StatedLevel.MaxPerStream)
 {
     private readonly List<StatedLevel> _items = [];
 
@@ -112,7 +119,7 @@ public sealed class StatedLevelList
     public void Add(StatedLevel level)
     {
         ArgumentNullException.ThrowIfNull(level);
-        if (_items.Count < StatedLevel.MaxPerStream)
+        if (_items.Count < max)
         {
             _items.Add(level);
         }
@@ -120,5 +127,12 @@ public sealed class StatedLevelList
         {
             Omitted++;
         }
+    }
+
+    // Counts entries its caller read and did not hold.
+    public void Omit(int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        Omitted += count;
     }
 }

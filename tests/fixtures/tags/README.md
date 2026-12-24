@@ -6,13 +6,13 @@ Tags.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tag_fixtures.py`, `make_external_tag_fixtures.py`.
 
-- Fixtures: 152.
-- With a manifest: 152, of which without a description: 0.
+- Fixtures: 161.
+- With a manifest: 161, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (5)
+## Written by an encoder (8)
 
 - [`external-ffmpeg-id3v23-id3v1.mp3`](external-ffmpeg-id3v23-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.3 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
@@ -20,6 +20,9 @@ Back to the [index of the folders](../README.md).
 - [`external-ffmpeg-id3v24-id3v1.mp3`](external-ffmpeg-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.4 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
   - Alongside: [manifest](external-ffmpeg-id3v24-id3v1.expected.json), [report](external-ffmpeg-id3v24-id3v1.report.json).
+- [`external-mp3gain-apev2.mp3`](external-mp3gain-apev2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - MP3 analyzed by mp3gain 1.6.2, which writes its MP3GAIN_ and REPLAYGAIN_ items into an APEv2 tag and leaves the audio unchanged.
+  - Alongside: [manifest](external-mp3gain-apev2.expected.json), [report](external-mp3gain-apev2.report.json).
 - [`external-mutagen-apev2-id3v1.mp3`](external-mutagen-apev2-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - APEv2 written by mutagen 1.47.0 into a file with ID3v2.3 and ID3v1 tags; mutagen keeps ID3v1 last.
   - Alongside: [manifest](external-mutagen-apev2-id3v1.expected.json), [report](external-mutagen-apev2-id3v1.report.json).
@@ -29,8 +32,14 @@ Back to the [index of the folders](../README.md).
 - [`external-mutagen-id3v24-id3v1.mp3`](external-mutagen-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.4 plus ID3v1.1 written by mutagen 1.47.0 (v1=2 forces the ID3v1 tag, which holds only the first artist).
   - Alongside: [manifest](external-mutagen-id3v24-id3v1.expected.json), [report](external-mutagen-id3v24-id3v1.report.json).
+- [`external-mutagen-id3v24-rva2.mp3`](external-mutagen-id3v24-rva2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.4 with two RVA2 frames written by mutagen 1.47.0: a master volume of -6.5 dB under "track" and of +2.25 dB under "album", each with a 16-bit peak.
+  - Alongside: [manifest](external-mutagen-id3v24-rva2.expected.json), [report](external-mutagen-id3v24-rva2.report.json).
+- [`external-rsgain-id3v2.mp3`](external-rsgain-id3v2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - MP3 tagged by rsgain 3.4: ReplayGain 2.0 track and album gain and peak in ID3v2 TXXX frames.
+  - Alongside: [manifest](external-rsgain-id3v2.expected.json), [report](external-rsgain-id3v2.report.json).
 
-## Origin not recorded (147)
+## Origin not recorded (153)
 
 - [`ape-131-collision.mp3`](ape-131-collision.mp3): MPEG audio; origin not recorded.
   - 131-byte APEv2 tag (32 header, 67 items, 32 footer) ending the file: TAG inside APETAGEX lands at EOF-128. Expect the APE tag only, plus a near-miss finding for the ID3v1 signature.
@@ -179,6 +188,9 @@ Back to the [index of the folders](../README.md).
 - [`id3v22-basic.mp3`](id3v22-basic.mp3): MPEG audio; origin not recorded.
   - ID3v2.2 tag with three-character frame IDs, UTF-16 text and a PIC frame.
   - Alongside: [manifest](id3v22-basic.expected.json), [report](id3v22-basic.report.json).
+- [`id3v22-rva.mp3`](id3v22-rva.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.2 RVA frame of 16 bits for the right and left channels.
+  - Alongside: [manifest](id3v22-rva.expected.json), [report](id3v22-rva.report.json).
 - [`id3v22-utf16-without-bom.mp3`](id3v22-utf16-without-bom.mp3): MPEG audio; origin not recorded.
   - ID3v2.2 TT2 frame in UCS-2 without a byte order mark. ID3v2.2 does not ask for one (unlike 2.3 and 2.4), so the assumed byte order is an info finding, not a violation.
   - Alongside: [manifest](id3v22-utf16-without-bom.expected.json), [report](id3v22-utf16-without-bom.report.json).
@@ -221,6 +233,12 @@ Back to the [index of the folders](../README.md).
 - [`id3v23-padding-size-mismatch.mp3`](id3v23-padding-size-mismatch.mp3): MPEG audio; origin not recorded.
   - ID3v2.3 tag whose extended header declares 16 bytes of padding; the tag has 4.
   - Alongside: [manifest](id3v23-padding-size-mismatch.expected.json), [report](id3v23-padding-size-mismatch.report.json).
+- [`id3v23-rvad.mp3`](id3v23-rvad.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 RVAD frame of 16 bits with all its channel groups, which states no unit, so it is shown as numbers and listed as no figure.
+  - Alongside: [manifest](id3v23-rvad.expected.json), [report](id3v23-rvad.report.json).
+- [`id3v23-rvad-no-bits.mp3`](id3v23-rvad-no-bits.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 RVAD frame whose bits used for volume description is 0, which it may not be.
+  - Alongside: [manifest](id3v23-rvad-no-bits.expected.json), [report](id3v23-rvad-no-bits.report.json).
 - [`id3v23-text-after-terminator.mp3`](id3v23-text-after-terminator.mp3): MPEG audio; origin not recorded.
   - ID3v2.3 TPE1 frame holding two artists separated by $00, as some taggers write them and as ID3v2.4 writes a list; ID3v2.3 section 4.2 says to ignore what follows the terminator, so the analyzer shows both strings and says so.
   - Alongside: [manifest](id3v23-text-after-terminator.expected.json), [report](id3v23-text-after-terminator.report.json).
@@ -329,6 +347,9 @@ Back to the [index of the folders](../README.md).
 - [`id3v24-restrictions-violated.mp3`](id3v24-restrictions-violated.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 extended header with restrictions $3E: ISO-8859-1 or UTF-8 only, strings of at most 30 characters, PNG or JPEG images of at most 64x64 pixels (section 3.2). The tag breaks each: a UTF-16 title of 40 characters, a GIF picture and a 100x80 PNG.
   - Alongside: [manifest](id3v24-restrictions-violated.expected.json), [report](id3v24-restrictions-violated.report.json).
+- [`id3v24-rva2.mp3`](id3v24-rva2.mp3): MPEG audio; origin not recorded.
+  - ID3v2.4 RVA2 frames: identification strings "track", "album" and "normalize", master volume and other channels, peaks of 0, 8, 16 and 24 bits, and one frame that ends inside a peak.
+  - Alongside: [manifest](id3v24-rva2.expected.json), [report](id3v24-rva2.report.json).
 - [`id3v24-seek-beyond-eof.mp3`](id3v24-seek-beyond-eof.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 SEEK frame pointing past the end of the file.
   - Alongside: [manifest](id3v24-seek-beyond-eof.expected.json), [report](id3v24-seek-beyond-eof.report.json).
@@ -449,6 +470,12 @@ Back to the [index of the folders](../README.md).
 - [`random-seeded.mp3`](random-seeded.mp3): MPEG audio; origin not recorded.
   - 64 KiB of pseudo-random data with TAG, ID3, 3DI, APETAGEX and LYRICS signatures planted away from every anchor: nothing is detected.
   - Alongside: [manifest](random-seeded.expected.json), [report](random-seeded.report.json).
+- [`replaygain-invalid.mp3`](replaygain-invalid.mp3): MPEG audio; origin not recorded.
+  - ReplayGain values that are no number: a gain and a negative peak in ID3v2.3 TXXX frames and a gain in an APEv2 tag, next to values that read.
+  - Alongside: [manifest](replaygain-invalid.expected.json), [report](replaygain-invalid.report.json).
+- [`replaygain-two-tags.mp3`](replaygain-two-tags.mp3): MPEG audio; origin not recorded.
+  - ReplayGain in an ID3v2.4 TXXX frame and, with other values, in an APEv2 tag: signs, a reference loudness of the ID3v2 tag in LUFS and a peak of 0, which has no level. Both tags' figures are listed.
+  - Alongside: [manifest](replaygain-two-tags.expected.json), [report](replaygain-two-tags.report.json).
 - [`stack-id3v2-ape-id3v1-lyrics3.mp3`](stack-id3v2-ape-id3v1-lyrics3.mp3): MPEG audio; origin not recorded.
   - ID3v2.3 at the start, then data, then APE, ID3v1, Lyrics3.
   - Alongside: [manifest](stack-id3v2-ape-id3v1-lyrics3.expected.json), [report](stack-id3v2-ape-id3v1-lyrics3.report.json).

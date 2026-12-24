@@ -1,0 +1,48 @@
+using System.Diagnostics;
+using System.Text;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Tags.Id3;
+
+// What an ID3v2 tag states about gain and loudness, in tags built here: the costs a crafted tag must not reach and the limits.
+public class Id3v2StatedLevelTests
+{
+    private static byte[] Syncsafe(int value) => [(byte)((value >> 21) & 0x7F), (byte)((value >> 14) & 0x7F), (byte)((value >> 7) & 0x7F), (byte)(value & 0x7F)];
+
+    private static byte[] Audio() => [.. Enumerable.Repeat<byte[]>([0xFF, 0xFB, 0x10, 0x00, 0x00, 0x00, 0x01, 0x90, .. new byte[96]], 8).SelectMany(b => b)];
+
+    // An ID3v2.4 tag of one frame repeated, in front of a few MPEG frames.
+    private static Report Analyze(string id, byte[] content, int count)
+    {
+        byte[] frame = [.. Encoding.ASCII.GetBytes(id), .. Syncsafe(content.Length), 0, 0, .. content];
+        var tag = new MemoryStream();
+        tag.Write("ID3"u8);
+        tag.Write([4, 0, 0, .. Syncsafe(frame.Length * count)]);
+        for (int i = 0; i < count; i++)
+        {
+            tag.Write(frame);
+        }
+
+        tag.Write(Audio());
+        tag.Position = 0;
+        return Analyzer.CreateDefault().Analyze("test.mp3", tag);
+    }
+
+    // Every frame is invalid (no terminating zero byte, or a frame that ends before its bits), and the pass over the frames must not search the findings
+    // for each one: at 100,000 frames such a search took most of a minute, the pass without it a few seconds. The bound is wide on purpose.
+    [Theory]
+    [InlineData("RVA2", "id3v2.rva2-invalid")]
+    [InlineData("RVAD", "id3v2.rvad-invalid")]
+    public void ManyInvalidVolumeFramesTakeTimeInProportionToTheirNumber(string id, string code)
+    {
+        const int Count = 100_000;
+        var watch = Stopwatch.StartNew();
+        Report report = Analyze(id, "a"u8.ToArray(), Count);
+        watch.Stop();
+
+        Assert.Equal(Count, report.Findings.Where(f => f.Code == code).Sum(f => f.Count));
+        Assert.Empty(Assert.Single(report.Streams).StatedLevels);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"{Count} frames took {watch.Elapsed.TotalSeconds:F0} s");
+    }
+}

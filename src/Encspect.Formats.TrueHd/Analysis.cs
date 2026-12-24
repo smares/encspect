@@ -162,6 +162,8 @@ internal sealed class Analysis
 
     public bool SignalsAtmos { get; private set; }
 
+    public DialogueLevels Dialogue { get; } = new();
+
     public long[] LosslessStored { get; } = new long[ParsedSubstreams];
 
     public MajorSync? FirstSync => _firstSync;
@@ -655,6 +657,12 @@ internal sealed class Analysis
             }
         }
 
+        // What the syncs state, for the stream's claims; a sync whose checksum fails adds nothing.
+        if (sync.IsTrueHd && sync.IsCrcValid)
+        {
+            Dialogue.Add(sync);
+        }
+
         if (_firstSync is null)
         {
             _firstSync = sync;
@@ -771,7 +779,7 @@ internal sealed class Analysis
                 }
                 else if (k < ParsedSubstreams)
                 {
-                    // The fourth substream's last two bytes are not compared: the description does not say that substream follows these rules.
+                    // The fourth substream's last two bytes are not compared yet, though Dolby's description gives it the same parity byte and CRC-8 (sections 3.3 and 4.6).
                     ReadOnlySpan<byte> body = data[..^2];
                     bool isParityValid = Checks.SubstreamParityHolds(body, data[^2]);
                     bool isCrcValid = body.Length > 0 && Checks.Substream(body) == data[^1];
