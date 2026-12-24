@@ -856,6 +856,7 @@ internal sealed partial class BlockReader
             if (_tally is not null)
             {
                 psAt = TallySbr(ref bits, key, header, dataStart, end, n, misplaced);
+                ReportSbrPatches(dataStart, end);
             }
 
             if (length > 0)
@@ -881,6 +882,15 @@ internal sealed partial class BlockReader
         }
 
         bits.MoveTo(dataStart + length);
+    }
+
+    // Reports a header the tally pass found to need too many patches, once the end of the SBR data is known: low delay SBR data states no length, and the finding points to its node.
+    private void ReportSbrPatches(int dataStart, int dataEnd)
+    {
+        if (_sbrPatchesOverLimit is > 0 and int patches)
+        {
+            Soft("aac.sbr-patches-over-limit", $"an SBR header whose frequency tables need {patches} patches, more than the {Sbr.MaxPatches} that 4.6.18.3.6 allows; decoded as Figure 4.48 gives them", dataStart, dataEnd, "SBR Data");
+        }
     }
 
     // The decision for a payload that cannot be used (SbrRecord.Decision): the series and the statistics count it for the channels the stream outputs, as they count the payloads read.
@@ -911,6 +921,7 @@ internal sealed partial class BlockReader
     private int TallySbr(ref AacBits bits, int key, SbrHeader? header, int dataStart, int end, Node? n, bool misplaced = false)
     {
         CodingTally tally = _tally!;
+        _sbrPatchesOverLimit = 0;
         // The statistics and series of SBR count the channels the stream outputs: a coupling channel's payload is read (it is evidence and its syntax is checked) and left out of them.
         bool isCoupling = _lastChannelElement == 2 && !misplaced;
         bool counts = !isCoupling && !misplaced;
@@ -934,7 +945,7 @@ internal sealed partial class BlockReader
                 header = header with { Bands = bands, BandError = error };
                 if (bands is not null && Sbr.Tables(header, _setup.SbrSampleRate).Tables is { } built && Sbr.PatchCount(built.Master, built.Kx, _setup.SbrSampleRate) is int patches and > Sbr.MaxPatches)
                 {
-                    Soft("aac.sbr-patches-over-limit", $"an SBR header whose frequency tables need {patches} patches, more than the {Sbr.MaxPatches} that 4.6.18.3.6 allows; decoded as Figure 4.48 gives them", dataStart, end, "SBR Data");
+                    _sbrPatchesOverLimit = patches;
                 }
             }
             else
