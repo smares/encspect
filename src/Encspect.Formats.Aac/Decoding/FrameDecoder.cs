@@ -1377,7 +1377,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
                     int energy = Math.Clamp(slot[BlockRecord.ScaleFactors + band], -100, 155);
                     int at = ((window + w) * (isShort ? _shortLines : 0)) + offsets[sfb];
-                    Noise(spectrum.AsSpan(at, offsets[sfb + 1] - offsets[sfb]), ref seed, Tables.NoiseGain[energy + 100]);
+                    Noise(spectrum.AsSpan(at, offsets[sfb + 1] - offsets[sfb]), ref seed, TmpProbe.Quiet ? 0f : Tables.NoiseGain[energy + 100]);
                     if (!isShared)
                     {
                         _seed = seed;

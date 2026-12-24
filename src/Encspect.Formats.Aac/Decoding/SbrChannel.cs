@@ -1004,7 +1004,7 @@ internal sealed class SbrChannel
                     }
 
                     _phaseIndex = (_phaseIndex + 1) & 511;
-                    if (ForComparison || _tone[k] != 0 || absence)
+                    if (TmpProbe.Quiet || ForComparison || _tone[k] != 0 || absence)
                     {
                         sbNoise = 0;
                     }
@@ -1033,8 +1033,8 @@ internal sealed class SbrChannel
                 int sign = (kx & 1) != 0 ? -1 : 1;
                 for (int k = 0; k < bands; k++)
                 {
-                    HighRe[row + kx + k] += (ForComparison ? 0 : _tone[k]) * SineReal[_harmonicIndex];
-                    HighIm[row + kx + k] += (ForComparison ? 0 : _tone[k]) * sign * SineImaginary[_harmonicIndex];
+                    HighRe[row + kx + k] += (TmpProbe.Quiet || ForComparison ? 0 : _tone[k]) * SineReal[_harmonicIndex];
+                    HighIm[row + kx + k] += (TmpProbe.Quiet || ForComparison ? 0 : _tone[k]) * sign * SineImaginary[_harmonicIndex];
                     sign = -sign;
                 }
 
@@ -1320,14 +1320,14 @@ internal sealed class SbrChannel
 
                     _phaseIndex = (_phaseIndex + 1) & 511;
                     float tone = _pvcTone[(slot * 64) + k];
-                    if (ForComparison || tone != 0 || absence)
+                    if (TmpProbe.Quiet || ForComparison || tone != 0 || absence)
                     {
                         sbNoise = 0;
                     }
 
                     int at = row + kx + k;
-                    HighRe[at] = (HighRe[at] * sbGain) + (sbNoise * SbrTableData.Noise[_phaseIndex * 2]) + ((ForComparison ? 0 : tone) * SineReal[_harmonicIndex]);
-                    HighIm[at] = (HighIm[at] * sbGain) + (sbNoise * SbrTableData.Noise[(_phaseIndex * 2) + 1]) + ((ForComparison ? 0 : tone) * sign * SineImaginary[_harmonicIndex]);
+                    HighRe[at] = (HighRe[at] * sbGain) + (sbNoise * SbrTableData.Noise[_phaseIndex * 2]) + ((TmpProbe.Quiet || ForComparison ? 0 : tone) * SineReal[_harmonicIndex]);
+                    HighIm[at] = (HighIm[at] * sbGain) + (sbNoise * SbrTableData.Noise[(_phaseIndex * 2) + 1]) + ((TmpProbe.Quiet || ForComparison ? 0 : tone) * sign * SineImaginary[_harmonicIndex]);
                     sign = -sign;
                 }
 
