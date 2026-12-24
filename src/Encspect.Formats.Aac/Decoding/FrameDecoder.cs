@@ -529,6 +529,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0 || mpsFailed;
+        if (Environment.GetEnvironmentVariable("DBG") is { } dbg && position / _lines is >= 362 and <= 385) { File.AppendAllText(dbg, $"u {position / _lines} gw {isGapWithheld} gs {_gapSettle} gp {gapPending} env {string.Join(',', _gapEnvelope)} ov {_gap.IsOverlapUntrusted} dep {gapDepends} sbrw {sbrWithheld} elden {_isEld}\n"); }
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
         _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
@@ -740,6 +741,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 _hadSbr[ch + c] |= element.IsActive;
                 if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c] || _preEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
+                    _gapSettle = _isEld && _gapEnvelope[ch + c] ? Math.Max(_gapSettle, 3) : _gapSettle;
+                    _failSettle = _isEld && _failEnvelope[ch + c] ? Math.Max(_failSettle, 3) : _failSettle;
                     _preEnvelope[ch + c] = false;
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;
