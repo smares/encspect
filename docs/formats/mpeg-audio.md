@@ -16,6 +16,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
 - **mp3PRO and MP3 Surround:** detected from the signature their encoders put into the ancillary data of every frame. mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; MP3 Surround's data are not.
 - **Fraunhofer's Original File Length block.**
+- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes; new for 0.6 and not in 0.5.5.
 
 ### Frames and sync
 
@@ -395,6 +396,23 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 - **Cost:** 41 units per core sample and channel, 400 per output sample and core channel for the replication, 22 per output sample and output channel for the write, and 16 per output sample for the pseudo-stereo; `Mp3ProDecoder.WorkPerInputByte` is 16,384.
 - **Cross-check:** against Musicmatch 10 where it opens the file ([development.md](../development.md#mp3pro-decoding)).
 
+## MP3+V (PlusV)
+
+PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
+
+- **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
+- **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
+- **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
+- **Reported:**
+  - an "MP3+V (PlusV)" Enhancement node, with the mode (half-rate or full-rate), the ancillary bytes and their data rate;
+  - a "PlusV Frames" list with each frame's blocks, fields and decision;
+  - "PlusV" statistics and the series of the frames' data, decisions, block length, sines, transitions, range and noise level;
+  - the findings `mpeg-audio.mp3v`, `-data-invalid`, `-data-missing`, `-before-fat-block`, `-fat-block-late` and `-channels-mismatch`.
+- **Not yet:** the decoder. The stream decodes as its MP3 core, at the core's rate, which the report states. A level or frequency changed by damage that stays within the rules cannot be noticed: PlusV has no checksum.
+- **Encoder detection:** none. The programs run LAME, which the LAME tag names where one is written.
+- **Fixtures:** `tests/fixtures/mpeg-audio/mp3v` (`plusv_tool.py` for the programs' files, `make_plusv_fixtures.py` for the hand-built ones).
+
 ## Stated gain and loudness
 
 What the file states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)):
@@ -612,4 +630,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
-- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known.
+- **MP3+V's high band** is read but not yet decoded.
+- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study of what could be read or decoded.

@@ -1,0 +1,88 @@
+{
+ "description": "An MP3 frame lost (its header zeroed) in a stream of 576-sample blocks: the lean frames after it wait for a fat block.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   208
+  ],
+  [
+   1040,
+   208
+  ],
+  [
+   1248,
+   208
+  ],
+  [
+   1456,
+   208
+  ],
+  [
+   1664,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v",
+  "mpeg-audio.sync-lost"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "8 frames (100.0%)",
+  "Statistics/Stereo Coding": "8 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "8 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "8 frames of 208 bytes",
+  "Statistics/Block Usage": "16 granules",
+  "Statistics/Block Usage/Long": "16 granules (100.0%)",
+  "Statistics/Block Sizes": "16 granules",
+  "Statistics/Block Sizes/Long, start and stop": "16 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "1496 bytes",
+  "Statistics/Ancillary Data/Share": "89.9 %",
+  "Statistics/Ancillary Data/Data Rate": "57.3 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "187 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 6,
+   "Waiting for a fat block": 2
+  },
+  "fat_blocks": 2,
+  "lean_blocks": 10,
+  "data_bytes": 102
+ },
+ "guessenc_reads_otherwise": "mp3guessenc leaves out the ancillary bytes of the frame before the lost one, which the statistics count"
+}

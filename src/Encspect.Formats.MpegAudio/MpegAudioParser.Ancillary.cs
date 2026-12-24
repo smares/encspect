@@ -1,5 +1,6 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.PlusV;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -15,6 +16,8 @@ namespace Encspect.Formats.MpegAudio;
 // stream (checked by hand; check_restricted_encoders.py).
 public sealed partial class MpegAudioParser
 {
+    private const string PlusVName = "MP3+V (PlusV)";
+
     // A short stream would match mp3PRO's three signature bits by chance: 1 in 8 per frame.
     private const int MinEnhancedSegments = 8;
 
@@ -43,6 +46,16 @@ public sealed partial class MpegAudioParser
         region.Ancillary = scan;
         foreach (StreamAncillary stream in scan.Streams)
         {
+            if (stream.PlusV is { HasEvidence: true } plusV)
+            {
+                state.Build.PlusVScans.Add(plusV);
+                ReportPlusV(state, plusV);
+                if (PlusVFramesNode(state, plusV) is { } frameList)
+                {
+                    region.MoreAncillary.Add(frameList);
+                }
+            }
+
             if (stream.Pro is { HasEvidence: true } pro)
             {
                 state.Build.ProScans.Add(pro);
@@ -66,8 +79,8 @@ public sealed partial class MpegAudioParser
         long start = stream.AudioStart;
         long length = stream.AudioEnd - start;
         byte[] signature = stream.Signature;
-        string? name = null;
-        if (stream.Segments >= MinEnhancedSegments && stream.Bytes > 0)
+        string? name = stream.PlusV is { HasEvidence: true } ? PlusVName : null;
+        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0)
         {
             if (!header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
             {
@@ -81,7 +94,7 @@ public sealed partial class MpegAudioParser
 
         if (name is not null)
         {
-            Node node = new("Enhancement", start, length, name) { Description = Explain.Enhancement, Topic = name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
             if (region.Enhancement is null)
             {
                 region.EnhancementLeftOut = stream.DamagedFrames;
@@ -98,10 +111,20 @@ public sealed partial class MpegAudioParser
                 region.MoreAncillary.Add(node);
             }
 
-            string message = name == "mp3PRO"
-                ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
-                : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Decoders without MP3 Surround support play the stereo downmix.";
-            state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
+            if (name == PlusVName)
+            {
+                PlusVScan plusV = stream.PlusV!;
+                node.Add("Mode", start, length, plusV.IsHalfRate ? "half-rate" : "full-rate", ExplainPlusV.Mode, Topics.Mp3V);
+                state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3v",
+                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz, and so does Encspect for now: only the core is decoded.", node);
+            }
+            else
+            {
+                string message = name == "mp3PRO"
+                    ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
+                    : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Decoders without MP3 Surround support play the stereo downmix.";
+                state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
+            }
         }
 
         if (stream.Ofl is { } ofl)
@@ -175,6 +198,9 @@ public sealed partial class MpegAudioParser
 
         public OflBlock? Ofl { get; set; }
 
+        // The PlusV data, where the stream is MPEG-1 or MPEG-2 Layer III.
+        public PlusVScan? PlusV { get; set; }
+
         // mp3PRO's band replication data, where the stream is MPEG-2 Layer III at a core rate that an mp3PRO decoder accepts.
         public Mp3ProScan? Pro { get; set; }
 
@@ -219,6 +245,15 @@ public sealed partial class MpegAudioParser
         private bool _previousIsTruncated;
         private bool _previousIsDamaged;
         private bool _afterResync;
+
+        // The last frame with side information, whose segment the next frame gives (its index, or -1), and whether data were lost before it.
+        private int _plusVFrame = -1;
+        private int _plusVChannels;
+        private bool _plusVIsCut;
+        private bool _plusVAfterGap;
+
+        // Data were lost after that frame (a frame cut short or skipped).
+        private bool _plusVLost;
 
         public List<StreamAncillary> Streams { get; } = [];
 
@@ -270,6 +305,11 @@ public sealed partial class MpegAudioParser
                     stream.Pro = new Mp3ProScan(header.SampleRate);
                 }
 
+                if (header.Layer == 3 && header.SampleRate >= 16000)
+                {
+                    stream.PlusV = new PlusVScan(header.SampleRate, store);
+                }
+
                 _stream = stream;
                 Streams.Add(stream);
             }
@@ -292,6 +332,15 @@ public sealed partial class MpegAudioParser
                 if (entry.IsVbrHeader && stream.Pro is { } vbrPro)
                 {
                     ProcessElement(vbrPro, entry, index, true, start);
+                }
+
+                // A frame whose side information cannot be read ends what can be located.
+                if (!entry.IsVbrHeader && stream.PlusV is not null)
+                {
+                    ProcessPlusV(-1, 0);
+                    Await(entry, index, true);
+                    ProcessPlusV(-1, 0);
+                    _plusVLost = true;
                 }
 
                 return;
@@ -332,6 +381,20 @@ public sealed partial class MpegAudioParser
                 }
             }
 
+            if (_plusVFrame >= 0)
+            {
+                // After a resync the last frame's segment ends with its own bytes: the next frame's main_data_begin may reach over lost ones.
+                long to = afterResync ? start : begin;
+                bool hasSegment = _hasPrevious && _previousEnd is { } end0 && to >= 0 && end0 <= to;
+                ProcessPlusV(hasSegment ? _previousEnd!.Value : -1, to);
+            }
+
+            if (stream.PlusV is not null)
+            {
+                Await(entry, index, _plusVLost || afterResync || overlaps || begin < 0);
+                _plusVLost = entry.IsTruncated;
+            }
+
             // R1: the segment between the previous frame and this one is skipped where this
             // frame's main data starts before the stream or inside the previous frame's, and the
             // previous frame has none where its main data does not fit the reservoir as it stands
@@ -351,8 +414,57 @@ public sealed partial class MpegAudioParser
             _areas.RemoveAll(a => a.Stream + a.Length <= start - 511);
         }
 
+        private void Await(in Entry entry, int index, bool isAfterGap)
+        {
+            _plusVFrame = index;
+            _plusVChannels = entry.Parsed.IsMono ? 1 : 2;
+            _plusVIsCut = entry.IsTruncated;
+            _plusVAfterGap = isAfterGap;
+        }
+
+        // Hands the pending frame's segment, from the end of its main data to the next frame's main data, to the PlusV scan; from below 0
+        // is a segment the reservoir cannot place.
+        private void ProcessPlusV(long from, long to)
+        {
+            PlusVScan? plusV = _stream?.PlusV;
+            if (_plusVFrame < 0 || plusV is null)
+            {
+                return;
+            }
+
+            int frame = _plusVFrame;
+            _plusVFrame = -1;
+            if (plusV.IsDead)
+            {
+                return;
+            }
+
+            byte[]? data = null;
+            IReadOnlyList<ByteRange>? ranges = null;
+            int length = 0;
+            if (from >= 0 && to >= from && !_plusVIsCut)
+            {
+                length = (int)(to - from);
+                data = Read(from, Math.Min(length, PlusVSyntax.MaximumFrameBytes));
+                ranges = RangesOf(from, data.Length);
+            }
+
+            plusV.Process(frame, data, length, ranges, _plusVAfterGap, _plusVChannels, _plusVIsCut);
+        }
+
         public void Close()
         {
+            ProcessPlusV(_hasPrevious && _previousEnd is { } last ? last : -1, _position);
+            if (_stream?.PlusV is { } plusV)
+            {
+                plusV.Finish();
+                if (plusV.HasEvidence)
+                {
+                    // MP3+V evidence wins over mp3PRO's signature and elements (docs/design/mp3v.md, "Against the other extensions").
+                    _stream.Pro = null;
+                }
+            }
+
             if (_stream?.Pro is { IsDecided: false } pro)
             {
                 pro.Finish();
@@ -364,6 +476,7 @@ public sealed partial class MpegAudioParser
             }
 
             _afterResync = false;
+            _plusVLost = false;
 
             _areas.Clear();
             _stream = null;
