@@ -117,6 +117,12 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
 
     public PlusVTally Tally { get; } = new();
 
+    // PlusV data with other channels than the core's are not decoded (docs/design/mp3v.md, "What is decoded").
+    public bool IsCoreAlone => Tally.ChannelMismatches > 0;
+
+    // Whether the decoded output has twice the core's rate and samples.
+    public bool IsDoubled => HasEvidence && IsHalfRate && !IsCoreAlone;
+
     public int FirstFrame { get; private set; } = -1;
 
     public int LastFrame { get; private set; } = -1;

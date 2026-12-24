@@ -1,0 +1,221 @@
+using System.Buffers.Binary;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using Encspect.Core;
+using Encspect.Formats.MpegAudio.PlusV;
+
+namespace Encspect.Formats.MpegAudio.Decoding;
+
+internal sealed class PlusVFrameDecoder : IFrameDecoder
+{
+    // The work units (docs/design/mp3v.md, "Determinism, work and memory"): per core sample and channel the core's; per output sample and channel the upsampler's and the
+    // write's; per output sample and noise band in use (once for both channels); per output sample, channel and active sine.
+    internal const long CoreUnits = FrameDecoder.Layer3StageUnits;
+    internal const long UpsampleUnits = 24;
+    internal const long BandUnits = 10;
+    internal const long SineUnits = 4;
+
+    private const int OutputSamples = 1152;
+    private const int HalfSamples = PlusVSynthesis.FrameSamples;
+
+    private readonly DecodeContext _context;
+    private readonly FrameDecoder _core;
+    private readonly MpegHeader _stream;
+    private readonly PlusVPlan _plan;
+    private readonly PlusVSynthesis _synthesis;
+    private readonly int _channels;
+    private readonly bool _isHalfRate;
+    private readonly int _outputRate;
+    // The inputs of the upsampler per channel, each with its history before the frame's samples: the core at its own rate and the high band at half the output rate.
+    private readonly double[][] _low;
+    private readonly double[][] _high;
+    private readonly float[] _planar;
+    private IPcmSink? _sink;
+    // The frames after lost ones that are decoded but not written, whose output depends on the core's state before the loss.
+    private int _skip;
+    // The frames after one whose core CRC-16 failed that depend on its state.
+    private int _failed;
+    private bool _wasSilent;
+    private bool _isFresh = true;
+    private bool _isShort;
+
+    public PlusVFrameDecoder(DecodeContext context, MpegHeader stream, int channels, PlusVPlan plan, Action<long, double[][]>? noise)
+    {
+        _context = context;
+        _stream = stream;
+        _plan = plan;
+        _channels = channels;
+        _isHalfRate = !stream.IsMpeg1;
+        _outputRate = _isHalfRate ? stream.SampleRate * 2 : stream.SampleRate;
+        _core = new FrameDecoder(context, stream, channels, null);
+        _synthesis = new PlusVSynthesis(channels, noise);
+        int coreSamples = _isHalfRate ? HalfSamples : OutputSamples;
+        _low = [new double[PlusVKernels.Delay + coreSamples], new double[PlusVKernels.Delay + coreSamples]];
+        _high = [new double[PlusVKernels.Delay + HalfSamples], new double[PlusVKernels.Delay + HalfSamples]];
+        _planar = new float[channels * OutputSamples];
+    }
+
+    // The frames after lost ones that are not written: the core's 1,056 samples that depend on them are 2,112 of a half-rate stream's output, with the upsampler's 126 within
+    // two frames; a full-rate stream's within one.
+    private int SkippedFrames => _isHalfRate ? 2 : 1;
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
+
+    public int Decode(in CodedFrame frame)
+    {
+        _context.CancellationToken.ThrowIfCancellationRequested();
+        var header = new MpegHeader(BinaryPrimitives.ReadUInt32BigEndian(frame.Bytes.Span));
+        int coreSamples = _isHalfRate ? HalfSamples : OutputSamples;
+        int record = _plan.Current;
+        PlusVRecord data = record >= 0 && record < _plan.Scan.Records.Count ? _plan.Scan.Records[record] : new PlusVRecord { Reason = PlusVReason.NoData };
+        Span<PlusVSynthesis.Target> blocks = stackalloc PlusVSynthesis.Target[3];
+        int count = ReadBlocks(data, blocks);
+        Charge(header, coreSamples, blocks[..count]);
+
+        if (!_core.DecodeCore(frame, out _))
+        {
+            _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.MainDataUnavailable);
+            Lose();
+            return 0;
+        }
+
+        if (frame.FollowsGap && !_isFresh)
+        {
+            Lose();
+        }
+
+        _isFresh = false;
+        Synthesize(blocks[..count], frame.FirstSample);
+        Upsample(coreSamples);
+
+        bool isSilent = count == 0;
+        // The mixed frame that ends a wait starts its first block at 0 instead of at the values the stream had.
+        bool isRising = !isSilent && _wasSilent;
+        _wasSilent = isSilent;
+        if (frame.FailsChecksum)
+        {
+            _failed = SkippedFrames + 1;
+        }
+
+        bool isFailed = _failed > 0;
+        _failed = Math.Max(0, _failed - 1);
+        if (_skip > 0)
+        {
+            _skip--;
+            _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.AfterGap);
+            return 0;
+        }
+
+        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed".
+        if (isFailed)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, OutputSamples);
+        }
+        else if (isSilent || isRising)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample, OutputSamples, WithholdReason.NoFatBlock);
+        }
+
+        _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
+        {
+            ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : _stream.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo,
+        });
+        _sink.Write(new PcmBlock(frame.FirstSample, OutputSamples, _channels, OutputSamples, _planar));
+        return OutputSamples;
+    }
+
+    // The targets of the frame's blocks, as many as were read whole; none where the frame is off.
+    private int ReadBlocks(in PlusVRecord record, Span<PlusVSynthesis.Target> blocks)
+    {
+        if (!record.IsDecoded || !record.HasData)
+        {
+            return 0;
+        }
+
+        ReadOnlySpan<byte> stored = _plan.Store.Span(record.Data, PlusVState.SnapshotBytes + record.DataLength);
+        PlusVState state = PlusVState.Read(stored[..PlusVState.SnapshotBytes]);
+        ReadOnlySpan<byte> bytes = stored[PlusVState.SnapshotBytes..];
+        int at = 0;
+        int count = 0;
+        for (int b = 0; b < record.Blocks && count < blocks.Length; b++)
+        {
+            bool isFat = b == 0 && (record.Flags & PlusVFlags.Fat) != 0;
+            if (PlusVSyntax.Read(bytes, bytes.Length, at, ref state, isFat, out PlusVBlock block) != PlusVFault.None)
+            {
+                break;
+            }
+
+            at += block.Length;
+            blocks[count++] = new PlusVSynthesis.Target { IsTransition = block.IsTransition, TransitionQuarter = block.TransitionQuarter, Sines = block.Sines, State = state };
+        }
+
+        return count;
+    }
+
+    private void Charge(MpegHeader header, int coreSamples, ReadOnlySpan<PlusVSynthesis.Target> blocks)
+    {
+        int bands = 0;
+        int sines = 0;
+        foreach (PlusVSynthesis.Target block in blocks)
+        {
+            bands = Math.Max(bands, block.State.Bands);
+            sines = Math.Max(sines, BitOperations.PopCount((uint)block.Sines));
+        }
+
+        _context.AddWork((CoreUnits * coreSamples * (header.IsMono ? 1 : 2))
+            + ((UpsampleUnits + DecodeWork.ForSample(4) + (SineUnits * sines)) * OutputSamples * _channels)
+            + (BandUnits * bands * OutputSamples));
+    }
+
+    private void Lose()
+    {
+        _skip = SkippedFrames;
+        _wasSilent = false;
+        _synthesis.Reset();
+    }
+
+    // Fills the frame's part of the high band: its blocks, and silence in the block length of the frame before for those it lacks.
+    private void Synthesize(ReadOnlySpan<PlusVSynthesis.Target> blocks, long firstSample)
+    {
+        if (blocks.Length > 0)
+        {
+            _isShort = blocks[0].State.IsShort != 0;
+        }
+
+        int samples = _isShort ? 192 : 288;
+        Span<double[]> into = [_high[0], _high[1]];
+        for (int b = 0; b * samples < HalfSamples; b++)
+        {
+            var target = b < blocks.Length ? blocks[b] : new PlusVSynthesis.Target { IsSilent = true };
+            _synthesis.Render(target, samples, (firstSample / 2) + (b * samples), _high, PlusVKernels.Delay + (b * samples));
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void Upsample(int coreSamples)
+    {
+        float[] core = _core.Planar;
+        for (int c = 0; c < _channels; c++)
+        {
+            double[] low = _low[c];
+            double[] high = _high[c];
+            for (int n = 0; n < coreSamples; n++)
+            {
+                low[PlusVKernels.Delay + n] = core[(c * FrameDecoder.PlanarStride) + n];
+            }
+
+            Span<float> output = _planar.AsSpan(c * OutputSamples, OutputSamples);
+            if (_isHalfRate)
+            {
+                PlusVKernels.Upsample(low, high, HalfSamples, output);
+            }
+            else
+            {
+                PlusVKernels.AddHigh(low, high, HalfSamples, output);
+            }
+
+            low.AsSpan(coreSamples, PlusVKernels.Delay).CopyTo(low);
+            high.AsSpan(HalfSamples, PlusVKernels.Delay).CopyTo(high);
+        }
+    }
+}
