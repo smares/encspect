@@ -84,7 +84,6 @@ public sealed partial class MpegAudioParser
 
     private static void ReportSurround(StreamState state, SurroundScan scan)
     {
-        ChunkedList<Entry> frames = state.Build.Frames;
         for (int at = 0; at < scan.Records.Count; at++)
         {
             state.CheckCancellation(at);

@@ -9,7 +9,7 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 - **Recommendation: name and size only, in 0.6.** The method is well documented in public, the bit stream is not. No public source found here gives a field layout, an entropy code or the integer tables, and a lossless decoder needs all of them exactly.
 - **The basis for the method is better than expected.** Thomson's own patents describe the codec under its working name "hd3", and lead step by step to its design: the MP3 frequency lines are mapped to an integer MDCT and the difference is entropy coded ([The method](#the-method-as-the-patents-describe-it)).
 - **It is not MPEG-4 SLS** as ISO/IEC 14496-3 specifies it. The idea is related, by the inventors' own words ([SLS](#the-claim-that-mp3hd-is-mpeg-4-sls)).
-- **The files were not probed.** Inferring the format from crafted inputs touches a clause of the tools' license, so the study stopped there ([The files](#the-files-what-was-not-done-and-why)). No tool was run on audio, so nothing below is an observation on a file.
+- **The files were not probed.** Inferring the format from crafted inputs touches a clause of the tools' license, so the study stopped there ([The files](#the-files-what-was-not-done-and-why)). The study ran no tool on audio, so the only observations on files are those of the encodes made after it ([Confirmed by encodes](#confirmed-by-encodes)).
 - **What would change the recommendation:** the bitstream specification. One is said to have been public until about 2013 ([What to try next](#what-to-try-next)).
 
 ## How the sources were read
@@ -88,7 +88,7 @@ The plan of the study was to encode crafted signals with the evaluation tools 1.
 - **Why the study stopped:** feeding an encoder chosen signals to find out an unpublished coding, with a decoder of one's own as the aim, may be read as reverse engineering the software even though no program is opened. This page does not decide that; it is the lead's question, if need be with legal advice.
 - **The license prompt:** the tools do nothing until the user answers "Y" to accepting the license, which says it then counts as signed. The study did not answer it. Ordinary encoding for test files needs that answer too, so it comes before the fixtures of "named and sized".
 
-**Not verified for these reasons:** that the tool's round trip is bit-exact (its readme promises it), every property of the lossless data, and the frame ID on a file.
+**Not verified for these reasons:** every property of the lossless data. That the tool's round trip is bit-exact and that the frame is `XHD3` were confirmed by the encodes made later ([Confirmed by encodes](#confirmed-by-encodes)).
 
 ### Certain, likely and open
 
@@ -143,6 +143,7 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 - **The name:** an ID3v2 frame with the ID `XHD3` in the tag before the MP3 stream is "mp3HD lossless data (not decoded)". The format stays MP3 and lossy, since that is what Encspect decodes.
 - **Position and size:** the frame's offset and length from its ID3v2 header, its flags, and the tag's version. The readme says that version 1.5.0 of the encoder changed its default tag version to ID3v2.4, so both ways to write a frame's size can occur (plain in ID3v2.3, syncsafe in ID3v2.4), and the tag parser reads both.
 - **Shares:** the lossless data as a share of the file, and its average bitrate over the duration of the MP3 stream, stated as computed from these two.
+- **The audio it goes with:** the encoder's readme limits it to 32, 44.1 or 48 kHz, mono or stereo, which of MP3 means MPEG-1 Layer III. The first stream after the tag decides. Where it is Layer I or II, MPEG-2 or 2.5 (half-rate mp3PRO and MP3+V included, judged by the core's rate) or another format, a warning (`mp3hd.unexpected-stream`) says the data probably do not belong to this audio: "probably", since these are the tool's limits and no public source says what the format allows. MP3 Surround and full-rate MP3+V are not ruled out by any source and are not warned about.
 - **The MP3 stream** as in any other file, with its own figures. File size divided by duration is not the MP3 bitrate here, and an overall bitrate should not suggest it.
 
 **What the report must not claim:**

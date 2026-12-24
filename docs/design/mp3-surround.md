@@ -1,6 +1,6 @@
 # MP3 Surround: what can be built, and on what basis
 
-**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). Nothing is built. It collects the public sources, the patents, what the committed fixtures show and what a black-box study would need, and ends with a [recommendation](#recommendation), which the lead took on 2026-12-24: the frame around the data in 0.6, decoding after it.
+**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The study built nothing; what 0.6 built after it is in [mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements). It collects the public sources, the patents, what the committed fixtures show and what a black-box study would need, and ends with a [recommendation](#recommendation), which the lead took on 2026-12-24: the frame around the data in 0.6, decoding after it.
 
 MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
