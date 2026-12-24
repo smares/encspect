@@ -389,15 +389,19 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 - Applications abroad that claim its priority had to be filed by October 2002, so patents from them would have ended by October 2022. A web search found no patent of VLSI Solution with that priority; no patent register was searched country by country.
 - This is a note of what was checked, not legal advice.
 
-## Decisions for the lead
+## Decisions
 
-1. **Noise.** Encspect's own, with the right power per band and the same in both channels, since the program's generator is not known. *Recommended.* The alternative, to write the high band's sines only, would leave most of the band empty.
-2. **Phases of the sines** as the program has them, though the specification leaves them open. *Recommended:* it costs nothing and makes the comparison exact.
-3. **Frames that wait for a fat block:** written as the core alone and left out of the measurements, with the new reason "no fat block". *Recommended,* as for mp3PRO before its first header. At 96 kbit/s and more this leaves out a tenth or more of an encoder-written file; the alternative, to measure them, would mix a band-limited spectrum into the stream's figures.
-4. **Channels that differ** (`lamepv.exe -m m`): decode the core alone at its own rate, with a warning, as the program does. *Recommended.* The alternative, to use the first PlusV channel, is a guess that no decoder makes.
-5. **Broken values the program accepts or crashes on** (version not 0, step 3, a fat block in second place): read as invalid data. *Recommended:* the specification allows none of them, and no encoder writes them.
-6. **Full-rate streams:** build them, from hand-muxed fixtures. *Recommended:* the bit stream is the same and the output is simpler, but no file from the field is known, and the program's own full-rate decode is damaged, so only the high band is cross-checked.
-7. **Noise levels above 188:** follow the specification, not the program's limit. *Recommended:* encoders do not write them.
+Decided by the lead (2026-12-24):
+
+1. **Noise** is Encspect's own, with the right power in each band and the same in both channels, since the program's generator is not known.
+2. **The sines' phases** are the program's, though the specification leaves them open: it costs nothing and makes the comparison exact.
+3. **Frames that wait for a fat block** are written as the core alone and left out of the measurements, with the reason "no fat block".
+   - This follows the rule for mp3PRO frames before the first header: the core alone is not what the stream holds, and a band-limited spectrum would mix into the stream's figures.
+   - Such frames are not damage: a stream cut from a longer one starts with them, and nothing is wrong with their data.
+4. **Channels that differ** (`lamepv.exe -m m`): the core alone at its own rate, with a warning, as the program does.
+5. **Values the specification does not allow** (a version other than 0, step 3, a fat block in second place) are invalid data.
+6. **Full-rate streams** are built, with hand-muxed fixtures; only their high band is cross-checked.
+7. **Noise levels above 188** follow the specification, not the program's limit.
 
 ## Not determined
 
