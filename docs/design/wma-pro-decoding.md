@@ -595,7 +595,7 @@ A superframe header states the start line anew, and no set is predicted from bef
 - The transforms compute in 32-bit floats, the gains, filters and angles in 64.
 - A band's level is clamped to 160 dB (a single line at full scale in a block of 2,048 is about 150 dB). The codes reach 1,000 dB, which would leave the floats and stay in the filters.
 - After a restart (a gap, a refusal, a cut start) the second signal's filter starts empty, so the measurements leave out the first 7 frames of output (0.45 s); they are written. This is a stated span, measured by dropping packets of the 25 encodes (600 restarts): the largest difference from the undamaged decode is 3.2 x 10^-4 of full scale in the seventh frame written and 2.3 x 10^-5 in the eighth.
-- Against Microsoft's float output over the 25 encodes, error over the whole file and median per frame that is not silent, in dB. The script computes in 64 bits and reaches -87 to -123 over a file; Encspect is about 2 dB above it in the files of drums, whose copies with the exponent 0.5 take square roots of lines close to 0, where the 32-bit transforms' rounding shows.
+- Against Microsoft's float output over the 25 encodes, error over the whole file and median per frame that is not silent, in dB. The script computes in 64 bits and reaches -87 to -123 over a file. Encspect is 1 to 4 dB above it in nearly every file, from 32-bit arithmetic in the whole decoder (the lines and transforms of the ordinary decoder as much as the new part): a build with 64 bits throughout gave the script's figures to 0.1 dB in all 25.
 
 | Encode | File | Median | Encode | File | Median |
 |---|---:|---:|---|---:|---:|
