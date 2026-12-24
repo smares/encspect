@@ -24,7 +24,10 @@ public sealed partial class AsfParser
             index.Streams.Add(number, list);
             if (replayGain.InvalidCount > 0)
             {
-                state.Findings.AddNow(Severity.Info, "asf.replaygain-invalid", replayGain.InvalidMessage, replayGain.InvalidNode!());
+                // One finding however many stream numbers the attributes name.
+                string message = replayGain.InvalidMessage;
+                state.Findings.Add(Severity.Info, "asf.replaygain-invalid", replayGain.InvalidNode!(), count =>
+                    count == 1 ? message : $"{message} {count - 1} more {(count == 2 ? "stream number's attributes hold" : "stream numbers' attributes hold")} such values.");
             }
         }
 

@@ -1799,7 +1799,13 @@ def gain(scope, value, field, carrier="Matroska"):
 # The entries each fixture's streams state, in the order StatedRouteTests reads them: a stream's own before the file's.
 ALBUM_OF_SEGMENT = [gain("album", "-7.25", "REPLAYGAIN_GAIN"), "album peak -6.02 dBFS; Matroska REPLAYGAIN_PEAK"]
 OUTPUT_GAIN = "- gain 0.00 dB applied; OpusHead Output Gain"  # every Opus stream's own
+TARGETS_FILE = ["album IntegratedLoudness -20.00 LUFS; Matroska EBU_R128_LOUDNESS", "album gain 1.00 dB @ -23.00 LUFS; Matroska R128_ALBUM_GAIN", gain("track", "-1.00", "REPLAYGAIN_GAIN")]
 STATED = {
+    "tags-stated-gain-targets": [
+        OUTPUT_GAIN, *TARGETS_FILE,
+        OUTPUT_GAIN, "track gain -2.00 dB @ -23.00 LUFS; Matroska R128_TRACK_GAIN", "album gain 1.00 dB @ -23.00 LUFS; Matroska R128_ALBUM_GAIN", *TARGETS_FILE,
+        TARGETS_FILE[0], TARGETS_FILE[2],
+    ],
     "tags-stated-gain": [
         OUTPUT_GAIN, gain("track", "-6.50", "REPLAYGAIN_GAIN"), "track peak -0.10 dBFS; Matroska REPLAYGAIN_PEAK", "track IntegratedLoudness -18.50 LUFS; Matroska EBU_R128_LOUDNESS",
         "track LoudnessRange 7.25 LU; Matroska EBU_R128_LOUDNESS_RANGE", "track TruePeak -1.00 dBTP; Matroska EBU_R128_MAX_TRUE_PEAK",
@@ -1827,12 +1833,42 @@ def _():
         two_tracks=True)
 
 
+@fixture("tags-stated-gain-targets", "Two Opus tracks and a PCM track, and Tags that test what they are about: an empty TagBinary and TagString, which state that no value applies "
+         "(RFC 9559, section 24.2); TagTrackUID 0 beside another, which is every track; a TagTrackUID of 9 bytes and a TagBlockAddIDValue, which give nothing; R128 gain comments "
+         "as ffmpeg copies them, listed for the Opus tracks only; and a TagBinary and a TagString that state more bytes than their SimpleTag holds.",
+         findings=[("matroska.value-size", "TagTrackUID"), ("matroska.element-overruns-parent", "TagBinary")], streams=[OPUS, OPUS, ("PCM", 48000, 2)], valid=False)
+def _():
+    pcm = audio_track(3, "A_PCM/INT/LIT", 2, 48000.0, bits=16)
+    items = blocks(count=3) + blocks(track=2, count=3) + [simple_block(3, 0, [bytes(192)], key=True)]
+
+    def overrun(name, ident, value):
+        return master(ID["SimpleTag"], text(ID["TagName"], name), E(ident, value, size=8))
+
+    def with_uid(uid_element, *simple, extra=()):
+        return master(ID["Tag"], master(ID["Targets"], uint(ID["TargetTypeValue"], 30), *uid_element, *extra), *simple)
+
+    one = (uint(ID["TagTrackUID"], 0x1001),)
+    two = (uint(ID["TagTrackUID"], 0x1002),)
+    elements = [
+        stated_tag(simple_tag("EBU_R128_LOUDNESS", float32(-20.0)), simple_tag("R128_ALBUM_GAIN", "256")),
+        with_uid(one, simple_tag("EBU_R128_LOUDNESS", b""), simple_tag("EBU_R128_MAX_TRUE_PEAK", "")),
+        with_uid((uint(ID["TagTrackUID"], 0), *one), simple_tag("REPLAYGAIN_GAIN", "-1 dB")),
+        with_uid((raw(ID["TagTrackUID"], bytes(8) + b"\x01"),), simple_tag("REPLAYGAIN_GAIN", "-2 dB")),
+        with_uid(one, simple_tag("REPLAYGAIN_GAIN", "-3 dB"), extra=(uint(ID["TagBlockAddIDValue"], 1),)),
+        with_uid(two, simple_tag("R128_TRACK_GAIN", "-512"), simple_tag("R128_ALBUM_GAIN", "256")),
+        with_uid(two, overrun("EBU_R128_LOUDNESS_RANGE", ID["TagBinary"], float32(7.25))),
+        with_uid(two, overrun("REPLAYGAIN_GAIN", ID["TagString"], b"-1")),
+    ]
+    return build(standard(cluster(0, *items), track=[opus_track(1), opus_track(2), pcm], extra=(master(m.TAGS, *elements),)))
+
+
 @fixture("tags-stated-gain-invalid", "Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, "
-         "with a TagBinary of 3 bytes and with a value that is no number.",
-         findings=[("matroska.replaygain-invalid", "REPLAYGAIN_GAIN holds \"loud\""), ("matroska.loudness-invalid", "3 EBU_R128 tags")], streams=[OPUS], valid=False)
+         "with a TagBinary of 3 bytes and with a value that is no number, and an R128 gain that is no integer.",
+         findings=[("matroska.replaygain-invalid", "REPLAYGAIN_GAIN holds \"loud\""), ("matroska.loudness-invalid", "3 EBU_R128 tags"), ("matroska.r128-gain-invalid", "\"1.5\"")], streams=[OPUS], valid=False)
 def _():
     return stated_file(stated_tag(simple_tag("REPLAYGAIN_GAIN", "loud"), simple_tag("REPLAYGAIN_PEAK", ""), simple_tag("EBU_R128_LOUDNESS", "-18.5"),
-                                  simple_tag("EBU_R128_MAX_TRUE_PEAK", b"\x00\x01\x02"), simple_tag("EBU_R128_LOUDNESS_RANGE", float32(float("nan"))), target=30, track=0x1001))
+                                  simple_tag("EBU_R128_MAX_TRUE_PEAK", b"\x00\x01\x02"), simple_tag("EBU_R128_LOUDNESS_RANGE", float32(float("nan"))),
+                                  simple_tag("R128_TRACK_GAIN", "1.5"), target=30, track=0x1001))
 
 
 # --- Writing the files ---------------------------------------------------------------------------------

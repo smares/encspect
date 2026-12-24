@@ -10,13 +10,13 @@
       "name": "File",
       "value": "Matroska",
       "offset": 0,
-      "length": 510,
+      "length": 537,
       "children": [
         {
           "name": "Matroska",
           "value": "1 audio track",
           "offset": 0,
-          "length": 510,
+          "length": 537,
           "children": [
             {
               "name": "EBML",
@@ -73,7 +73,7 @@
               "name": "Segment",
               "value": "1 track, 1 cluster",
               "offset": 40,
-              "length": 470,
+              "length": 497,
               "children": [
                 {
                   "name": "Info",
@@ -218,12 +218,12 @@
                   "name": "Tags",
                   "kind": "Tag",
                   "offset": 185,
-                  "length": 175,
+                  "length": 202,
                   "children": [
                     {
                       "name": "Tag",
                       "offset": 191,
-                      "length": 169,
+                      "length": 196,
                       "children": [
                         {
                           "name": "Targets",
@@ -340,6 +340,25 @@
                               "length": 7
                             }
                           ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 360,
+                          "length": 27,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "R128_TRACK_GAIN",
+                              "offset": 363,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "1.5",
+                              "offset": 381,
+                              "length": 6
+                            }
+                          ]
                         }
                       ]
                     }
@@ -350,14 +369,14 @@
                   "kind": "Stream",
                   "value": 3,
                   "unit": "blocks",
-                  "offset": 360,
+                  "offset": 387,
                   "length": 150,
                   "children": [
                     {
                       "name": "Timestamp",
                       "value": 0,
                       "unit": "ticks",
-                      "offset": 366,
+                      "offset": 393,
                       "length": 3
                     },
                     {
@@ -365,32 +384,32 @@
                       "kind": "Frame",
                       "value": 1,
                       "unit": "frames",
-                      "offset": 369,
+                      "offset": 396,
                       "length": 46,
                       "children": [
                         {
                           "name": "Track Number",
                           "value": 1,
-                          "offset": 371,
+                          "offset": 398,
                           "length": 1
                         },
                         {
                           "name": "Timestamp",
                           "value": 0,
                           "unit": "ticks",
-                          "offset": 372,
+                          "offset": 399,
                           "length": 2
                         },
                         {
                           "name": "Flags",
                           "value": 128,
-                          "offset": 374,
+                          "offset": 401,
                           "length": 1,
                           "children": [
                             {
                               "name": "Keyframe",
                               "value": true,
-                              "offset": 374,
+                              "offset": 401,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -398,7 +417,7 @@
                             {
                               "name": "Reserved",
                               "value": 0,
-                              "offset": 374,
+                              "offset": 401,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 3
@@ -406,7 +425,7 @@
                             {
                               "name": "Invisible",
                               "value": false,
-                              "offset": 374,
+                              "offset": 401,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 1
@@ -414,7 +433,7 @@
                             {
                               "name": "Lacing",
                               "value": "0 (none)",
-                              "offset": 374,
+                              "offset": 401,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 2
@@ -422,7 +441,7 @@
                             {
                               "name": "Discardable",
                               "value": false,
-                              "offset": 374,
+                              "offset": 401,
                               "length": 1,
                               "bitOffset": 7,
                               "bitLength": 1
@@ -433,7 +452,7 @@
                           "name": "Frame",
                           "value": 40,
                           "unit": "bytes",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 40
                         }
                       ]
@@ -443,32 +462,32 @@
                       "kind": "Frame",
                       "value": 1,
                       "unit": "frames",
-                      "offset": 415,
+                      "offset": 442,
                       "length": 47,
                       "children": [
                         {
                           "name": "Track Number",
                           "value": 1,
-                          "offset": 417,
+                          "offset": 444,
                           "length": 1
                         },
                         {
                           "name": "Timestamp",
                           "value": 20,
                           "unit": "ticks",
-                          "offset": 418,
+                          "offset": 445,
                           "length": 2
                         },
                         {
                           "name": "Flags",
                           "value": 128,
-                          "offset": 420,
+                          "offset": 447,
                           "length": 1,
                           "children": [
                             {
                               "name": "Keyframe",
                               "value": true,
-                              "offset": 420,
+                              "offset": 447,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -476,7 +495,7 @@
                             {
                               "name": "Reserved",
                               "value": 0,
-                              "offset": 420,
+                              "offset": 447,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 3
@@ -484,7 +503,7 @@
                             {
                               "name": "Invisible",
                               "value": false,
-                              "offset": 420,
+                              "offset": 447,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 1
@@ -492,7 +511,7 @@
                             {
                               "name": "Lacing",
                               "value": "0 (none)",
-                              "offset": 420,
+                              "offset": 447,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 2
@@ -500,7 +519,7 @@
                             {
                               "name": "Discardable",
                               "value": false,
-                              "offset": 420,
+                              "offset": 447,
                               "length": 1,
                               "bitOffset": 7,
                               "bitLength": 1
@@ -511,7 +530,7 @@
                           "name": "Frame",
                           "value": 41,
                           "unit": "bytes",
-                          "offset": 421,
+                          "offset": 448,
                           "length": 41
                         }
                       ]
@@ -521,32 +540,32 @@
                       "kind": "Frame",
                       "value": 1,
                       "unit": "frames",
-                      "offset": 462,
+                      "offset": 489,
                       "length": 48,
                       "children": [
                         {
                           "name": "Track Number",
                           "value": 1,
-                          "offset": 464,
+                          "offset": 491,
                           "length": 1
                         },
                         {
                           "name": "Timestamp",
                           "value": 40,
                           "unit": "ticks",
-                          "offset": 465,
+                          "offset": 492,
                           "length": 2
                         },
                         {
                           "name": "Flags",
                           "value": 128,
-                          "offset": 467,
+                          "offset": 494,
                           "length": 1,
                           "children": [
                             {
                               "name": "Keyframe",
                               "value": true,
-                              "offset": 467,
+                              "offset": 494,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -554,7 +573,7 @@
                             {
                               "name": "Reserved",
                               "value": 0,
-                              "offset": 467,
+                              "offset": 494,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 3
@@ -562,7 +581,7 @@
                             {
                               "name": "Invisible",
                               "value": false,
-                              "offset": 467,
+                              "offset": 494,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 1
@@ -570,7 +589,7 @@
                             {
                               "name": "Lacing",
                               "value": "0 (none)",
-                              "offset": 467,
+                              "offset": 494,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 2
@@ -578,7 +597,7 @@
                             {
                               "name": "Discardable",
                               "value": false,
-                              "offset": 467,
+                              "offset": 494,
                               "length": 1,
                               "bitOffset": 7,
                               "bitLength": 1
@@ -589,7 +608,7 @@
                           "name": "Frame",
                           "value": 42,
                           "unit": "bytes",
-                          "offset": 468,
+                          "offset": 495,
                           "length": 42
                         }
                       ]
@@ -604,7 +623,7 @@
               "value": 3,
               "unit": "frames",
               "offset": 138,
-              "length": 372,
+              "length": 399,
               "children": [
                 {
                   "name": "Opus Head",
@@ -669,85 +688,85 @@
                   "name": "Statistics",
                   "kind": "Statistics",
                   "value": "3 packets, 0.053 s",
-                  "offset": 375,
+                  "offset": 402,
                   "length": 135,
                   "children": [
                     {
                       "name": "Packets",
                       "value": 3,
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Frames",
                       "value": 3,
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Coded Samples",
                       "value": 2880,
                       "unit": "samples",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Start Trimming",
                       "value": 312,
                       "unit": "samples",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Samples",
                       "value": 2568,
                       "unit": "samples",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Duration",
                       "value": 0.0535,
                       "unit": "s",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Average Bitrate",
                       "value": 16.4,
                       "unit": "kbps",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Minimum Bitrate",
                       "value": 16,
                       "unit": "kbps",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Maximum Bitrate",
                       "value": 16.8,
                       "unit": "kbps",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Bitrate Mode",
                       "value": "variable",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Bitrate Distribution",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "0 to 31 kbps",
                           "value": "3 packets (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -755,19 +774,19 @@
                     {
                       "name": "Packet Sizes",
                       "value": "40 to 42 bytes, 41.0 on average",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135
                     },
                     {
                       "name": "Modes",
                       "value": "1 mode",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "CELT-only",
                           "value": "3 frames (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -775,41 +794,41 @@
                     {
                       "name": "Bandwidths",
                       "value": "1 bandwidth",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "Fullband (20 kHz)",
                           "value": "3 frames (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
                     },
                     {
                       "name": "Coded Bandwidth",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "Lowest",
                           "value": 20000,
                           "unit": "Hz",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         },
                         {
                           "name": "Most Common",
                           "value": 20000,
                           "unit": "Hz",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         },
                         {
                           "name": "Highest",
                           "value": 20000,
                           "unit": "Hz",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -817,13 +836,13 @@
                     {
                       "name": "Frame Sizes",
                       "value": "1 size",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "20 ms",
                           "value": "3 frames (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -832,19 +851,19 @@
                       "name": "Channel Coding",
                       "value": 0,
                       "unit": "stereo packets",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "Stereo",
                           "value": "0 packets (0.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         },
                         {
                           "name": "Mono",
                           "value": "3 packets (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -852,13 +871,13 @@
                     {
                       "name": "Frame Packing",
                       "value": "1 code",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "Code 0 (one frame)",
                           "value": "3 packets (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -867,19 +886,19 @@
                       "name": "Block Sizes",
                       "value": 3,
                       "unit": "CELT frames",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 135,
                       "children": [
                         {
                           "name": "Long",
                           "value": "3 frames (100.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         },
                         {
                           "name": "Short",
                           "value": "0 frames (0.0%)",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 135
                         }
                       ]
@@ -891,26 +910,26 @@
                   "kind": "Stream",
                   "value": 3,
                   "unit": "packets",
-                  "offset": 375,
+                  "offset": 402,
                   "length": 135,
                   "children": [
                     {
                       "name": "Packet",
                       "kind": "Frame",
                       "value": "40 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
-                      "offset": 375,
+                      "offset": 402,
                       "length": 40,
                       "children": [
                         {
                           "name": "TOC",
                           "value": "CELT-only, fullband, 20 ms, mono, code 0",
-                          "offset": 375,
+                          "offset": 402,
                           "length": 1,
                           "children": [
                             {
                               "name": "Config",
                               "value": "31: CELT-only, fullband, 20 ms",
-                              "offset": 375,
+                              "offset": 402,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 5
@@ -918,7 +937,7 @@
                             {
                               "name": "IsStereo",
                               "value": false,
-                              "offset": 375,
+                              "offset": 402,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 1
@@ -926,7 +945,7 @@
                             {
                               "name": "Frame Count Code",
                               "value": "0 (one frame)",
-                              "offset": 375,
+                              "offset": 402,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -937,7 +956,7 @@
                           "name": "Frame",
                           "value": 39,
                           "unit": "bytes",
-                          "offset": 376,
+                          "offset": 403,
                           "length": 39
                         }
                       ]
@@ -946,19 +965,19 @@
                       "name": "Packet",
                       "kind": "Frame",
                       "value": "41 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
-                      "offset": 421,
+                      "offset": 448,
                       "length": 41,
                       "children": [
                         {
                           "name": "TOC",
                           "value": "CELT-only, fullband, 20 ms, mono, code 0",
-                          "offset": 421,
+                          "offset": 448,
                           "length": 1,
                           "children": [
                             {
                               "name": "Config",
                               "value": "31: CELT-only, fullband, 20 ms",
-                              "offset": 421,
+                              "offset": 448,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 5
@@ -966,7 +985,7 @@
                             {
                               "name": "IsStereo",
                               "value": false,
-                              "offset": 421,
+                              "offset": 448,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 1
@@ -974,7 +993,7 @@
                             {
                               "name": "Frame Count Code",
                               "value": "0 (one frame)",
-                              "offset": 421,
+                              "offset": 448,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -985,7 +1004,7 @@
                           "name": "Frame",
                           "value": 40,
                           "unit": "bytes",
-                          "offset": 422,
+                          "offset": 449,
                           "length": 40
                         }
                       ]
@@ -994,19 +1013,19 @@
                       "name": "Packet",
                       "kind": "Frame",
                       "value": "42 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
-                      "offset": 468,
+                      "offset": 495,
                       "length": 42,
                       "children": [
                         {
                           "name": "TOC",
                           "value": "CELT-only, fullband, 20 ms, mono, code 0",
-                          "offset": 468,
+                          "offset": 495,
                           "length": 1,
                           "children": [
                             {
                               "name": "Config",
                               "value": "31: CELT-only, fullband, 20 ms",
-                              "offset": 468,
+                              "offset": 495,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 5
@@ -1014,7 +1033,7 @@
                             {
                               "name": "IsStereo",
                               "value": false,
-                              "offset": 468,
+                              "offset": 495,
                               "length": 1,
                               "bitOffset": 5,
                               "bitLength": 1
@@ -1022,7 +1041,7 @@
                             {
                               "name": "Frame Count Code",
                               "value": "0 (one frame)",
-                              "offset": 468,
+                              "offset": 495,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -1033,7 +1052,7 @@
                           "name": "Frame",
                           "value": 41,
                           "unit": "bytes",
-                          "offset": 469,
+                          "offset": 496,
                           "length": 41
                         }
                       ]
@@ -1045,14 +1064,14 @@
                   "value": 0.06,
                   "unit": "s",
                   "offset": 138,
-                  "length": 372
+                  "length": 399
                 },
                 {
                   "name": "Container Samples",
                   "value": 2880,
                   "unit": "samples",
                   "offset": 138,
-                  "length": 372
+                  "length": 399
                 }
               ]
             }
@@ -1111,9 +1130,9 @@
             "concept": "bitDistribution",
             "quantity": "Bitrate",
             "x": [
-              375,
-              421,
-              468
+              402,
+              448,
+              495
             ],
             "values": [
               16,
@@ -1141,9 +1160,9 @@
             "concept": "codedBandwidth",
             "quantity": "Coded Bandwidth",
             "x": [
-              375,
-              421,
-              468
+              402,
+              448,
+              495
             ],
             "values": [
               20000,
@@ -1304,7 +1323,7 @@
       {
         "severity": "Info",
         "code": "matroska.loudness-invalid",
-        "message": "3 EBU_R128 tags hold no finite number of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10); the first is EBU_R128_LOUDNESS, so nothing is listed for them.",
+        "message": "3 EBU_R128 tags hold no finite number below 1,000,000 in magnitude of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10); the first is EBU_R128_LOUDNESS, so nothing is listed for them.",
         "offset": 282,
         "length": 8,
         "path": [
@@ -1316,6 +1335,22 @@
           1
         ],
         "count": 3
+      },
+      {
+        "severity": "Info",
+        "code": "matroska.r128-gain-invalid",
+        "message": "R128_TRACK_GAIN holds no integer from -32768 to 32767 in at most 6 characters (RFC 7845, section 5.2.1): \"1.5\".",
+        "offset": 381,
+        "length": 6,
+        "path": [
+          0,
+          1,
+          2,
+          0,
+          6,
+          1
+        ],
+        "count": 1
       }
     ]
   }

@@ -1,16 +1,16 @@
 {
  "description": "A PCM stream and replaygain_* attributes that hold no readable value: a track gain that is no number and a negative peak; an album gain stored as a number is not read.",
  "format": "ASF",
- "length": 778,
+ "length": 874,
  "objects": [
   [
    "Header Object",
    0,
-   472
+   568
   ],
   [
    "Data Object",
-   472,
+   568,
    306
   ]
  ],
@@ -31,8 +31,13 @@
    196
   ],
   [
-   "Header Extension Object",
+   "Metadata Object",
    426,
+   96
+  ],
+  [
+   "Header Extension Object",
+   522,
    46
   ]
  ],
@@ -55,7 +60,7 @@
  ],
  "packets": [
   [
-   522,
+   618,
    256,
    3
   ]
@@ -100,7 +105,7 @@
    0,
    [
     [
-     553,
+     649,
      60
     ]
    ]
@@ -112,7 +117,7 @@
    25,
    [
     [
-     630,
+     726,
      60
     ]
    ]
@@ -124,14 +129,14 @@
    50,
    [
     [
-     707,
+     803,
      60
     ]
    ]
   ]
  ],
  "file": {
-  "file_size": 778,
+  "file_size": 874,
   "packets": 1,
   "play_duration": 500000,
   "send_duration": 0,

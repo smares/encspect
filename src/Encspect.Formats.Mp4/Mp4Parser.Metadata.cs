@@ -116,6 +116,7 @@ public sealed partial class Mp4Parser
         string? name = null;
         int dataAtoms = 0;
         string? text = null;
+        bool isCut = false;
         ReadChildren(state, node, f.Position, header.End, depth + 1, custom: (s, child, h, fields, d) =>
         {
             switch (h.Type)
@@ -131,6 +132,8 @@ public sealed partial class Mp4Parser
                     child.Value = name;
                     break;
                 case "data":
+                    // A data atom that states more than its parent or the file holds is shown as far as it goes, but states no gain or peak.
+                    isCut |= BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
                     NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.
@@ -157,7 +160,7 @@ public sealed partial class Mp4Parser
             state.ItunesText.TryAdd(header.Type == "----" ? name! : header.Type, text);
         }
 
-        if (dataAtoms == 1 && text is not null && header.Type == "----" && mean == "com.apple.iTunes" && name is not null && StatedLevelText.IsReplayGainKey(name))
+        if (dataAtoms == 1 && text is not null && !isCut && header.Type == "----" && mean == "com.apple.iTunes" && name is not null && StatedLevelText.IsReplayGainKey(name))
         {
             if (!state.IsMovieIgnored)
             {

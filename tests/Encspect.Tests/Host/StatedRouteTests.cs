@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -80,6 +81,48 @@ public class StatedRouteTests
         Assert.Equal(1, Assert.Single(report.Findings, f => f.Code == "vorbis-comment.replaygain-invalid").Count);
     }
 
+    // A file-level value stands in every stream's list; its path is searched for once and shared, so the work stays linear in the tracks.
+    [Fact]
+    public void AFileLevelValueIsResolvedOnceForAllStreams()
+    {
+        string file = Path.Combine(Fixtures.FixtureDirectory, "matroska", "tags-stated-gain.mka");
+
+        Report report = Analyzer.CreateDefault().Analyze("tags-stated-gain.mka", new MemoryStream(File.ReadAllBytes(file)));
+
+        IReadOnlyList<int>[] paths = [.. report.Streams.Select(s => s.StatedLevels.First(l => l.IsFileLevel).Path!)];
+        Assert.Equal(2, paths.Length);
+        Assert.Same(paths[0], paths[1]);
+    }
+
+    // The first freeform item of the file ends three bytes before its data atom does, which leaves "+1.25" of "+1.25 dB".
+    [Fact]
+    public void AnMp4ValueItsItemCutsShortStatesNoGain()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "two-tracks-replaygain.m4a"));
+        int type = file.AsSpan().IndexOf("----"u8);
+        BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(type - 4), BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(type - 4)) - 3);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.m4a", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "mp4.box-overruns-parent");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Lowest == 125);
+    }
+
+    // The R128 comment states more bytes than the comment header has left, so what follows it would be read as part of the value or the value cut.
+    [Fact]
+    public void AnOpusGainCommentTheDataCutsShortStatesNoGain()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "external-opusenc-replaygain.opus"));
+        int text = file.AsSpan().IndexOf("R128_TRACK_GAIN"u8);
+        BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(text - 4), BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(text - 4)) + 100_000);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.opus", new MemoryStream(file));
+
+        Assert.Contains(report.Findings, f => f.Code == "vorbis-comment.length-overrun");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "opus.r128-gain-invalid");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Field == "R128_TRACK_GAIN");
+    }
+
     // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
     private static readonly string[] Listed =
     [
@@ -102,12 +145,14 @@ public class StatedRouteTests
         "ac3/emdf-loudness-version-extended.expected.json",
         "ac3/emdf-loudness-version.expected.json",
         "ac3/emdf-payloads.expected.json",
+        "asf/stated-gain-cut.expected.json",
         "asf/stated-gain-invalid.expected.json",
         "asf/stated-gain.expected.json",
         "flac/built-comment-replaygain-invalid.expected.json",
         "flac/built-comment-replaygain.expected.json",
         "flac/external-metaflac-replaygain.expected.json",
         "matroska/tags-stated-gain-invalid.expected.json",
+        "matroska/tags-stated-gain-targets.expected.json",
         "matroska/tags-stated-gain.expected.json",
         "mp4/loudness-box-faults.expected.json",
         "mp4/loudness-boxes.expected.json",

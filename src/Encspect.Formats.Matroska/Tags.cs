@@ -31,6 +31,13 @@ internal sealed partial class FileReader
         ["EBU_R128_MAX_SHORT_LOUDNESS"] = (StatedQuantity.MaximumShortTermLoudness, "LUFS", "The EBU R 128 maximum short-term loudness, a floating-point number in LUFS over a sliding window of 3 s (EBU Tech 3341)." + Claimed),
     };
 
+    // Opus's gain comments, which ffmpeg copies into SimpleTags when it remuxes Ogg Opus: defined for Opus only (RFC 7845), so listed for Opus tracks only.
+    private static readonly Dictionary<string, (StatedScope Scope, string Description)> R128GainKeys = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["R128_TRACK_GAIN"] = (StatedScope.Track, "Opus's R128 track gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + Claimed),
+        ["R128_ALBUM_GAIN"] = (StatedScope.Album, "Opus's R128 album gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + Claimed),
+    };
+
     private StatedTag? _statedTag;
     private SimpleTagValues? _simpleTag;
     private int _simpleDepth;
@@ -64,7 +71,7 @@ internal sealed partial class FileReader
         else if (_simpleDepth-- == 1 && _simpleTag is { Name: { } name } simple)
         {
             // Only names that can give an entry are held, so a Tag of any size holds no others.
-            if (R128Names.ContainsKey(name) || name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase))
+            if (R128Names.ContainsKey(name) || R128GainKeys.ContainsKey(name) || name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase))
             {
                 tag.Simple.Add(simple);
             }
@@ -80,17 +87,27 @@ internal sealed partial class FileReader
             return;
         }
 
-        // A value that the end of the file cuts short is not read.
-        bool isWhole = header.End is { } end && end <= _reader.End;
+        // A value that the end of the file or of the parent cuts short is not read, and a target cut short names nothing.
+        bool isWhole = header.Size == (ulong)leaf.Length;
+        if (!isWhole && IsTarget(definition.Id))
+        {
+            tag.IsAboutPart = true;
+            return;
+        }
+
         switch (definition.Id)
         {
             case 0x68CA:
                 tag.TargetType = leaf.U;
                 break;
-            case 0x63C5 when leaf.U != 0 && tag.Tracks.Count < StatedLevel.MaxPerStream:
+            case 0x63C5 when leaf.U == 0:
+                // "If the value is set to 0 at this level, the Tags apply to all tracks" (RFC 9559, section 5.1.8.1.1.3), whatever else the Tag names.
+                tag.IsForAllTracks = true;
+                break;
+            case 0x63C5 when tag.Tracks.Count < StatedLevel.MaxPerStream:
                 tag.Tracks.Add(leaf.U);
                 break;
-            case 0x63C4 or 0x63C6 or 0x63C9 when leaf.U != 0:
+            case 0x63C4 or 0x63C6 or 0x63C7 or 0x63C9 when leaf.U != 0:
                 tag.IsAboutPart = true;
                 break;
             case 0x45A3 when _simpleDepth == 1 && _simpleTag is { } simple:
@@ -102,6 +119,7 @@ internal sealed partial class FileReader
                 break;
             case 0x4485 when _simpleDepth == 1 && _simpleTag is { } simple && isWhole:
                 simple.BinaryNode = node;
+                simple.BinaryLength = leaf.Length;
                 simple.Number = leaf.Length switch
                 {
                     4 => BinaryPrimitives.ReadSingleBigEndian(ReadAt(header.DataOffset, 4)),
@@ -112,7 +130,18 @@ internal sealed partial class FileReader
         }
     }
 
-    // A Tag about chapters, editions or attachments states nothing about a track as a whole.
+    // TargetTypeValue, TagTrackUID and the UIDs that make a Tag about a part: one that cannot be read leaves what the Tag is about unknown.
+    private static bool IsTarget(ulong id) => id is 0x68CA or 0x63C5 or 0x63C4 or 0x63C6 or 0x63C7 or 0x63C9;
+
+    private void UnreadableTarget(ElementDefinition definition)
+    {
+        if (_statedTag is { } tag && IsTarget(definition.Id))
+        {
+            tag.IsAboutPart = true;
+        }
+    }
+
+    // A Tag about chapters, editions, attachments or block additions states nothing about a track as a whole.
     private void FinishStatedTag(SegmentState segment, StatedTag tag)
     {
         if (tag.IsAboutPart)
@@ -133,7 +162,9 @@ internal sealed partial class FileReader
             string name = simple.Name!;
             if (R128Names.TryGetValue(name, out (StatedQuantity Quantity, string Unit, string Description) r128))
             {
-                if (scope is null || (simple.BinaryNode ?? simple.TextNode) is not { } node)
+                // An empty TagString or TagBinary says that a higher level's value does not apply and the real one is not known (RFC 9559, section 24.2).
+                bool isEmpty = simple.BinaryNode is not null ? simple.BinaryLength == 0 : string.IsNullOrEmpty(simple.Text);
+                if (scope is null || isEmpty || (simple.BinaryNode ?? simple.TextNode) is not { } node)
                 {
                     continue;
                 }
@@ -141,11 +172,21 @@ internal sealed partial class FileReader
                 if (simple.BinaryNode is null || !(Math.Abs(simple.Number) < MaxLoudness))
                 {
                     _findings.Add(Severity.Info, "matroska.loudness-invalid", node, count =>
-                        $"{(count == 1 ? $"{name} holds no" : $"{count} EBU_R128 tags hold no")} finite number of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
+                        $"{(count == 1 ? $"{name} holds no" : $"{count} EBU_R128 tags hold no")} finite number below 1,000,000 in magnitude of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
                     continue;
                 }
 
                 list.Add(StatedLevel.Single(r128.Quantity, StatedLevel.Hundredths(simple.Number), r128.Unit, null, scope, name, Carrier, simple.BinaryNode, r128.Description));
+                continue;
+            }
+
+            if (R128GainKeys.TryGetValue(name, out (StatedScope Scope, string Description) gain))
+            {
+                if (simple.TextNode is { } gainNode && !string.IsNullOrEmpty(simple.Text))
+                {
+                    R128Gain(list, name, simple.Text, gain.Scope, gain.Description, gainNode);
+                }
+
                 continue;
             }
 
@@ -175,8 +216,22 @@ internal sealed partial class FileReader
 
         if (list.Items.Count > 0 || list.Omitted > 0)
         {
-            segment.TagLevels.Add(new TagLevels([.. tag.Tracks.Distinct()], list.Items, list.Omitted));
+            segment.TagLevels.Add(new TagLevels(tag.IsForAllTracks ? [] : [.. tag.Tracks.Distinct()], list.Items, list.Omitted));
         }
+    }
+
+    // RFC 7845 section 5.2.1's Q7.8 integer and its reference; the scope is the key's, as it is in an Ogg stream's comments.
+    private void R128Gain(StatedLevelList list, string name, string text, StatedScope scope, string description, Node node)
+    {
+        if (!StatedLevelText.TryR128(text.TrimEnd('\0'), out int q78))
+        {
+            string shown = StatedLevelText.Quoted(text, 20);
+            _findings.Add(Severity.Info, "matroska.r128-gain-invalid", node, count =>
+                $"{(count == 1 ? $"{name} holds" : $"{count} R128 gain tags hold")} no integer from -32768 to 32767 in at most 6 characters (RFC 7845, section 5.2.1){(count == 1 ? ": " : $"; the first is {name}: ")}\"{shown}\".");
+            return;
+        }
+
+        list.Add(StatedLevel.Single(StatedQuantity.Gain, StatedLevel.Hundredths(q78 / 256.0), "dB", StatedLevelText.R128Reference, scope, name.ToUpperInvariant(), Carrier, node, description));
     }
 
     // The stream with the entries of the Tags that name its track, then those for every track of the Segment.
@@ -200,17 +255,26 @@ internal sealed partial class FileReader
             omitted += own.Omitted;
             foreach (StatedLevel level in own.Items)
             {
-                list.Add(level);
+                if (AppliesTo(level, track))
+                {
+                    list.Add(level);
+                }
             }
         }
 
         foreach (StatedLevel level in index.File.Items)
         {
-            list.Add(level);
+            if (AppliesTo(level, track))
+            {
+                list.Add(level);
+            }
         }
 
         return stream with { StatedLevels = [.. list.Items], StatedLevelsOmitted = omitted + list.Omitted };
     }
+
+    // The R128 gains are relative to Opus's output (RFC 7845), so they are listed for Opus tracks only.
+    private static bool AppliesTo(StatedLevel level, TrackInfo track) => track.CodecId == "A_OPUS" || !level.Field.StartsWith("R128_", StringComparison.Ordinal);
 
     private static StatedIndex IndexStated(List<TagLevels> tags)
     {
@@ -254,6 +318,8 @@ internal sealed partial class FileReader
 
         public bool IsAboutPart { get; set; }
 
+        public bool IsForAllTracks { get; set; }
+
         public List<SimpleTagValues> Simple { get; } = [];
     }
 
@@ -268,5 +334,7 @@ internal sealed partial class FileReader
         public Node? BinaryNode { get; set; }
 
         public double Number { get; set; }
+
+        public long BinaryLength { get; set; }
     }
 }

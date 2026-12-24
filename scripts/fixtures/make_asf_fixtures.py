@@ -488,6 +488,7 @@ STATED_OF_FILE = [stated_gain("track", "-6.50", "REPLAYGAIN_TRACK_GAIN"), "track
 STATED = {
     "stated-gain": [*STATED_OF_FILE, stated_gain("track", "1.25", "REPLAYGAIN_TRACK_GAIN"), "track peak -6.02 dBFS; ASF REPLAYGAIN_TRACK_PEAK", *STATED_OF_FILE],
     "stated-gain-invalid": [],
+    "stated-gain-cut": [],
 }
 
 
@@ -507,12 +508,24 @@ fixture("stated-gain", "Two PCM streams and replaygain_* attributes: those of th
 
 def stated_gain_invalid_file():
     return m.asf_file(
-        [pcm(1), m.extended_content_description([("replaygain_track_gain", 0, "loud"), ("replaygain_track_peak", 0, "-1"), ("replaygain_album_gain", 3, 5)])],
+        [pcm(1), m.extended_content_description([("replaygain_track_gain", 0, "loud"), ("replaygain_track_peak", 0, "-1"), ("replaygain_album_gain", 3, 5)]),
+         m.metadata([(1, "replaygain_track_gain", 0, "louder")])],
         objects_in([1], 3, 60, 256), 256, file_id=FILE_ID, play=500_000)
 
 
 fixture("stated-gain-invalid", "A PCM stream and replaygain_* attributes that hold no readable value: a track gain that is no number and a negative peak; an album gain stored as a number "
         "is not read.", stated_gain_invalid_file, [finding("asf.replaygain-invalid", "2 ReplayGain fields")])
+
+
+def stated_gain_cut_file():
+    name, value = m.utf16("replaygain_track_gain"), m.utf16("-6.52 dB")
+    # The descriptor states the whole value's length, but the object ends after "-6" of it.
+    body = struct.pack("<HH", 1, len(name)) + name + struct.pack("<HH", 0, len(value)) + value[:4]
+    return m.asf_file([pcm(1), m.obj(m.EXTENDED_CONTENT_DESCRIPTION, body)], objects_in([1], 3, 60, 256), 256, file_id=FILE_ID, play=500_000)
+
+
+fixture("stated-gain-cut", "A PCM stream and a replaygain_track_gain attribute whose value the object cuts short, which states no gain.", stated_gain_cut_file,
+        [finding("asf.object-truncated", "replaygain_track_gain")])
 
 
 def fragments_in_two_streams_file():

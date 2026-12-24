@@ -1,6 +1,6 @@
 {
- "description": "Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, with a TagBinary of 3 bytes and with a value that is no number.",
- "length": 510,
+ "description": "Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, with a TagBinary of 3 bytes and with a value that is no number, and an R128 gain that is no integer.",
+ "length": 537,
  "format": "Matroska",
  "ebml": {
   "version": 1,
@@ -16,7 +16,7 @@
    "offset": 40,
    "clusters": [
     {
-     "offset": 360,
+     "offset": 387,
      "length": 150,
      "timestamp": 0,
      "size_unknown": false,
@@ -31,8 +31,8 @@
     "muxing_app": "encspect fixtures",
     "writing_app": "encspect fixtures"
    },
-   "length": 470,
-   "declared_end": 510
+   "length": 497,
+   "declared_end": 537
   }
  ],
  "tree": [
@@ -81,7 +81,7 @@
   [
    "Segment",
    40,
-   470,
+   497,
    [
     [
      "Info",
@@ -179,12 +179,12 @@
     [
      "Tags",
      185,
-     175,
+     202,
      [
       [
        "Tag",
        191,
-       169,
+       196,
        [
         [
          "Targets",
@@ -287,6 +287,23 @@
            7
           ]
          ]
+        ],
+        [
+         "SimpleTag",
+         360,
+         27,
+         [
+          [
+           "TagName",
+           363,
+           18
+          ],
+          [
+           "TagString",
+           381,
+           6
+          ]
+         ]
         ]
        ]
       ]
@@ -294,27 +311,27 @@
     ],
     [
      "Cluster",
-     360,
+     387,
      150,
      [
       [
        "Timestamp",
-       366,
+       393,
        3
       ],
       [
        "SimpleBlock",
-       369,
+       396,
        46
       ],
       [
        "SimpleBlock",
-       415,
+       442,
        47
       ],
       [
        "SimpleBlock",
-       462,
+       489,
        48
       ]
      ]
@@ -325,7 +342,7 @@
  "blocks": [
   {
    "name": "SimpleBlock",
-   "offset": 369,
+   "offset": 396,
    "length": 46,
    "track": 1,
    "timestamp": 0,
@@ -334,14 +351,14 @@
    "lacing": "none",
    "frames": [
     [
-     375,
+     402,
      40
     ]
    ]
   },
   {
    "name": "SimpleBlock",
-   "offset": 415,
+   "offset": 442,
    "length": 47,
    "track": 1,
    "timestamp": 20,
@@ -350,14 +367,14 @@
    "lacing": "none",
    "frames": [
     [
-     421,
+     448,
      41
     ]
    ]
   },
   {
    "name": "SimpleBlock",
-   "offset": 462,
+   "offset": 489,
    "length": 48,
    "track": 1,
    "timestamp": 40,
@@ -366,7 +383,7 @@
    "lacing": "none",
    "frames": [
     [
-     468,
+     495,
      42
     ]
    ]
@@ -411,6 +428,10 @@
   {
    "code": "matroska.loudness-invalid",
    "contains": "3 EBU_R128 tags"
+  },
+  {
+   "code": "matroska.r128-gain-invalid",
+   "contains": "\"1.5\""
   }
  ],
  "crosscheck": {

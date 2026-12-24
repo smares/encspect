@@ -149,7 +149,9 @@ public sealed partial class AsfParser
             }
         }
 
-        if (valueLength > d.Remaining)
+        // A value the object cuts short is shown as far as it goes, but states no gain or peak.
+        bool isCut = valueLength > d.Remaining;
+        if (isCut)
         {
             problems.Add((Severity.Warning, "asf.object-truncated", $"The value of \"{name}\" in the {tag.Name} states {Counts.Of(valueLength, "byte", "bytes")}, but {d.Remaining} remain.", null));
             valueLength = (uint)d.Remaining;
@@ -180,7 +182,7 @@ public sealed partial class AsfParser
         }
 
         // The ReplayGain fields, which players and taggers write as attributes of these names (docs/design/stated-gain.md): no ASF document names them.
-        if (type == 0 && StatedLevelText.IsReplayGainKey(name) && value.AsText() is { } gain)
+        if (type == 0 && !isCut && StatedLevelText.IsReplayGainKey(name) && value.AsText() is { } gain)
         {
             if (!state.ReplayGain.TryGetValue(stream, out StatedLevelText.ReplayGain? replayGain))
             {

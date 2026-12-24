@@ -273,7 +273,8 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
 | `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `matroska.replaygain-invalid`, `asf.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
-| `matroska.loudness-invalid` | Info | an `EBU_R128_*` SimpleTag without a TagBinary of 4 or 8 bytes holding a number | draft-ietf-cellar-tags-25, section 4.10 |
+| `matroska.loudness-invalid` | Info | an `EBU_R128_*` SimpleTag without a TagBinary of 4 or 8 bytes holding a finite number below 1,000,000 in magnitude; an empty TagString or TagBinary states that no value applies and is no finding | draft-ietf-cellar-tags-25, section 4.10; RFC 9559 section 24.2 |
+| `matroska.r128-gain-invalid` | Info | an `R128_*` SimpleTag that is no integer as `opus.r128-gain-invalid` has it | RFC 7845 5.2.1 |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
 | `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, limited to dialnorm's -31 to -1 dB, differs from it by more than half a dB | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10, H.3.1.3.35 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
@@ -339,7 +340,9 @@ As built for pull request 5:
 As built for pull request 6:
 
 - **Matroska, two key forms:** draft-ietf-cellar-tags-25 names `REPLAYGAIN_GAIN` and `REPLAYGAIN_PEAK` and gives the scope by TargetTypeValue (30 Track, 50 Album; other levels give no entry). FFmpeg writes the ReplayGain keys instead (`REPLAYGAIN_TRACK_GAIN` and the like, seen with `ffmpeg -metadata`), so those are read too, with the scope of the key.
-- **Which Tags count:** TargetTypeValue is 50 where absent; a Tag that targets an edition, chapter or attachment gives no entry; only the Tag's direct SimpleTags are read. A Tag with TagTrackUIDs belongs to those tracks, one without (or with 0) to every audio stream of the Segment, as file-level values.
+- **R128 gains:** `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` SimpleTags, as FFmpeg writes them when it remuxes Ogg Opus, are listed for Opus tracks, with RFC 7845's Q7.8 form and reference.
+- **Cut values:** a value that its element, object, frame, atom or comment cuts short is shown in the tree as far as it goes and gives no entry, in every carrier that shows such a value.
+- **Which Tags count:** TargetTypeValue is 50 where absent; a Tag that targets an edition, chapter, attachment or block addition, or whose targets cannot be read, gives no entry; only the Tag's direct SimpleTags are read. A Tag with TagTrackUIDs belongs to those tracks, one without (or with 0) to every audio stream of the Segment, as file-level values.
 - **`EBU_R128_LOUDNESS`:** the draft's text ("in LUFS normalized to a Target Level of -23.0 LUFS") can be read as the loudness or as a gain; it is read as the loudness in LUFS, which its name and its four neighbors support.
 - **ASF:** the Extended Content Description's attributes are the file's; those of the Metadata and Metadata Library Objects that name a stream number belong to that stream. Only Unicode string values are read.
 - **Not entries:** WMA's `PeakValue` and `AverageLevel`, which Microsoft Learn documents as "16-bit amplitude value" without a scale or reference level, and the `WM/WMADRC*` attributes, for which it states no unit.
