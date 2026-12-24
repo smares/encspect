@@ -1,0 +1,67 @@
+{
+ "description": "Protected frames, the third with a CRC that does not match.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 64,
+  "protected": true
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   208
+  ],
+  [
+   832,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.crc-mismatch",
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "5 frames (100.0%)",
+  "Statistics/Stereo Coding": "5 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "5 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "5 frames of 208 bytes",
+  "Statistics/Block Usage": "10 granules",
+  "Statistics/Block Usage/Long": "10 granules (100.0%)",
+  "Statistics/Block Sizes": "10 granules",
+  "Statistics/Block Sizes/Long, start and stop": "10 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "925 bytes",
+  "Statistics/Ancillary Data/Share": "88.9 %",
+  "Statistics/Ancillary Data/Data Rate": "56.7 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "185 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "185 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}

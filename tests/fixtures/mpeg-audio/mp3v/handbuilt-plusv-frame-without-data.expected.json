@@ -1,0 +1,78 @@
+{
+ "description": "One frame without PlusV data between frames with it: the lean frames after it wait for the next fat block.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   208
+  ],
+  [
+   832,
+   208
+  ],
+  [
+   1040,
+   208
+  ],
+  [
+   1248,
+   208
+  ],
+  [
+   1456,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v",
+  "mpeg-audio.mp3v-data-missing"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "8 frames (100.0%)",
+  "Statistics/Stereo Coding": "8 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "8 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "8 frames of 208 bytes",
+  "Statistics/Block Usage": "16 granules",
+  "Statistics/Block Usage/Long": "16 granules (100.0%)",
+  "Statistics/Block Sizes": "16 granules",
+  "Statistics/Block Sizes/Long, start and stop": "16 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "1496 bytes",
+  "Statistics/Ancillary Data/Share": "89.9 %",
+  "Statistics/Ancillary Data/Data Rate": "57.3 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "187 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}
