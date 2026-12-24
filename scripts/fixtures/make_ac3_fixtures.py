@@ -919,6 +919,11 @@ def build_loudness():
         [frame((emdf.LOUDNESS, good)), frame((emdf.LOUDNESS, emdf.loudness_payload(version=2, relative=1)), (emdf.PORTABLE_DRC, emdf.portable_drc_payload(version=1))),
          frame((emdf.LOUDNESS, good))],
         [("ac-3.emdf-loudness-version", "has version 2")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    # A version of 3 or more ends in extended_version, whose node the finding points to; each payload stands at another bit alignment.
+    one("emdf-loudness-version-extended", "Three 2/0 frames whose second holds a loudness payload of version 5 after a portable device DRC payload of version 4.",
+        [frame((emdf.LOUDNESS, good)), frame((emdf.PORTABLE_DRC, emdf.portable_drc_payload(version=4)), (emdf.LOUDNESS, emdf.loudness_payload(version=5, relative=1))),
+         frame((emdf.LOUDNESS, good))],
+        [("ac-3.emdf-loudness-version", "has version 4")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])
     one("emdf-loudness-short", "Three 2/0 frames whose second holds a loudness payload of one byte and a portable device DRC payload of no bytes.",
         [frame((emdf.LOUDNESS, good)), frame((emdf.LOUDNESS, good[:1]), (emdf.PORTABLE_DRC, b"")), frame((emdf.LOUDNESS, good))],
         [("ac-3.emdf-loudness-short", "ends inside its fields")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])

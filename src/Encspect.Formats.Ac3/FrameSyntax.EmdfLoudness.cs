@@ -29,11 +29,18 @@ internal sealed partial class FrameSyntax
     // The extended and maximum fields: (code - 1 024) / 10 (H.3.1.3.32 to H.3.1.3.50).
     private int Extended(string name, string unit, string description) => Level(name, 11, -1024, 1, unit, description);
 
-    // version and, where it is 3, extended_version added to it.
-    private int PayloadVersion(string description)
+    // version and, where it is 3, extended_version added to it. field: the last of the two read, whose node a finding about the version points to.
+    private int PayloadVersion(string description, out string field)
     {
-        int version = LF("Version", 2, description);
-        return version == 3 ? version + LF("Version Extension", 4, description) : version;
+        field = "Version";
+        int version = LF(field, 2, description);
+        if (version != 3)
+        {
+            return version;
+        }
+
+        field = "Version Extension";
+        return version + LF(field, 4, description);
     }
 
     private void SkipToPayloadByte(int start, string description)
@@ -59,10 +66,10 @@ internal sealed partial class FrameSyntax
         _emdfBound = end;
         try
         {
-            int version = PayloadVersion(Explain.LoudnessVersion);
+            int version = PayloadVersion(Explain.LoudnessVersion, out string versionField);
             if (version != 1)
             {
-                Report(Issue.LoudnessVersion, "Version", _lastStart, _lastEnd, $"the loudness payload has version {version}, and H.3.1.3.1 defines 1");
+                Report(Issue.LoudnessVersion, versionField, _lastStart, _lastEnd, $"the loudness payload has version {version}, and H.3.1.3.1 defines 1");
                 UnreadPayloadRest(end, Explain.LoudnessUnread);
                 return;
             }
@@ -245,10 +252,10 @@ internal sealed partial class FrameSyntax
         _emdfBound = end;
         try
         {
-            int version = PayloadVersion(Explain.PortableDrcVersion);
+            int version = PayloadVersion(Explain.PortableDrcVersion, out string versionField);
             if (version != 0)
             {
-                Report(Issue.LoudnessVersion, "Version", _lastStart, _lastEnd, $"the portable device DRC payload has version {version}, and H.3.4.3.1 defines 0");
+                Report(Issue.LoudnessVersion, versionField, _lastStart, _lastEnd, $"the portable device DRC payload has version {version}, and H.3.4.3.1 defines 0");
                 UnreadPayloadRest(end, Explain.LoudnessUnread);
                 return;
             }

@@ -214,6 +214,10 @@ public class ObjectAudioTests
     [InlineData("joc-reserved.eac3", "ac-3.joc-reserved", Severity.Warning)]
     [InlineData("joc-short.eac3", "ac-3.object-payload-short", Severity.Warning)]
     [InlineData("joc-incomplete.eac3", "ac-3.object-audio-incomplete", Severity.Warning)]
+    [InlineData("emdf-loudness-dialnorm.eac3", "ac-3.emdf-loudness-dialnorm-differs", Severity.Warning)]
+    [InlineData("emdf-loudness-version.eac3", "ac-3.emdf-loudness-version", Severity.Info)]
+    [InlineData("emdf-loudness-version-extended.eac3", "ac-3.emdf-loudness-version", Severity.Info)]
+    [InlineData("emdf-loudness-short.eac3", "ac-3.emdf-loudness-short", Severity.Warning)]
     public void EachFindingIsReportedAtANodeOfTheTree(string fixture, string code, Severity severity)
     {
         Report report = Analyze(fixture);

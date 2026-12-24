@@ -89,6 +89,7 @@ public class StatedRouteTests
         "ac3/emdf-loudness-extended.expected.json",
         "ac3/emdf-loudness-short.expected.json",
         "ac3/emdf-loudness-version.expected.json",
+        "ac3/emdf-loudness-version-extended.expected.json",
         "ac3/emdf-payloads.expected.json",
         "flac/built-comment-replaygain.expected.json",
         "flac/built-comment-replaygain-invalid.expected.json",
