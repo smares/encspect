@@ -173,6 +173,11 @@ public class ExtensionBitstreamTests
         Report missing = Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(main), new AnalysisOptions { Companions = CompanionSource.From(_ => null) });
         Report stream = Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(main));
 
+        var closed = new MemoryStream();
+        closed.Dispose();
+        Report unreadable = Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(main), new AnalysisOptions { Companions = CompanionSource.From(_ => closed) });
+
+        Assert.Contains(unreadable.Findings, f => f.Code == "mpeg-audio.extension-unreadable");
         Assert.Equal(ExtensionStatus.Missing, missing.Streams[0].Extension!.Status);
         Assert.Contains(missing.Findings, f => f.Code == "mpeg-audio.extension-missing");
         Assert.Equal(ExtensionStatus.Unchecked, stream.Streams[0].Extension!.Status);
