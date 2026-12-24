@@ -123,7 +123,7 @@ public sealed class WmaProParser : ICodecParser
             feed.Lost(reader.UnfinishedFrames, isUnfinished: true);
         }
 
-        StreamVerification verification = feed.Finish(reader.IsDecoderRule);
+        StreamVerification verification = feed.Finish(reader.IsDecoderRule, configuration.IsAudioMissingAtEnd);
         reader.SetDecodedOutput(feed.OutputPositions(), feed.RecoveredSamples);
 
         var nodes = new ProNodes(reader.Data, p);
