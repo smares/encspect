@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 356.
-- With a manifest: 356, of which without a description: 0.
+- Fixtures: 359.
+- With a manifest: 359, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (322)
+## Origin not recorded (325)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -733,6 +733,12 @@ Back to the [index of the folders](../README.md).
 - [`lc-sbr-absent.m4a`](lc-sbr-absent.m4a): MP4; origin not recorded.
   - AAC LC whose configuration signals SBR absent through the sync extension 0x2B7, as ffmpeg writes it.
   - Alongside: [manifest](lc-sbr-absent.expected.json), [report](lc-sbr-absent.report.json), [decode golden](lc-sbr-absent.decode.json).
+- [`loudness-box-faults.m4a`](loudness-box-faults.m4a): MP4; origin not recorded.
+  - tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.
+  - Alongside: [manifest](loudness-box-faults.expected.json), [report](loudness-box-faults.report.json), [decode golden](loudness-box-faults.decode.json).
+- [`loudness-boxes.m4a`](loudness-boxes.m4a): MP4; origin not recorded.
+  - A track's ludt box with a tlou of two entries (every measurement method, and one of EQ set 5, downmix 2 and DRC set 9 without a true peak) and an alou of any DRC set, and a version 0 tlou in moov/udta, which is the file's.
+  - Alongside: [manifest](loudness-boxes.expected.json), [report](loudness-boxes.report.json), [decode golden](loudness-boxes.decode.json).
 - [`ltp-960.m4a`](ltp-960.m4a): MP4; origin not recorded.
   - AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, more than the 1,920 samples of two frames, so the history behind the decoder's output is 2,048 samples long), around a long start, eight short windows and a long stop.
   - Alongside: [manifest](ltp-960.expected.json), [report](ltp-960.report.json), [decode golden](ltp-960.decode.json).
@@ -958,6 +964,9 @@ Back to the [index of the folders](../README.md).
 - [`two-tracks.m4a`](two-tracks.m4a): MP4; origin not recorded.
   - Two audio tracks, stereo at 44100 Hz and mono at 22050 Hz, with their chunks interleaved in mdat.
   - Alongside: [manifest](two-tracks.expected.json), [report](two-tracks.report.json), [decode golden](two-tracks.decode.json).
+- [`two-tracks-replaygain.m4a`](two-tracks-replaygain.m4a): MP4; origin not recorded.
+  - Two AAC tracks: ReplayGain freeform items of the file (with a reference loudness, an album gain that is no number and one of another mean, which is not read) and of the second track, and iTunNORM in a freeform item and in an ID32 box's comment that do not hold ten hexadecimal words.
+  - Alongside: [manifest](two-tracks-replaygain.expected.json), [report](two-tracks-replaygain.report.json), [decode golden](two-tracks-replaygain.decode.json).
 - [`usac-extension-lengths.m4a`](usac-extension-lengths.m4a): MP4; origin not recorded.
   - xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).
   - Alongside: [manifest](usac-extension-lengths.expected.json), [report](usac-extension-lengths.report.json), [decode golden](usac-extension-lengths.decode.json).

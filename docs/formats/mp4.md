@@ -31,7 +31,7 @@ Box by box:
   - QuickTime's sound sample descriptions of version 1 and 2, with their wave box, are read where the file is QuickTime's (without ftyp, or with the brand `qt  `) or the stsd box is of version 0 (QuickTime File Format, "Sound sample descriptions" for version 1; MediaInfo's File_Mpeg4_Elements.cpp reads version 2).
   - ISO/IEC 14496-12's own version 1 keeps version 0's layout.
 - **Fragments:** mvex, mehd, trex, moof, mfhd, traf, tfhd, tfdt, trun, sidx, mfra, tfra and mfro.
-- **Metadata boxes:** udta with QuickTime's international text atoms, meta (a full box, or QuickTime's plain container), keys, ilst, ID32, Nero's chpl and Nero's tags box.
+- **Metadata boxes:** udta with QuickTime's international text atoms, meta (a full box, or QuickTime's plain container), keys, ilst, ID32, Nero's chpl and Nero's tags box, and the loudness box `ludt` with `tlou` and `alou`.
 
 **Metadata:**
 
@@ -41,6 +41,13 @@ Box by box:
 - **iTunSMPB:** its hexadecimal words are read into the encoder delay, padding and samples, each a node at its characters.
 - **Encoding Params:** read into its pairs of key and value: vers, acbf (Core Audio's bitrate control modes CBR, ABR, constrained VBR and VBR), brat, cdcv.
 - **ID32:** its ID3v2 tag goes to the ID3v2 tag parser through `ParseTag`, so its TSSE frame reaches the codec as a claim.
+
+**Stated gain and loudness** ([stated-gain.md](../design/stated-gain.md)); each value is a claim of the file, listed per stream and not checked:
+
+- **`ludt`** (ISO/IEC 23003-4 Table I.3 names the boxes and refers them to ISO/IEC 14496-12, which was not read): `tlou` for the track and `alou` for the album, version 0 (one entry) or 1, loudness info type 0. Each entry's EQ set, downmix and DRC set, sample and true peak and measurements are nodes, coded as ISO/IEC 23003-4 codes those of MPEG-D's `loudnessInfo()`; the peaks and every measurement but the mixing level, room type and short-term loudness are entries. The syntax is that of mp4ff v0.47.0 (MIT); Apple's file reads with it to its last byte.
+  - In a `trak`'s `udta` the entries are that track's streams'; in `moov/udta` they are the file's.
+- **iTunNORM** (a freeform item, and a `COMM` frame in an `ID32` box): ten hexadecimal words as nodes, with names written out from the ones Apple's `afinfo` prints (left and right being this project's reading), and the higher of the two peak words as a peak. No gain is derived from the words.
+- **ReplayGain** freeform items `replaygain_*` of the mean `com.apple.iTunes`, read as in [APEv2](../tags/ape.md#stated-gain-and-loudness); those of a track are the track's.
 
 **Routes:**
 
@@ -77,6 +84,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
 
 ## Findings
 
+- loudness boxes and items: a `tlou` or `alou` whose entries end after the box (`mp4.loudness-box-truncated`), bytes after the last entry (`mp4.loudness-box-extra-data`), reserved bits, methods, reliabilities or measurement systems above 6, a room type above 2 or a mixing level above 31 (`mp4.loudness-reserved`; a reserved system's value is still listed), a version or loudness info type that is not read (`mp4.loudness-box-unread`), an iTunNORM item that is not ten hexadecimal words (`mp4.itunnorm-invalid`) and a ReplayGain item that is no number (`mp4.replaygain-invalid`);
 - broken box sizes and inconsistent sample tables:
   - a box that declares more bytes than its parent holds is read up to the parent's end with a warning;
   - one whose size is smaller than its header ends the reading of its parent's boxes;
@@ -207,10 +215,10 @@ Apple's AudioToolbox is named from the layout of its files (see [AAC](aac.md)):
 - with an sbtd box (the source bit depth, shown as a box of its own) in the audio sample entry, the encoder is named, "Apple AAC encoder (AudioToolbox)", with medium confidence: the box records the PCM source of an encode;
 - with a free box before mdat that puts the audio data on a 4,096-byte boundary, the writer is named, "Apple AudioToolbox", with low confidence, whether or not there is an sbtd box.
 
-Apple's writer adds the sbtd box to M4A and M4B files, not to MP4 or 3GP files. Sound Check adds a `udta/ludt/tlou` loudness box to the track, shown as an unread box, and a freeform iTunNORM item. A remux by other software drops the signs. The layout is the writer's: afconvert's `-d 0` copies the packets of another file as they are (run 4), and the writer gives every copy the padding, and the stream type byte 0x14 when the source is ADTS (an fdkaac stream copied that way gets the writer Apple at low confidence and no encoder; ffmpeg's and FAAC's keep their version text and are named by it as the encoder, with the writer Apple next to it), but never the sbtd box. An M4A source keeps its own esds, with the stream type byte 0x15, so its copy shows no layout and is not named. afconvert writes an iTunSMPB and no Encoding Params or ©too.
+Apple's writer adds the sbtd box to M4A and M4B files, not to MP4 or 3GP files. Sound Check adds a `udta/ludt/tlou` loudness box to the track, and a freeform iTunNORM item. A remux by other software drops the signs. The layout is the writer's: afconvert's `-d 0` copies the packets of another file as they are (run 4), and the writer gives every copy the padding, and the stream type byte 0x14 when the source is ADTS (an fdkaac stream copied that way gets the writer Apple at low confidence and no encoder; ffmpeg's and FAAC's keep their version text and are named by it as the encoder, with the writer Apple next to it), but never the sbtd box. An M4A source keeps its own esds, with the stream type byte 0x15, so its copy shows no layout and is not named. afconvert writes an iTunSMPB and no Encoding Params or ©too.
 
 ## Articles
 
 - **Articles:** `iso-base-media-format`, `mp4-sample-tables`, `fragmented-mp4`, `edit-lists-and-priming`, `itunes-metadata`, `quicktime-user-data`, `flac-in-mp4`, `truehd-in-mp4`, `pcm-in-mp4`.
-- **Shared with other formats:** `channel-layouts`, `gapless-playback`, `encoder-detection`, `id3v2`.
+- **Shared with other formats:** `channel-layouts`, `gapless-playback`, `encoder-detection`, `id3v2`, `sound-check`.
 - The chan and chnl boxes point to `channel-layouts`, which MPEG audio and AAC share.

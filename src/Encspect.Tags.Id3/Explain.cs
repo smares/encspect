@@ -10,6 +10,7 @@ internal static class Topics
     public const string TextEncodings = "id3v2-text-encodings";
     public const string EncoderDetection = "encoder-detection";
     public const string ReplayGain = "replaygain";
+    public const string SoundCheck = "sound-check";
 }
 
 // What each ID3 node is. Constants only, shared by every node of their kind.

@@ -208,7 +208,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
     // isRule: Microsoft's rule counts the stream's samples (WmaPacketReader.IsDecoderRule). Off the rule the output ends at the end position of a valid last frame; after lost frames it
     // ends after the last of them (each counts a frame length), and so does it after the frames of a cut media object and the unfinished frame, with the tail of the last valid frame's
     // overlap written into the first of them.
-    public StreamVerification Finish(bool isRule)
+    public StreamVerification Finish(bool isRule, bool isAudioMissing)
     {
         long boundary = _tailFrame * _parameters.FrameLength;
         bool isTrailingLost = !isRule && _isLastValid && _validFrames > 0 && _next > _tailFrame;
@@ -220,7 +220,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || (_isCutShort && _parameters.IsLowRate));
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || ((_isCutShort || isAudioMissing) && _parameters.IsLowRate));
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {
