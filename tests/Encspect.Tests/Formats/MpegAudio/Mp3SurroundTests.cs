@@ -45,6 +45,23 @@ public class Mp3SurroundTests
         Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
     }
 
+    [Theory]
+    [MemberData(nameof(Derived))]
+    public void The_report_matches_the_golden_file(string name)
+    {
+        string fixture = $"mpeg-audio/mp3-surround/{name}.mp3";
+        string actual = Fixtures.ToGoldenJson(fixture, Fixtures.AnalyzeMpeg(fixture));
+        string path = Fixtures.MpegCompanion(fixture, ".report.json");
+
+        if (Fixtures.UpdateGolden)
+        {
+            File.WriteAllText(path, actual);
+            return;
+        }
+
+        Assert.Equal(File.ReadAllText(path).ReplaceLineEndings("\n"), actual);
+    }
+
     // Two streams in one region, the first with five failed CRCs: each has its own elements, tally and size series, and the region's statistics count both.
     [Fact]
     public void Two_joined_streams_keep_their_own_figures()

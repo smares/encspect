@@ -58,8 +58,6 @@ def top(granule):
 # The MP3 files left out, each with the reason: a file with no committed report, or with no "Coded Bandwidth" series (no frame of the file is decoded). A listed file that is compared, a name that is
 # no fixture and an unlisted file that is left out fail the run.
 NOT_COMPARED = {
-    **{name: "derived from external-fhg-surround-cbr.mp3, which is compared, by damage to the spatial data or a cut; a decode golden and no committed report" for name in (
-        "element-crc-changed.mp3", "element-cut.mp3", "element-length-past-frame.mp3", "element-sync-changed.mp3")},
     "external-lame-crc-crc-changed.mp3": "a damaged-units fixture (the CRC of one frame changed) with a decode golden and a measure golden, and no committed report",
     **{name: "no chain of frames follows any header, so no frame is decoded and the report has no coded bandwidth (the NO_STREAM list of crosscheck_mpeg_pcm.py)" for name in (
         "free-format-period-4.mp3", "free-format-weak-chain.mp3", "free-format-weak-chain-layer2.mp3", "lone-frame-invalid-side-info.mp3", "no-frames.mp3", "protected-weak-chain.mp3")},
