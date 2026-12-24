@@ -7,7 +7,7 @@ MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description o
 ## Result
 
 - **No public source found states the bit stream.** The papers and patents describe the method (Binaural Cue Coding, BCC) and a research prototype; none gives a field order, a field width or a code table of MP3 Surround.
-- **The frame around the data can be read now.** The fixtures show a sync pattern, a length in bytes and a CRC-12 that holds in all 22 different elements they contain. This was not known before.
+- **The frame around the data can be read now.** The fixtures show a sync pattern, a length in bytes and a CRC-12 that holds in all 22 different elements they contain. No source found describes it.
 - **What the CRC protects cannot be read.** Its fields, codebooks and band edges are unknown, and four fixtures of one steady signal cannot give them.
 - **Decoding is possible only through a black-box study** of Fraunhofer's encoder and decoder. Whether their license allows that is a decision for the lead ([License](#license)).
 - **Recommendation:** read the frame around the data in 0.6, and move decoding after 0.6 behind that decision.
@@ -51,10 +51,10 @@ The texts of US 7,447,317, US 7,394,903, US 7,903,824 and US 7,805,313 were read
 
 ## Patents
 
-Facts only. No source found lists the patents that cover MP3 Surround. These are the ones found whose text describes decoding a multi-channel signal from a stereo downmix with BCC data, or parts of that. This is not a complete search.
+Facts only. No source found lists the patents that cover MP3 Surround. These are the ones found from Agere and Fraunhofer whose subject is decoding several channels from a downmix with BCC data, or a part of that. This is not a complete search.
 
 - **Source of the dates:** Google Patents, which marks its status and expiry fields as an assumption and not a legal conclusion. The EPO's register (HTTP 403) and Canada's database (HTTP 429) refused the requests, so no official register has confirmed a date.
-- **Countries:** besides the US, the page of each family lists filings in, among others, AU, BR, CA, CN, JP, KR, MX, NO and RU; only the US and EP entries were looked up. An EP patent's national parts were not checked.
+- **Countries:** besides the US and EP, the pages of the later families list filings in, among others, AU, BR, CA, CN, JP, KR, MX, NO and RU; only the US and EP entries were looked up. An EP patent's national parts were not checked.
 
 | US patent | Subject | Filed (US) | Expiry shown (US) | EP patent, filed, expiry shown |
 |---|---|---|---|---|
@@ -76,7 +76,7 @@ Facts only. No source found lists the patents that cover MP3 Surround. These are
 
 ## What the files show
 
-From the four fixtures `external-fhg-surround-*` (encoder 1.5, 0.5 s of six steady tones, 44.1 kHz), read with throwaway scripts. **Element** is one frame's MP3 Surround data; it starts at the first byte after the frame's main data, or after the 10 bytes of the Original File Length block in the first frame.
+From the four fixtures `external-fhg-surround-*` (encoder 1.5, 0.5 s of six steady tones, 44.1 kHz), read with throwaway scripts. **Element** is one frame's MP3 Surround data; it starts at the first byte after the frame's main data, or, in the first frame of the files with an Original File Length block, 10 bytes later, behind that block.
 
 ### Certain
 
@@ -92,10 +92,10 @@ These hold for every element of the four files.
 | 20-31 | 12 | a CRC-12 over the bytes from bit 32 to the element's end |
 
 - **The CRC:** generator x^12 + x^11 + x^3 + x^2 + x + 1 (0x80F), initial value 0xFFF, no final inversion, most significant bit first. It holds in 22 of 22 elements. The first four bytes are not covered.
-- **After the element:** the last frame has 384 bytes of ancillary data and an element of 50; the rest is zero. A data rate taken from the ancillary bytes therefore counts padding.
+- **After the element:** in the constant bit rate file the last frame has 384 bytes of ancillary data and an element of 50; the rest is zero. A data rate taken from the ancillary bytes therefore counts padding.
 - **The rate:** 16.2 kbit/s over frames 2 to 20, which agrees with the published 16 kbit/s.
-- **The data after bit 32 have no fixed positions.** One run of 44 bits and one of 40 bits occur in each of frames 3 to 20, at 18 pairs of positions that move by up to 65 and 82 bits, so fields of variable length come before them.
-- **Bits 32 to 43** are 0x603 in every element. **Bits 44 to 55** are two groups of six bits: 000000 000000 in frame 0, 000000 111111 in frame 1, and all ones from frame 2 on.
+- **The data after bit 32 have no fixed positions.** One run of 44 bits and one of 40 bits occur in each of frames 3 to 20, but where they start varies by 68 and 82 bits, so data of variable length come before them.
+- **Bits 32 to 43** are 0x603 in every element. **Bits 44 to 55** are two groups of six bits: 000000 000000 in frame 0, 000000 111111 in frame 1, and all ones from frame 2 on. **Bits 56 to 61** are 100100 in every element.
 
 ### Guesses
 
@@ -123,7 +123,7 @@ Each fits the bytes and none is proven.
 
 ### License
 
-- The programs carry a limited use agreement of Agere Systems and Fraunhofer: personal use for non-commercial evaluation, no transfer or distribution, no further copies.
+- By the project's notes on its text, the programs carry a limited use agreement of Agere Systems and Fraunhofer: personal use for non-commercial evaluation, no transfer or distribution, no further copies.
 - It also excludes reverse engineering, except in the context of Article 69e of the German Copyright Act.
 - **Open for the lead, with legal advice where wanted:** whether encoding and decoding crafted files in order to find the syntax falls under that exclusion. This study takes no position. The committed fixtures were made as ordinary encodes, and reading their bytes needs neither program.
 
@@ -161,11 +161,11 @@ The estimates are rough and are for agents' work. Their basis is mp3PRO decoding
   - The study may stall on codebooks or decorrelators after most of the cost is spent.
   - The only reference is one decoder, and the only test material comes from one encoder.
   - Six US patents are shown as active.
-  - It holds up 0.6 for a format of which few files are known to the project.
+  - It holds up 0.6 for a format of which the committed test material is four encodes of one signal.
 
 ### B. Read the frame around the data in 0.6, without decoding
 
-- **Work:** one small pull request, about half a day with its review:
+- **Work:** one small pull request, well below mp3PRO's parser step (built and merged within two days of the design):
   - nodes for the sync pattern, the length, the CRC and the undecoded data;
   - the CRC checked in every frame, with a finding where it fails and the project's usual checksum tally;
   - the size of the elements as a series, and the data rate from the elements and not from the padding;
