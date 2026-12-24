@@ -56,10 +56,10 @@ public class LdMpsWithheldTests
         return units;
     }
 
-    // 320 slots, counted in slots and not in units: 40 units of 8 slots, 20 of 16.
+    // 384 slots for low delay, counted in slots and not in units: 48 units of 8 slots, 24 of 16.
     [Theory]
-    [InlineData(8, 40)]
-    [InlineData(16, 20)]
+    [InlineData(8, 48)]
+    [InlineData(16, 24)]
     public void TheSpanAfterALossIsCountedInSlots(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true)));
 
@@ -69,7 +69,7 @@ public class LdMpsWithheldTests
     [InlineData(16)]
     public void TheSpanLastsUntilAnIndependentFrame(int slots)
     {
-        Assert.Equal(42, Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
+        Assert.Equal(Math.Max(42, 384 / slots), Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
         Assert.Equal(400, Withheld(slots, _ => Record(slots, false, "01")));
     }
 
@@ -78,10 +78,10 @@ public class LdMpsWithheldTests
     public void WithSubbandTemporalProcessingTheSpanLastsFromTheIndependentFrame() =>
         Assert.Equal(50, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
 
-    // Smoothing keeps a part of the lost matrices: the span lasts until less than a hundredth is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
+    // Smoothing keeps a part of the lost matrices: the span lasts until less than 1/8,192 is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
-    [InlineData(8, 40)]
-    [InlineData(16, 20)]
+    [InlineData(8, 67)]
+    [InlineData(16, 31)]
     public void WithSmoothingTheSpanLastsUntilItsStateIsRebuilt(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true, smoothing: "1000")));
 
@@ -90,7 +90,7 @@ public class LdMpsWithheldTests
     public void SmoothingThatIsKeptFromALostFrameWaitsForAFrameThatStatesItsOwn()
     {
         Assert.Equal(400, Withheld(16, _ => Record(16, true, smoothing: "01")));
-        Assert.Equal(20, Withheld(16, n => Record(16, true, smoothing: n < 20 ? "01" : "00")));
+        Assert.Equal(24, Withheld(16, n => Record(16, true, smoothing: n < 20 ? "01" : "00")));
     }
 
     // ER AAC ELD of one channel at the rate of the index (Table 1.18), with low-delay SBR (dual-rate or downsampled, with the header of eld-sbr-mono-fixfix) or without, and

@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
-// The pseudo-stereo's width after a restart (docs/design/mp3pro.md, "What is withheld"): the frames until it is within 1/1,024 of any width a kept state could have are reported, and left out of the measurements.
+// The pseudo-stereo's width after a restart (docs/design/mp3pro.md, "What is withheld"): the frames until it is within 1/16,384 of any width a kept state could have are reported, and left out of the measurements.
 public class Mp3ProPseudoStereoTests
 {
     [Fact]
@@ -20,19 +20,19 @@ public class Mp3ProPseudoStereoTests
         while (pseudo.Process(input, 3, left, right))
         {
             frames++;
-            Assert.True(frames < 40, "the width does not settle");
+            Assert.True(frames < 60, "the width does not settle");
         }
 
         Assert.InRange(frames, 10, 25);
         Assert.False(pseudo.Process(input, 3, left, right));
     }
 
-    // The narrower targets are reached from the widest width slowly (about 21 seconds for index 1, whose target is 0), and at once from 0: only the two ends agreeing tells.
+    // The narrower targets are reached from the widest width slowly (about 30 seconds for index 1, whose target is 0), and at once from 0: only the two ends agreeing tells.
     [Theory]
     [InlineData(0, 1, 1)]
-    [InlineData(1, 750, 850)]
-    [InlineData(2, 640, 720)]
-    [InlineData(3, 10, 25)]
+    [InlineData(1, 1100, 1180)]
+    [InlineData(2, 980, 1060)]
+    [InlineData(3, 20, 35)]
     public void The_span_after_a_restart_lasts_until_both_ends_agree(int width, int fewest, int most)
     {
         var pseudo = new Mp3ProPseudoStereo(44100, 1152);
@@ -44,7 +44,7 @@ public class Mp3ProPseudoStereoTests
         while (pseudo.Process(input, width, left, right))
         {
             frames++;
-            Assert.True(frames < 1000, "the width does not settle");
+            Assert.True(frames < 3000, "the width does not settle");
         }
 
         Assert.InRange(frames, fewest, most);
@@ -68,6 +68,32 @@ public class Mp3ProPseudoStereoTests
         Assert.True(pseudo.Process(input, 3, left, right));
     }
 
+    // A frame lost to a level out of range, or read from a unit that failed its checksum, may have had another width in an undamaged decode, so the settling starts from it; a frame that is off in the
+    // stream itself starts none.
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void A_damaged_frame_starts_the_settling(bool isStated, bool isDamaged)
+    {
+        var pseudo = new Mp3ProPseudoStereo(44100, 1152);
+        var input = new double[1152];
+        var left = new double[1152];
+        var right = new double[1152];
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.False(pseudo.Process(input, 3, left, right));
+        }
+
+        Assert.False(pseudo.Process(input, 0, left, right, isStated: false));
+        for (int i = 0; i < 40; i++)
+        {
+            pseudo.Process(input, 3, left, right);
+        }
+
+        Assert.True(pseudo.Process(input, isStated ? 3 : 0, left, right, isStated, isDamaged));
+        Assert.True(pseudo.Process(input, 3, left, right));
+    }
+
     [Fact]
     public void The_frames_after_a_gap_in_a_pseudo_stereo_stream_are_written_and_not_measured_until_the_width_settles()
     {
@@ -80,6 +106,6 @@ public class Mp3ProPseudoStereoTests
         Report report = Analyzer.CreateDefault().Analyze("cut.mp3", new MemoryStream(data), options);
 
         StreamMeasurements m = report.Streams.Single().Measurements!;
-        Assert.InRange(sink.Samples - m.Samples, 2304, 25 * 2304);
+        Assert.InRange(sink.Samples - m.Samples, 2304, 30 * 2304);
     }
 }

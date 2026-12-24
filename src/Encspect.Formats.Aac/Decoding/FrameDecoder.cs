@@ -188,8 +188,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // Parametric stereo's decorrelator rings one block longer than the filter banks: up to 56 LSB of 16 bits after a loss (8.6.4.5.2).
     private int LossSettleFrames => SbrSettleFrames + 1 + (_isPs ? 1 : 0);
 
-    // Low delay SBR keeps up to 25 LSB of what a failed block set for two blocks more than after a lost one.
-    private int FailSettleFrames => LossSettleFrames + (_isEld ? 2 : 0);
+    // Low delay SBR keeps up to 25 LSB of what a failed block set for two blocks more than after a lost one, and 5 LSB for 743 samples beyond those (er_eld_sbr_i_1_44 and 48): three blocks, the largest measured
+    // plus a margin, since no bound follows from the filter banks alone.
+    private int FailSettleFrames => LossSettleFrames + (_isEld ? 3 : 0);
     private int _gapSettle;
     private int _failSettle;
 
@@ -369,6 +370,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (follows)
         {
             Reset();
+            _mps?.ResumeAt(frame.FirstSample / Math.Max(1, _mpsBands));
             _gap.Lose(position, true);
             _fail.Clear(position);
             for (int ch = 0; ch < _channels; ch++)
@@ -527,6 +529,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         // A block is wrong where it uses what was lost, and the one after it adds to its second half (DependencyTrust).
         bool isGapWithheld = _gap.IsOverlapUntrusted || gapDepends || gapPending || _gapSettle > 0 || sbrWithheld;
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0 || mpsFailed;
+        if (Environment.GetEnvironmentVariable("DBG") is { } dbg && position / _lines is >= 362 and <= 385) { File.AppendAllText(dbg, $"u {position / _lines} gw {isGapWithheld} gs {_gapSettle} gp {gapPending} env {string.Join(',', _gapEnvelope)} ov {_gap.IsOverlapUntrusted} dep {gapDepends} sbrw {sbrWithheld} elden {_isEld}\n"); }
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
         _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
@@ -738,6 +741,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 _hadSbr[ch + c] |= element.IsActive;
                 if ((_gapEnvelope[ch + c] || _failEnvelope[ch + c] || _preEnvelope[ch + c]) && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, false))
                 {
+                    _gapSettle = _isEld && _gapEnvelope[ch + c] ? Math.Max(_gapSettle, 3) : _gapSettle;
+                    _failSettle = _isEld && _failEnvelope[ch + c] ? Math.Max(_failSettle, 3) : _failSettle;
                     _preEnvelope[ch + c] = false;
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;

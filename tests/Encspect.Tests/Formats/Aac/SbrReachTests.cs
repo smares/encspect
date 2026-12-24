@@ -10,8 +10,6 @@ namespace Encspect.Tests.Formats.Aac;
 // whose SBR runs before the upmix.
 public class SbrReachTests
 {
-    private const double MaximumLsb = 4;
-
     private sealed class Capture : IPcmSink
     {
         public Dictionary<long, float> Samples { get; } = [];
@@ -56,7 +54,7 @@ public class SbrReachTests
 
         // A sample lost this way takes its positions with it, so the positions after it are one unit behind the intact stream's.
         double worst = new long[] { 0, unit }.Min(shift => after.Max(x => intact.Samples.TryGetValue(x.Key + (shift * 2), out float same) ? Math.Abs(x.Value - same) * 32768.0 : double.MaxValue));
-        Assert.True(worst <= MaximumLsb, $"{name}: {worst:F1} LSB after the gap");
+        Assert.True(worst <= DamageRule.MaximumLsb, $"{name}: {worst:F1} LSB after the gap");
     }
 
     // fdk-aac's linear prediction stream: the ACELP gain threshold of the unit after the loss is unknown until an ACELP frame where both ends of it make the same gain, 76 units of TCX later in

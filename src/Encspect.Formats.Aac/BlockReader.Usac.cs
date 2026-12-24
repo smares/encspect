@@ -692,7 +692,7 @@ internal sealed partial class BlockReader
 
         if (_store is not null && ics.Slot >= 0)
         {
-            _store.At(ics.Slot)[BlockRecord.UsacStereo] |= (predictFromSecond ? BlockRecord.UsacFlagPredictionDirection : 0) | (complexCoef ? BlockRecord.UsacFlagComplexCoefficients : 0) | (usePrevious ? BlockRecord.UsacFlagPreviousFrame : 0);
+            _store.At(ics.Slot)[BlockRecord.UsacStereo] |= (predictFromSecond ? BlockRecord.UsacFlagPredictionDirection : 0) | (complexCoef ? BlockRecord.UsacFlagComplexCoefficients : 0) | (usePrevious ? BlockRecord.UsacFlagPreviousFrame : 0) | (deltaTime ? BlockRecord.UsacFlagDeltaTime : 0);
         }
 
         if (c is not null && alphas > 0)
