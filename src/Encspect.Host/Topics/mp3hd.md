@@ -5,7 +5,7 @@ related: id3v2, encoder-detection
 references: Thomson's patent US 8,731,946 (the file format of a codec named hd3, taken to be mp3HD); readme of the mp3HD tools 1.5.0; no public specification
 ---
 
-**The problem.** MP3 discards sound for good. A lossless format keeps everything, but files of it do not play on an MP3 player.
+**The problem.** MP3 discards parts of the sound permanently. A lossless format keeps everything, but files of it do not play on an MP3 player.
 
 **How it works.** mp3HD, released in March 2009 by Thomson and Fraunhofer, is both at once: an ordinary MP3 stream and, beside it, the data that restores the original samples exactly. That data sits in the [ID3v2](id3v2) tag, so an MP3 player skips it and plays the MP3 stream. Thomson's patents describe a decoder that does not use the MP3 decoder's output but works from the MP3 stream's frequency values and adds a coded difference. The encoder's readme limits the input to 16 bits, mono or stereo, at 32, 44.1 or 48 kHz. A tag editor that drops the frame leaves a plain MP3.
 

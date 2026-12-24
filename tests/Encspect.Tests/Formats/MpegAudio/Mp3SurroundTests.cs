@@ -41,7 +41,7 @@ public class Mp3SurroundTests
         Assert.Equal(29, size.Values.Span[0]);
         Assert.Contains(stream.Series, s => s.Name == "Surround Data Size Over Time");
         Node rate = Find(report.Root, "Surround Data Rate").Single();
-        Assert.StartsWith("16", rate.Value!.ToString());
+        Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
     }
 
     [Theory]
