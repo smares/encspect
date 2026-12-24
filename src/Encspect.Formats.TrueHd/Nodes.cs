@@ -263,14 +263,7 @@ internal static class Nodes
     // Section 4.2 of the same description, its tables 13 to 15.
     private static void AddSubstreamInfo(Node node, long offset, in MajorSync s)
     {
-        bool hasSixteen = (s.SubstreamInfo & 0x80) != 0;
-        node.Add(Field("Has16ChannelPresentation", offset, 136, 137, NodeValue.Boolean(hasSixteen), Explain.Has16ChannelPresentation, Topics.Substreams));
-        if (hasSixteen)
-        {
-            string carried = s.ExtendedSubstreamInfo switch { 0 => "substream 3", 1 => "substreams 2 and 3", 2 => "substreams 1, 2 and 3", _ => "substreams 0, 1, 2 and 3" };
-            node.Add(Field("16-Channel Presentation In", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
-        }
-
+        node.Add(Field("Has16ChannelPresentation", offset, 136, 137, NodeValue.Boolean((s.SubstreamInfo & 0x80) != 0), Explain.Has16ChannelPresentation, Topics.Substreams));
         string eight = ((s.SubstreamInfo >> 4) & 7) switch
         {
             1 => "a copy of the 2-channel presentation",
@@ -306,12 +299,19 @@ internal static class Nodes
         node.Add(Field("IsVariableRate", offset, 112, 113, NodeValue.Boolean(s.IsVariableRate), Explain.IsVariableRate, Topics.AccessUnits));
         node.Add(Field("Peak Data Rate", offset, 113, 128, NodeValue.Integer(s.PeakBitsPerSecond, "bits per second"), Explain.PeakDataRate, Topics.AccessUnits));
         node.Add(Field("Substream Count", offset, 128, 132, NodeValue.Integer(s.SubstreamCount, "substreams", "substream"), Explain.SubstreamCount, Topics.Substreams));
-        node.Add(Field("Extended Substream Info", offset, 134, 136, NodeValue.Integer(s.ExtendedSubstreamInfo), s.IsTrueHd ? Explain.ExtendedSubstreamInfo : Explain.MlpExtendedSubstreamInfo, Topics.Substreams));
+        Node extended = node.Add(Field("Extended Substream Info", offset, 134, 136, NodeValue.Integer(s.ExtendedSubstreamInfo), s.IsTrueHd ? Explain.ExtendedSubstreamInfo : Explain.MlpExtendedSubstreamInfo, Topics.Substreams));
         Node substreams = node.Add(new Node("Substream Info", offset + 17, 1, NodeValue.Hex(s.SubstreamInfo, 2)) { Description = s.IsTrueHd ? Explain.SubstreamInfo : Explain.MlpSubstreamInfo, Topic = Topics.Substreams });
         if (s.IsTrueHd)
         {
+            if ((s.SubstreamInfo & 0x80) != 0)
+            {
+                string carried = s.ExtendedSubstreamInfo switch { 0 => "substream 3", 1 => "substreams 2 and 3", 2 => "substreams 1, 2 and 3", _ => "substreams 0, 1, 2 and 3" };
+                extended.Add(Field("16-Channel Presentation In", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
+            }
+
             AddSubstreamInfo(substreams, offset, s);
         }
+
         node.Add(ChannelMeaningNode(offset, s));
         if (s.HasExtension)
         {
