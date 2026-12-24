@@ -14,9 +14,10 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // The units a sample of a channel costs on top of the floor of the budget: CELT's 44 and SILK's 24 are measured (docs/design/decoders.md, "Opus"); SILK's synthesis (the order and the long-term
     // predictor) and its resampler dominate its figure. CELT's units were 22 until the nightly runs of 2026-11-13 and 2026-11-15 read its cases at up to 2.31 times the reference on
-    // macos-15-intel.
+    // macos-15-intel. A SILK-only frame charges 40 (2026-12-24, the same runner); the SILK half of a hybrid frame keeps 24.
     private const int CeltUnits = 44;
     private const int SilkUnits = 24;
+    private const int SilkOnlyUnits = 40;
 
     // The units a multiply and add of the demixing matrix costs (family 3), a coefficient times a sample added to the running sum of an output channel, measured with the matrix-dominated
     // case of DecoderWorkTests (docs/design/decoders.md, "Opus").
@@ -213,7 +214,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                 }
                 else
                 {
-                    _context.AddWork(((long)size * _streamChannels[s] * (mode == 0 ? SilkUnits : mode == 1 ? SilkUnits + CeltUnits : CeltUnits)) + (mode == 0 ? 0 : CeltFrameUnits));
+                    _context.AddWork(((long)size * _streamChannels[s] * (mode == 0 ? SilkOnlyUnits : mode == 1 ? SilkUnits + CeltUnits : CeltUnits)) + (mode == 0 ? 0 : CeltFrameUnits));
                     decoder.DecodeFrame(ref r, pcm, position, mode, bandwidth, size);
                 }
 
