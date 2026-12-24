@@ -173,7 +173,7 @@ def finish(bits, words, crc1, aux=None, tail=None):
 
 def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnorm=27, cmixlev=0, surmixlev=0, dsurmod=0, compr=None, langcod=None,
               audprod=None, timecod1=None, timecod2=None, xbsi1=None, xbsi2=None, addbsi=None, rematstr0=1, chbwcod=0, origbs=1, copyright=0, dynrng=None,
-              ends=None, blksw=None, remat=None, cpl=None):
+              ends=None, blksw=None, remat=None, cpl=None, tail=None):
     b = Bits()
     b.put(SYNC, 16).put(0, 16).put(fscod, 2).put(frmsizecod, 6)
     b.put(bsid, 5).put(bsmod, 3).put(acmod, 3)
@@ -313,7 +313,7 @@ def ac3_frame(acmod=2, lfeon=0, fscod=0, frmsizecod=20, bsid=8, bsmod=0, dialnor
         b.put(0, 1)
         if ends is not None:
             ends.append(b.count)
-    return finish(b, WORDS[fscod][frmsizecod], crc1=True)
+    return finish(b, WORDS[fscod][frmsizecod], crc1=True, tail=tail)
 
 
 def eac3_frame(strmtyp=0, substream=0, acmod=2, lfeon=0, numblkscod=3, fscod=0, fscod2=0, bsid=16, dialnorm=27, chanmap=None, bsmod=None, words=256,

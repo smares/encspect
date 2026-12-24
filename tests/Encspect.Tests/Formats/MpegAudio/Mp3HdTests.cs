@@ -73,14 +73,16 @@ public class Mp3HdTests
     }
 
     [Theory]
-    [InlineData("mpeg-audio/external-fhg-surround-cbr.mp3")]
-    [InlineData("mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3")]
-    public void A_frame_before_another_extension_at_a_fitting_rate_is_the_data_as_before(string name)
+    [InlineData("mpeg-audio/external-fhg-surround-cbr.mp3", "MP3 Surround")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3", "MP3+V (PlusV)")]
+    public void A_frame_before_another_extension_is_a_warning_that_no_encoder_writes_both(string name, string extension)
     {
         Report report = AssertSameAudio(name);
 
-        Assert.Contains("those of the MP3 stream", Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message);
-        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Contains($"and the audio is {extension}; no known encoder writes both", finding.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
     }
 
     // An empty frame, a cut one and one that declares more than the tag holds change nothing about the audio.

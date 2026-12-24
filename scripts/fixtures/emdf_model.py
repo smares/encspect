@@ -140,6 +140,91 @@ def atmos_container():
     return container([(OAMD, oamd_payload(16, size=53, lfe=True)), (JOC, joc_payload(15, dmx=3, clip=(4, 0), size=320))], protection=(2, 1))
 
 
+LOUDNESS = 1
+PORTABLE_DRC = 4
+
+
+def loudness_payload(version=1, dialchan=None, practice=1, corrected=0, correction_type=0, relative=None, speech=None, short=None, true_peak=None, downmix=None,
+                     boundary=None, fine=None, correction_gating=1, extended=None, speech_gating=1, max_short=None, max_true_peak=None, lra=None, momentary=None,
+                     max_momentary=None):
+    """loudness_data() of H.3.1.2, from codes. fine: the high resolution codes by name ("relative", "speech", "short", "true_peak"); extended: the extended
+    codes by the same names, sent for a value that has no base code. boundary: (bits of prgmbndy_bit, end_or_start, sample offset or None). lra: (code, practice).
+    With practice 0 the two correction fields are not sent."""
+    fine = fine or {}
+    extended = extended or {}
+    base = {"relative": relative, "speech": speech, "short": short, "true_peak": true_peak}
+    b = Bits().put(min(version, 3), 2)
+    if version >= 3:
+        b.put(version - 3, 4)
+    b.put(dialchan is not None, 1)
+    if dialchan is not None:
+        b.put(dialchan, 3)
+    b.put(practice, 4)
+    if practice:
+        b.put(corrected, 1).put(correction_type, 1)
+    for name, width in (("relative", 7), ("speech", 7), ("short", 8), ("true_peak", 8)):
+        b.put(base[name] is not None, 1)
+        if base[name] is not None:
+            b.put(base[name], width)
+    b.put(downmix is not None, 1)
+    if downmix is not None:
+        b.put(downmix, 5)
+    b.put(boundary is not None, 1)
+    if boundary is not None:
+        bits, direction, offset = boundary
+        for i in range(bits):
+            b.put(1 if i == bits - 1 else 0, 1)
+        b.put(direction, 1).put(offset is not None, 1)
+        if offset is not None:
+            b.put(offset, 11)
+    b.align()
+    for name in ("relative", "speech", "short", "true_peak"):
+        if base[name] is not None:
+            b.put(name in fine, 1)
+            if name in fine:
+                b.put(fine[name], 3)
+    if practice and corrected:
+        b.put(correction_gating, 3)
+    for name in ("relative", "speech"):
+        if base[name] is None:
+            b.put(name in extended, 1)
+            if name in extended:
+                b.put(extended[name], 11)
+    if speech is not None or "speech" in extended:
+        b.put(speech_gating, 3)
+    for name in ("short", "true_peak"):
+        if base[name] is None:
+            b.put(name in extended, 1)
+            if name in extended:
+                b.put(extended[name], 11)
+    for value in (max_short, max_true_peak):
+        b.put(value is not None, 1)
+        if value is not None:
+            b.put(value, 11)
+    b.put(lra is not None, 1)
+    if lra is not None:
+        b.put(lra[0], 10).put(lra[1], 3)
+    for value in (momentary, max_momentary):
+        b.put(value is not None, 1)
+        if value is not None:
+            b.put(value, 11)
+    return b.align().bytes()
+
+
+def portable_drc_payload(version=0, gain=None, profile=None):
+    """portable_device_drc() of H.3.4.2."""
+    b = Bits().put(min(version, 3), 2)
+    if version >= 3:
+        b.put(version - 3, 4)
+    b.put(gain is not None, 1)
+    if gain is not None:
+        b.put(gain, 8)
+    b.put(profile is not None, 1)
+    if profile is not None:
+        b.put(profile, 3)
+    return b.align().bytes()
+
+
 def addbsi(complexity, flag=1):
     """The two bytes of additional bit stream information of TS 103 420 8.3.1: seven reserved bits,
     flag_ec3_extension_type_a, complexity_index_type_a."""

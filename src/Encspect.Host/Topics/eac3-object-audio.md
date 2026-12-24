@@ -1,7 +1,7 @@
 ---
 id: eac3-object-audio
 title: Object audio in E-AC-3
-related: eac3-substreams, channel-layouts, ac3-frames-and-bsi
+related: eac3-substreams, channel-layouts, ac3-frames-and-bsi, eac3-loudness-metadata
 references: ETSI TS 103 420 V1.2.1 5, 6, 8, C.3; ETSI TS 102 366 V1.4.1 H.2, F.6
 ---
 
