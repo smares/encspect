@@ -16,4 +16,5 @@ internal static class Topics
     public const string Crc = "crc";
     public const string Verification = "verification";
     public const string ChannelLayouts = "channel-layouts";
+    public const string DialogueNormalization = "dialogue-normalization";
 }

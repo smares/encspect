@@ -6,13 +6,13 @@ Dolby TrueHD and MLP.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
 
-- Fixtures: 72.
-- With a manifest: 72, of which without a description: 39.
+- Fixtures: 74.
+- With a manifest: 74, of which without a description: 39.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (33)
+## Hand-built (35)
 
 - [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
   - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.
@@ -32,6 +32,9 @@ Back to the [index of the folders](../README.md).
 - [`built-data-skipped.thd`](built-data-skipped.thd): Dolby TrueHD; hand-built.
   - 37 bytes of junk lie between units 20 and 21: the stream is found again at the next major sync, in unit 32.
   - Alongside: [manifest](built-data-skipped.expected.json), [report](built-data-skipped.report.json), [decode golden](built-data-skipped.decode.json).
+- [`built-dialogue-normalization.thd`](built-dialogue-normalization.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges. The flags say the 8-channel assignment is read with side and height channels, and it names a top side pair.
+  - Alongside: [manifest](built-dialogue-normalization.expected.json), [report](built-dialogue-normalization.report.json), [decode golden](built-dialogue-normalization.decode.json).
 - [`built-directory-end-past-unit.thd`](built-directory-end-past-unit.thd): Dolby TrueHD; hand-built.
   - The directory of unit 40 puts the end of its substream 100 words past the unit: the unit cannot be read and the next seven wait for the next major sync.
   - Alongside: [manifest](built-directory-end-past-unit.expected.json), [report](built-directory-end-past-unit.report.json), [decode golden](built-directory-end-past-unit.decode.json).
@@ -74,6 +77,9 @@ Back to the [index of the folders](../README.md).
 - [`built-signature-unexpected.thd`](built-signature-unexpected.thd): Dolby TrueHD; hand-built.
   - The signature field of the first major sync is 0xB753, with the CRC recomputed.
   - Alongside: [manifest](built-signature-unexpected.expected.json), [report](built-signature-unexpected.report.json), [decode golden](built-signature-unexpected.decode.json).
+- [`built-sixteen-channel-meaning.thd`](built-sixteen-channel-meaning.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream whose major syncs set bit 7 of the substream info and carry an extension of one word with a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL for a 16-channel presentation. It has two substreams, so it is not taken as Dolby Atmos.
+  - Alongside: [manifest](built-sixteen-channel-meaning.expected.json), [report](built-sixteen-channel-meaning.report.json), [decode golden](built-sixteen-channel-meaning.decode.json).
 - [`built-splice-channel-count.thd`](built-splice-channel-count.thd): Dolby TrueHD; hand-built.
   - A 5.1 stream of two substreams, then a 4.0 stream of two substreams at the same rate, then the 5.1 stream again, each a run of 33 units cut before its end of stream marker. The decoder was opened for six channels, so it cannot decode the 4.0 stretch and starts again at the next 5.1 major sync; no lossless check is compared across the splices, and none may fail.
   - Alongside: [manifest](built-splice-channel-count.expected.json), [report](built-splice-channel-count.report.json), [decode golden](built-splice-channel-count.decode.json).
