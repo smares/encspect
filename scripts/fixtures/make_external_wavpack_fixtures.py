@@ -129,7 +129,7 @@ FIXTURES = {
 # Fixtures wvgain -a tags: their album holds a second file, a loud signal of the FLAC generator, which is not kept.
 REPLAYGAIN = {"wvgain-replaygain"}
 # What the analyzer lists, from the items wvgain wrote (wvtag -l): gains as written, peaks in dB relative to full scale.
-STATED = {"external-wvgain-replaygain": ["track gain -3.37 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN", "track peak -8.54 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK", "album gain -11.68 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN", "album peak 0.00 dBFS; APEv2 REPLAYGAIN_ALBUM_PEAK"]}
+STATED = {"wvgain-replaygain": ["track gain -3.37 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN", "track peak -8.54 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK", "album gain -11.68 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN", "album peak 0.00 dBFS; APEv2 REPLAYGAIN_ALBUM_PEAK"]}
 
 
 # name: (input, files); the encoder is ffmpeg with its defaults, which stamps the "encoder" item.
@@ -323,6 +323,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     count = 0
     everything = {**{n: (s, a, f, False) for n, (s, a, f) in FIXTURES.items()}, **{n: (s, [], f, True) for n, (s, f) in FFMPEG_FIXTURES.items()}}
+    unused = sorted(set(STATED) - set(everything))
+    if unused:
+        raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     with tempfile.TemporaryDirectory() as work:
         for name, (spec, arguments, files, is_ffmpeg) in everything.items():
             produced = {"wv": OUT / f"external-{name}.wv", "wvc": OUT / f"external-{name}-wvc.wvc"}

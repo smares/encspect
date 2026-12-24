@@ -520,6 +520,9 @@ def main():
     # libvorbis fixtures are written with their serials, so rerunning them leaves the files as committed).
     prefix = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
     names = [name for name in FIXTURES if name.startswith(prefix)]
+    unused = sorted(set(STATED) - set(FIXTURES))
+    if unused:
+        raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     if not only_manifests:
         needed = {"libopus": ("cc", "cmake"), "oggenc": ("oggenc",), "opusenc": ("opusenc",), "ffmpeg": ("ffmpeg",), "aotuv": ("oggenc", "autoreconf"), "wine": ("wine",),
                   "xiph": ("oggenc", "autoreconf", "gcc", "git")}

@@ -80,19 +80,36 @@ public class StatedRouteTests
         Assert.Equal(1, Assert.Single(report.Findings, f => f.Code == "vorbis-comment.replaygain-invalid").Count);
     }
 
-    public static TheoryData<string> ManifestsWithStatedLevels()
-    {
-        var data = new TheoryData<string>();
-        foreach (string manifest in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.expected.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
-        {
-            if (File.ReadAllText(manifest).Contains("\"statedLevels\"", StringComparison.Ordinal))
-            {
-                data.Add(Path.GetRelativePath(Fixtures.FixtureDirectory, manifest).Replace('\\', '/'));
-            }
-        }
+    // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
+    private static readonly string[] Listed =
+    [
+        "flac/built-comment-replaygain.expected.json",
+        "flac/built-comment-replaygain-invalid.expected.json",
+        "flac/external-metaflac-replaygain.expected.json",
+        "ogg/external-opusenc-replaygain.expected.json",
+        "ogg/opus-r128-gains.expected.json",
+        "ogg/opus-r128-invalid.expected.json",
+        "tags/external-mp3gain-apev2.expected.json",
+        "tags/external-mutagen-id3v23.expected.json",
+        "tags/external-mutagen-id3v24-rva2.expected.json",
+        "tags/external-rsgain-id3v2.expected.json",
+        "tags/id3v22-rva.expected.json",
+        "tags/id3v23-rvad.expected.json",
+        "tags/id3v23-rvad-no-bits.expected.json",
+        "tags/id3v24-rva2.expected.json",
+        "tags/replaygain-invalid.expected.json",
+        "tags/replaygain-two-tags.expected.json",
+        "wavpack/external-wvgain-replaygain.expected.json",
+    ];
 
-        return data;
-    }
+    public static TheoryData<string> ManifestsWithStatedLevels() => new(Listed);
+
+    [Fact]
+    public void NoOtherManifestListsStatedEntries() =>
+        Assert.Equal(Listed.Order(StringComparer.Ordinal), Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.expected.json", SearchOption.AllDirectories)
+            .Where(f => File.ReadAllText(f).Contains("\"statedLevels\"", StringComparison.Ordinal))
+            .Select(f => Path.GetRelativePath(Fixtures.FixtureDirectory, f).Replace('\\', '/'))
+            .Order(StringComparer.Ordinal));
 
     // The manifest lists each entry as "scope quantity value unit [@ reference]; carrier field", from the values its generator or writing tool was given.
     [Theory]
