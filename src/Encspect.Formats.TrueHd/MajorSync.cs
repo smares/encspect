@@ -143,6 +143,16 @@ internal readonly struct MajorSync
     public long PeakBitsPerSecond => SampleRate > 0 ? (((long)PeakDataRate * SampleRate) + 8) / 16 : 0;
 
     // A stream of four substreams with bit 7 of the substream info: what the stream signals as Dolby Atmos.
+    // Section 4.2: with more than three substreams, the extended substream info permits only some values of bits 6 to 4 and 3 to 2.
+    public bool IsSubstreamInfoPermitted => (ExtendedSubstreamInfo, (SubstreamInfo >> 4) & 7, (SubstreamInfo >> 2) & 3) switch
+    {
+        (0, >= 4, >= 1) => true,
+        (1, 4, >= 2) => true,
+        (2, 6, 2) => true,
+        (3, 7, 3) => true,
+        _ => false,
+    };
+
     public bool SignalsAtmos => IsTrueHd && SubstreamCount == 4 && (SubstreamInfo & 0x80) != 0;
 
     public static int DepthOf(int code) => code switch { 0 => 16, 1 => 20, 2 => 24, _ => 0 };

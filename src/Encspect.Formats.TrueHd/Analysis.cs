@@ -122,6 +122,11 @@ internal sealed class Analysis
 
     public long SubstreamParityFailures { get; private set; }
 
+    // The units with EXTRA_DATA that has a parity byte, and those where it does not hold.
+    public long ExtraDataChecked { get; private set; }
+
+    public long ExtraDataFailures { get; private set; }
+
     public long SubstreamCrcFailures { get; private set; }
 
     public long SubstreamsWithoutCheck { get; private set; }
@@ -713,6 +718,14 @@ internal sealed class Analysis
                 $"The major sync at 0x{offset + 4:X} has the signature 0x{signature:X4}, but Encspect's test files have 0xB752 (apart from one crafted to differ){(count > 1 ? $"; {count - 1} more major syncs differ" : string.Empty)}; the analyzer does not use the signature.", "signature");
         }
 
+        if (sync.IsTrueHd && sync.SubstreamCount > 3 && !sync.IsSubstreamInfoPermitted)
+        {
+            int info = sync.SubstreamInfo;
+            int extended = sync.ExtendedSubstreamInfo;
+            Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP) high-level bitstream description, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}.", "substream info");
+        }
+
         if (sync.SignalsAtmos && !SignalsAtmos)
         {
             SignalsAtmos = true;
@@ -939,6 +952,7 @@ internal sealed class Analysis
 
         int outSamples = 0;
         int heldSamples = 0;
+        var extraData = ExtraDataKind.None;
         if (isReadable)
         {
             // The first restart header of a unit that could be read names a presentation, as the decoder's first does.
@@ -987,8 +1001,24 @@ internal sealed class Analysis
             if (layout.TrailingBytes > 0)
             {
                 int trailing = layout.TrailingBytes;
-                Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.Unit(records, index), _ =>
-                    $"{Counts.Of(trailing, "byte", "bytes")} at the end of the access unit at 0x{offset:X} belong to no substream.", "trailing bytes");
+                extraData = Checks.ExtraData(bytes.Slice(layout.Length - trailing, trailing));
+                if (extraData is ExtraDataKind.Data or ExtraDataKind.DataParityFails)
+                {
+                    ExtraDataChecked++;
+                }
+
+                if (extraData == ExtraDataKind.DataParityFails)
+                {
+                    ExtraDataFailures++;
+                    Findings.Add(Severity.Warning, "truehd.extra-data-parity-mismatch", () => Nodes.Unit(records, index), count =>
+                        $"The parity byte of the EXTRA_DATA of the access unit at 0x{offset:X} differs from the one computed over its data and padding{(count > 1 ? $"; {count - 1} more access units differ" : string.Empty)}.");
+                }
+
+                if (extraData == ExtraDataKind.None)
+                {
+                    Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.Unit(records, index), _ =>
+                        $"{Counts.Of(trailing, "byte", "bytes")} at the end of the access unit at 0x{offset:X} belong to no substream.", "trailing bytes");
+                }
             }
         }
         else
@@ -1010,12 +1040,13 @@ internal sealed class Analysis
                 States = snapshot,
                 Verdicts = verdicts,
                 IsReadable = isReadable,
+                ExtraData = extraData,
                 InForce = sync,
             };
         }
         else if (verdicts.Length > 0)
         {
-            detail = new UnitDetail { Verdicts = verdicts, IsReadable = isReadable, KnownCount = count, KnownIsMlp = !sync.IsTrueHd, InForce = sync };
+            detail = new UnitDetail { Verdicts = verdicts, IsReadable = isReadable, ExtraData = extraData, KnownCount = count, KnownIsMlp = !sync.IsTrueHd, InForce = sync };
         }
 
         bool isWalked = isReadable && !lent.IsEmpty;
@@ -1048,6 +1079,7 @@ internal sealed class Analysis
             KnownIsMlp = layout.IsMlp,
             Verdicts = detail?.Verdicts ?? [],
             IsReadable = isReadable,
+            ExtraData = detail?.ExtraData ?? ExtraDataKind.None,
             InForce = layout.Sync is { IsUsable: true } own ? own : inForce,
         };
     }
@@ -1075,6 +1107,14 @@ internal sealed class Analysis
                 runs.Add((e.Start, e.Start + HeadBytes));
                 runs.Add((e.Stop - 2, e.Stop));
             }
+        }
+
+        // The first word and the parity byte of the bytes after the last substream (EXTRA_DATA).
+        if (layout.TrailingBytes >= 2)
+        {
+            int from = layout.Length - layout.TrailingBytes;
+            runs.Add((from, from + 2));
+            runs.Add((layout.Length - 1, layout.Length));
         }
 
         var result = new List<byte>();

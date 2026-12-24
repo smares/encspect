@@ -6,17 +6,20 @@ Dolby TrueHD and MLP.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
 
-- Fixtures: 85.
-- With a manifest: 85, of which without a description: 39.
+- Fixtures: 87.
+- With a manifest: 87, of which without a description: 39.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (46)
+## Hand-built (48)
 
 - [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
   - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.
   - Alongside: [manifest](built-atmos-signaled.expected.json), [report](built-atmos-signaled.report.json), [decode golden](built-atmos-signaled.decode.json).
+- [`built-atmos-substream-info-not-permitted.thd`](built-atmos-substream-info-not-permitted.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with 010 in bits 6 to 4 of the substream info, which the description does not permit in a stream of more than three substreams.
+  - Alongside: [manifest](built-atmos-substream-info-not-permitted.expected.json), [report](built-atmos-substream-info-not-permitted.report.json), [decode golden](built-atmos-substream-info-not-permitted.decode.json).
 - [`built-audio-bit-flipped.thd`](built-audio-bit-flipped.thd): Dolby TrueHD; hand-built.
   - One bit of the coded residual of unit 20 is flipped and the unit's checks are recomputed, so every coded check holds and only the lossless check at the restart header of unit 32 shows it.
   - Alongside: [manifest](built-audio-bit-flipped.expected.json), [report](built-audio-bit-flipped.report.json), [decode golden](built-audio-bit-flipped.decode.json), [measurements](built-audio-bit-flipped.measure.json).
@@ -38,6 +41,9 @@ Back to the [index of the folders](../README.md).
 - [`built-directory-end-past-unit.thd`](built-directory-end-past-unit.thd): Dolby TrueHD; hand-built.
   - The directory of unit 40 puts the end of its substream 100 words past the unit: the unit cannot be read and the next seven wait for the next major sync.
   - Alongside: [manifest](built-directory-end-past-unit.expected.json), [report](built-directory-end-past-unit.report.json), [decode golden](built-directory-end-past-unit.decode.json).
+- [`built-extra-data.thd`](built-extra-data.thd): Dolby TrueHD; hand-built.
+  - Bytes after the substreams of five units: EXTRA_DATA of 5 and of 39 words (unit 1 and 2), padding only (unit 3), EXTRA_DATA whose parity byte differs (unit 4) and one whose check nibble does not fit its length (unit 5), which belongs to no substream.
+  - Alongside: [manifest](built-extra-data.expected.json), [report](built-extra-data.report.json), [decode golden](built-extra-data.decode.json).
 - [`built-leading-units.thd`](built-leading-units.thd): Dolby TrueHD; hand-built.
   - The stream starts eight units before its first major sync, as a stream cut out of a longer one does.
   - Alongside: [manifest](built-leading-units.expected.json), [report](built-leading-units.report.json), [decode golden](built-leading-units.decode.json).

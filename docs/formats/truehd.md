@@ -76,7 +76,7 @@ What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.m
 
 ## Checksums
 
-Six checksums are declared: three cover headers, two the coded data and one, for each presentation, the decoded audio:
+Six checksums are declared: three cover headers, two the coded data and one, for each presentation, the decoded audio; a seventh, EXTRA_DATA's, where a stream has it:
 
 | Checksum | Covers | Counts as covering all of the audio when |
 |---|---|---|
@@ -85,6 +85,7 @@ Six checksums are declared: three cover headers, two the coded data and one, for
 | restart header CRC-8 | the restart header | never |
 | substream parity byte | the substream's bytes | every substream has check data, no gap, no unreadable or cut unit |
 | substream CRC-8 | the substream's bytes | the same |
+| EXTRA_DATA parity byte (only where a unit has one) | the data and padding of EXTRA_DATA | never |
 | lossless check (one per presentation) | the decoded audio of the substream since its previous restart header | see "Decoding" |
 
 - A stream is verified when every checksum it stores was compared, none failed, and at least one compared checksum covers all the audio ([`encspect --learn verification`](../cli.md)).
@@ -128,12 +129,19 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 - A TrueHD stream has 1,200 units a second at 48 kHz and up to 4,800 at 192 kHz, so a feature-length file has millions: past 2,097,152 entries (about 29 minutes at 48 kHz) a unit has no entry and costs about one byte, the share of the graphs' series (`truehd.units-limit`, info). A 2-hour stream projects to about 110 MB at 48 kHz and 140 MB at 192 kHz in all (`TrueHdUnitsPastTheLimitOfRecordsCostOnlyTheirFigures`). Measured with `encspect --csv` on files of a repeated 12-unit stream: 268 MB resident at 2.5 million units (35 minutes of 48 kHz, 270 MB with `--verify`) and 274 MB at 5.2 million units (72 minutes), against about 94 MB at 600,000 units before the limit and a projected 0.8 GB for a feature-length file.
 - The decoder holds one unit's planes and the filter histories of three substreams, nothing per unit.
 
+## EXTRA_DATA
+
+- The bytes after the last substream's end are read as EXTRA_DATA ("High-level bitstream description", section 4.8): a first word of 0 makes them padding; else a check nibble, a length one less than the number of 16-bit words, data and padding, and a parity byte (`Extra Data` node). A parity byte that differs is `truehd.extra-data-parity-mismatch` (warning). What the data means is not read.
+- Bytes that are neither stay `truehd.unexpected-value` ("belong to no substream").
+- The description states the length both as the total in words and as one less than it; the second agrees with the bytes of the real Atmos stream of `tests/conformance/truehd-samples.json` and is used.
+
 ## Dolby Atmos
 
 - A major sync with an extension and bit 7 of the substream info set states its 16-channel presentation in the extension ("High-level bitstream description", sections 3.3 and 4.4). Each field is a node: the dialogue normalization and mixing level, the channel count, whether all full-bandwidth channels are dynamic objects (then whether an LFE channel comes first), or the content description and what it names: loudspeaker feeds (channel distribute, LFE only or the channel assignment), an Intermediate Spatial Format and the dynamic object count.
   - **Statistics** (lowest and highest where the major syncs differ): "16-Channel Presentation Channels", "16-Channel Presentation Speaker Channels" (the LFE channels among them), "16-Channel Presentation Intermediate Spatial Format Channels" where there are any, and "16-Channel Presentation Dynamic Objects".
   - **Findings:** `truehd.sixteen-channel-invalid` (warning: content description 0, a channel count above 16, or channels that do not add up to the count), `truehd.sixteen-channel-reserved` (info: a reserved content description or Intermediate Spatial Format, or a reserved bit that should be 1 and is 0) and `truehd.sixteen-channel-length` (warning: the extension is too short for the fields). A major sync whose CRC fails adds nothing.
   - **Not read:** what the fourth substream holds, and the positions or other properties of objects. The channel count of the stream stays that of the presentation the analyzer reads.
+- With more than three substreams, the extended substream info permits only some values of the substream info's bits 6 to 4 and 3 to 2 (section 4.2); another is `truehd.unexpected-value` (info) on the major sync.
 - A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
 - The fourth substream's own parity byte and CRC-8 are neither checked nor counted: the description does not say that substream follows the rules of the others, so the tree shows its last two bytes as stored, without a verdict, and a failure there would mean nothing the analyzer can tell.
 
@@ -149,7 +157,7 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 - Stream: `truehd.no-units`, `truehd.data-skipped`, `truehd.data-after-tag`, `truehd.units-before-major-sync`, `truehd.units-after-damage`, `truehd.units-after-end-of-stream`, `truehd.stream-parameters-change`, `truehd.atmos-signaled`, `truehd.sixteen-channel-invalid`, `truehd.sixteen-channel-reserved`, `truehd.sixteen-channel-length`, `truehd.units-limit`, `truehd.codec-id-mismatch`, `truehd.dmlp-short` and `truehd.dmlp-differs` (MP4's `dmlp` box).
 - `truehd.unexpected-value` (info) also reports what the restart header says that FFmpeg does not check: channels coded past the last matrix channel, and a matrix channel that none of the substreams up to it codes (a matrix may still give it a value).
-- Units: `truehd.unit-cut`, `truehd.unit-short`, `truehd.directory-invalid`, `truehd.parity-mismatch`, `truehd.major-sync-invalid`, `truehd.major-sync-crc-mismatch`, `truehd.unexpected-value`, `truehd.unsupported`.
+- Units: `truehd.unit-cut`, `truehd.unit-short`, `truehd.directory-invalid`, `truehd.parity-mismatch`, `truehd.extra-data-parity-mismatch`, `truehd.major-sync-invalid`, `truehd.major-sync-crc-mismatch`, `truehd.unexpected-value`, `truehd.unsupported`.
 - Substreams: `truehd.substream-parity-mismatch`, `truehd.substream-crc-mismatch`, `truehd.substream-end-invalid`, `truehd.substream-without-restart-header`, `truehd.restart-header-invalid`, `truehd.restart-header-crc-mismatch`, `truehd.parameters-invalid`, `truehd.block-invalid`, `truehd.block-size-check`, `truehd.parameters-change-within-unit`, `truehd.channel-assignment`.
 - Decoding: `truehd.lossless-check-failed` and the host's `decode.*` findings.
 

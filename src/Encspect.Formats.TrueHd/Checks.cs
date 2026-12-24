@@ -175,4 +175,47 @@ internal static class Checks
     }
 
     internal static ushort Standard16Public(ReadOnlySpan<byte> data) => Standard16(data);
+
+    // EXTRA_DATA, the bytes after the last substream's end (Dolby TrueHD (MLP) high-level bitstream description, section 4.8): a first word of 0 makes it all padding;
+    // else a check nibble, which makes the word's four nibbles XOR to 0xF, a 12-bit length one less than the number of 16-bit words, data and padding, and a parity
+    // byte, the XOR of the data and padding bytes and 0xA9. None where the bytes are not that.
+    public static ExtraDataKind ExtraData(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < 2)
+        {
+            return ExtraDataKind.None;
+        }
+
+        int word = BinaryPrimitives.ReadUInt16BigEndian(bytes);
+        if (word == 0)
+        {
+            return ExtraDataKind.Padding;
+        }
+
+        if (bytes.Length < 4 || ((word >> 12 ^ word >> 8 ^ word >> 4 ^ word) & 0xF) != 0xF || ((word & 0xFFF) + 1) * 2 != bytes.Length)
+        {
+            return ExtraDataKind.None;
+        }
+
+        return ExtraDataParity(bytes) == bytes[^1] ? ExtraDataKind.Data : ExtraDataKind.DataParityFails;
+    }
+
+    public static byte ExtraDataParity(ReadOnlySpan<byte> bytes)
+    {
+        byte parity = 0xA9;
+        foreach (byte b in bytes[2..^1])
+        {
+            parity ^= b;
+        }
+
+        return parity;
+    }
+}
+
+internal enum ExtraDataKind : byte
+{
+    None,
+    Padding,
+    Data,
+    DataParityFails,
 }

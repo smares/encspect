@@ -219,7 +219,39 @@ internal static class Nodes
             children.Add(SubstreamNode(r, index, detail, layout, bytes, k, samples));
         }
 
+        if (detail.ExtraData != ExtraDataKind.None)
+        {
+            children.Add(ExtraDataNode(offset + layout.Length - layout.TrailingBytes, bytes.AsSpan(layout.Length - layout.TrailingBytes, layout.TrailingBytes), detail.ExtraData));
+        }
+
         return children;
+    }
+
+    private static Node ExtraDataNode(long offset, ReadOnlySpan<byte> bytes, ExtraDataKind kind)
+    {
+        int length = bytes.Length;
+        var node = new Node("Extra Data", offset, length, NodeValue.Integer(length, "bytes"))
+        {
+            Description = kind == ExtraDataKind.Padding ? Explain.ExtraDataPadding : Explain.ExtraData,
+            Topic = Topics.AccessUnits,
+        };
+        if (kind == ExtraDataKind.Padding)
+        {
+            return node;
+        }
+
+        int word = (bytes[0] << 8) | bytes[1];
+        node.Add(Field("Length Check Nibble", offset, 0, 4, NodeValue.Hex(word >> 12, 1), Explain.ExtraDataCheckNibble, Topics.AccessUnits));
+        node.Add(Field("Extra Data Length", offset, 4, 16, NodeValue.Integer(word & 0xFFF), Explain.ExtraDataLength, Topics.AccessUnits));
+        if (length > 3)
+        {
+            node.Add(new Node("Data and Padding", offset + 2, length - 3, NodeValue.Integer(length - 3, "bytes")) { Description = Explain.ExtraDataBytes, Topic = Topics.AccessUnits });
+        }
+
+        var parity = new Node("Parity Byte", offset + length - 1, 1, NodeValue.Hex(bytes[^1], 2)) { Description = Explain.ExtraDataParity, Topic = Topics.Crc };
+        parity.Add(new Node("IsValid", offset + length - 1, 1, NodeValue.Boolean(kind == ExtraDataKind.Data)) { Description = Explain.IsValid, Topic = Topics.Crc });
+        node.Add(parity);
+        return node;
     }
 
     // The format information of a major sync, which starts 4 bytes after offset (the sync word and the stream type): also the first 4 bytes of an MP4 dmlp box's payload.

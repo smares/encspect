@@ -92,6 +92,13 @@ internal static class Explain
     public const string DrcTimeUpdate = "drc_time_update, a 3-bit number that comes with the gain update (Dolby TrueHD (MLP) high-level bitstream description, section 3.3). The document does not describe its values.";
     public const string ExtraWord = "The word that follows an entry whose extra word bit is set, for dynamic range control: a 9-bit gain update, a 3-bit time update and 4 reserved bits (Dolby TrueHD (MLP) high-level bitstream description, section 3.3).";
 
+    public const string ExtraData = "EXTRA_DATA, the bytes after the last substream's end, which leave room for extensions of Dolby TrueHD (Dolby TrueHD (MLP) high-level bitstream description, section 4.8). The analyzer checks its length and parity and does not read what the data means.";
+    public const string ExtraDataPadding = "EXTRA_DATA whose first word is zero, which is padding only (Dolby TrueHD (MLP) high-level bitstream description, section 4.8).";
+    public const string ExtraDataCheckNibble = "length_check_nibble, which makes the exclusive-OR of the four nibbles of EXTRA_DATA's first word 0xF (section 4.8).";
+    public const string ExtraDataLength = "EXTRA_DATA_length: one less than the number of 16-bit words of EXTRA_DATA, its first word included (section 4.8).";
+    public const string ExtraDataBytes = "The data of EXTRA_DATA and the padding that fills it to a whole number of words; the analyzer does not read it.";
+    public const string ExtraDataParity = "EXTRA_DATA_parity: the exclusive-OR of the data and padding bytes and the constant 0xA9 (section 4.8).";
+
     public const string Substream = "The data of one substream: its blocks, an optional end of stream marker and, where the directory says so, a parity byte and a CRC-8. A substream codes some channels and outputs a presentation, built from them and from the channels of the lower substreams.";
     public const string SubstreamOpaque = "The fourth substream of a stream that signals Dolby Atmos. FFmpeg's decoder never decodes it and its source calls it non-audio data, so the analyzer checks its bytes against the directory and reads no further; its last two bytes are shown as the stored parity byte and CRC-8, and not compared, since nothing says that substream follows the rules of the others.";
     public const string RestartHeader = "Resets the substream's parameters and carries the lossless check of the audio since the previous restart header: the channels it codes and outputs, the noise generator's seed, where each matrix channel goes and a CRC-8. Every substream starts with one in an access unit with a major sync.";

@@ -8,6 +8,7 @@ internal static class ChecksumNames
     public const string RestartHeaderCrc = "restart header CRC-8";
     public const string SubstreamParity = "substream parity byte";
     public const string SubstreamCrc = "substream CRC-8";
+    public const string ExtraDataParity = "EXTRA_DATA parity byte";
 
     // The lossless check of the presentation a substream outputs, named by the substream: the name does not depend on what the parser or the decoder
     // learned of the presentation, so that their declarations and results always match.

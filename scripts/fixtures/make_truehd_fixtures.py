@@ -230,6 +230,42 @@ def parameters_change():
     return b
 
 
+def append_extra(b, index, tail):
+    """Appends EXTRA_DATA of whole words to a unit, with the unit's length and check nibble set again."""
+    u = b.unit(index)
+    words = ((u[0] & 0xF) << 8 | u[1]) + len(tail) // 2
+    u[0] = (u[0] & 0xF0) | (words >> 8)
+    u[1] = words & 0xFF
+    u += tail
+    b.refresh(index, substreams=False)
+
+
+def extra(data, parity=None, length=None):
+    """EXTRA_DATA of the data and padding given: its first word (the check nibble and the length, one less than the words) and its parity byte."""
+    words = (len(data) + 3) // 2
+    length = words - 1 if length is None else length
+    nibble = 0xF ^ (length >> 8) ^ ((length >> 4) & 0xF) ^ (length & 0xF)
+    value = 0xA9
+    for byte in data:
+        value ^= byte
+    return ((nibble << 12) | length).to_bytes(2, "big") + bytes(data) + bytes([value if parity is None else parity])
+
+
+@builder("extra-data")
+def extra_data():
+    b = Built(Base("truehd-stereo-48k-24", 24), "Bytes after the substreams of five units: EXTRA_DATA of 5 and of 39 words (unit 1 and 2), padding only (unit 3), EXTRA_DATA whose parity byte differs (unit 4) and one whose check nibble does not fit its length (unit 5), which belongs to no substream.")
+    append_extra(b, 1, extra(bytes(range(1, 8))))
+    append_extra(b, 2, extra(bytes((7 * i) & 0xFF for i in range(75))))
+    append_extra(b, 3, bytes(6))
+    append_extra(b, 4, extra(b"abc", parity=0x00))
+    wrong = bytearray(extra(b"abc"))
+    wrong[0] ^= 0x10
+    append_extra(b, 5, wrong)
+    b.findings = [finding("truehd.extra-data-parity-mismatch", "differs from the one computed"), finding("truehd.unexpected-value", "belong to no substream")]
+    b.ffmpeg = True
+    return b
+
+
 @builder("tiny-truehd-stereo")
 def tiny_truehd_stereo():
     b = Built(Base("truehd-stereo-48k-24", 12), "Twelve units of a stereo stream, a major sync and eleven units, for a golden report that lists every node.")
@@ -291,7 +327,8 @@ def with_substreams(units, base_count, add, atmos):
         if parsed.sync:
             new[4 + 16] = (len(bodies) << 4) | (new[4 + 16] & 0x0F)
             if atmos:
-                new[4 + 17] |= 0x80
+                # Bit 7, and 100 in bits 6 to 4, the 8-channel presentation in substream 2, which more than three substreams require.
+                new[4 + 17] = (new[4 + 17] & 0x0F) | 0x80 | 0x40
         end_words = 0
         directory = bytearray()
         for e, body in zip(entries, bodies):
@@ -345,6 +382,20 @@ def atmos_signaled():
     b.base.count = 4
     b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos")]
     b.ffmpeg = True
+    return b
+
+
+@builder("atmos-substream-info-not-permitted")
+def atmos_substream_info_not_permitted():
+    base = Base("truehd-51-48k-24-cholesky", 24)
+    b = Built(base, "As atmos-signaled with 010 in bits 6 to 4 of the substream info, which the description does not permit in a stream of more than three substreams.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True)]
+    b.base.count = 4
+    for _, unit in b.pieces:
+        if m.Unit(bytes(unit), 0, len(unit), 4).sync:
+            unit[4 + 17] = (unit[4 + 17] & 0x8F) | 0x20
+            m.refresh(unit, count=4)
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.unexpected-value", "does not permit")]
     return b
 
 

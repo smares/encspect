@@ -90,6 +90,12 @@ internal static class Summary
             new() { Name = ChecksumNames.SubstreamParity, Covers = ChecksumCoverage.CodedData, CoversAllAudio = CoversAllAudio(a), Stored = a.SubstreamChecked, Checked = a.SubstreamChecked, Failed = a.SubstreamParityFailures },
             new() { Name = ChecksumNames.SubstreamCrc, Covers = ChecksumCoverage.CodedData, CoversAllAudio = CoversAllAudio(a), Stored = a.SubstreamChecked, Checked = a.SubstreamChecked, Failed = a.SubstreamCrcFailures },
         };
+        // Listed only for a stream that has EXTRA_DATA with a parity byte; it covers no audio.
+        if (a.ExtraDataChecked > 0)
+        {
+            tallies.Add(new() { Name = ChecksumNames.ExtraDataParity, Covers = ChecksumCoverage.Header, Stored = a.ExtraDataChecked, Checked = a.ExtraDataChecked, Failed = a.ExtraDataFailures });
+        }
+
         tallies.AddRange(LosslessTallies(a.LosslessStored, read));
         int top = a.PresentationChannels.Take(read).LastOrDefault(c => c > 0);
         IDecodeSession session = a.Session ?? context.StartDecoding(sync.IsTrueHd ? TrueHdCodecParser.TrueHdId : TrueHdCodecParser.MlpId,
