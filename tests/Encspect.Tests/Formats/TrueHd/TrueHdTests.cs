@@ -18,7 +18,7 @@ public class TrueHdTests
         "f1ea0000011000000453bdc0000000023044417922b341380d2009ffd7eafe19ddde" +
         "07663ec49100d7601981a53c86d7848ffdda86656f52aa2d9bca9762cb635800e1ff");
 
-    // Dolby TrueHD (MLP) high-level bitstream description, section 4.2: flag bit 11 changes what bit 4 of the 8-channel assignment names.
+    // Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2: flag bit 11 changes what bit 4 of the 8-channel assignment names.
     [Fact]
     public void TheAlternateEightChannelAssignmentHasATopSidePair()
     {

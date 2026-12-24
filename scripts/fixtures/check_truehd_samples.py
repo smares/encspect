@@ -135,9 +135,20 @@ def analyzer_problems(analyzer, path, sample):
 def atmos_problems(analyzer, path, sample):
     """What the file states about its 16-channel presentation: the analyzer's statistics, or without --analyzer MediaInfo's figures."""
     if analyzer:
-        report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+        report = json.loads(subprocess.run([analyzer, "--ndjson", "--verify", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
         found = {name: (find_node(report["root"], name) or {}).get("value") for name in sample["statistics"]}
-        return [f"the analyzer's {name} is {found[name]!r}, the manifest {value!r}" for name, value in sample["statistics"].items() if found[name] != value]
+        problems = [f"the analyzer's {name} is {found[name]!r}, the manifest {value!r}" for name, value in sample["statistics"].items() if found[name] != value]
+        stream = report["streams"][0]
+        # Each check the stream stores, as [checked, failed].
+        checks = {c["name"]: [c["checked"], c["failed"]] for c in (stream.get("verification") or {}).get("checksums", []) if c["name"] in sample["checks"]}
+        warnings = sorted({f["code"] for f in report["findings"] if f["severity"] != "Info"})
+        infos = sorted({f["code"] for f in report["findings"] if f["severity"] == "Info"})
+        levels = [[e["scope"], e.get("value")] for e in stream.get("statedLevels", []) if e["quantity"] == "dialogueLevel"]
+        for what, value, expected in (("checks", checks, sample["checks"]), ("warnings", warnings, []), ("infos", infos, sample["info_findings"]),
+                                      ("dialogue levels", levels, sample["dialogue_levels"])):
+            if value != expected:
+                problems.append(f"the analyzer's {what} are {value}, the manifest {expected}")
+        return problems
     problems = []
     info = mi.read_or_problem(path, problems, full=True)
     if info is None:

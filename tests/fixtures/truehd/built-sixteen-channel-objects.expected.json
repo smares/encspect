@@ -114,5 +114,7 @@
  "decode_findings": [],
  "regions": [{"name": "Dolby TrueHD", "offset": 0, "length": 25788}],
  "crosscheck": {"ffmpeg": false},
+ "statedLevels": ["2ch DialogueLevel -31.00 LUFS; Dolby TrueHD 2ch_dialogue_norm", "6ch DialogueLevel -31.00 LUFS; Dolby TrueHD 6ch_dialogue_norm", "8ch DialogueLevel -31.00 LUFS; Dolby TrueHD 8ch_dialogue_norm", "16ch DialogueLevel -27.00 LUFS; Dolby TrueHD 16ch_dialogue_norm"],
+ "statistics": {"16-Channel Presentation Channels": 12, "16-Channel Presentation Speaker Channels": 0, "16-Channel Presentation Dynamic Objects": 12},
  "golden_hides": ["frames"]
 }

@@ -610,8 +610,6 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
             if faulty is not None:
                 is_unreadable = True
             for k, (entry_, sub) in enumerate(zip(unit.directory, unit.substreams)):
-                if k >= 3:
-                    continue
                 if entry_["check"]:
                     t["substream_checked"] += 1
                     if sub["parity_ok"] is False:
@@ -620,9 +618,10 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
                         t["substream_crc_failures"] += 1
                     if sub["parity_ok"] is False or sub["crc_ok"] is False:
                         t["substream_failing"] += 1
-                else:
+                elif k < 3:
                     t["without_check"] += 1
-                if sub["restart"] is not None and k != faulty:
+                # The fourth substream is compared, and not read.
+                if k < 3 and sub["restart"] is not None and k != faulty:
                     r = sub["restart"]
                     t["restart_headers"] += 1
                     if not r["crc_ok"]:
@@ -662,7 +661,7 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
                 for k in valid:
                     valid[k] = False
         t["decoded"][index] = decodable
-        if not is_unreadable and unit.directory:
+        if not is_unreadable and unit.directory and not is_mlp:
             end = unit.dir_end + 2 * max(entry_["end"] for entry_ in unit.directory)
             tail = bytes(unit.data[end:unit.length])
             kind = extra_data(tail)
@@ -676,7 +675,7 @@ def simulate(data, framing, unreadable=(), lossless_failures=()):
             for k, (entry_, sub) in enumerate(zip(unit.directory, unit.substreams)):
                 if not entry_["check"]:
                     t["no_check_data"].append([index, k])
-                elif k < 3 and (sub["parity_ok"] is False or sub["crc_ok"] is False):
+                elif sub["parity_ok"] is False or sub["crc_ok"] is False:
                     t["failures"].append({"unit": index, "sub": k, "parity_ok": sub["parity_ok"], "crc_ok": sub["crc_ok"]})
         if is_unreadable:
             t["unreadable"] += 1

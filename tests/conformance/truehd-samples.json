@@ -130,6 +130,9 @@
     "16-Channel Presentation Speaker Channels": 1,
     "16-Channel Presentation Dynamic Objects": 15
    },
+   "checks": {"EXTRA_DATA parity byte": [937, 0], "substream parity byte": [143976, 0], "substream CRC-8": [143976, 0]},
+   "info_findings": ["truehd.atmos-signaled"],
+   "dialogue_levels": [["twoChannelPresentation", -37], ["sixChannelPresentation", -31], ["eightChannelPresentation", -31], ["sixteenChannelPresentation", -31]],
    "mediainfo": {
     "NumberOfDynamicObjects": "15",
     "BedChannelCount": "1",

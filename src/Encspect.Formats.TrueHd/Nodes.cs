@@ -318,7 +318,7 @@ internal static class Nodes
         return meaning;
     }
 
-    // Sections 4.2 of the high-level bitstream description, its tables 13 to 15.
+    // Section 4.2 of the same description, its tables 13 to 15.
     private static void AddSubstreamInfo(Node node, long offset, in MajorSync s)
     {
         bool hasSixteen = (s.SubstreamInfo & 0x80) != 0;
@@ -469,17 +469,11 @@ internal static class Nodes
 
         if (hasCheck)
         {
-            // The fourth substream's last two bytes are shown as they are: the description does not say that substream follows these rules, so the
-            // analyzer does not compare them.
-            bool isCompared = k < Analysis.ParsedSubstreams;
             long at = start + data.Length - 2;
             var parity = new Node("Parity Byte", at, 1, NodeValue.Hex(data[^2], 2)) { Description = Explain.ParityByte, Topic = Topics.Crc };
             var crc = new Node("CRC-8", at + 1, 1, NodeValue.Hex(data[^1], 2)) { Description = Explain.SubstreamCrc, Topic = Topics.Crc };
-            if (isCompared)
-            {
-                parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-                crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-            }
+            parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
+            crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
 
             children.Add(parity);
             children.Add(crc);

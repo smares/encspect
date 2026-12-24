@@ -128,7 +128,7 @@
                 },
                 {
                   "name": "Verified Substream Checksums",
-                  "value": 144,
+                  "value": 192,
                   "unit": "substreams",
                   "offset": 0,
                   "length": 23080
@@ -348,16 +348,16 @@
               "name": "substream parity byte",
               "covers": "codedData",
               "coversAllAudio": true,
-              "stored": 144,
-              "checked": 144,
+              "stored": 192,
+              "checked": 192,
               "failed": 0
             },
             {
               "name": "substream CRC-8",
               "covers": "codedData",
               "coversAllAudio": true,
-              "stored": 144,
-              "checked": 144,
+              "stored": 192,
+              "checked": 192,
               "failed": 0
             },
             {

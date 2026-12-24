@@ -2,7 +2,7 @@
 id: truehd-object-audio
 title: The 16-channel presentation of Dolby TrueHD
 related: truehd-substreams, eac3-object-audio, channel-layouts, dialogue-normalization
-references: Dolby TrueHD (MLP) high-level bitstream description (7 February 2018) 3.3, 4.2, 4.4
+references: Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, 3.3, 4.2, 4.4
 ---
 
 **The problem.** A channel-based mix fixes every sound to a speaker before delivery. An object-based one keeps some sounds apart, with properties such as position that a player maps onto the speakers it has.

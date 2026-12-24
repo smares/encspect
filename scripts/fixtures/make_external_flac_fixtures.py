@@ -361,6 +361,9 @@ def main():
                   **{n: ("ffmpeg", s, a, mode, None) for n, (s, a, mode) in FFMPEG_FIXTURES.items()},
                   **{n: ("ffmpeg", s, a, "file", r) for n, (r, s, a) in FFMPEG_RELEASE_FIXTURES.items()},
                   **{n: ("ffmpeg", s, a, "ogg", r) for n, (r, s, a) in FFMPEG_OGG_RELEASE_FIXTURES.items()}}
+    unused = sorted(set(STATED) - {f"external-{n}" for n in [*everything, *RECODES, *REMUXES]})
+    if unused:
+        raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     with tempfile.TemporaryDirectory() as work:
         for name, (tool, spec, arguments, mode, release) in everything.items():
             ogg = "--ogg" in arguments or mode == "ogg"

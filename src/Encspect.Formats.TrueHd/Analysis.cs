@@ -723,7 +723,7 @@ internal sealed class Analysis
             int info = sync.SubstreamInfo;
             int extended = sync.ExtendedSubstreamInfo;
             Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.MajorSyncOf(records, index), count =>
-                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP) high-level bitstream description, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}.", "substream info");
+                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}.", "substream info");
         }
 
         if (sync.SignalsAtmos && !SignalsAtmos)
@@ -826,9 +826,11 @@ internal sealed class Analysis
                         continue;
                     }
                 }
-                else if (k < ParsedSubstreams)
+                else
                 {
-                    // The fourth substream's last two bytes are not compared: the description does not say that substream follows these rules.
+                    // The fourth substream has the same parity byte and CRC-8 as the others (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018,
+                    // sections 3.3 and 4.6). Its audio is not decoded, so a failure there withholds nothing and marks no other substream.
+                    bool isDecoded = k < ParsedSubstreams;
                     ReadOnlySpan<byte> body = data[..^2];
                     bool isParityValid = Checks.SubstreamParityHolds(body, data[^2]);
                     bool isCrcValid = body.Length > 0 && Checks.Substream(body) == data[^1];
@@ -842,8 +844,12 @@ internal sealed class Analysis
                     if (!isParityValid)
                     {
                         SubstreamParityFailures++;
-                        status |= UnitStatus.CheckFails;
-                        isDamaged = true;
+                        if (isDecoded)
+                        {
+                            status |= UnitStatus.CheckFails;
+                            isDamaged = true;
+                        }
+
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-parity-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
                             $"The parity byte of substream {substream} of the access unit at 0x{offset:X} does not make the XOR of the substream's bytes 0xA9{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
@@ -852,8 +858,12 @@ internal sealed class Analysis
                     if (!isCrcValid)
                     {
                         SubstreamCrcFailures++;
-                        status |= UnitStatus.CheckFails;
-                        isDamaged = true;
+                        if (isDecoded)
+                        {
+                            status |= UnitStatus.CheckFails;
+                            isDamaged = true;
+                        }
+
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-crc-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
                             $"The CRC-8 of substream {substream} of the access unit at 0x{offset:X} differs from the one computed over the substream's bytes{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
@@ -1001,7 +1011,8 @@ internal sealed class Analysis
             if (layout.TrailingBytes > 0)
             {
                 int trailing = layout.TrailingBytes;
-                extraData = Checks.ExtraData(bytes.Slice(layout.Length - trailing, trailing));
+                // The description covers Dolby TrueHD's syntax only: MLP's bytes after the last substream stay unexplained.
+                extraData = sync.IsTrueHd ? Checks.ExtraData(bytes.Slice(layout.Length - trailing, trailing)) : ExtraDataKind.None;
                 if (extraData is ExtraDataKind.Data or ExtraDataKind.DataParityFails)
                 {
                     ExtraDataChecked++;

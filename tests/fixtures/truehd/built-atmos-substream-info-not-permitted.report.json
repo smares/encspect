@@ -128,7 +128,7 @@
                 },
                 {
                   "name": "Verified Substream Checksums",
-                  "value": 72,
+                  "value": 96,
                   "unit": "substreams",
                   "offset": 0,
                   "length": 11396
@@ -336,16 +336,16 @@
               "name": "substream parity byte",
               "covers": "codedData",
               "coversAllAudio": true,
-              "stored": 72,
-              "checked": 72,
+              "stored": 96,
+              "checked": 96,
               "failed": 0
             },
             {
               "name": "substream CRC-8",
               "covers": "codedData",
               "coversAllAudio": true,
-              "stored": 72,
-              "checked": 72,
+              "stored": 96,
+              "checked": 96,
               "failed": 0
             },
             {
@@ -581,7 +581,7 @@
       {
         "severity": "Info",
         "code": "truehd.unexpected-value",
-        "message": "The major sync at 0x4 has the substream info 0xAC, which Dolby TrueHD (MLP) high-level bitstream description, section 4.2, does not permit with the extended substream info 0 in a stream of more than three substreams; 1 more major syncs do the same.",
+        "message": "The major sync at 0x4 has the substream info 0xAC, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info 0 in a stream of more than three substreams; 1 more major syncs do the same.",
         "offset": 4,
         "length": 28,
         "count": 2

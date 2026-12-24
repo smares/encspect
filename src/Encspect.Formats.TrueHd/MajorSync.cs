@@ -122,7 +122,7 @@ internal readonly struct MajorSync
     // presentation, its channel meaning.
     public ulong ExtensionBits { get; init; }
 
-    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (High-level bitstream description, 7 February 2018, section 4.2).
+    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
     public bool UsesAlternateEightChannelAssignment => IsTrueHd && (Flags & 0x0800) != 0;
 
     // Whether the 16-channel presentation's channel meaning is there: bit 7 of the substream info and the extension (sections 3.3 and 4.2).
@@ -142,7 +142,6 @@ internal readonly struct MajorSync
     // The bits per second the peak data rate states.
     public long PeakBitsPerSecond => SampleRate > 0 ? (((long)PeakDataRate * SampleRate) + 8) / 16 : 0;
 
-    // A stream of four substreams with bit 7 of the substream info: what the stream signals as Dolby Atmos.
     // Section 4.2: with more than three substreams, the extended substream info permits only some values of bits 6 to 4 and 3 to 2.
     public bool IsSubstreamInfoPermitted => (ExtendedSubstreamInfo, (SubstreamInfo >> 4) & 7, (SubstreamInfo >> 2) & 3) switch
     {
@@ -153,6 +152,7 @@ internal readonly struct MajorSync
         _ => false,
     };
 
+    // A stream of four substreams with bit 7 of the substream info: what the stream signals as Dolby Atmos.
     public bool SignalsAtmos => IsTrueHd && SubstreamCount == 4 && (SubstreamInfo & 0x80) != 0;
 
     public static int DepthOf(int code) => code switch { 0 => 16, 1 => 20, 2 => 24, _ => 0 };
