@@ -2,7 +2,7 @@
 
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
-- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. Nothing of it is built; the [decisions](#decisions-for-the-lead) are open.
+- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. Nothing of it is built; the [decisions](#decisions) are made.
 - **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
@@ -11,8 +11,8 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 
 ### Basis
 
-- **The clean-room description:** a description of the bit stream and the arithmetic, in words, formulas and number tables, without code. The project splits the work ([CLAUDE.md](../../CLAUDE.md), "Architecture rules"): the agent that wrote the description writes no analyzer code, and this design and the implementation rest on the description alone. It is kept privately. It is not a published specification, and none was found ([Public sources](#public-sources)); what its author worked from is recorded with it, and how the public documents state that is [decision 1](#decisions-for-the-lead).
-- **What the description was checked against:** Fraunhofer's decoder 1.5.0, by its output:
+- **The clean-room description:** no published specification of the format was found ([Public sources](#public-sources)). The implementer works from a description of the bit stream and the arithmetic, in words, formulas and number tables, written under the project's clean-room split ([CLAUDE.md](../../CLAUDE.md), "Architecture rules"). It is kept privately.
+- **The black-box comparison with Fraunhofer's mp3HD decoder** (1.5.0), whose output the description was checked against:
   - Encspect's three fixtures and 81 further encodes of synthetic signals, 78 of them equal to their source in every sample (the encoder itself cut the other 3 short: heavily clipped signals at the lowest bitrate);
   - more than 200 crafted streams, and about 150 files with changed header fields or damage.
 - **What this design checked itself,** with a script written from the description, on the three fixtures: the header, the table and the entropy code. Every frame that has a table entry ends on the byte the table states, and the last frame ends on the last byte of the data.
@@ -65,7 +65,7 @@ In `src/Encspect.Formats.MpegAudio/Mp3Hd`, and `MpegAudioParser.Mp3Hd.cs` for th
 | Line values | the fixed-point dequantizer and joint stereo |
 | Plan | which lossless frame goes with which MP3 frame, and whether the data belong to the stream |
 
-- **The parser reads all residuals and compares all checks in every analysis,** as FLAC's parser walks its residuals. The check is a sum of lines and residual before any transform, so it covers coded values and is the parser's to compare. That puts the dequantizer and joint stereo in parser code, not in the decoder ([decision 6](#decisions-for-the-lead)). Gain: whether the data belong to the MP3 frames is known without `--measure`, and the report does not depend on it.
+- **The parser reads all residuals and compares all checks in every analysis,** as FLAC's parser walks its residuals. The check is a sum of lines and residual before any transform, so it covers coded values and is the parser's to compare. That puts the dequantizer and joint stereo in parser code, not in the decoder ([decision 6](#decisions)). Gain: whether the data belong to the MP3 frames is known without `--measure`, and the report does not depend on it.
 - **Shared with the MP3 parser:** `MpegHeader`, the reservoir's main data placement, `Layer3Syntax` (side information, scalefactors, Huffman values, band widths) through `Layer3Walker`. The walker gives one more fact per granule and channel: how many lines were coded, by the description's rule. That rule drops the last quadruple when a granule runs past its length, where the walker reads on. The MPEG decoder's behavior does not change.
 - **Not shared:** the dequantizer and joint stereo of `Layer3Kernels`. They are floating point, and their bounds for intensity stereo differ in cases the description lists. A second, integer version is needed; merging the two would endanger both.
 
@@ -114,7 +114,7 @@ The first frames alone are not enough: many recordings start with silence. Sizes
 | Other Layer III figures | unchanged, under a "Core" node, whose description says they are the MP3 frames' |
 
 - **Not two streams.** A second stream would need a rule everywhere for which of them is the file's audio, and DTS-HD already answered that.
-- **`--measure` measures the restored samples** ([decision 2](#decisions-for-the-lead)). They are what the coding stands for, as with a WavPack pair. The MP3 part alone is measured where the lossless data are missing or do not belong.
+- **`--measure` measures the restored samples** ([decision 2](#decisions)). They are what the coding stands for, as with a WavPack pair. The MP3 part alone is measured where the lossless data are missing or do not belong.
 - **The name changes with the decoder,** in step 3. Until then the stream stays "MPEG-1 Layer III" and lossy, so that no release loses the MP3's measurements.
 
 #### The length
@@ -151,7 +151,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | MP3 frame unreadable, cut or without its main data | nothing | the unit lost, and the 2,880 samples after it withheld (after a gap) |
 | The MP3 frame's own CRC-16 fails | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 
-- **The core alone** ([decision 4](#decisions-for-the-lead)): steps 2 and 4 with a residual of zero. This gives the lossy signal at the right position and level, from the same code. Switching to the MP3 decoder would shift the time line by 912 samples and need its start-up.
+- **The core alone** ([decision 4](#decisions)): steps 2 and 4 with a residual of zero. This gives the lossy signal at the right position and level, from the same code. Switching to the MP3 decoder would shift the time line by 912 samples and need its start-up.
 - **Not seen:** damage that passes every check, as in an MP3 without CRC. It is outside the bound ("damage that nothing in the file reveals", [plan.md](../plan.md)) and listed under "not covered".
 - **Lost samples** are the units of rows 2 and 3.
 
@@ -235,7 +235,7 @@ All with the prefix `mp3hd.`, which the host already uses.
   - a test runs that chain in floating point and holds the mapping to it, per block type and line, within bounds measured in step 3;
   - the SHA-256 of the JSON file is pinned;
   - an audit, run once by hand: each value is changed by its smallest step, and some fixture must fail. A value no fixture notices gets a crafted fixture or is listed in [development.md](../development.md).
-- **Origin:** [development.md](../development.md) names the clean-room description as the source, in the words of [decision 1](#decisions-for-the-lead).
+- **Origin:** [development.md](../development.md) names the clean-room description as the source, with the fixtures and the black-box comparison with Fraunhofer's mp3HD decoder as the checks, as it does for mp3PRO with Musicmatch 10.
 
 ### 8. Work, memory, reading
 
@@ -274,7 +274,7 @@ Written by `mp3hd_model.py`, a second reader and writer in Python that another a
 
 - **Paths no encode uses:** stereo modes 2 and 3, the wider mode field, mixed blocks, every pair of block types in sequence, intensity stereo with and without mid/side in each block kind, negative exponents, no table, no stuffing, the skipped extension, the start offset, extra layers, each refused variant.
 - **Damage:** a bit flipped in a lossless frame, in main data and in side information; a check changed; the data cut in each section; an MP3 frame removed, doubled or zeroed; stale sizes; an unsynchronized and a compressed tag; `XHD3` before another encode.
-- **Their expected samples** come from the Python model and from Fraunhofer's decoder, run as a black box on the same files; the manifests record its hashes, since CI cannot run it ([decision 5](#decisions-for-the-lead)).
+- **Their expected samples** come from the Python model and from Fraunhofer's decoder, run as a black box on the same files; the manifests record its hashes, since CI cannot run it ([decision 5](#decisions)).
 
 #### Tests
 
@@ -293,14 +293,16 @@ Each one pull request, sizes without fixtures and goldens.
 
 Steps 1 and 2 do not touch `--measure`. If 0.6 has to close early, they stand on their own.
 
-### Decisions for the lead
+### Decisions
 
-1. **How the public documents state where the knowledge comes from.** They now say "a clean-room description", and that it is no published specification. The project's rule asks a text to name the source of a fact, and the tables need an origin in [development.md](../development.md). **Recommended:** state it plainly and once, before step 1 merges, since the code publishes the format.
-2. **One stream named "mp3HD", lossless, and `--measure` on the restored samples.** **Recommended,** as DTS-HD Master Audio is named and a WavPack pair measured.
-3. **"Verified" never says yes for mp3HD.** **Recommended;** the checks do not cover the samples.
-4. **Where lossless data are lost, the core alone is written** and left out of the measurements. **Recommended;** the alternatives are silence or a jump in time.
-5. **Running Fraunhofer's decoder on the crafted files.** **Recommended,** as a black box and by the agent who has done so until now, handing back only hashes. The agreement so far names ordinary encodes only.
-6. **The parser reads residuals and computes the checks in every analysis.** **Recommended;** the cost is an estimated 5 to 6 seconds for an hour of stereo, and the report then says the same with and without `--measure`.
+Made on 2026-12-24, the first by the lead, the others as recommended.
+
+1. **Sources in public text,** as for mp3PRO: the clean-room description, the fixtures and the black-box comparison with Fraunhofer's mp3HD decoder.
+2. **One stream named "mp3HD", lossless, and `--measure` on the restored samples,** as DTS-HD Master Audio is named and a WavPack pair measured.
+3. **"Verified" never says yes for mp3HD,** since the checks do not cover the samples.
+4. **Where lossless data are lost, the core alone is written** and left out of the measurements, instead of silence or a jump in time.
+5. **Fraunhofer's decoder runs on the crafted files as a black box,** and the manifests record the hashes of its output.
+6. **The parser reads residuals and compares the checks in every analysis.** The cost is an estimated 5 to 6 seconds for an hour of stereo, and the report says the same with and without `--measure`.
 
 ### Questions for the reading side
 
@@ -346,7 +348,7 @@ The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three
 
 ### Public sources
 
-"hd3" is the working name in Thomson's patents. US 8,731,946 describes an hd3 file as an MP3 file plus data that restores its source bit by bit, for one or two channels, 32, 44.1 or 48 kHz and 16 bits, which are the limits the mp3HD tools' readme gives. For the study, that hd3 is mp3HD was an inference from this match and from the dates. **Since then** the fixtures confirm it: the lossless data start with the three letters "hd3".
+"hd3" is the working name in Thomson's patents. US 8,731,946 describes an hd3 file as an MP3 file plus data that restores its source bit by bit, for one or two channels, 32, 44.1 or 48 kHz and 16 bits, which are the limits the mp3HD tools' readme gives. For the study, that hd3 is mp3HD was an inference from this match and from the dates. The lossless data in the fixtures start with the three letters "hd3".
 
 | Source | What it states about the bit stream | What is missing |
 |---|---|---|
@@ -366,7 +368,7 @@ The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three
 
 What US 8,731,946 says of the hd3 codec narrows the choice between the three designs. Bit-exact reconstruction needs state from three previously decoded MP3 frames because of "the mapping processing" of application EP 08102308.7. That application is the priority of US 8,620,671, which names the mapping from MP3's filter bank to an integer MDCT for lossless coding as a main use.
 
-**Since then** the clean-room description confirms this design: MP3's lines mapped to an MDCT over the whole band, a residual in the frequency domain and an inverse integer MDCT. Its mapping reaches back four granules.
+The format's own steps, from the clean-room description, are under [How a frame is decoded](#how-a-frame-is-decoded).
 
 The decoder that follows from these patents (US 8,566,083 gives the order, US 9,093,065 and US 8,620,671 the parts):
 
@@ -413,7 +415,7 @@ The plan of the study was to encode crafted signals with the evaluation tools 1.
 - **Certain, from the documents cited:** the method of each patent; what each leaves out; that SLS as standardized has no MP3 core.
 - **Likely:** that mp3HD is the hd3 codec; that it uses the mapping to an integer MDCT; that the data is in an ID3v2 frame `XHD3` (the blog post names it, the press and the users only the tag).
 - **Open for the study:** the entropy code, all syntax, the arithmetic, stereo processing in the lossless layer, and whether the product departs from the patents.
-- **Since then:** the three points under "likely" are confirmed, and the open ones are answered by the clean-room description, but for the [questions](#questions-for-the-reading-side) it leaves.
+- **Since then:** the clean-room description answers the open points about the format, but for the [questions](#questions-for-the-reading-side) it leaves.
 
 ### Patents
 
@@ -431,8 +433,7 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 | Decoding with less power, US 8,566,083 | 2010-09-03 | Lapsed 2017-10-22, fee not paid | EP 2306454 not in force; JP, CN lapsed |
 
 - **The one still listed as in force:** all eleven claims of US 8,326,639 are to a storage medium that holds the data structure. Claim 1 requires a header with an ID, its length, side information and a cue point table, and frames of lossless data after it, in a section of the file apart from the MP3 data.
-- **What the design adds to that:** the lossless data hold a header with an ID, lengths and side information, and frames after it. They may hold a table of frame sizes, which could be what the claim calls a cue point table. Whether the claim covers such files, and what that means for reading them or for committing test files, is a legal question this page does not answer.
-- **Fraunhofer's integer MDCT:** Google lists [US 7,873,227](https://patents.google.com/patent/US7873227B2/en) (term 2028-05-29) and [US 7,917,564](https://patents.google.com/patent/US7917564B2/en) (term 2028-08-04), both with international filings of 2004-09-28, as active. Their fee records and counterparts were not found on the parts of the pages read. Whether mp3HD's transform uses what they describe was not examined.
+- **Fraunhofer's integer MDCT:** Google lists [US 7,873,227](https://patents.google.com/patent/US7873227B2/en) (term 2028-05-29) and [US 7,917,564](https://patents.google.com/patent/US7917564B2/en) (term 2028-08-04), both with international filings of 2004-09-28, as active. Their fee records and counterparts were not found on the parts of the pages read.
 - **Not complete:** the search went by the known inventors and by citations. Other patents may exist.
 
 ### The options
