@@ -78,6 +78,7 @@ import qtff_specs
 import r8brain_tool
 import philips_mc_tool
 import plugger_tool
+import plusv_tool
 import musepack_tool
 import old_lame_tool
 import gsm_tool
@@ -143,6 +144,7 @@ def sources():
     yield a52_trace_tool.ARCHIVE, a52_trace_tool.SHA256, a52_trace_tool.ADDRESSES
     yield "mp3sconsv15.zip", fhg_tool.SHA256, fhg_tool.ADDRESSES
     yield "tompg.zip", xing_tool.SHA256, xing_tool.ADDRESSES
+    yield "plusv110-win32bin.zip", plusv_tool.SHA256, [plusv_tool.URL]
     for release in blade_tool.RELEASES.values():
         yield release["archive"], release["sha256"], blade_tool.addresses(release)
         if "tar" in release:
