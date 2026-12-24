@@ -323,11 +323,10 @@ Step 3 checks the spans on derived files: past each span, the output equals the 
 
 For a stream cut mid-way, the output equals the uncut file's decode at the same positions, but for the same two things.
 
-`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with the noise floor, the chirp factors' smoothing and the last frame's prediction left out of both decodes, is within 8 LSB of the undamaged decode. In 20,000 sequences 31 have a frame past a span that differs by more, each of them on `main`'s decoder too:
+- **The chirp factors** (and the last frame's prediction they smooth) are unknown after a reset or a failed SBR CRC-8: the recursion of 4.6.18.6.2 is followed from both ends, as for the width, and the frames, with the one after them, are left out of the measurements until both are within 1/4,096 (up to 28.4 LSB of 16 bits without it, `external-lamex-mp3pro-cbr64-48k`).
+- **A header the lost frames may have held:** where the next header of the stream differs from the one in force after a gap, a lost frame or a failed SBR CRC-8, the frames up to it are left out of the measurements (22.0 LSB without it, a cut frame of `external-audition3-mp3pro-44k-cbr48-lcs` that changes the width).
 
-- After a level out of range: 50 to 85 LSB for one or two frames.
-- With two faults, mostly one of them a failed core CRC-16: 8 to 17 LSB for one frame.
-- The cause of three of them, found by reading and not proved: the first mono frame under other SBR tables than the withheld stereo frames before it. New tables keep the last frame's generated slots in the first six (`Mp3ProChannel`), and the first envelope's energy takes them in, so that envelope's gain is off. The others are unexplained.
+`Mp3ProFaultSequenceTests` holds the rules on random sequences of LAME-X's stereo and mono frames with one or two faults (a lost frame, a failed element or core CRC, a level out of range): every sample written and measured, with only the noise floor left out of both decodes, is within 4 LSB of 16 bits of the undamaged decode. Of the 300 sequences of the test, 8 have a frame past a span that differs by more (5.1 to 14.6 LSB for one or two frames, listed in the test with their faults); they follow a level out of range or two faults, and belong to the plan's item "One bound for measured audio after damage".
 
 ### The three groups of damaged input
 
