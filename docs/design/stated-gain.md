@@ -242,7 +242,7 @@ Measured: ...
 One group, placed right before `Sample Peak (dBFS)` and the measured columns after it, from the first audio stream as the measured columns are:
 
 - `Stated Levels` (how many entries the stream has), `Stated Track Gain (dB)`, `Stated Album Gain (dB)`, `Stated Gain Reference` (text, "89 dB SPL"), `Stated Peak (dBFS)`, `Stated Maximum True Peak Level (dBTP)`, `Stated Integrated Loudness (LUFS)`, `Stated Loudness Range (LU)`, `Stated Dialogue Level (dBFS)`.
-- **Which entry fills a column:** the first in the record's order that has the quantity and is not the album's (the album's only where there is no other), with DRC set 0, downmix 0 and EQ set 0 where the entry has them. The album gain and the reference are taken from the carrier that gave the track gain. A column whose field varies stays empty. `Stated Levels` above the number of filled cells tells the reader that the JSON holds more.
+- **Which entry fills a column:** the first in the record's order that has the quantity and is not the album's (the album's only where there is no other), with DRC set 0, downmix 0 and EQ set 0 where the entry has them. The album gain stands beside a track gain only where its carrier, its kind (ReplayGain, R128, RVA2) and its reference level are the track gain's, and the reference is that of the gains shown; otherwise the album column stays empty. A column whose field varies stays empty. `Stated Levels` above the number of filled cells tells the reader that the JSON holds more.
 - **An applied gain, and a gain without a scope,** fill no gain column: they are no track gain.
 - All but the reference are numeric columns (`NumericColumns`).
 
