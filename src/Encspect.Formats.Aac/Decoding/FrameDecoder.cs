@@ -164,6 +164,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private bool _gapPs;
     private bool _failPs;
 
+    // Per channel element (indexed by its first channel): the SBR header in force, and parametric stereo's, after a unit that failed its checksum.
+    private readonly HeaderTrust[] _sbrHeader;
+    private readonly HeaderTrust _psHeader = new();
+
     // Whether a channel's element has carried SBR data (and the stream parametric stereo data) so far: an element that never does, as the first single channel element of some 5.1 streams, has no state to wait for.
     private readonly bool[] _hadSbr;
     private bool _hadPs;
@@ -180,6 +184,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
     // The frames after the one that clears the flags whose output still carries the wrong frame's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleFrames = 2;
+
+    // Parametric stereo's decorrelator rings one block longer than the filter banks: up to 56 LSB of 16 bits after a loss (8.6.4.5.2).
+    private int LossSettleFrames => SbrSettleFrames + 1 + (_isPs ? 1 : 0);
+
+    // Low delay SBR keeps up to 25 LSB of what a failed block set for two blocks more than after a lost one.
+    private int FailSettleFrames => LossSettleFrames + (_isEld ? 2 : 0);
     private int _gapSettle;
     private int _failSettle;
 
@@ -274,6 +284,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         _fail = new DependencyTrust(_channels, _isEld ? 3 : 1);
         _gapEnvelope = new bool[_channels];
         _failEnvelope = new bool[_channels];
+        _sbrHeader = [.. Enumerable.Range(0, _channels).Select(static _ => new HeaderTrust())];
         _preEnvelope = new bool[_channels];
         _hadSbr = new bool[_channels];
         _bandGroups = new uint[_longBands + 1];
@@ -368,7 +379,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
             _gapPs = _isPs && _hadPs;
             _failPs = false;
-            _gapSettle = _isSbr ? SbrSettleFrames + 1 : 0;
+            _gapSettle = _isSbr ? LossSettleFrames : 0;
             _failSettle = 0;
 
             Array.Clear(_failEnvelope);
@@ -491,7 +502,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         bool prePending = _prePs || Array.IndexOf(_preEnvelope, true) >= 0 || _preSettle > 0;
         if (_isSbr)
         {
-            (sbrWithheld, noHeader, beforeHeader) = RunSbr(record);
+            (sbrWithheld, noHeader, beforeHeader) = RunSbr(record, frame.FailsChecksum);
             count = _sbrLines;
             pcm = _sbrPlanar;
             stride = _sbrLines;
@@ -531,7 +542,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             _failPs = _isPs && _hadPs;
-            _failSettle = _isSbr ? SbrSettleFrames + 1 : 0;
+            _failSettle = _isSbr ? FailSettleFrames : 0;
             if (_isMps)
             {
                 _mpsFail.Lose(_mps!);
@@ -657,7 +668,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // Returns whether a payload of the block cannot be used under a header whose tables cannot be built, or parametric stereo waits for its ps_data after such a header: the block is the core alone, upsampled, and its output
     // and what depends on it is withheld like an after-gap span, never measured as the stream's (docs/design/mp3pro.md, "Sharing with AAC's SBR"); and whether an element of the block has no header yet
     // (no payload, or a payload before the first header): until one is present the SBR decoder only upsamples the core (4.5.2.8.2), so the block is written and the measurements leave it out.
-    private (bool Withheld, bool NoHeader, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record)
+    private (bool Withheld, bool NoHeader, bool BeforeHeader) RunSbr(ReadOnlySpan<int> record, bool failsChecksum)
     {
         bool withheld = false;
         bool noHeader = false;
@@ -704,7 +715,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             if (isUnusable)
             {
                 withheld = true;
-                _gapSettle = SbrSettleFrames + 1;
+                _gapSettle = LossSettleFrames;
                 for (int c = 0; c < width; c++)
                 {
                     _gapEnvelope[ch + c] = true;
@@ -712,6 +723,13 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
                 _gapPs |= _isPs && _hadPs;
                 _psAwait |= _isPs && !_hadPs;
+            }
+
+            bool isDoubtful = false;
+            if (kind != BlockRecord.KindLfe)
+            {
+                ReadOnlySpan<int> header = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 ? slot[SbrRecord.AmpRes..(SbrRecord.SmoothingMode + 1)] : default;
+                isDoubtful = _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
             }
 
             element.Process(_planar, ch, _lines, slot);
@@ -724,6 +742,18 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     _gapEnvelope[ch + c] = false;
                     _failEnvelope[ch + c] = false;
                 }
+            }
+
+            if (isDoubtful && !failsChecksum)
+            {
+                // As after the failed unit itself, for as long as its header is in force.
+                for (int c = 0; c < width; c++)
+                {
+                    _failEnvelope[ch + c] = _hadSbr[ch + c];
+                }
+
+                _failPs |= _isPs && _hadPs;
+                _failSettle = FailSettleFrames;
             }
 
             if (_isMps)
@@ -764,13 +794,27 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 // After a loss or a late header parametric stereo starts again (8.6.6.2); a frame that failed its checksum left it running.
                 if ((_gapPs || _prePs) && PsDecoder.StartsDecoding(data))
                 {
+                    // The decorrelator starts from nothing, one block longer off than the rest: the block that restarts it and the one after it are left out.
+                    if (_gapPs)
+                    {
+                        _gapSettle = Math.Max(_gapSettle, 2);
+                    }
+
                     _gapPs = false;
                     _prePs = false;
+                }
+
+                ReadOnlySpan<int> modes = !data.IsEmpty ? data[SbrRecord.PsEnableIid..(SbrRecord.PsIccMode + 1)] : default;
+                if (_psHeader.Read(modes, !data.IsEmpty && data[SbrRecord.PsHasHeader] != 0, failsChecksum) && !failsChecksum)
+                {
+                    _failPs = true;
+                    _failSettle = FailSettleFrames;
                 }
 
                 if (_failPs && PsDecoder.CodesAcrossFrequency(data))
                 {
                     _failPs = false;
+                    _failSettle = Math.Max(_failSettle, 2);
                 }
 
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);

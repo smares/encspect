@@ -171,6 +171,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
+    // Per element, after a unit that failed its checksum: the SBR header in force, and apart from it the two fields that sbrInfo() states again without a header.
+    private readonly HeaderTrust[] _sbrHeader;
+    private readonly HeaderTrust[] _sbrInfo;
+
     // What MPEG Surround of each element still lacks after a gap and after a failed checksum (MpsTrust), and whether the current unit is still affected.
     private readonly MpsTrust[] _mpsGap;
     private readonly MpsTrust[] _mpsFail;
@@ -184,6 +188,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleUnits = 2;
     private int _sbrSettle;
+    private int _headerSettle;
     private FailSpan _fail;
 
     public UsacFrameDecoder(DecodeContext context, DecodeConfig config, UsacSetup setup)
@@ -252,6 +257,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
+        _sbrHeader = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
+        _sbrInfo = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
         _isThresholdLost = new bool[_channels];
         _mpsGap = new MpsTrust[elements];
         _mpsFail = new MpsTrust[elements];
@@ -506,7 +513,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             else if (unit == 0 || primes)
             {
                 isIndependent = record[(at * BlockRecord.Stride) + BlockRecord.Tag] != 0;
-                DecodeUnit(record, at, unit);
+                DecodeUnit(record, at, unit, frame.FailsChecksum);
             }
 
             at = end;
@@ -541,7 +548,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan);
         _untrusted = Math.Max(0, _untrusted - 1);
         isWithheld |= _isMpsAfterGap.Contains(true);
-        isFailWithheld |= _isMpsAfterFail.Contains(true);
+        isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0;
+        _headerSettle = Math.Max(0, _headerSettle - 1);
 
         // The upmix settles from the last unit that is wrong: the failed one, and those that depend on it.
         if (frame.FailsChecksum || _fail.IsUntrusted)
@@ -835,7 +843,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // One access unit's channel streams, from slot first on, in the order of the elements.
-    private void DecodeUnit(ReadOnlySpan<int> record, int first, int unit)
+    private void DecodeUnit(ReadOnlySpan<int> record, int first, int unit, bool failsChecksum)
     {
         for (int ch = 0; ch < _channels; ch++)
         {
@@ -920,7 +928,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (_isSbr)
         {
-            RunSbr(record, unit);
+            RunSbr(record, unit, failsChecksum);
             if (unit == 0)
             {
                 _isStartUpTainted |= _sbrStartLeak > 0;
@@ -936,7 +944,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     }
 
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.
-    private void RunSbr(ReadOnlySpan<int> record, int unit)
+    private void RunSbr(ReadOnlySpan<int> record, int unit, bool failsChecksum)
     {
         int channelSlots = record[BlockRecord.Slots];
         int sbrSlots = record[BlockRecord.SbrSlots];
@@ -972,6 +980,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int sbrChannels = SbrChannels(e);
+            if (sbrChannels > 0 && IsSbrHeaderDoubtful(e, slot, failsChecksum) && !failsChecksum)
+            {
+                // As after the failed unit itself, for as long as its header is in force.
+                _headerSettle = SbrSettleUnits + 1;
+                Array.Fill(_sbrPending[e], true, 0, sbrChannels);
+            }
+
             if (isUpmixFirst)
             {
                 RunUpmixFirst(record, unit, e, element, slot);
@@ -1001,6 +1016,26 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int width = _elementWidth[e];
         UsacElementLayout layout = _setup.Elements[e];
         return width == 0 || layout.Kind == "LFE" ? 0 : _mps[e] is not null && layout.StereoConfigIndex != 3 ? 1 : Math.Min(width, 2);
+    }
+
+    private bool IsSbrHeaderDoubtful(int e, ReadOnlySpan<int> slot, bool failsChecksum)
+    {
+        scoped ReadOnlySpan<int> header = default;
+        scoped ReadOnlySpan<int> info = default;
+        Span<int> pair = stackalloc int[2];
+        Span<int> rest = stackalloc int[SbrRecord.SmoothingMode - SbrRecord.AmpRes + 1];
+        int stated = slot.IsEmpty ? 0 : slot[SbrRecord.HasHeader];
+        if (!slot.IsEmpty && slot[SbrRecord.Valid] == 1)
+        {
+            slot[SbrRecord.AmpRes..(SbrRecord.SmoothingMode + 1)].CopyTo(rest);
+            (pair[0], pair[1]) = (slot[SbrRecord.AmpRes], slot[SbrRecord.XoverBand]);
+            (rest[0], rest[SbrRecord.XoverBand - SbrRecord.AmpRes]) = (0, 0);
+            header = rest;
+            info = pair;
+        }
+
+        bool headerDoubt = _sbrHeader[e].Read(header, stated == SbrRecord.FullHeader, failsChecksum);
+        return _sbrInfo[e].Read(info, stated != 0, failsChecksum) || headerDoubt;
     }
 
     private void SettleEnvelope(int e, SbrElement element, ReadOnlySpan<int> slot, int channels)

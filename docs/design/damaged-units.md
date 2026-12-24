@@ -98,6 +98,10 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
     - `SbrDelayTests` pins the delays (4:1 with the harmonic transposer: 5,444, on the decoder's banks; an impulse through `xaac-esbr-4-1.m4a` comes out there too) and `SbrReachTests` holds that what is written after a lost unit is the undamaged decode's.
   - xHE-AAC's MPEG Surround follows ELD v2's span, and its ACELP gain threshold is a span of its own ([usac.md](usac.md#the-upmix-and-the-acelp-gain-after-a-loss)).
   - For recursive state (Opus, Speex) the span is the same estimate as after a gap. Its PCM cross-check on a damaged fixture holds it.
+  - State that the stream states only now and then goes out of trust with a failed unit as with a lost one, until the stream states it again:
+    - SBR's header and parametric stereo's (HE-AAC, ELD with SBR, xHE-AAC): where the header in force differs from the last one that a unit which passed stated, and the unit at hand does not state it, its output is left out. A header garbled in one failed unit would otherwise stay in force to the next header, and in a low delay stream that states its header in the AudioSpecificConfig to the stream's end.
+    - The Layer III bit reservoir (MPEG audio and mp3PRO): the frames whose main data reach back into a failed frame are left out like it. The frame's own CRC-16 covers no main data, but a container's checksum does, and the decoder sees one flag for both.
+  - A unit that is corrupted and that nothing flags stays measured.
 
 ### Units with no check
 

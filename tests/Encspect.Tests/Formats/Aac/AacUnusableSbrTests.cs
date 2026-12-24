@@ -222,7 +222,7 @@ public class AacUnusableSbrTests
         StreamInfo stream = Measure(name);
 
         Assert.Equal(Frame, stream.LostSamples);
-        Assert.Equal([(0, 14), (18, 22)], Written(name));
+        Assert.Equal([(0, 14), (19, 22)], Written(name));
     }
 
     // A block of a single channel element and a channel pair element is the core upsampled whole where one payload comes before its header, and lost whole where one cannot be read.

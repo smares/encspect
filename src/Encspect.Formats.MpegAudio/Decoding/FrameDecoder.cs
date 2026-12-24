@@ -71,6 +71,7 @@ internal sealed class FrameDecoder : IFrameDecoder
     // The samples after a unit whose CRC failed that the measurements leave out: the state the unit left (overlap, synthesis history, prediction) is kept and gives
     // what a gap's reset gives, so the span is the after-gap one (docs/design/damaged-units.md).
     private int _dependentLeft;
+    private FailedReservoir _reservoir;
 
     // The same two spans for the second channel of the frames, whose state only a frame with two channels advances (each channel keeps its own, see Polyphase.Granule), so
     // mono frames do not use them up. Positions cannot be withheld for one channel alone, so both channels are.
@@ -169,8 +170,19 @@ internal sealed class FrameDecoder : IFrameDecoder
             DecodeLayer12(header, bytes, lent, frameChannels);
         }
 
+        // A frame that reads main data out of a failed one is wrong as a whole, and the host withholds only the failed one's samples.
+        bool reaches = isLayer3 && _reservoir.Next(header, bytes, frame.FailsChecksum);
+        if (reaches)
+        {
+            _dependentLeft = Math.Max(_dependentLeft, samples);
+            if (frameChannels == 2)
+            {
+                _dependentSecondLeft = Math.Max(_dependentSecondLeft, samples);
+            }
+        }
+
         int written = Write(frame, samples, frameChannels);
-        if (frame.FailsChecksum)
+        if (reaches || frame.FailsChecksum)
         {
             _dependentLeft = isLayer3 ? Layer3WithheldAfterGap : _plan is null ? Layer12WithheldAfterGap : MultichannelWithheldAfterGap;
             if (frameChannels == 2)
@@ -305,6 +317,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _multichannel?.Reset();
         _withheldLeft = 0;
         _dependentLeft = 0;
+        _reservoir.Reset();
         _withheldSecondLeft = 0;
         _dependentSecondLeft = 0;
     }

@@ -40,7 +40,7 @@ public class AacSbrGapTests
     // The measured samples, the lost and the withheld ones of the stream with one frame cut, and the stream's own count of the intact file.
     [Theory]
     [InlineData("sample-kit/external-winamp-aacplus-he-cbr64-adts.aac", 60, 10240 + 962)]
-    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 24576 + 962)]
+    [InlineData("apple-hev2-adts-cbr-st44.aac", 10, 26624 + 962)]
     public void TheOutputAfterAGapIsWithheldUntilTheEnvelopesAreCodedAcrossFrequency(string name, int frame, long withheld)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
