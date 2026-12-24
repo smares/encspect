@@ -357,7 +357,7 @@ The format tag of the WAVEFORMATEX says which of the four codings the packets ar
 
 - **`wma.coding-mismatch`** (warning): the frames read, those counted as lost included, give under an eighth, or over eight times, the samples the stream should hold.
 - **Two figures** are compared:
-  - the length the container states (ASF's play duration, WAV's `fact` chunk or data size, the span of a Matroska track's blocks);
+  - the length the container states (ASF's play duration, WAV's `fact` chunk, the span of a Matroska track's blocks);
   - what the packets' bytes hold at the format's byte rate, which can only confirm: where both are known, both must be that far off.
 - **Why both:** a cut file states its whole length, and a byte rate can be far from the stream's own. For the same reason a byte rate alone never gives the finding: nothing is judged where no length is stated (a broadcast file). "Over eight times" needs the second figure far off too, since a variable bitrate takes few bytes in silence.
 - **Not judged:** a stream where either figure is under one second, or whose reading a records limit ended.
