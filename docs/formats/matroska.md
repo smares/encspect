@@ -110,7 +110,7 @@ Matroska (`.mka`, `.mkv`) and its subset WebM (`.webm`), built on EBML. One pars
 
 ## Fixtures and cross-checks
 
-- `tests/fixtures/matroska`: 184 hand-built files (`make_matroska_fixtures.py`, worked out by the independent writer and reader `matroska_model.py`) and 83 written by ffmpeg and mkvmerge (`make_external_matroska_fixtures.py`), with a manifest and a golden report each. See [development.md](../development.md).
+- `tests/fixtures/matroska`: 190 hand-built files (`make_matroska_fixtures.py`, worked out by the independent writer and reader `matroska_model.py`) and 83 written by ffmpeg and mkvmerge (`make_external_matroska_fixtures.py`), with a manifest and a golden report each. See [development.md](../development.md).
 - `crosscheck_matroska_fixtures.py` checks the manifests against mkvinfo, ffprobe (streams, packets and presentation times), ffmpeg decoding (and, for the PCM files ffmpeg wrote, the samples and the MD5 of what it decodes them to, which `MatroskaPcmRouteTests` holds the analyzer's decoder to) and MediaInfo (the PCM tracks' format and bit depth too), and each Segment's MuxingApp and WritingApp against mkvinfo's and MediaInfo's.
 
 ## Articles
