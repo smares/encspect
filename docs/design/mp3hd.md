@@ -153,10 +153,10 @@ Facts from Google Patents, which repeats the offices' published legal events, re
 
 ## What to try next
 
-In this order; each is a decision or an action of the lead.
+In this order.
 
-1. **The license prompt:** accept it for ordinary encodes, or leave "named and sized" to hand-built fixtures, which cannot confirm the frame ID.
-2. **The archived pages** of the former site, which this environment blocks: [the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php) and [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php), both of early 2013. They would show whether a specification was offered to the public, and under which terms.
-3. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it.
+1. **The license prompt:** done. Accepted for ordinary encodes on 2026-12-24.
+2. **The archived pages** of the former site ([the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php), [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php)): done. The lead looked at them on 2026-12-24 and found no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
+3. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it. This remains.
 
-If neither 2 nor 3 brings a specification, decoding belongs under "Not planned" in the plan, with a public specification as the trigger that would bring it back.
+If that brings no specification, decoding belongs under "Not planned" in the plan, with a public specification as the trigger that would bring it back.

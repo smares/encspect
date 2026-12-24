@@ -48,6 +48,7 @@ The texts of US 7,447,317, US 7,394,903, US 7,903,824 and US 7,805,313 were read
 
 - A specification, a white paper with a syntax, or a decoder under a permissive license.
 - Archived pages of mp3surround.com, which could not be opened from here.
+- The archived pages of the former all4mp3.com site, which the lead looked at on 2026-12-24: no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
 
 ## Patents
 
