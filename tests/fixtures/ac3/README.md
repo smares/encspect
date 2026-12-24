@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 120.
-- With a manifest: 120, of which without a description: 0.
+- Fixtures: 126.
+- With a manifest: 126, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (101)
+## Origin not recorded (107)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -244,6 +244,24 @@ Back to the [index of the folders](../README.md).
 - [`emdf-length-short.eac3`](emdf-length-short.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has an emdf_container_length one byte short of its protection bits.
   - Alongside: [manifest](emdf-length-short.expected.json), [report](emdf-length-short.report.json), [decode golden](emdf-length-short.decode.json).
+- [`emdf-loudness-all.eac3`](emdf-loudness-all.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with dialnorm 24 whose EMDF container holds payload 1 with every field of the base ranges and their high resolution parts, and payload 4 with a portable device gain and profile.
+  - Alongside: [manifest](emdf-loudness-all.expected.json), [report](emdf-loudness-all.report.json), [decode golden](emdf-loudness-all.decode.json).
+- [`emdf-loudness-changing.eac3`](emdf-loudness-changing.eac3): E-AC-3; origin not recorded.
+  - Ten 2/0 frames whose payload 1 states a relative gated loudness from -28 to -23.5 LUFS and a maximum momentary loudness from -10.9 to -10 LUFS, without a measurement practice.
+  - Alongside: [manifest](emdf-loudness-changing.expected.json), [report](emdf-loudness-changing.report.json), [decode golden](emdf-loudness-changing.decode.json).
+- [`emdf-loudness-dialnorm.eac3`](emdf-loudness-dialnorm.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames with dialnorm 27 whose payload 1 was corrected with dialogue gating to a speech gated loudness of -20 LUFS.
+  - Alongside: [manifest](emdf-loudness-dialnorm.expected.json), [report](emdf-loudness-dialnorm.report.json), [decode golden](emdf-loudness-dialnorm.decode.json).
+- [`emdf-loudness-extended.eac3`](emdf-loudness-extended.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated 7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP.
+  - Alongside: [manifest](emdf-loudness-extended.expected.json), [report](emdf-loudness-extended.report.json), [decode golden](emdf-loudness-extended.decode.json).
+- [`emdf-loudness-short.eac3`](emdf-loudness-short.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose second holds a loudness payload of one byte and a portable device DRC payload of no bytes.
+  - Alongside: [manifest](emdf-loudness-short.expected.json), [report](emdf-loudness-short.report.json), [decode golden](emdf-loudness-short.decode.json).
+- [`emdf-loudness-version.eac3`](emdf-loudness-version.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose second holds a loudness payload of version 2 and a portable device DRC payload of version 1.
+  - Alongside: [manifest](emdf-loudness-version.expected.json), [report](emdf-loudness-version.report.json), [decode golden](emdf-loudness-version.decode.json).
 - [`emdf-noise.eac3`](emdf-noise.eac3): E-AC-3; origin not recorded.
   - 30 seeded 2/0 frames with random bytes after the last block and in a skip field, a third and a quarter of them starting with the EMDF sync word, and no extension flag: no container is found and nothing is reported.
   - Alongside: [manifest](emdf-noise.expected.json), [report](emdf-noise.report.json), [decode golden](emdf-noise.decode.json).
@@ -254,7 +272,7 @@ Back to the [index of the folders](../README.md).
   - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has a JOC payload size of 200 bytes in a container that holds fewer.
   - Alongside: [manifest](emdf-payload-size.expected.json), [report](emdf-payload-size.report.json), [decode golden](emdf-payload-size.decode.json).
 - [`emdf-payloads.eac3`](emdf-payloads.eac3): E-AC-3; origin not recorded.
-  - Three 2/0 frames whose auxiliary data hold two EMDF containers: one with payloads 1, 3, 36 (an extended ID) and 6 under different payload configurations, key ID 9 and 128 and 32 bit protection, and one with the object audio of 3 objects.
+  - Three 2/0 frames whose auxiliary data hold two EMDF containers: one with payloads 1, 3, 36 (an extended ID) and 6 under different payload configurations (payload 1 states a relative gated loudness of -27 LUFS), key ID 9 and 128 and 32 bit protection, and one with the object audio of 3 objects.
   - Alongside: [manifest](emdf-payloads.expected.json), [report](emdf-payloads.report.json), [decode golden](emdf-payloads.decode.json).
 - [`emdf-reserved.eac3`](emdf-reserved.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames with an EMDF container for 4 objects in the auxiliary data; the second has protection_length_primary 0, which is reserved.
