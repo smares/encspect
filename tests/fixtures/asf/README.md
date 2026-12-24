@@ -6,15 +6,15 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 267.
-- With a manifest: 267, of which without a description: 0.
+- Fixtures: 269.
+- With a manifest: 269, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (96)
+## Written by an encoder (97)
 
 - [`external-ffmpeg-ac3-51.asf`](external-ffmpeg-ac3-51.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of ac3/external-ffmpeg-5.1-448k.ac3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
@@ -118,6 +118,9 @@ Back to the [index of the folders](../README.md).
 - [`external-windows-wma10pro-cbr-32k-sangle.wma`](external-windows-wma10pro-cbr-32k-sangle.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
   - The first 10 of 55 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of a tone whose channels change their phase: stereo parameters that change phase and correlation from frame to frame.
   - Alongside: [manifest](external-windows-wma10pro-cbr-32k-sangle.expected.json), [report](external-windows-wma10pro-cbr-32k-sangle.report.json), [decode golden](external-windows-wma10pro-cbr-32k-sangle.decode.json), [provenance](external-windows-wma10pro-cbr-32k-sangle.provenance.json).
+- [`external-windows-wma10pro-cbr-32k-vdrums.wma`](external-windows-wma10pro-cbr-32k-vdrums.wma): ASF (WMA); encoder: Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore.
+  - The first 4 of 55 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of drum hits: a second packet that ends with a whole frame, so that nothing in a file cut there shows the loss.
+  - Alongside: [manifest](external-windows-wma10pro-cbr-32k-vdrums.expected.json), [report](external-windows-wma10pro-cbr-32k-vdrums.report.json), [decode golden](external-windows-wma10pro-cbr-32k-vdrums.decode.json), [provenance](external-windows-wma10pro-cbr-32k-vdrums.provenance.json).
 - [`external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma`](external-windows-wma10pro-cbr-5.1-44k-256-clicks.wma): ASF (WMA); encoder: the Windows Media Format SDK writer (wmvcore.dll).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio 10 Professional, "256 kbps, 44 kHz, 5.1 channel 16 bit CBR", from the clicks signal.
   - Alongside: [manifest](external-windows-wma10pro-cbr-5.1-44k-256-clicks.expected.json), [report](external-windows-wma10pro-cbr-5.1-44k-256-clicks.report.json), [decode golden](external-windows-wma10pro-cbr-5.1-44k-256-clicks.decode.json), [provenance](external-windows-wma10pro-cbr-5.1-44k-256-clicks.provenance.json).
@@ -305,7 +308,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by the Windows Media Format SDK writer (wmvcore.dll) as Windows Media Audio Voice 9, CBR, "8 kbps, 8 kHz, mono".
   - Alongside: [manifest](external-windows-wmavoice-cbr-mono-8k-8-speech.expected.json), [report](external-windows-wmavoice-cbr-mono-8k-8-speech.report.json), [decode golden](external-windows-wmavoice-cbr-mono-8k-8-speech.decode.json), [provenance](external-windows-wmavoice-cbr-mono-8k-8-speech.provenance.json).
 
-## Derived from other files (43)
+## Derived from other files (44)
 
 - [`derived-ffmpeg-wmav1-noise-probe-mono-22k.asf`](derived-ffmpeg-wmav1-noise-probe-mono-22k.asf): ASF; derived from `external-ffmpeg-wmav1-mono-22k-24k.wma` by `scripts/fixtures/make_wma_noise_probe_fixtures.py`. Not an encoder's output: the source file with every superframe replaced by a hand-built frame that codes no coefficient.
   - The ffmpeg wmav1 file external-ffmpeg-wmav1-mono-22k-24k.wma (22.05 kHz mono, noise substitution) with every media object replaced by a frame that codes no coefficient: channel 1 coded at total gain 96, no band flagged, every exponent difference 0, so each line of each block is noise alone. Not an encoder's output.
@@ -322,6 +325,9 @@ Back to the [index of the folders](../README.md).
 - [`derived-ffmpeg-wmav2-two-superframes-per-object.asf`](derived-ffmpeg-wmav2-two-superframes-per-object.asf): ASF; derived from `external-ffmpeg-wmav2-mono-44k-48k.wma`. Not an encoder's output: the source file with every two consecutive media objects joined into one.
   - The ffmpeg wmav2 file external-ffmpeg-wmav2-mono-44k-48k.wma with every two consecutive media objects joined into one of two whole superframes, as the files of Microsoft's version 1 encoder hold several in each object: both are read in order, so the samples are those of the source. Not an encoder's output.
   - Alongside: [manifest](derived-ffmpeg-wmav2-two-superframes-per-object.expected.json), [report](derived-ffmpeg-wmav2-two-superframes-per-object.report.json), [decode golden](derived-ffmpeg-wmav2-two-superframes-per-object.decode.json).
+- [`derived-windows-wma10pro-32k-cut-end.asf`](derived-windows-wma10pro-32k-cut-end.asf): ASF; derived from `external-windows-wma10pro-cbr-32k-vdrums.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
+  - external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: only the headers' counts and sizes show that audio is missing.
+  - Alongside: [manifest](derived-windows-wma10pro-32k-cut-end.expected.json), [report](derived-windows-wma10pro-32k-cut-end.report.json), [decode golden](derived-windows-wma10pro-32k-cut-end.decode.json), [provenance](derived-windows-wma10pro-32k-cut-end.provenance.json).
 - [`derived-windows-wma10pro-32k-object-lost.asf`](derived-windows-wma10pro-32k-object-lost.asf): ASF; derived from `external-windows-wma10pro-cbr-32k-sangle.wma` by `scripts/fixtures/windows/make_wma_damaged_variants.py`. Not an encoder's output: the source's bytes with a cut or damage added.
   - external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header.
   - Alongside: [manifest](derived-windows-wma10pro-32k-object-lost.expected.json), [report](derived-windows-wma10pro-32k-object-lost.report.json), [decode golden](derived-windows-wma10pro-32k-object-lost.decode.json), [provenance](derived-windows-wma10pro-32k-object-lost.provenance.json).

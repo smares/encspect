@@ -29,6 +29,8 @@ internal static class WindowsMediaRoute
             },
             DurationSamples = samples,
             Duration = samples is { } count && format.SampleRate > 0 ? count / (double)format.SampleRate : null,
+            // A data chunk that states more than the file holds has lost blocks after the last one handed over.
+            IsAudioMissingAtEnd = !data.IsSizeUnknown && data.Stated > (ulong)data.Available,
         };
         return s.Context.ParsePackets(codec, data.Node, Blocks(s, data, format.BlockAlign), configuration);
     }

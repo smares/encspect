@@ -120,6 +120,8 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
 
         var cursor = new Cursor(lent.Narrow);
         int lost = cursor.Next();
+        bool isBeforeLoss = (lost & VoiceDecodeFeed.IsBeforeLossBit) != 0;
+        lost &= ~VoiceDecodeFeed.IsBeforeLossBit;
         if (frame.FollowsGap || _lostBefore > 0)
         {
             Reset();
@@ -200,6 +202,12 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         if (_withholdLeft > 0)
         {
             _withholdLeft--;
+            _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
+            return 0;
+        }
+
+        if (isBeforeLoss)
+        {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
             return 0;
         }
