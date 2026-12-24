@@ -70,12 +70,25 @@ def members(url=URL):
     tail = request(size - 70000, size - 1, url=url)
     end = tail.rfind(b"PK\x05\x06")
     entries, directory_size, directory_offset = struct.unpack("<HII", tail[end + 10:end + 20][0:2] + tail[end + 12:end + 20])
+    # ZIP64 (APPNOTE 4.3.14), for an archive past 4 GB: its own end record has the real figures, and an entry's extra field 1 the sizes and offset that do not fit 32 bits.
+    if directory_offset == 0xFFFFFFFF:
+        _, _, _, _, _, _, entries, directory_size, directory_offset = struct.unpack("<QHHIIQQQQ", tail[tail.rfind(b"PK\x06\x06") + 4:][:52])
     directory = request(directory_offset, directory_offset + directory_size - 1, url=url)
     found = {}
     at = 0
     while at < len(directory):
         (_, _, _, method, _, _, crc, compressed, plain, name_length, extra_length, comment_length, _, _, _, offset) = struct.unpack("<HHHHHHIIIHHHHHII", directory[at + 4:at + 46])
-        name = directory[at + 46:at + 46 + name_length].decode("utf-8")
+        name = directory[at + 46:at + 46 + name_length].decode("utf-8", "replace")
+        extra = directory[at + 46 + name_length:at + 46 + name_length + extra_length]
+        position = 0
+        while position + 4 <= len(extra):
+            tag, size_of_field = struct.unpack("<HH", extra[position:position + 4])
+            if tag == 1:
+                values = iter(struct.unpack(f"<{size_of_field // 8}Q", extra[position + 4:position + 4 + size_of_field // 8 * 8]))
+                plain = next(values) if plain == 0xFFFFFFFF else plain
+                compressed = next(values) if compressed == 0xFFFFFFFF else compressed
+                offset = next(values) if offset == 0xFFFFFFFF else offset
+            position += 4 + size_of_field
         found[name] = (compressed, plain, method, offset, crc)
         at += 46 + name_length + extra_length + comment_length
     assert len(found) == entries
