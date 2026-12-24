@@ -188,8 +188,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // Parametric stereo's decorrelator rings one block longer than the filter banks: up to 56 LSB of 16 bits after a loss (8.6.4.5.2).
     private int LossSettleFrames => SbrSettleFrames + 1 + (_isPs ? 1 : 0);
 
-    // Low delay SBR keeps up to 25 LSB of what a failed block set for two blocks more than after a lost one.
-    private int FailSettleFrames => LossSettleFrames + (_isEld ? 2 : 0);
+    // Low delay SBR keeps up to 25 LSB of what a failed block set for two blocks more than after a lost one, and 5 LSB for 743 samples beyond those (er_eld_sbr_i_1_44 and 48): three blocks, the largest measured
+    // plus a margin, since no bound follows from the filter banks alone.
+    private int FailSettleFrames => LossSettleFrames + (_isEld ? 3 : 0);
     private int _gapSettle;
     private int _failSettle;
 

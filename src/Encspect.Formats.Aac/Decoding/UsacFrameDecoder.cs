@@ -172,6 +172,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _isFirst = true;
     private bool _lostBefore;
     private int _untrusted;
+
+    // Whether the last unit was withheld after a gap, and the current one starts the linear prediction core from the frequency domain core after it: the start reads back over that unit's output, whose overlap was lost
+    // (up to 737 LSB of 16 bits for 633 samples on ISO's Cct_1_c1_CAc), so it is withheld too.
+    private bool _wasWithheld;
+    private bool _startsAfterWithheld;
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
@@ -545,7 +550,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isStartPreTainted = false;
         }
 
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0;
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _startsAfterWithheld;
+        _wasWithheld = _untrusted > 0;
+        _startsAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
@@ -865,6 +872,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             _isLpd[ch] = slot[BlockRecord.UsacCoreMode] != 0;
+            _startsAfterWithheld |= unit == 0 && _isLpd[ch] && !_prevLpd[ch] && _wasWithheld;
             if (_isLpd[ch])
             {
                 continue;
