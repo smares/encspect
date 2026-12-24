@@ -23,6 +23,20 @@ public class Mp3ProSpanTests
     private const string Source = "mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3";
     private const string Prefix = "mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-";
     // At most this many samples more after a gap while the chirp factor is followed from both ends: six frames to agree within 1/4,096, and the one after them.
+    // Frame 17 of this file is the header that changes the pseudo-stereo width from 3 to 2: cut out, the decoder would keep 3 up to the next header, 22.0 LSB off in audio that was measured.
+    [Fact]
+    public void TheFramesUpToAHeaderThatDiffersAfterALossAreNotMeasured()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr48-lcs.mp3"));
+        Node[] frames = Decode(data).Report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        byte[] cut = [.. data.AsSpan(0, (int)frames[17].Offset), .. data.AsSpan((int)(frames[17].Offset + frames[17].Length))];
+
+        (Report report, _) = Decode(cut);
+
+        // Up to the next header and the width's settling behind it.
+        Assert.Equal(70272, report.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.AfterGap]);
+    }
+
     private const long ChirpReach = 7 * 2304;
 
     private const int Frame = 1152;
