@@ -21,6 +21,7 @@ internal static class Topics
     public const string ObjectAudio = "eac3-object-audio";
     public const string TransientPreNoise = "eac3-transient-pre-noise";
     public const string CodedBandwidth = "coded-bandwidth";
+    public const string LoudnessMetadata = "eac3-loudness-metadata";
 }
 
 // What each AC-3 and E-AC-3 node is, in the words the report shows next to it, citing ATSC
@@ -327,7 +328,7 @@ internal static partial class Explain
     public const string EmdfPayload = "One payload of the container: its ID, configuration, size and bytes (ETSI TS 102 366 H.2.1.2).";
     public const string EmdfPayloadId = "emdf_payload_id: what kind of payload follows; 0 ends the payloads. ETSI TS 102 366 Table H.2.3 names 1 to 7, ETSI TS 103 420 Table 55 names 11 (object audio metadata) and 14 (joint object coding).";
     public const string EmdfPayloadSize = "emdf_payload_size: the payload's length in bytes, not counting the size field and the payload configuration (ETSI TS 102 366 H.2.2.2.5).";
-    public const string EmdfPayloadData = "The payload's bytes, which are not read: only the payloads of object audio are.";
+    public const string EmdfPayloadData = "The payload's bytes, which are not read: only the payloads of loudness, portable device DRC and object audio are.";
     public const string EmdfPayloadConfig = "emdf_payload_config: when the payload applies, how it groups with others and what a transcoder does with it (ETSI TS 102 366 H.2.1.3).";
     public const string EmdfSmploffste = "smploffste: whether the payload applies from a sample offset into the frame (ETSI TS 102 366 H.2.2.3.1).";
     public const string EmdfSmploffst = "smploffst: the offset in samples from the frame's start to the first sample the payload applies to (ETSI TS 102 366 H.2.2.3.2).";
@@ -369,4 +370,77 @@ internal static partial class Explain
     public const string ConfigExtensionReserved = "The 7 bits before flag_ec3_extension_type_a in the EC3SpecificBox (ETSI TS 103 420 C.3.1); ETSI TS 102 366 F.6 reserves them as 0.";
     public const string ConfigExtensionTypeA = "flag_ec3_extension_type_a: whether the track carries the E-AC-3 extension for object audio (joint object coding) (ETSI TS 103 420 C.3.2.2).";
     public const string ConfigComplexityIndex = "complexity_index_type_a: the decoding complexity of the extension, the number of bed, ISF and dynamic objects, at most 16 (ETSI TS 103 420 C.3.2.3).";
+
+    // EMDF payloads 1 and 4 (ETSI TS 102 366 H.3.1 and H.3.4).
+    public const string LoudnessVersion = "version: the version of the loudness payload; Annex H defines 1 (ETSI TS 102 366 H.3.1.3.1).";
+    public const string LoudnessUnread = "The rest of the payload, which is not read because its version is not the one Annex H defines.";
+    public const string LoudnessExtra = "Bits of the payload after its last field, which Annex H does not give a meaning (ETSI TS 102 366 H.3.1.2, H.3.4.2).";
+    public const string LoudnessFill = "Bits that fill the payload up to a byte boundary; they are 0 (ETSI TS 102 366 H.3.1.2).";
+    public const string Dialchane = "dialchane: whether dialchan follows (ETSI TS 102 366 H.3.1.3.2).";
+    public const string Dialchan = "dialchan: which of the left, right and center channels held speech in the last 0.5 seconds (ETSI TS 102 366 H.3.1.3.3).";
+    public const string Loudpractyp = "loudpractyp: the recommended practice the loudness was measured by and dialnorm set from (ETSI TS 102 366 H.3.1.3.4).";
+    public const string Loudcorrdialgat = "loudcorrdialgat: whether the program's loudness was corrected with dialogue gating (ETSI TS 102 366 H.3.1.3.5).";
+    public const string Loudcorrtyp = "loudcorrtyp: whether the loudness was corrected from the whole file (infinite look-ahead) or in real time (ETSI TS 102 366 H.3.1.3.6).";
+    public const string Loudrelgate = "loudrelgate: whether loudrelgat follows (ETSI TS 102 366 H.3.1.3.7).";
+    public const string Loudrelgat = "loudrelgat: the program's integrated loudness, relative gated (ITU-R BS.1770-3), without dialogue normalization or DRC; 0.5 LU steps from -58 LUFS (ETSI TS 102 366 H.3.1.3.8).";
+    public const string Loudspchgate = "loudspchgate: whether loudspchgat follows (ETSI TS 102 366 H.3.1.3.9).";
+    public const string Loudspchgat = "loudspchgat: the program's speech-gated integrated loudness (ITU-R BS.1770-3), without dialogue normalization or DRC; 0.5 LU steps from -58 LUFS (ETSI TS 102 366 H.3.1.3.10).";
+    public const string Loudstrm3se = "loudstrm3se: whether loudstrm3s follows (ETSI TS 102 366 H.3.1.3.11).";
+    public const string Loudstrm3s = "loudstrm3s: the ungated loudness of the last 3 seconds (ITU-R BS.1771-1); 0.5 LU steps from -116 LUFS (ETSI TS 102 366 H.3.1.3.12).";
+    public const string Truepke = "truepke: whether truepk follows (ETSI TS 102 366 H.3.1.3.13).";
+    public const string Truepk = "truepk: the true peak since the last one stated (ITU-R BS.1770-3 Annex 2); 0.5 dB steps from -116 dBTP (ETSI TS 102 366 H.3.1.3.14).";
+    public const string Dmixloudoffste = "dmixloudoffste: whether dmixloudoffst follows (ETSI TS 102 366 H.3.1.3.15).";
+    public const string Dmixloudoffst = "dmixloudoffst: how much louder than expected the 2-channel downmix measures, in 0.5 LU steps from -7.5 LU (ETSI TS 102 366 H.3.1.3.16).";
+    public const string Prgmbndye = "prgmbndye: whether program boundary data follows (ETSI TS 102 366 H.3.1.3.17).";
+    public const string PrgmbndyBit = "prgmbndy: the syncframes between this one and a program boundary, a power of 2 sent as zero bits closed by a 1 (ETSI TS 102 366 H.3.1.3.18).";
+    public const string EndOrStart = "end_or_start: whether the boundary is the next one or the previous one (ETSI TS 102 366 H.3.1.3.19).";
+    public const string Prgmbndyoffste = "prgmbndyoffste: whether prgmbndyoffst follows (ETSI TS 102 366 H.3.1.3.20).";
+    public const string Prgmbndyoffst = "prgmbndyoffst: the boundary's offset in samples into its syncframe (ETSI TS 102 366 H.3.1.3.21).";
+    public const string Hrloudrelgate = "hrloudrelgate: whether hrloudrelgat follows (ETSI TS 102 366 H.3.1.3.22).";
+    public const string Hrloudrelgat = "hrloudrelgat: added to loudrelgat to give it in 0.1 LU steps (ETSI TS 102 366 H.3.1.3.23, Table H.3.3).";
+    public const string Hrloudspchgate = "hrloudspchgate: whether hrloudspchgat follows (ETSI TS 102 366 H.3.1.3.24).";
+    public const string Hrloudspchgat = "hrloudspchgat: added to loudspchgat to give it in 0.1 LU steps (ETSI TS 102 366 H.3.1.3.25, Table H.3.3).";
+    public const string Hrloudstrm3se = "hrloudstrm3se: whether hrloudstrm3s follows (ETSI TS 102 366 H.3.1.3.26).";
+    public const string Hrloudstrm3s = "hrloudstrm3s: added to loudstrm3s to give it in 0.1 LU steps (ETSI TS 102 366 H.3.1.3.27, Table H.3.3).";
+    public const string Hrtruepke = "hrtruepke: whether hrtruepk follows (ETSI TS 102 366 H.3.1.3.28).";
+    public const string Hrtruepk = "hrtruepk: added to truepk to give it in 0.1 dB steps (ETSI TS 102 366 H.3.1.3.29, Table H.3.4).";
+    public const string Loudcorrdialgattyp = "loudcorrdialgattyp: the dialogue gating method used to correct the loudness (ETSI TS 102 366 H.3.1.3.30, Table H.3.5).";
+    public const string Extloudrelgate = "extloudrelgate: whether extloudrelgat follows (ETSI TS 102 366 H.3.1.3.31).";
+    public const string Extloudrelgat = "extloudrelgat: the relative gated integrated loudness where it is outside loudrelgat's range, (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.32).";
+    public const string Extloudspchgate = "extloudspchgate: whether extloudspchgat follows (ETSI TS 102 366 H.3.1.3.33).";
+    public const string Extloudspchgat = "extloudspchgat: the speech-gated integrated loudness where it is outside loudspchgat's range, (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.34).";
+    public const string Loudspchdialgattyp = "loudspchdialgattyp: the dialogue gating method used to measure the speech-gated loudness (ETSI TS 102 366 H.3.1.3.35).";
+    public const string Extloudstrm3se = "extloudstrm3se: whether extloudstrm3s follows (ETSI TS 102 366 H.3.1.3.36).";
+    public const string Extloudstrm3s = "extloudstrm3s: the short-term loudness where it is outside loudstrm3s's range, (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.37).";
+    public const string Exttruepke = "exttruepke: whether exttruepk follows (ETSI TS 102 366 H.3.1.3.38).";
+    public const string Exttruepk = "exttruepk: the true peak where it is outside truepk's range, (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.39).";
+    public const string Maxloudstrm3se = "maxloudstrm3se: whether maxloudstrm3s follows (ETSI TS 102 366 H.3.1.3.40).";
+    public const string Maxloudstrm3s = "maxloudstrm3s: the program's highest short-term loudness (ITU-R BS.1771-1), (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.41).";
+    public const string Maxtruepke = "maxtruepke: whether maxtruepk follows (ETSI TS 102 366 H.3.1.3.42).";
+    public const string Maxtruepk = "maxtruepk: the program's highest true peak (ITU-R BS.1770-3 Annex 2), (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.43).";
+    public const string Lrae = "lrae: whether lra and lrapractyp follow (ETSI TS 102 366 H.3.1.3.44).";
+    public const string Lra = "lra: the program's loudness range (EBU Tech 3342) in 0.1 LU steps (ETSI TS 102 366 H.3.1.3.45).";
+    public const string Lrapractyp = "lrapractyp: how the loudness range was computed (ETSI TS 102 366 H.3.1.3.46, Table H.3.6).";
+    public const string Loudmntrye = "loudmntrye: whether loudmntry follows (ETSI TS 102 366 H.3.1.3.47).";
+    public const string Loudmntry = "loudmntry: the momentary loudness since the last one stated (ITU-R BS.1771-1), (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.48).";
+    public const string Maxloudmntrye = "maxloudmntrye: whether maxloudmntry follows (ETSI TS 102 366 H.3.1.3.49).";
+    public const string Maxloudmntry = "maxloudmntry: the program's highest momentary loudness (ITU-R BS.1771-1), (code - 1024) / 10 (ETSI TS 102 366 H.3.1.3.50).";
+    public const string PortableDrcVersion = "version: the version of the portable device DRC payload; Annex H defines 0 (ETSI TS 102 366 H.3.4.3.1).";
+    public const string PortableDrcFill = "Bits that fill the payload up to a byte boundary; they are 0 (ETSI TS 102 366 H.3.4.2).";
+    public const string Portdrce = "portdrce: whether portdrc follows (ETSI TS 102 366 H.3.4.3.2).";
+    public const string Portdrc = "portdrc: a gain for a very narrow dynamic range on portable devices, read as compr is (ETSI TS 102 366 H.3.4.3.3, 6.7.3); neither checked nor applied here.";
+    public const string Drcprofinfoe = "drcprofinfoe: whether portdrcprof follows (ETSI TS 102 366 H.3.4.3.4).";
+    public const string Portdrcprof = "portdrcprof: the compression profile portdrc was computed with (ETSI TS 102 366 H.3.4.3.5, Table H.3.13).";
+    public const string StatIntegratedLoudness = "The values the frames' EMDF loudness payloads state for the program's relative gated integrated loudness, each once (ETSI TS 102 366 H.3.1.3.8).";
+    public const string StatedIntegratedLoudness = "The program's relative gated integrated loudness as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.8). Written by the file's creator, not checked here.";
+    public const string StatSpeechGatedLoudness = "The values the frames' EMDF loudness payloads state for the program's speech-gated integrated loudness, each once (ETSI TS 102 366 H.3.1.3.10).";
+    public const string StatedSpeechGatedLoudness = "The program's speech-gated integrated loudness as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.10). Written by the file's creator, not checked here.";
+    public const string StatMaximumShortTerm = "The values the frames' EMDF loudness payloads state for the program's highest short-term loudness, each once (ETSI TS 102 366 H.3.1.3.41).";
+    public const string StatedMaximumShortTerm = "The program's highest short-term loudness as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.41). Written by the file's creator, not checked here.";
+    public const string StatMaximumMomentary = "The values the frames' EMDF loudness payloads state for the program's highest momentary loudness, each once (ETSI TS 102 366 H.3.1.3.50).";
+    public const string StatedMaximumMomentary = "The program's highest momentary loudness as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.50). Written by the file's creator, not checked here.";
+    public const string StatMaximumTruePeak = "The values the frames' EMDF loudness payloads state for the program's highest true peak, each once (ETSI TS 102 366 H.3.1.3.43).";
+    public const string StatedMaximumTruePeak = "The program's highest true peak as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.43). Written by the file's creator, not checked here.";
+    public const string StatLoudnessRange = "The values the frames' EMDF loudness payloads state for the program's loudness range, each once (ETSI TS 102 366 H.3.1.3.45).";
+    public const string StatedLoudnessRange = "The program's loudness range as the frames' EMDF loudness payloads state it (ETSI TS 102 366 H.3.1.3.45). Written by the file's creator, not checked here.";
 }
