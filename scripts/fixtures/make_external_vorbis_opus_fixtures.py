@@ -502,7 +502,16 @@ def manifest(name, encoder, detected, findings):
     }
     if name in DESCRIPTIONS:
         result["description"] = DESCRIPTIONS[name]
+    if name in STATED:
+        result["statedLevels"] = STATED[name]
     return result
+
+
+# What the analyzer lists as stated: opusenc's output gain is the album gain less the 5 dB between the two references (2.68 - 5 = -2.32 dB), and its R128
+# track gain what the track gain leaves beside it (-1.00 - 5 + 2.32 = -3.68 dB).
+STATED = {
+    "external-opusenc-replaygain": ["- gain -2.32 dB applied; OpusHead Output Gain", "track gain -3.68 dB @ -23.00 LUFS; Vorbis comment R128_TRACK_GAIN"],
+}
 
 
 def main():

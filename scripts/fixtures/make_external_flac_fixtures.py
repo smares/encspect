@@ -31,9 +31,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "tests" / "fixtures" / "flac"
 
 SHORT = 24000
+# Fixtures a tagger writes ReplayGain into after flac: name: the input of the second file of the album, which is not kept.
+REPLAYGAIN = {"metaflac-replaygain": ("loud", 44100, 2, 16, SHORT)}
+# What the analyzer lists, from the tags metaflac wrote (metaflac --show-tag): gains as written, peaks in dB relative to full scale.
+STATED = {"external-metaflac-replaygain": ["track gain -2.77 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_TRACK_GAIN", "track peak -9.78 dBFS; Vorbis comment REPLAYGAIN_TRACK_PEAK", "album gain -11.75 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_ALBUM_GAIN", "album peak 0.00 dBFS; Vorbis comment REPLAYGAIN_ALBUM_PEAK"]}
 
 # name: (input, arguments of flac). An input is (kind, rate, channels, bits, samples, options); options may hold valid_bits and shift.
 FLAC_FIXTURES = {
+    "metaflac-replaygain": (("music", 44100, 2, 16, SHORT), ["-5"]),
     "16-stereo-l0": (("music", 44100, 2, 16, 8000), ["-0"]),
     "16-stereo-l5": (("music", 44100, 2, 16, SHORT), ["-5"]),
     "16-stereo-l8": (("music", 44100, 2, 16, SHORT), ["-8"]),
@@ -214,7 +219,13 @@ def encode_flac(name, spec, arguments, work, release=None):
     shutil.copy(out, target)
     # "Ubuntu 24.04" is the provenance of the committed files these tools wrote; the cross-check job runs Ubuntu 26.04 (tool_versions.py).
     provenance = f"{tool_version([program, '--version'])} ({'built from its release tarball by flac_tool.py' if release else 'flac package of Ubuntu 24.04'})"
-    return target, {"tool": provenance, "arguments": arguments, "input": describe(spec)}
+    encoder = {"tool": provenance, "arguments": arguments, "input": describe(spec)}
+    if name in REPLAYGAIN:
+        (work / "other.wav").write_bytes(make_input(REPLAYGAIN[name]))
+        subprocess.run(["flac", "-s", "-f", *arguments, "other.wav", "-o", "other.flac"], cwd=work, check=True)
+        subprocess.run(["metaflac", "--add-replay-gain", str(target), "other.flac"], cwd=work, check=True)
+        encoder["tagger"] = f"{tool_version(['metaflac', '--version'])} --add-replay-gain, over this file and a second one of its album, not kept"
+    return target, encoder
 
 
 def encode_unextended(name, spec, level, work, release):
@@ -276,6 +287,8 @@ def build_manifest(path, encoder):
     result = build_frames_manifest(path, encoder)
     if path.stem in DESCRIPTIONS:
         result["description"] = DESCRIPTIONS[path.stem]
+    if path.stem in STATED:
+        result["statedLevels"] = STATED[path.stem]
     return result
 
 

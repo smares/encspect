@@ -28,22 +28,31 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "tags
 MUTAGEN_VERSION = "1.47.0"
 
 
-def run_ffmpeg(path, extra_args):
+def run_ffmpeg(path, extra_args, seconds=0.2):
     args = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-        "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=0.2",
+        "-f", "lavfi", "-i", f"sine=frequency=440:sample_rate=44100:duration={seconds}",
         "-ac", "1", "-c:a", "libmp3lame", "-b:a", "64k",
         "-fflags", "+bitexact", "-flags:a", "+bitexact",
     ]
     subprocess.run(args + extra_args + [str(path)], check=True)
 
 
-def untagged_mp3(path):
-    run_ffmpeg(path, ["-id3v2_version", "0", "-write_id3v1", "0", "-write_xing", "0"])
+def untagged_mp3(path, seconds=0.2):
+    run_ffmpeg(path, ["-id3v2_version", "0", "-write_id3v1", "0", "-write_xing", "0"], seconds)
 
 
-def write_manifest(name, description, regions):
+MP3GAIN_VERSION = "1.6.2"
+RSGAIN_VERSION = "3.4"
+# What the analyzer lists, from the text each tool wrote: gains as written, peaks in dB relative to full scale.
+STATED_MP3GAIN = ["track gain 3.70 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN", "track peak -18.49 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK"]
+STATED_RSGAIN = ["track gain 4.24 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_TRACK_GAIN", "track peak -18.49 dBFS; ID3v2 REPLAYGAIN_TRACK_PEAK", "album gain 4.24 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_ALBUM_GAIN", "album peak -18.49 dBFS; ID3v2 REPLAYGAIN_ALBUM_PEAK"]
+
+
+def write_manifest(name, description, regions, stated=None):
     manifest = {"description": description, "regions": regions, "findings": []}
+    if stated is not None:
+        manifest["statedLevels"] = stated
     text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     (OUT / f"{name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
 
@@ -94,6 +103,7 @@ def mutagen_id3v23():
             },
             data_region(),
         ],
+        ["track gain -6.50 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_TRACK_GAIN"],
     )
 
 
@@ -157,6 +167,33 @@ def mutagen_id3v24_with_v1():
     )
 
 
+def mp3gain_apev2():
+    name = "external-mp3gain-apev2"
+    path = OUT / f"{name}.mp3"
+    untagged_mp3(path, seconds=1)
+    # -r and -a compute the track and album gain and -s r recalculates: without -g or -r being applied, only the APEv2 tag is written.
+    subprocess.run(["mp3gain", "-q", "-s", "r", "-s", "a", str(path)], check=True, stdout=subprocess.DEVNULL)
+    write_manifest(
+        name,
+        f"MP3 analyzed by mp3gain {MP3GAIN_VERSION}, which writes its MP3GAIN_ and REPLAYGAIN_ items into an APEv2 tag and leaves the audio unchanged.",
+        [data_region(), {"name": "APE", "version": "2.0"}],
+        STATED_MP3GAIN,
+    )
+
+
+def rsgain_id3v2():
+    name = "external-rsgain-id3v2"
+    path = OUT / f"{name}.mp3"
+    untagged_mp3(path, seconds=1)
+    subprocess.run(["rsgain", "custom", "-q", "-a", "-s", "i", str(path)], check=True, stdout=subprocess.DEVNULL)
+    write_manifest(
+        name,
+        f"MP3 tagged by rsgain {RSGAIN_VERSION}: ReplayGain 2.0 track and album gain and peak in ID3v2 TXXX frames.",
+        [{"name": "ID3v2"}, data_region()],
+        STATED_RSGAIN,
+    )
+
+
 def mutagen_id3v24_rva2():
     name = "external-mutagen-id3v24-rva2"
     path = OUT / f"{name}.mp3"
@@ -169,6 +206,7 @@ def mutagen_id3v24_rva2():
         name,
         f"ID3v2.4 with two RVA2 frames written by mutagen {MUTAGEN_VERSION}: a master volume of -6.5 dB under \"track\" and of +2.25 dB under \"album\", each with a 16-bit peak.",
         [{"name": "ID3v2", "version": "2.4.0", "confidence": "High", "offset": 0}, data_region()],
+        ["album gain 2.25 dB; ID3v2 RVA2 master volume", "track gain -6.50 dB; ID3v2 RVA2 master volume"],
     )
 
 
@@ -257,6 +295,8 @@ def main():
     mutagen_id3v24_with_v1()
     mutagen_apev2_with_v1()
     mutagen_id3v24_rva2()
+    mp3gain_apev2()
+    rsgain_id3v2()
     ffmpeg_tags(3)
     ffmpeg_tags(4)
     print(f"Wrote external fixtures to {OUT}", file=sys.stderr)

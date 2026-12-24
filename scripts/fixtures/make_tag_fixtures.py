@@ -318,6 +318,8 @@ class Fixture:
         self.data = bytearray()
         self.regions = []
         self.findings = []
+        # What the analyzer lists as stated, from the values written here, worked out by hand; None where the fixture is not about it.
+        self.stated = None
 
     def add(self, data, region=None):
         if region is not None:
@@ -359,6 +361,8 @@ class Fixture:
             "regions": self.regions,
             "findings": self.findings,
         }
+        if self.stated is not None:
+            manifest["statedLevels"] = self.stated
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
         (OUT / f"{self.name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
 
@@ -2696,6 +2700,14 @@ def replaygain_two_tags():
     mpeg_frames(f)
     f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_ALBUM_PEAK", "0"), ape_item("replaygain_album_gain", "-4.10"), ape_item("REPLAYGAIN_TRACK_GAIN", "-3.20 dB"),
                                      ape_item("REPLAYGAIN_TRACK_PEAK", "1.000000")]), "High")
+    f.stated = [
+        "track gain 1.50 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_TRACK_GAIN",
+        "track peak -6.02 dBFS; ID3v2 REPLAYGAIN_TRACK_PEAK",
+        "album gain -7.89 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_ALBUM_GAIN",
+        "album gain -4.10 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+        "track gain -3.20 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN",
+        "track peak 0.00 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK",
+    ]
     return f
 
 
@@ -2708,6 +2720,10 @@ def replaygain_invalid():
     f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_ALBUM_PEAK", "loud"), ape_item("REPLAYGAIN_ALBUM_GAIN", "1.25 dB")]), "High")
     f.finding("id3v2.replaygain-invalid", "2 ReplayGain fields")
     f.finding("ape.replaygain-invalid", "REPLAYGAIN_ALBUM_PEAK holds")
+    f.stated = [
+        "album gain 2.00 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_ALBUM_GAIN",
+        "album gain 1.25 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+    ]
     return f
 
 
@@ -2723,6 +2739,11 @@ def id3v24_rva2():
     f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=16), "Medium")
     mpeg_frames(f)
     f.finding("id3v2.rva2-invalid", "ends after the frame")
+    f.stated = [
+        "track gain -3.00 dB; ID3v2 RVA2 master volume",
+        "album gain 2.50 dB; ID3v2 RVA2 master volume",
+        "- gain 0.00 dB; ID3v2 RVA2 master volume",
+    ]
     return f
 
 
@@ -2733,6 +2754,7 @@ def id3v23_rvad():
     f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("RVAD", bytes([0x3F, 16]) + b"".join(struct.pack(">H", v) for v in values))], padding=16), "High",
           {"RVAD/Relative Volume Change, Right": "256", "RVAD/Peak Volume Bass": "20480"})
     mpeg_frames(f)
+    f.stated = []
     return f
 
 
@@ -2742,6 +2764,7 @@ def id3v23_rvad_no_bits():
     f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("RVAD", bytes([0x03, 0, 0, 0, 0, 0]))], padding=16), "Medium")
     mpeg_frames(f)
     f.finding("id3v2.rvad-invalid", "0 bits")
+    f.stated = []
     return f
 
 
@@ -2751,6 +2774,7 @@ def id3v22_rva():
     f.tag("ID3v2", "2.2.0", id3v2(2, [frame22("RVA", bytes([0x01, 16]) + struct.pack(">HHHH", 0x0100, 0x0080, 0x7000, 0x6000))], padding=16), "High",
           {"RVA/Relative Volume Change, Left": "128"})
     mpeg_frames(f)
+    f.stated = []
     return f
 
 

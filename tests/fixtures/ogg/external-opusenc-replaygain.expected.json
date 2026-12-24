@@ -778,5 +778,9 @@
  "crosscheck": {
   "valid": true
  },
- "description": "opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN."
+ "description": "opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN.",
+ "statedLevels": [
+  "- gain -2.32 dB applied; OpusHead Output Gain",
+  "track gain -3.68 dB @ -23.00 LUFS; Vorbis comment R128_TRACK_GAIN"
+ ]
 }
