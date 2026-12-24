@@ -69,15 +69,33 @@ public sealed partial class Mp4Parser
 
         (SampleEntry entry, bool isProtected, bool isEncrypted) = Decide(state, track);
         track.ReadEntry = entry;
+        string? codec = CodecOf(entry);
+        Func<SampleEntry, bool> isReadAlike = ReadAlikeWith(entry);
+        bool isStatedForPart = false;
         for (int i = 0; i < track.Entries.Count; i++)
         {
-            if (!IsReadAlike(entry, track.Entries[i]))
+            if (i % 4096 == 0)
+            {
+                state.Context.CancellationToken.ThrowIfCancellationRequested();
+            }
+
+            if (!isReadAlike(track.Entries[i]))
             {
                 track.OtherDescriptions.Add((uint)i + 1);
             }
+            else if (!isStatedForPart)
+            {
+                isStatedForPart = StatesOtherFigures(codec, entry, track.Entries[i]);
+            }
         }
 
-        string? codec = CodecOf(entry);
+        if (isStatedForPart)
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.description-figures-differ",
+                $"The sample descriptions of {label} state different figures about its {entry.EffectiveFormat} stream ({(codec == "flac" ? "STREAMINFO: block and frame sizes, total samples, MD5" : "the largest frame")}), "
+                + "each for its own part, so the stream is not checked against them.", entry.Node);
+        }
+
 
         // The parsers of these codings read no encrypted stream: such a track stays a track named by its sample entry.
         if (isEncrypted && codec is "flac" or "truehd" or PcmSamples)
@@ -147,7 +165,7 @@ public sealed partial class Mp4Parser
             {
                 // The layout claim is about this track: the codec parser sees it, no other track does.
                 IReadOnlyList<EncoderClaim> layout = codec == "aac" ? AppleEvidence(state, entry) : [];
-                configuration = new CodecConfiguration(data, state.Findings.Resolve(node)) { IsVbr = IsVbr(state, entry, first), Claims = layout, IsWriterFromContainer = codec == "opus" };
+                configuration = new CodecConfiguration(data, state.Findings.Resolve(node)) { IsVbr = IsVbr(state, entry, first), Claims = layout, IsWriterFromContainer = codec == "opus", IsStatedForPart = isStatedForPart };
 
                 // Opus in MP4 trims the end by its edit list (the encapsulation, 4.4): what the track's samples hold after the edit is the end trimming, which the parser takes as the
                 // padding of the last packets. The start is the pre-skip of the dOps box.

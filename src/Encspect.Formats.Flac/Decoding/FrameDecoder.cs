@@ -132,6 +132,11 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         var block = new PcmBlock(frame.FirstSample, n, channels, n, _output.AsSpan(0, channels * n));
         _sink ??= _context.DeclareOutput(new PcmFormat(_info.SampleRate, channels, _info.BitsPerSample, SampleFormat.Integer) { ChannelLayout = Summary.Layout(channels) });
+        if (frame.FollowsGap)
+        {
+            _context.BreakMeasurements(frame.FirstSample);
+        }
+
         _sink.Write(block);
         int size = channels * n * _bytesPerSample;
         if (_bytes.Length < size)

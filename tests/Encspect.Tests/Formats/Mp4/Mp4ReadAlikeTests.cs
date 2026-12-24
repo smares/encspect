@@ -64,6 +64,74 @@ public class Mp4ReadAlikeTests
         Assert.Equal(Assert.Single(one.Streams).Samples, Assert.Single(two.Streams).Samples);
     }
 
+    // Figures about the whole stream that differ between the parts' descriptions hold for their own part, so nothing is checked against them.
+    [Theory]
+    [InlineData("mp4/external-ffmpeg-flac-in-mp4.mp4", "flac")]
+    [InlineData("alac/apple-alac-m4a-st44q16.m4a", "alac")]
+    public void JoinedPartsAreNotCheckedAgainstOnePartsFigures(string fixture, string codec)
+    {
+        (byte[] entry, List<byte[]> samples) = Read(fixture);
+        byte[] first = (byte[])entry.Clone();
+        if (codec == "alac")
+        {
+            // A largest frame of 1 byte in the read description.
+            int cookie = first.AsSpan(36).IndexOf("alac"u8) + 36 + 8;
+            first.AsSpan(cookie + 12, 4).Clear();
+            first[cookie + 15] = 1;
+        }
+
+        byte[] second = (byte[])first.Clone();
+        int figure = codec == "flac" ? Payload(second, "dfLa") + 4 + 4 + 20 : second.AsSpan(36).IndexOf("alac"u8) + 36 + 8 + 13;
+        second[figure] ^= 0x55;
+
+        Report report = Analyze(Movie([first, second], (0, samples), (1, samples)));
+
+        Assert.Single(report.Findings, f => f.Code == "mp4.description-figures-differ");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "flac.total-samples-mismatch" or "flac.md5-mismatch" or "alac.frame-larger-than-stated" or "mp4.mixed-sample-descriptions");
+    }
+
+    // Opus's decoder applies the output gain of the description it is set up from.
+    [Fact]
+    public void AnotherOpusOutputGainIsAnotherDescription()
+    {
+        (byte[] entry, List<byte[]> samples) = Read("mp4/opus-mono-in-mp4.m4a");
+        byte[] louder = (byte[])entry.Clone();
+        louder[Payload(louder, "dOps") + 8] ^= 0x10;
+
+        Report report = Analyze(Movie([entry, louder], (0, samples[..(samples.Count / 2)]), (1, samples[(samples.Count / 2)..])));
+
+        Assert.Single(report.Findings, f => f.Code == "mp4.mixed-sample-descriptions");
+    }
+
+    // AAC at 22.05 kHz that says it has no SBR reads alike with itself, but not with a description that leaves SBR unsignaled.
+    [Theory]
+    [InlineData(new byte[] { 0x13, 0x90, 0x56, 0xE5, 0x00 }, new byte[] { 0x13, 0x90, 0x00, 0x00, 0x00 }, false)]
+    [InlineData(new byte[] { 0x13, 0x90, 0x00, 0x00, 0x00 }, new byte[] { 0x13, 0x90, 0x56, 0xE5, 0x00 }, true)]
+    [InlineData(new byte[] { 0x12, 0x10, 0x56, 0xE5, 0x00 }, new byte[] { 0x12, 0x10, 0x00, 0x00, 0x00 }, true)]
+    public void SignaledAbsentSbrIsToldFromUnsignaled(byte[] first, byte[] second, bool isAlike)
+    {
+        Report report = Analyze(Movie([Aac(first), Aac(second)], (0, [Mp4Builder.AacUnit()]), (1, [Mp4Builder.AacUnit()])));
+
+        Assert.Equal(!isAlike, report.Findings.Any(f => f.Code == "mp4.mixed-sample-descriptions"));
+    }
+
+    // Many descriptions after one with a large configuration: the work is that of reading them, not of the large one once for each.
+    [Fact]
+    public void TheReadDescriptionsConfigurationIsNotCopiedForEveryOther()
+    {
+        byte[] large = Box("alac", new byte[6], [0, 1], new byte[8], [0, 2, 0, 16, 0, 0, 0, 0, 0xAC, 0x44, 0, 0], Box("alac", new byte[4 + (1 << 20)]));
+        byte[] small = Mp4Builder.AlacEntry(Box("alac", new byte[4 + 24]));
+        byte[] file = Movie([large, .. Enumerable.Repeat(small, 500)], (0, [new byte[16]]));
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Analyze(file);
+
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 100L << 20);
+    }
+
+    private static byte[] Aac(byte[] configuration) => Box("mp4a", new byte[6], [0, 1], new byte[8], [0, 2, 0, 16, 0, 0, 0, 0, 0x56, 0x22, 0, 0],
+        FullBox("esds", [0x03, (byte)(23 + configuration.Length), 0, 1, 0, 0x04, (byte)(15 + configuration.Length), 0x40, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x05, (byte)configuration.Length, .. configuration, 0x06, 1, 2]));
+
     // Linear PCM of the other byte order is read as other samples, so it is not the track's.
     [Fact]
     public void PcmOfAnotherByteOrderIsLeftOutAndItsMeasurementsHaveAGap()

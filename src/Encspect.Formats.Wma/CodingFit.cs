@@ -26,7 +26,7 @@ internal sealed class CodingFit
     public void Check(FindingCollector findings, Node at, CodecConfiguration? configuration, int rate, long samples, bool isPartial)
     {
         int bytesPerSecond = configuration?.Format?.BytesPerSecond ?? 0;
-        double? stated = configuration?.DurationSamples;
+        double? stated = configuration?.DurationSamples ?? configuration?.SpanSamples;
         double? held = bytesPerSecond > 0 && rate > 0 ? _bytes * (double)rate / bytesPerSecond : null;
         if (isPartial || rate <= 0 || stated is not { } length || length < rate || held < rate)
         {
@@ -41,7 +41,7 @@ internal sealed class CodingFit
             return;
         }
 
-        var figures = new List<string>(2) { $"the {Math.Floor(length + 0.5):F0} the container states" };
+        var figures = new List<string>(2) { $"the {Math.Floor(length + 0.5):F0} of the container's length" };
         if (held is { } expected)
         {
             figures.Add($"the {Math.Floor(expected + 0.5):F0} that {_bytes} bytes of packets hold at the format's {bytesPerSecond} bytes a second");

@@ -112,11 +112,12 @@ A track may hold several sample descriptions, and its chunks (stsc) or track fra
 - **Which is read:** the description the track is read by, the lowest-numbered one in use (for a protected track, the first protected one).
 - **Alike:** another description whose samples the decoder set up for the read one reads rightly is part of the same stream, with no finding. Figures about the whole stream (bit rates, buffer sizes) do not count:
   - AC-3, E-AC-3, MPEG audio, DTS and Dolby TrueHD: the coding only, since every frame states its own setup;
-  - AAC Main, LC, SSR and LTP with a channel configuration: object type, rate, channels, frame length, and SBR or parametric stereo where signaled present; any other AAC configuration byte for byte;
+  - AAC Main, LC, SSR and LTP with a channel configuration: object type, rate, channels, frame length, and SBR and parametric stereo (SBR signaled absent and not signaled differ for a core of 24 kHz or less, where the read description signals it absent); any other AAC configuration byte for byte;
   - ALAC: the cookie but for its largest frame and average bit rate;
-  - FLAC: rate, channels and bits; Opus: channels and channel mapping;
+  - FLAC: rate, channels and bits; Opus: channels, output gain and channel mapping;
   - PCM: channels, rate, sample type, size and byte order.
-- **Different:** samples of any other description are not handed to the codec. For MPEG audio and PCM the samples after them are marked as following a gap. One warning, `mp4.mixed-sample-descriptions`, names up to three of the descriptions with their sample counts and counts the rest; the track's samples node counts the analyzed ones.
+- **Figures for a part:** where FLAC or ALAC descriptions that read alike state different figures about the stream (STREAMINFO; the largest frame), each holds for its own part only: `mp4.description-figures-differ` (info) says so, the length, largest sizes and MD5 are not checked against the read one's (the MD5 counts as not compared).
+- **Different:** samples of any other description are not handed to the codec. The samples after them are marked as following a gap, whatever the coding. One warning, `mp4.mixed-sample-descriptions`, names up to three of the descriptions with their sample counts and counts the rest; the track's samples node counts the analyzed ones.
 - **Not done:** a stream for each description.
 
 ## QuickTime user data text
