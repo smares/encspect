@@ -17,4 +17,4 @@ references: Encspect's designs for lossy decoders (docs/design/lossy-decoders.md
 
 **How long.** After an overlapped transform or a filterbank the span is exact: one overlap or the filter's history, after which the output equals an undamaged decode. For recursive state it is the time the specification gives for it to converge, as RFC 7845 does for Opus (80 ms of pre-roll), or an estimate, and the format's documentation says which. A [bit reservoir](bit-reservoir) that reaches into unavailable frames holds back a frame the same way.
 
-**What you see.** A Withheld Samples figure with its reasons, and no finding of its own (a unit that failed to decode has one). It says what was held back, not what the audio held.
+**What you see.** A Withheld Samples figure with its reasons, and no finding of its own (a unit that failed to decode has one).
