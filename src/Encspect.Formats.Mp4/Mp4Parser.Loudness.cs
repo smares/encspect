@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
 
-// What a file states about its gain and loudness in MP4 (docs/design/stated-gain.md): the ludt box (ISO/IEC 14496-12:2022 12.2.7, as cited by ISO/IEC 23003-4) with its tlou and alou boxes, Apple's
+// What a file states about its gain and loudness in MP4 (docs/design/stated-gain.md): the ludt box (named by ISO/IEC 23003-4 Table I.3) with its tlou and alou boxes, Apple's
 // iTunNORM comment and the ReplayGain values of freeform iTunes items. Entries of a box or item inside a trak box are that track's streams'; any other is the file's.
 public sealed partial class Mp4Parser
 {
@@ -60,14 +60,14 @@ public sealed partial class Mp4Parser
         catch (EndOfStreamException)
         {
             state.Findings.Add(Severity.Warning, "mp4.loudness-box-truncated", node, times => times == 1
-                ? $"The entries of the {header.Type} box at 0x{header.Offset:X} end after the box; the values it cuts are not listed."
-                : $"{times} loudness boxes end inside their entries, first the {header.Type} box at 0x{header.Offset:X}; the values they cut are not listed.");
+                ? $"The entries of the {header.Type} box at 0x{header.Offset:X} end after the box; nothing is listed for the entry it cuts."
+                : $"{times} loudness boxes end inside their entries, first the {header.Type} box at 0x{header.Offset:X}; nothing is listed for the entries they cut.");
         }
 
         if (isReserved)
         {
             state.Findings.Add(Severity.Warning, "mp4.loudness-reserved", node, times => times == 1
-                ? $"The {header.Type} box at 0x{header.Offset:X} holds reserved bits that are not 0, a reserved method, measurement system or reliability."
+                ? $"The {header.Type} box at 0x{header.Offset:X} holds reserved bits that are not 0, a reserved method, method value, measurement system or reliability."
                 : $"{times} loudness boxes hold reserved values, first the {header.Type} box at 0x{header.Offset:X}.");
         }
 
@@ -85,7 +85,7 @@ public sealed partial class Mp4Parser
     }
 
     // One entry: an EQ set ID from version 1, 3 reserved bits, the downmix ID (7), DRC set ID (6), sample peak (12), true peak (12), the true peak's measurement system and reliability (4 each), a
-    // count, and per measurement its method and value (8 each), system and reliability (4 each). Its values are listed as they are read, so a cut entry gives the ones before the cut none.
+    // count, and per measurement its method and value (8 each), system and reliability (4 each). A cut entry shows the fields before the cut and lists no values.
     private static void LoudnessEntry(State state, Node box, BoxFields f, int version, bool isAlbum, List<StatedLevel> entries, ref bool isReserved)
     {
         long start = f.Position;
@@ -126,18 +126,18 @@ public sealed partial class Mp4Parser
             int packedSystem = (int)f.Take(1);
             string system = LoudnessInfoTables.MeasurementSystemName(packedSystem >> 4);
             string reliability = LoudnessInfoTables.ReliabilityName(packedSystem & 0xF);
-            isReserved |= packedSystem >> 4 is >= 7 and <= 11 || (packedSystem & 0xF) > 3;
+            isReserved |= packedSystem >> 4 > 6 || (packedSystem & 0xF) > 3;
             one.Add(Node.FromBits("True Peak Measurement System", systems, 0, 4, system, description: Explain.LoudnessMeasurementSystem));
             one.Add(Node.FromBits("True Peak Reliability", systems, 4, 8, reliability, description: Explain.LoudnessReliability));
 
             if (samplePeak != 0)
             {
-                found.Add(Level(isAlbum, StatedQuantity.SamplePeak, StatedLevel.Hundredths(LoudnessInfoTables.PeakNumber(samplePeak)), "dBFS", "Sample Peak", samplePeakNode, new LoudnessContext(drcSet, downmix, eqSet)));
+                found.Add(Level(isAlbum, StatedQuantity.SamplePeak, StatedLevel.Hundredths(LoudnessInfoTables.PeakNumber(samplePeak)), "dBFS", "Sample Peak", state.Findings.Resolve(samplePeakNode), new LoudnessContext(drcSet, downmix, eqSet)));
             }
 
             if (truePeak != 0)
             {
-                found.Add(Level(isAlbum, StatedQuantity.TruePeak, StatedLevel.Hundredths(LoudnessInfoTables.PeakNumber(truePeak)), "dBTP", "True Peak", truePeakNode, new LoudnessContext(drcSet, downmix, eqSet, system, reliability)));
+                found.Add(Level(isAlbum, StatedQuantity.TruePeak, StatedLevel.Hundredths(LoudnessInfoTables.PeakNumber(truePeak)), "dBTP", "True Peak", state.Findings.Resolve(truePeakNode), new LoudnessContext(drcSet, downmix, eqSet, system, reliability)));
             }
 
             long countAt = f.Position;
@@ -151,7 +151,7 @@ public sealed partial class Mp4Parser
                 int packed = (int)f.Take(1);
                 string measured = LoudnessInfoTables.MeasurementSystemName(packed >> 4);
                 string trust = LoudnessInfoTables.ReliabilityName(packed & 0xF);
-                isReserved |= method > 9 || packed >> 4 is >= 7 and <= 11 || (packed & 0xF) > 3;
+                isReserved |= method > 9 || LoudnessInfoTables.IsReservedValue(method, coded) || packed >> 4 > 6 || (packed & 0xF) > 3;
                 NodeValue value = method > 9 ? NodeValue.Integer(coded) : LoudnessInfoTables.MethodValue(method, coded);
                 var measurement = new Node("LoudnessMeasurement", at, 3, value) { Description = Explain.LoudnessMeasurement };
                 measurement.Add(new Node("Method Definition", at, 1, LoudnessInfoTables.MethodName(method)) { Description = Explain.LoudnessMethodDefinition });
@@ -161,7 +161,7 @@ public sealed partial class Mp4Parser
                 one.Add(measurement);
                 if (LoudnessInfoTables.MeasurementQuantity(method) is { } quantity)
                 {
-                    found.Add(Level(isAlbum, quantity, StatedLevel.Hundredths(LoudnessInfoTables.MethodNumber(method, coded)), method == 6 ? "LU" : "LUFS", LoudnessInfoTables.MethodLabel(method), stored,
+                    found.Add(Level(isAlbum, quantity, StatedLevel.Hundredths(LoudnessInfoTables.MethodNumber(method, coded)), method == 6 ? "LU" : "LUFS", LoudnessInfoTables.MethodLabel(method), state.Findings.Resolve(stored),
                         new LoudnessContext(drcSet, downmix, eqSet, measured, trust)));
                 }
             }

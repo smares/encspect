@@ -9,7 +9,7 @@ references: ISO/IEC 14496-12 4.2, 4.3, 8.1.1, 8.2.1; ISO/IEC 14496-14; QuickTime
 
 **Description apart from data.** The `mdat` box holds the coded media as plain bytes, without headers or sync words. The `moov` box describes it: one track per stream, each with [sample tables](mp4-sample-tables) that give every sample's size, time and position in `mdat`. A player can therefore jump to any moment without scanning the audio, and tracks can be interleaved in the file.
 
-**Loudness.** A track or the movie can state loudness and peak levels in a `ludt` box of its user data, which [Sound Check](sound-check) files hold.
+**Loudness.** A `ludt` box in user data states loudness and peak levels. Apple's files with [Sound Check](sound-check) have it in the track; the analyzer reads one in the movie's user data as the file's.
 
 **Fast start.** An encoder learns the table sizes only when it finishes, so many writers put `moov` after `mdat`. A player that streams such a file over a network must fetch the end of the file before it can start. Moving `moov` before `mdat`, as ffmpeg's -movflags +faststart does, is called fast start. [Fragmented files](fragmented-mp4) avoid the problem in another way.
 

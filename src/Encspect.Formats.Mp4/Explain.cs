@@ -426,9 +426,9 @@ internal static class Explain
         "mdat" => "Media data box: the coded samples of the tracks, which the sample tables locate (ISO/IEC 14496-12 8.1.1).",
         "free" or "skip" => "Free space box: bytes a reader ignores, often room left for moov to grow (ISO/IEC 14496-12 8.1.2).",
         "wide" => "QuickTime placeholder: eight bytes that the next box's header can take over when it needs a 64-bit size (QuickTime File Format, wide atom).",
-        "ludt" => "Loudness box: the loudness and peak levels of the track or movie, in its tlou and alou boxes (ISO/IEC 14496-12:2022 12.2.7).",
-        "tlou" => "Track loudness box: the loudness and peak levels stated for the track, per DRC set and downmix (ISO/IEC 14496-12:2022 12.2.7).",
-        "alou" => "Album loudness box: the loudness and peak levels stated for the album the track belongs to (ISO/IEC 14496-12:2022 12.2.7).",
+        "ludt" => "Loudness box: the loudness and peak levels in its tlou and alou boxes (ISO/IEC 23003-4 Table I.3).",
+        "tlou" => "Track loudness box: the loudness and peak levels stated for the track, per DRC set and downmix (ISO/IEC 23003-4 Table I.3).",
+        "alou" => "Album loudness box: the loudness and peak levels stated for the album (ISO/IEC 23003-4 Table I.3).",
         "udta" => "User data box: information about the movie or track that players do not need, such as metadata (ISO/IEC 14496-12 8.10.1).",
         "meta" => "Metadata box: metadata whose format its handler names, such as Apple's iTunes metadata (ISO/IEC 14496-12 8.11.1).",
         "keys" => "Metadata keys: the names of the QuickTime metadata items, which items refer to by index (QuickTime File Format, Metadata item keys atom).",
@@ -633,11 +633,11 @@ internal static class Explain
         _ => Item("----"),
     };
 
-    // ludt, tlou and alou (ISO/IEC 14496-12:2022 12.2.7); the values are coded as ISO/IEC 23003-4 Tables A.47 to A.53 code those of MPEG-D's loudnessInfo().
-    public const string LoudnessInfoType = "The kind of information the entries hold; 0 is loudness and peak levels per DRC set and downmix, the only kind read (ISO/IEC 14496-12:2022 12.2.7).";
+    // ludt, tlou and alou (ISO/IEC 23003-4 Table I.3); the values are coded as ISO/IEC 23003-4 Tables A.47 to A.53 code those of MPEG-D's loudnessInfo().
+    public const string LoudnessInfoType = "The kind of information the entries hold. 0, loudness and peak levels per DRC set and downmix, is the only type whose layout is known here.";
     public const string LoudnessEntries = "How many entries follow.";
-    public const string LoudnessInfo = "The loudness and peak levels stated for one DRC set and downmix of the track (ISO/IEC 14496-12:2022 12.2.7).";
-    public const string LoudnessInfoAlbum = "The loudness and peak levels stated for one DRC set and downmix of the whole album (ISO/IEC 14496-12:2022 12.2.7).";
+    public const string LoudnessInfo = "The loudness and peak levels stated for one DRC set and downmix of the track, coded as ISO/IEC 23003-4 codes loudnessInfo().";
+    public const string LoudnessInfoAlbum = "The loudness and peak levels stated for one DRC set and downmix of the whole album, coded as ISO/IEC 23003-4 codes loudnessInfo().";
     public const string LoudnessEqSetId = "The equalization set the levels are stated for.";
     public const string LoudnessDownmixId = "The downmix the levels are stated for; 0 is the base layout.";
     public const string LoudnessDrcSetId = "The DRC set the levels are stated for; 63 states levels that apply to any DRC set, including none.";
@@ -650,5 +650,5 @@ internal static class Explain
     public const string LoudnessMeasurementSystem = "The system the measurement was made with, such as EBU R-128 or ITU-R BS.1770-4 (ISO/IEC 23003-4 Table A.51).";
     public const string LoudnessReliability = "How far the stated value can be trusted according to the file's creator: unknown, unverified, a ceiling, or measured and accurate (ISO/IEC 23003-4 Table A.52).";
     public const string LoudnessExtraData = "Bytes after the last entry, which the syntax of the box does not have.";
-    public const string StatedLudt = "A level the file's ludt box states for one DRC set and downmix, of the track or of the album (ISO/IEC 14496-12:2022 12.2.7, coded as ISO/IEC 23003-4 Tables A.47 to A.53). Written by the file's creator, not checked here.";
+    public const string StatedLudt = "A level the file's ludt box states for one DRC set and downmix, of the track or of the album (ISO/IEC 23003-4 Tables A.47 to A.53 and I.3). Written by the file's creator, not checked here.";
 }

@@ -1,6 +1,6 @@
 namespace Encspect.Core;
 
-// The code tables of loudnessInfo() (ISO/IEC 23003-4:2025 Tables A.47 to A.53), which MPEG-D's loudnessInfoSet and MP4's ludt box (ISO/IEC 14496-12 12.2.7) share.
+// The code tables of loudnessInfo() (ISO/IEC 23003-4:2025 Tables A.47 to A.53), which MPEG-D's loudnessInfoSet and MP4's ludt box (ISO/IEC 23003-4 Table I.3) share.
 public static class LoudnessInfoTables
 {
     // A sample or true peak level of 12 bits in dB relative to full scale (Tables A.47 and A.48); 0 states none.
@@ -53,11 +53,20 @@ public static class LoudnessInfoTables
         _ => -57.75 + coded / 4.0,
     };
 
+    // Table A.50 gives the mixing level 5 bits and the room type 2, and reserves room type 3; a ludt box stores both in 8, so a higher code is none of the table's.
+    public static bool IsReservedValue(int method, long coded) => method switch
+    {
+        7 => coded > 31,
+        8 => coded > 2,
+        _ => false,
+    };
+
     public static NodeValue MethodValue(int method, long coded) => method switch
     {
         6 => NodeValue.Decimal(MethodNumber(method, coded), 2, "LU"),
-        7 => NodeValue.Decimal(MethodNumber(method, coded), 0, "dB SPL"),
-        8 => NodeValue.Text(coded switch { 0 => "0 (not indicated)", 1 => "1 (large room, X curve monitor)", 2 => "2 (small room, flat monitor)", _ => "3 (reserved)" }),
+        7 when !IsReservedValue(method, coded) => NodeValue.Decimal(MethodNumber(method, coded), 0, "dB SPL"),
+        7 => NodeValue.Text($"{coded} (reserved)"),
+        8 => NodeValue.Text(coded switch { 0 => "0 (not indicated)", 1 => "1 (large room, X curve monitor)", 2 => "2 (small room, flat monitor)", _ => $"{coded} (reserved)" }),
         _ => NodeValue.Decimal(MethodNumber(method, coded), 2, "LUFS"),
     };
 

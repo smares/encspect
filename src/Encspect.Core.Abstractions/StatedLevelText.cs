@@ -357,7 +357,7 @@ public static class StatedLevelText
         "Peak Amplitude Time, Left", "Peak Amplitude Time, Right",
     ];
 
-    private const string ITunNormNamed = " Apple publishes no definition of iTunNORM; the name is the one Apple's afinfo prints for this figure.";
+    private const string ITunNormNamed = " Apple publishes no definition of iTunNORM; the name is written out from what Apple's afinfo prints for this pair of figures, and left and right is how this project reads their order.";
     private const string ITunNormAveragePower = "A coefficient of the average perceived power of one channel." + ITunNormNamed + " How it maps to a level or a gain is not stated.";
     private const string ITunNormMaximumPower = "A coefficient of the maximum perceived power of one channel." + ITunNormNamed + " How it maps to a level or a gain is not stated.";
     private const string ITunNormMaximumPowerTime = "Where in the audio the maximum perceived power of one channel lies, in milliseconds." + ITunNormNamed;

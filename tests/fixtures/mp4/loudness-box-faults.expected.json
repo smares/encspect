@@ -1,6 +1,6 @@
 {
- "description": "tlou and alou boxes that break ISO/IEC 14496-12 12.2.7 or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method and measurement systems, version 2 and loudness info type 1.",
- "length": 1417,
+ "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.",
+ "length": 1423,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   798
+   804
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   682
+   688
   ],
   [
    "moov/trak/tkhd",
@@ -111,12 +111,12 @@
   [
    "moov/trak/udta",
    679,
-   147
+   153
   ],
   [
    "moov/trak/udta/ludt",
    687,
-   139
+   145
   ],
   [
    "moov/trak/udta/ludt/tlou",
@@ -131,21 +131,21 @@
   [
    "moov/trak/udta/ludt/tlou",
    752,
-   27
+   33
   ],
   [
    "moov/trak/udta/ludt/tlou",
-   779,
+   785,
    23
   ],
   [
    "moov/trak/udta/ludt/alou",
-   802,
+   808,
    24
   ],
   [
    "mdat",
-   826,
+   832,
    591
   ]
  ],
@@ -165,83 +165,83 @@
  ],
  "units": [
   [
-   834,
+   840,
    6
   ],
   [
-   840,
+   846,
    45
   ],
   [
-   885,
+   891,
    42
   ],
   [
-   927,
+   933,
    39
   ],
   [
-   966,
+   972,
    36
   ],
   [
-   1002,
+   1008,
    33
   ],
   [
-   1035,
+   1041,
    30
   ],
   [
-   1065,
+   1071,
    27
   ],
   [
-   1092,
+   1098,
    24
   ],
   [
-   1116,
+   1122,
    20
   ],
   [
-   1136,
+   1142,
    17
   ],
   [
-   1153,
+   1159,
    14
   ],
   [
-   1167,
+   1173,
    11
   ],
   [
-   1178,
+   1184,
    8
   ],
   [
-   1186,
+   1192,
    46
   ],
   [
-   1232,
+   1238,
    43
   ],
   [
-   1275,
+   1281,
    40
   ],
   [
-   1315,
+   1321,
    37
   ],
   [
-   1352,
+   1358,
    34
   ],
   [
-   1386,
+   1392,
    31
   ]
  ],

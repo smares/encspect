@@ -1233,12 +1233,12 @@ def loudness():
     track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
         loudness_box("tlou", [good, good[:6]]),
         loudness_box("alou", [good], extra=b"\x01\x02\x03"),
-        loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 8, 0, [(12, 1, 2, 3), (1, 139, 9, 0)], reserved=1)]),
+        loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 12, 0, [(12, 1, 2, 3), (1, 139, 9, 0), (7, 200, 0, 0), (8, 3, 0, 0)], reserved=1)]),
         loudness_box("tlou", [good], version=2),
         loudness_box("alou", [good], info_type=1)))])
     data, records, offsets = movie([track])
     out.append(("loudness-box-faults", data, {
-        "description": "tlou and alou boxes that break ISO/IEC 14496-12 12.2.7 or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method and measurement systems, version 2 and loudness info type 1.",
+        "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
         "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "2 loudness boxes"]],
