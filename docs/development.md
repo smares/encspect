@@ -1837,7 +1837,7 @@ The decoder ([asf-wma.md](formats/asf-wma.md#decoding-professional)) follows [wm
 - **Tables of the 32 kbit/s mode** (format data, measured in the same way; the syntax is that of the same patent, which names the codes without giving them):
   - the codes of `ProLowRateTables` are those of `scripts/fixtures/windows/wma_pro_32k_tables.json`; the noise table is the layer's;
   - check: `ProLowRateTests.TheTablesAreTheMeasuredOnes` compares them. The codes that no encode uses are marked in [wma-pro-decoding.md](design/wma-pro-decoding.md#the-32-kbits-mode).
-  - **Fixtures:** `external-windows-wma10pro-cbr-32k-*`, the first packets of three encodes of run 51319813073 (`import_windows_wma_pro_32k_fixtures.py`). Microsoft's samples are not committed; the figures over all 25 encodes are in the design.
+  - **Fixtures:** `external-windows-wma10pro-cbr-32k-*`, the first packets of three encodes of run 51319813073 and of one of run 51370660069 (`vdrums`; `import_windows_wma_pro_32k_fixtures.py`), and `derived-windows-wma10pro-32k-cut-end.asf`, the last cut after its second packet (`make_wma_damaged_variants.py`; no Windows run decoded it). Microsoft's samples are not committed; the figures over all 25 encodes are in the design.
 - **Goldens:** each fixture has a `.decode.json` (`WmaDecoderFixtureTests`, which takes Professional streams too), rewritten with `ENCSPECT_UPDATE_GOLDEN=1`; `WmaProDecoderTests` holds the positions, the 5.1 channels and damage; `DecoderWorkTests` the `wma-pro-*` cases.
 
 ### WMA Lossless decoding
