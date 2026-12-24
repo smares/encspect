@@ -3394,7 +3394,73 @@
                                       "name": "Value",
                                       "value": " 00000150 00000160 00001000 00001100 00007D00 00007D00 00007FFF 00007FFF 00007D00 00007D00",
                                       "offset": 1794,
-                                      "length": 90
+                                      "length": 90,
+                                      "children": [
+                                        {
+                                          "name": "Average Perceived Power Coefficient, Left",
+                                          "value": 336,
+                                          "offset": 1795,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Average Perceived Power Coefficient, Right",
+                                          "value": 352,
+                                          "offset": 1804,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Maximum Perceived Power Coefficient, Left",
+                                          "value": 4096,
+                                          "offset": 1813,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Maximum Perceived Power Coefficient, Right",
+                                          "value": 4352,
+                                          "offset": 1822,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Maximum Perceived Power Time, Left",
+                                          "value": 32000,
+                                          "unit": "ms",
+                                          "offset": 1831,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Maximum Perceived Power Time, Right",
+                                          "value": 32000,
+                                          "unit": "ms",
+                                          "offset": 1840,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Peak Amplitude, Left",
+                                          "value": 32767,
+                                          "offset": 1849,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Peak Amplitude, Right",
+                                          "value": 32767,
+                                          "offset": 1858,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Peak Amplitude Time, Left",
+                                          "value": 32000,
+                                          "unit": "ms",
+                                          "offset": 1867,
+                                          "length": 8
+                                        },
+                                        {
+                                          "name": "Peak Amplitude Time, Right",
+                                          "value": 32000,
+                                          "unit": "ms",
+                                          "offset": 1876,
+                                          "length": 8
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -10741,6 +10807,30 @@
         "averageBitrate": 10.0430859375,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "peak",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "iTunNORM",
+            "carrier": "MP4",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              4,
+              2,
+              5,
+              30,
+              4,
+              4,
+              6
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

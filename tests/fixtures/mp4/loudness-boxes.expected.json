@@ -1,0 +1,275 @@
+{
+ "description": "A track's ludt box with a tlou of two entries (every measurement method, and one of EQ set 5, downmix 2 and DRC set 9 without a true peak) and an alou of any DRC set, and a version 0 tlou in moov/udta, which is the file's.",
+ "length": 1407,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   788
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   634
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   503,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   527,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   555,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   655,
+   24
+  ],
+  [
+   "moov/trak/udta",
+   679,
+   99
+  ],
+  [
+   "moov/trak/udta/ludt",
+   687,
+   91
+  ],
+  [
+   "moov/trak/udta/ludt/tlou",
+   695,
+   59
+  ],
+  [
+   "moov/trak/udta/ludt/alou",
+   754,
+   24
+  ],
+  [
+   "moov/udta",
+   778,
+   38
+  ],
+  [
+   "moov/udta/ludt",
+   786,
+   30
+  ],
+  [
+   "moov/udta/ludt/tlou",
+   794,
+   22
+  ],
+  [
+   "mdat",
+   816,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   824,
+   6
+  ],
+  [
+   830,
+   45
+  ],
+  [
+   875,
+   42
+  ],
+  [
+   917,
+   39
+  ],
+  [
+   956,
+   36
+  ],
+  [
+   992,
+   33
+  ],
+  [
+   1025,
+   30
+  ],
+  [
+   1055,
+   27
+  ],
+  [
+   1082,
+   24
+  ],
+  [
+   1106,
+   20
+  ],
+  [
+   1126,
+   17
+  ],
+  [
+   1143,
+   14
+  ],
+  [
+   1157,
+   11
+  ],
+  [
+   1168,
+   8
+  ],
+  [
+   1176,
+   46
+  ],
+  [
+   1222,
+   43
+  ],
+  [
+   1265,
+   40
+  ],
+  [
+   1305,
+   37
+  ],
+  [
+   1342,
+   34
+  ],
+  [
+   1376,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ },
+ "statedLevels": [
+  "track SamplePeak -3.97 dBFS; ludt Sample Peak",
+  "track TruePeak -2.03 dBTP; ludt True Peak",
+  "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+  "track AnchorLoudness -24.00 LUFS; ludt Anchor Loudness",
+  "track MaximumLoudnessRange -13.00 LUFS; ludt Maximum of Loudness Range",
+  "track MaximumMomentaryLoudness -9.75 LUFS; ludt Maximum Momentary Loudness",
+  "track MaximumShortTermLoudness -10.50 LUFS; ludt Maximum Short-Term Loudness",
+  "track LoudnessRange 10.00 LU; ludt Loudness Range",
+  "track SamplePeak -5.00 dBFS; ludt Sample Peak",
+  "track IntegratedLoudness -25.00 LUFS; ludt Program Loudness",
+  "album SamplePeak 0.00 dBFS; ludt Sample Peak",
+  "album TruePeak -1.00 dBTP; ludt True Peak",
+  "album IntegratedLoudness -22.00 LUFS; ludt Program Loudness",
+  "track IntegratedLoudness -21.00 LUFS; ludt Program Loudness"
+ ]
+}

@@ -15,6 +15,7 @@ public class Mp4TagLibCrossCheckTests
         ("ilst-all-types", "©ART", "TagLib# 2.3 reads only data atoms of type 1 (UTF-8) as text; this item's data atom is of type 2 (UTF-16), which the analyzer decodes as UTF-16."),
         ("ilst-all-types", "sonm", "TagLib# 2.3 reads only data atoms of type 1 (UTF-8) as text; this item's data atom is of type 5 (UTF-16 sort), which the analyzer decodes as UTF-16."),
         ("ilst-all-types", "xsjs", "TagLib# 2.3 reads only data atoms of type 1 (UTF-8) as text; this item's data atom is of type 3 (S/JIS)."),
+        ("two-tracks-replaygain", "----", "The first item list in the report is the second track's (trak/udta/meta); TagLib# reads only the movie's, which holds items of the same names."),
     ];
 
     public static TheoryData<string> Names

@@ -1184,6 +1184,98 @@ def mp4_pack_gaps():
     return out
 
 
+def loudness_entry(eq, downmix, drc, sample_peak, true_peak, system, reliability, measurements, version=1, reserved=0):
+    """One entry of a tlou or alou box (ISO/IEC 14496-12 12.2.7): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
+    head = u8((reserved << 6) | eq) if version >= 1 else b""
+    peaks = ((sample_peak << 12) | true_peak).to_bytes(3, "big")
+    body = head + u16((downmix << 6) | drc) + peaks + u8((system << 4) | reliability) + u8(len(measurements))
+    return body + b"".join(u8(method) + u8(value) + u8((s << 4) | r) for method, value, s, r in measurements)
+
+
+def loudness_box(kind, entries, version=1, info_type=0, count=None, extra=b""):
+    head = u8((info_type << 6) | (len(entries) if count is None else count)) if version == 1 else b""
+    return fullbox(kind, version, 0, head + b"".join(entries) + extra)
+
+
+def aac_track(number, samples, config, after=()):
+    return Track(number, samples, 44100, 2, aac_entry(config, 44100, 2), after_mdia=list(after))
+
+
+def loudness():
+    """What MP4 states about its loudness: ludt boxes, freeform ReplayGain items and iTunNORM (docs/design/stated-gain.md). Values are coded as 23003-4 Tables A.47 to A.53 code them:
+    a peak is 20 dB less the coded value in 1/32 dB, a loudness -57.75 LUFS and a quarter dB per step, a range in quarter LU from 0."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    out = []
+    faad = {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100)}
+
+    every = [(1, 139, 2, 3), (2, 135, 2, 1), (3, 179, 1, 0), (4, 192, 1, 2), (5, 189, 1, 2), (6, 40, 5, 3), (7, 3, 4, 0), (8, 2, 0, 0), (9, 100, 2, 3)]
+    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+        loudness_box("tlou", [loudness_entry(0, 0, 0, 767, 705, 2, 3, every), loudness_entry(5, 2, 9, 800, 0, 0, 0, [(1, 131, 0, 0)])]),
+        loudness_box("alou", [loudness_entry(0, 0, 63, 640, 672, 1, 1, [(1, 143, 2, 3)])])))])
+    data, records, offsets = movie([track], moov_extra=[udta(box("ludt", b"", loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 0, 0, [(1, 147, 1, 1)], version=0)], version=0)))])
+    out.append(("loudness-boxes", data, {
+        "description": "A track's ludt box with a tlou of two entries (every measurement method, and one of EQ set 5, downmix 2 and DRC set 9 without a true peak) and an alou of any DRC set, and a version 0 tlou in moov/udta, which is the file's.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [], "crosscheck": faad,
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "track AnchorLoudness -24.00 LUFS; ludt Anchor Loudness", "track MaximumLoudnessRange -13.00 LUFS; ludt Maximum of Loudness Range",
+            "track MaximumMomentaryLoudness -9.75 LUFS; ludt Maximum Momentary Loudness", "track MaximumShortTermLoudness -10.50 LUFS; ludt Maximum Short-Term Loudness",
+            "track LoudnessRange 10.00 LU; ludt Loudness Range",
+            "track SamplePeak -5.00 dBFS; ludt Sample Peak", "track IntegratedLoudness -25.00 LUFS; ludt Program Loudness",
+            "album SamplePeak 0.00 dBFS; ludt Sample Peak", "album TruePeak -1.00 dBTP; ludt True Peak", "album IntegratedLoudness -22.00 LUFS; ludt Program Loudness",
+            "track IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    good = loudness_entry(0, 0, 0, 767, 705, 2, 3, [(1, 139, 2, 3)])
+    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+        loudness_box("tlou", [good, good[:6]]),
+        loudness_box("alou", [good], extra=b"\x01\x02\x03"),
+        loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 8, 0, [(12, 1, 2, 3), (1, 139, 9, 0)], reserved=1)]),
+        loudness_box("tlou", [good], version=2),
+        loudness_box("alou", [good], info_type=1)))])
+    data, records, offsets = movie([track])
+    out.append(("loudness-box-faults", data, {
+        "description": "tlou and alou boxes that break ISO/IEC 14496-12 12.2.7 or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method and measurement systems, version 2 and loudness info type 1.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "2 loudness boxes"]],
+        "crosscheck": SKIP_ALL,
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "album SamplePeak -3.97 dBFS; ludt Sample Peak", "album TruePeak -2.03 dBTP; ludt True Peak", "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    first = aac_track(1, samples, lc)
+    second = aac_track(2, samples, lc, after=[udta(ilst_meta(freeform("replaygain_track_gain", b"+1.25 dB"), freeform("replaygain_track_peak", b"0.500000")))])
+    items = [
+        freeform("replaygain_track_gain", b"-6.50 dB"), freeform("replaygain_track_peak", b"0.988553"), freeform("replaygain_reference_loudness", b"89.0 dB"),
+        freeform("replaygain_album_gain", b"loud"), freeform("replaygain_album_peak", b"1.0", mean=b"org.example"), freeform("iTunNORM", b" 00000150 zz"),
+    ]
+    tag = id3v24([("COMM", "engiTunNORM\0 00000150 00000160")])
+    id32_box = fullbox("ID32", 0, 0, u16(((ord("e") - 0x60) << 10) | ((ord("n") - 0x60) << 5) | (ord("g") - 0x60)) + tag)
+    data, records, offsets = movie([first, second], moov_extra=[udta(ilst_meta(*items)), fullbox("meta", 0, 0, b"", meta_hdlr(b"ID32"), id32_box)])
+    out.append(("two-tracks-replaygain", data, {
+        "description": "Two AAC tracks: ReplayGain freeform items of the file (with a reference loudness, an album gain that is no number and one of another mean, which is not read) and of the second track, "
+                       "and iTunNORM in a freeform item and in an ID32 box's comment that do not hold ten hexadecimal words.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True), stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)],
+        "units": unit_list(offsets[0], samples, 10) + unit_list(offsets[1], samples, 10), "fields": {},
+        "findings": [["mp4.replaygain-invalid", "REPLAYGAIN_ALBUM_GAIN"], ["mp4.itunnorm-invalid", "iTunNORM"], ["id3v2.itunnorm-invalid", "iTunNORM"]],
+        "crosscheck": {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100), "skip": {"faad_trace": "faad2 decodes the first track only."}},
+        "statedLevels": [
+            "track gain -6.50 dB @ 89.00 dB SPL; MP4 REPLAYGAIN_TRACK_GAIN", "track peak -0.10 dBFS; MP4 REPLAYGAIN_TRACK_PEAK",
+            "track gain 1.25 dB @ 89.00 dB SPL; MP4 REPLAYGAIN_TRACK_GAIN", "track peak -6.02 dBFS; MP4 REPLAYGAIN_TRACK_PEAK",
+            "track gain -6.50 dB @ 89.00 dB SPL; MP4 REPLAYGAIN_TRACK_GAIN", "track peak -0.10 dBFS; MP4 REPLAYGAIN_TRACK_PEAK",
+        ],
+    }))
+    return out
+
+
 def hand_built(name, description, data, records, streams, units_rows, findings, fields=None, crosscheck=None):
     return (name, data, {
         "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": streams,
@@ -1745,7 +1837,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():
