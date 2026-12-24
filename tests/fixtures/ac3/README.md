@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 134.
-- With a manifest: 134, of which without a description: 0.
+- Fixtures: 138.
+- With a manifest: 138, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (115)
+## Origin not recorded (119)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -253,6 +253,9 @@ Back to the [index of the folders](../README.md).
 - [`emdf-loudness-all.eac3`](emdf-loudness-all.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames with dialnorm 24 whose EMDF container holds payload 1 with every field of the base ranges and their high resolution parts, and payload 4 with a portable device gain and profile.
   - Alongside: [manifest](emdf-loudness-all.expected.json), [report](emdf-loudness-all.report.json), [decode golden](emdf-loudness-all.decode.json).
+- [`emdf-loudness-boundary.eac3`](emdf-loudness-boundary.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose payload 1 states a program boundary 512 syncframes away in the first and 1,024 in the others.
+  - Alongside: [manifest](emdf-loudness-boundary.expected.json), [report](emdf-loudness-boundary.report.json), [decode golden](emdf-loudness-boundary.decode.json).
 - [`emdf-loudness-changing.eac3`](emdf-loudness-changing.eac3): E-AC-3; origin not recorded.
   - Ten 2/0 frames whose payload 1 states a relative gated loudness from -28 to -23.5 LUFS and a maximum momentary loudness from -10.9 to -10 LUFS, without a measurement practice.
   - Alongside: [manifest](emdf-loudness-changing.expected.json), [report](emdf-loudness-changing.report.json), [decode golden](emdf-loudness-changing.decode.json).
@@ -265,12 +268,21 @@ Back to the [index of the folders](../README.md).
 - [`emdf-loudness-dialnorm.eac3`](emdf-loudness-dialnorm.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames with dialnorm 27 whose payload 1 was corrected with dialogue gating to a speech gated loudness of -20 LUFS.
   - Alongside: [manifest](emdf-loudness-dialnorm.expected.json), [report](emdf-loudness-dialnorm.report.json), [decode golden](emdf-loudness-dialnorm.decode.json).
+- [`emdf-loudness-dialnorm-half.eac3`](emdf-loudness-dialnorm-half.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose payload 1 states a relative gated loudness of -24.6 LUFS with dialnorm 24.
+  - Alongside: [manifest](emdf-loudness-dialnorm-half.expected.json), [report](emdf-loudness-dialnorm-half.report.json), [decode golden](emdf-loudness-dialnorm-half.decode.json).
+- [`emdf-loudness-dialnorm-quiet.eac3`](emdf-loudness-dialnorm-quiet.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose payload 1 states a relative gated loudness of -40 LUFS with dialnorm 20.
+  - Alongside: [manifest](emdf-loudness-dialnorm-quiet.expected.json), [report](emdf-loudness-dialnorm-quiet.report.json), [decode golden](emdf-loudness-dialnorm-quiet.decode.json).
 - [`emdf-loudness-dialnorm-zero.eac3`](emdf-loudness-dialnorm-zero.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames with the reserved dialnorm 0 whose payload 1 states -24 LUFS.
   - Alongside: [manifest](emdf-loudness-dialnorm-zero.expected.json), [report](emdf-loudness-dialnorm-zero.report.json), [decode golden](emdf-loudness-dialnorm-zero.decode.json).
 - [`emdf-loudness-extended.eac3`](emdf-loudness-extended.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated 7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP. dialnorm 31 is the nearest it can say.
   - Alongside: [manifest](emdf-loudness-extended.expected.json), [report](emdf-loudness-extended.report.json), [decode golden](emdf-loudness-extended.decode.json).
+- [`emdf-loudness-fill.eac3`](emdf-loudness-fill.eac3): E-AC-3; origin not recorded.
+  - Three 2/0 frames whose payload 1 has a fill bit after its last field that is not 0.
+  - Alongside: [manifest](emdf-loudness-fill.expected.json), [report](emdf-loudness-fill.report.json), [decode golden](emdf-loudness-fill.decode.json).
 - [`emdf-loudness-not-compared.eac3`](emdf-loudness-not-compared.eac3): E-AC-3; origin not recorded.
   - Four 2/0 frames whose payload 1 differs from dialnorm only where nothing is to compare: -40 LUFS with dialnorm 31, +1 LUFS with dialnorm 1, -24.5 LUFS with dialnorm 24, and a speech gated -20 LUFS with dialnorm 24 measured with another gating type than the correction's.
   - Alongside: [manifest](emdf-loudness-not-compared.expected.json), [report](emdf-loudness-not-compared.report.json), [decode golden](emdf-loudness-not-compared.decode.json).
