@@ -31,6 +31,9 @@ internal sealed class ProRecordWriter
     // Set beside IsLastFrame where frames are lost after this one: what needs them is withheld, not written as at the end of a stream.
     public const int IsBeforeLoss = 1 << 29;
 
+    // Added to the state of a 32 kbit/s frame's parts (LowRateStatus): the frame starts with the upper band's region not known.
+    public const int IsRestart = 4;
+
     // Set in a subframe's size index where it has an extended header whose bits are not rebuilt.
     public const int ExtendedHeader = 1 << 8;
 

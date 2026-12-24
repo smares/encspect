@@ -58,6 +58,9 @@ internal sealed class ProDecodeFeed : IFrameFeed
 
     private long _pendingTail;
 
+    // Whether frames follow the last one that the stream does not hold whole (the unfinished frame, a cut media object).
+    private bool _isCutShort;
+
     public bool IsDecoding => _session.IsDecoding;
 
     // The values of the frame being read, or null where nothing is decoded.
@@ -85,6 +88,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         _lastLength = result.LastSize;
         _lastTrimEnd = result.TrimEnd;
         _isLastValid = true;
+        _isCutShort = false;
         long first = _next++ * _parameters.FrameLength;
         _tailFrame = _next;
         if (!_session.IsDecoding)
@@ -118,6 +122,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
     public void Lost(long count, bool isUnfinished = false)
     {
         int length = _parameters.FrameLength;
+        _isCutShort |= count > 0 && isUnfinished;
         // The 32 kbit/s mode withholds that tail, which needs the lost frame.
         if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0 && !_parameters.IsLowRate)
         {
@@ -215,7 +220,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid);
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || (_isCutShort && _parameters.IsLowRate));
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {

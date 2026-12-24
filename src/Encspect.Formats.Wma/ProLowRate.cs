@@ -198,6 +198,10 @@ internal sealed class ProLowRateReader
 
     public bool HasSuperframeHeader => _hasHeader;
 
+    // Whether, when the frame starts, its upper band's region is not that of the stream (after a loss, a refusal or a cut start): the frames from here on differ from an undamaged
+    // decode until the decoder's filters have run in.
+    public bool IsRegionUnknownAtStart { get; private set; }
+
     // Whether the frame's upper band was left unread because its region is not known.
     public bool IsIncomplete { get; private set; }
 
@@ -223,6 +227,7 @@ internal sealed class ProLowRateReader
         IsSuperframeStart = false;
         HasBitsAfterUpper = false;
         IsIncomplete = false;
+        IsRegionUnknownAtStart = !_isRegionKnown;
     }
 
     // A frame was lost or could not be read: what follows depends on it until the next superframe header.

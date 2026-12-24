@@ -13,6 +13,9 @@ internal sealed class LowRateInput
     public readonly byte[] Marks = new byte[FrameLength];
     public readonly (int At, int Size)[] Tiles = new (int, int)[2 * FrameLength / 128];
     public int TileCount;
+
+    // The frame starts after lost state: its output and that of the frames after it differ from an undamaged decode for a while.
+    public bool IsRestart;
     public bool HasStereo;
     public int AtTwice;
     public readonly int[] Levels = new int[LowRateStereo.Bands];
@@ -29,6 +32,7 @@ internal sealed class LowRateInput
     {
         Tiles.CopyTo(other.Tiles, 0);
         other.TileCount = TileCount;
+        other.IsRestart = IsRestart;
         other.HasStereo = HasStereo;
         other.AtTwice = AtTwice;
         Levels.CopyTo(other.Levels, 0);
@@ -59,6 +63,7 @@ internal sealed class LowRateOutput
     public long FirstSample;
     public int From;
     public int To;
+    public bool IsRestart;
 }
 
 // The second half of the mode's decoding: the coded channel's time signal goes into a second transform of tiles of 256 or 128 lines, where the upper band replaces lines; that signal goes
@@ -215,9 +220,22 @@ internal sealed class ProLowRateSynthesis
     // The frame the next Push takes, to be filled.
     public LowRateInput Next => _slots[(int)(_frames % Slots)];
 
-    // Marks the newest frame and the one before it: their output depends on its input.
+    // Marks the newest frame, the one before it and the part of the one before that which also depends on it: their output depends on its input.
     public void MarkNeighbors(byte mark)
     {
+        long before = _frames - 2;
+        if (before >= _finished)
+        {
+            byte[] marks = _slots[(int)(before % Slots)].Marks;
+            for (int i = (int)Math.Clamp(FirstDependent() - (before * F), 0, F); i < marks.Length; i++)
+            {
+                if (marks[i] == 0)
+                {
+                    marks[i] = mark;
+                }
+            }
+        }
+
         for (long f = Math.Max(_finished, _frames - 1); f <= _frames; f++)
         {
             byte[] marks = _slots[(int)(f % Slots)].Marks;
@@ -261,15 +279,19 @@ internal sealed class ProLowRateSynthesis
         return true;
     }
 
-    // Frames are lost after the last one pushed. The tiles whose window reaches beyond it belong to the lost frame's upper band and read its coded signal, and every output tile
-    // whose window meets theirs depends on both, so the output from the first such tile on is withheld.
+    // Frames are lost after the last one pushed.
     public void CutAtGap()
     {
-        if (_frames == 0 || _cut != long.MaxValue)
+        if (_frames > 0 && _cut == long.MaxValue)
         {
-            return;
+            _cut = FirstDependent();
         }
+    }
 
+    // The first output position that needs a frame after the last one pushed: the tiles whose window reaches beyond it belong to that frame's upper band and read its coded
+    // signal, and every output tile whose window meets theirs depends on both.
+    private long FirstDependent()
+    {
         long oldest = Math.Max(0, _tileCount - TileRing);
         long beyond = long.MaxValue;
         for (long i = _tileCount - 1; i >= oldest && _tiles[i % TileRing].Owner >= _frames; i--)
@@ -280,8 +302,7 @@ internal sealed class ProLowRateSynthesis
 
         if (beyond == long.MaxValue)
         {
-            _cut = _frames * F;
-            return;
+            return _frames * F;
         }
 
         for (long i = oldest; i < _tileCount; i++)
@@ -290,10 +311,11 @@ internal sealed class ProLowRateSynthesis
             long place = tile.At + (F / 2) - (tile.Size / 2);
             if (place + (2 * tile.Size) > beyond)
             {
-                _cut = place;
-                break;
+                return place;
             }
         }
+
+        return _frames * F;
     }
 
     private void MarkCut(byte[] marks, long first, int count)
@@ -342,6 +364,7 @@ internal sealed class ProLowRateSynthesis
         output.FirstSample = 0;
         output.From = 0;
         output.To = count;
+        output.IsRestart = false;
     }
 
     private void ClearUpper(long to)
@@ -648,6 +671,7 @@ internal sealed class ProLowRateSynthesis
         output.FirstSample = frame.FirstSample;
         output.From = frame.From;
         output.To = frame.To;
+        output.IsRestart = frame.IsRestart;
         _finished = index + 1;
     }
 

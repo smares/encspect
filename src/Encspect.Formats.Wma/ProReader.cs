@@ -994,7 +994,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         }
 
         tally.BitsAfterUpper += state.HasBitsAfterUpper ? 1 : 0;
-        writer?.Add((int)status);
+        writer?.Add((int)status | (state.IsRegionUnknownAtStart ? ProRecordWriter.IsRestart : 0));
         if (status is LowRateStatus.Read or LowRateStatus.Incomplete)
         {
             LowRateStereo stereo = state.Stereo;

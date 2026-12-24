@@ -30,7 +30,7 @@ public enum WithholdReason
     NoSbrHeader,
 
     // Output that may depend on a filter the stream does not state where decoding starts (ISO/IEC 23003-3 7.13.12: xHE-AAC whose first decoded frame is of the linear prediction
-    // domain without lpc0), computed from the clause's stand-in filter, or on parameters the stream codes against units before its first (low-delay MPEG Surround in a cut stream): written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
+    // domain without lpc0), computed from the clause's stand-in filter, or on parameters the stream codes against units before its first (low-delay MPEG Surround in a cut stream), or on a filter that runs in after lost data (WMA Professional's 32 kbit/s mode): written, with the measurements leaving it out. Reported with DecodeContext.WithholdFromMeasurements, never DecodeContext.Withhold.
     StartUpFilter,
 }
 

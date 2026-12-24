@@ -24,7 +24,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
 
     // The frames of output after a restart that the measurements of a stream of the 32 kbit/s mode leave out: what the second signal's filter holds starts empty, and after this many
     // frames the output is within 3 x 10^-5 of full scale of the undamaged decode (the largest over 600 restarts in 25 encodes: 3.2 x 10^-4 in the seventh frame, 2.3 x 10^-5 in the eighth).
-    private const int RestartFrames = 7;
+    private const int RestartFrames = 9;
 
     // The values a band of the upper band layer takes in the record, and the lowest noise level read: (level + 2 d - 1) reaches it from the lowest difference.
     private const int BandValues = 9;
@@ -413,7 +413,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     // The part of the last overlap that no subframe changes any more, at the end of the stream; frame.Samples is what the feed states of it.
     private int Flush(in CodedFrame frame)
     {
-        int before = _lowRate is null ? 0 : FlushSynthesis(isBeforeGap: false);
+        int before = _lowRate is null ? 0 : FlushSynthesis(_isBeforeLoss);
         if (!_hasLast)
         {
             return before;
@@ -509,16 +509,20 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int EmitOutput(LowRateOutput output)
     {
         Array.Copy(output.Planar, 0, _planar, 0, 2 * _frame);
-        if (output.Marks.AsSpan(output.From, output.To - output.From).Contains((byte)1))
+        if (output.IsRestart)
         {
             _restartFrames = RestartFrames;
         }
-        else if (_restartFrames > 0)
+
+        if (_restartFrames > 0)
         {
             _restartFrames--;
             for (int i = output.From; i < output.To; i++)
             {
-                output.Marks[i] = 2;
+                if (output.Marks[i] == 0)
+                {
+                    output.Marks[i] = 3;
+                }
             }
         }
 
@@ -559,9 +563,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
             }
             else
             {
-                if (mark == 2)
+                if (mark >= 2)
                 {
-                    _context.WithholdFromMeasurements(first + i, length);
+                    // 2: a failed checksum. 3: the 32 kbit/s mode running in after lost state.
+                    _context.WithholdFromMeasurements(first + i, length, mark == 2 ? WithholdReason.ChecksumFailed : WithholdReason.StartUpFilter);
                 }
 
                 _sink.Write(new PcmBlock(first + i, length, _channels, _frame, _planar.AsSpan(i)));
@@ -864,12 +869,13 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         int Value(ReadOnlySpan<int> values) => (uint)at < (uint)values.Length ? values[at++] : throw new InvalidDataException("the walk's values end inside a frame's parts");
 
         int status = Value(r);
-        if ((uint)status > (uint)LowRateStatus.Incomplete)
+        if ((uint)status >= 2 * ProRecordWriter.IsRestart)
         {
             throw new InvalidDataException("a frame's parts have an unknown state");
         }
 
-        _lowStatus = (LowRateStatus)status;
+        _lowStatus = (LowRateStatus)(status & (ProRecordWriter.IsRestart - 1));
+        parsed.IsRestart = (status & ProRecordWriter.IsRestart) != 0;
         parsed.HasStereo = false;
         parsed.HasUpper = false;
         if (_lowStatus is not (LowRateStatus.Read or LowRateStatus.Incomplete))
