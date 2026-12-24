@@ -307,13 +307,13 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 - The core's CRC-16 does not cover PlusV data, so its failure changes nothing for them where they read whole.
 - After the span the output equals the undamaged file's decode but for the sines' phases, where the missing frames are still counted; otherwise the noise is another stretch of the same sequence. Tests leave the sines and the noise out of both decodes, as mp3PRO's leave out the noise floor (`ForComparison`), and compare each block's levels and frequencies besides.
 
-- **The bound** ([plan.md](../plan.md), "One bound for measured audio after damage"): a measured sample is within 4 LSB of 16 bits of the undamaged decode. `PlusVDamageTests` loses, cuts and breaks the data of one frame at every place of the programs' files and compares. Outside the bound, as generators the damage shifts: the noise, and the sines' phases, which count from the start of the stream; their levels and frequencies are inside it.
+- **The bound** ([plan.md](../plan.md), "One bound for measured audio after damage"): a measured sample is within 4 LSB of 16 bits of the undamaged decode. `PlusVDamageTests` compares after damage to one frame at a time, from the second frame to the last but one: a lost frame, a cut one, broken PlusV data or a failed CRC-16, each on some of seven of the programs' files and a hand-built stream that changes its channel mode (the test lists which). Outside the bound, as generators the damage shifts: the noise, and the sines' phases, which count from the start of the stream; their levels and frequencies are inside it.
 - **Two-channel spans:** the spans after a gap or a failed core CRC-16 are counted again over two-channel frames, as the MPEG decoder counts them, so a mono stretch does not use them up.
 
 ### Determinism, work and memory
 
 - The high band is computed in doubles, the phases in integers. `DetMath` gives the sines, the sinc and the level's power of two; the window's Bessel function is a power series of plain operations. Sums run in tap order. The rules for lossy decoders apply unchanged.
-- **Work units,** as `DecoderWorkTests` left them: 41 per core sample and channel (mp3PRO's core), 48 per output sample and channel for the upsampler, 20 per output sample and noise band in use (once for both channels), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. The first weights of the upsampler and the noise were half these.
+- **Work units,** as `DecoderWorkTests` left them: 41 per core sample and channel (mp3PRO's core), 48 per output sample and channel for the upsampler, 20 per output sample and noise band (once for both channels; all seven whenever noise is on, since the filters cut all seven), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. The first weights of the upsampler and the noise were half these.
 - **Per input byte:** the smallest frame of an encode (26 bytes, 8 kbit/s) with seven bands in stereo needs about 10,400 units per byte; `WorkPerInputByte` is 16,384, as mp3PRO's.
 - Memory is constant: the filters' histories and one frame.
 
@@ -349,7 +349,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 ## Verification
 
 - **Reader:** all 336 code words against the tables, a block writer and reader round trip in the tests, and every fixture's frames, blocks, data bytes and decisions against what its generator wrote (the manifests' `plusv` values; for the programs' files the generator reads them with its own walk of the reservoir). `deinterleave.exe`, which stops at the first frame without data, gives the same bytes up to there (checked once, 2026-12-24; it adds 21 bytes of filler at the end of the 32 kHz file).
-- **Goldens:** reports for every fixture, decode goldens for every decoded one, and the PCM hashes of `DecoderDeterminismTests` for one fixture of each mode.
+- **Goldens:** reports for every fixture and decode goldens for every decoded one, whose `pcmSha256` holds the decoder's output to the same bytes on every platform.
 - **Other tests:** `DescriptionTests`, the findings' coverage, a mutation test of the block reader like `Mp3ProMutationTests`, `DecoderWorkTests` cases for stereo at seven bands and for full-rate, a `MemoryTests` case.
 - **Detection:** no plain MP3 fixture's report changes, and none of the mp3PRO and MP3 Surround fixtures is named MP3+V, nor the reverse.
 - **Rules of the specification, as tests:** the upsampler's attenuation and ripple (6.1), a sine's power and frequency (6.2), a band's power (6.3), the delay (6.4), the ramps (5.1).
@@ -431,4 +431,3 @@ Decided by the lead (2026-12-24):
 - **The program's noise generator,** and so any comparison of noise sample by sample without its recorded noise.
 - **Files from the field:** none was available. All that is said here about encoders is about version 1.10 of the package.
 - **Other decoders,** such as those of VLSI Solution's chips: whether they share the program's phases, noise or limits.
-- **The cost of the waiting feed** for ordinary MPEG-1 files: no figure is recorded; `DecoderWorkTests` and `MemoryTests` hold its bounds.

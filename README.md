@@ -59,7 +59,7 @@ Version 0.5.5, a pre-release in development. Download builds for Windows, macOS 
 
 Formats read so far ([details](docs/formats/README.md)):
 
-- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V (new for 0.6 and not in 0.5.5), MP3 Surround and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel extension where it rides in the base frames, and, new for 0.6 and not in 0.5.5, mp3PRO's band replication at twice the core's rate, and, new for 0.6 and not in 0.5.5, MP3+V's sines and noise bands)
+- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V, MP3 Surround and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel extension where it rides in the base frames, mp3PRO's band replication at twice the core's rate and MP3+V's sines and noise bands; new for 0.6 and not in 0.5.5: MP3+V, and the decoding of mp3PRO's band replication and of MP3+V)
 - MP4, M4A, M4B, 3GP and QuickTime files
 - AAC in MP4, ADTS and ADIF, including HE-AAC, HE-AAC v2 and xHE-AAC; AAC LC, HE-AAC and HE-AAC v2, AAC Main and LTP, and ER AAC LC, LTP, LD and ELD are decoded for `--measure`, and so is xHE-AAC (USAC) but for its time-warped MDCT, a frame of PVC mode 3 and MPEG Surround 2-1-2 of a configuration without SBR, with more than 28 bands that carry residual or phase data, or with stereoConfigIndex 3 over harmonic SBR, and the DFT-based harmonic transposer (what is not decoded is in [aac.md](docs/formats/aac.md))
 - Ogg, with Speex, Vorbis and Opus (Opus also in MP4 and Matroska); Speex, Vorbis and Opus are decoded for `--measure`

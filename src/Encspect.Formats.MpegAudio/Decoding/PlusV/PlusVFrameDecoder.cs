@@ -41,6 +41,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // Why the frame before was left out for the second channel's state: the upsampler still holds that channel's samples of it.
     private WithholdReason? _secondTail;
     private bool _wasSilent;
+    // Whether the frame before had noise bands, whose filters still run for this one as the levels fall.
+    private bool _hadNoise;
     private bool _isFresh = true;
     private bool _isShort;
 
@@ -211,14 +213,17 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
 
     private void Charge(MpegHeader header, int coreSamples, ReadOnlySpan<PlusVSynthesis.Target> blocks)
     {
-        int bands = 0;
+        bool hasNoise = false;
         int sines = 0;
         foreach (PlusVSynthesis.Target block in blocks)
         {
-            bands = Math.Max(bands, block.State.Bands);
+            hasNoise |= block.State.Bands > 0;
             sines = Math.Max(sines, BitOperations.PopCount((uint)block.Sines));
         }
 
+        // The noise filters run for all seven bands over a whole block's source, whatever the number in use.
+        int bands = hasNoise || _hadNoise ? PlusVKernels.NoiseBands : 0;
+        _hadNoise = hasNoise;
         _context.AddWork((CoreUnits * coreSamples * (header.IsMono ? 1 : 2))
             + ((UpsampleUnits + DecodeWork.ForSample(4) + (SineUnits * sines)) * OutputSamples * _channels)
             + (BandUnits * bands * OutputSamples));

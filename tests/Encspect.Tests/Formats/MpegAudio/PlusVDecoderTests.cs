@@ -218,6 +218,30 @@ public class PlusVDecoderTests
         Assert.Equal(0.5, Rms(stereo) / Rms(mono), 0.05);
     }
 
+    // A half-rate stream's output has twice the core's samples, so a LAME tag's delay and padding, which count the core's, are shown doubled: an Info frame with
+    // 576 and 1,000 is put before the program's file.
+    [Fact]
+    public void A_half_rate_stream_shows_the_gapless_figures_in_its_own_samples()
+    {
+        byte[] stream = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-plusv-44k-stereo-cbr64.mp3"));
+        var info = new byte[261];
+        stream.AsSpan(0, 4).CopyTo(info);
+        info[2] &= 0xFD;
+        "Info"u8.CopyTo(info.AsSpan(21));
+        info[28] = 0x0F;
+        const int Lame = 21 + 4 + 4 + 4 + 4 + 100 + 4;
+        "LAME3.90 "u8.CopyTo(info.AsSpan(Lame));
+        (info[Lame + 21], info[Lame + 22], info[Lame + 23]) = (576 >> 4, (576 & 0x0F) << 4 | 1000 >> 8, 1000 & 0xFF);
+
+        Report report = Analyzer.CreateDefault().Analyze("info.mp3", new MemoryStream([.. info, .. stream]));
+
+        Node region = report.Root.Children.Single(c => c.Name == "MPEG Audio");
+        Node gapless = region.Children.Single(c => c.Name == "Statistics").Children.Single(c => c.Name == "Gapless");
+        Assert.Equal("1152 samples", gapless.Children.Single(c => c.Name == "Encoder Delay").Value?.ToString());
+        Assert.Equal("2000 samples", gapless.Children.Single(c => c.Name == "Encoder Padding").Value?.ToString());
+        Assert.Contains("twice", gapless.Children.Single(c => c.Name == "Encoder Delay").Description, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Data_of_another_channel_count_leave_the_core_alone()
     {
