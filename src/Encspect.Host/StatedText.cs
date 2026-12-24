@@ -108,7 +108,15 @@ public static class StatedText
         var parts = new List<string>();
         if (level is { Scope: { } scope, Quantity: not StatedQuantity.Gain })
         {
-            parts.Add(scope == StatedScope.Track ? "track" : "album");
+            parts.Add(scope switch
+            {
+                StatedScope.Track => "track",
+                StatedScope.Album => "album",
+                StatedScope.TwoChannelPresentation => "2-channel presentation",
+                StatedScope.SixChannelPresentation => "6-channel presentation",
+                StatedScope.EightChannelPresentation => "8-channel presentation",
+                _ => "16-channel presentation",
+            });
         }
 
         if (level.Reference is { } reference)

@@ -72,6 +72,7 @@ public sealed class VorbisCommentTagParser : ITagParser
         private readonly ChunkedList<CommentRecord> _records = new();
         private bool _inComments;
         private int _encoderFields;
+        private readonly StatedLevelText.ReplayGain _replayGain = new("Vorbis comment");
         private Confidence _confidence = Confidence.High;
 
         public TagProbe Build()
@@ -142,7 +143,14 @@ public sealed class VorbisCommentTagParser : ITagParser
                 findings.Add(new Finding(entry.Severity, code, entry.Message(entry.Count), entry.Node() ?? tag) { Count = entry.Count });
             }
 
-            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims);
+            var stated = new StatedLevelList(StatedLevel.MaxPerTag);
+            _replayGain.AddTo(stated);
+            if (_replayGain.InvalidCount > 0)
+            {
+                findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
+            }
+
+            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated);
         }
 
         private Node RecordNode(CommentRecord record) => BuildRecordNode(data, record);
@@ -221,6 +229,18 @@ public sealed class VorbisCommentTagParser : ITagParser
                 // it encodes and names the encoder; it writes the muxer's version as the vendor string (the external-ffmpeg-* fixtures).
                 string value = Decode(text[(separator + 1)..], out _);
                 _claims.Add(new EncoderClaim(value, RecordNode(record), "Vorbis comment ENCODER field", ClaimRoles.Of(ClaimRole.Writer, value)));
+            }
+
+            if (isFieldName && text.Length > separator && separator is >= 20 and <= 29 && Ascii.EqualsIgnoreCase(text[..11], "REPLAYGAIN_"u8))
+            {
+                string field = Decode(text[..separator], out _);
+                if (StatedLevelText.IsReplayGainKey(field))
+                {
+                    // More than 4096 bytes are not decoded: the mark of the cut keeps such a value unreadable.
+                    int valueEnd = Math.Min(text.Length, separator + 1 + 4096);
+                    string value = Decode(text[(separator + 1)..valueEnd], out _);
+                    _replayGain.Add(field, valueEnd < text.Length ? value + "…" : value, () => RecordNode(record));
+                }
             }
 
             ReadOnlySpan<byte> TextOf(CommentRecord r) => data.Span[r.TextStart..r.End];

@@ -1,45 +1,257 @@
 {
- "goldens": [
-  "tests/fixtures/matroska/aac-legacy-ltp.report.json",
-  "tests/fixtures/matroska/external-ffmpeg-flac-6ch.report.json",
-  "tests/fixtures/matroska/external-ffmpeg-flac.report.json",
-  "tests/fixtures/matroska/external-mkvmerge-flac-6ch.report.json",
-  "tests/fixtures/matroska/external-mkvmerge-zlib-flac.report.json",
-  "tests/fixtures/matroska/flac-cut.report.json",
-  "tests/fixtures/matroska/flac-private-after-last.report.json",
-  "tests/fixtures/matroska/flac-private-no-last-flag.report.json",
-  "tests/fixtures/matroska/flac-private-trailing-bytes.report.json"
- ],
- "added": [
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Pitch"
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Escaped Partitions"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "AAC",
-    "Statistics"
-   ],
-   "name": "Shortest Pitch"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "Matroska",
-    "Track 1 Frames",
-    "AAC",
-    "Statistics"
-   ],
-   "name": "Longest Pitch"
-  }
- ]
+  "goldens": [
+    "tests/fixtures/matroska/"
+  ],
+  "added": [
+    {
+      "scope": "stream",
+      "key": "statedLevels"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Flags"
+      ],
+      "name": "HasConstantFifoDelay"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Flags"
+      ],
+      "name": "UsesAlternateEightChannelAssignment"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "6-Channel Presentation In"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "8-Channel Presentation In"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "Has16ChannelPresentation"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "2-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "2-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Source Format"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Source Format"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "DRC Start-Up Gain"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "HasExtraChannelMeaning"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is2ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is6ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is8ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "2-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "6-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "Matroska",
+        "Track 1 Frames",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "8-Channel Dialogue Normalization"
+    }
+  ]
 }

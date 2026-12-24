@@ -32,6 +32,9 @@ public class TagLibCrossCheckTests
         "reads its items when they are complete and fails otherwise); the plan rejects such a candidate because its " +
         "extent is unknown, and Encspect reports the rejection.";
 
+    private const string RvadReason =
+        "TagLib# lists no RVAD frame (ID3v2.4 replaced it with RVA2); Encspect reads it, as ID3v2.3 section 4.12 lays it out.";
+
     // Each entry: fixture, a substring of the difference, and why the tools legitimately differ.
     private static readonly (string Fixture, string Difference, string Reason)[] Explained =
     [
@@ -66,6 +69,8 @@ public class TagLibCrossCheckTests
         ("id3v23-decompression-failed", "frame count", "TagLib# and mutagen 1.47 drop frames whose zlib data does not decompress; Encspect reports them undecoded, with a finding, as the plan has it for frames that break their specification."),
         ("id3v23-extended-header-undefined-flags", "frame count", "TagLib# finds no frame after an ID3v2.3 extended header with an undefined flag; mutagen 1.47 reads TIT2 after its 10 bytes, as Encspect does."),
         ("id3v23-duplicate-descriptions", "WXXX", WxxxReason),
+        ("id3v23-rvad", "frame count", RvadReason),
+        ("id3v23-rvad-no-bits", "frame count", RvadReason),
         ("id3v24-text-cut", "USLT[0] text", "Encspect decodes at most 1 MiB of a frame, a memory bound, and states the text's full length in a finding; TagLib# and mutagen 1.47 read the whole text, 1,048,587 bytes, the length the finding states."),
         ("ape-header-before-file", "APE:", "TagLib# (and mutagen 1.48) refuse an APE footer whose header would start before the file; Encspect reports the tag with a finding."),
         ("id3v1-enhanced-tag-in-artist", "ID3v1 ", InnerId3v1Reason),

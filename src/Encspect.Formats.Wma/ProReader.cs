@@ -53,6 +53,13 @@ internal sealed class ProTally
     public long LosslessSubframes;
     public List<byte>? FrameLossless;
 
+    // The 32 kbit/s mode (ProLowRateReader): the superframe headers, the frames whose stereo part has a set, the frames whose headers are not read and why the first of them.
+    public long SuperframeHeaders;
+    public long ParametricStereoFrames;
+    public long RefusedFrames;
+    public long BitsAfterUpper;
+    public LowRateRefusal FirstRefusal;
+
     // The upper band layer of low-bitrate files (ProLayerReader): the subframes that code one, its bands by kind and the lowest and highest end of the layer in hertz.
     public long LayerSubframes;
     public long LayerCopies;
@@ -64,6 +71,9 @@ internal sealed class ProTally
 
     // Per subframe of the frame being read, 0 where it codes a layer and 1 where it does not, for the series; null where nothing drains them.
     public List<byte>? FrameLayer;
+
+    // The 32 kbit/s mode: whether the frame's stereo part has a set of parameters.
+    public List<byte>? FrameStereo;
     public long VectorCounted;
     public long CodedChannels;
     public long ScaleFactorsSent;
@@ -89,6 +99,7 @@ internal sealed class ProTally
         FrameHertz.Clear();
         FrameReuse.Clear();
         FrameLayer?.Clear();
+        FrameStereo?.Clear();
         FrameLossless?.Clear();
         FrameStep = long.MinValue;
         FrameNonZero = 0;
@@ -114,6 +125,18 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     private readonly int[] _ends = new int[parameters.Channels];
     private readonly ProLayerReader _layerReader = new(parameters);
     private readonly ProLayer _layer = new();
+    private readonly ProLowRateReader? _lowRate = parameters.IsLowRate ? new ProLowRateReader() : null;
+    private readonly LowRateCoding _coding = new();
+
+    // The 32 kbit/s mode: the frame's tiles of the reconstruction domain (first sample, size, whether the subframe has a coding-domain extension).
+    private readonly (int At, int Size, bool Coded)[] _tiles = new (int, int, bool)[2 * MaxPerChannel];
+    private int _tileCount;
+    private bool _isCodingSeen;
+
+    // Whether the subframe's channel transform is the pair's sum and difference in every band.
+    private bool _isFullTransform;
+
+    public void Lose() => _lowRate?.Lose();
 
     // Whether the subframe being read sets the lossless bit, a form that is not read included.
     private bool _isLosslessBlock;
@@ -224,6 +247,12 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         trace.Put(result.TrimEnd);
         trace.Put(result.HasStartTrim ? 1 : 0);
 
+        if (_lowRate is { } lowRate)
+        {
+            lowRate.StartFrame();
+            BuildTiles();
+        }
+
         ProFault fault = ReadSubframes();
         if (fault != ProFault.None)
         {
@@ -275,8 +304,32 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         return Finish(ref result, ProFault.None, start);
     }
 
+    // The tiles of the first channel: a subframe above 256 samples is split into tiles of 256.
+    private void BuildTiles()
+    {
+        _tileCount = 0;
+        _isCodingSeen = false;
+        int at = 0;
+        for (int i = 0; i < _count[0]; i++)
+        {
+            int length = _lengths[i];
+            int n = ProLowRate.TilesOf(length);
+            for (int k = 0; k < n && _tileCount < _tiles.Length; k++)
+            {
+                _tiles[_tileCount++] = (at + (k * length / n), length / n, false);
+            }
+
+            at += length;
+        }
+    }
+
     private FrameOutcome Finish(ref FrameOutcome result, ProFault fault, int start)
     {
+        if (fault != ProFault.None)
+        {
+            _lowRate?.Lose();
+        }
+
         result.Fault = (int)fault;
         result.Bits = _bits.Position - start;
         _trace.Put(Tag.End);
@@ -408,6 +461,11 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             if (start >= p.FrameLength)
             {
                 writer?.Set(countAt, stored);
+                if (_lowRate is { } state)
+                {
+                    EndLowRateFrame(state, writer);
+                }
+
                 return ProFault.None;
             }
 
@@ -458,7 +516,14 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
             tally.FrameLossless?.Add(_isLosslessBlock ? (byte)0 : (byte)1);
             if (fault == ProFault.None)
             {
-                ReadLayer(members, length, size);
+                if (_lowRate is { } state)
+                {
+                    ReadLowRate(state, members, length, size, start);
+                }
+                else
+                {
+                    ReadLayer(members, length, size);
+                }
             }
 
             _trace.Put(Tag.End);
@@ -755,6 +820,241 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
         }
     }
 
+    // The 32 kbit/s mode's parts in the subframe's extended header, read after the coefficients: the coding-domain extension starts at the first channel's last coded line, and the upper
+    // band of the frame's last subframe covers tiles of the frame's region. Where a header holds a form that is not read, the frame is marked and nothing is guessed.
+    private void ReadLowRate(ProLowRateReader state, int members, int length, int size, int start)
+    {
+        bool isFinal = start + length >= parameters.FrameLength;
+        bool isCoded = false;
+        bool isLayer = false;
+        int headers = state.IsSuperframeStart ? 1 : 0;
+        if (_fill > 0)
+        {
+            Bits bits = _bits;
+            int at = bits.Position;
+            bits.Position = _fillAt;
+            bool isRefused = state.Refusal != LowRateRefusal.None;
+            state.Read(bits, _fillAt + _fill, length, start == 0, isFinal, _sends[0] || (members > 1 && _sends[1]), _ends[0], members != 2 || _sends[1] || !_isFullTransform, _isCodingSeen,
+                _tiles.AsSpan(0, _tileCount), _coding, out isCoded);
+            bits.Position = at;
+            tally.SuperframeHeaders += state.IsSuperframeStart && headers == 0 ? 1 : 0;
+            isLayer = isCoded || (isFinal && state.HasUpper);
+            TraceLowRate(state, isCoded, isFinal, length, isRefused, headers);
+        }
+
+        _isCodingSeen |= isCoded;
+        for (int i = 0; i < _tileCount; i++)
+        {
+            if (_tiles[i].At >= start && _tiles[i].At < start + length)
+            {
+                _tiles[i].Coded = isCoded;
+            }
+        }
+
+        tally.FrameLayer?.Add(isLayer ? (byte)0 : (byte)1);
+        if (_fill == 0)
+        {
+            return;
+        }
+
+        ProRecordWriter? writer = Writer;
+        writer?.Set(_sizeAt, size | (isCoded ? ProRecordWriter.HasCoding : 0));
+        if (isLayer)
+        {
+            tally.LayerSubframes++;
+        }
+
+        if (!isCoded)
+        {
+            return;
+        }
+
+        writer?.Add(_coding.Start);
+        writer?.Add(_coding.Count);
+        for (int i = 0; i < _coding.Count; i++)
+        {
+            ref readonly LowRateBand band = ref _coding.Bands[i];
+            writer?.Add(band.From);
+            writer?.Add(band.To);
+            writer?.Add((int)band.Kind);
+            writer?.Add(band.Level);
+            writer?.Add(band.Exponent);
+            writer?.Add(band.IsInverted ? 1 : 0);
+            writer?.Add(band.Vector);
+            writer?.Add(band.NoiseVector);
+            writer?.Add(band.NoiseLevel);
+            CountBand(band.Kind);
+        }
+
+        CountEnd((int)((long)parameters.SampleRate * _coding.Bands[_coding.Count - 1].To / (2L * length)));
+    }
+
+    private void CountBand(LowRateKind kind)
+    {
+        switch (kind)
+        {
+            case LowRateKind.Copy:
+                tally.LayerCopies++;
+                break;
+            case LowRateKind.Noise:
+                tally.LayerNoise++;
+                break;
+            case LowRateKind.CopyWithNoise:
+                tally.LayerCopiesWithNoise++;
+                break;
+            default:
+                tally.LayerQuiet++;
+                break;
+        }
+    }
+
+    private void CountEnd(int hertz)
+    {
+        tally.LayerLowestEnd = Math.Min(tally.LayerLowestEnd, hertz);
+        tally.LayerHighestEnd = Math.Max(tally.LayerHighestEnd, hertz);
+    }
+
+    private static int UpperHertz(int line) => line * ProLowRate.SampleRate / (2 * ProLowRate.TileLength);
+
+    private void TraceLowRate(ProLowRateReader state, bool isCoded, bool isFinal, int length, bool wasRefused, int headers)
+    {
+        _trace.Put(Tag.LowRate);
+        _trace.Put((int)(wasRefused ? LowRateRefusal.None : state.Refusal));
+        _trace.Put(_fill);
+        if (wasRefused || state.Refusal != LowRateRefusal.None)
+        {
+            return;
+        }
+
+        _trace.Put(state.SuperframeBits);
+        _trace.Put(state.IsSuperframeStart && headers == 0 ? 1 : 0);
+        _trace.Put(state.StartLine);
+        _trace.Put(state.StereoBits);
+        bool hasStereo = isFinal && state.Stereo.IsPresent;
+        _trace.Put(hasStereo ? 1 : 0);
+        if (hasStereo)
+        {
+            _trace.Put(state.Stereo.AtTwice);
+            _trace.Put(_tileCount);
+        }
+
+        _trace.Put(state.CodingBits);
+        _trace.Put(isCoded ? 1 : 0);
+        if (isCoded)
+        {
+            _trace.Put(_coding.Count);
+            Span<int> kinds = stackalloc int[4];
+            kinds.Clear();
+            for (int i = 0; i < _coding.Count; i++)
+            {
+                kinds[(int)_coding.Bands[i].Kind]++;
+            }
+
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                _trace.Put(kinds[k]);
+            }
+
+            _trace.Put(((long)parameters.SampleRate * _coding.Start) / (2L * length));
+            _trace.Put(((long)parameters.SampleRate * _coding.Bands[_coding.Count - 1].To) / (2L * length));
+        }
+
+        _trace.Put(state.UpperBits);
+        bool hasUpper = isFinal && state.HasUpper;
+        _trace.Put(hasUpper ? 1 : 0);
+        if (hasUpper)
+        {
+            LowRateUpper upper = state.Upper;
+            int noise = 0;
+            foreach (bool isNoise in upper.IsNoise)
+            {
+                noise += isNoise ? 1 : 0;
+            }
+
+            _trace.Put(upper.Count);
+            _trace.Put(upper.RegionTiles);
+            _trace.Put(upper.Start);
+            _trace.Put(noise);
+            _trace.Put(UpperHertz(upper.Start));
+            _trace.Put(UpperHertz(ProLowRate.UpperEnd));
+        }
+    }
+
+    // Closes a frame of the 32 kbit/s mode: the decoder's record of the stereo part and the upper band, the tallies, and the tiles that wait for the next frame.
+    private void EndLowRateFrame(ProLowRateReader state, ProRecordWriter? writer)
+    {
+        LowRateStatus status = state.Refusal != LowRateRefusal.None ? LowRateStatus.Refused : state.IsIncomplete ? LowRateStatus.Incomplete : state.Status;
+        if (status != LowRateStatus.Read)
+        {
+            tally.RefusedFrames++;
+            if (tally.FirstRefusal == LowRateRefusal.None)
+            {
+                tally.FirstRefusal = state.Refusal;
+            }
+        }
+
+        tally.BitsAfterUpper += state.HasBitsAfterUpper ? 1 : 0;
+        writer?.Add((int)status | (state.IsRegionUnknownAtStart ? ProRecordWriter.IsRestart : 0));
+        if (status is LowRateStatus.Read or LowRateStatus.Incomplete)
+        {
+            LowRateStereo stereo = state.Stereo;
+            writer?.Add(stereo.IsPresent ? 1 : 0);
+            if (stereo.IsPresent)
+            {
+                tally.ParametricStereoFrames++;
+                writer?.Add(stereo.AtTwice);
+                for (int b = 0; b < LowRateStereo.Bands; b++)
+                {
+                    writer?.Add(stereo.Levels[b]);
+                }
+
+                for (int b = 0; b < LowRateStereo.Bands; b++)
+                {
+                    writer?.Add(stereo.Correlations[b]);
+                }
+
+                for (int b = 0; b < LowRateStereo.Bands; b++)
+                {
+                    writer?.Add(stereo.Phases[b]);
+                }
+            }
+
+            writer?.Add(state.HasUpper ? 1 : 0);
+            if (state.HasUpper)
+            {
+                LowRateUpper upper = state.Upper;
+                writer?.Add(upper.Count);
+                writer?.Add(upper.RegionTiles);
+                writer?.Add(upper.Start);
+                for (int t = 0; t < upper.Count; t++)
+                {
+                    writer?.Add(upper.Tiles[t]);
+                    writer?.Add(upper.Kinds[t]);
+                    writer?.Add(upper.Firsts[t]);
+                }
+
+                for (int i = 0; i < upper.Count * LowRateUpper.Bands; i++)
+                {
+                    writer?.Add(upper.Values[i]);
+                }
+
+                for (int b = 0; b < LowRateUpper.Bands; b++)
+                {
+                    writer?.Add(upper.IsNoise[b] ? 1 : 0);
+                    writer?.Add(upper.Exponent[b]);
+                    writer?.Add(upper.IsInverted[b] ? 1 : 0);
+                    writer?.Add(upper.Vector[b]);
+                    CountBand(upper.IsNoise[b] ? LowRateKind.Noise : LowRateKind.Copy);
+                }
+
+                CountEnd(UpperHertz(ProLowRate.UpperEnd));
+            }
+        }
+
+        tally.FrameStereo?.Add(status == LowRateStatus.Read && state.Stereo.IsPresent ? (byte)0 : (byte)1);
+        state.EndFrame(_tiles.AsSpan(0, _tileCount));
+    }
+
     // A group of both channels of a stream of two channels, read without a fault.
     internal static bool IsPair(int size, bool isValid, int channels) => size == 2 && isValid && channels == 2;
 
@@ -765,6 +1065,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
     {
         Bits bits = _bits;
         int at = bits.Position;
+        _isFullTransform = false;
         bool isUnsupported = bits.ReadBit() != 0;
         if (isUnsupported)
         {
@@ -866,6 +1167,7 @@ internal sealed class ProFrameReader(ProParameters parameters, ProTally tally) :
                 }
             }
 
+            _isFullTransform |= size == 2 && members == 2 && kind == ProRecordWriter.OnDefault && onBands == bands;
             groups.Add((group, bits.Position - groupAt, onBands));
             tally.Groups++;
             if (IsPair(size, isValid, parameters.Channels))

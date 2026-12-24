@@ -18,3 +18,13 @@
 - Repeated keys are looked for against the keys of the first 1,024 items, so two later items that repeat each other's key are not reported.
 - At most 16 `Encoder` items become claims, wherever they are; an item that is not listed gives a claim that points at the Items node.
 - A text item with the key `Encoder` (in any case: FFmpeg writes `encoder`, with its Lavf version) is a claim of the writer role, which the format parsers resolve apart from the encoder. No source at hand lists an APEv2 key for the encoder (the key list could not be checked), so the item is given to neither role and goes to the writer, unless the text is a libavcodec encoder ID (`Lavc…`), which names the encoder in any field (ffmpeg's muxer version `Lavf…` stays the writer). The software that writes the tag fills it in, so a claim has low confidence. An empty item is none.
+
+## Stated gain and loudness
+
+The items below are listed in each audio stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)); a tag around or beside the audio is marked as the file's. The keys and their forms follow the [ReplayGain 2.0 specification](https://wiki.hydrogenaud.io/index.php?title=ReplayGain_2.0_specification) and the common practice of taggers:
+
+- `REPLAYGAIN_TRACK_GAIN` and `_ALBUM_GAIN`, the key in any case: a number with an optional `dB`, such as `-6.50 dB`, listed as Gain with the reference 89 dB SPL (ReplayGain 1.0; 2.0 words it as -18 LUFS).
+- `REPLAYGAIN_TRACK_PEAK` and `_ALBUM_PEAK`: a fraction of full scale, listed in dBFS; 0 has no level and is not listed.
+- `REPLAYGAIN_REFERENCE_LOUDNESS`: the reference level of the gains of the same tag, itself not listed.
+- A value that is none of these, a negative peak included, is the finding `ape.replaygain-invalid`.
+- **MP3Gain's items** (`MP3GAIN_MINMAX`, `MP3GAIN_ALBUM_MINMAX`, `MP3GAIN_UNDO`) are not stated gain: they record the range of the frames' global gain and a change MP3Gain already made to the audio, which lets it undo the change.

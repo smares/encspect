@@ -1,6 +1,6 @@
 # Stated gain and loudness: the design of the 0.6 plan item
 
-Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull requests 1 (the DTS series) and 2 (the record and the writers) are built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
+Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull requests 1 (the DTS series), 2 (the record and the writers) and 3 (tags) are built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
 
 ## In short
 
@@ -56,7 +56,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | `MaximumLoudnessRange` | Maximum of Loudness Range | LUFS (the value is coded as a loudness level, -57.75 dB upward) | MPEG-D, `ludt` |
 | `MaximumMomentaryLoudness` | Maximum Momentary Loudness | LUFS | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
 | `MaximumShortTermLoudness` | Maximum Short-Term Loudness | LUFS | the same |
-| `DialogueLevel` | Dialogue Level | dBFS | AC-3 and E-AC-3 dialnorm |
+| `DialogueLevel` | Dialogue Level | dBFS (AC-3), LUFS (TrueHD) | AC-3 and E-AC-3 dialnorm, TrueHD dialogue normalization per presentation |
 | `ProgramReferenceLevel` | Program Reference Level | dBFS | AAC dynamic_range_info |
 | `SamplePeak` | Sample Peak | dBFS | MPEG-D, `ludt`, Musepack SV7 Max Level |
 | `TruePeak` | Maximum True Peak Level | dBTP | `bext`, MPEG-D, `ludt`, EMDF, Matroska |
@@ -81,7 +81,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 ### Limits
 
-- **64 entries per tag and 256 per stream,** in file order. A loudnessInfoSet can hold far more (63 track and 63 album entries, each with up to 15 measurements). `StreamInfo.StatedLevelsOmitted` counts what was left out; the tree still holds every value.
+- **64 entries per tag and 256 per stream,** in file order. A loudnessInfoSet can hold far more (63 track and 63 album entries, each with up to 15 measurements). `StreamInfo.StatedLevelsOmitted` counts what was left out; the tree still holds every value. A field a tag parser reads past that limit still counts, as an omitted entry or as a field without a readable value.
 - **"Not set" gives no entry:** `bext` 0x7FFF, Musepack 0, a LAME gain with name code 0 and a LAME peak of 0, an MPEG-D peak of 0, a DTS frame whose VERNUM is neither 6 nor 7.
 
 ## How a value reaches its stream
@@ -93,6 +93,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 - **A tag held by a container or codec** (`ParseTag`): `ParserRouter.RunTag` adds the probe's entries to the calling context (`AnalysisContext.AddStatedLevel`), as it does for encoder claims. A codec's own tag (the OpusTags or Vorbis comment of a logical Ogg stream) stays in that codec's context, so its entries belong to the streams that codec reports and to no other.
 - **A tag around the file** (ID3v2, APEv2, in front or behind) and a container's file-level metadata (`moov/udta/meta`): the host attaches the entries in its last step, where it already sets `NodePaths` and `Measurements`, with `IsFileLevel` true.
 - **Tag nodes are copied for display** (`ShowTag`), so the host maps each `Source` through the same table it uses for findings before it resolves the path.
+- **A ReplayGain value** is read with the spaces around it and zero characters after it removed, and is unreadable above 1,024 characters. No range is set for a gain or peak: no specification states one, and the figure is the file's claim.
 - **Text values are read in one place:** `StatedLevelText` in `Core.Abstractions` reads a ReplayGain gain or peak, an R128 integer and the iTunNORM words. The tag and container parsers share it, as they share `FactText`.
 - **The loudnessInfo code tables** (23003-4 Tables A.47 to A.53) move from the AAC project to `Core.Abstractions` (`LoudnessInfoTables`), because the MP4 parser needs them for `ludt` and may not reference the AAC project.
 - Both new types join the lists of `Core.Abstractions` in [CLAUDE.md](../../CLAUDE.md) in the pull request that adds them.
@@ -132,7 +133,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
 | MP4, `ludt` with `tlou` and `alou` | ISO/IEC 14496-12:2022 12.2.7, as cited by 23003-4 | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
 | Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
-| TrueHD, the channel meaning's dialogue normalization | no specification at hand; FFmpeg's encoder writes one | not established | not established | none | the 64 bits, raw | none yet |
+| TrueHD, the channel meaning's dialogue normalization | Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4 | code 1 to 63 (2-channel) or 1 to 31, read as LKFS; 0 reserved, read as -31 | absolute | the presentation | yes, per presentation | entries `DialogueLevel` in LUFS |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
 
 - **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment stay nodes; the maxima are entries.
@@ -242,7 +243,7 @@ Measured: ...
 One group, placed right before `Sample Peak (dBFS)` and the measured columns after it, from the first audio stream as the measured columns are:
 
 - `Stated Levels` (how many entries the stream has), `Stated Track Gain (dB)`, `Stated Album Gain (dB)`, `Stated Gain Reference` (text, "89 dB SPL"), `Stated Peak (dBFS)`, `Stated Maximum True Peak Level (dBTP)`, `Stated Integrated Loudness (LUFS)`, `Stated Loudness Range (LU)`, `Stated Dialogue Level (dBFS)`.
-- **Which entry fills a column:** the first in the record's order that has the quantity and is not the album's (the album's only where there is no other), with DRC set 0, downmix 0 and EQ set 0 where the entry has them. The album gain and the reference are taken from the carrier that gave the track gain. A column whose field varies stays empty. `Stated Levels` above the number of filled cells tells the reader that the JSON holds more.
+- **Which entry fills a column:** the first in the record's order that has the quantity and is not the album's (the album's only where there is no other), with DRC set 0, downmix 0 and EQ set 0 where the entry has them. The album gain stands beside a track gain only where its carrier, its kind (ReplayGain, R128, RVA2) and its reference level are the track gain's, and the reference is that of the gains shown; otherwise the album column stays empty. A column whose field varies stays empty. `Stated Levels` above the number of filled cells tells the reader that the JSON holds more.
 - **An applied gain, and a gain without a scope,** fill no gain column: they are no track gain.
 - All but the reference are numeric columns (`NumericColumns`).
 
@@ -319,6 +320,12 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | nuDRCCode without a core, varying per frame; two assets; Revision 2 codes | a variant of `exss-only` | `make_dts_fixtures.py` |
 | Matroska and ASF | SimpleTags at track and album level with `TagTrackUID`; `replaygain_*` attributes | `make_matroska_fixtures.py`, the ASF generator |
 
+As built for pull request 3:
+
+- **Written by real tools:** `flac/external-metaflac-replaygain` (metaflac 1.4.3), `wavpack/external-wvgain-replaygain` (wvgain 5.6.0, APEv2), `tags/external-mp3gain-apev2` (mp3gain 1.6.2), `tags/external-rsgain-id3v2` (rsgain 3.4), `tags/external-mutagen-id3v24-rva2` and `ogg/external-opusenc-replaygain` (`R128_TRACK_GAIN` and an output gain, from a FLAC that ffmpeg tags). Their manifests state the entries, from the text each tool wrote.
+- **Hand-built:** invalid and repeated values, an R128 album gain (which `opusenc` does not write), RVAD, RVA and the crafted RVA2 cases.
+- **Two audio tracks with a file-level gain:** an Ogg file built in `StatedRouteTests`; the M4A fixture comes with pull request 4.
+
 ## Checks
 
 - **Goldens:** every AC-3, DTS and loudnessInfoSet report changes, since the block prints without `--measure`. This churn belongs to the pull request that adds the writers, with no other change to those reports in it.
@@ -338,7 +345,7 @@ Sizes are estimates in lines of code and tests, without goldens and fixtures.
 1. **The DTS series** (about 200): "DRC Gain" for the extension substream, its fixtures and the survey row. It depends on nothing here.
 2. **The record and the writers** (about 1,300): `StatedLevel`, the text, JSON and CSV output, `--hide stated`, the GUI, the article, and the entries of every field already read in a format: LAME tag, Musepack, `bext` with its finding, dialnorm, DTS, prog_ref_level, loudnessInfoSet, Opus output gain. The large golden change is here.
 3. **Tags** (about 1,100): the claim route on `TagProbe` and the contexts, `StatedLevelText`, ReplayGain in APEv2, Vorbis comments and TXXX, the R128 tags, RVA2 and RVAD, their findings.
-4. **MP4 and Sound Check** (about 700): `LoudnessInfoTables` moved, `ludt`, iTunNORM's words in MP4 and ID3v2 with the peak entry, the `sound-check` article.
+4. **MP4 and Sound Check** (about 700): `LoudnessInfoTables` moved, `ludt`, iTunNORM's words in MP4 and ID3v2 with the peak entry, the ReplayGain values of MP4's freeform items (`----`, `com.apple.iTunes`, `replaygain_*`), the `sound-check` article.
 5. **E-AC-3's EMDF payloads 1 and 4** (about 500).
 6. **Matroska and ASF** (about 400; [decision 6](#decisions)).
 
@@ -347,10 +354,10 @@ Which pull request brings each carrier:
 - **1:** the DTS extension substream's `nuDRCCode` ("DRC Gain").
 - **2:** the LAME tag, Musepack, `bext`, AC-3 and E-AC-3 dialnorm, DTS dialogue normalization, `prog_ref_level`, loudnessInfoSet, Opus's output gain.
 - **3:** ReplayGain in APEv2, Vorbis comments and TXXX, the R128 tags, RVA2 and RVAD.
-- **4:** MP4's `ludt` and iTunNORM.
+- **4:** MP4's `ludt`, iTunNORM and freeform `replaygain_*` items.
 - **5:** E-AC-3's EMDF payloads 1 and 4.
 - **6:** Matroska's and ASF's tags.
-- **None yet:** TrueHD's dialogue normalization, whose coding needs a source to cite first.
+- **TrueHD,** once its document was at hand (2026-12-23): dialogue normalization per presentation; the mixing levels stay nodes.
 
 Pull request 1 can run beside 2. After 2, the others are independent of each other but for 4, which needs 3's route for iTunNORM in ID3v2.
 

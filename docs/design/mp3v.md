@@ -340,7 +340,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 - **Fields the encoder leaves alone:** steps of 2 and 1 dB, all code words of the three tables, levels above 188, a longer block with padding, a change of step, bands and block length at a fat block.
 - **Rules of the ramps:** each transition quarter, a wrapped frequency, a sine at fs/4, a sine switched off and on again, a fat block after loud lean ones.
 - **Broken data:** version 1, step 3, private bit 1, counter 3 and a wrong counter, lengths of 0 to 2 and past the segment, a length too short for its fields, padding that is not zero, a fat block in second place.
-- **Broken streams:** a PlusV frame removed, an MP3 frame removed in each block length, a start among lean frames, a cut end, a core CRC that fails.
+- **Broken streams:** a PlusV frame removed, an MP3 frame removed in each block length, bytes removed from the middle of one frame to the start of another (384-sample blocks), a frame with a block too few, a start among lean frames, a cut end, a core CRC that fails.
 - **Look-alikes:** the sync word alone in a segment, one mixed frame followed by plain filler, both reported as plain MP3.
 
 ## Verification
@@ -399,11 +399,12 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 ## Patents
 
-- Chapter 10 of the specification (revision 1.1) asks for:
-  - a patent license, free for GPL software; other software needs a separate one;
-  - a credit text in the program's help or, without one, in its documentation;
-  - a report of the software product to VLSI Solution.
-- These terms rest on one patent application, Finnish FI-2001 1924, filed on 2001-10-02. A Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest.
+- Chapter 10 of the specification (revision 1.1) states these terms:
+  - for software in general: a free license for a product that is reported to VLSI Solution, and a fixed credit text in the program's help or credits, or in its documentation where it has neither;
+  - for the patent: a license that is free for GPL software, with a notice that names the patent application; other software needs a separate one, and hardware codecs owe a fee;
+  - for the format: PlusV may be added to open formats only, and not changed so that existing players break.
+- The patent license covers one application, Finnish FI-2001 1924, filed on 2001-10-02. A Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest. The chapter does not say what its other terms rest on.
+- Encspect credits VLSI Solution in its own words in the documentation (the lead, 2026-12-24); that is not the fixed text.
 - Applications abroad that claim its priority had to be filed by October 2002, so patents from them would have ended by October 2022. A web search found no patent of VLSI Solution with that priority; no patent register was searched country by country.
 - This is a note of what was checked, not legal advice.
 

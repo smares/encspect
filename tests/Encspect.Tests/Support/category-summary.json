@@ -53,7 +53,7 @@
     "Pulse Data": { "form": "flag", "anchor": "Pulse Data", "denominator": ["Window Shapes", "Channel Streams"] },
     "Noise Substitution": { "form": "flag", "anchor": "Noise Substitution", "denominator": ["Window Shapes", "Channel Streams"] },
     "SBR": { "form": "flag", "anchor": "SBR", "denominator": ["Raw Data Blocks", "Access Units Read"] },
-    "Parametric Stereo": { "form": "flag", "anchor": "Parametric Stereo", "denominator": "Raw Data Blocks" },
+    "Parametric Stereo": { "form": "flag", "anchor": "Parametric Stereo", "denominator": ["Raw Data Blocks", "Frames"] },
     "PlusV": { "form": "flag", "anchor": "PlusV", "denominator": "PlusV Decisions" },
     "PlusV Decisions": { "form": "entries", "anchor": "PlusV Decisions", "denominator": "PlusV Decisions" },
     "PlusV Block Durations": { "form": "entries", "anchor": "PlusV Block Durations", "denominator": "PlusV Block Durations" },

@@ -10,6 +10,8 @@ public abstract class AnalysisContext
     private readonly List<StreamInfo> _streams = [];
     private readonly List<EncoderClaim> _encoderClaims;
     private readonly List<GaplessClaim> _gaplessClaims;
+    private readonly StatedLevelList _statedLevels = new();
+    private int _statedOmitted;
     private readonly IParserRouter? _router;
     private readonly AnalysisContext? _decodingOwner;
 
@@ -38,6 +40,16 @@ public abstract class AnalysisContext
 
     // What the file's tags say about the samples to trim for gapless playback, in file order.
     public IReadOnlyList<GaplessClaim> GaplessClaims => _gaplessClaims;
+
+    // What the tags parsed through ParseTag so far state about gain and loudness; they join the audio streams of this context.
+    public IReadOnlyList<StatedLevel> StatedLevels => _statedLevels.Items;
+
+    public int StatedLevelsOmitted => _statedLevels.Omitted + _statedOmitted;
+
+    public void AddStatedLevel(StatedLevel level) => _statedLevels.Add(level);
+
+    // Entries a tag's limit left out.
+    public void OmitStatedLevels(int count) => _statedOmitted += count;
 
     public IReadOnlyList<Finding> Findings => _findings;
 

@@ -1,0 +1,4735 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "external-mutagen-id3v24-rva2.mp3",
+    "root": {
+      "name": "File",
+      "value": "MPEG Audio",
+      "offset": 0,
+      "length": 2959,
+      "children": [
+        {
+          "name": "ID3v2",
+          "kind": "Tag",
+          "value": "2.4.0",
+          "offset": 0,
+          "length": 1079,
+          "children": [
+            {
+              "name": "Header",
+              "offset": 0,
+              "length": 10,
+              "children": [
+                {
+                  "name": "Identifier",
+                  "value": "ID3",
+                  "offset": 0,
+                  "length": 3
+                },
+                {
+                  "name": "Version",
+                  "value": "2.4.0",
+                  "offset": 3,
+                  "length": 2
+                },
+                {
+                  "name": "Flags",
+                  "value": 0,
+                  "offset": 5,
+                  "length": 1,
+                  "children": [
+                    {
+                      "name": "IsUnsynchronized",
+                      "value": false,
+                      "offset": 5,
+                      "length": 1
+                    },
+                    {
+                      "name": "HasExtendedHeader",
+                      "value": false,
+                      "offset": 5,
+                      "length": 1
+                    },
+                    {
+                      "name": "IsExperimental",
+                      "value": false,
+                      "offset": 5,
+                      "length": 1
+                    },
+                    {
+                      "name": "HasFooter",
+                      "value": false,
+                      "offset": 5,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Size",
+                  "value": 1069,
+                  "offset": 6,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "RVA2",
+              "value": "album",
+              "offset": 10,
+              "length": 22,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 10,
+                  "length": 10,
+                  "children": [
+                    {
+                      "name": "ID",
+                      "value": "RVA2",
+                      "offset": 10,
+                      "length": 4
+                    },
+                    {
+                      "name": "Size",
+                      "value": 12,
+                      "offset": 14,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 18,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "IsDiscardedOnTagAlter",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsDiscardedOnFileAlter",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsReadOnly",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "HasGroupId",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsCompressed",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsEncrypted",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsUnsynchronized",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        },
+                        {
+                          "name": "HasDataLengthIndicator",
+                          "value": false,
+                          "offset": 18,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Identification",
+                  "value": "album",
+                  "offset": 20,
+                  "length": 5
+                },
+                {
+                  "name": "Master Volume",
+                  "value": 1,
+                  "offset": 26,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Channel Type",
+                      "value": "1 (Master Volume)",
+                      "offset": 26,
+                      "length": 1
+                    },
+                    {
+                      "name": "Volume Adjustment",
+                      "value": 2.25,
+                      "unit": "dB",
+                      "offset": 27,
+                      "length": 2
+                    },
+                    {
+                      "name": "Peak Bits",
+                      "value": 16,
+                      "unit": "bits",
+                      "offset": 29,
+                      "length": 1
+                    },
+                    {
+                      "name": "Peak Volume",
+                      "value": 24576,
+                      "offset": 30,
+                      "length": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RVA2",
+              "value": "track",
+              "offset": 32,
+              "length": 22,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 32,
+                  "length": 10,
+                  "children": [
+                    {
+                      "name": "ID",
+                      "value": "RVA2",
+                      "offset": 32,
+                      "length": 4
+                    },
+                    {
+                      "name": "Size",
+                      "value": 12,
+                      "offset": 36,
+                      "length": 4
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 40,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "IsDiscardedOnTagAlter",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsDiscardedOnFileAlter",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsReadOnly",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "HasGroupId",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsCompressed",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsEncrypted",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "IsUnsynchronized",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        },
+                        {
+                          "name": "HasDataLengthIndicator",
+                          "value": false,
+                          "offset": 40,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Identification",
+                  "value": "track",
+                  "offset": 42,
+                  "length": 5
+                },
+                {
+                  "name": "Master Volume",
+                  "value": 1,
+                  "offset": 48,
+                  "length": 6,
+                  "children": [
+                    {
+                      "name": "Channel Type",
+                      "value": "1 (Master Volume)",
+                      "offset": 48,
+                      "length": 1
+                    },
+                    {
+                      "name": "Volume Adjustment",
+                      "value": -6.5,
+                      "unit": "dB",
+                      "offset": 49,
+                      "length": 2
+                    },
+                    {
+                      "name": "Peak Bits",
+                      "value": 16,
+                      "unit": "bits",
+                      "offset": 51,
+                      "length": 1
+                    },
+                    {
+                      "name": "Peak Volume",
+                      "value": 16384,
+                      "offset": 52,
+                      "length": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Padding",
+              "value": 1025,
+              "unit": "bytes",
+              "offset": 54,
+              "length": 1025
+            },
+            {
+              "name": "Detection",
+              "value": "High",
+              "offset": 0,
+              "length": 1079,
+              "children": [
+                {
+                  "name": "Evidence",
+                  "value": "Signature \"ID3\" with version 2.4.0",
+                  "offset": 0,
+                  "length": 5
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Syncsafe size of 1069 bytes",
+                  "offset": 6,
+                  "length": 4
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Only defined header flags are set",
+                  "offset": 5,
+                  "length": 1
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Padding is all zero bytes",
+                  "offset": 54,
+                  "length": 1025
+                },
+                {
+                  "name": "Evidence",
+                  "value": "Frames fill the tag up to the padding",
+                  "offset": 10,
+                  "length": 44
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MPEG Audio",
+          "kind": "Stream",
+          "value": 9,
+          "unit": "frames",
+          "offset": 1079,
+          "length": 1880,
+          "children": [
+            {
+              "name": "Encoder",
+              "value": "LAME 3.100",
+              "offset": 2670,
+              "length": 9,
+              "children": [
+                {
+                  "name": "Confidence",
+                  "value": "Low",
+                  "offset": 2670,
+                  "length": 9
+                },
+                {
+                  "name": "Evidence",
+                  "value": "\"LAME3.100\" in ancillary data",
+                  "offset": 2670,
+                  "length": 9
+                }
+              ]
+            },
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "9 frames, 0.235 s",
+              "offset": 1079,
+              "length": 1880,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 9,
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Samples",
+                  "value": 10368,
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.235,
+                  "unit": "s",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 64,
+                  "unit": "kbps",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 64,
+                  "unit": "kbps",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 64,
+                  "unit": "kbps",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "value": 1,
+                  "unit": "bitrates",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "64 kbps",
+                      "value": "9 frames (100.0%)",
+                      "offset": 1079,
+                      "length": 1880,
+                      "children": [
+                        {
+                          "name": "Unpadded",
+                          "value": "1 frame of 208 bytes",
+                          "offset": 1079,
+                          "length": 1880
+                        },
+                        {
+                          "name": "Padded",
+                          "value": "8 frames of 209 bytes",
+                          "offset": 1079,
+                          "length": 1880
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Maximum Reservoir Fill",
+                  "value": 222,
+                  "unit": "bytes",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Average Reservoir Fill",
+                  "value": 78.1,
+                  "unit": "bytes",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Channel Modes",
+                  "value": 1,
+                  "unit": "modes",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Mono",
+                      "value": "9 frames (100.0%)",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 9,
+                  "unit": "frames",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Mono",
+                      "value": "9 frames (100.0%)",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 18,
+                  "unit": "granules",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Long",
+                      "value": "12 granules (66.7%)",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Start",
+                      "value": "2 granules (11.1%)",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Short",
+                      "value": "2 granules (11.1%)",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Stop",
+                      "value": "2 granules (11.1%)",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 18,
+                  "unit": "granules",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "16 granules (88.9%)",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Short",
+                      "value": "2 granules (11.1%)",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 1079,
+                      "length": 1880,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 132,
+                          "offset": 1079,
+                          "length": 1880
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 210,
+                          "offset": 1079,
+                          "length": 1880
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 13092,
+                      "unit": "Hz",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 16461,
+                      "unit": "Hz",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 16461,
+                      "unit": "Hz",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 268,
+                  "unit": "bytes",
+                  "offset": 1079,
+                  "length": 1880,
+                  "children": [
+                    {
+                      "name": "Share",
+                      "value": 14.3,
+                      "unit": "%",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Data Rate",
+                      "value": 9.1,
+                      "unit": "kbps",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Smallest Nonzero Amount",
+                      "value": 268,
+                      "unit": "bytes",
+                      "offset": 1079,
+                      "length": 1880
+                    },
+                    {
+                      "name": "Largest Amount",
+                      "value": 268,
+                      "unit": "bytes",
+                      "offset": 1079,
+                      "length": 1880
+                    }
+                  ]
+                },
+                {
+                  "name": "UsesPadding",
+                  "value": true,
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "UsesScfsi",
+                  "value": true,
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "UsesScalefactorScaling",
+                  "value": false,
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Scalefactor Scaling",
+                  "value": 0,
+                  "unit": "%",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Average Main Data Begin",
+                  "value": 78.1,
+                  "unit": "bytes",
+                  "offset": 1079,
+                  "length": 1880
+                },
+                {
+                  "name": "Maximum Main Data Begin",
+                  "value": 222,
+                  "unit": "bytes",
+                  "offset": 1079,
+                  "length": 1880
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 1079,
+              "length": 208,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1079,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1080,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 1080,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1080,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 1081,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1081,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 1081,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1081,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 1082,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1082,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1082,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 1082,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1082,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 1083,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 1083,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 1083,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 1084,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 1084,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "0000",
+                          "offset": 1084,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 1085,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1085,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 651,
+                              "unit": "bits",
+                              "offset": 1085,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 33,
+                              "offset": 1086,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 151,
+                              "offset": 1087,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 2,
+                              "offset": 1088,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Start",
+                              "offset": 1089,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 1089,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "25, 9",
+                              "offset": 1089,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 1091,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1092,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1092,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1092,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 1092,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1092,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 770,
+                              "unit": "bits",
+                              "offset": 1092,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 85,
+                              "offset": 1094,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 152,
+                              "offset": 1095,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 8,
+                              "offset": 1096,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Short",
+                              "offset": 1096,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 1097,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "29, 13",
+                              "offset": 1097,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 1098,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1099,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1099,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1099,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": 178,
+                  "unit": "bytes",
+                  "offset": 1100,
+                  "length": 178
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "9 bytes of the main data of the frame at 0x507",
+                  "offset": 1278,
+                  "length": 9
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 1287,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1287,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1288,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 1288,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1288,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 1289,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1289,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 1289,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1289,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 1290,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1290,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1290,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 1290,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1290,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 1291,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 9,
+                      "unit": "bytes",
+                      "offset": 1291,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 9,
+                      "unit": "bytes",
+                      "offset": 1291,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 1292,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 1292,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1000",
+                          "offset": 1292,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 1293,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1293,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 664,
+                              "unit": "bits",
+                              "offset": 1293,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 16,
+                              "offset": 1294,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 136,
+                              "offset": 1295,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 5,
+                              "offset": 1296,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Stop",
+                              "offset": 1297,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 1297,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "31, 2",
+                              "offset": 1297,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 1299,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1300,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1300,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1300,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 1300,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1300,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 663,
+                              "unit": "bits",
+                              "offset": 1300,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 18,
+                              "offset": 1302,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 134,
+                              "offset": 1303,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 8,
+                              "offset": 1304,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1304,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "28, 31, 27",
+                              "offset": 1304,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 1306,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 1307,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1307,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1307,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1307,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "166 bytes, 9 of them in earlier frames",
+                  "offset": 1308,
+                  "length": 157
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "31 bytes of the main data of the frame at 0x5D8",
+                  "offset": 1465,
+                  "length": 31
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 1496,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1496,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1497,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 1497,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1497,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 1498,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1498,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 1498,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1498,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 1499,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1499,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1499,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 1499,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1499,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 1500,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 31,
+                      "unit": "bytes",
+                      "offset": 1500,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 31,
+                      "unit": "bytes",
+                      "offset": 1500,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 1501,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 1501,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1111",
+                          "offset": 1501,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 1502,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1502,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 717,
+                              "unit": "bits",
+                              "offset": 1502,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 43,
+                              "offset": 1503,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 133,
+                              "offset": 1504,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 1505,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1506,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "31, 27, 2",
+                              "offset": 1506,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 3,
+                              "offset": 1508,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 3,
+                              "offset": 1508,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1509,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1509,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1509,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 1509,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1509,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 794,
+                              "unit": "bits",
+                              "offset": 1509,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 43,
+                              "offset": 1511,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 132,
+                              "offset": 1512,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 1513,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1513,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "28, 31, 21",
+                              "offset": 1513,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 1515,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 1516,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1516,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1516,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1516,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "189 bytes, 31 of them in earlier frames",
+                  "offset": 1517,
+                  "length": 158
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "30 bytes of the main data of the frame at 0x6A9",
+                  "offset": 1675,
+                  "length": 30
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 1705,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1705,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1706,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 1706,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1706,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 1707,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1707,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 1707,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1707,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 1708,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1708,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1708,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 1708,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1708,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 1709,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 30,
+                      "unit": "bytes",
+                      "offset": 1709,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 30,
+                      "unit": "bytes",
+                      "offset": 1709,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 1710,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 1710,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1000",
+                          "offset": 1710,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 1711,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1711,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 627,
+                              "unit": "bits",
+                              "offset": 1711,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 17,
+                              "offset": 1712,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 136,
+                              "offset": 1713,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 6,
+                              "offset": 1714,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1715,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "27, 31, 26",
+                              "offset": 1715,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 1717,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 1717,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1718,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1718,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1718,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 1718,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1718,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 698,
+                              "unit": "bits",
+                              "offset": 1718,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 43,
+                              "offset": 1720,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 134,
+                              "offset": 1721,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 5,
+                              "offset": 1722,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1722,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "31, 27, 2",
+                              "offset": 1722,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 3,
+                              "offset": 1724,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 3,
+                              "offset": 1725,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1725,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1725,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1725,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "166 bytes, 30 of them in earlier frames",
+                  "offset": 1726,
+                  "length": 136
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "52 bytes of the main data of the frame at 0x77A",
+                  "offset": 1862,
+                  "length": 52
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 1914,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 1914,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 1915,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 1915,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 1915,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 1916,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 1916,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 1916,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 1916,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 1917,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 1917,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 1917,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 1917,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 1917,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 1918,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 52,
+                      "unit": "bytes",
+                      "offset": 1918,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 52,
+                      "unit": "bytes",
+                      "offset": 1918,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 1919,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 1919,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1010",
+                          "offset": 1919,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 1920,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1920,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 672,
+                              "unit": "bits",
+                              "offset": 1920,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 18,
+                              "offset": 1921,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 134,
+                              "offset": 1922,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 5,
+                              "offset": 1923,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1924,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "28, 31, 27",
+                              "offset": 1924,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 1926,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 1926,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1927,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1927,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1927,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 1927,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 1927,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 742,
+                              "unit": "bits",
+                              "offset": 1927,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 43,
+                              "offset": 1929,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 133,
+                              "offset": 1930,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 1931,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 1931,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "28, 31, 21",
+                              "offset": 1931,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 1933,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 1934,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 1934,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 1934,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 1934,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "177 bytes, 52 of them in earlier frames",
+                  "offset": 1935,
+                  "length": 125
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "63 bytes of the main data of the frame at 0x84B",
+                  "offset": 2060,
+                  "length": 63
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 2123,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 2123,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 2124,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 2124,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 2124,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 2125,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 2125,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 2125,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 2125,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 2126,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 2126,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 2126,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 2126,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 2126,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 2127,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 63,
+                      "unit": "bytes",
+                      "offset": 2127,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 63,
+                      "unit": "bytes",
+                      "offset": 2127,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 2128,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 2128,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1000",
+                          "offset": 2128,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 2129,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2129,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 507,
+                              "unit": "bits",
+                              "offset": 2129,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 15,
+                              "offset": 2130,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 144,
+                              "offset": 2131,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 13,
+                              "offset": 2132,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 2133,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "26, 30, 24",
+                              "offset": 2133,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 2135,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 2135,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": true,
+                              "offset": 2136,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2136,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2136,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 2136,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2136,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 517,
+                              "unit": "bits",
+                              "offset": 2136,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 14,
+                              "offset": 2138,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 148,
+                              "offset": 2139,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 13,
+                              "offset": 2140,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 2140,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "24, 29, 24",
+                              "offset": 2140,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 2142,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 2143,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": true,
+                              "offset": 2143,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2143,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2143,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "128 bytes, 63 of them in earlier frames",
+                  "offset": 2144,
+                  "length": 65
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "123 bytes of the main data of the frame at 0x91C",
+                  "offset": 2209,
+                  "length": 123
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 2332,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 2332,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 2333,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 2333,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 2333,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 2334,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 2334,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 2334,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 2334,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 2335,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 2335,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 2335,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 2335,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 2335,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 2336,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 123,
+                      "unit": "bytes",
+                      "offset": 2336,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 123,
+                      "unit": "bytes",
+                      "offset": 2336,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 2337,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 2337,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1000",
+                          "offset": 2337,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 2338,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2338,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 577,
+                              "unit": "bits",
+                              "offset": 2338,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 17,
+                              "offset": 2339,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 136,
+                              "offset": 2340,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 8,
+                              "offset": 2341,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 2342,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "28, 31, 26",
+                              "offset": 2342,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 2344,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 2344,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 2345,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2345,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2345,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 2345,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2345,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 522,
+                              "unit": "bits",
+                              "offset": 2345,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 15,
+                              "offset": 2347,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 141,
+                              "offset": 2348,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 9,
+                              "offset": 2349,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 2349,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "26, 30, 26",
+                              "offset": 2349,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 2351,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 2352,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": true,
+                              "offset": 2352,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2352,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2352,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "138 bytes, 123 of them in earlier frames",
+                  "offset": 2353,
+                  "length": 15
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "139 bytes of the main data of the frame at 0x9ED",
+                  "offset": 2368,
+                  "length": 139
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "34 bytes of the main data of the frame at 0xABE",
+                  "offset": 2507,
+                  "length": 34
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 2541,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 2541,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 2542,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 2542,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 2542,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 2543,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 2543,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 2543,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 2543,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 2544,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 2544,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 2544,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 2544,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 2544,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 2545,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 173,
+                      "unit": "bytes",
+                      "offset": 2545,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 173,
+                      "unit": "bytes",
+                      "offset": 2545,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 2546,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 2546,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "1000",
+                          "offset": 2546,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 2547,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2547,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 491,
+                              "unit": "bits",
+                              "offset": 2547,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 16,
+                              "offset": 2548,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 141,
+                              "offset": 2549,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 13,
+                              "offset": 2550,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 2551,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "26, 30, 25",
+                              "offset": 2551,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 1,
+                              "offset": 2553,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 1,
+                              "offset": 2553,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 2554,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2554,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2554,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 2554,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2554,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 617,
+                              "unit": "bits",
+                              "offset": 2554,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 44,
+                              "offset": 2556,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 136,
+                              "offset": 2557,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 2558,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Start",
+                              "offset": 2558,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 2559,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "30, 3",
+                              "offset": 2559,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 2560,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 2561,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2561,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2561,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "139 bytes, 139 of them in earlier frames",
+                  "offset": 2562,
+                  "length": 0
+                },
+                {
+                  "name": "Bit Reservoir",
+                  "value": "108 bytes of the main data of the frame at 0xABE",
+                  "offset": 2562,
+                  "length": 108
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 80,
+                  "unit": "bytes",
+                  "offset": 2670,
+                  "length": 80
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-1 Layer III, 64 kbps, 44100 Hz, Mono",
+              "offset": 2750,
+              "length": 209,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 2750,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-1",
+                      "offset": 2751,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 2751,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 2751,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 2752,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 44100,
+                      "unit": "Hz",
+                      "offset": 2752,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": true,
+                      "offset": 2752,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 2752,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Mono",
+                      "offset": 2753,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 2753,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 2753,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": true,
+                      "offset": 2753,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 2753,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 2754,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 222,
+                      "unit": "bytes",
+                      "offset": 2754,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 222,
+                      "unit": "bytes",
+                      "offset": 2754,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 2755,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "SCFSI",
+                      "offset": 2755,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 4,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "value": "0000",
+                          "offset": 2755,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 2756,
+                      "length": 8,
+                      "bitOffset": 2,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2756,
+                          "length": 8,
+                          "bitOffset": 2,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 1135,
+                              "unit": "bits",
+                              "offset": 2756,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 92,
+                              "offset": 2757,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 152,
+                              "offset": 2758,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 13,
+                              "offset": 2759,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Short",
+                              "offset": 2760,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 2760,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "29, 24",
+                              "offset": 2760,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 2762,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": false,
+                              "offset": 2763,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2763,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2763,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Granule 1",
+                      "offset": 2763,
+                      "length": 8,
+                      "bitOffset": 5,
+                      "bitLength": 59,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 2763,
+                          "length": 8,
+                          "bitOffset": 5,
+                          "bitLength": 59,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 2763,
+                              "length": 3,
+                              "bitOffset": 5,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 2765,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 210,
+                              "offset": 2766,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 2767,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Stop",
+                              "offset": 2767,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "IsMixedBlock",
+                              "value": false,
+                              "offset": 2768,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0",
+                              "offset": 2768,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 10
+                            },
+                            {
+                              "name": "Subblock Gain",
+                              "value": "0, 0, 0",
+                              "offset": 2769,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "HasPreflag",
+                              "value": true,
+                              "offset": 2770,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 2770,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 2770,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": "142 bytes, 142 of them in earlier frames",
+                  "offset": 2771,
+                  "length": 0
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 188,
+                  "unit": "bytes",
+                  "offset": 2771,
+                  "length": 188
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            1
+          ]
+        ],
+        "codec": "MPEG-1 Layer III",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 10368,
+        "duration": 0.23510204081632652,
+        "averageBitrate": 63.97222222222222,
+        "isVbr": false,
+        "verification": {
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "frame CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 0,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": 2.25,
+            "unit": "dB",
+            "reference": null,
+            "field": "RVA2 master volume",
+            "carrier": "ID3v2",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.50,
+            "unit": "dB",
+            "reference": null,
+            "field": "RVA2 master volume",
+            "carrier": "ID3v2",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              2,
+              1
+            ]
+          }
+        ],
+        "encoder": "LAME 3.100",
+        "encoderConfidence": "Low",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "declaredRange": {
+              "steps": [
+                32,
+                40,
+                48,
+                56,
+                64,
+                80,
+                96,
+                112,
+                128,
+                160,
+                192,
+                224,
+                256,
+                320
+              ]
+            },
+            "x": [
+              1079,
+              1287,
+              1496,
+              1705,
+              1914,
+              2123,
+              2332,
+              2541,
+              2750
+            ],
+            "values": [
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64,
+              64
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              64
+            ]
+          },
+          {
+            "name": "Reservoir Fill",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Reservoir Fill",
+            "x": [
+              1079,
+              1287,
+              1496,
+              1705,
+              1914,
+              2123,
+              2332,
+              2541,
+              2750
+            ],
+            "values": [
+              0,
+              9,
+              31,
+              30,
+              52,
+              63,
+              123,
+              173,
+              222
+            ]
+          },
+          {
+            "name": "Reservoir Fill Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Reservoir Fill",
+            "x": [
+              0
+            ],
+            "values": [
+              78
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              1079,
+              1287,
+              1496,
+              1705,
+              1914,
+              2123,
+              2332,
+              2541,
+              2750
+            ],
+            "values": [
+              13092,
+              15312,
+              16461,
+              15695,
+              16461,
+              15772,
+              15389,
+              14394,
+              15619
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              16461
+            ]
+          },
+          {
+            "name": "Global Gain",
+            "unit": "steps",
+            "axis": "frameOffset",
+            "quantity": "Global Gain",
+            "x": [
+              1079,
+              1287,
+              1496,
+              1705,
+              1914,
+              2123,
+              2332,
+              2541,
+              2750
+            ],
+            "values": [
+              152,
+              136,
+              133,
+              136,
+              134,
+              148,
+              141,
+              141,
+              210
+            ]
+          },
+          {
+            "name": "Global Gain Over Time",
+            "unit": "steps",
+            "axis": "seconds",
+            "quantity": "Global Gain",
+            "x": [
+              0
+            ],
+            "values": [
+              210
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Channel Modes",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 0
+              },
+              {
+                "name": "Joint stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 9
+              }
+            ],
+            "total": 9,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                3,
+                9
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side and intensity stereo",
+                "count": 0
+              },
+              {
+                "name": "Dual channel",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 9
+              }
+            ],
+            "total": 9,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                5,
+                9
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 2,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 2, channel 1"
+            ],
+            "categories": [
+              {
+                "name": "Long",
+                "count": 12
+              },
+              {
+                "name": "Start",
+                "count": 2
+              },
+              {
+                "name": "Short",
+                "count": 2
+              },
+              {
+                "name": "Mixed",
+                "count": 0
+              },
+              {
+                "name": "Stop",
+                "count": 2
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                12
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                4,
+                1
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 2,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 2, channel 1"
+            ],
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 16
+              },
+              {
+                "name": "Short",
+                "count": 2
+              },
+              {
+                "name": "Mixed",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0,
+                "isReserved": true
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              2,
+              0,
+              3
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Scalefactor Scaling",
+            "valueLabel": "granule and channel",
+            "valuesPerUnit": 2,
+            "valueNames": [
+              "granule 1, channel 1",
+              "granule 2, channel 1"
+            ],
+            "categories": [
+              {
+                "name": "With scalefactor scaling",
+                "count": 0
+              },
+              {
+                "name": "Without scalefactor scaling",
+                "count": 18
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                18
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

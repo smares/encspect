@@ -236,6 +236,20 @@ FFMPEG_NOT_READ = {
 }
 
 
+# Professional's 32 kbit/s mode (codec data word C6 20; docs/design/wma-pro-decoding.md). FFmpeg's decoder reads these files without a message and outputs the one coded signal on both channels:
+# nothing of the stereo part, so the two channels are equal sample for sample, and neither upper band, so its output ends below 8 kHz. Microsoft's decoder is the reference.
+LOW_RATE = "external-windows-wma10pro-cbr-32k-"
+
+
+def check_low_rate(path, problems):
+    code, pcm, errors = decode(path, "f32le")
+    samples = memoryview(pcm).cast("f")
+    if code != 0 or errors:
+        problems.append(f"ffmpeg decoding: {errors or code}")
+    elif not any(samples) or samples[0::2].tolist() != samples[1::2].tolist():
+        problems.append("ffmpeg's two channels of the 32 kbit/s mode are no longer equal, or silent: its decoder has changed")
+
+
 def without_expected(name, problems):
     """The problems less those FFMPEG_NOT_READ expects of the file, plus one for each it expects that did not occur."""
     if name not in FFMPEG_NOT_READ:
@@ -652,6 +666,8 @@ def check_windows(name, provenance, path, problems):
                 if (analyzer_samples(path), len(pcm) // 2) != (samples, ffmpeg_samples):
                     problems.append(f"the analyzer's golden report has {analyzer_samples(path)} samples and ffmpeg decodes {len(pcm) // 2}, the listed difference is {samples} and {ffmpeg_samples}")
                 check_voice_frames(path, problems, ffmpeg_frames, superframes)
+    if name.startswith(LOW_RATE):
+        check_low_rate(path, problems)
     if stream["codec_name"] in ("wmapro", "wmalossless"):
         check_wma_frames(path, {"wmapro": "Windows Media Audio Professional", "wmalossless": "Windows Media Audio Lossless"}[stream["codec_name"]], problems)
     check_mediainfo(name, path, stream, problems, golden_report(path))
