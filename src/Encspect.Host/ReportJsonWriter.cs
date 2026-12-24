@@ -377,6 +377,11 @@ public static class ReportJsonWriter
             WriteCorrection(writer, correction);
         }
 
+        if (stream.Extension is { } extension)
+        {
+            WriteExtension(writer, extension);
+        }
+
         if (filter.ShowsStated && stream.StatedLevels.Count > 0)
         {
             WriteStatedLevels(writer, stream, root, filter, explain);
@@ -2080,6 +2085,36 @@ public static class ReportJsonWriter
 
         writer.WriteEndArray();
         if (correction.Reason is { } reason)
+        {
+            writer.WriteString("reason", reason);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteExtension(Utf8JsonWriter writer, ExtensionPairing extension)
+    {
+        writer.WriteStartObject("extension");
+        writer.WriteString("status", ExtensionText.Word(extension.Status));
+        if (extension.Source is { } source)
+        {
+            writer.WriteString("source", source);
+        }
+
+        writer.WriteBoolean("isUsed", extension.IsUsed);
+        writer.WriteStartArray("problems");
+        foreach (ExtensionProblem problem in extension.Problems)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("kind", ExtensionText.Word(problem.Kind));
+            writer.WriteNumber("count", problem.Count);
+            writer.WriteNumber("offset", problem.Node.Offset);
+            writer.WriteNumber("length", problem.Node.Length);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        if (extension.Reason is { } reason)
         {
             writer.WriteString("reason", reason);
         }

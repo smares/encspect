@@ -27,10 +27,11 @@ public sealed class ParseContext : AnalysisContext
     // only for a stream that may have a companion; the host, never the parser, opens it. Found gives the parser a context over the companion to build
     // its nodes, findings and streams in; they become a report of their own in the report (Report.Companions). Missing and Unchecked (no folder
     // to look in: the input is a stream, or the caller passed none) give no context. A context the host does not serve gives Unchecked too.
-    public Companion OpenCompanion(string extension)
+    // role says what the file is to the one that asks (CompanionReport.Correction or CompanionReport.Extension): it names the companion's root node and report.
+    public Companion OpenCompanion(string extension, string role = CompanionReport.Correction)
     {
         ArgumentException.ThrowIfNullOrEmpty(extension);
 
-        return Router?.OpenCompanion(this, extension) ?? Companion.Unchecked(string.Empty, "the analysis has no host to look for it");
+        return Router?.OpenCompanion(this, extension, role) ?? Companion.Unchecked(string.Empty, "the analysis has no host to look for it");
     }
 }

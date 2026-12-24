@@ -134,6 +134,9 @@ internal sealed class Layer2Multichannel
 
     public int End { get; private set; }
 
+    // Where the multichannel data end: End, or further by the bits of the extension frame's data where the data are read joined with them (2.5.1.12.3).
+    public int JoinedEnd { get; private set; }
+
     public bool HasExtension { get; private set; }
 
     public int AncillaryBytes { get; private set; }
@@ -199,7 +202,7 @@ internal sealed class Layer2Multichannel
     // What ReadData read, in bits from the frame's start: the end of the multichannel data and whether it lies within the base frame.
     public int DataEnd { get; private set; }
 
-    public bool DataFits => DataEnd <= End;
+    public bool DataFits => DataEnd <= JoinedEnd;
 
     // Prediction: the delay compensation and the coefficients (already (value - 127) / 32) of predictor px of a subband group, three taps each.
     public int[,] PredictionDelay { get; } = new int[8, 6];
@@ -240,7 +243,7 @@ internal sealed class Layer2Multichannel
     public bool HasAncillaryOverflow { get; private set; }
 
     // Whether the side information lies within the base frame, so its CRC can be checked.
-    public bool Fits => SideInfoEnd <= End && !HasAncillaryOverflow;
+    public bool Fits => SideInfoEnd <= JoinedEnd && !HasAncillaryOverflow;
 
     public bool IsCrcValid => Fits && StoredCrc == ComputedCrc;
 
@@ -289,8 +292,10 @@ internal sealed class Layer2Multichannel
     public (bool, int, bool, int) ChannelKey => (Center is 1 or 3, Surround, HasLfe, MultilingualChannels);
 
     // data holds the bits from start to end (in bits); baseAllocation the allocation index of the
-    // base frame's two channels per subband; rate selects the allocation table.
-    public static Layer2Multichannel Read(byte[] data, int start, int end, int[,] baseAllocation, int rate)
+    // base frame's two channels per subband; rate selects the allocation table. With an extension
+    // bitstream data may hold the joined string: the base part, which ends n_ad_bytes before end, then
+    // extensionBits bits of the extension frame's data (extensionBits -1: the base part alone).
+    public static Layer2Multichannel Read(byte[] data, int start, int end, int[,] baseAllocation, int rate, int extensionBits = -1)
     {
         var mc = new Layer2Multichannel { Start = start };
         var bits = new BitReader(data);
@@ -331,6 +336,7 @@ internal sealed class Layer2Multichannel
         mc.HeaderFits = statusStart <= end;
         mc.HasAncillaryOverflow = end - (8 * mc.AncillaryBytes) < statusStart;
         mc.End = Math.Max(end - (8 * mc.AncillaryBytes), Math.Min(statusStart, end));
+        mc.JoinedEnd = mc.End + Math.Max(extensionBits, 0);
 
         (int channels, int tcBits, int dynBits, int predictionRow) = Shapes[mc.Surround][mc.Center & 1];
         mc.AdditionalChannels = channels;
@@ -798,7 +804,7 @@ internal sealed class Layer2Multichannel
         }
 
         int dataStart = (SideInfoEnd + 7) / 8;
-        node.Add(new Node("Data", fileOffset + dataStart, Math.Max((End / 8) - dataStart, 0), NodeValue.Integer(Math.Max((End / 8) - dataStart, 0), "bytes"))
+        node.Add(new Node("Data", fileOffset + dataStart, Math.Max((JoinedEnd / 8) - dataStart, 0), NodeValue.Integer(Math.Max((JoinedEnd / 8) - dataStart, 0), "bytes"))
         {
             Description = Explain.McData,
         });

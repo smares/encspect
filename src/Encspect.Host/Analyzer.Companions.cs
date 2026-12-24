@@ -30,12 +30,14 @@ public sealed partial class Analyzer
             _router = router;
         }
 
-        public Companion Open(AnalysisContext caller, string extension)
+        public Companion Open(AnalysisContext caller, string extension, string role)
         {
             // A correction file has none of its own: asked from the context over a companion (a WavPack 1 to 3 file opened as the .wvc of a version 4 file), it is not looked for.
-            if (_runs.Any(run => run.Context == caller))
+            if (_runs.FirstOrDefault(run => run.Context == caller) is { } asking)
             {
-                return Companion.Unchecked(string.Empty, "a correction file has no correction file of its own");
+                return Companion.Unchecked(string.Empty, asking.Role == CompanionReport.Extension
+                    ? "an extension bitstream has no companion of its own"
+                    : "a correction file has no correction file of its own");
             }
 
             if (_opened.TryGetValue(extension, out Companion? opened))
@@ -58,12 +60,12 @@ public sealed partial class Analyzer
                 return failed;
             }
 
-            Companion companion = Prepare(lookup);
+            Companion companion = Prepare(lookup, role);
             _opened[extension] = companion;
             return companion;
         }
 
-        private Companion Prepare(CompanionSource.Lookup lookup)
+        private Companion Prepare(CompanionSource.Lookup lookup, string role)
         {
             if (lookup.Unchecked is { } reason)
             {
@@ -78,7 +80,7 @@ public sealed partial class Analyzer
             _streams.Add(stream);
             try
             {
-                return Read(lookup, stream);
+                return Read(lookup, stream, role);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -86,11 +88,13 @@ public sealed partial class Analyzer
             }
         }
 
-        private Companion Read(CompanionSource.Lookup lookup, Stream stream)
+        private Companion Read(CompanionSource.Lookup lookup, Stream stream, string role)
         {
             ParserRouter router = _router!;
             var reader = new ByteReader(stream, cancellationToken);
-            var root = new Node("Correction File", 0, reader.Length) { Description = HostText.CorrectionFile, Value = _parser!.Name };
+            var root = role == CompanionReport.Extension
+                ? new Node("Extension Bitstream", 0, reader.Length) { Description = HostText.ExtensionBitstream, Value = _parser!.Name }
+                : new Node("Correction File", 0, reader.Length) { Description = HostText.CorrectionFile, Value = _parser!.Name };
             var findings = new List<Finding>();
             var pending = new List<PendingFinding>();
             var failures = new List<Failure>();
@@ -98,7 +102,7 @@ public sealed partial class Analyzer
             {
                 findings.Add(new Finding(Severity.Warning, "file.empty", "The file is empty.", root) { Path = [] });
                 var emptyContext = new ParseContext(reader, root, [], [], router);
-                _runs.Add(new Run(lookup, root, emptyContext, null, findings, pending, failures));
+                _runs.Add(new Run(lookup, role, root, emptyContext, null, findings, pending, failures));
                 return Companion.Found(lookup.Name, emptyContext);
             }
 
@@ -125,7 +129,7 @@ public sealed partial class Analyzer
             }
 
             var context = new ParseContext(window, root, inWindow, claims, router, gaplessClaims: gaplessClaims);
-            _runs.Add(new Run(lookup, root, context, scan, findings, pending, failures));
+            _runs.Add(new Run(lookup, role, root, context, scan, findings, pending, failures));
             return Companion.Found(lookup.Name, context);
         }
 
@@ -166,7 +170,7 @@ public sealed partial class Analyzer
                 List<StreamInfo> streams = WithTagLevels([.. run.Context.Streams.Select(s => StatedLevels.With(s, run.Context.StatedLevels, run.Context.StatedLevelsOmitted))], tags)
                     .Select(s => StatedLevels.Attach(s, paths, shown) with { CodingClass = CodingClasses.Of(s), NodePaths = s.Nodes.Select(paths.Find).ToList(), Measurements = StatedBound.Attach(s, WithChannelReason(s, decoding?.RecordFor(s) ?? s.Measurements)) })
                     .ToList();
-                reports.Add(new CompanionReport(CompanionReport.Correction, new Report(run.Lookup.Path, root, ordered, streams)));
+                reports.Add(new CompanionReport(run.Role, new Report(run.Lookup.Path, root, ordered, streams)));
             }
 
             return reports;
@@ -180,6 +184,6 @@ public sealed partial class Analyzer
             }
         }
 
-        private sealed record Run(CompanionSource.Lookup Lookup, Node Root, ParseContext Context, TagScan? Scan, List<Finding> Findings, List<PendingFinding> Pending, List<Failure> Failures);
+        private sealed record Run(CompanionSource.Lookup Lookup, string Role, Node Root, ParseContext Context, TagScan? Scan, List<Finding> Findings, List<PendingFinding> Pending, List<Failure> Failures);
     }
 }
