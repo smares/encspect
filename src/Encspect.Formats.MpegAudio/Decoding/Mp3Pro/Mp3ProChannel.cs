@@ -54,6 +54,9 @@ internal sealed class Mp3ProChannel
     private int _kx;
     private bool _afterActive;
     private bool _isWide;
+
+    // Mp3ProDecoder.ForComparison.
+    public bool ForComparison { get; init; }
     private int _field;
     private Mp3ProBands? _inForce;
 
@@ -291,6 +294,16 @@ internal sealed class Mp3ProChannel
         _field = data.PatchField;
         Prediction(tables, _previousOverlap > 0 ? 4 : 2, _previousOverlap > 0 ? 22 : 24);
         Chirp(tables, data.InverseFiltering);
+        if (ForComparison)
+        {
+            // Nothing of the last frame's prediction crosses the leading border.
+            Array.Copy(_a0Re, _previousA0Re, 32);
+            Array.Copy(_a0Im, _previousA0Im, 32);
+            Array.Copy(_a1Re, _previousA1Re, 32);
+            Array.Copy(_a1Im, _previousA1Im, 32);
+            Array.Copy(_chirp, _previousChirp, _chirp.Length);
+        }
+
         Generate(tables, borders, s0, last, isNewGeneration, keepsGeneration);
         Adjust(capture, tables, grid, borders, originalEnergies, originalNoise, header);
         Block(data.Block, k2);
@@ -396,6 +409,7 @@ internal sealed class Mp3ProChannel
         double increment = new[] { 0.1, 0.2, 0.2, 0.2, 0.1, 0.1 }[column];
         double target = mode switch { 1 => low, 2 => mid, 3 => strong, _ => _previousMode == 1 ? offAfterLow : 0.0 };
         double smoothed = target < _smoothedChirp ? (0.75 * target) + (0.25 * _smoothedChirp) : (0.90625 * target) + (0.09375 * _smoothedChirp);
+        smoothed = ForComparison ? target : smoothed;
         if (smoothed < 0.015625)
         {
             smoothed = 0;
@@ -619,6 +633,7 @@ internal sealed class Mp3ProChannel
                         q = ((1 - h) * q) + (h * previousLevel);
                     }
 
+                    q = ForComparison ? 0 : q;
                     ReadOnlySpan<double> table = SbrFormatData.Noise;
                     int slot = (_noiseIndex + 1 + (k - kx)) & 511;
                     _re[(l * 64) + k] = (g * _generatedRe[(l * 64) + k]) + (q * table[2 * slot]);
