@@ -1,0 +1,23 @@
+{
+ "description": "The first 12 of 29 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of clicks: coding-domain bands at a level of 2 dB or less, silent stretches and short tiles.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "cbr",
+ "sha256": "4d340f7c8c8d4c42359444002f993dd144413df603d8f30e20a254fda087c6ef",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 32000,
+  "block_align": null,
+  "bit_rate": 32000,
+  "extradata_size": 18,
+  "packets": 12,
+  "packet_sizes": [
+   1536
+  ],
+  "decoded_samples": 112640,
+  "file_bytes": 20479
+ }
+}

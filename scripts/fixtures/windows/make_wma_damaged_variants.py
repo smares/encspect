@@ -33,6 +33,7 @@ LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
 PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
 LOSSLESS_LONG = "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"
 PRO_LONG = "external-windows-wma10pro-cbr-stereo-44k-256.wma"
+PRO_LOW_RATE = "external-windows-wma10pro-cbr-32k-sangle.wma"
 VOICE8 = "external-windows-wmavoice-cbr-mono-8k-5-speech.wma"
 VOICE16 = "external-windows-wmavoice-cbr-mono-16k-16-speech.wma"
 
@@ -157,6 +158,8 @@ VARIANTS = [
      "external-windows-wma92-cbr-stereo-44k-128.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
     ("derived-windows-wma10pro-stereo-44k-128-object-lost", PRO, lambda raw: lose_packet(raw, 2),
      "external-windows-wma10pro-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers and the sequence numbers skip one."),
+    ("derived-windows-wma10pro-32k-object-lost", PRO_LOW_RATE, lambda raw: lose_packet(raw, 3),
+     "external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header."),
     ("derived-windows-wma10pro-stereo-44k-128-object-short", PRO, lambda raw: shorten_object(raw, 7, 1000),
      "external-windows-wma10pro-cbr-stereo-44k-128.wma with the last 1,000 bytes of its eighth media object made padding: the next object cuts it off."),
     ("derived-windows-wma10pro-stereo-44k-128-sequence-changed", PRO, lambda raw: set_sequence(raw, 7, 5),
