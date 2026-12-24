@@ -273,8 +273,9 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
 | `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
-| `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, rounded to 1 dB, is not dialnorm's | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10 |
+| `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, limited to dialnorm's -31 to -1 dB, differs from it by more than half a dB | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10, H.3.1.3.35 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
+| `ac-3.emdf-loudness-short` | Warning | a payload 1 or 4 that ends inside its fields; no level is listed | the same, H.3.1.2, H.3.4.2 |
 
 - **A value with a finding gives no entry,** since the player that follows the specification ignores it. The three exceptions are `opus.replaygain-tags`, whose values are valid, the dialnorm mismatch, where both entries stay, and a reserved measurement system, whose entry states the system as reserved with its code ("7 (reserved, not permitted)").
 - **Repeated frames:** a second RVA2 with the same identification string and a second RVAD are `id3v2.frame-duplicate` already.
@@ -328,6 +329,10 @@ As built for pull request 3:
 - **Written by real tools:** `flac/external-metaflac-replaygain` (metaflac 1.4.3), `wavpack/external-wvgain-replaygain` (wvgain 5.6.0, APEv2), `tags/external-mp3gain-apev2` (mp3gain 1.6.2), `tags/external-rsgain-id3v2` (rsgain 3.4), `tags/external-mutagen-id3v24-rva2` and `ogg/external-opusenc-replaygain` (`R128_TRACK_GAIN` and an output gain, from a FLAC that ffmpeg tags). Their manifests state the entries, from the text each tool wrote.
 - **Hand-built:** invalid and repeated values, an R128 album gain (which `opusenc` does not write), RVAD, RVA and the crafted RVA2 cases.
 - **Two audio tracks with a file-level gain:** an Ogg file built in `StatedRouteTests`; the M4A fixture comes with pull request 4.
+
+As built for pull request 5:
+
+- The syntax is that of ETSI TS 102 366 V1.4.1 H.3.1.2 and H.3.4.2. The design's two findings are built, the mismatch only where loudcorrdialgat is sent, to half a dB after limiting the loudness to dialnorm's -31 to -1 dB, not with a speech-gated value of another gating type than the correction's (H.3.1.3.35), the reserved dialnorm 0 or a 1+1 stream; a third, `ac-3.emdf-loudness-short`, reports a payload that ends inside its fields. The true peak "since the last one stated" stays a node, and only `maxtruepk` is an entry. Fill bits that are not 0 and a prgmbndy above 512 are `ac-3.emdf-reserved`; the loudness findings are not raised for a frame that fails its CRC.
 
 ## Checks
 
@@ -419,7 +424,6 @@ Monkey's Audio's old "Peak Level" field and WAV's `levl` and `dbmd` chunks are n
 - **The unit of RVAD,** and the full scale of RVA2's peak.
 - **The reference of DTS's dialogue normalization:** the clauses give the gain and no level it aims at.
 - **EMDF payloads 1 and 4 in real files:** none is among the fixtures; the readers rest on hand-built ones.
-- **As built for pull request 5:** the syntax is that of ETSI TS 102 366 V1.4.1 H.3.1.2 and H.3.4.2. The design's two findings are built, the mismatch only where loudcorrdialgat is sent, to half a dB after limiting the loudness to dialnorm's -31 to -1 dB, not with a speech-gated value of another gating type than the correction's (H.3.1.3.35), the reserved dialnorm 0 or a 1+1 stream; a third, `ac-3.emdf-loudness-short`, reports a payload that ends inside its fields. The true peak "since the last one stated" stays a node, and only `maxtruepk` is an entry.
 - **Musepack SV7's Max Level** as a peak on a 16-bit scale rests on its name and the values in the fixtures; libmpcdec skips the field.
 
 ## Sources read

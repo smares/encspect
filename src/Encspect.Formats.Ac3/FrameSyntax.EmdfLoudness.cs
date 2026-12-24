@@ -46,9 +46,9 @@ internal sealed partial class FrameSyntax
     private void SkipToPayloadByte(int start, string description)
     {
         int fill = (8 - ((_b.Position - start) & 7)) & 7;
-        if (fill > 0)
+        if (fill > 0 && LF("Fill Bits", fill, description) != 0)
         {
-            LF("Fill Bits", fill, description);
+            Report(Issue.EmdfReserved, "Fill Bits", _lastStart, _lastEnd, "the bits that fill a loudness or portable device DRC payload to a byte boundary are not 0 (H.3.1.2, H.3.4.2)");
         }
     }
 
@@ -237,6 +237,11 @@ internal sealed partial class FrameSyntax
             bits++;
         }
         while (_b.Read(1) == 0);
+
+        if (bits > 9)
+        {
+            Report(Issue.EmdfReserved, "Program Boundary Distance", start, _b.Position, "prgmbndy is above the 512 syncframes that H.3.1.3.18 limits it to");
+        }
 
         _t?.Field("Program Boundary Distance", start, _b.Position,
             bits <= 30 ? NodeValue.Integer(1L << bits, "syncframes", "syncframe") : $"over 2^30 syncframes ({bits} bits)", Explain.PrgmbndyBit, Topics.LoudnessMetadata);
