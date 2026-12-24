@@ -349,6 +349,7 @@ internal sealed class WmaPacketReader
     {
         _isLoss = true;
         Losses++;
+        _reader.Lose();
     }
 
     private void ReadPacket(MappedBytes packet)
@@ -464,6 +465,12 @@ internal sealed class WmaPacketReader
             _isFirstPacketContinued = true;
         }
 
+        // A stream that does not begin at its start: the frames before are not there.
+        if (!_hasSequence && (stated > 0 || sequence != 0))
+        {
+            _reader.Lose();
+        }
+
         bool isListed = p.HasLengthPrefix || _isLossless;
         record.Kind = isListed ? PacketKind.Read : PacketKind.HeaderOnly;
         record.HasHeader = true;
@@ -516,6 +523,8 @@ internal sealed class WmaPacketReader
 
         if (isGap)
         {
+            // What a parser keeps from earlier frames is that of the frames before the gap.
+            _reader.Lose();
             Feed?.Gap();
         }
 
@@ -1383,6 +1392,7 @@ internal sealed class WmaPacketReader
         FrameOutcome result = _reader.Read(bits, start, limit, declared, _trace);
         if (isLost)
         {
+            _reader.Lose();
             _lastFrameNumber = -1;
             LostRead?.Invoke();
             return result;

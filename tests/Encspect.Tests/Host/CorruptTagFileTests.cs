@@ -46,10 +46,10 @@ public class CorruptLayerFileTests
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The mp3PRO encodes and the files derived from them in tests/fixtures/mpeg-audio/mp3pro.
+// The mp3PRO encodes and the files derived from them in tests/fixtures/mpeg-audio/mp3pro, and the MP3+V files in mpeg-audio/mp3v, whose data lie in the same place.
 public class CorruptMp3ProFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3pro/", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3pro/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/mp3v/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]

@@ -217,6 +217,7 @@ public sealed partial class AsfParser
                 configuration = configuration with { Source = state.Reader };
             }
 
+            configuration = configuration with { IsAudioMissingAtEnd = state.IsEndMissing };
             int streamsBefore = state.Context.Streams.Count;
             Node parent = state.DataNode;
             if (pcm is not null)

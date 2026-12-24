@@ -1,0 +1,212 @@
+{
+ "description": "Full-rate MP3+V: the blocks of plusv.exe -b 3 after the main data of each frame of a LAME 3.90 encode (-b 128 --nores -t) of a chord with noise and clicks, 44100 Hz, stereo, in frames of 192 kbit/s; plusv_tool.py builds it, since the package writes no full-rate MP3.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "VLSI Solution's plusv.exe 1.10 and LAME 3.90, muxed by scripts/fixtures/plusv_tool.py",
+  "info_frame": false,
+  "version": "1",
+  "layer": 3,
+  "sample_rate": 44100,
+  "channel_mode": "Joint stereo"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   626
+  ],
+  [
+   626,
+   626
+  ],
+  [
+   1252,
+   626
+  ],
+  [
+   1878,
+   626
+  ],
+  [
+   2504,
+   626
+  ],
+  [
+   3130,
+   626
+  ],
+  [
+   3756,
+   626
+  ],
+  [
+   4382,
+   626
+  ],
+  [
+   5008,
+   626
+  ],
+  [
+   5634,
+   626
+  ],
+  [
+   6260,
+   626
+  ],
+  [
+   6886,
+   626
+  ],
+  [
+   7512,
+   626
+  ],
+  [
+   8138,
+   626
+  ],
+  [
+   8764,
+   626
+  ],
+  [
+   9390,
+   626
+  ],
+  [
+   10016,
+   626
+  ],
+  [
+   10642,
+   626
+  ],
+  [
+   11268,
+   626
+  ],
+  [
+   11894,
+   626
+  ],
+  [
+   12520,
+   626
+  ],
+  [
+   13146,
+   626
+  ],
+  [
+   13772,
+   626
+  ],
+  [
+   14398,
+   626
+  ],
+  [
+   15024,
+   626
+  ],
+  [
+   15650,
+   626
+  ],
+  [
+   16276,
+   626
+  ],
+  [
+   16902,
+   626
+  ],
+  [
+   17528,
+   626
+  ],
+  [
+   18154,
+   626
+  ],
+  [
+   18780,
+   626
+  ],
+  [
+   19406,
+   626
+  ],
+  [
+   20032,
+   626
+  ],
+  [
+   20658,
+   626
+  ],
+  [
+   21284,
+   626
+  ],
+  [
+   21910,
+   626
+  ],
+  [
+   22536,
+   626
+  ],
+  [
+   23162,
+   626
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "38 frames (100.0%)",
+  "Statistics/Stereo Coding": "38 frames",
+  "Statistics/Stereo Coding/Mid/side stereo": "38 frames (100.0%)",
+  "Statistics/Joint Stereo Modes": "38 frames",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "38 frames (100.0%)",
+  "Statistics/Bitrate Distribution/192 kbps/Unpadded": "38 frames of 626 bytes",
+  "Statistics/Block Usage": "152 granules",
+  "Statistics/Block Usage/Long": "148 granules (97.4%)",
+  "Statistics/Block Usage/Short": "2 granules (1.3%)",
+  "Statistics/Block Usage/Stop": "2 granules (1.3%)",
+  "Statistics/Block Sizes": "152 granules",
+  "Statistics/Block Sizes/Long, start and stop": "150 granules (98.7%)",
+  "Statistics/Block Sizes/Short": "2 granules (1.3%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "160",
+  "Statistics/Global Gain/Channel 0/Maximum": "177",
+  "Statistics/Global Gain/Channel 1/Minimum": "169",
+  "Statistics/Global Gain/Channel 1/Maximum": "185",
+  "Statistics/Channel Bit Share/Lowest": "49.1 %",
+  "Statistics/Channel Bit Share/Overall": "51.9 %",
+  "Statistics/Channel Bit Share/Highest": "62.4 %",
+  "Statistics/Ancillary Data": "8140 bytes",
+  "Statistics/Ancillary Data/Share": "34.2 %",
+  "Statistics/Ancillary Data/Data Rate": "65.6 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "209 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "220 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "true",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 38
+  },
+  "fat_blocks": 2,
+  "lean_blocks": 74,
+  "data_bytes": 453
+ }
+}

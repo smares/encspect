@@ -5,246 +5,274 @@
       "name": "encspect",
       "version": "(build)"
     },
-    "source": "built-sixteen-channel-meaning.thd",
+    "source": "built-sixteen-channel-all-kinds.thd",
     "root": {
       "name": "File",
       "value": "TrueHD",
       "offset": 0,
-      "length": 25778,
+      "length": 25798,
       "children": [
         {
           "name": "Dolby TrueHD",
           "kind": "Stream",
           "offset": 0,
-          "length": 25778,
+          "length": 25798,
           "children": [
             {
               "name": "Statistics",
               "kind": "Statistics",
               "offset": 0,
-              "length": 25778,
+              "length": 25798,
               "children": [
                 {
                   "name": "Access Units",
                   "value": 80,
                   "unit": "units",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Major Syncs",
                   "value": 5,
                   "unit": "syncs",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Samples",
                   "value": 3200,
                   "unit": "samples",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Duration",
                   "value": 0.06666666666666667,
                   "unit": "s",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Sample Rate",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Channels",
                   "value": 6,
                   "unit": "channels",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Channel Layout",
                   "value": "5.1 (front left, front right, front center, LFE, back left, back right)",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Bits Per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Substreams",
                   "value": 2,
                   "unit": "substreams",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Presentations",
                   "value": "2 channels, 6 channels",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "SignalsAtmos",
                   "value": false,
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Restart Headers",
                   "value": 10,
                   "unit": "headers",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Verified Parity Nibbles",
                   "value": 80,
                   "unit": "units",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Verified Major Sync Checksums",
                   "value": 5,
                   "unit": "syncs",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Verified Restart Header Checksums",
                   "value": 10,
                   "unit": "headers",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Verified Substream Checksums",
                   "value": 160,
                   "unit": "substreams",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Stored Lossless Checks",
                   "value": 8,
                   "unit": "checks",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Smallest Access Unit",
                   "value": 276,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Largest Access Unit",
-                  "value": 580,
+                  "value": 584,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "2-Channel Dialogue Normalization",
                   "value": -31,
                   "unit": "LUFS",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "6-Channel Dialogue Normalization",
                   "value": -31,
                   "unit": "LUFS",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "8-Channel Dialogue Normalization",
                   "value": -31,
                   "unit": "LUFS",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "16-Channel Dialogue Normalization",
                   "value": -27,
                   "unit": "LUFS",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
+                },
+                {
+                  "name": "16-Channel Presentation Channels",
+                  "value": 14,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 25798
+                },
+                {
+                  "name": "16-Channel Presentation Speaker Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 25798
+                },
+                {
+                  "name": "16-Channel Presentation Intermediate Spatial Format Channels",
+                  "value": 10,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 25798
+                },
+                {
+                  "name": "16-Channel Presentation Dynamic Objects",
+                  "value": 2,
+                  "unit": "objects",
+                  "offset": 0,
+                  "length": 25798
                 },
                 {
                   "name": "Average Bitrate",
-                  "value": 3093.36,
+                  "value": 3095.76,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Bitrate Mode",
                   "value": "variable",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Smallest Run",
-                  "value": 4994,
+                  "value": 4998,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Largest Run",
-                  "value": 5270,
+                  "value": 5274,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Minimum Bitrate",
-                  "value": 2996.4,
+                  "value": 2998.8,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Maximum Bitrate",
-                  "value": 3162,
+                  "value": 3164.4,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 25778
+                  "length": 25798
                 },
                 {
                   "name": "Bitrate Distribution",
                   "offset": 0,
-                  "length": 25778,
+                  "length": 25798,
                   "children": [
                     {
                       "name": "2976 to 3007 kbps",
                       "value": "1 run (20.0%)",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     },
                     {
                       "name": "3008 to 3039 kbps",
                       "value": "1 run (20.0%)",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     },
                     {
                       "name": "3136 to 3167 kbps",
                       "value": "3 runs (60.0%)",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     }
                   ]
                 },
@@ -253,41 +281,41 @@
                   "value": 80,
                   "unit": "access units",
                   "offset": 0,
-                  "length": 25778,
+                  "length": 25798,
                   "children": [
                     {
                       "name": "Left/right stereo",
                       "value": "80 access units (100.0%)",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     }
                   ]
                 },
                 {
                   "name": "Compression Ratio",
                   "offset": 0,
-                  "length": 25778,
+                  "length": 25798,
                   "children": [
                     {
                       "name": "Lowest",
                       "value": 43.4,
                       "unit": "%",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     },
                     {
                       "name": "Overall",
                       "value": 44.8,
                       "unit": "%",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     },
                     {
                       "name": "Highest",
-                      "value": 45.7,
+                      "value": 45.8,
                       "unit": "%",
                       "offset": 0,
-                      "length": 25778
+                      "length": 25798
                     }
                   ]
                 }
@@ -321,7 +349,7 @@
         "bitsPerSample": 24,
         "samples": 3200,
         "duration": 0.06666666666666667,
-        "averageBitrate": 3093.36,
+        "averageBitrate": 3095.76,
         "isVbr": true,
         "verification": {
           "decoding": "notRequested",
@@ -477,17 +505,17 @@
             },
             "x": [
               0,
-              4994,
-              10022,
-              15292,
-              20548
+              4998,
+              10030,
+              15304,
+              20564
             ],
             "values": [
-              2996.4,
-              3016.8,
-              3162,
-              3153.6,
-              3138
+              2998.8,
+              3019.2,
+              3164.4,
+              3156,
+              3140.4
             ]
           },
           {
@@ -500,7 +528,7 @@
               0
             ],
             "values": [
-              3093
+              3096
             ]
           },
           {
@@ -528,16 +556,16 @@
             },
             "x": [
               0,
-              4994,
-              10022,
-              15292,
-              20548
+              4998,
+              10030,
+              15304,
+              20564
             ],
             "values": [
               43.4,
-              43.6,
+              43.7,
+              45.8,
               45.7,
-              45.6,
               45.4
             ]
           },
@@ -562,10 +590,10 @@
             "quantity": "Highest Predictor Order",
             "x": [
               0,
-              4994,
-              10022,
-              15292,
-              20548
+              4998,
+              10030,
+              15304,
+              20564
             ],
             "values": [
               8,

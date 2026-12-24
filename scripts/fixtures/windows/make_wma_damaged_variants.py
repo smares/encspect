@@ -33,6 +33,8 @@ LOSSLESS = "external-windows-wma92lossless-stereo-44k-16.wma"
 PRO = "external-windows-wma10pro-cbr-stereo-44k-128.wma"
 LOSSLESS_LONG = "external-windows-wma92lossless-stereo-44k-16-latency-enc100.wma"
 PRO_LONG = "external-windows-wma10pro-cbr-stereo-44k-256.wma"
+PRO_LOW_RATE = "external-windows-wma10pro-cbr-32k-sangle.wma"
+PRO_LOW_RATE_DRUMS = "external-windows-wma10pro-cbr-32k-vdrums.wma"
 VOICE8 = "external-windows-wmavoice-cbr-mono-8k-5-speech.wma"
 VOICE16 = "external-windows-wmavoice-cbr-mono-16k-16-speech.wma"
 
@@ -78,6 +80,12 @@ def lose_packets(raw, index, count):
     for _ in range(count):
         raw = lose_packet(raw, index)
     return raw
+
+
+def cut_after(raw, count):
+    """The file's first count packets with the headers as they are: a file cut short at the end of a packet."""
+    start, size = packets(raw)[count - 1][:2]
+    return raw[:start + size]
 
 
 def shorten_object(raw, index, count):
@@ -157,6 +165,10 @@ VARIANTS = [
      "external-windows-wma92-cbr-stereo-44k-128.wma with 4 bytes of its third media object overwritten with 0xFF from byte 20 on: the frame that goes on from the object before."),
     ("derived-windows-wma10pro-stereo-44k-128-object-lost", PRO, lambda raw: lose_packet(raw, 2),
      "external-windows-wma10pro-cbr-stereo-44k-128.wma without the packet of its third media object: the later objects keep their numbers and the sequence numbers skip one."),
+    ("derived-windows-wma10pro-32k-object-lost", PRO_LOW_RATE, lambda raw: lose_packet(raw, 3),
+     "external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header."),
+    ("derived-windows-wma10pro-32k-cut-end", PRO_LOW_RATE_DRUMS, lambda raw: cut_after(raw, 2),
+     "external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: only the headers' counts and sizes show that audio is missing."),
     ("derived-windows-wma10pro-stereo-44k-128-object-short", PRO, lambda raw: shorten_object(raw, 7, 1000),
      "external-windows-wma10pro-cbr-stereo-44k-128.wma with the last 1,000 bytes of its eighth media object made padding: the next object cuts it off."),
     ("derived-windows-wma10pro-stereo-44k-128-sequence-changed", PRO, lambda raw: set_sequence(raw, 7, 5),
@@ -218,8 +230,10 @@ def probes():
 
 
 def provenance(name, source, description, data, source_provenance):
+    # The one variant Windows was not run on.
+    decoded = "" if name.endswith("32k-cut-end") else " (decoded by Windows in run " + ("51057015768" if name.endswith("bufferless-object-lost") else "51063797803" if "reservoir-object" in name else "46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "48231841678" if name.endswith("objects-lost-16") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml)"
     return {
-        "description": description + " Not an encoder's output (decoded by Windows in run " + ("51057015768" if name.endswith("bufferless-object-lost") else "51063797803" if "reservoir-object" in name else "46820398909" if name.endswith("sequence-late") else "46811465897" if name.endswith("two-damages") else "48231841678" if name.endswith("objects-lost-16") else "46788211560" if "wmavoice" in name or name.endswith("lossless-stereo-44k-16-header-damaged") else "46756034959") + " of windows-wma-decode.yml).",
+        "description": description + " Not an encoder's output" + decoded + ".",
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "reproducible": True,

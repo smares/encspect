@@ -32,7 +32,14 @@ internal sealed class VoiceDecodeFeed
         });
     }
 
+    // In the record's count of lost superframes: set on a superframe that audio the file no longer holds would have read with.
+    internal const int IsBeforeLossBit = 1 << 29;
+
     public bool IsDecoding => _session.IsDecoding;
+
+    // Set before the walk reads the superframe still cached after the last packet of a file that ends early: in the whole file the next packet's header gives its flag for
+    // residual LSPs, so what is read from the cache alone may be another superframe (docs/formats/asf-wma.md, "A file that ends early").
+    public bool IsBeforeLoss { get; set; }
 
     // The values of the superframe being read, or null where nothing is decoded.
     public VoiceRecordWriter? Writer => _session.IsDecoding ? _writer : null;
@@ -49,7 +56,7 @@ internal sealed class VoiceDecodeFeed
         SampleBuffers lent = _session.Lend(values.Length + 1, 1);
         if (!lent.IsEmpty)
         {
-            lent.Narrow[0] = _lost;
+            lent.Narrow[0] = _lost | (IsBeforeLoss ? IsBeforeLossBit : 0);
             values.CopyTo(lent.Narrow[1..]);
         }
 

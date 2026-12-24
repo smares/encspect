@@ -122,9 +122,17 @@ internal sealed class Analysis
 
     public long SubstreamParityFailures { get; private set; }
 
+    // The units with EXTRA_DATA that has a parity byte, and those where it does not hold.
+    public long ExtraDataChecked { get; private set; }
+
+    public long ExtraDataFailures { get; private set; }
+
     public long SubstreamCrcFailures { get; private set; }
 
     public long SubstreamsWithoutCheck { get; private set; }
+
+    // Those of the substreams that are decoded, which alone say whether the checksums cover all audio.
+    public long DecodedSubstreamsWithoutCheck { get; private set; }
 
     public long UnreadableUnits { get; private set; }
 
@@ -163,6 +171,8 @@ internal sealed class Analysis
     public bool SignalsAtmos { get; private set; }
 
     public DialogueLevels Dialogue { get; } = new();
+
+    public SixteenChannelFigures SixteenChannels { get; } = new();
 
     public long[] LosslessStored { get; } = new long[ParsedSubstreams];
 
@@ -634,6 +644,36 @@ internal sealed class Analysis
         _ => "is damaged",
     };
 
+    private void CheckSixteenChannels(SixteenChannelMeaning meaning, long offset, int index)
+    {
+        Records records = R;
+        string At(int count) => count > 1 ? $"; {count - 1} more major syncs do too" : string.Empty;
+        if (meaning.Illegal is { } illegal)
+        {
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} states {illegal} for its 16-channel presentation, which the format does not allow{At(count)}.", "value");
+        }
+
+        if (meaning.Reserved is { } reserved)
+        {
+            Findings.Add(Severity.Info, "truehd.sixteen-channel-reserved", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} has {reserved} in the channel meaning of its 16-channel presentation, a value the format reserves{At(count)}.");
+        }
+
+        if (meaning.IsCut)
+        {
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-length", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The extension of the major sync at 0x{offset + 4:X} is too short for the channel meaning of its 16-channel presentation{At(count)}.");
+        }
+
+        if (meaning.DoesNotAddUp)
+        {
+            (int channels, int speakers, int spatial, int objects) = (meaning.Channels!.Value, meaning.SpeakerChannels!.Value, meaning.SpatialFormatChannels!.Value, meaning.DynamicObjects!.Value);
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} states {channels} channels for its 16-channel presentation, but its fields name {speakers} speaker, {spatial} Intermediate Spatial Format and {objects} dynamic object channels{At(count)}.", "count");
+        }
+    }
+
     private void NewSync(MajorSync sync, long offset, int index)
     {
         Records records = R;
@@ -661,6 +701,10 @@ internal sealed class Analysis
         if (sync.IsTrueHd && sync.IsCrcValid)
         {
             Dialogue.Add(sync);
+            if (sync.HasSixteenChannelMeaning)
+            {
+                CheckSixteenChannels(SixteenChannels.Add(sync), offset, index);
+            }
         }
 
         if (_firstSync is null)
@@ -677,11 +721,19 @@ internal sealed class Analysis
                 $"The major sync at 0x{offset + 4:X} has the signature 0x{signature:X4}, but Encspect's test files have 0xB752 (apart from one crafted to differ){(count > 1 ? $"; {count - 1} more major syncs differ" : string.Empty)}; the analyzer does not use the signature.", "signature");
         }
 
+        if (sync.IsTrueHd && sync.SubstreamCount > 3 && !sync.IsSubstreamInfoPermitted)
+        {
+            int info = sync.SubstreamInfo;
+            int extended = sync.ExtendedSubstreamInfo;
+            Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} has the substream info 0x{info:X2}, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info {extended} in a stream of more than three substreams{(count > 1 ? $"; {count - 1} more major syncs do the same" : string.Empty)}.", "substream info");
+        }
+
         if (sync.SignalsAtmos && !SignalsAtmos)
         {
             SignalsAtmos = true;
             Findings.Add(Severity.Info, "truehd.atmos-signaled", () => Nodes.MajorSyncOf(records, index), _ =>
-                "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and not read.");
+                "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and by its parity byte and CRC-8, and not read.");
         }
 
         if (_sessionSync is { } started)
@@ -776,10 +828,17 @@ internal sealed class Analysis
                         _isIntervalOpen[k] = false;
                         continue;
                     }
+
+                    // The fourth substream is not read, so the unit stays readable.
+                    int unread = k;
+                    Findings.Add(Severity.Warning, "truehd.substream-end-invalid", () => Nodes.SubstreamOf(records, index, unread), count2 =>
+                        $"Substream {unread} of the access unit at 0x{offset:X} is too short for its parity byte and CRC-8, which are not compared{(count2 > 1 ? $"; {count2 - 1} more substreams are" : string.Empty)}.", "fourth substream check data");
                 }
-                else if (k < ParsedSubstreams)
+                else
                 {
-                    // The fourth substream's last two bytes are not compared yet, though Dolby's description gives it the same parity byte and CRC-8 (sections 3.3 and 4.6).
+                    // The fourth substream has the same parity byte and CRC-8 as the others (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018,
+                    // sections 3.3 and 4.6). Its audio is not decoded, so a failure there withholds nothing and marks no other substream.
+                    bool isDecoded = k < ParsedSubstreams;
                     ReadOnlySpan<byte> body = data[..^2];
                     bool isParityValid = Checks.SubstreamParityHolds(body, data[^2]);
                     bool isCrcValid = body.Length > 0 && Checks.Substream(body) == data[^1];
@@ -793,8 +852,12 @@ internal sealed class Analysis
                     if (!isParityValid)
                     {
                         SubstreamParityFailures++;
-                        status |= UnitStatus.CheckFails;
-                        isDamaged = true;
+                        if (isDecoded)
+                        {
+                            status |= UnitStatus.CheckFails;
+                            isDamaged = true;
+                        }
+
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-parity-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
                             $"The parity byte of substream {substream} of the access unit at 0x{offset:X} does not make the XOR of the substream's bytes 0xA9{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
@@ -803,17 +866,25 @@ internal sealed class Analysis
                     if (!isCrcValid)
                     {
                         SubstreamCrcFailures++;
-                        status |= UnitStatus.CheckFails;
-                        isDamaged = true;
+                        if (isDecoded)
+                        {
+                            status |= UnitStatus.CheckFails;
+                            isDamaged = true;
+                        }
+
                         int substream = k;
                         Findings.Add(Severity.Warning, "truehd.substream-crc-mismatch", () => Nodes.SubstreamOf(records, index, substream), count2 =>
                             $"The CRC-8 of substream {substream} of the access unit at 0x{offset:X} differs from the one computed over the substream's bytes{(count2 > 1 ? $"; {count2 - 1} more substreams differ" : string.Empty)}.");
                     }
                 }
             }
-            else if (k < ParsedSubstreams)
+            else
             {
                 SubstreamsWithoutCheck++;
+                if (k < ParsedSubstreams)
+                {
+                    DecodedSubstreamsWithoutCheck++;
+                }
             }
 
             _walks[k] = null;
@@ -903,6 +974,7 @@ internal sealed class Analysis
 
         int outSamples = 0;
         int heldSamples = 0;
+        var extraData = ExtraDataKind.None;
         if (isReadable)
         {
             // The first restart header of a unit that could be read names a presentation, as the decoder's first does.
@@ -951,8 +1023,25 @@ internal sealed class Analysis
             if (layout.TrailingBytes > 0)
             {
                 int trailing = layout.TrailingBytes;
-                Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.Unit(records, index), _ =>
-                    $"{Counts.Of(trailing, "byte", "bytes")} at the end of the access unit at 0x{offset:X} belong to no substream.", "trailing bytes");
+                // The description covers Dolby TrueHD's syntax only: MLP's bytes after the last substream stay unexplained.
+                extraData = sync.IsTrueHd ? Checks.ExtraData(bytes.Slice(layout.Length - trailing, trailing)) : ExtraDataKind.None;
+                if (extraData is ExtraDataKind.Data or ExtraDataKind.DataParityFails)
+                {
+                    ExtraDataChecked++;
+                }
+
+                if (extraData == ExtraDataKind.DataParityFails)
+                {
+                    ExtraDataFailures++;
+                    Findings.Add(Severity.Warning, "truehd.extra-data-parity-mismatch", () => Nodes.Unit(records, index), count =>
+                        $"The parity byte of the EXTRA_DATA of the access unit at 0x{offset:X} differs from the one computed over its data and padding{(count > 1 ? $"; {count - 1} more access units differ" : string.Empty)}.");
+                }
+
+                if (extraData == ExtraDataKind.None)
+                {
+                    Findings.Add(Severity.Info, "truehd.unexpected-value", () => Nodes.Unit(records, index), _ =>
+                        $"{Counts.Of(trailing, "byte", "bytes")} at the end of the access unit at 0x{offset:X} belong to no substream.", "trailing bytes");
+                }
             }
         }
         else
@@ -974,12 +1063,13 @@ internal sealed class Analysis
                 States = snapshot,
                 Verdicts = verdicts,
                 IsReadable = isReadable,
+                ExtraData = extraData,
                 InForce = sync,
             };
         }
         else if (verdicts.Length > 0)
         {
-            detail = new UnitDetail { Verdicts = verdicts, IsReadable = isReadable, KnownCount = count, KnownIsMlp = !sync.IsTrueHd, InForce = sync };
+            detail = new UnitDetail { Verdicts = verdicts, IsReadable = isReadable, ExtraData = extraData, KnownCount = count, KnownIsMlp = !sync.IsTrueHd, InForce = sync };
         }
 
         bool isWalked = isReadable && !lent.IsEmpty;
@@ -1012,6 +1102,7 @@ internal sealed class Analysis
             KnownIsMlp = layout.IsMlp,
             Verdicts = detail?.Verdicts ?? [],
             IsReadable = isReadable,
+            ExtraData = detail?.ExtraData ?? ExtraDataKind.None,
             InForce = layout.Sync is { IsUsable: true } own ? own : inForce,
         };
     }
@@ -1039,6 +1130,14 @@ internal sealed class Analysis
                 runs.Add((e.Start, e.Start + HeadBytes));
                 runs.Add((e.Stop - 2, e.Stop));
             }
+        }
+
+        // The first word and the parity byte of the bytes after the last substream (EXTRA_DATA).
+        if (layout.TrailingBytes >= 2)
+        {
+            int from = layout.Length - layout.TrailingBytes;
+            runs.Add((from, from + 2));
+            runs.Add((layout.Length - 1, layout.Length));
         }
 
         var result = new List<byte>();

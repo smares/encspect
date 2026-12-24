@@ -6,17 +6,29 @@ Dolby TrueHD and MLP.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
 
-- Fixtures: 74.
-- With a manifest: 74, of which without a description: 39.
+- Fixtures: 91.
+- With a manifest: 91, of which without a description: 39.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (35)
+## Hand-built (52)
 
+- [`built-atmos-fourth-substream-damaged.thd`](built-atmos-fourth-substream-damaged.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with a byte of the fourth substream of unit 3 changed, so that its parity byte and CRC-8 both differ. The other substreams are decoded and measured as they are.
+  - Alongside: [manifest](built-atmos-fourth-substream-damaged.expected.json), [report](built-atmos-fourth-substream-damaged.report.json), [decode golden](built-atmos-fourth-substream-damaged.decode.json), [measurements](built-atmos-fourth-substream-damaged.measure.json).
+- [`built-atmos-fourth-substream-empty.thd`](built-atmos-fourth-substream-empty.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with a fourth substream of no bytes whose directory entry says that it has a parity byte and CRC-8: too short for them, which is a finding, while the unit is still read.
+  - Alongside: [manifest](built-atmos-fourth-substream-empty.expected.json), [report](built-atmos-fourth-substream-empty.report.json), [decode golden](built-atmos-fourth-substream-empty.decode.json).
+- [`built-atmos-fourth-substream-unchecked.thd`](built-atmos-fourth-substream-unchecked.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with the fourth substream's directory entry saying that it has no parity byte and CRC-8, so it is counted as a substream without checksums.
+  - Alongside: [manifest](built-atmos-fourth-substream-unchecked.expected.json), [report](built-atmos-fourth-substream-unchecked.report.json), [decode golden](built-atmos-fourth-substream-unchecked.decode.json).
 - [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
-  - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.
+  - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is checked against the directory and its parity byte and CRC-8.
   - Alongside: [manifest](built-atmos-signaled.expected.json), [report](built-atmos-signaled.report.json), [decode golden](built-atmos-signaled.decode.json).
+- [`built-atmos-substream-info-not-permitted.thd`](built-atmos-substream-info-not-permitted.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with 010 in bits 6 to 4 of the substream info, which the description does not permit in a stream of more than three substreams.
+  - Alongside: [manifest](built-atmos-substream-info-not-permitted.expected.json), [report](built-atmos-substream-info-not-permitted.report.json), [decode golden](built-atmos-substream-info-not-permitted.decode.json).
 - [`built-audio-bit-flipped.thd`](built-audio-bit-flipped.thd): Dolby TrueHD; hand-built.
   - One bit of the coded residual of unit 20 is flipped and the unit's checks are recomputed, so every coded check holds and only the lossless check at the restart header of unit 32 shows it.
   - Alongside: [manifest](built-audio-bit-flipped.expected.json), [report](built-audio-bit-flipped.report.json), [decode golden](built-audio-bit-flipped.decode.json), [measurements](built-audio-bit-flipped.measure.json).
@@ -38,6 +50,9 @@ Back to the [index of the folders](../README.md).
 - [`built-directory-end-past-unit.thd`](built-directory-end-past-unit.thd): Dolby TrueHD; hand-built.
   - The directory of unit 40 puts the end of its substream 100 words past the unit: the unit cannot be read and the next seven wait for the next major sync.
   - Alongside: [manifest](built-directory-end-past-unit.expected.json), [report](built-directory-end-past-unit.report.json), [decode golden](built-directory-end-past-unit.decode.json).
+- [`built-extra-data.thd`](built-extra-data.thd): Dolby TrueHD; hand-built.
+  - Bytes after the substreams of five units: EXTRA_DATA of 5 and of 39 words (unit 1 and 2), padding only (unit 3), EXTRA_DATA whose parity byte differs (unit 4) and one whose check nibble does not fit its length (unit 5), which belongs to no substream.
+  - Alongside: [manifest](built-extra-data.expected.json), [report](built-extra-data.report.json), [decode golden](built-extra-data.decode.json).
 - [`built-leading-units.thd`](built-leading-units.thd): Dolby TrueHD; hand-built.
   - The stream starts eight units before its first major sync, as a stream cut out of a longer one does.
   - Alongside: [manifest](built-leading-units.expected.json), [report](built-leading-units.report.json), [decode golden](built-leading-units.decode.json).
@@ -56,6 +71,9 @@ Back to the [index of the folders](../README.md).
 - [`built-mlp-sync-crc-mismatch.mlp`](built-mlp-sync-crc-mismatch.mlp): MLP; hand-built.
   - The CRC of the major sync of unit 16 differs in an MLP stream.
   - Alongside: [manifest](built-mlp-sync-crc-mismatch.expected.json), [report](built-mlp-sync-crc-mismatch.report.json), [decode golden](built-mlp-sync-crc-mismatch.decode.json).
+- [`built-mlp-trailing-bytes.mlp`](built-mlp-trailing-bytes.mlp): MLP; hand-built.
+  - An MLP stream with bytes after the substreams of two units: zeros (unit 1) and what Dolby TrueHD would read as EXTRA_DATA whose parity byte differs (unit 2). MLP has no EXTRA_DATA, so both belong to no substream.
+  - Alongside: [manifest](built-mlp-trailing-bytes.expected.json), [report](built-mlp-trailing-bytes.report.json), [decode golden](built-mlp-trailing-bytes.decode.json).
 - [`built-parameters-change.thd`](built-parameters-change.thd): Dolby TrueHD; hand-built.
   - A second stream, 96 kHz, follows the first one: its major sync changes the sampling rate. Decoding does not follow the change and the units of the second stretch are not handed to the decoder; the duration counts each stretch at its own rate.
   - Alongside: [manifest](built-parameters-change.expected.json), [report](built-parameters-change.report.json), [decode golden](built-parameters-change.decode.json).
@@ -77,9 +95,42 @@ Back to the [index of the folders](../README.md).
 - [`built-signature-unexpected.thd`](built-signature-unexpected.thd): Dolby TrueHD; hand-built.
   - The signature field of the first major sync is 0xB753, with the CRC recomputed.
   - Alongside: [manifest](built-signature-unexpected.expected.json), [report](built-signature-unexpected.report.json), [decode golden](built-signature-unexpected.decode.json).
-- [`built-sixteen-channel-meaning.thd`](built-sixteen-channel-meaning.thd): Dolby TrueHD; hand-built.
-  - A 5.1 stream whose major syncs set bit 7 of the substream info and carry an extension of one word with a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL for a 16-channel presentation. It has two substreams, so it is not taken as Dolby Atmos.
-  - Alongside: [manifest](built-sixteen-channel-meaning.expected.json), [report](built-sixteen-channel-meaning.report.json), [decode golden](built-sixteen-channel-meaning.decode.json).
+- [`built-sixteen-channel-all-kinds.thd`](built-sixteen-channel-all-kinds.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 7, loudspeaker feeds C and LFE, the 10-channel format BH7.3.0.0 and 2 dynamic objects, the document's example. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-all-kinds.expected.json), [report](built-sixteen-channel-all-kinds.report.json), [decode golden](built-sixteen-channel-all-kinds.decode.json).
+- [`built-sixteen-channel-count.thd`](built-sixteen-channel-count.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: 8 channels, but loudspeaker feeds of 6. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-count.expected.json), [report](built-sixteen-channel-count.report.json), [decode golden](built-sixteen-channel-count.decode.json).
+- [`built-sixteen-channel-cut.thd`](built-sixteen-channel-cut.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: an extension of one word, which ends before the channel count. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-cut.expected.json), [report](built-sixteen-channel-cut.report.json), [decode golden](built-sixteen-channel-cut.decode.json).
+- [`built-sixteen-channel-feeds.thd`](built-sixteen-channel-feeds.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 1, loudspeaker feeds L/R, C, LFE and Ls/Rs. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-feeds.expected.json), [report](built-sixteen-channel-feeds.report.json), [decode golden](built-sixteen-channel-feeds.decode.json).
+- [`built-sixteen-channel-feeds-objects.thd`](built-sixteen-channel-feeds-objects.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 5, loudspeaker feeds L/R, C, LFE and Ls/Rs and 5 dynamic objects. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-feeds-objects.expected.json), [report](built-sixteen-channel-feeds-objects.report.json), [decode golden](built-sixteen-channel-feeds-objects.decode.json).
+- [`built-sixteen-channel-feeds-spatial.thd`](built-sixteen-channel-feeds-spatial.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 3, an LFE channel as the only loudspeaker feed and the 10-channel format BH7.3.0.0. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-feeds-spatial.expected.json), [report](built-sixteen-channel-feeds-spatial.report.json), [decode golden](built-sixteen-channel-feeds-spatial.decode.json).
+- [`built-sixteen-channel-illegal.thd`](built-sixteen-channel-illegal.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 0, which is illegal. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-illegal.expected.json), [report](built-sixteen-channel-illegal.report.json), [decode golden](built-sixteen-channel-illegal.decode.json).
+- [`built-sixteen-channel-lfe-objects.thd`](built-sixteen-channel-lfe-objects.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: 12 channels, an LFE channel and 11 dynamic objects. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-lfe-objects.expected.json), [report](built-sixteen-channel-lfe-objects.report.json), [decode golden](built-sixteen-channel-lfe-objects.decode.json).
+- [`built-sixteen-channel-objects.thd`](built-sixteen-channel-objects.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: 12 channels, all dynamic objects. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-objects.expected.json), [report](built-sixteen-channel-objects.report.json), [decode golden](built-sixteen-channel-objects.decode.json).
+- [`built-sixteen-channel-reserved.thd`](built-sixteen-channel-reserved.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 4, which is reserved. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-reserved.expected.json), [report](built-sixteen-channel-reserved.report.json), [decode golden](built-sixteen-channel-reserved.decode.json).
+- [`built-sixteen-channel-spatial.thd`](built-sixteen-channel-spatial.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 2, the 10-channel Intermediate Spatial Format BH7.3.0.0. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-spatial.expected.json), [report](built-sixteen-channel-spatial.report.json), [decode golden](built-sixteen-channel-spatial.decode.json).
+- [`built-sixteen-channel-spatial-objects.thd`](built-sixteen-channel-spatial-objects.thd): Dolby TrueHD; hand-built.
+  - A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: content description 6, the 14-channel format BH9.5.0.0 and 2 dynamic objects. It is not taken as Dolby Atmos, having fewer than four substreams.
+  - Alongside: [manifest](built-sixteen-channel-spatial-objects.expected.json), [report](built-sixteen-channel-spatial-objects.report.json), [decode golden](built-sixteen-channel-spatial-objects.decode.json).
 - [`built-splice-channel-count.thd`](built-splice-channel-count.thd): Dolby TrueHD; hand-built.
   - A 5.1 stream of two substreams, then a 4.0 stream of two substreams at the same rate, then the 5.1 stream again, each a run of 33 units cut before its end of stream marker. The decoder was opened for six channels, so it cannot decode the 4.0 stretch and starts again at the next 5.1 major sync; no lossless check is compared across the splices, and none may fail.
   - Alongside: [manifest](built-splice-channel-count.expected.json), [report](built-splice-channel-count.report.json), [decode golden](built-splice-channel-count.decode.json).

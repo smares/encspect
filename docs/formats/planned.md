@@ -21,10 +21,11 @@ The order follows two rules: formats whose audio the existing parsers and decode
 
 ### MP3+V (PlusV)
 
-- **What:** VLSI Solution's PlusV, from 2001: the upper half of the bandwidth coded parametrically (sines and noise per band, in fat and lean data blocks) and carried in the unused bytes between an MPEG-2 Layer III frame's main data and the next frame's, as mp3PRO's data is. The private bit of the frame header selects blocks of 576 or 384 samples. Plain MP3 decoders play the core only.
+- **Design:** [mp3v.md](../design/mp3v.md), with the bit stream, the detection, the parser, the decoder and the decisions.
+- **What:** VLSI Solution's PlusV, from 2001: the upper half of the bandwidth coded parametrically (sines and noise per band, in fat and lean data blocks) and carried in the unused bytes between a Layer III frame's main data and the next frame's, as mp3PRO's data is. A field of the fat block selects blocks of 576 or 384 samples. Plain MP3 decoders play the core only.
 - **Specification:** the PlusV Specification, revision 1.1 (2001-12-17), a public document of VLSI Solution (SHA-256 `0f4b2dfb…d875c`; mp3-tech.org's programmer documents have revision 1.0 of 2001-10-12, which lacks full-rate PlusV): the bit stream, the block playback, decoder compliance (upsampling, sine and noise generation, delay) and the embedding in MP3.
-- **Scope:** detecting the data and reading its blocks into the tree first; a decoder of the high band from the specification after that.
-- **Licenses:** the reference source (PlusV 1.10) is GPL and is not read. The specification grants royalty-free use of Finnish patent application FI-2001 1924 (filed 2001-10-02) to GPL software only; a Finnish patent lasts at most 20 years from filing, so whether that still binds a decoder in an MIT program is checked before the decoder is built.
+- **Scope:** a parser and a decoder of the high band, both in 0.6, as two pull requests. The parser is in progress ([what is read](mpeg-audio.md#mp3v-plusv)); the decoder follows.
+- **Licenses:** the reference source (PlusV 1.10) is GPL and is not read. Chapter 10 of the specification (revision 1.1) asks, among other terms, for a patent license, free for GPL software (other software needs a separate one), a credit text in the program's help or documentation and a report of the software product to VLSI Solution. The patent license covers Finnish patent application FI-2001 1924 (filed 2001-10-02); a Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest ([what was checked](../design/mp3v.md#patents)).
 - **Fixtures:** the PlusV 1.10 command-line encoder for Windows (Rarewares), run under Wine as a black box.
 - **Detection:** the bytes sit where the MPEG audio parser looks for mp3PRO's data, so its fixtures also check that a PlusV stream is not named mp3PRO, nor its bytes reported as junk.
 
@@ -172,12 +173,12 @@ The details of the plan's items that are not formats and have no design of their
   - DTS: dialogue normalization, the dynamic range coefficient;
   - AAC: dynamic range control, the program reference level, the loudness info extension;
   - WMA Professional: the dynamic range gain;
-  - the LAME tag's ReplayGain and peak, Musepack's ReplayGain and Max Level, WAV's `bext` loudness values, MP4's iTunNORM as text;
+  - the LAME tag's ReplayGain and peak, Musepack's ReplayGain and Max Level, WAV's `bext` loudness values, MP4's iTunNORM;
   - tags: the ReplayGain items of APEv2, Vorbis comments and ID3v2 TXXX, the R128 comments of Opus, and ID3v2's RVA2 (RVAD states no unit).
 - **The figure:** one entry per stated value on the stream: the value with its unit and the reference level its specification gives, track or album where the field says so, and the field it came from. It is the file's claim, shown as such; the measured integrated loudness stands beside it as a second figure, with no difference or verdict drawn from the two.
-- **Built:** the record, the writers, the GUI, and the values of the fields the format parsers read: the LAME tag, Musepack, WAV's `bext`, AC-3 and E-AC-3, DTS, AAC, Opus, TrueHD's dialogue normalization and the tags. MP4, Sound Check, E-AC-3's EMDF payloads, Matroska and ASF are not yet.
+- **Built:** the record, the writers, the GUI, and the values of the fields the format parsers read: the LAME tag, Musepack, WAV's `bext`, AC-3 and E-AC-3, DTS, AAC, Opus, TrueHD's dialogue normalization, the tags, and MP4's `ludt`, iTunNORM and ReplayGain items. E-AC-3's EMDF payloads, Matroska and ASF are not yet.
 - **DTS extension substream:** built: its dynamic range codes are in the "DRC Gain" series beside the core's RANGE, so a stream without a core has one ([dts.md](dts.md)).
-- **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`), shown as an unread box today.
+- **Read in the same change:** Opus's and Vorbis comments' `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` (RFC 7845 section 5.2.1), the iTunNORM values, and MP4's `udta/ludt` loudness box (`tlou`).
 - **Matroska and ASF** (the lead, 2026-12-23): Matroska's ReplayGain and EBU R 128 SimpleTags and ASF's `replaygain_*` attributes, which the tree shows as plain text or bytes today, are entries too.
 - **Not in it:** applying any of these values when decoding; the decoders keep the coded samples, as the AC-3 design decided (decision 9 of [lossy-decoders.md](../design/lossy-decoders.md#decisions)).
 

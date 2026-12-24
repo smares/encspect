@@ -1,3 +1,4 @@
+using Encspect.Host;
 using System.Text.Json;
 using Encspect.Core;
 using Encspect.Tests.Formats.Flac;
@@ -160,6 +161,36 @@ public class TrueHdFixtureTests
             }
         }
     }
+
+    // What each extension states, which the generator writes into the manifest from the fields it wrote.
+    [Theory]
+    [InlineData("all-kinds")]
+    [InlineData("count")]
+    [InlineData("cut")]
+    [InlineData("feeds")]
+    [InlineData("feeds-objects")]
+    [InlineData("feeds-spatial")]
+    [InlineData("illegal")]
+    [InlineData("lfe-objects")]
+    [InlineData("objects")]
+    [InlineData("reserved")]
+    [InlineData("spatial")]
+    [InlineData("spatial-objects")]
+    public void TheSixteenChannelStatisticsAreTheOnesTheFieldsState(string kind)
+    {
+        string stem = Path.Combine(Fixtures.FixtureDirectory, "truehd", $"built-sixteen-channel-{kind}");
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(stem + ".expected.json"));
+        string[] expected = [.. manifest.RootElement.GetProperty("statistics").EnumerateObject().Select(p => $"{p.Name}: {p.Value.GetInt32()}")];
+
+        Report report = Analyzer.CreateDefault().Analyze("x.thd", new MemoryStream(File.ReadAllBytes(stem + ".thd")));
+
+        Assert.Equal(expected, SixteenChannelStatistics(report.Root));
+    }
+
+    private static IEnumerable<string> SixteenChannelStatistics(Node node) =>
+        node.Kind == NodeKind.Statistics
+            ? node.Children.Where(c => c.Name.StartsWith("16-Channel Presentation ", StringComparison.Ordinal)).Select(c => $"{c.Name}: {c.Value!.ToString()!.Split(' ')[0]}")
+            : node.Children.SelectMany(SixteenChannelStatistics);
 
     private static Node? FindNode(Node node, string name) =>
         node.Name == name ? node : node.HasChildren ? node.Children.Select(c => FindNode(c, name)).FirstOrDefault(n => n is not null) : null;
