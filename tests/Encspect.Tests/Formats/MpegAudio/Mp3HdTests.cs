@@ -54,6 +54,67 @@ public class Mp3HdTests
         Assert.Contains("1000 bytes in 50 ID3v2 XHD3 frames", Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message);
     }
 
+    // The encoder writes its data only for MPEG-1 Layer III; before other audio they probably belong to something else.
+    [Theory]
+    [InlineData("mpeg-audio/mpeg2-layer1-stereo.mp1", "MPEG-2 Layer I at")]
+    [InlineData("mpeg-audio/layer2/external-mctoolame-2-1.mp2", "MPEG-1 Layer II at")]
+    [InlineData("mpeg-audio/external-fhg-acm19-mpeg2.mp3", "MPEG-2 Layer III at")]
+    [InlineData("mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64.mp3", "MPEG-2 Layer III at")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-32k-stereo-cbr56.mp3", "MPEG-2 Layer III at")]
+    [InlineData("flac/external-11025-stereo.flac", "FLAC")]
+    public void A_frame_before_audio_it_does_not_go_with_is_a_warning(string name, string audio)
+    {
+        Report report = AssertSameAudio(name);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Contains($"data of 300 bytes in an ID3v2 XHD3 frame, but the file's audio is {audio}", finding.Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
+    }
+
+    [Theory]
+    [InlineData("mpeg-audio/external-fhg-surround-cbr.mp3")]
+    [InlineData("mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3")]
+    public void A_frame_before_another_extension_at_a_fitting_rate_is_the_data_as_before(string name)
+    {
+        Report report = AssertSameAudio(name);
+
+        Assert.Contains("those of the MP3 stream", Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+    }
+
+    // An empty frame, a cut one and one that declares more than the tag holds change nothing about the audio.
+    [Theory]
+    [InlineData("mpeg-audio/layer2/external-mctoolame-2-1.mp2")]
+    [InlineData("mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64.mp3")]
+    public void Broken_frames_leave_the_audio_as_it_is(string name)
+    {
+        byte[] longer = [.. "XHD3"u8, 0, 0, 0x07, 0x68, 0, 0, .. new byte[300]];
+        byte[] cut = Frame(new byte[300])[..100];
+        foreach (byte[] frames in new[] { Frame([]), cut, longer })
+        {
+            Report report = AssertSameAudio(name, Tag(4, frames));
+
+            Assert.Contains(report.Findings, f => f.Code.StartsWith("id3v2.", StringComparison.Ordinal) || f.Code == "mp3hd.unexpected-stream");
+        }
+    }
+
+    // The tagged file's streams, encoder and audio figures are those of the file alone.
+    private static Report AssertSameAudio(string name, byte[]? tag = null)
+    {
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report alone = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), new MemoryStream(audio));
+        byte[] tagged = [.. tag ?? Tag(4, Frame(new byte[300])), .. audio];
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), new MemoryStream(tagged));
+
+        Assert.Equal(alone.Streams.Select(Described), report.Streams.Select(Described));
+        return report;
+    }
+
+    private static string Described(StreamInfo s) =>
+        $"{s.Codec}, {s.SampleRate} Hz, {s.ChannelMode}, {s.Samples} samples, {s.Duration} s, {s.AverageBitrate}, {s.CodingClass}, encoder {s.Encoder} ({s.EncoderConfidence}), "
+        + string.Join("; ", s.Series.Select(x => $"{x.Name}:{x.Values.Length}"));
+
     private static byte[] Audio => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/mp3-surround-signature.mp3"));
 
     // An ID3v2.4 XHD3 frame.

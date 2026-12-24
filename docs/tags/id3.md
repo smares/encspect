@@ -44,7 +44,7 @@
 
 - A frame with the ID `XHD3`, which no ID3v2 version defines, holds mp3HD's lossless data ([mp3hd.md](../design/mp3hd.md)). Its value is "mp3HD lossless data (not decoded)", with a "Lossless Data" child of its size; nothing inside is read, since no layout is public.
 - ID3v2.3 sizes are plain integers and ID3v2.4 sizes syncsafe, as for any frame; the mp3HD encoder 1.5.0 writes ID3v2.4.
-- The host adds `mp3hd.lossless-data` where MPEG Layer III audio follows the tag.
+- Where MPEG-1 Layer III audio (32, 44.1 or 48 kHz) follows the tag, the host adds `mp3hd.lossless-data` (info) with the stored size of the frames, their share of the file and their average bitrate; repeated frames are one finding with their count. Before any other audio (Layer I or II, MPEG-2 or 2.5 Layer III, another format) it adds the warning `mp3hd.unexpected-stream` instead. The first stream after the tag decides.
 - A frame whose size runs past the tag is `id3v2.frame-too-large`, and the data shown is what the tag holds.
 
 ## Stated gain and loudness

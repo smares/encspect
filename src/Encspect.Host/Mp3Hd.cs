@@ -9,10 +9,10 @@ internal static class Mp3Hd
 {
     private const string FrameId = "XHD3";
 
-    public static void Apply(IEnumerable<Node> leadingTags, IReadOnlyList<StreamInfo> streams, long fileLength, List<Finding> findings)
+    // format is the name of the parser that read the data; the first stream after the tag decides whether the data fit, also in joined files.
+    public static void Apply(IEnumerable<Node> leadingTags, string? format, IReadOnlyList<StreamInfo> streams, long fileLength, List<Finding> findings)
     {
-        double duration = streams.Where(IsLayerIII).Sum(s => s.Duration);
-        if (duration <= 0 || fileLength <= 0)
+        if (streams.Count == 0 || fileLength <= 0)
         {
             return;
         }
@@ -39,7 +39,25 @@ internal static class Mp3Hd
             return;
         }
 
+        StreamInfo audio = streams[0];
         string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
+        // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows. Other extensions of MPEG-1 Layer III
+        // (MP3 Surround, full-rate MP3+V) are not ruled out by any.
+        if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
+        {
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in a {format} file";
+            findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
+                $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
+                first));
+            return;
+        }
+
+        double duration = streams.Where(IsLayerIII).Sum(s => s.Duration);
+        if (duration <= 0)
+        {
+            return;
+        }
+
         string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
