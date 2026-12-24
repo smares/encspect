@@ -599,7 +599,7 @@
       {
         "severity": "Info",
         "code": "truehd.atmos-signaled",
-        "message": "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and not read.",
+        "message": "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and by its parity byte and CRC-8, and not read.",
         "offset": 4,
         "length": 28,
         "count": 1
