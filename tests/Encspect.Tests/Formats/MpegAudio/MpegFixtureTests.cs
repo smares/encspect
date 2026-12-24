@@ -40,7 +40,7 @@ public class MpegFixtureTests
     public void OnlyFreeFormatAudioFramesShowTheBitrateTheirLengthGives(string fileName)
     {
         Report report = Fixtures.AnalyzeMpeg(fileName);
-        HashSet<long> truncated = report.Findings.Where(f => f.Code == "mpeg-audio.frame-truncated").Select(f => f.Node!.Offset).ToHashSet();
+        HashSet<long> truncated = report.Findings.Where(f => f.Code is "mpeg-audio.frame-truncated" or "mpeg-audio.frame-cut").Select(f => f.Node!.Offset).ToHashSet();
         foreach (Node frame in Streams(report).SelectMany(s => s.Children).Where(c => c.Name == "Frame" && !IsVbrHeaderFrame(c) && !truncated.Contains(c.Offset)))
         {
             string? computed = Fixtures.Resolve(frame, "Computed Bitrate").FirstOrDefault()?.Value?.ToString();
@@ -346,7 +346,7 @@ public class MpegFixtureTests
             }
         }
 
-        HashSet<long> truncated = report.Findings.Where(f => f.Code == "mpeg-audio.frame-truncated").Select(f => f.Node!.Offset).ToHashSet();
+        HashSet<long> truncated = report.Findings.Where(f => f.Code is "mpeg-audio.frame-truncated" or "mpeg-audio.frame-cut").Select(f => f.Node!.Offset).ToHashSet();
         if (manifest.TryGetProperty("minimp3_side_info", out JsonElement minimp3))
         {
             Dictionary<long, Node> byOffset = frames.ToDictionary(f => f.Offset);
@@ -797,7 +797,7 @@ public class MpegFixtureTests
         Node region = Streams(report).Single();
         Node statistics = region.Children.Single(c => c.Name == "Statistics");
         // The statistics count complete frames only.
-        HashSet<long> truncated = report.Findings.Where(f => f.Code == "mpeg-audio.frame-truncated").Select(f => f.Node!.Offset).ToHashSet();
+        HashSet<long> truncated = report.Findings.Where(f => f.Code is "mpeg-audio.frame-truncated" or "mpeg-audio.frame-cut").Select(f => f.Node!.Offset).ToHashSet();
         Node[] audio = region.Children.Where(c => c.Name == "Frame" && !IsVbrHeaderFrame(c) && !truncated.Contains(c.Offset)).ToArray();
         long ticks = audio.Sum(f => SamplesOf(f) * (clock / long.Parse(Field(f, "Header/Sample Rate")!.Split(' ')[0], CultureInfo.InvariantCulture)));
         long bits = audio.Sum(f => f.Length * 8);

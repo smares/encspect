@@ -9,7 +9,10 @@
   "sample_rate": 22050,
   "channel_mode": "Stereo",
   "bitrate": 64,
-  "protected": true
+  "protected": true,
+  "protected_frames": [
+   2
+  ]
  },
  "ffprobe_packets": [
   [

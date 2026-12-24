@@ -206,7 +206,7 @@ def one_mixed_frame():
     return [Writer().mixed(noise=levels(2, 6, 20))] + [b""] * 3
 
 
-def build(name, segments, description, findings, decisions=None, edit=None, kept=None, cut_frame=None, **kwargs):
+def build(name, segments, description, findings, decisions=None, edit=None, kept=None, cut_frame=None, guessenc_reads_otherwise=None, **kwargs):
     """decisions: a letter for each audio frame (plusv_manifest.DECISIONS), worked out from the design's rules, not from the analyzer; kept: the indices
     of the segments of those frames, where an edit removes frames."""
     data = blocks.stream(segments, **kwargs)
@@ -217,11 +217,14 @@ def build(name, segments, description, findings, decisions=None, edit=None, kept
                "bitrate": 64}
     if kwargs.get("protected"):
         encoder["protected"] = True
+        encoder["protected_frames"] = list(range(len(segments)))[2:3]
     plusv = None
     if decisions:
         # A frame's ancillary bytes are its segment and the filler 0x55 to the frame's end.
         plusv = plusv_manifest.values(decisions, [segments[i] + b"UU" for i in (kept or range(len(decisions)))])
     result = plusv_manifest.manifest(data, description, encoder, findings, packets=packets, cut=cut_frame if cut_frame is not None else "mpeg-audio.frame-truncated" in findings, plusv=plusv)
+    if guessenc_reads_otherwise:
+        result["guessenc_reads_otherwise"] = guessenc_reads_otherwise
     plusv_manifest.write(OUT, PREFIX + name, data, result)
 
 
@@ -259,6 +262,7 @@ def crc_fails(index):
 
 
 def main():
+    LOST = "mp3guessenc leaves out the ancillary bytes of the frame before the lost one, which the statistics count"
     mp3v = "mpeg-audio.mp3v"
     invalid = "mpeg-audio.mp3v-data-invalid"
     build("sines-alone", sines_alone(), "Half-rate MP3+V with four sines and every noise level 0, over silent frames.", [mp3v], "D" * 4)
@@ -274,9 +278,9 @@ def main():
     build("frame-without-data", frame_without_data(), "One frame without PlusV data between frames with it: the lean frames after it wait for the next fat block.",
           [mp3v, "mpeg-audio.mp3v-data-missing"], "DDDNWWDD")
     build("lost-frame-576", lost_frame(0), "An MP3 frame lost (its header zeroed) in a stream of 576-sample blocks: the lean frames after it wait for a fat block.",
-          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8])
+          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8], guessenc_reads_otherwise=LOST)
     build("lost-frame-384", lost_frame(1), "An MP3 frame lost in a stream of 384-sample blocks, where the block counter does not show it.",
-          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8])
+          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8], guessenc_reads_otherwise=LOST)
     build("cut-frame-384", lost_frame(1), "The bytes from the middle of frame 3 to the start of frame 5 removed from a stream of 384-sample blocks: a whole frame is lost "
           "and another cut, and the block counter does not show it.", [mp3v, "mpeg-audio.frame-cut"], "DDDWWDD", edit=cut_out(3, 5), kept=[0, 1, 2, 5, 6, 7, 8], cut_frame=3)
     build("starts-with-lean-frames", starts_lean(), "A stream cut from a longer one: two frames of lean blocks before the first fat block.",
