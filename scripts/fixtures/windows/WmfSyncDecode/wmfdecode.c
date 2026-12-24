@@ -4,7 +4,7 @@
      wmfdecode.exe [input folder] [output folder]     defaults: "files" beside the program, "results-<version of wmvcore.dll>" beside the program
 
    A second process of the same program decodes the files; when one crashes it or takes longer than a minute, the next file starts a new process, so that
-   file only is lost.
+   file only is lost. The exit code is 2 where files were lost.
    Build: i686-w64-mingw32-gcc -O2 -Wall -static-libgcc -o wmfdecode.exe wmfdecode.c -lole32 -lversion */
 #define COBJMACROS
 #define _WIN32_WINNT 0x0501
@@ -69,7 +69,7 @@ static void one(const char *input, const char *output, const char *log)
     create = (CreateSyncReader)(void *)GetProcAddress(module, "WMCreateSyncReader");
     if (create == NULL) { hr = HRESULT_FROM_WIN32(GetLastError()); goto done; }
     step = "create"; if (FAILED(hr = create(NULL, 0, &reader))) goto done;
-    MultiByteToWideChar(CP_ACP, 0, input, -1, wide, MAX_PATH);
+    step = "path"; if (MultiByteToWideChar(CP_ACP, 0, input, -1, wide, MAX_PATH) == 0) { hr = HRESULT_FROM_WIN32(GetLastError()); goto done; }
     step = "open"; if (FAILED(hr = IWMSyncReader_Open(reader, wide))) goto done;
     step = "profile"; if (FAILED(hr = IWMSyncReader_QueryInterface(reader, &IID_IWMProfile, (void **)&profile))) goto done;
     if (FAILED(hr = IWMProfile_GetStreamCount(profile, &streams))) goto done;
@@ -158,6 +158,7 @@ int main(int argc, char **argv)
     strcpy(folder, self); *strrchr(folder, '\\') = 0;
     system_version("wmvcore.dll", text);
     if (strlen(folder) > 120) { printf("Please move the folder to a shorter path, such as C:\\wmatest.\n"); getchar(); return 1; }
+    if ((argc > 1 && strlen(argv[1]) > 120) || (argc > 2 && strlen(argv[2]) > 120)) { printf("The paths may have 120 characters at most.\n"); return 1; }
     if (argc > 1) strcpy(input, argv[1]); else sprintf(input, "%s\\files", folder);
     if (argc > 2) strcpy(output, argv[2]); else sprintf(output, "%s\\results-%s", folder, text);
     if (!CreateDirectoryA(output, NULL)) { printf("The results folder cannot be made or exists already:\n%s\nRename or remove it and start again.\n", output); if (argc < 2) getchar(); return 1; }
@@ -188,12 +189,12 @@ int main(int argc, char **argv)
         }
         GetExitCodeProcess(process.hProcess, &code);
         CloseHandle(process.hThread); CloseHandle(process.hProcess);
-        if (code == 0) break;
+        if (code == 0 && *progress >= count) break;
         lost++;
         if ((l = fopen(log, "a")) != NULL) { fprintf(l, "\n# file %ld stopped the process with 0x%08X\n", (long)*progress, (unsigned)code); fclose(l); }
         start = *progress + 1;
     }
     printf("\nFinished: %ld files, %ld of them stopped early.\nThe results are in:\n%s\n", (long)count, (long)lost, output);
     if (argc < 2) { printf("\nPress Enter to close this window.\n"); getchar(); }
-    return 0;
+    return lost == 0 ? 0 : 2;
 }

@@ -59,7 +59,9 @@ jobs:
         shell: cmd
         run: |
           set\wmfdecode.exe %CD%\set\files %CD%\results
+          set code=%ERRORLEVEL%
           type results\log.txt | findstr /b "#"
+          exit /b %code%
       - uses: actions/upload-artifact@v7
         if: always()
         with:

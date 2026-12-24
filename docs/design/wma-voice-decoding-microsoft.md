@@ -288,13 +288,13 @@ Run on 2026-12-23 and 2026-12-24. The question: did an older decoder of Microsof
 
 - **Program:** `scripts/fixtures/windows/WmfSyncDecode/wmfdecode.c` decodes a folder of files with the synchronous reader of the Windows Media Format runtime (`IWMSyncReader`), which every Windows since XP has or can have. Microsoft's decoders ran as black boxes.
 - **Files:** 1,171, by `scripts/fixtures/windows/make_xp_voice_set.py`: the 1,011 probe streams of `make_voice_probes.py`, and 160 copies of eight encodes of Microsoft's encoder with changed flags (bits 0 and 1 in all four combinations, each as it is, with the denoise strengths 0 and 15, the tilt flag inverted and the DC level 8).
-- **Versions of `WMSPDMOD.DLL`:** 9.0.0.4503, 10.0.0.3802 and 11.0.5721.5145 on Windows XP SP3 (run by the lead), and 10.0.26100 on Windows Server 2025 (`windows-xp-voice.yml`, run 51461811799). Every version decodes all files.
+- **Versions of `WMSPDMOD.DLL`:** 9.0.0.4503, 10.0.0.3802 and 11.0.5721.5145 on Windows XP SP3 (run by the lead), and today's on Windows Server 2025 (`windows-xp-voice.yml`, run 51461811799; build 26100.33438). Every version opens all files without an error; 27 probe streams of frame type 16 give no sample in versions 9 and 10 and 3,840 in the others.
 
 ### Two decoders
 
-- **Versions 9 and 10 are one decoder:** identical in 1,124 files and within 1 LSB in the other 47.
+- **Versions 9 and 10 are one decoder:** identical in 1,124 files (the 27 without samples among them) and within 1 LSB in the other 47.
 - **Version 11 and today's are another:** 54 to 92 dB apart on the 8 and 11 kHz encodes. On the two 16 kHz encodes they are 24 to 36 dB apart, below about 700 Hz; the cause is not known.
-- Between the two, the encodes are 11 to 34 dB apart. Versions 9 and 10 also write fewer samples of most probe streams.
+- Between the two, the encodes with their own denoise strength, DC level and tilt flag are 11 to 34 dB apart. Versions 9 and 10 also write fewer samples of most probe streams.
 
 ### The flags
 
@@ -302,9 +302,10 @@ Run on 2026-12-23 and 2026-12-24. The question: did an older decoder of Microsof
 | --- | --- | --- |
 | Denoise strength (0 and 15 against the file's own) | used with the postfilter flag, up to 8,869 LSB | no sample changes |
 | Tilt correction | used with the postfilter flag, up to 1,517 LSB | no sample changes |
-| DC level (8) | no sample changes | no sample changes |
+| DC level | used with the postfilter flag, above 8 (see below) | no sample changes |
 | Postfilter (bit 0) | changes every encode | depends on bit 1 |
 
+- **The DC level in versions 9 and 10:** on the probe streams of the frame types 1, 3, 5, 7, 9 and 12, the levels 0 and 8 give the samples of level 3, and the levels 9 and 15 others (by 1,390 to 16,843 LSB). The encodes were run with level 8 only, which changes nothing in them. This fits FFmpeg's reading, whose DC filter runs above level 8 only.
 - **Bit 1 of the flags** (no name is known) does nothing where bit 0 is clear, in any version. With bit 0 set, in version 11 and today's:
   - at 8 and 11 kHz the output with bit 1 set is that with the postfilter off, to the sample;
   - at 16 kHz it differs from it by up to 1,026 and 1,509 LSB (today's), less than with bit 1 clear (3,770 and 9,387).
@@ -326,12 +327,12 @@ Signal to difference, both rounded to 16 bits, with the postfilter flag off:
 | 8 kHz, 5 kbit/s, tones | 20.1 dB | 16.6 dB |
 | 8 kHz, 4 kbit/s, speech | 16.2 dB | 14.3 dB |
 
-- So the excitation, the filters and the gains of this decoder are those of versions 9 and 10 in the frame types of the first three encodes. What separates it from today's decoder there is what that decoder adds after the synthesis, with the flag off too.
+- So the excitation, the filters and the gains of this decoder are those of versions 9 and 10 in the frame types of the first three encodes. What separates it from today's decoder there is what version 11 changed, with the flag off too. Only whole outputs were compared, so this does not say at which stage.
 - At 4 and 5 kbit/s single frames differ from version 9 as well (37 to 121 of 150 to 300 are below 20 dB); the cause is open.
 - With the postfilter flag on, the decoder is 12 to 23 dB from version 9 with the files' own settings: its postfilter is not that version's.
-- Not reading bit 1 costs little now: on the five 8 kHz encodes, where today's decoder does not filter, this decoder's output with its postfilter is 0.8 to 2.1 dB closer to today's than without it on four, and 0.6 dB farther on the noise.
+- Not reading bit 1 costs little now: on the five 8 kHz encodes, where today's decoder does not filter, this decoder's output with its postfilter is 0.8 to 2.2 dB closer to today's than without it on four, and 0.5 dB farther on the noise.
 
 ### Decision
 
 - **The reference stays the latest behavior** (the lead, 2026-12-24): version 11 and today's Windows, as for mp3PRO, since that is what a listener hears now. The tilt correction flag stays ignored, and the strengths change nothing.
-- What the older decoder adds is a way to separate the two: a stage that agrees with version 9 is read correctly from the format, and the rest is what version 11 changed.
+- What the older decoder adds is a way to separate two causes: where the decoder agrees with version 9, it reads the format as that version did, and its distance to today's is what version 11 changed.
