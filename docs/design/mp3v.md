@@ -393,7 +393,8 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 - **Code:** `Decoding/PlusV` (`PlusVDecoder`, the frame decoder, the synthesis and its kernels); the parser hands it a plan with the scan's records and the stored blocks, which it reads again with the parser's block reader.
 - **Feed:** an MPEG-1 Layer III stream is held until the scan has settled it, 106 frames at the most (the evidence window and a few beyond); an MPEG-2 one waits as for mp3PRO.
-- **Channels:** each frame's own. Where a stream turns from stereo to mono, its one channel of PlusV values goes to both output channels, as the core does.
+- **Channels:** each frame's own. Where a stream turns from stereo to mono, its one channel of PlusV values goes to both output channels, as the core does. Where a mono stream turns stereo, the two channels' amplitudes are averaged, sines and noise, as the core's two channels are. The specification covers neither, and `plusv.exe`, which takes one channel count for the whole run, cannot say.
+  - The second channel's spans after damage (below) end on a stereo frame. Where a mono frame is written after such a frame and the span is not over, its first 126 samples, the upsampler's reach back, are left out too.
 - **Lost and cut frames:** the core's rules after a gap apply; the levels ramp from 0 and the sines are off, and the phases and the noise's position run on.
 - **Figures against `plusv.exe` 1.10** (`check_plusv.py`, run on 2026-12-24; largest and RMS difference in LSB of 16 bits, with the program's noise): 44.1 kHz stereo 2.2 and 0.46, mono 2.9 and 0.55, 48 kHz 2.2 and 0.46, 32 kHz 2.2 and 0.47, bursts 5.4 and 0.49, loud sines 8.2 and 1.6, sines alone 3.8 and 0.64, the full-rate high band 1.0 and 0.32. With Encspect's noise each band's power over ten seconds is within 0.45 dB of the program's.
   - The bar of the RMS is 2 and not 1, for the loud sines.

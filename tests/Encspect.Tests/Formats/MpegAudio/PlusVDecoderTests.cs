@@ -202,6 +202,22 @@ public class PlusVDecoderTests
         Assert.Equal(Frame, m.Samples);
     }
 
+    // The hand-built stream states a sine and a noise band in mono and then the same levels in the right channel alone, over silent frames: the one output channel
+    // takes the mean of the two, as it takes the core's.
+    [Fact]
+    public void Two_channel_data_of_a_stream_that_turns_stereo_are_averaged_as_the_core_is()
+    {
+        (_, VorbisStreams.RecordingSink sink) = Decode("handbuilt-plusv-mono-to-stereo");
+
+        double[] samples = Channel(sink, 0, 12 * Frame);
+        double[] mono = samples[(2 * Frame)..(5 * Frame)];
+        double[] stereo = samples[(8 * Frame)..(11 * Frame)];
+        static double Rms(double[] x) => Math.Sqrt(x.Sum(v => v * v) / x.Length);
+
+        Assert.True(Rms(mono) > 0.01);
+        Assert.Equal(0.5, Rms(stereo) / Rms(mono), 0.05);
+    }
+
     [Fact]
     public void Data_of_another_channel_count_leave_the_core_alone()
     {

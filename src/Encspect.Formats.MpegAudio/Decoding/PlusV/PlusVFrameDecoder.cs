@@ -195,7 +195,15 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
                 }
             }
 
-            blocks[count++] = new PlusVSynthesis.Target { IsTransition = block.IsTransition, TransitionQuarter = block.TransitionQuarter, Sines = block.Sines, State = values };
+            blocks[count++] = new PlusVSynthesis.Target
+            {
+                IsTransition = block.IsTransition,
+                TransitionQuarter = block.TransitionQuarter,
+                Sines = block.Sines,
+                State = values,
+                // Two-channel data where a one-channel stream turns stereo: the high band is averaged, as the core is.
+                IsDownmixed = values.Channels > _channels,
+            };
         }
 
         return count;

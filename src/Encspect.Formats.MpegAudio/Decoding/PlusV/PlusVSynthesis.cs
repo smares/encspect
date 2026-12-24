@@ -31,6 +31,7 @@ internal sealed class PlusVSynthesis
     {
         public bool IsSilent;
         public bool IsTransition;
+        public bool IsDownmixed;
         public int TransitionQuarter;
         public int Sines;
         public PlusVState State;
@@ -92,6 +93,11 @@ internal sealed class PlusVSynthesis
         for (int c = 0; c < _channels; c++)
         {
             targets[c] = isActive ? PlusVKernels.SineAmplitude(state.Sine[(c * 4) + s] * state.StepDecibels) : 0;
+            if (isActive && target.IsDownmixed)
+            {
+                targets[c] = (targets[c] + PlusVKernels.SineAmplitude(state.Sine[4 + s] * state.StepDecibels)) / 2;
+            }
+
             isAudible |= targets[c] != 0 || _sine[c, s] != 0;
         }
 
@@ -135,6 +141,12 @@ internal sealed class PlusVSynthesis
             {
                 int level = target.IsSilent || b >= state.Bands ? 0 : state.Noise[(c * PlusVKernels.NoiseBands) + b];
                 double value = PlusVKernels.NoiseFactor(level, level * state.StepDecibels);
+                if (target.IsDownmixed && !target.IsSilent && b < state.Bands)
+                {
+                    int right = state.Noise[PlusVKernels.NoiseBands + b];
+                    value = (value + PlusVKernels.NoiseFactor(right, right * state.StepDecibels)) / 2;
+                }
+
                 targets[(c * PlusVKernels.NoiseBands) + b] = value;
                 isAudible |= value != 0 || _band[c, b] != 0;
             }

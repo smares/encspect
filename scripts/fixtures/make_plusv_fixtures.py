@@ -259,6 +259,18 @@ def mixed_channels():
     return data
 
 
+def mono_to_stereo():
+    """A one-channel stream that turns stereo: a sine and a noise band in mono, then the same values in the right channel alone."""
+    noise = [[0, 0, level, 0, 0, 0] for level in (0, 40)]
+    frames = []
+    for channels, levels_of_channels, noise_of_channels in ((1, [36], noise[1:]), (2, [0, 36], noise)):
+        writer = Writer(channels=channels)
+        segments = [writer.mixed(sines={1: 20}, sine_levels=[{1: level} for level in levels_of_channels], noise=noise_of_channels)]
+        segments += [writer.lean_frame(sines={1: 0}) for _ in range(5)]
+        frames += [blocks.frame(s, blocks.MPEG2, mono=channels == 1) for s in segments]
+    return b"".join(frames)
+
+
 def build(name, segments, description, findings, decisions=None, edit=None, kept=None, cut_frame=None, guessenc_reads_otherwise=None, **kwargs):
     """decisions: a letter for each audio frame (plusv_manifest.DECISIONS), worked out from the design's rules, not from the analyzer; kept: the indices
     of the segments of those frames, where an edit removes frames."""
@@ -348,6 +360,12 @@ def main():
     result = plusv_manifest.manifest(data, "Half-rate MP3+V that changes between stereo and mono: the core frames of two of the program's files with blocks of this script, "
                                            "each stretch starting with a fat block; protected frames.", encoder, [mp3v, "mpeg-audio.channel-mode-changed"], packets=plusv_manifest.walk(data))
     plusv_manifest.write(OUT, PREFIX + "mixed-channels", data, result)
+    data = mono_to_stereo()
+    encoder = {"tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)", "info_frame": False, "version": "2", "layer": 3, "sample_rate": 22050, "channel_mode": "Mono",
+               "bitrate": 64, "channel_mode_changes": True}
+    result = plusv_manifest.manifest(data, "Half-rate MP3+V that turns from mono to stereo over silent frames, with a sine and a noise band in the right channel alone.",
+                                     encoder, [mp3v, "mpeg-audio.channel-mode-changed"], packets=plusv_manifest.walk(data))
+    plusv_manifest.write(OUT, PREFIX + "mono-to-stereo", data, result)
     build("lookalike-sync-alone", sync_alone(), "The sync word of a fat block and nothing that reads as one: plain MP3.", [])
     build("lookalike-one-mixed-frame", one_mixed_frame(), "One mixed frame followed by plain filler: plain MP3.", [])
 
