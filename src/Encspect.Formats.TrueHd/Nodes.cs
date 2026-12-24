@@ -413,8 +413,8 @@ internal static class Nodes
 
         if (hasCheck)
         {
-            // The fourth substream's last two bytes are shown as they are: the description does not say that substream follows these rules, so the
-            // analyzer does not compare them.
+            // The fourth substream's last two bytes are shown as they are: the analyzer does not compare them yet, though Dolby's description gives that
+            // substream the same parity byte and CRC-8 (sections 3.3 and 4.6).
             bool isCompared = k < Analysis.ParsedSubstreams;
             long at = start + data.Length - 2;
             var parity = new Node("Parity Byte", at, 1, NodeValue.Hex(data[^2], 2)) { Description = Explain.ParityByte, Topic = Topics.Crc };

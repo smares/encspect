@@ -831,7 +831,7 @@ def sixteen_channel_meaning():
         unit[0] = (unit[0] & 0xF0) | (length >> 8)
         unit[1] = length & 0xFF
         b.refresh(index)
-    # FFmpeg's encoder writes 31 for the presentations of the file this is built from.
+    # The file this is built from stores the reserved code 0 for its presentations, which stands for -31 LUFS.
     b.stated = [stated_dialogue(n, -31) for n in (2, 6, 8)] + [stated_dialogue(16, -27)]
     return b
 

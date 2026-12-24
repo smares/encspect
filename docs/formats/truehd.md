@@ -130,7 +130,7 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Dolby Atmos
 
-- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
+- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the content of the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
 - The fourth substream's own parity byte and CRC-8 are neither checked nor counted yet, although Dolby's description gives that substream the same ones as the others (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.6); the tree shows its last two bytes as stored, without a verdict.
 
 ## Encoder detection
