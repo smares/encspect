@@ -184,6 +184,9 @@ public sealed partial class Mp4Parser
 
         public List<SampleEntry> Entries { get; } = [];
 
+        // The sample descriptions in use whose coding or configuration differs from that of the entry the track is read by: their samples are not analyzed.
+        public HashSet<uint> OtherDescriptions { get; } = [];
+
         public List<(uint Count, uint Delta)>? TimeToSample { get; set; }
 
         public Node? TimeToSampleNode { get; set; }
@@ -334,7 +337,8 @@ public sealed partial class Mp4Parser
 
     private readonly record struct Edit(ulong SegmentDuration, long MediaTime, double Rate);
 
-    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null);
+    // Description: the sample description the sample's track fragment uses, the largest value standing for any above it, which no track has entries for.
+    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null, ushort Description = 1);
 
     private sealed record FragmentRun(long? DataOffset, uint Count, List<uint>? Sizes, List<uint>? Durations, Node Node, List<uint>? Flags = null, uint? FirstFlags = null);
 
@@ -348,6 +352,9 @@ public sealed partial class Mp4Parser
         public (long Offset, Node Node)? Moof => moof;
 
         public uint TrackId { get; set; }
+
+        // What the tfhd box states, else what the track's trex box gives.
+        public uint? Description { get; set; }
 
         // Whether the fragment has a tfhd box (without one its track is not known), and whether anything in it says its samples are protected.
         public bool HasHeader { get; set; }

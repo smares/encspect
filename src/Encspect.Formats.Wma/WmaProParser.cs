@@ -117,7 +117,8 @@ public sealed class WmaProParser : ICodecParser
                 tally.ResetFrame();
             },
         };
-        reader.Run(packets);
+        var fit = new CodingFit();
+        reader.Run(fit.Count(packets));
         if (reader.UnfinishedFrames > 0)
         {
             feed.Lost(reader.UnfinishedFrames, isUnfinished: true);
@@ -169,6 +170,7 @@ public sealed class WmaProParser : ICodecParser
             figures.AddTo(series, reader.BitrateX, statistics, context.CancellationToken);
         }
 
+        fit.Check(findings, parent, configuration, p.SampleRate, reader.Samples + reader.LostSamples, reader.Skipped > 0 || reader.SkippedFrames > 0);
         context.AddStream(new StreamInfo
         {
             Nodes = [stream],

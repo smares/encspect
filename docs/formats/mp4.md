@@ -90,6 +90,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
   - one whose size is smaller than its header ends the reading of its parent's boxes;
   - boxes nest at most 40 deep (a warning), so the tree stays within the nesting limit with the fields and the codec's nodes under the deepest box;
   - stts and stsz counting different samples, stsc's order and sample description indexes, and chunks that hold fewer or more samples than stsz sizes;
+- samples of a sample description that codes differently from the one the track is read by (`mp4.mixed-sample-descriptions`, [Sample descriptions that differ](#sample-descriptions-that-differ));
 - required boxes missing or present twice, and ftyp not first;
 - edit lists with empty edits, more than one media edit, a rate other than 1, a media time below -1 or media past its end (of a fragmented file, past the larger of the sum of its mdhd duration and the durations its track runs state, with `trex` and `tfhd` defaults, and the end of its fragments' timeline, each fragment's `tfdt` plus its runs' durations, since mdhd holds the media before the fragments, often 0; a fragment with two `tfhd` boxes adds nothing);
 - samples outside the file or outside mdat, samples the file ends inside (reported with the samples outside it, `mp4.sample-outside-file`), and samples that overlap;
@@ -103,6 +104,15 @@ The work and the memory the analysis takes are bounded by the file, not by what 
 - a PCM track whose samples all have one size that is not a whole number of sample frames of the entry's layout (`mp4.pcm-sample-size-differs`: ffmpeg 6.1.1 writes 24-bit `ipcm` samples in 3 bytes under a `pcmC` box of 32 bits); the samples are read as the entry says;
 - an Opus specific box of a version other than 0 (`mp4.opus-version`): the encapsulation defines no other, so none of its fields is read and the track is not analyzed.
 - a text item of a user data atom that states more bytes than the atom holds (`mp4.text-size-invalid`), and bytes at the end of such an atom that are too few for an item's size and language (`mp4.text-item-truncated`).
+
+## Sample descriptions that differ
+
+A track may hold several sample descriptions, and its chunks (stsc) or track fragments (tfhd, else trex) name the one their samples use.
+
+- **Which is read:** the description the track is read by, the lowest-numbered one in use (for a protected track, the first protected one).
+- **Alike:** another description with the same coding and the same decoder configuration (without one, the same channels, rate, sample size and PCM layout) is part of the same stream, with no finding.
+- **Different:** samples of any other description are not handed to the codec; what follows them follows a gap. One warning, `mp4.mixed-sample-descriptions`, says how many samples use which description.
+- **Not done:** a stream for each description.
 
 ## QuickTime user data text
 

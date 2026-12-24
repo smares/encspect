@@ -86,6 +86,10 @@ public sealed partial class Mp4Parser
         }
 
         used.Add(description);
+        if (state.Fragment is { } current)
+        {
+            current.Description = description;
+        }
 
         uint? defaultDuration = (flags & 0x8) != 0 ? f.U32(node, "Default Sample Duration", Explain.TfhdDuration) : null;
 
@@ -304,7 +308,8 @@ public sealed partial class Mp4Parser
                     uint? sampleFlags = runInfo.Flags is { } listedFlags && placed < listedFlags.Count ? listedFlags[(int)placed]
                         : placed == 0 && runInfo.FirstFlags is { } first ? first
                         : fragment.DefaultFlags ?? defaults?.Flags;
-                    track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue), sampleFlags is { } flagBits ? (flagBits & 0x10000) == 0 : null));
+                    track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue), sampleFlags is { } flagBits ? (flagBits & 0x10000) == 0 : null,
+                        (ushort)Math.Min(fragment.Description ?? defaults?.Description ?? 1, ushort.MaxValue)));
                 }
                 else
                 {

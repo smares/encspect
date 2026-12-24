@@ -69,6 +69,14 @@ public sealed partial class Mp4Parser
 
         (SampleEntry entry, bool isProtected, bool isEncrypted) = Decide(state, track);
         track.ReadEntry = entry;
+        for (int i = 0; i < track.Entries.Count; i++)
+        {
+            if (!IsSameCoding(track.Entries[i], entry))
+            {
+                track.OtherDescriptions.Add((uint)i + 1);
+            }
+        }
+
         string? codec = CodecOf(entry);
 
         // The parsers of these codings read no encrypted stream: such a track stays a track named by its sample entry.
@@ -619,7 +627,7 @@ public sealed partial class Mp4Parser
     // that lie in the file are cut by the walk's budget of bytes, so the work stays bounded by the file's size.
     // The samples that lie in the file add up to at most the walk's budget of bytes: the walk ends at the first sample that would pass it, since
     // samples of a valid file do not overlap and chunks that share bytes could otherwise yield billions of samples from a few bytes of tables.
-    private static IEnumerable<(long Offset, long Size, long Count, bool? IsSync)> Samples(Track track, long fileEnd, SampleWalk walk)
+    private static IEnumerable<(long Offset, long Size, long Count, bool? IsSync, uint Description)> Samples(Track track, long fileEnd, SampleWalk walk)
     {
         long sizes = (long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L);
         if (track.ChunkOffsets is { } offsets && track.SampleToChunk is { Count: > 0 } runs && sizes > 0)
@@ -644,7 +652,7 @@ public sealed partial class Mp4Parser
                     bool isPartial = !isInFile && position >= 0 && position < fileEnd && size > 0;
                     if (track.Sizes is null && !isInFile && !isPartial)
                     {
-                        yield return (position, size, inChunk - i, null);
+                        yield return (position, size, inChunk - i, null, runs[run].Description);
                         index += inChunk - i;
                         break;
                     }
@@ -661,7 +669,7 @@ public sealed partial class Mp4Parser
                         walk.Placed += present;
                     }
 
-                    yield return (position, size, 1, null);
+                    yield return (position, size, 1, null, runs[run].Description);
                     position += size;
                     index++;
                 }
@@ -671,7 +679,7 @@ public sealed partial class Mp4Parser
         for (int i = 0; i < track.FragmentSamples.Count; i++)
         {
             FragmentSample sample = track.FragmentSamples[i];
-            yield return (sample.Offset, sample.Size, 1, sample.IsSync);
+            yield return (sample.Offset, sample.Size, 1, sample.IsSync, sample.Description);
         }
     }
 
@@ -693,6 +701,7 @@ public sealed partial class Mp4Parser
         long outside = 0;
         long outsideMdat = 0;
         long empty = 0;
+        var other = new SortedDictionary<uint, long>();
         (long Offset, long Size)? firstOutside = null;
         (long Offset, long Size)? firstOutsideMdat = null;
         (long Offset, long Size)? firstCut = null;
@@ -700,7 +709,7 @@ public sealed partial class Mp4Parser
         long accepted = 0;
         track.SampleBudget = state.SampleBytesLeft;
         var walk = new SampleWalk(track.SampleBudget);
-        foreach ((long Offset, long Size, long Count, bool? IsSync) entry in Samples(track, state.Reader.End, walk))
+        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, walk))
         {
             if (index++ % 4096 == 0)
             {
@@ -708,6 +717,11 @@ public sealed partial class Mp4Parser
             }
 
             accepted += entry.Count;
+            if (track.OtherDescriptions.Contains(entry.Description))
+            {
+                other[entry.Description] = other.GetValueOrDefault(entry.Description) + entry.Count;
+                continue;
+            }
 
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             long present = Present(state, sample);
@@ -755,6 +769,15 @@ public sealed partial class Mp4Parser
         {
             state.Findings.AddNow(Severity.Warning, "mp4.samples-overlap",
                 $"The samples of track {track.Id} add up to more bytes than the file has left for them, so some lie over others (the chunks share bytes); the {Samples(accepted)} before the first one past that are analyzed, the rest are not.", table);
+        }
+
+        if (other.Count > 0)
+        {
+            SampleEntry read = track.ReadEntry!;
+            string list = string.Join(" and ", other.Select(o => $"{Samples(o.Value)} {Counts.Agree(o.Value, "uses", "use")} description {o.Key} ({track.Entries[(int)o.Key - 1].EffectiveFormat})"));
+            state.Findings.AddNow(Severity.Warning, "mp4.mixed-sample-descriptions",
+                $"Track {track.Id} is read by sample description {track.Entries.IndexOf(read) + 1} ({read.EffectiveFormat}); {list}, whose coding or configuration differs, so {Counts.Agree(other.Values.Sum(), "that sample is", "those samples are")} not analyzed.",
+                track.Entries[(int)other.Keys.First() - 1].Node);
         }
 
         if (firstOutside is { } cut)
@@ -805,7 +828,7 @@ public sealed partial class Mp4Parser
         bool isGap = false;
         RollTable? rolls = track.FragmentSamples.Count == 0 ? RollTable.Of(track) : null;
         uint[]? sync = track.SyncSamples is { } listed ? [.. listed.Order()] : null;
-        foreach ((long Offset, long Size, long Count, bool? IsSync) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
+        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
         {
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             if (index++ % 4096 == 0)
@@ -816,6 +839,13 @@ public sealed partial class Mp4Parser
             bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : null);
             number += entry.Count;
             int? roll = rolls?.Next(entry.Count);
+            if (track.OtherDescriptions.Contains(entry.Description))
+            {
+                // A sample of another coding is not the codec's: what follows it follows a gap.
+                isGap = true;
+                continue;
+            }
+
             long present = Present(state, sample);
             if (present > 0)
             {
