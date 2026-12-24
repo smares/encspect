@@ -34,6 +34,7 @@ internal sealed class Ac3Analysis
     private int _blocksOfSubstream0;
     private int _frameIndex;
     private long _frameOffset;
+    private bool _frameFailsCrc;
     private int _frameLength;
     private AccessUnit _unit = new();
     private readonly IntWriter _writer = new();
@@ -47,7 +48,13 @@ internal sealed class Ac3Analysis
         _streamNode = streamNode;
         Records = new FrameRecords(Frames, Store, Pieces, recordMismatch);
         Findings.Place = Pieces.Place;
-        _syntax = new FrameSyntax(_bits) { IssueFound = OnIssue, IssueCounted = issue => Findings.CountIfKnown(CodeOf(issue)), Lent = _writer };
+        _syntax = new FrameSyntax(_bits)
+        {
+            IssueFound = OnIssue,
+            // What the loudness payload of a frame that fails its CRC states is left out, so no finding about it is raised either.
+            IssueCounted = issue => (_frameFailsCrc && issue is Issue.LoudnessDialnorm or Issue.LoudnessVersion or Issue.LoudnessShort) || Findings.CountIfKnown(CodeOf(issue)),
+            Lent = _writer
+        };
     }
 
     // Makes the node of a region that has none when its stream starts a session: the session's stream node must be the one StreamInfo.Nodes names first, or the host
@@ -110,6 +117,7 @@ internal sealed class Ac3Analysis
             crc2 = Crc16.Compute(_buffer.AsSpan(2, available - 2)) == 0 ? CrcState.Verified : CrcState.Mismatch;
         }
 
+        _frameFailsCrc = crc1 == CrcState.Mismatch || crc2 == CrcState.Mismatch;
         _syntax.Analyze(_buffer, available, header);
         FrameResult result = _syntax.Result;
         // The record's prefix: the length where the frame is shorter than its header says, and
@@ -401,6 +409,9 @@ internal sealed class Ac3Analysis
         Issue.EmdfLimit => "ac-3.emdf-limit",
         Issue.DownmixModeReserved => "ac-3.dmixmod-reserved",
         Issue.MantissaNoValue => "ac-3.mantissa-code-invalid",
+        Issue.LoudnessDialnorm => "ac-3.emdf-loudness-dialnorm-differs",
+        Issue.LoudnessVersion => "ac-3.emdf-loudness-version",
+        Issue.LoudnessShort => "ac-3.emdf-loudness-short",
         _ => "ac-3.auxiliary-length",
     };
 
@@ -498,6 +509,18 @@ internal sealed class Ac3Analysis
             case Issue.EmdfLimit:
                 Findings.Add(Severity.Info, CodeOf(issue), Field, count =>
                     $"An EMDF container goes beyond what the analyzer reads: {detail}, so the rest of the container is not read. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessDialnorm:
+                Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>
+                    $"The EMDF loudness payload and dialnorm differ by more than half a dB: {detail}; ETSI TS 102 366 H.3.1.3 requires them to match. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessVersion:
+                Findings.Add(Severity.Info, CodeOf(issue), Field, count =>
+                    $"An EMDF payload of loudness or portable device DRC data is not read: {detail}. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessShort:
+                Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>
+                    $"An EMDF payload is too short for its fields: {detail}, so none of its levels are listed. First in {at} ({Times(count)}).");
                 break;
             case Issue.AuxiliaryLength:
                 Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>

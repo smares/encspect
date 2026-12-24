@@ -1,0 +1,4460 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "emdf-loudness-extended.eac3",
+    "root": {
+      "name": "File",
+      "value": "AC-3",
+      "offset": 0,
+      "length": 1800,
+      "children": [
+        {
+          "name": "AC-3",
+          "kind": "Stream",
+          "value": "E-AC-3",
+          "offset": 0,
+          "length": 1800,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "value": "independent substream 0",
+              "offset": 0,
+              "length": 1800,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 3,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Samples",
+                  "value": 4608,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.096,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 150,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 600,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 600,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 150,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 150,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "constant",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 1800,
+                  "children": [
+                    {
+                      "name": "128 to 159 kbps",
+                      "value": "3 frames (100.0%)",
+                      "offset": 0,
+                      "length": 1800
+                    }
+                  ]
+                },
+                {
+                  "name": "Dialogue Normalization",
+                  "value": -31,
+                  "unit": "dB",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Integrated Loudness",
+                  "value": -63.3,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Speech-Gated Loudness",
+                  "value": 7.1,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Frames With Compression Gain",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Failed Frame Checksums",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Audio Blocks",
+                  "value": 18,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Audio Blocks Read",
+                  "value": 18,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Block Switching",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Dynamic Range Gain",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Coupling",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Rematrixing",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Bands Coded as Sum/Difference",
+                  "value": "0 of 72",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Spectral Extension",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Blocks With Delta Bit Allocation",
+                  "value": 0,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Exponent Strategies",
+                  "value": 36,
+                  "unit": "exponent sets",
+                  "offset": 0,
+                  "length": 1800,
+                  "children": [
+                    {
+                      "name": "D15",
+                      "value": 0,
+                      "unit": "exponent sets",
+                      "offset": 0,
+                      "length": 1800
+                    },
+                    {
+                      "name": "D25",
+                      "value": 0,
+                      "unit": "exponent sets",
+                      "offset": 0,
+                      "length": 1800
+                    },
+                    {
+                      "name": "D45",
+                      "value": 6,
+                      "unit": "exponent sets",
+                      "offset": 0,
+                      "length": 1800
+                    },
+                    {
+                      "name": "Reuse",
+                      "value": 30,
+                      "unit": "exponent sets",
+                      "offset": 0,
+                      "length": 1800
+                    }
+                  ]
+                },
+                {
+                  "name": "Skip Field Bytes",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Auxiliary Data",
+                  "value": 13590,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 1800,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 6844,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1800
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 6844,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1800
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 6844,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 1800
+                    }
+                  ]
+                },
+                {
+                  "name": "EMDF Containers",
+                  "value": 3,
+                  "unit": "containers",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Frames With Object Audio",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
+                  "name": "Frames With Extension Type A",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 1800
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "E-AC-3, independent substream 0, 600 bytes, 2/0",
+              "offset": 0,
+              "length": 600,
+              "children": [
+                {
+                  "name": "Sync Information",
+                  "offset": 0,
+                  "length": 2,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 2935,
+                      "offset": 0,
+                      "length": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Bit Stream Information",
+                  "offset": 2,
+                  "length": 5,
+                  "bitOffset": 0,
+                  "bitLength": 38,
+                  "children": [
+                    {
+                      "name": "Stream Type",
+                      "value": "0 (independent)",
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Substream ID",
+                      "value": 0,
+                      "offset": 2,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Frame Size",
+                      "value": 600,
+                      "unit": "bytes",
+                      "offset": 2,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 11
+                    },
+                    {
+                      "name": "Sample Rate Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Blocks Code",
+                      "value": 6,
+                      "unit": "blocks",
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Audio Coding Mode",
+                      "value": "2: 2/0 (left, right)",
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasLfe",
+                      "value": false,
+                      "offset": 4,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bit Stream ID",
+                      "value": "16 (E-AC-3)",
+                      "offset": 5,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Dialogue Normalization",
+                      "value": -31,
+                      "unit": "dB",
+                      "offset": 5,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "HasCompression",
+                      "value": false,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasMixingMetadata",
+                      "value": false,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasInformationalMetadata",
+                      "value": false,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAdditionalInfo",
+                      "value": false,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Frame",
+                  "offset": 6,
+                  "length": 9,
+                  "bitOffset": 6,
+                  "bitLength": 63,
+                  "children": [
+                    {
+                      "name": "HasBlockExponentStrategies",
+                      "value": true,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAht",
+                      "value": false,
+                      "offset": 6,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "SNR Offset Strategy",
+                      "value": "0 (one offset per frame)",
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasTransientProcessing",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBlockSwitchFlags",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDitherFlags",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBitAllocationFields",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasFastGainCodes",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDeltaBitAllocation",
+                      "value": false,
+                      "offset": 7,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSkipFields",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionAttenuation",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsCouplingInUse",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 8,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "D45",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "D45",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (left)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 12,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (right)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 12,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Frame Coarse SNR Offset",
+                      "value": 0,
+                      "offset": 13,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Frame Fine SNR Offset",
+                      "value": 0,
+                      "offset": 14,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "HasBlockStartInfo",
+                      "value": false,
+                      "offset": 14,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 0,
+                  "offset": 14,
+                  "length": 15,
+                  "bitOffset": 5,
+                  "bitLength": 115,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 14,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsSpectralExtensionInUse",
+                      "value": false,
+                      "offset": 14,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Rematrixing Flags",
+                      "value": "left/right, left/right, left/right, left/right",
+                      "offset": 14,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Bandwidth Code (left)",
+                      "value": "0 (to bin 73)",
+                      "offset": 15,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Bandwidth Code (right)",
+                      "value": "0 (to bin 73)",
+                      "offset": 16,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Exponents (left)",
+                      "value": "D45",
+                      "offset": 16,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 16,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 17,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 22,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Exponents (right)",
+                      "value": "D45",
+                      "offset": 22,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 22,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 23,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 28,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 28,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 29,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 1,
+                  "offset": 29,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 2,
+                  "offset": 29,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 29,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 30,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 3,
+                  "offset": 30,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 4,
+                  "offset": 30,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 30,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 31,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 5,
+                  "offset": 31,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 31,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 31,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 31,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 31,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 31,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Auxiliary Data",
+                  "value": 4530,
+                  "unit": "bits",
+                  "offset": 31,
+                  "length": 567,
+                  "bitOffset": 4,
+                  "bitLength": 4530,
+                  "children": [
+                    {
+                      "name": "EMDF Container",
+                      "offset": 31,
+                      "length": 21,
+                      "bitOffset": 4,
+                      "bitLength": 160,
+                      "children": [
+                        {
+                          "name": "Sync Word",
+                          "value": 22584,
+                          "offset": 31,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Container Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 33,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 35,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Key ID",
+                          "value": 0,
+                          "offset": 35,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "1 (program loudness data)",
+                          "offset": 36,
+                          "length": 14,
+                          "bitOffset": 1,
+                          "bitLength": 104,
+                          "children": [
+                            {
+                              "name": "Payload ID",
+                              "value": "1 (program loudness data)",
+                              "offset": 36,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Payload Configuration",
+                              "offset": 36,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "HasSampleOffset",
+                                  "value": false,
+                                  "offset": 36,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDuration",
+                                  "value": false,
+                                  "offset": 36,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasGroupId",
+                                  "value": true,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Group ID",
+                                  "value": 0,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "HasCodecData",
+                                  "value": false,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DiscardsUnknownPayload",
+                                  "value": false,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsFrameAligned",
+                                  "value": true,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "CreatesDuplicate",
+                                  "value": false,
+                                  "offset": 37,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "RemovesDuplicate",
+                                  "value": false,
+                                  "offset": 38,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Priority",
+                                  "value": 0,
+                                  "offset": 38,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Processing Allowed",
+                                  "value": "0 (kept only if nothing is processed)",
+                                  "offset": 38,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Size",
+                              "value": 9,
+                              "unit": "bytes",
+                              "offset": 39,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 40,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasDialogueChannels",
+                              "value": false,
+                              "offset": 40,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 40,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 41,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 42,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 42,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Relative Gated Loudness",
+                              "value": -63.3,
+                              "unit": "LUFS",
+                              "offset": 42,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": true,
+                              "offset": 43,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Speech-Gated Loudness",
+                              "value": 7.1,
+                              "unit": "LUFS",
+                              "offset": 43,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "Measurement Dialogue Gating",
+                              "value": "1 (automated, center or left and right)",
+                              "offset": 45,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": true,
+                              "offset": 45,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Short-Term Loudness",
+                              "value": -100,
+                              "unit": "LUFS",
+                              "offset": 45,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": true,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended True Peak",
+                              "value": 13,
+                              "unit": "dBTP",
+                              "offset": 47,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 49,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload ID",
+                          "value": "0 (end of payloads)",
+                          "offset": 49,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Protection",
+                          "offset": 49,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12,
+                          "children": [
+                            {
+                              "name": "Primary Protection Length",
+                              "value": "1 (8 bits)",
+                              "offset": 49,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Secondary Protection Length",
+                              "value": "0 (none)",
+                              "offset": 50,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Primary Protection Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 50,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 0,
+                          "offset": 51,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "HasAuxiliaryLength",
+                  "value": false,
+                  "offset": 597,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Error Check",
+                  "offset": 597,
+                  "length": 3,
+                  "bitOffset": 7,
+                  "bitLength": 17,
+                  "children": [
+                    {
+                      "name": "Encoder Information",
+                      "value": 0,
+                      "offset": 597,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "CRC2",
+                      "value": 31826,
+                      "offset": 598,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 598,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "E-AC-3, independent substream 0, 600 bytes, 2/0",
+              "offset": 600,
+              "length": 600,
+              "children": [
+                {
+                  "name": "Sync Information",
+                  "offset": 600,
+                  "length": 2,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 2935,
+                      "offset": 600,
+                      "length": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Bit Stream Information",
+                  "offset": 602,
+                  "length": 5,
+                  "bitOffset": 0,
+                  "bitLength": 38,
+                  "children": [
+                    {
+                      "name": "Stream Type",
+                      "value": "0 (independent)",
+                      "offset": 602,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Substream ID",
+                      "value": 0,
+                      "offset": 602,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Frame Size",
+                      "value": 600,
+                      "unit": "bytes",
+                      "offset": 602,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 11
+                    },
+                    {
+                      "name": "Sample Rate Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 604,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Blocks Code",
+                      "value": 6,
+                      "unit": "blocks",
+                      "offset": 604,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Audio Coding Mode",
+                      "value": "2: 2/0 (left, right)",
+                      "offset": 604,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasLfe",
+                      "value": false,
+                      "offset": 604,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bit Stream ID",
+                      "value": "16 (E-AC-3)",
+                      "offset": 605,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Dialogue Normalization",
+                      "value": -31,
+                      "unit": "dB",
+                      "offset": 605,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "HasCompression",
+                      "value": false,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasMixingMetadata",
+                      "value": false,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasInformationalMetadata",
+                      "value": false,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAdditionalInfo",
+                      "value": false,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Frame",
+                  "offset": 606,
+                  "length": 9,
+                  "bitOffset": 6,
+                  "bitLength": 63,
+                  "children": [
+                    {
+                      "name": "HasBlockExponentStrategies",
+                      "value": true,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAht",
+                      "value": false,
+                      "offset": 606,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "SNR Offset Strategy",
+                      "value": "0 (one offset per frame)",
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasTransientProcessing",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBlockSwitchFlags",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDitherFlags",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBitAllocationFields",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasFastGainCodes",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDeltaBitAllocation",
+                      "value": false,
+                      "offset": 607,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSkipFields",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionAttenuation",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsCouplingInUse",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 608,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "D45",
+                      "offset": 609,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "D45",
+                      "offset": 609,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 609,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 609,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 610,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 610,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 610,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 610,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 611,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 611,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 611,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 611,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (left)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 612,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (right)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 612,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Frame Coarse SNR Offset",
+                      "value": 0,
+                      "offset": 613,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Frame Fine SNR Offset",
+                      "value": 0,
+                      "offset": 614,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "HasBlockStartInfo",
+                      "value": false,
+                      "offset": 614,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 0,
+                  "offset": 614,
+                  "length": 15,
+                  "bitOffset": 5,
+                  "bitLength": 115,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 614,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsSpectralExtensionInUse",
+                      "value": false,
+                      "offset": 614,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Rematrixing Flags",
+                      "value": "left/right, left/right, left/right, left/right",
+                      "offset": 614,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Bandwidth Code (left)",
+                      "value": "0 (to bin 73)",
+                      "offset": 615,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Bandwidth Code (right)",
+                      "value": "0 (to bin 73)",
+                      "offset": 616,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Exponents (left)",
+                      "value": "D45",
+                      "offset": 616,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 616,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 617,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 622,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Exponents (right)",
+                      "value": "D45",
+                      "offset": 622,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 622,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 623,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 628,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 628,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 629,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 1,
+                  "offset": 629,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 2,
+                  "offset": 629,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 629,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 630,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 3,
+                  "offset": 630,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 4,
+                  "offset": 630,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 630,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 631,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 5,
+                  "offset": 631,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 631,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 631,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 631,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 631,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 631,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Auxiliary Data",
+                  "value": 4530,
+                  "unit": "bits",
+                  "offset": 631,
+                  "length": 567,
+                  "bitOffset": 4,
+                  "bitLength": 4530,
+                  "children": [
+                    {
+                      "name": "EMDF Container",
+                      "offset": 631,
+                      "length": 21,
+                      "bitOffset": 4,
+                      "bitLength": 160,
+                      "children": [
+                        {
+                          "name": "Sync Word",
+                          "value": 22584,
+                          "offset": 631,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Container Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 633,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 635,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Key ID",
+                          "value": 0,
+                          "offset": 635,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "1 (program loudness data)",
+                          "offset": 636,
+                          "length": 14,
+                          "bitOffset": 1,
+                          "bitLength": 104,
+                          "children": [
+                            {
+                              "name": "Payload ID",
+                              "value": "1 (program loudness data)",
+                              "offset": 636,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Payload Configuration",
+                              "offset": 636,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "HasSampleOffset",
+                                  "value": false,
+                                  "offset": 636,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDuration",
+                                  "value": false,
+                                  "offset": 636,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasGroupId",
+                                  "value": true,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Group ID",
+                                  "value": 0,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "HasCodecData",
+                                  "value": false,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DiscardsUnknownPayload",
+                                  "value": false,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsFrameAligned",
+                                  "value": true,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "CreatesDuplicate",
+                                  "value": false,
+                                  "offset": 637,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "RemovesDuplicate",
+                                  "value": false,
+                                  "offset": 638,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Priority",
+                                  "value": 0,
+                                  "offset": 638,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Processing Allowed",
+                                  "value": "0 (kept only if nothing is processed)",
+                                  "offset": 638,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Size",
+                              "value": 9,
+                              "unit": "bytes",
+                              "offset": 639,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 640,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasDialogueChannels",
+                              "value": false,
+                              "offset": 640,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 640,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 641,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 642,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 642,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Relative Gated Loudness",
+                              "value": -63.3,
+                              "unit": "LUFS",
+                              "offset": 642,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": true,
+                              "offset": 643,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Speech-Gated Loudness",
+                              "value": 7.1,
+                              "unit": "LUFS",
+                              "offset": 643,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "Measurement Dialogue Gating",
+                              "value": "1 (automated, center or left and right)",
+                              "offset": 645,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": true,
+                              "offset": 645,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Short-Term Loudness",
+                              "value": -100,
+                              "unit": "LUFS",
+                              "offset": 645,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": true,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended True Peak",
+                              "value": 13,
+                              "unit": "dBTP",
+                              "offset": 647,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 649,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload ID",
+                          "value": "0 (end of payloads)",
+                          "offset": 649,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Protection",
+                          "offset": 649,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12,
+                          "children": [
+                            {
+                              "name": "Primary Protection Length",
+                              "value": "1 (8 bits)",
+                              "offset": 649,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Secondary Protection Length",
+                              "value": "0 (none)",
+                              "offset": 650,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Primary Protection Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 650,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 0,
+                          "offset": 651,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "HasAuxiliaryLength",
+                  "value": false,
+                  "offset": 1197,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Error Check",
+                  "offset": 1197,
+                  "length": 3,
+                  "bitOffset": 7,
+                  "bitLength": 17,
+                  "children": [
+                    {
+                      "name": "Encoder Information",
+                      "value": 0,
+                      "offset": 1197,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "CRC2",
+                      "value": 31826,
+                      "offset": 1198,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 1198,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "E-AC-3, independent substream 0, 600 bytes, 2/0",
+              "offset": 1200,
+              "length": 600,
+              "children": [
+                {
+                  "name": "Sync Information",
+                  "offset": 1200,
+                  "length": 2,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 2935,
+                      "offset": 1200,
+                      "length": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Bit Stream Information",
+                  "offset": 1202,
+                  "length": 5,
+                  "bitOffset": 0,
+                  "bitLength": 38,
+                  "children": [
+                    {
+                      "name": "Stream Type",
+                      "value": "0 (independent)",
+                      "offset": 1202,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Substream ID",
+                      "value": 0,
+                      "offset": 1202,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Frame Size",
+                      "value": 600,
+                      "unit": "bytes",
+                      "offset": 1202,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 11
+                    },
+                    {
+                      "name": "Sample Rate Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 1204,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Blocks Code",
+                      "value": 6,
+                      "unit": "blocks",
+                      "offset": 1204,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Audio Coding Mode",
+                      "value": "2: 2/0 (left, right)",
+                      "offset": 1204,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasLfe",
+                      "value": false,
+                      "offset": 1204,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bit Stream ID",
+                      "value": "16 (E-AC-3)",
+                      "offset": 1205,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Dialogue Normalization",
+                      "value": -31,
+                      "unit": "dB",
+                      "offset": 1205,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "HasCompression",
+                      "value": false,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasMixingMetadata",
+                      "value": false,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasInformationalMetadata",
+                      "value": false,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAdditionalInfo",
+                      "value": false,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Frame",
+                  "offset": 1206,
+                  "length": 9,
+                  "bitOffset": 6,
+                  "bitLength": 63,
+                  "children": [
+                    {
+                      "name": "HasBlockExponentStrategies",
+                      "value": true,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasAht",
+                      "value": false,
+                      "offset": 1206,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "SNR Offset Strategy",
+                      "value": "0 (one offset per frame)",
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasTransientProcessing",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBlockSwitchFlags",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDitherFlags",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasBitAllocationFields",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasFastGainCodes",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasDeltaBitAllocation",
+                      "value": false,
+                      "offset": 1207,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSkipFields",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionAttenuation",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsCouplingInUse",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasCouplingStrategy",
+                      "value": false,
+                      "offset": 1208,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "D45",
+                      "offset": 1209,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "D45",
+                      "offset": 1209,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 1209,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 1209,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 1210,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 1210,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 1210,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 1210,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 1211,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 1211,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (left)",
+                      "value": "reuse",
+                      "offset": 1211,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Exponent Strategy (right)",
+                      "value": "reuse",
+                      "offset": 1211,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (left)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 1212,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Converter Exponent Strategy (right)",
+                      "value": "0 (D15, R, R, R, R, R)",
+                      "offset": 1212,
+                      "length": 2,
+                      "bitOffset": 5,
+                      "bitLength": 5
+                    },
+                    {
+                      "name": "Frame Coarse SNR Offset",
+                      "value": 0,
+                      "offset": 1213,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Frame Fine SNR Offset",
+                      "value": 0,
+                      "offset": 1214,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "HasBlockStartInfo",
+                      "value": false,
+                      "offset": 1214,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 0,
+                  "offset": 1214,
+                  "length": 15,
+                  "bitOffset": 5,
+                  "bitLength": 115,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1214,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsSpectralExtensionInUse",
+                      "value": false,
+                      "offset": 1214,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Rematrixing Flags",
+                      "value": "left/right, left/right, left/right, left/right",
+                      "offset": 1214,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Bandwidth Code (left)",
+                      "value": "0 (to bin 73)",
+                      "offset": 1215,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Bandwidth Code (right)",
+                      "value": "0 (to bin 73)",
+                      "offset": 1216,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 6
+                    },
+                    {
+                      "name": "Exponents (left)",
+                      "value": "D45",
+                      "offset": 1216,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 1216,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 1217,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 1222,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Exponents (right)",
+                      "value": "D45",
+                      "offset": 1222,
+                      "length": 7,
+                      "bitOffset": 7,
+                      "bitLength": 48,
+                      "children": [
+                        {
+                          "name": "First Exponent",
+                          "value": 15,
+                          "offset": 1222,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Exponent Groups",
+                          "value": 6,
+                          "unit": "groups",
+                          "offset": 1223,
+                          "length": 6,
+                          "bitOffset": 3,
+                          "bitLength": 42
+                        },
+                        {
+                          "name": "Gain Range Code",
+                          "value": 0,
+                          "offset": 1228,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1228,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1229,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 1,
+                  "offset": 1229,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 2,
+                  "offset": 1229,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1229,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1230,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 3,
+                  "offset": 1230,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 4,
+                  "offset": 1230,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1230,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1231,
+                      "length": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Block",
+                  "kind": "SideInfo",
+                  "value": 5,
+                  "offset": 1231,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 4,
+                  "children": [
+                    {
+                      "name": "HasDynamicRange",
+                      "value": false,
+                      "offset": 1231,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasSpectralExtensionStrategy",
+                      "value": false,
+                      "offset": 1231,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasRematrixing",
+                      "value": false,
+                      "offset": 1231,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "HasConverterSnrOffset",
+                      "value": false,
+                      "offset": 1231,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Mantissas",
+                      "value": 0,
+                      "unit": "bits",
+                      "offset": 1231,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 0
+                    }
+                  ]
+                },
+                {
+                  "name": "Auxiliary Data",
+                  "value": 4530,
+                  "unit": "bits",
+                  "offset": 1231,
+                  "length": 567,
+                  "bitOffset": 4,
+                  "bitLength": 4530,
+                  "children": [
+                    {
+                      "name": "EMDF Container",
+                      "offset": 1231,
+                      "length": 21,
+                      "bitOffset": 4,
+                      "bitLength": 160,
+                      "children": [
+                        {
+                          "name": "Sync Word",
+                          "value": 22584,
+                          "offset": 1231,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Container Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 1233,
+                          "length": 3,
+                          "bitOffset": 4,
+                          "bitLength": 16
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 1235,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Key ID",
+                          "value": 0,
+                          "offset": 1235,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Payload",
+                          "value": "1 (program loudness data)",
+                          "offset": 1236,
+                          "length": 14,
+                          "bitOffset": 1,
+                          "bitLength": 104,
+                          "children": [
+                            {
+                              "name": "Payload ID",
+                              "value": "1 (program loudness data)",
+                              "offset": 1236,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Payload Configuration",
+                              "offset": 1236,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "HasSampleOffset",
+                                  "value": false,
+                                  "offset": 1236,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDuration",
+                                  "value": false,
+                                  "offset": 1236,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasGroupId",
+                                  "value": true,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Group ID",
+                                  "value": 0,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "HasCodecData",
+                                  "value": false,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DiscardsUnknownPayload",
+                                  "value": false,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsFrameAligned",
+                                  "value": true,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "CreatesDuplicate",
+                                  "value": false,
+                                  "offset": 1237,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "RemovesDuplicate",
+                                  "value": false,
+                                  "offset": 1238,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Priority",
+                                  "value": 0,
+                                  "offset": 1238,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Processing Allowed",
+                                  "value": "0 (kept only if nothing is processed)",
+                                  "offset": 1238,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Payload Size",
+                              "value": 9,
+                              "unit": "bytes",
+                              "offset": 1239,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 1240,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasDialogueChannels",
+                              "value": false,
+                              "offset": 1240,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 1240,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 1241,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 1242,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 1242,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Relative Gated Loudness",
+                              "value": -63.3,
+                              "unit": "LUFS",
+                              "offset": 1242,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": true,
+                              "offset": 1243,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Speech-Gated Loudness",
+                              "value": 7.1,
+                              "unit": "LUFS",
+                              "offset": 1243,
+                              "length": 3,
+                              "bitOffset": 6,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "Measurement Dialogue Gating",
+                              "value": "1 (automated, center or left and right)",
+                              "offset": 1245,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": true,
+                              "offset": 1245,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended Short-Term Loudness",
+                              "value": -100,
+                              "unit": "LUFS",
+                              "offset": 1245,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": true,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Extended True Peak",
+                              "value": 13,
+                              "unit": "dBTP",
+                              "offset": 1247,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 11
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 1249,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Payload ID",
+                          "value": "0 (end of payloads)",
+                          "offset": 1249,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Protection",
+                          "offset": 1249,
+                          "length": 3,
+                          "bitOffset": 6,
+                          "bitLength": 12,
+                          "children": [
+                            {
+                              "name": "Primary Protection Length",
+                              "value": "1 (8 bits)",
+                              "offset": 1249,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Secondary Protection Length",
+                              "value": "0 (none)",
+                              "offset": 1250,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Primary Protection Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 1250,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 8
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 0,
+                          "offset": 1251,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "HasAuxiliaryLength",
+                  "value": false,
+                  "offset": 1797,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Error Check",
+                  "offset": 1797,
+                  "length": 3,
+                  "bitOffset": 7,
+                  "bitLength": 17,
+                  "children": [
+                    {
+                      "name": "Encoder Information",
+                      "value": 0,
+                      "offset": 1797,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "CRC2",
+                      "value": 31826,
+                      "offset": 1798,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 1798,
+                          "length": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "E-AC-3",
+        "codingClass": "lossy",
+        "sampleRate": 48000,
+        "channels": 2,
+        "channelMode": "2/0",
+        "channelLayout": [
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "stereo",
+        "samples": 4608,
+        "duration": 0.096,
+        "averageBitrate": 150,
+        "isVbr": false,
+        "verification": {
+          "isVerified": true,
+          "isLossy": true,
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "CRC",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 3,
+              "checked": 3,
+              "failed": 0
+            }
+          ]
+        },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": null,
+            "value": -31.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "dialnorm",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              10
+            ]
+          },
+          {
+            "quantity": "integratedLoudness",
+            "scope": null,
+            "value": -63.30,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "extloudrelgat",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              11
+            ]
+          },
+          {
+            "quantity": "speechGatedLoudness",
+            "scope": null,
+            "value": 7.10,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "extloudspchgat",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              12
+            ]
+          }
+        ],
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              150,
+              150,
+              150
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              150
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              6844,
+              6844,
+              6844
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              6844
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Blocks With Block Switching",
+            "concept": "blockSwitching",
+            "valueLabel": "block",
+            "categories": [
+              {
+                "name": "With block switching",
+                "count": 0
+              },
+              {
+                "name": "Without block switching",
+                "count": 18
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                18
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Blocks With Coupling",
+            "concept": "stereoCoding",
+            "valueLabel": "block",
+            "categories": [
+              {
+                "name": "With coupling",
+                "count": 0
+              },
+              {
+                "name": "Without coupling",
+                "count": 18
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                18
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Blocks With Rematrixing",
+            "concept": "stereoCoding",
+            "valueLabel": "block",
+            "categories": [
+              {
+                "name": "With rematrixing",
+                "count": 0
+              },
+              {
+                "name": "Without rematrixing",
+                "count": 18
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                18
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Blocks With Spectral Extension",
+            "concept": "codedBandwidth",
+            "valueLabel": "block",
+            "categories": [
+              {
+                "name": "With spectral extension",
+                "count": 0
+              },
+              {
+                "name": "Without spectral extension",
+                "count": 18
+              }
+            ],
+            "total": 18,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                18
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

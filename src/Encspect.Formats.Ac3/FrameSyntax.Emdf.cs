@@ -2,10 +2,8 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Ac3;
 
-// Object audio in a frame: the EMDF containers (ETSI TS 102 366 Annex H) that the auxiliary data
-// and the skip fields may hold, and the JOC and OAMD payloads of ETSI TS 103 420 inside them. The
-// containers are found by their sync word and read field by field; the JOC header and the OAMD
-// object count are the only payload fields read, so nothing is decoded.
+// The EMDF containers (ETSI TS 102 366 Annex H) that the auxiliary data and the skip fields of a frame may hold. They are found by their sync word and read field by field; of their
+// payloads, those of loudness and portable device DRC are read (FrameSyntax.EmdfLoudness.cs), and of object audio (ETSI TS 103 420) the JOC header and the OAMD object count.
 internal sealed partial class FrameSyntax
 {
     internal const int EmdfSync = 0x5838;
@@ -473,6 +471,14 @@ internal sealed partial class FrameSyntax
             hasOamd = true;
             _r.HasOamd = true;
             Oamd(start, payloadStart, endBit);
+        }
+        else if (id == Ac3Names.LoudnessId)
+        {
+            Loudness(start, payloadStart, endBit);
+        }
+        else if (id == Ac3Names.PortableDrcId)
+        {
+            PortableDrc(start, payloadStart, endBit);
         }
         else
         {
