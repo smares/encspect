@@ -21,6 +21,7 @@ internal static class Topics
     public const string FlacInMp4 = "flac-in-mp4";
     public const string TrueHdInMp4 = "truehd-in-mp4";
     public const string PcmInMp4 = "pcm-in-mp4";
+    public const string SoundCheck = "sound-check";
 
     // The article of a sample entry of a coding with its own, or the sample tables'.
     public static string OfEntry(string type) => type switch
@@ -425,6 +426,9 @@ internal static class Explain
         "mdat" => "Media data box: the coded samples of the tracks, which the sample tables locate (ISO/IEC 14496-12 8.1.1).",
         "free" or "skip" => "Free space box: bytes a reader ignores, often room left for moov to grow (ISO/IEC 14496-12 8.1.2).",
         "wide" => "QuickTime placeholder: eight bytes that the next box's header can take over when it needs a 64-bit size (QuickTime File Format, wide atom).",
+        "ludt" => "Loudness box: the loudness and peak levels of the track or movie, in its tlou and alou boxes (ISO/IEC 14496-12:2022 12.2.7).",
+        "tlou" => "Track loudness box: the loudness and peak levels stated for the track, per DRC set and downmix (ISO/IEC 14496-12:2022 12.2.7).",
+        "alou" => "Album loudness box: the loudness and peak levels stated for the album the track belongs to (ISO/IEC 14496-12:2022 12.2.7).",
         "udta" => "User data box: information about the movie or track that players do not need, such as metadata (ISO/IEC 14496-12 8.10.1).",
         "meta" => "Metadata box: metadata whose format its handler names, such as Apple's iTunes metadata (ISO/IEC 14496-12 8.11.1).",
         "keys" => "Metadata keys: the names of the QuickTime metadata items, which items refer to by index (QuickTime File Format, Metadata item keys atom).",
@@ -550,6 +554,7 @@ internal static class Explain
         "stbl" or "stsd" or "stts" or "ctts" or "stsc" or "stsz" or "stz2" or "stco" or "co64" or "stss" or "sdtp" or "dinf" or "dref" or "url " or "urn " or "smhd" => Topics.SampleTables,
         "edts" or "elst" or "sgpd" or "sbgp" or "csgp" => Topics.EditListsAndPriming,
         "mvex" or "mehd" or "trex" or "moof" or "mfhd" or "traf" or "tfhd" or "tfdt" or "trun" or "sidx" or "mfra" or "tfra" or "mfro" => Topics.FragmentedMp4,
+        "ludt" or "tlou" or "alou" => Topics.SoundCheck,
         "meta" or "keys" or "ilst" or "data" or "mean" or "name" or "chpl" => Topics.ItunesMetadata,
         "sinf" or "schm" or "schi" or "tenc" or "pssh" or "senc" or "saiz" or "saio" or "enca" or "encv" => Topics.CommonEncryption,
         "drms" or "drmi" or "aavd" or "adrm" or "user" or "key " or "iviv" or "priv" => Topics.ItunesAndAudibleProtection,
@@ -627,4 +632,23 @@ internal static class Explain
         "Encoding Params" => "The settings of Apple's encoder: version, bitrate control mode, bitrate and codec version, as key and value pairs (Apple iTunes metadata).",
         _ => Item("----"),
     };
+
+    // ludt, tlou and alou (ISO/IEC 14496-12:2022 12.2.7); the values are coded as ISO/IEC 23003-4 Tables A.47 to A.53 code those of MPEG-D's loudnessInfo().
+    public const string LoudnessInfoType = "The kind of information the entries hold; 0 is loudness and peak levels per DRC set and downmix, the only kind read (ISO/IEC 14496-12:2022 12.2.7).";
+    public const string LoudnessEntries = "How many entries follow.";
+    public const string LoudnessInfo = "The loudness and peak levels stated for one DRC set and downmix of the track (ISO/IEC 14496-12:2022 12.2.7).";
+    public const string LoudnessInfoAlbum = "The loudness and peak levels stated for one DRC set and downmix of the whole album (ISO/IEC 14496-12:2022 12.2.7).";
+    public const string LoudnessEqSetId = "The equalization set the levels are stated for.";
+    public const string LoudnessDownmixId = "The downmix the levels are stated for; 0 is the base layout.";
+    public const string LoudnessDrcSetId = "The DRC set the levels are stated for; 63 states levels that apply to any DRC set, including none.";
+    public const string LoudnessSamplePeak = "The highest sample value of the audio, in dB relative to full scale (dBFS), as 20 dB less the coded value in 1/32 dB; 0 states none (ISO/IEC 23003-4 Table A.47).";
+    public const string LoudnessTruePeak = "The highest level between the samples, in dB relative to full scale (dBTP), as 20 dB less the coded value in 1/32 dB; 0 states none (ISO/IEC 23003-4 Table A.48).";
+    public const string LoudnessMeasurements = "How many loudness measurements follow.";
+    public const string LoudnessMeasurement = "One stated loudness measurement: its method, value, measurement system and reliability.";
+    public const string LoudnessMethodDefinition = "What the value measures: program, anchor or maximum loudness, loudness range, mixing level, room type or short-term loudness (ISO/IEC 23003-4 Table A.50).";
+    public const string LoudnessMethodValue = "The value of the measurement in the unit of its method: loudness in LUFS (the specification writes LKFS), the range in LU, the mixing level in dB SPL.";
+    public const string LoudnessMeasurementSystem = "The system the measurement was made with, such as EBU R-128 or ITU-R BS.1770-4 (ISO/IEC 23003-4 Table A.51).";
+    public const string LoudnessReliability = "How far the stated value can be trusted according to the file's creator: unknown, unverified, a ceiling, or measured and accurate (ISO/IEC 23003-4 Table A.52).";
+    public const string LoudnessExtraData = "Bytes after the last entry, which the syntax of the box does not have.";
+    public const string StatedLudt = "A level the file's ludt box states for one DRC set and downmix, of the track or of the album (ISO/IEC 14496-12:2022 12.2.7, coded as ISO/IEC 23003-4 Tables A.47 to A.53). Written by the file's creator, not checked here.";
 }

@@ -157,6 +157,14 @@ public sealed partial class Mp4Parser
             state.ItunesText.TryAdd(header.Type == "----" ? name! : header.Type, text);
         }
 
+        if (dataAtoms == 1 && text is not null && header.Type == "----" && mean == "com.apple.iTunes" && name is not null && StatedLevelText.IsReplayGainKey(name))
+        {
+            if (!state.IsMovieIgnored)
+            {
+                ItemReplayGain(state).Add(name, text, () => state.Findings.Resolve(node));
+            }
+        }
+
         if (header.Type == "----" && name is not null)
         {
             node.Value = node.Value is null ? $"{mean}:{name}" : node.Value;
@@ -191,6 +199,10 @@ public sealed partial class Mp4Parser
         if (freeform == "iTunSMPB" && text is not null)
         {
             Smpb(state, shown, bytes, at);
+        }
+        else if (freeform == "iTunNORM" && text is not null)
+        {
+            ITunNorm(state, shown, bytes, at);
         }
         else if (freeform == "Encoding Params")
         {

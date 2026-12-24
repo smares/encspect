@@ -132,15 +132,15 @@ internal static partial class CodingStatistics
                         8 => NodeValue.Integer((long)measurement.Value),
                         _ => NodeValue.Decimal(measurement.Value, 2, "LUFS"),
                     };
-                    Node one = entry.Add(cover(MethodLabel(measurement.Method), value, Explain.StatLoudnessMeasurement, null));
-                    if (MeasurementQuantity(measurement.Method) is { } quantity)
+                    Node one = entry.Add(cover(LoudnessInfoTables.MethodLabel(measurement.Method), value, Explain.StatLoudnessMeasurement, null));
+                    if (LoudnessInfoTables.MeasurementQuantity(measurement.Method) is { } quantity)
                     {
-                        levels.Add(Stated(info, quantity, StatedLevel.Hundredths(measurement.Value), measurement.Method == 6 ? "LU" : "LUFS", MethodLabel(measurement.Method), one,
-                            MpegDrcTables.MeasurementSystemName(measurement.System), MpegDrcTables.ReliabilityName(measurement.Reliability)));
+                        levels.Add(Stated(info, quantity, StatedLevel.Hundredths(measurement.Value), measurement.Method == 6 ? "LU" : "LUFS", LoudnessInfoTables.MethodLabel(measurement.Method), one,
+                            LoudnessInfoTables.MeasurementSystemName(measurement.System), LoudnessInfoTables.ReliabilityName(measurement.Reliability)));
                     }
 
-                    one.Add(cover("Measurement System", MpegDrcTables.MeasurementSystemName(measurement.System), Explain.StatLoudnessSystem, null));
-                    one.Add(cover("Reliability", MpegDrcTables.ReliabilityName(measurement.Reliability), Explain.StatLoudnessReliability, null));
+                    one.Add(cover("Measurement System", LoudnessInfoTables.MeasurementSystemName(measurement.System), Explain.StatLoudnessSystem, null));
+                    one.Add(cover("Reliability", LoudnessInfoTables.ReliabilityName(measurement.Reliability), Explain.StatLoudnessReliability, null));
                 }
 
                 if (info.SamplePeak is { } samplePeak)
@@ -153,43 +153,16 @@ internal static partial class CodingStatistics
                 {
                     Node peak = entry.Add(cover("True Peak", NodeValue.Decimal(StatedLevel.Shown(truePeak), 2, "dBTP"), Explain.StatLoudnessTruePeak, null));
                     levels.Add(Stated(info, StatedQuantity.TruePeak, StatedLevel.Hundredths(truePeak), "dBTP", "True Peak", peak,
-                        MpegDrcTables.MeasurementSystemName(info.TruePeakSystem), MpegDrcTables.ReliabilityName(info.TruePeakReliability)));
+                        LoudnessInfoTables.MeasurementSystemName(info.TruePeakSystem), LoudnessInfoTables.ReliabilityName(info.TruePeakReliability)));
                 }
             }
         }
 
     }
 
-    // The methods of Table A.50 that are entries of the record. Method 3's value is a level (the upper end of the loudness range, coded as the loudness values are), not a width.
-    // The mixing level and room type describe the studio, and the short-term loudness is that of one moment.
-    private static StatedQuantity? MeasurementQuantity(int method) => method switch
-    {
-        1 => StatedQuantity.IntegratedLoudness,
-        2 => StatedQuantity.AnchorLoudness,
-        3 => StatedQuantity.MaximumLoudnessRange,
-        4 => StatedQuantity.MaximumMomentaryLoudness,
-        5 => StatedQuantity.MaximumShortTermLoudness,
-        6 => StatedQuantity.LoudnessRange,
-        _ => null,
-    };
-
     private static StatedLevel Stated(LoudnessInfo info, StatedQuantity quantity, int value, string unit, string field, Node source, string? system, string? reliability) =>
         StatedLevel.Single(quantity, value, unit, null, info.IsAlbum ? StatedScope.Album : StatedScope.Track, field, "loudnessInfoSet", source, Explain.StatedLoudness) with
         {
             Context = new LoudnessContext(info.DrcSetId, info.DownmixId, info.EqSetId, system, reliability),
         };
-
-    private static string MethodLabel(int method) => method switch
-    {
-        1 => "Program Loudness",
-        2 => "Anchor Loudness",
-        3 => "Maximum of Loudness Range",
-        4 => "Maximum Momentary Loudness",
-        5 => "Maximum Short-Term Loudness",
-        6 => "Loudness Range",
-        7 => "Mixing Level",
-        8 => "Room Type",
-        9 => "Short-Term Loudness",
-        _ => "Other Loudness",
-    };
 }
