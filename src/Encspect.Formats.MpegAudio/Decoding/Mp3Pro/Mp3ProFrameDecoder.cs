@@ -455,7 +455,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private bool IsHeaderStale(int index, SbrRecord record)
     {
         ChunkedList<SbrRecord> records = _plan.Scan.Records;
-        bool Holds(int i) => (records[i].Flags & (SbrFlags.HasHeader | SbrFlags.CrcFailed)) == SbrFlags.HasHeader;
+        bool Holds(int i) => records[i].Header >= 0 && (records[i].Flags & (SbrFlags.HasHeader | SbrFlags.CrcFailed)) == SbrFlags.HasHeader;
         if (index < 0 || index >= records.Count || Holds(index) || record.Header < 0)
         {
             _isHeaderDoubted = false;

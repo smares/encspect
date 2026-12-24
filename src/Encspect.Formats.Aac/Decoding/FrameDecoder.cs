@@ -193,6 +193,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private int FailSettleFrames => LossSettleFrames + (_isEld ? 3 : 0);
     private int _gapSettle;
     private int _failSettle;
+    // As _gapSettle for the chirp factors, which leave a block written and only out of the measurements.
+    private int _chirpSettle;
 
     // The position of the next block in samples of the core, which the history of long-term prediction counts in.
     private long _clock;
@@ -375,6 +377,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 element?.ForgetChirp(false);
             }
 
+            _chirpSettle = 0;
+
             _mps?.ResumeAt(frame.FirstSample / Math.Max(1, _mpsBands));
             _gap.Lose(position, true);
             _fail.Clear(position);
@@ -536,6 +540,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         bool isFailWithheld = _fail.IsOverlapUntrusted || failDepends || failPending || _failSettle > 0 || mpsFailed;
         _gapSettle = Math.Max(0, _gapSettle - 1);
         _failSettle = Math.Max(0, _failSettle - 1);
+        bool isChirpSettling = _chirpSettle > 0;
+        _chirpSettle = Math.Max(0, _chirpSettle - 1);
         _preSettle = beforeHeader ? SbrSettleFrames : Math.Max(0, _preSettle - 1);
 
         _gap.Settle(isGapWithheld, gapDepends, position + _lines);
@@ -579,6 +585,10 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         else if (isUnheaded)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip, WithholdReason.NoSbrHeader);
+        }
+        else if (isChirpSettling)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, count - skip, WithholdReason.AfterGap);
         }
         else if (mpsStarting)
         {
@@ -752,7 +762,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
             else if (element.IsChirpUnsettled)
             {
-                _gapSettle = Math.Max(_gapSettle, 2);
+                _chirpSettle = 2;
             }
 
             for (int c = 0; c < width; c++)

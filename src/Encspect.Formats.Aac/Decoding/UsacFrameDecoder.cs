@@ -222,6 +222,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     private int SettleUnits => SbrSettleUnits + (_isXoverVarying ? VaryingCrossoverSettleUnits : 0);
     private int _sbrSettle;
+    private int _chirpSettle;
     private int _headerSettle;
     private FailSpan _fail;
 
@@ -598,6 +599,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _wasWithheld = _untrusted > 0;
         _changesAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
+        bool isChirpSettling = _chirpSettle > 0;
+        _chirpSettle = Math.Max(0, _chirpSettle - 1);
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
         _isLpdTainted = false;
@@ -654,6 +657,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         if (isFailWithheld)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skip, kept);
+        }
+
+        if (isChirpSettling)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skip, kept, WithholdReason.AfterGap);
         }
 
         if (_gainSpan > 0)
@@ -1128,7 +1136,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
         else if (element.IsChirpUnsettled)
         {
-            _sbrSettle = Math.Max(_sbrSettle, 2);
+            _chirpSettle = 2;
         }
     }
 
