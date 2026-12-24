@@ -627,13 +627,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         _mpsStarted = true;
-        _mpsGap.Read(data);
-        _mpsFail.Read(data);
-        _mpsStart.Read(data);
-        if (_mpsGap.IsParameterLost || _mpsFail.IsParameterLost || _mpsStart.IsParameterLost)
-        {
-            _mps!.Distrust();
-        }
+        _mpsGap.Read(data, _mps!);
+        _mpsFail.Read(data, _mps!);
+        _mpsStart.Read(data, _mps!);
 
         if (missing)
         {

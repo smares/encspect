@@ -246,6 +246,9 @@ internal sealed class UsacMpsDecoder
         _isSmoothingUnknown = true;
     }
 
+    // Subband-domain temporal processing scales the diffuse signal by energies it holds for 32 slots, which come from the matrices.
+    public bool HasSubbandShaping => _temporalShaping == 1;
+
     public float SmoothingResidue
     {
         get

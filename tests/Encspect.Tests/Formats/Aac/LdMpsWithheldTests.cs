@@ -34,9 +34,9 @@ public class LdMpsWithheldTests
     }
 
     // Units withheld after a loss, where unit n holds frames(n): the run from the first unit on, as FrameDecoder.Upmix does it.
-    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400)
+    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400, int shaping = 0)
     {
-        var config = new LdMpsConfig(48000, slots, 2, LdMpsConfig.Tree212, 0, false, 0, 0, 0, 0, IsCut: false);
+        var config = new LdMpsConfig(48000, slots, 2, LdMpsConfig.Tree212, 0, false, 0, shaping, 0, 0, IsCut: false);
         var mps = new UsacMpsDecoder(config, slots, 64);
         float[] re = new float[slots * 64];
         float[] im = new float[slots * 64];
@@ -45,12 +45,7 @@ public class LdMpsWithheldTests
         for (int n = 0; n < units; n++)
         {
             int[] record = frames(n);
-            trust.Read(record);
-            if (trust.IsParameterLost)
-            {
-                mps.Distrust();
-            }
-
+            trust.Read(record, mps);
             mps.Process(record, re, im, 64, [], [], 0);
             if (!trust.Step(slots, mps))
             {
@@ -77,6 +72,11 @@ public class LdMpsWithheldTests
         Assert.Equal(42, Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
         Assert.Equal(400, Withheld(slots, _ => Record(slots, false, "01")));
     }
+
+    // Subband-domain temporal processing holds energies that come from the matrices: the span lasts 160 slots from the frame that states the parameters.
+    [Fact]
+    public void WithSubbandTemporalProcessingTheSpanLastsFromTheIndependentFrame() =>
+        Assert.Equal(50, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
 
     // Smoothing keeps a part of the lost matrices: the span lasts until less than a hundredth is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
@@ -130,7 +130,7 @@ public class LdMpsWithheldTests
     }
 
     // The file of the units under a sample entry.
-    private static byte[] MovieOf(byte[] entry, List<byte[]> units, int frame)
+    internal static byte[] MovieOf(byte[] entry, List<byte[]> units, int frame)
     {
         return Mp4Builder.FileWithMoov(
             offset => Mp4Builder.Trak(1, entry, Mp4Builder.Stts(units.Count, frame), Mp4Builder.Stsc(units.Count), Mp4Builder.Sizes(units.Select(u => u.Length)), Mp4Builder.ChunkOffsets([offset])),

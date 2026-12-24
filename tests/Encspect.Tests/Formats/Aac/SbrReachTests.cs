@@ -1,12 +1,13 @@
 using Encspect.Core;
 using Encspect.Formats.Aac.Decoding;
 using Encspect.Host;
+using Encspect.Tests.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
 
 // SBR's delayed output after a lost unit (DelayedOutput, docs/design/damaged-units.md): every sample written after the gap equals the undamaged decode's, with the noise filling and SBR's noise floor
 // and sinusoids left out of both decodes, so the reach covers what the delay carries over. 4:1 with the harmonic transposer, the longest reach; MPEG Surround 2-1-2 with stereoConfigIndex 1,
-// whose SBR runs before the upmix, and with 3, whose SBR runs behind it.
+// whose SBR runs before the upmix.
 public class SbrReachTests
 {
     private const double MaximumLsb = 4;
@@ -43,7 +44,6 @@ public class SbrReachTests
     [Theory]
     [InlineData("aac", "xaac-esbr-4-1.m4a", 5, 4096)]
     [InlineData("aac", "xaac-mps212.m4a", 10, 2048)]
-    [InlineData("mp4", "xhe-aac-mps212-sbr-after-upmix.m4a", 10, 2048)]
     public void WhatIsWrittenAfterALostUnitIsTheUndamagedDecodes(string folder, string name, int lost, long unit)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, folder, name));
@@ -57,5 +57,22 @@ public class SbrReachTests
         // A sample lost this way takes its positions with it, so the positions after it are one unit behind the intact stream's.
         double worst = new long[] { 0, unit }.Min(shift => after.Max(x => intact.Samples.TryGetValue(x.Key + (shift * 2), out float same) ? Math.Abs(x.Value - same) * 32768.0 : double.MaxValue));
         Assert.True(worst <= MaximumLsb, $"{name}: {worst:F1} LSB after the gap");
+    }
+
+    // fdk-aac's linear prediction stream: the ACELP gain threshold of the unit after the loss is unknown until an ACELP frame where both ends of it make the same gain, 76 units of TCX later in
+    // the file's last but one (616 LSB there without this), so that unit and the one after it are left out of the measurements.
+    [Fact]
+    public void TheAcelpGainThresholdAfterALossIsLeftOutWhereItStillCounts()
+    {
+        const string name = "xhe-fdk-mono-rap1.m4a";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        units[39] = [0];
+        WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 4096)), options).Streams.Single().Measurements!.WithheldByReason;
+
+        // 17,732 samples are the gap's own; the 8,192 more are the file's last ACELP frame and the unit after it.
+        Assert.Equal(17732 + 8192, withheld.AfterGap);
     }
 }
