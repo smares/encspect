@@ -236,12 +236,12 @@ public sealed partial class AsfParser
 
         configuration = configuration with { IsAudioMissingAtEnd = state.IsEndMissing };
         int streamsBefore = state.Context.Streams.Count;
-        Node parent = state.DataNode;
+        Node parent = state.DataNode!;
         if (pcm is not null)
         {
             // The PCM parser describes the stream under the node it is handed, which is the stream's own, as the Data Object may hold several.
             long figuresObjects = state.Figures.Streams.GetValueOrDefault(stream.Number)?.Objects ?? 0;
-            parent = state.DataNode.Add(new Node($"Stream {stream.Number} Media Objects", state.DataNode.Offset, state.DataNode.Length, NodeValue.Integer(figuresObjects, "media objects", "media object"))
+            parent = state.DataNode!.Add(new Node($"Stream {stream.Number} Media Objects", state.DataNode.Offset, state.DataNode.Length, NodeValue.Integer(figuresObjects, "media objects", "media object"))
             {
                 Description = Explain.PcmMediaObjects,
                 Topic = Topics.PcmSamples,
