@@ -1,5 +1,5 @@
 {
- "description": "Real Dolby TrueHD and MLP files from the FFmpeg sample archive: a commercial TrueHD 5.1 stream of two substreams that begins with 13 units before its first major sync, and two MLP stereo files at 44.1 kHz, one of them with IIR filters that carry state. The archive allows downloading and states no license for redistribution, so they are downloaded and checked against their SHA-256 rather than committed. They are the only real data for the files the description was checked against: the encoders are not named by the streams. Per file: what the analyzer, ffprobe and MediaInfo must report (the analyzer's first stream, decoded with --verify: every checksum, including the lossless check of each presentation, must hold), and the codes of the analyzer's warnings and errors (\"findings\") and of its infos (\"info_findings\").",
+ "description": "Real Dolby TrueHD and MLP files from the FFmpeg sample archive: a commercial TrueHD 5.1 stream of two substreams that begins with 13 units before its first major sync, and two MLP stereo files at 44.1 kHz, one of them with IIR filters that carry state; under atmos_samples, a Matroska file with a Dolby TrueHD stream that states a 16-channel presentation, of which only what that presentation states is checked. The archive allows downloading and states no license for redistribution, so they are downloaded and checked against their SHA-256 rather than committed. They are the only real data for the files the description was checked against: the encoders are not named by the streams. Per file: what the analyzer, ffprobe and MediaInfo must report (the analyzer's first stream, decoded with --verify: every checksum, including the lossless check of each presentation, must hold), and the codes of the analyzer's warnings and errors (\"findings\") and of its infos (\"info_findings\").",
  "sources": {
   "ffmpeg": {
    "page": "https://samples.ffmpeg.org/A-codecs/",
@@ -116,6 +116,28 @@
    },
    "source": "ffmpeg",
    "format": "TrueHD"
+  }
+ ],
+ "atmos_samples": [
+  {
+   "file": "Dolby Atmos Music Demo.mka",
+   "url": "https://samples.ffmpeg.org/ffmpeg-bugs/trac/ticket7988/Dolby%20Atmos%20Music%20Demo.mka",
+   "sha256": "7ea8447cba9d4304b37b72e98101465aa133751b5331d647f69279f6e3506a63",
+   "size": 33362292,
+   "source": "ffmpeg",
+   "statistics": {
+    "16-Channel Presentation Channels": 16,
+    "16-Channel Presentation Speaker Channels": 1,
+    "16-Channel Presentation Dynamic Objects": 15
+   },
+   "checks": {"EXTRA_DATA parity byte": [937, 0], "substream parity byte": [143976, 0], "substream CRC-8": [143976, 0]},
+   "info_findings": ["truehd.atmos-signaled"],
+   "dialogue_levels": [["twoChannelPresentation", -37], ["sixChannelPresentation", -31], ["eightChannelPresentation", -31], ["sixteenChannelPresentation", -31]],
+   "mediainfo": {
+    "NumberOfDynamicObjects": "15",
+    "BedChannelCount": "1",
+    "BedChannelConfiguration": "LFE"
+   }
   }
  ]
 }

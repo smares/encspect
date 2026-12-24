@@ -233,24 +233,22 @@ public class TrueHdDamageTests
         Assert.Equal(units.Count - 2, verified);
     }
 
-    // The fourth substream of a stream that signals Dolby Atmos is not compared, so its parity byte and CRC-8 show what they hold and no verdict.
+    // The fourth substream of a Dolby Atmos stream is not read, but has the checks of the others.
     [Fact]
-    public void TheFourthSubstreamsLastBytesAreShownWithoutAVerdict()
+    public void TheFourthSubstreamsChecksAreCompared()
     {
         Report report = Fixtures.AnalyzeMpeg("truehd/built-atmos-signaled.thd");
 
         Node unit = report.Root.Children.Single(c => c.Kind == NodeKind.Stream).Children.First(c => c.Name == "Access Unit");
         Node fourth = unit.Children.Single(c => c.Name == "Substream 3");
-        Assert.Contains(fourth.Children, c => c.Name == "Parity Byte");
-        Assert.All(fourth.Children.Where(c => c.Name is "Parity Byte" or "CRC-8"), c => Assert.Empty(c.Children));
-        Node third = unit.Children.Single(c => c.Name == "Substream 2");
-        Assert.All(third.Children.Where(c => c.Name is "Parity Byte" or "CRC-8"), c => Assert.Contains(c.Children, k => k.Name == "IsValid"));
+        Assert.Equal(["Parity Byte", "CRC-8"], fourth.Children.Select(c => c.Name));
+        Assert.All(fourth.Children, c => Assert.Equal("True", c.Children.Single(k => k.Name == "IsValid").Value!.ToString(), ignoreCase: true));
     }
 
     // The two bits that say which substreams carry the 16-channel presentation lie in the byte before the substream info (found by the fuzz test of pull request #592).
     [Theory]
     [InlineData("built-atmos-signaled")]
-    [InlineData("built-sixteen-channel-meaning")]
+    [InlineData("built-sixteen-channel-all-kinds")]
     public void EveryNodeOfAStreamWithASixteenChannelPresentationLiesInItsParent(string name)
     {
         Report report = Fixtures.AnalyzeMpeg($"truehd/{name}.thd");

@@ -270,7 +270,7 @@ Decided by the lead, 2026-11-20: every recommendation below.
 - **TrueHD and MLP:**
   - The parser flags a unit in which a substream's parity byte or CRC-8 fails (`UnitStatus.CheckFails`); a restart header CRC does not count.
   - The decoder keeps `_isDependent`, set by a flagged unit and cleared by a unit in which every substream it reads has a restart header, and by a reset. A unit in between is withheld for its output samples, before it is written; the unit that restarts every substream is not.
-  - The substream checks of the fourth (Atmos) substream are not compared, so its units are never flagged.
+  - The substream checks of the fourth (Atmos) substream are compared, but a failure there flags no unit, since that substream is not decoded.
   - A lossless check that fails withholds nothing (`built-audio-bit-flipped`).
 - **Goldens added** (new `.measure.json`, nothing existing changed): WavPack `built-block-crc-changed`, `built-audio-bit-flipped`, `built-stereo-mute-limit`, `built-bitstream-cut`, `built-bad-checksum`, `built-checksum-missing`; Monkey's Audio `built-frame-crc-changed`, `built-24-bit-frame-crc-changed`, `built-old-3830-crc-changed`, `built-old-3850-checksum-changed`, `built-old-3860-crc-changed`; TrueHD `built-substream-crc-mismatch`, `built-substream-parity-mismatch`, `built-mlp-substream-crc-mismatch`, `built-audio-bit-flipped` (nothing withheld). One fixture was added, for a set of several blocks (below).
 - **Cross-checks:** none of the WavPack, Monkey's Audio and TrueHD cross-checks reads a measurement, and the PCM they compare is unchanged. The lossyWAV figures cross-check already leaves out a stream with withheld samples; its WavPack and Monkey's Audio files are undamaged.
