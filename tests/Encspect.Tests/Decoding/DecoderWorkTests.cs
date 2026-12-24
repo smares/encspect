@@ -568,6 +568,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             Add("aac-" + label, () => new Case("aac-" + label, AacCases.RepeatedMp4(file)));
         }
 
+        // ER AAC ELD with low delay SBR and MPEG Surround: the file of Apple's AudioConverter, whose access units are repeated in one track.
+        Add("aac-eld-sbr-mps", () => new Case("aac-eld-sbr-mps", AacCases.RepeatedMp4("apple-aacg-m4a-dual-b32-st44.m4a", folder: "aac")));
+
         // WMA versions 1 and 2: stereo of ffmpeg's encoder (one block to a frame, with noise substitution at 32 kbit/s and without at 128), Microsoft's encoder (variable block
         // lengths and exponent reuse; mono, stereo, 22.05 kHz at the lowest rate and 48 kHz at the highest). Each case repeats the media objects of a file in one stream.
         foreach ((string label, string file) in new[]
@@ -1623,7 +1626,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         // The sample entry and the access units of an MP4 file of one track (box walk over moov, trak, mdia, minf and stbl; the sample tables of stsz, stsc and stco).
-        private static (byte[] Entry, List<byte[]> Units) Mp4Units(byte[] file)
+        internal static (byte[] Entry, List<byte[]> Units) Mp4Units(byte[] file)
         {
             static List<(string Type, int Start, int End)> Children(byte[] d, int start, int end)
             {

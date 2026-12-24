@@ -30,7 +30,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](built-comment-replaygain.expected.json), [report](built-comment-replaygain.report.json), [decode golden](built-comment-replaygain.decode.json).
 - [`built-comment-replaygain-invalid.flac`](built-comment-replaygain-invalid.flac): FLAC; hand-built.
   - A Vorbis comment whose ReplayGain track gain is not a number and whose album peak is negative.
-  - Alongside: [manifest](built-comment-replaygain-invalid.expected.json), [report](built-comment-replaygain-invalid.report.json).
+  - Alongside: [manifest](built-comment-replaygain-invalid.expected.json), [report](built-comment-replaygain-invalid.report.json), [decode golden](built-comment-replaygain-invalid.decode.json).
 - [`built-comment-trailing-bytes.flac`](built-comment-trailing-bytes.flac): FLAC; hand-built.
   - A Vorbis comment followed by 5 bytes that belong to no comment.
   - Alongside: [manifest](built-comment-trailing-bytes.expected.json), [report](built-comment-trailing-bytes.report.json), [decode golden](built-comment-trailing-bytes.decode.json).

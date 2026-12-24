@@ -35,7 +35,7 @@ internal sealed partial class BlockReader
             bool hasHeader = ancType == 1 && !bits.NextCutIs(CutKind.Payload, length);
             if (hasHeader)
             {
-                _ = ReadLdMpsHeader(ref bits, fields, out _);
+                _ = ReadLdMpsHeader(ref bits, fields, out _, out _);
             }
 
             _ = Cut(ref bits, CutKind.Payload);
@@ -86,6 +86,7 @@ internal sealed partial class BlockReader
         record.AsSpan().Clear();
         string? problem = null;
         bool differs = false;
+        int alignment = 0;
         frameStart = start;
         frameEnd = end;
         try
@@ -93,7 +94,7 @@ internal sealed partial class BlockReader
             AacBits frame = bits.Window(start, end);
             if (hasHeader)
             {
-                problem = ReadLdMpsHeader(ref frame, fields, out LdMpsConfig header);
+                problem = ReadLdMpsHeader(ref frame, fields, out LdMpsConfig header, out alignment);
                 differs = problem is null && header != config;
                 frameStart = problem is null ? frame.Original : start;
             }
@@ -130,11 +131,29 @@ internal sealed partial class BlockReader
             Soft("aac.ld-mps-smoothing-missing", "MPEG Surround data that ends before its smoothing data, read as not smoothed", start, end, "MPEG Surround Data", Severity.Info);
         }
 
+        StoreLdMpsFrame(record, alignment);
         _blockLdMpsFrames++;
         if (_tally is not null)
         {
             _tally.LdMpsFrame(figures, record[MpsRecord.Independent] != 0);
             _recorder?.LdMpsFrame(figures, record[MpsRecord.Independent] != 0);
+        }
+    }
+
+    // For the decoder: the frame goes to the store, beside the block's one channel. A unit without a stored frame is one whose upmix data is missing or broken.
+    private void StoreLdMpsFrame(int[] record, int alignment)
+    {
+        if (_store is not { Slots: > 0 })
+        {
+            return;
+        }
+
+        Span<int> stored = _store.BeginMps(_store.At(0)[BlockRecord.Tag]);
+        if (!stored.IsEmpty)
+        {
+            record.AsSpan(MpsRecord.ChannelSlot, MpsRecord.End - MpsRecord.ChannelSlot).CopyTo(stored[MpsRecord.ChannelSlot..]);
+            stored[MpsRecord.Valid] = 1;
+            stored[MpsRecord.TimeAlignment] = alignment;
         }
     }
 
@@ -158,9 +177,10 @@ internal sealed partial class BlockReader
 
     // The header before the frame where ancType is 1 (ISO/IEC 23003-2 Table B.18): a flag for the time alignment, the length in bytes of the configuration and its fill bits, then the time
     // alignment. The configuration must be the one of ELDSpecificConfig (8.2.3), which the frame is read with.
-    private static string? ReadLdMpsHeader(ref AacBits bits, List<(string Name, int At, int End, NodeValue Value, string Description)> fields, out LdMpsConfig header)
+    private static string? ReadLdMpsHeader(ref AacBits bits, List<(string Name, int At, int End, NodeValue Value, string Description)> fields, out LdMpsConfig header, out int alignment)
     {
         header = null!;
+        alignment = 0;
         int flagAt = bits.Original;
         bool aligned = bits.ReadBit();
         fields.Add(("HasTimeAlignment", flagAt, bits.Original, NodeValue.Boolean(aligned), Explain.LdMpsTimeAlignFlag));
@@ -185,7 +205,7 @@ internal sealed partial class BlockReader
         if (aligned)
         {
             int alignAt = bits.Original;
-            int alignment = (short)bits.Read(16);
+            alignment = (short)bits.Read(16);
             fields.Add(("Time Alignment", alignAt, bits.Original, NodeValue.Integer(alignment), Explain.LdMpsTimeAlignment));
         }
 

@@ -11,7 +11,7 @@ references: Encspect's designs for lossy decoders (docs/design/lossy-decoders.md
 
 **Not lost samples.** [Lost samples](samples-and-lost-samples) are the declared samples of units that could not be read or decoded; withheld samples belong to units that were, whose output would be wrong. The measurements cover neither, and count them apart.
 
-**Written all the same.** For a few reasons the audio is written and only the measurements leave it out. One is "start-up filter": samples that may depend on the stand-in filter of an xHE-AAC start (ISO/IEC 23003-3, 7.13.12).
+**Written all the same.** For a few reasons the audio is written and only the measurements leave it out. One is "start-up filter": samples that may depend on the stand-in filter of an xHE-AAC start (ISO/IEC 23003-3, 7.13.12), or on the frames before the first one of a cut ELD v2 stream.
 
 **A failed checksum.** A unit whose own checksum fails (the [CRC](crc) article names them) is decoded, but the measurements leave it out and resume after it as after a gap. Dependent units go with it: the rest of its WavPack set, TrueHD units up to the next that restarts every substream, and after an MPEG audio, AC-3, DTS, Vorbis, Opus or Speex unit the span that a gap would withhold. An Ogg page or Matroska Cluster whose CRC fails counts for its packets. A unit with no checksum is never withheld on suspicion.
 
