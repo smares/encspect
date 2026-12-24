@@ -155,8 +155,9 @@ internal static class PlusVKernels
         return taps;
     }
 
-    // Band b of the output's spectrum is mirrored to (7 - b) / 16 to (8 - b) / 16 cycles per sample at half the output rate; each filter is scaled so that its noise has the
-    // power of a sine of amplitude one quarter (the noise's variance is one third).
+    // Band b of the output's spectrum is mirrored to (7 - b) / 16 to (8 - b) / 16 cycles per sample at half the output rate; each filter is scaled so that its noise, after the
+    // upsampler, has the power of a sine of amplitude one quarter (PlusV Specification 1.1, 6.3; the noise's variance is one third). Band 0 lies at the upsampler's cutoff, where
+    // part of it is lost, which the scale makes up.
     private static double[][] BuildBands()
     {
         var bands = new double[NoiseBands][];
@@ -165,14 +166,12 @@ internal static class PlusVKernels
             double low = (7 - b) / 16.0;
             double high = (8 - b) / 16.0;
             var q = new double[NoiseReach + 1];
-            double power = 0;
             for (int j = 0; j <= NoiseReach; j++)
             {
                 q[j] = ((2 * high * Sinc(2 * high * j)) - (2 * low * Sinc(2 * low * j))) * Window(j);
-                power += (j == 0 ? 1 : 2) * q[j] * q[j];
             }
 
-            double scale = Math.Sqrt(3 * 0.25 * 0.25 / 2 / power);
+            double scale = Math.Sqrt(3 * 0.25 * 0.25 / 2 / UpsampledPower(q));
             for (int j = 0; j <= NoiseReach; j++)
             {
                 q[j] *= scale;
@@ -182,6 +181,35 @@ internal static class PlusVKernels
         }
 
         return bands;
+    }
+
+    // The mean power of the upsampler's output for white noise of variance 1 through the symmetric filter of half q: its two phases are the filter's output itself and that
+    // output through the half-band taps.
+    private static double UpsampledPower(double[] q)
+    {
+        double direct = 0;
+        for (int i = -NoiseReach; i <= NoiseReach; i++)
+        {
+            direct += q[Math.Abs(i)] * q[Math.Abs(i)];
+        }
+
+        double filtered = 0;
+        for (int n = 0; n < (2 * NoiseReach) + HalfBandTaps; n++)
+        {
+            double sum = 0;
+            for (int j = 0; j < HalfBandTaps; j++)
+            {
+                int i = n - j - NoiseReach;
+                if (i >= -NoiseReach && i <= NoiseReach)
+                {
+                    sum += HalfBand[j] * q[Math.Abs(i)];
+                }
+            }
+
+            filtered += sum * sum;
+        }
+
+        return (direct + filtered) / 2;
     }
 
     private static double[] BuildQuarter()
