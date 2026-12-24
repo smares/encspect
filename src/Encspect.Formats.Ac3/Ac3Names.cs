@@ -281,6 +281,53 @@ internal static class Ac3Names
     public static string TimeCode2(int value) => $"+{value >> 11} s, frame {(value >> 6) & 0x1F}, {value & 0x3F}/64";
 
     // ETSI TS 102 366 Table H.2.3 for 1 to 7, ETSI TS 103 420 Table 55 for 11 and 14.
+    public const int LoudnessId = 1;
+    public const int PortableDrcId = 4;
+
+    // dialchan: left in the most significant bit, then right and center (Table H.3.1).
+    public static string DialogueChannels(int code) =>
+        code == 0 ? "0 (none)" : $"{code} ({string.Join(", ", new[] { (4, "left"), (2, "right"), (1, "center") }.Where(c => (code & c.Item1) != 0).Select(c => c.Item2))})";
+
+    public static string LoudnessPractice(int code) => code switch
+    {
+        0 => "0 (not indicated)",
+        1 => "1 (ATSC A/85)",
+        2 => "2 (EBU R 128)",
+        3 => "3 (ARIB TR-B32)",
+        4 => "4 (FreeTV OP-59)",
+        14 => "14 (manual)",
+        15 => "15 (consumer leveler)",
+        _ => $"{code} (reserved)",
+    };
+
+    public static string DialogueGating(int code) => code switch
+    {
+        0 => "0 (not indicated)",
+        1 => "1 (automated, center or left and right)",
+        2 => "2 (automated, left, center and/or right)",
+        3 => "3 (manual selection)",
+        _ => $"{code} (reserved)",
+    };
+
+    public static string LoudnessRangePractice(int code) => code switch
+    {
+        0 => "0 (EBU Tech 3342 version 1)",
+        1 => "1 (EBU Tech 3342 version 2)",
+        _ => $"{code} (reserved)",
+    };
+
+    // dynrngprof and portdrcprof (Table H.3.13).
+    public static string DrcProfile(int code) => code switch
+    {
+        0 => "0 (none)",
+        1 => "1 (film standard)",
+        2 => "2 (film light)",
+        3 => "3 (music standard)",
+        4 => "4 (music light)",
+        5 => "5 (speech)",
+        _ => $"{code} (reserved)",
+    };
+
     public static string EmdfPayload(int id) => id switch
     {
         1 => "program loudness data",

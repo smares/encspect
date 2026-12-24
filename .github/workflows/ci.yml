@@ -492,6 +492,8 @@ jobs:
       - name: Test the ${{ matrix.shard }} shard
         id: tests
         shell: bash
+        # A step that reaches its own limit fails, so the results folder is kept; the job's limit cancels and keeps nothing. 70 minutes leave the job's 85 up to 12 for the steps before and 3 for the upload.
+        timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 70 || 60 }}
         env:
           SHARD_FILTER: ${{ matrix.filter }}
           # OggOfficialDecodersTests, TtaOfficialDecodersTests, AacOfficialDecodersTests and Ac3OfficialDecodersTests list their pending, stale and new entries in the job summary of this one job.
@@ -501,7 +503,8 @@ jobs:
         # The timing shards also print their tests' output (the ratios to the reference) on success, so that a platform's figure is in the log before it fails.
         # The memory shards run their tests one at a time and have each stalled once until the job's time limit with nothing in the log (memory-b on Linux, memory-c on macOS Intel):
         # a test that makes no progress for 30 minutes (their slowest, DecodingManyDtsFramesHoldsNothingPerFrame, takes about 10 on a loaded 4-core machine) stops the test host, which
-        # names that test in Sequence_*.xml and saves a mini dump, both in the folder the failed-results artifact keeps.
+        # names that test in Sequence_*.xml and saves a mini dump, both in the folder the failed-results artifact keeps. They print one line per test, since memory-b on main (run 51646893796) ran
+        # 80 minutes instead of its usual 22 to 32 without the timeout firing or a line in the log, so that a slow run and a hung one looked alike.
         # The corrupt shards print one line per test (about 600 per shard): the canceled corrupt-e and corrupt-a jobs of run 47758994317 ran into the 60-minute limit on runners whose build took 2 to 6 times
         # its usual time, and dotnet test prints nothing for a passing test by default, so a slow run and a hung one looked alike. They get no blame-hang timeout: a hang late in the step would reach the 60-minute limit first
         # (up to 12 minutes of checkout, restore and build, 30 of tests and 25 without a test starting or ending make 67), which cancels the job and uploads nothing.
@@ -510,7 +513,7 @@ jobs:
           case "${{ matrix.shard }}" in
             timing-*) extra=(--logger "console;verbosity=detailed") ;;
             corrupt-*) extra=(--logger "console;verbosity=normal") ;;
-            memory-*) extra=(--blame-hang-timeout 30m --blame-hang-dump-type mini) ;;
+            memory-*) extra=(--blame-hang-timeout 30m --blame-hang-dump-type mini --logger "console;verbosity=normal") ;;
           esac
           dotnet test tests/Encspect.Tests --no-build --configuration Release --blame --filter "$SHARD_FILTER" "${extra[@]}" --logger "trx;LogFileName=${{ matrix.shard }}.trx" --results-directory "${{ runner.temp }}/trx"
 
