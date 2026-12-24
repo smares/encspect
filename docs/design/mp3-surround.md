@@ -127,27 +127,34 @@ The study had guesses and open questions here. The clean-room description answer
 ## Decoder: sources
 
 - **The clean-room description:** no published specification exists. The implementer works from a description without code written under the project's clean-room split ([CLAUDE.md](../../CLAUDE.md), "Architecture rules") and its tables. It is kept privately; the repository gets the facts this document and the format doc state, and the tables as [format data](#tables).
-- **What the description was checked against:** the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4. A model written from the description, fed with mpg123's downmix, differs from it by at most 0.83 LSB of 16 bits over 240 s each at 44.1 and 48 kHz, and 99.87% of the 16-bit samples are equal. Crafted streams covered every code of the 16 level codebooks, both versions of the configuration, and about 40 damaged or refused streams.
-- **What this design checked by itself:** a second reader and model, written from the description alone. The reader reads the fixtures (above); the formulas give the band edges exactly and the interpolation weights within 1e-9; all 32 codebooks are complete, prefix-free and without a double entry. The model gave the figures of [Damage](#damage-and-withheld-samples).
+- **What the description was checked against:** the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4. A model written from the description, fed with mpg123's downmix, differs from it by at most 0.83 LSB of 16 bits over 240 s each at 44.1 and 48 kHz, and 99.87% of the 16-bit samples are equal. Crafted streams covered every code of the 16 level codebooks, both versions of the configuration, and about 40 damaged or refused streams. On 16 converter files the model is within 45 units of 24 bits.
+- **What this design checked by itself:** a second reader and model, written from the description alone. The reader reads the fixtures (above) and the 147 elements of audio frames and 3 of header frames in the four converter files; the formulas give the band edges exactly and the interpolation weights within 1e-9; all 32 codebooks are complete, prefix-free and without a double entry. The model gave the figures of [Damage](#damage-and-withheld-samples).
 - **The committed fixtures**, and new ones ([Fixtures](#fixtures)).
 
 ## What the frame reader must change
 
-The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, the sampling rates, and on header frames: a Xing, Info or VBRI frame has no element and does not count as a frame without one. They differ in four places. The first three come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3.
+The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, and the sampling rates. They differ in five places. All but the last come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3. The changes were checked with this design's own reader on four of its files.
 
-1. **An element need not come first.** It can follow other ancillary bytes, such as LAME's version string. `ProcessSurround` looks at the segment's first byte only (or behind the Original File Length block), so such a stream has "no element" in every frame and is not named.
-   - **Change:** search every byte position of the segment for the sync pattern, a length of at least 4 that fits, and a right CRC; the first position where all hold is the element. This also covers the Original File Length block, whose 10-byte skip goes.
+**What the converter does:** it keeps the audio data and the ancillary bytes of each frame and puts the element behind them, with zero bytes after it at most. Every frame of its output gets one, silent ones and the header frame included. It takes 44.1 kHz with two channels at 128 to 192 kbit/s, and refuses a file that has elements already.
+
+1. **An element need not come first.** It can follow other ancillary bytes, such as LAME's version string. `ProcessSurround` looks at the segment's first byte only (or behind the Original File Length block), so in the converter's version of a LAME file with silence (192 kbit/s) it finds 24 of 37 elements and reports the other 13 as missing. They lie 44 to 591 bytes into the segment.
+   - **Change:** search every byte position of the segment, from the first whole byte behind the frame's main data to where the next frame's main data begin (for the last frame, to the end of its data), for the sync pattern, a length of at least 4 that fits, and a right CRC; the first position where all hold is the element. This also covers the Original File Length block, whose 10-byte skip goes.
    - Without a match, the two places read today (the segment's start, and byte 10 behind the block) still decide between a failed CRC, a wrong length and no element. A sync pattern elsewhere without a right CRC is chance: in random bytes one position in 4,096 has it.
    - The whole segment is read then, not 255 bytes of it. The search skips from one 0xCF to the next.
 2. **The naming rule "8 right CRCs, whatever their share"** counted one position per frame. With the search, each byte position of random ancillary data matches by chance once in 2^24, so a long file with 400 random bytes in each of 330,000 frames has about 8.
    - **Change:** at least 8 verified elements, and at least one in 1,000 segments. Chance gives at most one in 11,000 with the largest frames, and a stretch of MP3 Surround in a long joined file still counts.
    - The second rule (sync pattern and fitting length in three quarters of the segments) stays, for elements at the two fixed places only.
 3. **Elements do not name the encoder of the MP3.** Today they give "Fraunhofer MP3 Surround encoder", before a LAME string in the ancillary data and beside a VBRI header. A converted file was coded by another encoder.
-   - **Change:** they name it only where the 12 bits behind the CRC are 0x603, as encoder 1.5 writes them in every element, and no LAME or Gogo string is in the ancillary data. Otherwise they are no encoder evidence, and what follows (string, header, traits) decides.
+   - **Change:** they name it only where the 12 bits behind the CRC are 0x603, as encoder 1.5 and an older encoder of the family write them in every element (the converter's are 0x152), and no LAME or Gogo string is in the ancillary data. Otherwise they are no encoder evidence, and what follows (string, header, traits) decides.
 4. **A mono stream is not MP3 Surround.** The reference decoder ignores elements there. The scan starts at the stream's header whatever its mode.
-   - **Change:** only for a stream whose first audio frame has two channels.
+   - **Change:** only for a stream whose first audio frame has two channels; dual channel is two. Mono frames later in such a stream keep their elements, which are checked and counted.
+5. **A header frame can have an element.** The converter gives one to the Xing, Info or VBRI frame of its input, behind that frame's own bytes (381 to 590 bytes in). LAME's and Fraunhofer's own header frames have none.
+   - **Change:** search the header frame too, from the end of its side information. A verified element is a node and counts in the checksum tally, and nowhere else: not in the frames, sizes, series, naming or encoder evidence. Without one nothing is reported.
+   - **It is not applied.** Encspect gives no output for header frames. The reference drops it with a Xing or VBRI frame and applies it to an Info frame's silence. In the model that changes the output of three converter files by less than 0.001 LSB.
 
-**Fixtures for the change:** crafted from the committed ones: elements behind a LAME string, a chance sync pattern before an element, verified elements in fewer than one in 1,000 segments, a mono stream, a payload that does not start with 0x603.
+**A missing element stays a warning,** since both programs write one in every frame.
+
+**Fixtures for the change:** the four converter files ([Fixtures](#fixtures)), and crafted from the committed ones: a chance sync pattern before an element, verified elements in fewer than one in 1,000 segments, a mono stream, a payload that does not start with 0x603.
 
 ## The data in short
 
@@ -157,7 +164,7 @@ Every frame has an element for its 1,152 samples. Behind the CRC:
 - **Parameter block (layer type 1):** two parameter sets of 576 samples each. Per set the six active-channel flags; for right, center, LFE, left surround and right surround the level relative to the left channel, in 20 bands (one for the LFE), 17 steps of 3 dB from -24 to +24 dB. A coarse value of 9 steps is coded as pairs of differences or as plain numbers, and an optional bit per value refines it.
 - **Layer type 2,** written by the converter: 8 bits, the first a flag, 1 in its files. No decoder that was tried uses it.
 - **Coherence (layer type 3),** written by the encoder and the converter: one value of 0 to 7 per band and set, how alike each front channel and its surround channel are, both sides together. No decoder that was tried uses it: with the block as written, all 7, all 0 or removed, decoder 1.4 writes the same samples.
-- **Other types** are skipped by their size; one without a size ends the element.
+- **Other types,** and a second layer of type 1, are skipped by their size; one without a size ends the element, and the filling bits are not checked then. Type 2 may occur again and is read each time. No known encoder writes either.
 
 The format doc states the full syntax when the parser is built.
 
@@ -181,7 +188,8 @@ The format doc states the full syntax when the parser is built.
 - **The decision** is made where MP3+V's is, on the frames the feed holds (106 at most): the stream is named MP3 Surround by those frames, has two channels, and one of them has a usable element. Then its decoder writes six channels from the first frame on.
 - **Elements that begin later** (a joined file): the stream is named, decoded as stereo, and says so (`mpeg-audio.mp3-surround-decoded-as-core`). Waiting for the whole file would make every MP3 be read twice. The reference decides by the first audio frame alone.
 - **A first frame without an element** does not turn the file into stereo, unlike in the reference. The frames before the first usable element are written as the downmix and not measured; an info finding says that programs which decide by the first frame play the file as stereo.
-- **Frames of the stream that are mono** are off: written as the core in left and right.
+- **Dual channel** decodes as stereo does, to 5.1, with the first channel as left. The channel mode of the header still says dual channel.
+- **Frames of the stream that are mono** are off: written as the core in left and right. The reference mistakes their samples for pairs, which is not copied. A stream that starts in mono is not MP3 Surround.
 
 ### Decisions per frame
 
@@ -353,12 +361,22 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 | LFE sweep, 20 to 400 Hz | the LFE band's end |
 | Front and back pairs from equal to independent noise | the coherence values |
 
-**MP3 SX converter 1.1.0:** a LAME file at a constant and one at a variable bit rate with its tag, and one with silence at the start and in the middle.
+**MP3 SX converter 1.1.0:** four files of 1 s at 44.1 kHz, made as a black box from the project's own noise and tones (they exist and come in with step 0):
+
+| Fixture | Input | Covers |
+|---|---|---|
+| `lame-cbr192-info-gaps` | LAME 3.100, 192 kbit/s, silence at the start and in the middle | elements 44 to 591 bytes in, behind LAME's text and filling; an element in the Info frame |
+| `lame-v2-xing` | LAME 3.100, `-V 2` | variable bit rate, an element in the Xing frame |
+| `fhg-vbr-vbri` | Fraunhofer's encoder 1.5, stereo, variable bit rate | an element in the VBRI frame |
+| `fhg-cbr128-gaps` | Fraunhofer's encoder 1.5, stereo, 128 kbit/s, the same silence | no header frame |
+
+- All have version 2 with the default downmix gain and layer types 1, 2 and 3. There is none at 48 kHz, which the converter refuses.
+- The header's frame and byte counts and the LAME tag's CRC-16 no longer fit such a file, since the converter does not update them. The findings on them are right.
 
 **Crafted** (`surround_elements.py`, a writer of elements from values, put into LAME streams without a reservoir):
 
 - random valid elements that use every code of all 32 books, escapes, plain numbers of every group size, both directions;
-- version 2 with gain codes 0, 8, 12, 92, 93 and 127, layers with sizes, unknown layers, a repeated configuration, a change of version, refused configurations;
+- version 2 with gain codes 0, 8, 12, 92, 93 and 127, layers with sizes, unknown layers, a second layer of type 1 with and without a size, a repeated configuration, a change of version, refused configurations;
 - the errors: a level out of range, filling bits that are not 0, data that end in each block, differences against a missing element, a coherence value above 7;
 - the structure: elements missing in the first frame, in all of the first 106, in the middle; a mono frame; a cut start; a lost MP3 frame; a failed core CRC-16.
 
@@ -373,7 +391,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 
 `scripts/fixtures/check_mp3_surround.py`, the black-box comparison with Fraunhofer's MP3 Surround decoder 1.4: run by hand, not in CI, no PCM committed, the figures in [development.md](../development.md).
 
-- **How:** Encspect's output rounded to 16 bits, halves away from zero, and clipped, against the decoder's 16-bit output; for an `Info` header frame the decoder writes 1,152 samples more at the start, which the script skips.
+- **How:** Encspect's output rounded to 16 bits, halves away from zero, and clipped, against the decoder's 16-bit output; for an `Info` header frame the decoder writes 1,152 samples more at the start, which the script skips; for a Xing or VBRI frame it does not.
 - **Bar:** 1 LSB on every sample of every encode, and at least 99% of the samples equal. The core is Encspect's own, so a sample above 1 LSB is sorted by mp3PRO's test: the core scaled by 1 ± 2^-21. If that moves it as much, it is core precision and listed; otherwise it is a defect.
 - **Listed residuals by design:** the frames after damage and before the first element ([Decisions per frame](#decisions-per-frame)), and samples above full scale at 24 bits, which the program lets wrap.
 
@@ -381,7 +399,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 
 | Step | Content | Rough size |
 |---|---|---|
-| 0. Frame reader | the four changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 120 lines of code, 100 of tests, 5 fixtures |
+| 0. Frame reader | the five changes of [What the frame reader must change](#what-the-frame-reader-must-change), in its own pull request, before it merges | 150 lines of code, 120 of tests, 8 fixtures |
 | 1. Parser | tables, reader, decisions, nodes, statistics, series, findings, survey, format doc, article's first part, the writer script and most fixtures. The report still says stereo | 1,300 code, 900 tests, 900 scripts, about 25 fixtures |
 | 2. Decoder | feed and decision, synthesis, registration, six channels in the report, off frames, work, determinism, goldens, the cross-check. After any damage everything to the end of the stream is withheld | 900 code, 600 tests, 300 scripts |
 | 3. Damage | the bounds, the spans, the damage tests, [damaged-units.md](damaged-units.md) | 300 code, 500 tests |
@@ -399,14 +417,7 @@ Taken on 2026-12-24, each as this design recommended:
 4. **A file whose first frame has no usable element** is 5.1 all the same, with the info finding `mpeg-audio.mp3-surround-late-start`: one damaged frame at the start does not decide what the rest of the stream is. The reference plays such a file as stereo, and mp3PRO's first-frame gate follows its reference; here the finding says it instead.
 5. **Verified elements win over MP3+V data** in one stream, since they have a checksum. Built with the plan's item on invalid combinations ([Combinations](#combinations)).
 
-## Not determined
+## Limits of what is known
 
-Questions for the description, none of which stops step 1:
-
-1. **Where the search ends:** the reference's ancillary data of a frame begins right after its main data. Does it end at the frame's own last byte or where the next frame's main data begin? Encspect ends it at the latter.
-2. **The converter's files:** at which byte the elements start and what stands before them; whether every frame has one, also in silent passages and at a silent start; what becomes of a Xing or LAME header frame; which inputs it takes (mono, dual channel, 32 kHz, MPEG-2). It decides whether a missing element there is a warning.
-3. **Fraunhofer's sample file for its Winamp plug-in:** its configuration (short or long form, version, layers), since item 3 of the frame reader's changes rests on encoder 1.5's.
-4. **Channel modes:** what the reference does with elements in a dual channel stream, and where a stream changes between mono and two channels.
-5. **A second layer of type 1 or 2** in one element: read again, skipped or refused.
-
-Not to be learned from the programs at hand: how a decoder should apply the coherence, and what encoders other than the two wrote.
+- **How a decoder should apply the coherence:** no decoder the project could compare does it.
+- **Other encoders:** what is said here rests on encoder 1.5, the converter 1.1.0 and one sample file of 2006, whose elements have encoder 1.5's configuration.
