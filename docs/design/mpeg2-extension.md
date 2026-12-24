@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: draft of 2026-12-24, for the lead's decisions ([Decisions for the lead](#decisions-for-the-lead)). Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 04a45048a.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day; not built yet. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -404,26 +404,26 @@ Lines are estimates from the size of the existing code (`Layer2Multichannel.cs` 
 1. **Where the pairing is stated.**
    - (a) `StreamInfo.Extension`, a record of its own with the status words of correction files; the companion role `extension`.
    - (b) `StreamInfo.Correction` widened to both.
-   - Recommendation: (a). The correction record's claim and verification are about lossless pairs, and front ends would have to tell the two apart anyway.
+   - Decided (the lead, 2026-12-24): (a). The correction record's claim and verification are about lossless pairs, and front ends would have to tell the two apart anyway.
 2. **After a gap in either file.**
    - (a) Pair again only where the lost frames can be counted from frames of one length; otherwise the rest of the stream is lost.
    - (b) Never pair again after a gap.
    - (c) Try shifts of a few frames and take the one the CRCs and lengths like best.
-   - Recommendation: (a). Shifted pairs pass every check in three of the eight streams, so (c) would guess exactly where it matters; (b) loses a whole file for one damaged frame.
+   - Decided (the lead, 2026-12-24): (a). Shifted pairs pass every check in three of the eight streams, so (c) would guess exactly where it matters; (b) loses a whole file for one damaged frame.
 3. **What the multilingual channels are.**
    - (a) A stream of their own in the main stream's playback group.
    - (b) Further channels of the main stream where the rate is the full one, and a stream at half rate.
    - (c) Counted only, as today.
-   - Recommendation: (a). One form for both rates, and the main stream's layout and loudness stay whole.
+   - Decided (the lead, 2026-12-24): (a). One form for both rates, and the main stream's layout and loudness stay whole.
 4. **A base frame whose extension frame is lost.**
    - (a) Lost for all channels, a gap in the output.
    - (b) The base channels written and the others silent.
-   - Recommendation: (a), the rule for a frame that cannot be decoded; (b) is concealment. A file whose extension serves fewer than half of its frames falls back to the stereo base for the whole stream.
+   - Decided (the lead, 2026-12-24): (a), the rule for a frame that cannot be decoded; (b) is concealment. A file whose extension serves fewer than half of its frames falls back to the stereo base for the whole stream.
 5. **Fields that lie in the extension.**
    - (a) Shown in the companion's tree when the pair is analyzed, so that this tree holds more than the one of the file opened alone.
    - (b) "Extension Data" stays opaque, and only statistics show what is in it.
-   - Recommendation: (a). With (b), the allocation of streams such as test13 could not be seen anywhere. It departs from the statement in [architecture.md](../architecture.md#companion-files) that both trees are equal, which would then say "but for fields that need the main file".
+   - Decided (the lead, 2026-12-24): (a). With (b), the allocation of streams such as test13 could not be seen anywhere. It departs from the statement in [architecture.md](../architecture.md#companion-files) that both trees are equal, which would then say "but for fields that need the main file".
 6. **Layers I and III.**
    - (a) Out of this item, as [Scope](#scope) says.
    - (b) Added to it, with test22 and test23 as their check.
-   - Recommendation: (a). The parser reads nothing of their multichannel data yet, so they are a parser and a decoder of their own.
+   - Decided (the lead, 2026-12-24): (a). The parser reads nothing of their multichannel data yet, so they are a parser and a decoder of their own.
