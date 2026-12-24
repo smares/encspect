@@ -261,7 +261,7 @@ What follows was found with crafted blocks over a silent core. A model built fro
 - **Encspect's noise:**
   - the sequence is an integer hash of the sample's number in the stream, so it has no state: what follows a gap or a skipped frame is the same noise as before;
   - seven filters of 127 taps, windowed as the upsampler's, each scaled so that its band alone has the power of its level after the upsampler (band 0 lies at the upsampler's cutoff, which the scale makes up);
-  - the filters' transitions are nearly as wide as a band, so neighboring bands overlap and, sharing one sequence, add up to more than their sum: six equal bands to 1.13 of it here and 1.20 in the program;
+  - the filters' transitions are nearly as wide as a band, so neighboring bands overlap and, sharing one sequence, add up to more than their sum: six equal bands to 1.13 of it here and 1.20 in the program. So the levels hold for each band alone, and the total of the high band is higher than their sum (0.35 to 0.58 dB on the programs' files), here as in the program;
   - the same noise in both channels, as the program has it.
 
 ### Delay
@@ -289,7 +289,7 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 
 - **The core's part:** as for plain MP3, within a few LSB, over the whole file.
 - **Sines:** within a few LSB of the program as long as the scan has read the stream from its start. After a gap the level and the frequency are right, but the phase is not, since it depends on every block before.
-- **Noise:** no sample can be compared with another decoder's. What holds is the power of each band, within 2% of its level over a long enough stretch, the ramp of each block, and the balance of the channels.
+- **Noise:** no sample can be compared with another decoder's. What holds is the power of each band taken alone, within 2% of its level over a long enough stretch (the bands together have more than their sum, since neighbors overlap), the ramp of each block, and the balance of the channels.
 - So the project's rule reads for this format: **in a measured sample the core is right within a few LSB, and the high band has the right level, frequency and timing.** The measurements (spectrum, cutoff, levels, loudness) depend on no more than that. A peak or a sample value does, slightly: another decoder's noise peaks elsewhere. The format page says so.
 
 ### What is withheld
@@ -416,7 +416,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 Decided by the lead (2026-12-24):
 
-1. **Noise** is Encspect's own, with the right power in each band and the same in both channels, since the program's generator is not known.
+1. **Noise** is Encspect's own, with the right power in each band taken alone (the total is higher, since neighbors overlap) and the same in both channels, since the program's generator is not known.
 2. **The sines' phases** are the program's, though the specification leaves them open: it costs nothing and makes the comparison exact.
 3. **Frames that wait for a fat block** are written as the core alone and left out of the measurements, with the reason "no fat block".
    - This follows the rule for mp3PRO frames before the first header: the core alone is not what the stream holds, and a band-limited spectrum would mix into the stream's figures.
