@@ -6,16 +6,19 @@ Dolby TrueHD and MLP.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_truehd_fixtures.py`, `make_external_truehd_fixtures.py`.
 
-- Fixtures: 87.
-- With a manifest: 87, of which without a description: 39.
+- Fixtures: 89.
+- With a manifest: 89, of which without a description: 39.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (48)
+## Hand-built (50)
 
+- [`built-atmos-fourth-substream-damaged.thd`](built-atmos-fourth-substream-damaged.thd): Dolby TrueHD; hand-built.
+  - As atmos-signaled with a byte of the fourth substream of unit 3 changed, so that its parity byte and CRC-8 both differ. The other substreams are decoded and measured as they are.
+  - Alongside: [manifest](built-atmos-fourth-substream-damaged.expected.json), [report](built-atmos-fourth-substream-damaged.report.json), [decode golden](built-atmos-fourth-substream-damaged.decode.json).
 - [`built-atmos-signaled.thd`](built-atmos-signaled.thd): Dolby TrueHD; hand-built.
-  - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.
+  - A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is checked against the directory and its parity byte and CRC-8.
   - Alongside: [manifest](built-atmos-signaled.expected.json), [report](built-atmos-signaled.report.json), [decode golden](built-atmos-signaled.decode.json).
 - [`built-atmos-substream-info-not-permitted.thd`](built-atmos-substream-info-not-permitted.thd): Dolby TrueHD; hand-built.
   - As atmos-signaled with 010 in bits 6 to 4 of the substream info, which the description does not permit in a stream of more than three substreams.
@@ -62,6 +65,9 @@ Back to the [index of the folders](../README.md).
 - [`built-mlp-sync-crc-mismatch.mlp`](built-mlp-sync-crc-mismatch.mlp): MLP; hand-built.
   - The CRC of the major sync of unit 16 differs in an MLP stream.
   - Alongside: [manifest](built-mlp-sync-crc-mismatch.expected.json), [report](built-mlp-sync-crc-mismatch.report.json), [decode golden](built-mlp-sync-crc-mismatch.decode.json).
+- [`built-mlp-trailing-bytes.mlp`](built-mlp-trailing-bytes.mlp): MLP; hand-built.
+  - An MLP stream with bytes after the substreams of two units: zeros (unit 1) and what Dolby TrueHD would read as EXTRA_DATA whose parity byte differs (unit 2). MLP has no EXTRA_DATA, so both belong to no substream.
+  - Alongside: [manifest](built-mlp-trailing-bytes.expected.json), [report](built-mlp-trailing-bytes.report.json), [decode golden](built-mlp-trailing-bytes.decode.json).
 - [`built-parameters-change.thd`](built-parameters-change.thd): Dolby TrueHD; hand-built.
   - A second stream, 96 kHz, follows the first one: its major sync changes the sampling rate. Decoding does not follow the change and the units of the second stretch are not handed to the decoder; the duration counts each stretch at its own rate.
   - Alongside: [manifest](built-parameters-change.expected.json), [report](built-parameters-change.report.json), [decode golden](built-parameters-change.decode.json).
