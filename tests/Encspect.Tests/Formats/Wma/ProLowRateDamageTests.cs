@@ -36,9 +36,9 @@ public class ProLowRateDamageTests
         }
     }
 
-    // A refused frame (one flipped bit) takes with it what depends on it, the end of the frame two before it included.
+    // A refused frame (one flipped bit) takes with it the frame before and the end of the one before that.
     [Fact]
-    public void WhatIsMeasuredAroundARefusedFrameIsTheUndamagedDecode()
+    public void ARefusedFrameTakesWithItTheEndOfTheFrameTwoBefore()
     {
         byte[] original = Read("sangle");
         (Dictionary<long, (float L, float R)> whole, _) = Decode(original);
@@ -46,6 +46,11 @@ public class ProLowRateDamageTests
         data[15918] ^= 0x80;
 
         Check(whole, data, "a refused frame");
+
+        (_, List<(long First, long Length)> held) = Decode(data);
+        (long first, long length) = held.MinBy(h => h.First);
+        Assert.InRange(length, 100, Frame - 1);
+        Assert.Equal(0, (first + length) % Frame);
     }
 
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)

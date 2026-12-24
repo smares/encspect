@@ -220,14 +220,15 @@ internal sealed class ProLowRateSynthesis
     // The frame the next Push takes, to be filled.
     public LowRateInput Next => _slots[(int)(_frames % Slots)];
 
-    // Marks the newest frame, the one before it and the part of the one before that which also depends on it: their output depends on its input.
+    // A refused frame: marks it and the frame before it, whose output depends on it, and since a refusal is often the first sign of damage in that frame before, also the end of the
+    // frame two before, which depends on that one.
     public void MarkNeighbors(byte mark)
     {
         long before = _frames - 2;
         if (before >= _finished)
         {
             byte[] marks = _slots[(int)(before % Slots)].Marks;
-            for (int i = (int)Math.Clamp(FirstDependent() - (before * F), 0, F); i < marks.Length; i++)
+            for (int i = (int)Math.Clamp(FirstDependent(_frames - 1) - (before * F), 0, F); i < marks.Length; i++)
             {
                 if (marks[i] == 0)
                 {
@@ -284,17 +285,17 @@ internal sealed class ProLowRateSynthesis
     {
         if (_frames > 0 && _cut == long.MaxValue)
         {
-            _cut = FirstDependent();
+            _cut = FirstDependent(_frames);
         }
     }
 
-    // The first output position that needs a frame after the last one pushed: the tiles whose window reaches beyond it belong to that frame's upper band and read its coded
+    // The first output position that needs the frame of this number or one after it: the tiles whose window reaches beyond it belong to that frame's upper band and read its coded
     // signal, and every output tile whose window meets theirs depends on both.
-    private long FirstDependent()
+    private long FirstDependent(long frames)
     {
         long oldest = Math.Max(0, _tileCount - TileRing);
         long beyond = long.MaxValue;
-        for (long i = _tileCount - 1; i >= oldest && _tiles[i % TileRing].Owner >= _frames; i--)
+        for (long i = _tileCount - 1; i >= oldest && _tiles[i % TileRing].Owner >= frames; i--)
         {
             Tile tile = _tiles[i % TileRing];
             beyond = tile.At + (F / 2) - (tile.Size / 2);
@@ -302,7 +303,7 @@ internal sealed class ProLowRateSynthesis
 
         if (beyond == long.MaxValue)
         {
-            return _frames * F;
+            return frames * F;
         }
 
         for (long i = oldest; i < _tileCount; i++)
@@ -315,7 +316,7 @@ internal sealed class ProLowRateSynthesis
             }
         }
 
-        return _frames * F;
+        return frames * F;
     }
 
     private void MarkCut(byte[] marks, long first, int count)
