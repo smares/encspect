@@ -943,7 +943,7 @@ def build_loudness():
     # A 1+1 stream has a dialnorm per program and the payload names none; the reserved dialnorm 0 has a finding of its own.
     data = b"".join([frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68)), dialnorm=31, acmod=0)] * 3)
     fixture("emdf-loudness-1plus1", ".eac3", "Three 1+1 frames with dialnorm 31 for both programs whose payload 1 states -24 LUFS.", data, frames_of(data),
-            [stream("E-AC-3", 48000, 0, 0, 3 * 1536)], [], crosscheck=skip,
+            [stream("E-AC-3", 48000, 0, 0, 3 * 1536)], [], crosscheck={**skip, "ffprobe_channels": 2},
             stated=["- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm", "- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm2", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
     data = b"".join([frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68)), dialnorm=0)] * 3)
     fixture("emdf-loudness-dialnorm-zero", ".eac3", "Three 2/0 frames with the reserved dialnorm 0 whose payload 1 states -24 LUFS.", data, frames_of(data),
@@ -956,7 +956,7 @@ def build_loudness():
     damaged[40] ^= 0x10
     data = frame((emdf.LOUDNESS, good)) + bytes(damaged) + frame((emdf.LOUDNESS, good))
     fixture("emdf-loudness-crc", ".eac3", "Three 2/0 frames whose second, which fails its CRC, states -38 LUFS with dialnorm 24.", data, frames_of(data),
-            [stream("E-AC-3", 48000, 2, 0, 3 * 1536)], [("ac-3.crc-mismatch", "1 frame")], crosscheck=skip,
+            [stream("E-AC-3", 48000, 2, 0, 3 * 1536)], [("ac-3.crc-mismatch", "1 frame")], crosscheck={**skip, "damaged": [len(other)]},
             stated=["- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
     # A dependent substream's payload is read with its frame and counts for the program.
     independent = eac3(acmod=7, lfeon=1, words=600, dialnorm=24, tail=emdf.container([(emdf.LOUDNESS, good)]))
