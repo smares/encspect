@@ -78,10 +78,10 @@ public class LdMpsWithheldTests
     public void WithSubbandTemporalProcessingTheSpanLastsFromTheIndependentFrame() =>
         Assert.Equal(50, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
 
-    // Smoothing keeps a part of the lost matrices: the span lasts until less than a hundredth is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
+    // Smoothing keeps a part of the lost matrices: the span lasts until less than 1/8,192 is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
-    [InlineData(8, 48)]
-    [InlineData(16, 24)]
+    [InlineData(8, 67)]
+    [InlineData(16, 31)]
     public void WithSmoothingTheSpanLastsUntilItsStateIsRebuilt(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true, smoothing: "1000")));
 
