@@ -16,7 +16,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
 - **mp3PRO and MP3 Surround:** mp3PRO detected from the signature its encoders put into the ancillary data of every frame, MP3 Surround from the elements of its data (R4). mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; of MP3 Surround's data only the frame around it is read, as [MP3 Surround elements](#mp3-surround-elements) describes.
 - **Fraunhofer's Original File Length block.**
-- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes; new for 0.6 and not in 0.5.5.
+- **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes.
 
 ### Frames and sync
 
