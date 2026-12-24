@@ -7,7 +7,7 @@ PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, fr
 ## Sources
 
 - **The specification:** PlusV Specification, revision 1.1 (2001-12-17, "Public Document"), VLSI Solution. Section numbers in this document are its sections. Revision 1.0 (2001-10-12) lacks the full-rate mode and the file name suffix; its bit stream is the same.
-- **The reference programs, as black boxes:** PlusV 1.10 for Windows, built the same day as revision 1.1 (`plusv110-win32bin.zip` from Rarewares, SHA-256 `61beb2e65d4a594320ee0fc7d6920d9426bfb2d02d6349c9f7586b2480e09b83`), run under Wine:
+- **The reference programs, as black boxes:** PlusV 1.10 for Windows, built the same day as revision 1.1 (`plusv110-win32bin.zip` from Rarewares, SHA-256 `61beb2e65d4a594320ee0fc7d6920d9426bfb2d02d6349c9f7586b2480e09b83`), run under Wine. On Windows Server 2025 it gives the same bytes (4 half-rate and 4 full-rate encodes, 13 half-rate decodes, and 15 full-rate ones up to where some of them crashed), so the noise is the same sequence there too:
   - `plusv.exe` encodes a WAV file to a low band WAV file and a bare run of blocks, and decodes the two back. It takes any low band and any blocks, so crafted blocks over a silent core show every rule of the decoder.
   - `lamepv.exe` runs `plusv.exe` and the `lame.exe` beside it (LAME 3.90) and writes the MP3+V file.
   - `deinterleave.exe` takes the blocks out of an MP3+V file.
@@ -279,7 +279,7 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 - The model has the program's own noise there, recorded once per band at a constant level, and the taps of its impulse response.
 - With the closed-form filter above instead, the largest difference is 7.5 to 10.1 and the RMS 0.49 to 0.51.
 - With Encspect's noise, the samples differ, but each band's power over the ten seconds is within 0.4 dB of the program's (mostly within 0.1). In windows of 1,024 samples it scatters by 1.6 to 2.5 dB, as two independent noises do.
-- **Full-rate:** the program's own output is broken there. It damages the core in every run of 2,048 samples (seen under Wine, the same in each run, with the high band silent too). Its high band over a silent core is right and matches the model within 1.5 LSB.
+- **Full-rate:** the program's own output is broken there. It damages the core in every run of 2,048 samples, with the high band silent too, and is not an effect of Wine: on Windows Server 2025 (a GitHub runner, 2026-12-24) the program writes the same samples, damage included, and in 8 of 15 full-rate decodes it also crashed shortly before the end. Its high band over a silent core is right and matches the model within 1.5 LSB.
 
 ### What "correct" means
 
@@ -406,7 +406,6 @@ Decided by the lead (2026-12-24):
 ## Not determined
 
 - **The program's noise generator,** and so any comparison of noise sample by sample without its recorded noise.
-- **Whether the damaged full-rate decode** is the program's own fault or an effect of Wine. A run on Windows would tell.
 - **Files from the field:** none was available. All that is said here about encoders is about version 1.10 of the package.
 - **Other decoders,** such as those of VLSI Solution's chips: whether they share the program's phases, noise or limits.
 - **The cost of the waiting feed** for ordinary MPEG-1 files, measured in step 2.
