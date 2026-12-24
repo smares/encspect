@@ -2,7 +2,7 @@
 id: dialogue-normalization
 title: Dialogue normalization and dynamic range control
 related: stated-gain-and-loudness, ac3-frames-and-bsi, dts-core-frames, replaygain, loudness
-references: ATSC A/52:2018 5.4.2.8 to 5.4.2.10, 5.4.3.3 to 5.4.3.6, 7.6, 7.7, Annex E 3.8.5; ETSI TS 102 114 5.4.2 Tables 5-8 and 5-20, 5.5.1, 5.8.3, 7.5.3.3, 7.5.3.4, Annex D.4; Dolby TrueHD (MLP) high-level bitstream description (7 February 2018) 3.3, 4.3
+references: ATSC A/52:2018 5.4.2.8 to 5.4.2.10, 5.4.3.3 to 5.4.3.6, 7.6, 7.7, Annex E 3.8.5; ETSI TS 102 114 5.4.2 Tables 5-8 and 5-20, 5.5.1, 5.8.3, 7.5.3.3, 7.5.3.4, Annex D.4; Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, 3.3, 4.3
 ---
 
 **The problem.** Programs differ in loudness, such as a film with quiet dialogue and a loud commercial, and listeners differ in how much dynamic range they want.

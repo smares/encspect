@@ -121,7 +121,7 @@ internal readonly struct MajorSync
     // The extension's first 16 bits: the length nibble and, in a stream with a 16-channel presentation, the start of its channel meaning.
     public int ExtensionHead { get; init; }
 
-    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (High-level bitstream description, 7 February 2018, section 4.2).
+    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
     public bool UsesAlternateEightChannelAssignment => IsTrueHd && (Flags & 0x0800) != 0;
 
     // Whether the 16-channel presentation's channel meaning is there: bit 7 of the substream info and the extension (sections 3.3 and 4.2).

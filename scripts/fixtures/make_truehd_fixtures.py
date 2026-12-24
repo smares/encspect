@@ -781,7 +781,7 @@ def samples_out_of_range():
     return b
 
 
-# --- the channel meaning (Dolby TrueHD high-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4) --------------------------
+# --- the channel meaning (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4) --------------------------
 
 def sync_indices(b):
     return [i for i, piece in enumerate(b.pieces) if piece[1][4:8] == m.SYNC_WORD + b"\xba"]

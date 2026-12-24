@@ -47,7 +47,7 @@ internal static class Tables
     // (docs/architecture.md, "Channel layout"). The surround direct pair has no position of its own.
     public static Speaker[] SpeakersOf(int assignment, bool isAlternate = false)
     {
-        // With flag bit 11 only the flags 0 to 4 are defined, flag 4 being the top side pair (High-level bitstream description, 7 February 2018, section 4.2).
+        // With flag bit 11 only the flags 0 to 4 are defined, flag 4 being the top side pair (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
         if (isAlternate)
         {
             assignment &= 0x1F;

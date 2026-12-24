@@ -260,7 +260,7 @@ internal static class Nodes
         return meaning;
     }
 
-    // Sections 4.2 of the high-level bitstream description, its tables 13 to 15.
+    // Section 4.2 of the same description, its tables 13 to 15.
     private static void AddSubstreamInfo(Node node, long offset, in MajorSync s)
     {
         bool hasSixteen = (s.SubstreamInfo & 0x80) != 0;
