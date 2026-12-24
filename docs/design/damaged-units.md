@@ -103,7 +103,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - The Layer III bit reservoir needs nothing of the decoder: the parser flags every frame whose main data come from a packet that fails its container's checksum, and the frame's own CRC-16 covers no main data.
   - A unit that is corrupted and that nothing flags stays measured.
   - The rule below was checked by losing and failing single units of the streams we have of each coding tool.
-- **The rule for measured audio after damage** (decided by the lead, 2026-12-24), for every lossy decoder: after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits (about -78 dBFS) of the undamaged decode. Where that cannot be ensured, more is left out, even if it is good audio. Outside it: generated noise whose generator the damage shifts (its level stays right), and damage that nothing in the file reveals. `DamageRule.MaximumLsb` in the tests states the figure.
+- **The rule for measured audio after damage** (decided by the lead, 2026-12-24), for every lossy decoder: after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits (about -78 dBFS) of the undamaged decode. Where that cannot be ensured, more is left out, even if it is good audio. Outside it: generated noise whose generator the damage shifts (its level stays right); the phase of a generated sine that the damage shifts and that the stream does not code (SBR's sinusoids and their index too), where level and frequency are right; and damage that nothing in the file reveals. `DamageRule.MaximumLsb` in the tests states the figure.
 
 ### Units with no check
 
