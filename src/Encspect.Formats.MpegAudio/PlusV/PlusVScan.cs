@@ -95,14 +95,12 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
     private bool _isWaiting = true;
     private bool _isCandidate;
     private int _processed;
-    private int _pendingMissing;
-    private bool _isAfterMissing;
 
     public int CoreRate => coreRate;
 
     public int CoreChannels => coreChannels;
 
-    // Half-rate where the core is MPEG-2: the output rate is twice the core's (the nothing in the bit stream says; the core does).
+    // Half-rate where the core is MPEG-2: the output rate is twice the core's (nothing in the bit stream says; the core does).
     public bool IsHalfRate => coreRate < 32000;
 
     public int OutputRate => IsHalfRate ? coreRate * 2 : coreRate;
@@ -311,6 +309,8 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
 
         PlusVTally t = Tally;
         bool hasFat = false;
+        bool isAfterMissing = false;
+        int pendingMissing = 0;
         int sinceFat = -1;
         for (int i = 0; i < Records.Count; i++)
         {
@@ -329,8 +329,8 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                     t.NoData++;
                     if (hasFat)
                     {
-                        _pendingMissing++;
-                        _isAfterMissing = true;
+                        pendingMissing++;
+                        isAfterMissing = true;
                         FirstMissingFrame = FirstMissingFrame < 0 ? r.Frame : FirstMissingFrame;
                     }
 
@@ -346,7 +346,7 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                         t.BeforeFirstFat++;
                         FirstBeforeFatFrame = FirstBeforeFatFrame < 0 ? r.Frame : FirstBeforeFatFrame;
                     }
-                    else if (_isAfterMissing)
+                    else if (isAfterMissing)
                     {
                         t.WaitingForMissing++;
                     }
@@ -355,8 +355,8 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                 default:
                     t.Decoded++;
                     // Frames without data count as missing only where data follow them.
-                    t.Missing += _pendingMissing;
-                    _pendingMissing = 0;
+                    t.Missing += pendingMissing;
+                    pendingMissing = 0;
                     break;
             }
 
@@ -403,7 +403,7 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                     t.WithFat++;
                     sinceFat = 0;
                     hasFat = true;
-                    _isAfterMissing = false;
+                    isAfterMissing = false;
                     t.Steps |= 1 << state.Step;
                     if (state.Channels != coreChannels)
                     {
@@ -411,15 +411,20 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                         FirstMismatchFrame = FirstMismatchFrame < 0 ? r.Frame : FirstMismatchFrame;
                     }
 
-                    if (state.Bands > 0)
-                    {
-                        t.LowestBand = 0;
-                        t.HighestBand = Math.Max(t.HighestBand, state.Bands - 1);
-                    }
+                    t.HighestBand = Math.Max(t.HighestBand, state.Bands - 1);
                 }
                 else
                 {
                     t.LeanBlocks++;
+                }
+
+                // The range in use starts at the lowest band in a half-rate stream; a full-rate stream leaves the bands its core covers mute.
+                for (int band = 0; band < t.LowestBand && band < state.Bands; band++)
+                {
+                    if (IsHalfRate || state.Noise[band] != 0 || state.Noise[7 + band] != 0)
+                    {
+                        t.LowestBand = band;
+                    }
                 }
 
                 sinceFat += sinceFat >= 0 ? 1 : 0;

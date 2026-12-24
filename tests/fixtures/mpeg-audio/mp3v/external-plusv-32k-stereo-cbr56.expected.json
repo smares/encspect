@@ -1,0 +1,281 @@
+{
+ "description": "lamepv.exe -b 56 (lamepv.exe 1.0 with plusv.exe 1.10 and LAME 3.90) on the same signal at 32 kHz, 32000 Hz, 2 channels. Covers 384-sample blocks, three per frame, seven noise bands.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "VLSI Solution's lamepv.exe 1.0 with plusv.exe 1.10",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 16000,
+  "channel_mode": "Joint stereo"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   288
+  ],
+  [
+   288,
+   432
+  ],
+  [
+   720,
+   288
+  ],
+  [
+   1008,
+   288
+  ],
+  [
+   1296,
+   288
+  ],
+  [
+   1584,
+   288
+  ],
+  [
+   1872,
+   288
+  ],
+  [
+   2160,
+   360
+  ],
+  [
+   2520,
+   252
+  ],
+  [
+   2772,
+   288
+  ],
+  [
+   3060,
+   288
+  ],
+  [
+   3348,
+   288
+  ],
+  [
+   3636,
+   288
+  ],
+  [
+   3924,
+   288
+  ],
+  [
+   4212,
+   288
+  ],
+  [
+   4500,
+   288
+  ],
+  [
+   4788,
+   288
+  ],
+  [
+   5076,
+   288
+  ],
+  [
+   5364,
+   288
+  ],
+  [
+   5652,
+   288
+  ],
+  [
+   5940,
+   288
+  ],
+  [
+   6228,
+   288
+  ],
+  [
+   6516,
+   288
+  ],
+  [
+   6804,
+   252
+  ],
+  [
+   7056,
+   288
+  ],
+  [
+   7344,
+   288
+  ],
+  [
+   7632,
+   288
+  ],
+  [
+   7920,
+   288
+  ],
+  [
+   8208,
+   288
+  ],
+  [
+   8496,
+   360
+  ],
+  [
+   8856,
+   252
+  ],
+  [
+   9108,
+   288
+  ],
+  [
+   9396,
+   288
+  ],
+  [
+   9684,
+   288
+  ],
+  [
+   9972,
+   288
+  ],
+  [
+   10260,
+   288
+  ],
+  [
+   10548,
+   252
+  ],
+  [
+   10800,
+   288
+  ],
+  [
+   11088,
+   288
+  ],
+  [
+   11376,
+   252
+  ],
+  [
+   11628,
+   288
+  ],
+  [
+   11916,
+   288
+  ],
+  [
+   12204,
+   288
+  ],
+  [
+   12492,
+   360
+  ],
+  [
+   12852,
+   252
+  ],
+  [
+   13104,
+   288
+  ],
+  [
+   13392,
+   288
+  ],
+  [
+   13680,
+   288
+  ],
+  [
+   13968,
+   288
+  ],
+  [
+   14256,
+   288
+  ],
+  [
+   14544,
+   288
+  ],
+  [
+   14832,
+   252
+  ],
+  [
+   15084,
+   288
+  ],
+  [
+   15372,
+   288
+  ],
+  [
+   15660,
+   288
+  ],
+  [
+   15948,
+   252
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "56 frames (100.0%)",
+  "Statistics/Stereo Coding": "56 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "18 frames (32.1%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "38 frames (67.9%)",
+  "Statistics/Joint Stereo Modes": "56 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "18 frames (32.1%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "38 frames (67.9%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "44 frames of 288 bytes",
+  "Statistics/Bitrate Distribution/56 kbps/Unpadded": "8 frames of 252 bytes",
+  "Statistics/Bitrate Distribution/80 kbps/Unpadded": "3 frames of 360 bytes",
+  "Statistics/Bitrate Distribution/96 kbps/Unpadded": "1 frame of 432 bytes",
+  "Statistics/Block Usage": "112 granules",
+  "Statistics/Block Usage/Long": "106 granules (94.6%)",
+  "Statistics/Block Usage/Short": "4 granules (3.6%)",
+  "Statistics/Block Usage/Stop": "2 granules (1.8%)",
+  "Statistics/Block Sizes": "112 granules",
+  "Statistics/Block Sizes/Long, start and stop": "108 granules (96.4%)",
+  "Statistics/Block Sizes/Short": "4 granules (3.6%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "155",
+  "Statistics/Global Gain/Channel 0/Maximum": "183",
+  "Statistics/Global Gain/Channel 1/Minimum": "166",
+  "Statistics/Global Gain/Channel 1/Maximum": "194",
+  "Statistics/Channel Bit Share/Lowest": "47.7 %",
+  "Statistics/Channel Bit Share/Overall": "51.9 %",
+  "Statistics/Channel Bit Share/Highest": "66.3 %",
+  "Statistics/Ancillary Data": "1231 bytes",
+  "Statistics/Ancillary Data/Share": "7.6 %",
+  "Statistics/Ancillary Data/Data Rate": "4.9 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "19 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "32 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "9.8 %",
+  "Statistics/Average Main Data Begin": "19.5 bytes",
+  "Statistics/Maximum Main Data Begin": "69 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}

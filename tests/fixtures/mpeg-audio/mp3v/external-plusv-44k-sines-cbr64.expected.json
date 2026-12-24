@@ -1,0 +1,367 @@
+{
+ "description": "lamepv.exe -b 64 (lamepv.exe 1.0 with plusv.exe 1.10 and LAME 3.90) on sines at 12, 14, 16 and 18 kHz, 44100 Hz, 2 channels. Covers four active sines.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "VLSI Solution's lamepv.exe 1.0 with plusv.exe 1.10",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   261
+  ],
+  [
+   261,
+   313
+  ],
+  [
+   574,
+   208
+  ],
+  [
+   782,
+   208
+  ],
+  [
+   990,
+   208
+  ],
+  [
+   1198,
+   261
+  ],
+  [
+   1459,
+   208
+  ],
+  [
+   1667,
+   261
+  ],
+  [
+   1928,
+   208
+  ],
+  [
+   2136,
+   261
+  ],
+  [
+   2397,
+   208
+  ],
+  [
+   2605,
+   208
+  ],
+  [
+   2813,
+   208
+  ],
+  [
+   3021,
+   209
+  ],
+  [
+   3230,
+   208
+  ],
+  [
+   3438,
+   208
+  ],
+  [
+   3646,
+   208
+  ],
+  [
+   3854,
+   182
+  ],
+  [
+   4036,
+   208
+  ],
+  [
+   4244,
+   261
+  ],
+  [
+   4505,
+   182
+  ],
+  [
+   4687,
+   208
+  ],
+  [
+   4895,
+   208
+  ],
+  [
+   5103,
+   261
+  ],
+  [
+   5364,
+   182
+  ],
+  [
+   5546,
+   208
+  ],
+  [
+   5754,
+   261
+  ],
+  [
+   6015,
+   182
+  ],
+  [
+   6197,
+   208
+  ],
+  [
+   6405,
+   208
+  ],
+  [
+   6613,
+   208
+  ],
+  [
+   6821,
+   261
+  ],
+  [
+   7082,
+   182
+  ],
+  [
+   7264,
+   261
+  ],
+  [
+   7525,
+   182
+  ],
+  [
+   7707,
+   208
+  ],
+  [
+   7915,
+   208
+  ],
+  [
+   8123,
+   208
+  ],
+  [
+   8331,
+   208
+  ],
+  [
+   8539,
+   208
+  ],
+  [
+   8747,
+   208
+  ],
+  [
+   8955,
+   208
+  ],
+  [
+   9163,
+   261
+  ],
+  [
+   9424,
+   182
+  ],
+  [
+   9606,
+   208
+  ],
+  [
+   9814,
+   208
+  ],
+  [
+   10022,
+   208
+  ],
+  [
+   10230,
+   208
+  ],
+  [
+   10438,
+   208
+  ],
+  [
+   10646,
+   208
+  ],
+  [
+   10854,
+   208
+  ],
+  [
+   11062,
+   261
+  ],
+  [
+   11323,
+   182
+  ],
+  [
+   11505,
+   208
+  ],
+  [
+   11713,
+   208
+  ],
+  [
+   11921,
+   209
+  ],
+  [
+   12130,
+   208
+  ],
+  [
+   12338,
+   208
+  ],
+  [
+   12546,
+   261
+  ],
+  [
+   12807,
+   182
+  ],
+  [
+   12989,
+   208
+  ],
+  [
+   13197,
+   208
+  ],
+  [
+   13405,
+   208
+  ],
+  [
+   13613,
+   208
+  ],
+  [
+   13821,
+   208
+  ],
+  [
+   14029,
+   208
+  ],
+  [
+   14237,
+   261
+  ],
+  [
+   14498,
+   182
+  ],
+  [
+   14680,
+   208
+  ],
+  [
+   14888,
+   261
+  ],
+  [
+   15149,
+   156
+  ],
+  [
+   15305,
+   208
+  ],
+  [
+   15513,
+   208
+  ],
+  [
+   15721,
+   208
+  ],
+  [
+   15929,
+   208
+  ],
+  [
+   16137,
+   208
+  ],
+  [
+   16345,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "77 frames (100.0%)",
+  "Statistics/Stereo Coding": "77 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "13 frames (16.9%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "64 frames (83.1%)",
+  "Statistics/Joint Stereo Modes": "77 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "13 frames (16.9%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "64 frames (83.1%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "49 frames of 208 bytes",
+  "Statistics/Bitrate Distribution/64 kbps/Padded": "2 frames of 209 bytes",
+  "Statistics/Bitrate Distribution/96 kbps/Unpadded": "1 frame of 313 bytes",
+  "Statistics/Bitrate Distribution/80 kbps/Unpadded": "14 frames of 261 bytes",
+  "Statistics/Bitrate Distribution/48 kbps/Unpadded": "1 frame of 156 bytes",
+  "Statistics/Bitrate Distribution/56 kbps/Unpadded": "10 frames of 182 bytes",
+  "Statistics/Block Usage": "154 granules",
+  "Statistics/Block Usage/Long": "148 granules (96.1%)",
+  "Statistics/Block Usage/Short": "4 granules (2.6%)",
+  "Statistics/Block Usage/Stop": "2 granules (1.3%)",
+  "Statistics/Block Sizes": "154 granules",
+  "Statistics/Block Sizes/Long, start and stop": "150 granules (97.4%)",
+  "Statistics/Block Sizes/Short": "4 granules (2.6%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "156",
+  "Statistics/Global Gain/Channel 0/Maximum": "184",
+  "Statistics/Global Gain/Channel 1/Minimum": "147",
+  "Statistics/Global Gain/Channel 1/Maximum": "184",
+  "Statistics/Channel Bit Share/Lowest": "47.6 %",
+  "Statistics/Channel Bit Share/Overall": "51.6 %",
+  "Statistics/Channel Bit Share/Highest": "67.3 %",
+  "Statistics/Ancillary Data": "1748 bytes",
+  "Statistics/Ancillary Data/Share": "10.6 %",
+  "Statistics/Ancillary Data/Data Rate": "7.0 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "20 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "39 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "8.4 %",
+  "Statistics/Average Main Data Begin": "16.7 bytes",
+  "Statistics/Maximum Main Data Begin": "51 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}

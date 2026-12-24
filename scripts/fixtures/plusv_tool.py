@@ -7,8 +7,8 @@ lamepv.exe writes MP3+V files (it runs plusv.exe and the LAME 3.90 beside it) an
 takes the blocks out of an MP3+V file. They are 32-bit Windows console programs, run here with Wine
 and only as black boxes; the package is fetched from Rarewares by its pinned SHA-256 and never
 committed. Run as a script, this writes the encoder-written fixtures of
-tests/fixtures/mpeg-audio/mp3v from signals this file generates; the manifests are in
-make_plusv_fixtures.py. The programs' output is committed because CI has no Wine for them.
+tests/fixtures/mpeg-audio/mp3v from signals this file generates; each with its manifest (the hand-built ones are
+make_plusv_fixtures.py's). The programs' output is committed because CI has no Wine for them.
 """
 
 import hashlib
@@ -24,6 +24,10 @@ import wave
 import zipfile
 
 import downloads
+import json
+import make_external_mpeg_fixtures
+import plusv_blocks
+import plusv_manifest
 
 URL = "https://www.rarewares.org/rrw/files/mpeg/plusv110-win32bin.zip"
 SHA256 = "61beb2e65d4a594320ee0fc7d6920d9426bfb2d02d6349c9f7586b2480e09b83"
@@ -169,13 +173,86 @@ def deinterleave(programs, data, directory):
     return blocks.read_bytes() if blocks.exists() else b""
 
 
+def full_rate(programs, temp):
+    """plusv.exe -b 3 (full rate) over a LAME encode at 44.1 kHz without a bit reservoir: each frame's side information and main data as LAME
+    wrote them, then the frame's two blocks, in a frame of 192 kbit/s so that they fit."""
+    write_wav(temp / "in.wav", 44100, music(44100, 2, 1))
+    run(programs, "plusv.exe", ["-b", "3", "in.wav", "low.wav", "blocks.bin"], temp, check=False)  # it returns a failure though it wrote the blocks
+    run(programs, "lame.exe", ["-b", "128", "--nores", "-t", "in.wav", "core.mp3"], temp)
+    blocks = plusv_blocks.split_blocks((temp / "blocks.bin").read_bytes())
+    core = (temp / "core.mp3").read_bytes()
+    out = bytearray()
+    at = 0
+    for i in range(len(blocks) // 2):
+        header = core[at:at + 4]
+        assert header[0] == 0xFF and header[1] == 0xFB, at
+        length = 144 * 128000 // 44100 + ((header[2] >> 1) & 1)
+        side = core[at + 4:at + 36]
+        bits = int.from_bytes(side, "big")
+        assert bits >> (256 - 9) == 0
+        # main_data_begin (9), private bits (3), scfsi (8), then 59 bits for each granule and channel that start with part2_3_length (12).
+        used = sum((bits >> (256 - 20 - 59 * k - 12)) & 0xFFF for k in range(4))
+        main = core[at + 36:at + 36 + (used + 7) // 8]
+        at += length
+        head = bytes([0xFF, 0xFB, 11 << 4, header[3]])
+        size = 144 * 192000 // 44100
+        body = side + main + blocks[2 * i] + blocks[2 * i + 1]
+        assert len(body) <= size - 4, (i, len(body))
+        out += head + body + b"\x55" * (size - 4 - len(body))
+    return bytes(out)
+
+
+# What each fixture is and covers, and the findings it raises besides mpeg-audio.mp3v.
+ABOUT = {
+    "external-plusv-44k-stereo-cbr64": ("a chord with decaying notes, noise and clicks", "the usual case: fat and lean blocks, six noise bands", ()),
+    "external-plusv-44k-mono-cbr48": ("the same signal in one channel", "one channel", ()),
+    "external-plusv-48k-stereo-cbr64": ("the same signal at 48 kHz", "five noise bands", ()),
+    "external-plusv-32k-stereo-cbr56": ("the same signal at 32 kHz", "384-sample blocks, three per frame, seven noise bands", ()),
+    "external-plusv-44k-bursts-cbr64": ("short noise bursts", "transition blocks", ()),
+    "external-plusv-44k-sines-cbr64": ("sines at 12, 14, 16 and 18 kHz", "four active sines", ()),
+    "external-plusv-44k-stereo-cbr128": ("bursts over a loud chord and noise", "frames without PlusV data, which the core's full frames leave",
+                                          ("mpeg-audio.mp3v-data-missing", "mpeg-audio.main-data-overflow")),
+    "external-plusv-44k-stereo-input-mono-core": ("a stereo signal", "a mono core with PlusV data of two channels, which the specification forbids",
+                                                  ("mpeg-audio.mp3v-channels-mismatch",)),
+}
+
+
+def encoder_of(data, frame_count, tool):
+    """The settings the manifest states, read from the first frame's header."""
+    header = data[:4]
+    version = "1" if header[1] & 0x18 == 0x18 else "2"
+    mode = ("Stereo", "Joint stereo", "Dual channel", "Mono")[header[3] >> 6]
+    rate = {"1": (44100, 48000, 32000), "2": (22050, 24000, 16000)}[version][(header[2] >> 2) & 3]
+    return {"tool": tool, "info_frame": False, "version": version, "layer": 3, "sample_rate": rate, "channel_mode": mode}
+
+
+def write_manifest(name, data, description, tool, findings):
+    packets = make_external_mpeg_fixtures.ffprobe_packets(OUT / f"{name}.mp3")
+    encoder = encoder_of(data, len(packets), tool)
+    result = plusv_manifest.manifest(data, description, encoder, ["mpeg-audio.mp3v", *findings], packets=packets)
+    result["crosscheck"] = False
+    (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def main():
     programs = fetch()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, rate, channels, signal, arguments in ENCODES:
         with tempfile.TemporaryDirectory() as temp:
-            (OUT / f"{name}.mp3").write_bytes(encode(programs, rate, channels, signal, arguments, pathlib.Path(temp)))
-        print(name, hashlib.sha256((OUT / f"{name}.mp3").read_bytes()).hexdigest()[:16])
+            data = encode(programs, rate, channels, signal, arguments, pathlib.Path(temp))
+        (OUT / f"{name}.mp3").write_bytes(data)
+        source, covers, findings = ABOUT[name]
+        write_manifest(name, data, f"lamepv.exe {' '.join(arguments)} (lamepv.exe 1.0 with plusv.exe 1.10 and LAME 3.90) on {source}, {rate} Hz, {channels} channels. Covers {covers}.",
+                       "VLSI Solution's lamepv.exe 1.0 with plusv.exe 1.10", findings)
+        print(name, hashlib.sha256(data).hexdigest()[:16])
+    with tempfile.TemporaryDirectory() as temp:
+        data = full_rate(programs, pathlib.Path(temp))
+    name = "external-plusv-44k-full-rate"
+    (OUT / f"{name}.mp3").write_bytes(data)
+    write_manifest(name, data, "Full-rate MP3+V: the blocks of plusv.exe -b 3 after the main data of each frame of a LAME 3.90 encode (-b 128 --nores -t) of a chord with noise and "
+                   "clicks, 44100 Hz, stereo, in frames of 192 kbit/s; plusv_tool.py builds it, since the package writes no full-rate MP3.",
+                   "VLSI Solution's plusv.exe 1.10 and LAME 3.90, muxed by scripts/fixtures/plusv_tool.py", ())
+    print(name, hashlib.sha256(data).hexdigest()[:16])
 
 
 if __name__ == "__main__":

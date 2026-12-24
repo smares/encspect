@@ -410,7 +410,7 @@ public sealed partial class MpegAudioParser
         }
 
         node.Add("Core Sample Rate", start, length, NodeValue.Integer(scan.CoreRate, "Hz"), ExplainPlusV.StatCoreRate);
-        if (t.HighestBand >= 0)
+        if (t.HighestBand >= t.LowestBand)
         {
             // Band n spans (n + 8) to (n + 9) thirty-seconds of the output rate (4.1.1).
             long low = (long)scan.OutputRate * (8 + t.LowestBand) / 32;

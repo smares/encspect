@@ -1,0 +1,522 @@
+{
+ "description": "lamepv.exe -b 128 (lamepv.exe 1.0 with plusv.exe 1.10 and LAME 3.90) on bursts over a loud chord and noise, 44100 Hz, 2 channels. Covers frames without PlusV data, which the core's full frames leave.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "VLSI Solution's lamepv.exe 1.0 with plusv.exe 1.10",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Joint stereo"
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   417
+  ],
+  [
+   417,
+   470
+  ],
+  [
+   887,
+   470
+  ],
+  [
+   1357,
+   417
+  ],
+  [
+   1774,
+   417
+  ],
+  [
+   2191,
+   470
+  ],
+  [
+   2661,
+   417
+  ],
+  [
+   3078,
+   417
+  ],
+  [
+   3495,
+   470
+  ],
+  [
+   3965,
+   417
+  ],
+  [
+   4382,
+   417
+  ],
+  [
+   4799,
+   417
+  ],
+  [
+   5216,
+   365
+  ],
+  [
+   5581,
+   522
+  ],
+  [
+   6103,
+   417
+  ],
+  [
+   6520,
+   417
+  ],
+  [
+   6937,
+   365
+  ],
+  [
+   7302,
+   417
+  ],
+  [
+   7719,
+   365
+  ],
+  [
+   8084,
+   417
+  ],
+  [
+   8501,
+   417
+  ],
+  [
+   8918,
+   365
+  ],
+  [
+   9283,
+   417
+  ],
+  [
+   9700,
+   417
+  ],
+  [
+   10117,
+   365
+  ],
+  [
+   10482,
+   417
+  ],
+  [
+   10899,
+   470
+  ],
+  [
+   11369,
+   417
+  ],
+  [
+   11786,
+   417
+  ],
+  [
+   12203,
+   417
+  ],
+  [
+   12620,
+   522
+  ],
+  [
+   13142,
+   417
+  ],
+  [
+   13559,
+   417
+  ],
+  [
+   13976,
+   417
+  ],
+  [
+   14393,
+   522
+  ],
+  [
+   14915,
+   417
+  ],
+  [
+   15332,
+   417
+  ],
+  [
+   15749,
+   365
+  ],
+  [
+   16114,
+   523
+  ],
+  [
+   16637,
+   523
+  ],
+  [
+   17160,
+   417
+  ],
+  [
+   17577,
+   470
+  ],
+  [
+   18047,
+   417
+  ],
+  [
+   18464,
+   365
+  ],
+  [
+   18829,
+   417
+  ],
+  [
+   19246,
+   366
+  ],
+  [
+   19612,
+   417
+  ],
+  [
+   20029,
+   365
+  ],
+  [
+   20394,
+   417
+  ],
+  [
+   20811,
+   417
+  ],
+  [
+   21228,
+   365
+  ],
+  [
+   21593,
+   417
+  ],
+  [
+   22010,
+   417
+  ],
+  [
+   22427,
+   365
+  ],
+  [
+   22792,
+   417
+  ],
+  [
+   23209,
+   522
+  ],
+  [
+   23731,
+   417
+  ],
+  [
+   24148,
+   417
+  ],
+  [
+   24565,
+   417
+  ],
+  [
+   24982,
+   523
+  ],
+  [
+   25505,
+   522
+  ],
+  [
+   26027,
+   417
+  ],
+  [
+   26444,
+   417
+  ],
+  [
+   26861,
+   470
+  ],
+  [
+   27331,
+   417
+  ],
+  [
+   27748,
+   417
+  ],
+  [
+   28165,
+   417
+  ],
+  [
+   28582,
+   417
+  ],
+  [
+   28999,
+   470
+  ],
+  [
+   29469,
+   417
+  ],
+  [
+   29886,
+   365
+  ],
+  [
+   30251,
+   417
+  ],
+  [
+   30668,
+   365
+  ],
+  [
+   31033,
+   417
+  ],
+  [
+   31450,
+   417
+  ],
+  [
+   31867,
+   365
+  ],
+  [
+   32232,
+   417
+  ],
+  [
+   32649,
+   417
+  ],
+  [
+   33066,
+   365
+  ],
+  [
+   33431,
+   417
+  ],
+  [
+   33848,
+   417
+  ],
+  [
+   34265,
+   417
+  ],
+  [
+   34682,
+   417
+  ],
+  [
+   35099,
+   470
+  ],
+  [
+   35569,
+   417
+  ],
+  [
+   35986,
+   522
+  ],
+  [
+   36508,
+   470
+  ],
+  [
+   36978,
+   417
+  ],
+  [
+   37395,
+   417
+  ],
+  [
+   37812,
+   522
+  ],
+  [
+   38334,
+   417
+  ],
+  [
+   38751,
+   417
+  ],
+  [
+   39168,
+   365
+  ],
+  [
+   39533,
+   522
+  ],
+  [
+   40055,
+   417
+  ],
+  [
+   40472,
+   417
+  ],
+  [
+   40889,
+   417
+  ],
+  [
+   41306,
+   365
+  ],
+  [
+   41671,
+   417
+  ],
+  [
+   42088,
+   365
+  ],
+  [
+   42453,
+   417
+  ],
+  [
+   42870,
+   365
+  ],
+  [
+   43235,
+   417
+  ],
+  [
+   43652,
+   417
+  ],
+  [
+   44069,
+   366
+  ],
+  [
+   44435,
+   417
+  ],
+  [
+   44852,
+   470
+  ],
+  [
+   45322,
+   417
+  ],
+  [
+   45739,
+   365
+  ],
+  [
+   46104,
+   417
+  ],
+  [
+   46521,
+   523
+  ],
+  [
+   47044,
+   417
+  ],
+  [
+   47461,
+   417
+  ],
+  [
+   47878,
+   417
+  ],
+  [
+   48295,
+   522
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.main-data-overflow",
+  "mpeg-audio.mp3v",
+  "mpeg-audio.mp3v-data-missing"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Joint stereo": "115 frames (100.0%)",
+  "Statistics/Stereo Coding": "115 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "11 frames (9.6%)",
+  "Statistics/Stereo Coding/Mid/side stereo": "104 frames (90.4%)",
+  "Statistics/Joint Stereo Modes": "115 frames",
+  "Statistics/Joint Stereo Modes/Left/right stereo": "11 frames (9.6%)",
+  "Statistics/Joint Stereo Modes/Mid/side stereo": "104 frames (90.4%)",
+  "Statistics/Bitrate Distribution/128 kbps/Unpadded": "70 frames of 417 bytes",
+  "Statistics/Bitrate Distribution/112 kbps/Unpadded": "19 frames of 365 bytes",
+  "Statistics/Bitrate Distribution/112 kbps/Padded": "2 frames of 366 bytes",
+  "Statistics/Bitrate Distribution/144 kbps/Unpadded": "11 frames of 470 bytes",
+  "Statistics/Bitrate Distribution/160 kbps/Unpadded": "9 frames of 522 bytes",
+  "Statistics/Bitrate Distribution/160 kbps/Padded": "4 frames of 523 bytes",
+  "Statistics/Block Usage": "230 granules",
+  "Statistics/Block Usage/Long": "136 granules (59.1%)",
+  "Statistics/Block Usage/Start": "28 granules (12.2%)",
+  "Statistics/Block Usage/Short": "38 granules (16.5%)",
+  "Statistics/Block Usage/Stop": "28 granules (12.2%)",
+  "Statistics/Block Sizes": "230 granules",
+  "Statistics/Block Sizes/Long, start and stop": "192 granules (83.5%)",
+  "Statistics/Block Sizes/Short": "38 granules (16.5%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "157",
+  "Statistics/Global Gain/Channel 0/Maximum": "190",
+  "Statistics/Global Gain/Channel 1/Minimum": "171",
+  "Statistics/Global Gain/Channel 1/Maximum": "190",
+  "Statistics/Channel Bit Share/Lowest": "48.4 %",
+  "Statistics/Channel Bit Share/Overall": "50.5 %",
+  "Statistics/Channel Bit Share/Highest": "66.4 %",
+  "Statistics/Ancillary Data": "1922 bytes",
+  "Statistics/Ancillary Data/Share": "3.9 %",
+  "Statistics/Ancillary Data/Data Rate": "5.1 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "10 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "32 bytes",
+  "Statistics/UsesPadding": "true",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "2.2 %",
+  "Statistics/Average Main Data Begin": "23.1 bytes",
+  "Statistics/Maximum Main Data Begin": "50 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}
