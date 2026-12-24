@@ -309,7 +309,7 @@ public sealed partial class Mp4Parser
                         : placed == 0 && runInfo.FirstFlags is { } first ? first
                         : fragment.DefaultFlags ?? defaults?.Flags;
                     track.FragmentSamples.Add(new FragmentSample(position, (int)Math.Min(size, int.MaxValue), sampleFlags is { } flagBits ? (flagBits & 0x10000) == 0 : null,
-                        (ushort)Math.Min(fragment.Description ?? defaults?.Description ?? 1, ushort.MaxValue)));
+                        fragment.Description ?? defaults?.Description ?? 1));
                 }
                 else
                 {

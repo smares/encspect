@@ -21,6 +21,9 @@ internal sealed class PacketImage(ByteReader source, bool isWordSwapped) : Strea
 
     public long Last { get; private set; }
 
+    // The image offsets of the packets that follow a gap the container knows of (MappedBytes.FollowsGap), in order.
+    public List<long> Losses { get; } = [];
+
     // How many packets were left out, and the first reason.
     public string? Problem { get; private set; }
 
@@ -81,7 +84,13 @@ internal sealed class PacketImage(ByteReader source, bool isWordSwapped) : Strea
         }
 
         long start = Math.Max(Last, pieces[anchor].Offset - before);
-        bool continues = Stretches.Count > 0 && Stretches[^1].End == start && _lastFile == pieces[0].Offset;
+        bool follows = packet.FollowsGap && First >= 0;
+        if (follows)
+        {
+            Losses.Add(start);
+        }
+
+        bool continues = !follows && Stretches.Count > 0 && Stretches[^1].End == start && _lastFile == pieces[0].Offset;
         if (First < 0)
         {
             _phase = pieces[0].Offset & 1;

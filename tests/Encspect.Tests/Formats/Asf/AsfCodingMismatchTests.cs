@@ -58,13 +58,42 @@ public class AsfCodingMismatchTests
     public void DataUnderTheirOwnTagDoNot(ushort coding) =>
         Assert.DoesNotContain(Analyze(coding, coding).Findings, f => f.Code == "wma.coding-mismatch");
 
+    // Voice data cut inside their first packets, under the Professional or Lossless tag: too short for the count of samples to say, so the 46 bytes of codec data do.
+    [Theory]
+    [InlineData(Professional)]
+    [InlineData(Lossless)]
+    public void ShortVoiceDataUnderAnEighteenByteCodingsTagGiveAWarning(ushort tag)
+    {
+        byte[] data = Swapped(Voice, tag);
+        Report report = Analyzer.CreateDefault().Analyze("cut.wma", new MemoryStream(data[..5200]));
+
+        Assert.Contains(report.Findings, f => f.Code == "wma.codec-data-size" && f.Severity == Severity.Warning);
+    }
+
+    // A right stream whose length the container does not state and whose byte rate is wrong: the byte rate alone says nothing.
+    [Fact]
+    public void AWrongByteRateAloneIsNoFinding()
+    {
+        byte[] data = Swapped(Professional, Professional);
+        int stream = data.AsSpan().IndexOf(Convert.FromHexString("9107DCB7B7A9CF118EE600C00C205365"));
+        BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(stream + 86), 1600);
+        int file = data.AsSpan().IndexOf(Convert.FromHexString("A1DCAB8C47A9CF118EE400C00C205365"));
+        data.AsSpan(file + 64, 8).Clear();
+
+        Report report = Analyzer.CreateDefault().Analyze("rate.wma", new MemoryStream(data));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wma.coding-mismatch");
+    }
+
     // The fixture of the coding with the format tag of the Stream Properties Object's WAVEFORMATEX replaced.
-    private static Report Analyze(ushort coding, ushort tag)
+    private static Report Analyze(ushort coding, ushort tag) => Analyzer.CreateDefault().Analyze("swapped.wma", new MemoryStream(Swapped(coding, tag)));
+
+    private static byte[] Swapped(ushort coding, ushort tag)
     {
         byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", Codings.Single(c => c.Tag == coding).Fixture));
         int stream = data.AsSpan().IndexOf(Convert.FromHexString("9107DCB7B7A9CF118EE600C00C205365"));
         Assert.Equal(coding, BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(stream + 78)));
         BinaryPrimitives.WriteUInt16LittleEndian(data.AsSpan(stream + 78), tag);
-        return Analyzer.CreateDefault().Analyze("swapped.wma", new MemoryStream(data));
+        return data;
     }
 }

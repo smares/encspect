@@ -126,6 +126,7 @@ internal sealed class StreamMeasurer
     private readonly List<(int From, int To)> _segments = [];
     private readonly long[] _withheld = new long[WithholdReasons.Count];
     private readonly List<Span> _pending = [];
+    private long _breakAt = -1;
     private readonly List<Span> _leading = [];
     private long _overflow;
     private long _withheldBeforeStart;
@@ -499,6 +500,8 @@ internal sealed class StreamMeasurer
             _isStopped = true;
         }
     }
+
+    public void Break(long position) => _breakAt = position;
 
     // Output the session withheld before the declaration of the output and could not list (past MaxPendingSpans): counted at once, as the
     // measurer counts the spans it cannot keep.
@@ -961,6 +964,13 @@ internal sealed class StreamMeasurer
         int keep = block.Length - lead - trail;
 
         bool isJump = block.Position > _received;
+        // A break the decoder announced (DecodeContext.BreakMeasurements) is a gap without a jump in positions.
+        bool isBreak = !isJump && _hasStarted && block.Position == _breakAt;
+        if (isBreak)
+        {
+            _gaps++;
+        }
+
         if (isJump)
         {
             RecordJump(_received, block.Position);
@@ -1014,7 +1024,7 @@ internal sealed class StreamMeasurer
 
             // Measuring continues at the block's first measured sample where the stream jumped, a range cut its start or ranges before it took samples
             // that nothing measured follows (a block inside a range, a range that ended a block).
-            if (isJump || head > 0 || pendingBefore > 0)
+            if (isJump || isBreak || head > 0 || pendingBefore > 0)
             {
                 ResumeAt(block.Position + first);
             }

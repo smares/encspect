@@ -71,7 +71,7 @@ public sealed partial class Mp4Parser
         track.ReadEntry = entry;
         for (int i = 0; i < track.Entries.Count; i++)
         {
-            if (!IsSameCoding(track.Entries[i], entry))
+            if (!IsReadAlike(entry, track.Entries[i]))
             {
                 track.OtherDescriptions.Add((uint)i + 1);
             }
@@ -114,7 +114,7 @@ public sealed partial class Mp4Parser
         long end = ranges[^1].End;
         Node? holder = FindMdat(state, start, end);
         Node parent = holder is not null && !state.Findings.IsDetached(holder) ? holder : state.File;
-        long count = SampleCount(track);
+        long count = SampleCount(track) - track.OtherSamples;
         var samples = new Node($"Track {track.Id?.ToString(CultureInfo.InvariantCulture) ?? "?"} Samples", start, end - start, NodeValue.Integer(count, "samples", "sample"))
         {
             Ranges = ranges.Count > 1 ? ranges : null,
@@ -135,7 +135,7 @@ public sealed partial class Mp4Parser
         {
             RoutePcm(state, track, entry, samples, ranges);
         }
-        else if (codec == "mpeg-audio" && ranges.Count == 1)
+        else if (codec == "mpeg-audio" && ranges.Count == 1 && track.AfterOtherSamples.Count == 0)
         {
             // MPEG audio in one stretch is read as the same bytes in a file would be.
             state.Context.ParseStream(codec, samples, state.Reader.Slice(start, end - start));
@@ -151,7 +151,7 @@ public sealed partial class Mp4Parser
 
                 // Opus in MP4 trims the end by its edit list (the encapsulation, 4.4): what the track's samples hold after the edit is the end trimming, which the parser takes as the
                 // padding of the last packets. The start is the pre-skip of the dOps box.
-                if (codec == "opus" && EditPadding(state, track) is { } padding)
+                if (codec == "opus" && !track.EndsInOtherSamples && EditPadding(state, track) is { } padding)
                 {
                     configuration = configuration with { DiscardPadding = padding, DiscardPaddingFrames = 256, IsDiscardPaddingFromEditList = true };
                 }
@@ -313,12 +313,19 @@ public sealed partial class Mp4Parser
         long step = Math.Max(1, PcmFeed.SliceBytes / frameBytes) * frameBytes;
         IEnumerable<MappedBytes> Slices()
         {
+            // A slice ends before samples that follow left-out ones, which it marks as following a gap.
+            long[] gaps = [.. track.AfterOtherSamples];
             foreach (ByteRange range in ranges)
             {
-                for (long at = range.Offset; at < range.End; at += step)
+                for (long at = range.Offset; at < range.End;)
                 {
                     state.Context.CancellationToken.ThrowIfCancellationRequested();
-                    yield return MappedBytes.Read(state.Reader, [new ByteRange(at, Math.Min(step, range.End - at))]);
+                    int found = Array.BinarySearch(gaps, at);
+                    int next = found >= 0 ? found + 1 : ~found;
+                    long end = Math.Min(at + step, range.End);
+                    end = next < gaps.Length ? Math.Min(end, gaps[next]) : end;
+                    yield return MappedBytes.Read(state.Reader, [new ByteRange(at, end - at)], followsGap: found >= 0);
+                    at = end;
                 }
             }
         }
@@ -709,6 +716,7 @@ public sealed partial class Mp4Parser
         long accepted = 0;
         track.SampleBudget = state.SampleBytesLeft;
         var walk = new SampleWalk(track.SampleBudget);
+        bool isAfterOther = false;
         foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, walk))
         {
             if (index++ % 4096 == 0)
@@ -720,8 +728,13 @@ public sealed partial class Mp4Parser
             if (track.OtherDescriptions.Contains(entry.Description))
             {
                 other[entry.Description] = other.GetValueOrDefault(entry.Description) + entry.Count;
+                track.OtherSamples += entry.Count;
+                isAfterOther = true;
+                track.EndsInOtherSamples = true;
                 continue;
             }
+
+            track.EndsInOtherSamples = false;
 
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             long present = Present(state, sample);
@@ -752,6 +765,12 @@ public sealed partial class Mp4Parser
                 firstOutsideMdat ??= sample;
             }
 
+            if (isAfterOther && ranges.Count > 0)
+            {
+                track.AfterOtherSamples.Add(sample.Offset);
+            }
+
+            isAfterOther = false;
             if (ranges.Count > 0 && ranges[^1].End == sample.Offset)
             {
                 ranges[^1] = ranges[^1] with { Length = ranges[^1].Length + present };
@@ -774,9 +793,17 @@ public sealed partial class Mp4Parser
         if (other.Count > 0)
         {
             SampleEntry read = track.ReadEntry!;
-            string list = string.Join(" and ", other.Select(o => $"{Samples(o.Value)} {Counts.Agree(o.Value, "uses", "use")} description {o.Key} ({track.Entries[(int)o.Key - 1].EffectiveFormat})"));
+            // The message names the first few descriptions and counts the rest, as a file can hold thousands.
+            const int Named = 3;
+            var parts = other.Take(Named).Select(o => $"{Samples(o.Value)} {Counts.Agree(o.Value, "uses", "use")} description {o.Key} ({track.Entries[(int)o.Key - 1].EffectiveFormat})").ToList();
+            if (other.Count > Named)
+            {
+                long rest = other.Skip(Named).Sum(o => o.Value);
+                parts.Add($"{Samples(rest)} {Counts.Agree(rest, "uses", "use")} {other.Count - Named} more");
+            }
+
             state.Findings.AddNow(Severity.Warning, "mp4.mixed-sample-descriptions",
-                $"Track {track.Id} is read by sample description {track.Entries.IndexOf(read) + 1} ({read.EffectiveFormat}); {list}, whose coding or configuration differs, so {Counts.Agree(other.Values.Sum(), "that sample is", "those samples are")} not analyzed.",
+                $"Track {track.Id} is read by sample description {track.Entries.IndexOf(read) + 1} ({read.EffectiveFormat}); {string.Join(" and ", parts)}, whose coding or configuration differs, so {Counts.Agree(track.OtherSamples, "that sample is", "those samples are")} not analyzed.",
                 track.Entries[(int)other.Keys.First() - 1].Node);
         }
 

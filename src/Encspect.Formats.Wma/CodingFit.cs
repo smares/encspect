@@ -3,9 +3,9 @@ using Encspect.Core;
 namespace Encspect.Formats.Wma;
 
 // Whether the frames read can be the audio the container states: data read as another coding than its own mostly fails a check of that coding's syntax, but some pass
-// for a handful of frames and leave the rest unread without a word. The frames' samples are compared with two figures, the container's length and what the packets'
-// bytes hold at the format's byte rate; only a count far off both is a finding, since a cut file states the whole length and a variable bitrate or a wrong byte rate
-// moves the other (docs/formats/asf-wma.md, "Data that do not fit the coding").
+// for a handful of frames and leave the rest unread without a word. The frames' samples are compared with the container's length and with what the packets' bytes
+// hold at the format's byte rate; only a count far off both is a finding, since a cut file states the whole length and a variable bitrate or a wrong byte rate
+// moves the other. Without a stated length nothing is judged: a byte rate alone can be far from the stream's own (docs/formats/asf-wma.md).
 internal sealed class CodingFit
 {
     // The factor a count must be off by. The lowest figure of a file of the right coding seen is 0.19 of its expected samples.
@@ -28,25 +28,20 @@ internal sealed class CodingFit
         int bytesPerSecond = configuration?.Format?.BytesPerSecond ?? 0;
         double? stated = configuration?.DurationSamples;
         double? held = bytesPerSecond > 0 && rate > 0 ? _bytes * (double)rate / bytesPerSecond : null;
-        if (isPartial || rate <= 0 || (stated is null && held is null) || stated < rate || held < rate)
+        if (isPartial || rate <= 0 || stated is not { } length || length < rate || held < rate)
         {
             return;
         }
 
-        bool isFewer = !(samples * (double)Factor >= stated) && !(samples * (double)Factor >= held);
+        bool isFewer = samples * (double)Factor < length && !(samples * (double)Factor >= held);
         // More samples than the bytes hold is what a variable bitrate gives in silence, so only the stated length can say it.
-        bool isMore = samples > Factor * stated && !(samples <= Factor * held);
+        bool isMore = samples > Factor * length && !(samples <= Factor * held);
         if (!isFewer && !isMore)
         {
             return;
         }
 
-        var figures = new List<string>(2);
-        if (stated is { } length)
-        {
-            figures.Add($"the {Math.Floor(length + 0.5):F0} the container states");
-        }
-
+        var figures = new List<string>(2) { $"the {Math.Floor(length + 0.5):F0} the container states" };
         if (held is { } expected)
         {
             figures.Add($"the {Math.Floor(expected + 0.5):F0} that {_bytes} bytes of packets hold at the format's {bytesPerSecond} bytes a second");

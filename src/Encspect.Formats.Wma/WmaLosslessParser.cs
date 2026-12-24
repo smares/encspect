@@ -34,6 +34,12 @@ public sealed class WmaLosslessParser : ICodecParser
         CodecConfiguration configuration = context.Configuration!;
         var findings = new FindingCollector();
         ReadOnlySpan<byte> data = configuration.Data.Span;
+        if (data.Length == VoiceParameters.ExtraDataSize)
+        {
+            findings.AddNow(Severity.Warning, "wma.codec-data-size",
+                $"The codec-specific data of {Name} is {Counts.Bytes(data.Length)}." + StdText.VoiceData, configuration.Parent);
+        }
+
         if (data.Length >= LosslessParameters.DataSize)
         {
             CodecData.Add(configuration.Parent, configuration.Data, Topics.WmaLossless, isLossless: true);

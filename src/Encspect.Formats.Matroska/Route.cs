@@ -426,7 +426,7 @@ internal sealed partial class FileReader
 
         // Encrypted frames give the codec parser no length to count, so the container's timing stands in, as in MP4's RouteEncrypted.
         double seconds = areFramesEncrypted ? EncryptedDuration(segment, track, privateData) : 0;
-        CodecConfiguration? configuration = acm is not null ? AcmConfiguration(acm, areFramesEncrypted, seconds)
+        CodecConfiguration? configuration = acm is not null ? AcmConfiguration(acm, areFramesEncrypted, areFramesEncrypted ? seconds : ContainerDuration(segment, track))
             : privateData is not null && configurationNode is { } privateNode
             ? new CodecConfiguration(privateData, privateNode)
             {

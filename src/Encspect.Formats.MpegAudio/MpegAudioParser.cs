@@ -117,11 +117,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // stretches: where a container hands the stream over in several pieces, the pieces' file ranges, sorted, apart and inside the reader.
     // map: where the image's bytes lie in the file where that is not the image's own offsets (null where it is).
     // failing: the image's ranges whose bytes come from packets that fail the container's checksum (PacketImage.Failing), sorted and apart.
-    private void Parse(ParseContext context, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing)
+    private void Parse(ParseContext context, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing, List<long>? losses = null)
     {
         var blocks = new BlockReader(context.Reader) { Stretches = stretches };
         var findings = new FindingCollector(map);
-        var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing };
+        var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing, Losses = losses };
         var stream = new StreamState(blocks, findings, build, new BitReservoir(build.Runs, blocks.Hop), [], [], context.CancellationToken) { Context = context };
         long position = context.Reader.Start;
 
@@ -210,7 +210,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (image.First >= 0)
         {
             var reader = new ByteReader(image, context.CancellationToken);
-            int streams = ParseInner(context, reader.Slice(image.First, image.Last - image.First), image.Stretches.Count > 1 ? image.Stretches : null, image.Map.IsIdentity ? null : image.Map, image.Failing.Count > 0 ? image.Failing : null);
+            int streams = ParseInner(context, reader.Slice(image.First, image.Last - image.First), image.Stretches.Count > 1 ? image.Stretches : null, image.Map.IsIdentity ? null : image.Map, image.Failing.Count > 0 ? image.Failing : null, image.Losses);
             if (streams == 0)
             {
                 context.AddFinding(Severity.Warning, "mpeg-audio.packets-no-frame",
@@ -219,12 +219,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
     }
 
-    private int ParseInner(CodecContext context, ByteReader payload, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing)
+    private int ParseInner(CodecContext context, ByteReader payload, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing, List<long>? losses = null)
     {
         var inner = new ParseContext(payload, context.Parent, encoderClaims: context.EncoderClaims, decodingOwner: context);
         try
         {
-            Parse(inner, stretches, map, failing);
+            Parse(inner, stretches, map, failing, losses);
         }
         finally
         {
@@ -498,6 +498,12 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     {
         (BlockReader blocks, FindingCollector findings, BuildContext build) = (state.Blocks, state.Findings, state.Build);
         int index = build.Frames.Count;
+        if (build.FollowsLoss(position))
+        {
+            // The container left out what came before this frame: a decoder has neither its state nor its main data.
+            state.Feed.PendingGap = true;
+            state.Reservoir.NoteLoss();
+        }
         int length = header.FrameLength(freeLength);
         header = header.WithFrameLength(length);
         long available = Math.Min(length, end - position);
@@ -2150,6 +2156,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The image's ranges whose bytes come from packets that fail the container's checksum (MappedBytes.FailsChecksum), sorted and apart, or null.
         public IReadOnlyList<ByteRange>? Failing { get; set; }
+
+        // PacketImage.Losses.
+        public List<long>? Losses { get; set; }
+
+        public bool FollowsLoss(long offset) => Losses is { } losses && losses.BinarySearch(offset) >= 0;
 
         // Whether any main-data byte the frame just added reads (its runs from index first, which reach back into earlier frames through the reservoir) comes from such a packet.
         public bool RunsFailContainerCheck(int first, int end)

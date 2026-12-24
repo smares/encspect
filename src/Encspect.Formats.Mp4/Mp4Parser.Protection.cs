@@ -515,15 +515,6 @@ public sealed partial class Mp4Parser
         return (chosen, true, isEncrypted);
     }
 
-    // Whether two sample descriptions code their samples alike: the same coding and, where a decoder configuration is stated, the same one (the entry's own channel
-    // count and rate are then not what a decoder follows); without one, the same figures of the entry.
-    private static bool IsSameCoding(SampleEntry a, SampleEntry b) =>
-        a.EffectiveFormat == b.EffectiveFormat && a.ObjectType == b.ObjectType
-        && (a.DecoderSpecificInfo is { } first
-            ? b.DecoderSpecificInfo is { } second && first.Span.SequenceEqual(second.Span)
-            : b.DecoderSpecificInfo is null && a.Channels == b.Channels && a.SampleRate == b.SampleRate && a.SampleSize == b.SampleSize
-                && Equals(a.PcmConfiguration, b.PcmConfiguration) && a.IsLittleEndianByEnda == b.IsLittleEndianByEnda);
-
     // Something that says samples are protected, wherever it lies. In a track fragment it is the fragment's, which goes to its track once
     // the fragment is read (the innermost box counts, though a fragment may lie in a trak box); in a track, the track's; anywhere else
     // (the top level, moov, a skipped part of the file) it applies to every track.

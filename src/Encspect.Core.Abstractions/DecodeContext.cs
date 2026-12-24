@@ -12,9 +12,10 @@ public sealed class DecodeContext
     private readonly LentBuffersProvider? _lent;
     private readonly Action<long, long, WithholdReason>? _withhold;
     private readonly Action<long, long, WithholdReason>? _withholdFromMeasurements;
+    private readonly Action<long>? _breakMeasurements;
 
     public DecodeContext(DecodeSetup setup, CancellationToken cancellationToken, Action<Severity, string, string, Node?, int> addFinding,
-        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null)
+        Func<PcmFormat, IPcmSink> declareOutput, Action<long> addWork, LentBuffersProvider? lent = null, Action<long, long, WithholdReason>? withhold = null, Action<long, long, WithholdReason>? withholdFromMeasurements = null, Action<long>? breakMeasurements = null)
     {
         ArgumentNullException.ThrowIfNull(setup);
         ArgumentNullException.ThrowIfNull(addFinding);
@@ -29,6 +30,7 @@ public sealed class DecodeContext
         _lent = lent;
         _withhold = withhold;
         _withholdFromMeasurements = withholdFromMeasurements;
+        _breakMeasurements = breakMeasurements;
     }
 
     public DecodeSetup Setup { get; }
@@ -95,6 +97,10 @@ public sealed class DecodeContext
             _withholdFromMeasurements?.Invoke(firstSample, samples, reason);
         }
     }
+
+    // Audio that the container left out lies before the block at position, though the positions run on: the measurements treat it as a gap (CodedFrame.FollowsGap
+    // where no samples are counted as lost). It comes before the Write of that block.
+    public void BreakMeasurements(long position) => _breakMeasurements?.Invoke(position);
 
     // Findings on the parser's nodes or on equal ones, which a decoder builds with its parser's node factories; null
     // points to the stream. Findings of one kind (one code) are reported once per stream with a count, pointing to the
