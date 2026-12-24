@@ -6,15 +6,15 @@ Ogg, Speex, Vorbis, Opus.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ogg_fixtures.py`, `make_vorbis_opus_fixtures.py`, `make_external_ogg_fixtures.py`, `make_external_vorbis_opus_fixtures.py`.
 
-- Fixtures: 191.
-- With a manifest: 191, of which without a description: 151.
+- Fixtures: 192.
+- With a manifest: 192, of which without a description: 151.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`fuzz`](fuzz/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (88)
+## Written by an encoder (89)
 
 - [`external-aotuv-b5.7-q5.ogg`](external-aotuv-b5.7-q5.ogg): Ogg; encoder: oggenc from vorbis-tools 1.4.2 with aoTuV b5.7's libvorbis (aotuv_tool.py).
   - No description yet.
@@ -223,6 +223,9 @@ Back to the [index of the folders](../README.md).
 - [`external-opusenc-music-5ms.opus`](external-opusenc-music-5ms.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-music-5ms.expected.json), [report](external-opusenc-music-5ms.report.json), [decode golden](external-opusenc-music-5ms.decode.json), [measurements](external-opusenc-music-5ms.measure.json).
+- [`external-opusenc-replaygain.opus`](external-opusenc-replaygain.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
+  - opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN.
+  - Alongside: [manifest](external-opusenc-replaygain.expected.json), [report](external-opusenc-replaygain.report.json), [decode golden](external-opusenc-replaygain.decode.json).
 - [`external-opusenc-speech.opus`](external-opusenc-speech.opus): Ogg Opus; encoder: opusenc opus-tools 0.2 (using libopus 1.4).
   - No description yet.
   - Alongside: [manifest](external-opusenc-speech.expected.json), [report](external-opusenc-speech.report.json), [decode golden](external-opusenc-speech.decode.json).

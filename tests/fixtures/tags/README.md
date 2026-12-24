@@ -6,13 +6,13 @@ Tags.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tag_fixtures.py`, `make_external_tag_fixtures.py`.
 
-- Fixtures: 158.
-- With a manifest: 158, of which without a description: 0.
+- Fixtures: 159.
+- With a manifest: 159, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (5)
+## Written by an encoder (6)
 
 - [`external-ffmpeg-id3v23-id3v1.mp3`](external-ffmpeg-id3v23-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.3 and ID3v1 written by the ffmpeg 6.1 MP3 muxer.
@@ -29,6 +29,9 @@ Back to the [index of the folders](../README.md).
 - [`external-mutagen-id3v24-id3v1.mp3`](external-mutagen-id3v24-id3v1.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
   - ID3v2.4 plus ID3v1.1 written by mutagen 1.47.0 (v1=2 forces the ID3v1 tag, which holds only the first artist).
   - Alongside: [manifest](external-mutagen-id3v24-id3v1.expected.json), [report](external-mutagen-id3v24-id3v1.report.json).
+- [`external-mutagen-id3v24-rva2.mp3`](external-mutagen-id3v24-rva2.mp3): MPEG audio; encoder-written (name prefix), tool not recorded in the manifest.
+  - ID3v2.4 with two RVA2 frames written by mutagen 1.47.0: a master volume of -6.5 dB under "track" and of +2.25 dB under "album", each with a 16-bit peak.
+  - Alongside: [manifest](external-mutagen-id3v24-rva2.expected.json), [report](external-mutagen-id3v24-rva2.report.json).
 
 ## Origin not recorded (153)
 

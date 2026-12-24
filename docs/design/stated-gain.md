@@ -319,6 +319,8 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | nuDRCCode without a core, varying per frame; two assets; Revision 2 codes | a variant of `exss-only` | `make_dts_fixtures.py` |
 | Matroska and ASF | SimpleTags at track and album level with `TagTrackUID`; `replaygain_*` attributes | `make_matroska_fixtures.py`, the ASF generator |
 
+As built, `external-opusenc-replaygain` is the file `opusenc` makes (from a FLAC that ffmpeg tags, `metaflac` not being at hand): `R128_TRACK_GAIN` and an output gain. Invalid and repeated values and an album gain tag, which `opusenc` does not write, stay hand-built. The RVA2 fixture by mutagen is `external-mutagen-id3v24-rva2`.
+
 ## Checks
 
 - **Goldens:** every AC-3, DTS and loudnessInfoSet report changes, since the block prints without `--measure`. This churn belongs to the pull request that adds the writers, with no other change to those reports in it.

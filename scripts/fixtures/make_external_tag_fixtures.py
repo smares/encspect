@@ -22,7 +22,7 @@ import sys
 
 import mutagen
 from mutagen.apev2 import APEv2, APEBinaryValue, APEExtValue
-from mutagen.id3 import APIC, COMM, ID3, POPM, PRIV, TALB, TDRC, TIT2, TPE1, TRCK, TXXX, UFID, USLT, WOAR, WXXX, Encoding
+from mutagen.id3 import APIC, COMM, ID3, POPM, PRIV, RVA2, TALB, TDRC, TIT2, TPE1, TRCK, TXXX, UFID, USLT, WOAR, WXXX, Encoding
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "tags"
 MUTAGEN_VERSION = "1.47.0"
@@ -157,6 +157,21 @@ def mutagen_id3v24_with_v1():
     )
 
 
+def mutagen_id3v24_rva2():
+    name = "external-mutagen-id3v24-rva2"
+    path = OUT / f"{name}.mp3"
+    untagged_mp3(path)
+    tags = ID3()
+    tags.add(RVA2(desc="track", channel=1, gain=-6.5, peak=0.5))
+    tags.add(RVA2(desc="album", channel=1, gain=2.25, peak=0.75))
+    tags.save(path, v2_version=4)
+    write_manifest(
+        name,
+        f"ID3v2.4 with two RVA2 frames written by mutagen {MUTAGEN_VERSION}: a master volume of -6.5 dB under \"track\" and of +2.25 dB under \"album\", each with a 16-bit peak.",
+        [{"name": "ID3v2", "version": "2.4.0", "confidence": "High", "offset": 0}, data_region()],
+    )
+
+
 def mutagen_apev2_with_v1():
     name = "external-mutagen-apev2-id3v1"
     path = OUT / f"{name}.mp3"
@@ -241,6 +256,7 @@ def main():
     mutagen_id3v23()
     mutagen_id3v24_with_v1()
     mutagen_apev2_with_v1()
+    mutagen_id3v24_rva2()
     ffmpeg_tags(3)
     ffmpeg_tags(4)
     print(f"Wrote external fixtures to {OUT}", file=sys.stderr)
