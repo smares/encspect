@@ -196,10 +196,6 @@ internal sealed class DecodeSession : IDecodeSession
         }
 
         _sawGap |= frame.FollowsGap;
-        TmpProbe.Offsets.Add((frame.Bytes.FileStart, frame.Bytes.Length));
-        if (TmpProbe.Frame == TmpProbe.Lose) { frame = frame with { IsUnreadable = true }; TmpProbe.LostAt = frame.FirstSample; TmpProbe.Block = frame.Samples; }
-        if (TmpProbe.Fail >= 0 && TmpProbe.Frame >= TmpProbe.Fail && TmpProbe.Frame <= TmpProbe.Fail + int.Parse(Environment.GetEnvironmentVariable("SPREAD") ?? "0")) { frame = frame with { FailsChecksum = true }; TmpProbe.LostAt = frame.FirstSample; TmpProbe.Block = frame.Samples; }
-        TmpProbe.Frame++;
         if (frame.IsUnreadable)
         {
             _framesNotDecoded++;
@@ -597,7 +593,6 @@ internal sealed class DecodeSession : IDecodeSession
     // Spans withheld before the decoder declared its output (a first unit withheld whole) wait for the sink, which forwards them to the measurer.
     private void WithholdFromDecoder(long first, long samples, WithholdReason reason)
     {
-        TmpProbe.Out.Add((first, samples));
         if (_sink is null)
         {
             List<(long First, long Samples, WithholdReason Reason)> early = _earlyWithheld ??= [];
@@ -631,7 +626,6 @@ internal sealed class DecodeSession : IDecodeSession
     // front end's sink still gets the output. Spans before the declaration of the output wait for it, as the withheld ones do.
     private void WithholdWrittenFromDecoder(long first, long samples, WithholdReason reason = WithholdReason.ChecksumFailed)
     {
-        TmpProbe.Out.Add((first, samples));
         if (_sink is not null)
         {
             _sink.Measurer?.WithholdWritten(first, samples, reason);

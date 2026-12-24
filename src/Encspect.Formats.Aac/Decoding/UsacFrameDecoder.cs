@@ -1353,7 +1353,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isFilling = (noise & (1 << 16)) != 0;
         int level = noise & 0xFF;
         int noiseOffset = (noise >> 8) & 0xFF;
-        float noiseAmplitude = !TmpProbe.Quiet && !ForComparison && level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
+        float noiseAmplitude = !ForComparison && level > 0 && level < NoiseLevels.Length ? NoiseLevels[level] : 0f;
         int fillStart = _lines == 768 ? (isShort ? 15 : 120) : (isShort ? 20 : 160);
         ReadOnlySpan<int> values = slot.Slice(BlockRecord.Spectrum, 1024);
         int groups = isShort ? slot[BlockRecord.Groups] : 1;

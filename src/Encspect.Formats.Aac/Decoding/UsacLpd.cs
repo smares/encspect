@@ -1551,7 +1551,7 @@ internal sealed class UsacLpd
         ReadOnlySpan<int> spectrum = slot.Slice(BlockRecord.Spectrum, 1024);
         int spectrumAt = SpectrumStart(slot, part);
         float[] x = _x;
-        float noiseLevel = TmpProbe.Quiet ? 0f : 0.0625f * (8f - slot[BlockRecord.LpdNoiseFactor + part]);
+        float noiseLevel = 0.0625f * (8f - slot[BlockRecord.LpdNoiseFactor + part]);
         for (int i = 0; i < lines; i++)
         {
             x[i] = spectrum[spectrumAt + i];
