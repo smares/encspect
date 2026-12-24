@@ -8,7 +8,8 @@ internal static class ChannelMeaning
 {
     public const int FirstBit = 144;
 
-    public const int SixteenChannelFirstBit = 212;
+    // The bit of the major sync where the extension starts.
+    public const int ExtensionFirstBit = 208;
 
     // The fields of the 64 bits, by the offset from the first of them and the width.
     public static int Field(in MajorSync sync, int offset, int width) => (int)(sync.ChannelMeaning >> (64 - offset - width)) & ((1 << width) - 1);
@@ -20,9 +21,7 @@ internal static class ChannelMeaning
     public static int EightChannelDialogue(in MajorSync sync) => Field(sync, 45, 5);
 
     // The extension's first 16 bits are the length (4), the 16-channel dialogue level (5), the mixing level (6) and one more bit.
-    public static int SixteenChannelDialogue(in MajorSync sync) => (sync.ExtensionHead >> 7) & 0x1F;
-
-    public static int SixteenChannelMixing(in MajorSync sync) => (sync.ExtensionHead >> 1) & 0x3F;
+    public static int SixteenChannelDialogue(in MajorSync sync) => (int)(sync.ExtensionBits >> 55) & 0x1F;
 
     // The level a dialogue normalization code states, in LUFS: -1 to -63, the reserved 0 read as -31.
     public static int DialogueLevel(int code) => code == 0 ? -31 : -code;

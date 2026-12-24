@@ -156,7 +156,7 @@ def docstring_folders(folder_names):
             doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
         except SyntaxError:
             continue
-        if not doc or not path.name.startswith(("make_", "import_")) or NOT_WRITERS.search(path.name):
+        if not doc or (path.name != "plusv_tool.py" and (not path.name.startswith(("make_", "import_")) or NOT_WRITERS.search(path.name))):
             continue
         first = " ".join(doc.split("\n\n")[0].split())
         for folder in folder_names:
@@ -258,6 +258,8 @@ def origin(stem, manifest, provenance):
     if tool is None and provenance:
         tool = provenance_text(provenance)
     record = manifest.get("built") if isinstance(manifest.get("built"), dict) else None
+    if name.startswith("handbuilt-plusv-"):
+        return "built", tool
     if built is not None or record is not None or name.startswith("built-"):
         text = "hand-built"
         if record:

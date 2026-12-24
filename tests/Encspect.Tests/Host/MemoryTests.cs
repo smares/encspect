@@ -48,6 +48,27 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(report);
     }
 
+    // MP3+V: each frame's blocks are kept in the byte store with the 31 bytes of the values in force before it, beside a record, and its series add a noise level
+    // point for each block and channel. The first four frames of the fixture (a mixed frame and three lean ones) repeat as a valid stream.
+    [Fact]
+    public void ManyPlusVFramesStayCompact()
+    {
+        byte[] group = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3v", "handbuilt-plusv-sines-alone.mp3"));
+        var data = new byte[Frames / 4 * group.Length];
+        for (int at = 0; at < data.Length; at += group.Length)
+        {
+            group.CopyTo(data, at);
+        }
+
+        (Report report, long kept, long peak) = Measure("plusv.mp3", data, data[..(group.Length * 25)]);
+
+        Output.WriteLine($"{kept / Frames} bytes kept and {peak / Frames} bytes peak per frame");
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3v");
+        Assert.True(kept < Frames * 800L, $"The report keeps {kept / Frames} bytes per frame.");
+        Assert.True(peak < Frames * 1200L, $"The live heap grew by {peak / Frames} bytes per frame.");
+        GC.KeepAlive(report);
+    }
+
     // The same for MPEG-1 Layer II stereo frames of 417 bytes, whose series are channel modes 1, stereo coding 1, intensity stereo bounds
     // 1, coded bandwidth 8 and channel bit share 16: 27 bytes per frame at most.
     [Fact]

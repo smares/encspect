@@ -138,6 +138,32 @@ internal static class Nodes
     private static Node Field(string name, long offset, int startBit, int endBit, NodeValue? value, string description, string? topic = null) =>
         Node.FromBits(name, offset, startBit, endBit, value, NodeKind.Detail, description, topic);
 
+    private static void AddSixteenChannelMeaning(Node extension, long offset, MajorSync s)
+    {
+        SixteenChannelMeaning meaning = SixteenChannelMeaning.Read(s.ExtensionBits, 16 * (s.ExtensionWords + 1));
+        int first = ChannelMeaning.ExtensionFirstBit;
+        Node sixteen = extension.Add(Field("16-Channel Meaning", offset, first + 4, first + meaning.End, null, Explain.SixteenChannelMeaning, Topics.ObjectAudio));
+        foreach ((SixteenChannelMeaning.Field field, int bit, int width, int value) in meaning.Fields)
+        {
+            (string Name, NodeValue Shown, string Description, string Topic) node = field switch
+            {
+                SixteenChannelMeaning.Field.DialogueNormalization => ("16-Channel Dialogue Normalization", Dialogue(value), Explain.DialogueNormalization, Topics.DialogueNormalization),
+                SixteenChannelMeaning.Field.MixingLevel => ("16-Channel Mixing Level", Mixing(value), Explain.MixingLevel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelCount => ("16-Channel Count", NodeValue.Integer(value + 1, "channels", "channel"), Explain.SixteenChannelCount, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectOnly => ("IsDynamicObjectOnly", NodeValue.Boolean(value != 0), Explain.IsDynamicObjectOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfePresent => ("HasLfeChannel", NodeValue.Boolean(value != 0), Explain.HasLfeChannel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ContentDescription => ("Content Description", $"{value} ({SixteenChannelMeaning.ContentName(value)})", Explain.ContentDescription, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelDistribute => ("IsChannelDistributeSet", NodeValue.Boolean(value != 0), Explain.ChannelDistribute, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfeOnly => ("IsLfeOnly", NodeValue.Boolean(value != 0), Explain.IsLfeOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelAssignment => ("Channel Assignment", SixteenChannelMeaning.AssignmentNames(value), Explain.SixteenChannelAssignment, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.IntermediateSpatialFormat => ("Intermediate Spatial Format", $"{value} ({SixteenChannelMeaning.SpatialFormatName(value)})", Explain.IntermediateSpatialFormat, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectCount => ("Dynamic Object Count", NodeValue.Integer(value + 1, "objects", "object"), Explain.DynamicObjectCount, Topics.ObjectAudio),
+                _ => ("Reserved Bit", NodeValue.Integer(value), Explain.SixteenChannelReservedBit, Topics.ObjectAudio),
+            };
+            sixteen.Add(Field(node.Name, offset, first + bit, first + bit + width, node.Shown, node.Description, node.Topic));
+        }
+    }
+
     private static List<Node> UnitChildren(Records r, int index, int length)
     {
         Entry e = r.Entries[index];
@@ -193,7 +219,39 @@ internal static class Nodes
             children.Add(SubstreamNode(r, index, detail, layout, bytes, k, samples));
         }
 
+        if (detail.ExtraData != ExtraDataKind.None)
+        {
+            children.Add(ExtraDataNode(offset + layout.Length - layout.TrailingBytes, bytes.AsSpan(layout.Length - layout.TrailingBytes, layout.TrailingBytes), detail.ExtraData));
+        }
+
         return children;
+    }
+
+    private static Node ExtraDataNode(long offset, ReadOnlySpan<byte> bytes, ExtraDataKind kind)
+    {
+        int length = bytes.Length;
+        var node = new Node("Extra Data", offset, length, NodeValue.Integer(length, "bytes"))
+        {
+            Description = kind == ExtraDataKind.Padding ? Explain.ExtraDataPadding : Explain.ExtraData,
+            Topic = Topics.AccessUnits,
+        };
+        if (kind == ExtraDataKind.Padding)
+        {
+            return node;
+        }
+
+        int word = (bytes[0] << 8) | bytes[1];
+        node.Add(Field("Length Check Nibble", offset, 0, 4, NodeValue.Hex(word >> 12, 1), Explain.ExtraDataCheckNibble, Topics.AccessUnits));
+        node.Add(Field("Extra Data Length", offset, 4, 16, NodeValue.Integer(word & 0xFFF), Explain.ExtraDataLength, Topics.AccessUnits));
+        if (length > 3)
+        {
+            node.Add(new Node("Data and Padding", offset + 2, length - 3, NodeValue.Integer(length - 3, "bytes")) { Description = Explain.ExtraDataBytes, Topic = Topics.AccessUnits });
+        }
+
+        var parity = new Node("Parity Byte", offset + length - 1, 1, NodeValue.Hex(bytes[^1], 2)) { Description = Explain.ExtraDataParity, Topic = Topics.Crc };
+        parity.Add(new Node("IsValid", offset + length - 1, 1, NodeValue.Boolean(kind == ExtraDataKind.Data)) { Description = Explain.IsValid, Topic = Topics.Crc });
+        node.Add(parity);
+        return node;
     }
 
     // The format information of a major sync, which starts 4 bytes after offset (the sync word and the stream type): also the first 4 bytes of an MP4 dmlp box's payload.
@@ -318,9 +376,7 @@ internal static class Nodes
             var extension = new Node("Extension", offset + 26, 2 + (2 * s.ExtensionWords), NodeValue.Integer(s.ExtensionWords, "words", "word")) { Description = Explain.Extension, Topic = Topics.Substreams };
             if (s.HasSixteenChannelMeaning)
             {
-                Node sixteen = extension.Add(Field("16-Channel Meaning", offset, ChannelMeaning.SixteenChannelFirstBit, ChannelMeaning.SixteenChannelFirstBit + 11, null, Explain.SixteenChannelMeaning, Topics.Substreams));
-                sixteen.Add(Field("16-Channel Dialogue Normalization", offset, 212, 217, Dialogue(ChannelMeaning.SixteenChannelDialogue(s)), Explain.DialogueNormalization, Topics.DialogueNormalization));
-                sixteen.Add(Field("16-Channel Mixing Level", offset, 217, 223, Mixing(ChannelMeaning.SixteenChannelMixing(s)), Explain.MixingLevel, Topics.Substreams));
+                AddSixteenChannelMeaning(extension, offset, s);
             }
 
             node.Add(extension);
@@ -413,17 +469,11 @@ internal static class Nodes
 
         if (hasCheck)
         {
-            // The fourth substream's last two bytes are shown as they are: the analyzer does not compare them yet, though Dolby's description gives that
-            // substream the same parity byte and CRC-8 (sections 3.3 and 4.6).
-            bool isCompared = k < Analysis.ParsedSubstreams;
             long at = start + data.Length - 2;
             var parity = new Node("Parity Byte", at, 1, NodeValue.Hex(data[^2], 2)) { Description = Explain.ParityByte, Topic = Topics.Crc };
             var crc = new Node("CRC-8", at + 1, 1, NodeValue.Hex(data[^1], 2)) { Description = Explain.SubstreamCrc, Topic = Topics.Crc };
-            if (isCompared)
-            {
-                parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-                crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-            }
+            parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
+            crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
 
             children.Add(parity);
             children.Add(crc);

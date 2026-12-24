@@ -59,7 +59,17 @@ internal static class Explain
     public const string MlpSubstreamInfo = "One byte of information about the substreams; no document at hand describes it for MLP.";
     public const string ChannelMeaning = "64 bits on how the presentations were meant to be played: control flags, a dynamic range start-up gain, dialogue normalization and mixing levels and source formats (" + Document + ", sections 3.3 and 4.3).";
     public const string MlpChannelMeaning = "64 bits that FFmpeg's decoder does not read; its encoder fills them with a sampling rate code, bit depth and channel occupancy for MLP. No document at hand describes them, so they are shown as they are written.";
-    public const string SixteenChannelMeaning = "What the stream states about its 16-channel presentation, in the extension (" + Document + ", sections 3.3 and 4.4). Only the dialogue normalization and mixing level are read so far.";
+    public const string SixteenChannelCount = "16ch_channel_count, plus one: the channels of the 16-channel presentation, at most 16 (" + Document + ", section 4.4).";
+    public const string IsDynamicObjectOnly = "dyn_object_only: whether every full-bandwidth channel of the 16-channel presentation is a dynamic object, a sound whose position and other properties may change (" + Document + ", section 4.4).";
+    public const string HasLfeChannel = "lfe_present: whether the first channel of a presentation of dynamic objects is an LFE channel (" + Document + ", section 4.4).";
+    public const string ContentDescription = "16ch_content_description: which kinds of channels the 16-channel presentation holds, loudspeaker feeds, Intermediate Spatial Format audio and dynamic objects, in that order; 0 is illegal, 4 and 8 to 15 are reserved (" + Document + ", section 4.4).";
+    public const string ChannelDistribute = "chan_distribute. The document names the bit and does not describe it (" + Document + ", section 3.3).";
+    public const string SixteenChannelReservedBit = "A reserved bit of the 16-channel channel meaning; the syntax sets the one before the channel assignment to 1 (" + Document + ", section 3.3).";
+    public const string IsLfeOnly = "lfe_only: whether the only loudspeaker feed is an LFE channel (" + Document + ", section 4.4).";
+    public const string SixteenChannelAssignment = "16ch_channel_assignment: the loudspeaker feeds of the 16-channel presentation, one bit for a speaker or pair, in this order (" + Document + ", section 4.4).";
+    public const string IntermediateSpatialFormat = "16ch_intermediate_spatial_format: a layout of channels in layers that a renderer maps to speakers, of 10, 14 or 15 channels; other values are reserved (" + Document + ", section 4.4).";
+    public const string DynamicObjectCount = "16ch_dynamic_object_count, plus one: the dynamic objects of the 16-channel presentation (" + Document + ", section 4.4).";
+    public const string SixteenChannelMeaning = "16ch_channel_meaning: what the stream states about its 16-channel presentation, in the extension: its level figures, how many channels it has and whether they are loudspeaker feeds, Intermediate Spatial Format audio or dynamic objects (" + Document + ", sections 3.3 and 4.4).";
     public const string DialogueNormalization = "The average dialogue level of the presentation (" + Document + ", sections 4.3 and 4.4): a decoder applies (value - 31) dB to play dialogue at -31 LKFS, the same unit as LUFS. The reserved code 0 is read as -31.";
     public const string MixingLevel = "The sound pressure level of a full-scale sine wave in one channel in the room where the presentation was mixed, 70 to 133 dB SPL (" + Document + ", sections 4.3 and 4.4).";
     public const string SourceFormat = "Hierarchical source information; 0, the default, says the content is not of hierarchical origin (" + Document + ", section 4.3). The document does not say what other values mean.";
@@ -84,8 +94,15 @@ internal static class Explain
     public const string DrcTimeUpdate = "drc_time_update, a 3-bit number that comes with the gain update (" + Document + ", section 3.3). The document does not describe its values.";
     public const string ExtraWord = "The word that follows an entry whose extra word bit is set, for dynamic range control: a 9-bit gain update, a 3-bit time update and 4 reserved bits (" + Document + ", section 3.3).";
 
+    public const string ExtraData = "EXTRA_DATA, the bytes after the last substream's end, which leave room for extensions of Dolby TrueHD (" + Document + ", section 4.8). The analyzer checks its length and parity and does not read what the data means.";
+    public const string ExtraDataPadding = "EXTRA_DATA whose first word is zero, which is padding only (" + Document + ", section 4.8).";
+    public const string ExtraDataCheckNibble = "length_check_nibble, which makes the exclusive-OR of the four nibbles of EXTRA_DATA's first word 0xF (" + Document + ", section 4.8).";
+    public const string ExtraDataLength = "EXTRA_DATA_length: one less than the number of 16-bit words of EXTRA_DATA, its first word included (" + Document + ", section 4.8).";
+    public const string ExtraDataBytes = "The data of EXTRA_DATA and the padding that fills it to a whole number of words; the analyzer does not read it.";
+    public const string ExtraDataParity = "EXTRA_DATA_parity: the exclusive-OR of the data and padding bytes and the constant 0xA9 (" + Document + ", section 4.8).";
+
     public const string Substream = "The data of one substream: its blocks, an optional end of stream marker and, where the directory says so, a parity byte and a CRC-8. A substream codes some channels and outputs a presentation, built from them and from the channels of the lower substreams.";
-    public const string SubstreamOpaque = "The fourth substream of a stream that signals Dolby Atmos. FFmpeg's decoder never decodes it and its source calls it non-audio data, so the analyzer checks its bytes against the directory and reads no further; its last two bytes are shown as the stored parity byte and CRC-8, and not compared yet, although Dolby's description gives that substream the same ones as the others (" + Document + ", sections 3.3 and 4.6).";
+    public const string SubstreamOpaque = "The fourth substream of a stream that signals Dolby Atmos. FFmpeg's decoder never decodes it and its source calls it non-audio data, so the analyzer does not read its blocks. Its parity byte and CRC-8 are compared as the other substreams' are (" + Document + ", sections 3.3 and 4.6).";
     public const string RestartHeader = "Resets the substream's parameters and carries the lossless check of the audio since the previous restart header: the channels it codes and outputs, the noise generator's seed, where each matrix channel goes and a CRC-8. Every substream starts with one in an access unit with a major sync.";
     public const string RestartSync = "The 13 bits 0x18F5 that start a restart header; with the noise type bit that follows they read 0x31EA or 0x31EB.";
     public const string NoiseType = "0 gives two noise channels from a shift register, which a matrix can use; 1 uses a table of noise. MLP always has 0.";
@@ -139,6 +156,10 @@ internal static class Explain
     public const string StatBits = "The bit depth of the stream's samples: group 1's for MLP. Dolby TrueHD states none and is reported as 24 bits, as FFmpeg does.";
     public const string StatSubstreams = "How many substreams each access unit holds.";
     public const string StatPresentations = "The channel counts of the presentations the substreams output, lowest substream first.";
+    public const string StatSixteenChannels = "The channels the stream states for its 16-channel presentation (16ch_channel_count, " + Document + ", section 4.4).";
+    public const string StatSixteenSpeakers = "The loudspeaker feeds of the 16-channel presentation, the LFE channels among them, as its channel meaning names them.";
+    public const string StatSixteenSpatial = "The Intermediate Spatial Format channels of the 16-channel presentation.";
+    public const string StatSixteenObjects = "The dynamic objects of the 16-channel presentation: sounds whose position and other properties may change.";
     public const string StatSignalsAtmos = "Whether the stream signals Dolby Atmos: four substreams and bit 7 of the substream info set. This is what the stream says, not a finding about its content.";
     public const string StatRestartHeaders = "How many restart headers the stream holds.";
     public const string StatVerifiedParity = "In how many access units the parity of the unit header and the directory came out right.";
@@ -147,7 +168,7 @@ internal static class Explain
     public const string StatFailedSyncs = "How many major syncs have a CRC that differs from the one computed.";
     public const string StatVerifiedRestarts = "How many restart headers have a CRC-8 that holds.";
     public const string StatFailedRestarts = "How many restart headers have a CRC-8 that differs from the one computed.";
-    public const string StatVerifiedSubstreams = "How many substreams have a parity byte and a CRC-8 that both hold; the fourth substream of a Dolby Atmos stream is not counted.";
+    public const string StatVerifiedSubstreams = "How many substreams have a parity byte and a CRC-8 that both hold.";
     public const string StatFailedSubstreams = "How many substreams have a parity byte or a CRC-8 that differs from the one computed, or both.";
     public const string StatUncheckedSubstreams = "How many substreams the directory says have no parity byte and CRC-8.";
     public const string StatLosslessChecks = "How many restart headers close an interval whose audio their lossless check byte covers: all but the first of each substream and the first after an end of stream marker. The analyzer compares them when it decodes the audio.";

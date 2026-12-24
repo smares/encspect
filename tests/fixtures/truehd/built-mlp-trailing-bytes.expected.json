@@ -1,0 +1,52 @@
+{
+ "description": "An MLP stream with bytes after the substreams of two units: zeros (unit 1) and what Dolby TrueHD would read as EXTRA_DATA whose parity byte differs (unit 2). MLP has no EXTRA_DATA, so both belong to no substream.",
+ "length": 2628,
+ "format": "MLP",
+ "entries": [
+  ["unit", 0, 212, 1, "read"],
+  ["unit", 212, 110, 0, "read"],
+  ["unit", 322, 100, 0, "read"],
+  ["unit", 422, 102, 0, "read"],
+  ["unit", 524, 92, 0, "read"],
+  ["unit", 616, 98, 0, "read"],
+  ["unit", 714, 94, 0, "read"],
+  ["unit", 808, 102, 0, "read"],
+  ["unit", 910, 94, 0, "read"],
+  ["unit", 1004, 102, 0, "read"],
+  ["unit", 1106, 98, 0, "read"],
+  ["unit", 1204, 104, 0, "read"],
+  ["unit", 1308, 98, 0, "read"],
+  ["unit", 1406, 102, 0, "read"],
+  ["unit", 1508, 96, 0, "read"],
+  ["unit", 1604, 106, 0, "read"],
+  ["unit", 1710, 220, 1, "read"],
+  ["unit", 1930, 102, 0, "read"],
+  ["unit", 2032, 96, 0, "read"],
+  ["unit", 2128, 102, 0, "read"],
+  ["unit", 2230, 102, 0, "read"],
+  ["unit", 2332, 96, 0, "read"],
+  ["unit", 2428, 98, 0, "read"],
+  ["unit", 2526, 102, 0, "read"]
+ ],
+ "syncs": [
+  {"unit": 0, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 1, "mlp": true, "signature": 46930, "info": 5, "assign6": 0, "assign8": 0, "arrangement": 1, "bits": 24},
+  {"unit": 16, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 1, "mlp": true, "signature": 46930, "info": 5, "assign6": 0, "assign8": 0, "arrangement": 1, "bits": 24}
+ ],
+ "restarts": [
+  {"unit": 0, "sub": 0, "bit": 2, "crc_ok": true, "lossless": 0},
+  {"unit": 16, "sub": 0, "bit": 2, "crc_ok": true, "lossless": 61}
+ ],
+ "failures": [],
+ "no_check_data": [],
+ "stream_infos": [{"codec": "MLP", "sample_rate": 48000, "channels": 2, "layout": ["front left", "front right"], "bits_per_sample": 24, "samples": 960, "duration": 0.02}],
+ "decoded_samples": 960,
+ "stereo_coding": {"units": [0, 0, 0, 0, 24], "runs": [[[4, 16]], [[4, 8]]]},
+ "verification": {"default": {"isVerified": null, "decoding": "notRequested", "checksums": [{"name": "major sync CRC-16", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "unit parity nibble", "covers": "header", "coversAllAudio": false, "stored": 24, "checked": 24, "failed": 0}, {"name": "restart header CRC-8", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "substream parity byte", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "substream CRC-8", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "lossless check, substream 0", "covers": "decodedAudio", "coversAllAudio": false, "stored": 1, "checked": 0, "failed": 0}]}, "verify": {"isVerified": true, "decoding": "decoded", "checksums": [{"name": "major sync CRC-16", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "unit parity nibble", "covers": "header", "coversAllAudio": false, "stored": 24, "checked": 24, "failed": 0}, {"name": "restart header CRC-8", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "substream parity byte", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "substream CRC-8", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "lossless check, substream 0", "covers": "decodedAudio", "coversAllAudio": false, "stored": 1, "checked": 1, "failed": 0}]}},
+ "counts": {"leading": 0, "after_damage": 0, "unreadable": 0, "cut": 0, "skipped_bytes": 0},
+ "findings": [{"code": "truehd.unexpected-value", "contains": "belong to no substream"}],
+ "decode_findings": [],
+ "regions": [{"name": "MLP", "offset": 0, "length": 2628}],
+ "crosscheck": {"ffmpeg": true},
+ "golden_hides": ["frames"],
+ "decoded_pcm_md5": "f788708d4da4e190a0a8b68805d0e4d6"
+}
