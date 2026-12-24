@@ -123,6 +123,64 @@ public class StatedRouteTests
         Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Field == "R128_TRACK_GAIN");
     }
 
+    // As above with a data atom whose size is a 64-bit one (1 in the 32-bit field): 8 bytes are inserted and the boxes around it grow by them.
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(3, false)]
+    public void AnMp4ValueWithA64BitSizeStatesAGainOnlyWhenWhole(int overrun, bool isListed)
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "two-tracks-replaygain.m4a"));
+        int item = file.AsSpan().IndexOf("----"u8) - 4;
+        int data = item + file.AsSpan(item).IndexOf("data"u8) - 4;
+        uint size = BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(data));
+        foreach (string box in (string[])["moov", "udta", "meta", "ilst", "----"])
+        {
+            int at = file.AsSpan(0, item + 8).LastIndexOf(System.Text.Encoding.ASCII.GetBytes(box)) - 4;
+            BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(at), BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(at)) + 8);
+        }
+
+        byte[] large = new byte[8];
+        BinaryPrimitives.WriteUInt64BigEndian(large, (ulong)(size + 8 + overrun));
+        BinaryPrimitives.WriteUInt32BigEndian(file.AsSpan(data), 1);
+        byte[] changed = [.. file.AsSpan(0, data + 8), .. large, .. file.AsSpan(data + 8)];
+
+        Report report = Analyzer.CreateDefault().Analyze("large.m4a", new MemoryStream(changed));
+
+        Assert.Equal(isListed, report.Streams.SelectMany(s => s.StatedLevels).Any(l => l.Lowest == 125));
+    }
+
+    // An R128 comment that crosses an Ogg page and lacks its last two bytes: the page header between its two parts is not part of its value.
+    [Fact]
+    public void AnOpusGainCommentCutAcrossAnOggPageStatesNoGain()
+    {
+        const int PageBody = 255 * 255;
+        byte[] gain = [.. "R128_TRACK_GAIN=-512"u8];
+        byte[] Tags(int padding)
+        {
+            byte[] filler = [.. "TITLE="u8, .. Enumerable.Repeat((byte)'a', padding)];
+            var packet = new List<byte>([.. "OpusTags"u8]);
+            foreach (byte[] part in (byte[][])[[.. "x"u8], [], filler, gain])
+            {
+                byte[] length = new byte[4];
+                BinaryPrimitives.WriteUInt32LittleEndian(length, part.Length == 0 ? 2u : (uint)part.Length);
+                packet.AddRange(length);
+                packet.AddRange(part);
+            }
+
+            return [.. packet];
+        }
+
+        // The page ends 10 bytes into the comment.
+        byte[] tags = Tags(PageBody - 10 - (Tags(0).Length - gain.Length));
+        byte[] head = [.. "OpusHead"u8, 1, 1, 0x38, 1, 0x80, 0xBB, 0, 0, 0, 0, 0];
+        var ogg = new OggBuilder().Page(1, 0, 2, head).SpanningPacket(1, tags[..^2], 0).Page(1, 960, 4, [0xF8, 1, 2, 3]);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.opus", new MemoryStream(ogg.Bytes));
+
+        Assert.Contains(report.Findings, f => f.Code == "vorbis-comment.length-overrun");
+        Assert.DoesNotContain(report.Streams.SelectMany(s => s.StatedLevels), l => l.Field == "R128_TRACK_GAIN");
+    }
+
     // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
     private static readonly string[] Listed =
     [

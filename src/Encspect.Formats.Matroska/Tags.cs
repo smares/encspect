@@ -34,8 +34,8 @@ internal sealed partial class FileReader
     // Opus's gain comments, which ffmpeg copies into SimpleTags when it remuxes Ogg Opus: defined for Opus only (RFC 7845), so listed for Opus tracks only.
     private static readonly Dictionary<string, (StatedScope Scope, string Description)> R128GainKeys = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["R128_TRACK_GAIN"] = (StatedScope.Track, "Opus's R128 track gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + Claimed),
-        ["R128_ALBUM_GAIN"] = (StatedScope.Album, "Opus's R128 album gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + Claimed),
+        ["R128_TRACK_GAIN"] = (StatedScope.Track, "Opus's R128 track gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + " Written by whoever wrote the tag, not checked here."),
+        ["R128_ALBUM_GAIN"] = (StatedScope.Album, "Opus's R128 album gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + " Written by whoever wrote the tag, not checked here."),
     };
 
     private StatedTag? _statedTag;
@@ -172,7 +172,7 @@ internal sealed partial class FileReader
                 if (simple.BinaryNode is null || !(Math.Abs(simple.Number) < MaxLoudness))
                 {
                     _findings.Add(Severity.Info, "matroska.loudness-invalid", node, count =>
-                        $"{(count == 1 ? $"{name} holds no" : $"{count} EBU_R128 tags hold no")} finite number below 1,000,000 in magnitude of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
+                        $"{(count == 1 ? $"{name} holds no" : $"{count} EBU_R128 tags hold no")} finite number of 4 or 8 bytes in a TagBinary, the form the name's definition asks for (draft-ietf-cellar-tags, section 4.10), below 1,000,000 in magnitude (the limit of what is listed here){(count == 1 ? string.Empty : $"; the first is {name}")}, so nothing is listed for {(count == 1 ? "it" : "them")}.");
                     continue;
                 }
 
@@ -274,7 +274,7 @@ internal sealed partial class FileReader
     }
 
     // The R128 gains are relative to Opus's output (RFC 7845), so they are listed for Opus tracks only.
-    private static bool AppliesTo(StatedLevel level, TrackInfo track) => track.CodecId == "A_OPUS" || !level.Field.StartsWith("R128_", StringComparison.Ordinal);
+    private static bool AppliesTo(StatedLevel level, TrackInfo track) => track.CodecId is "A_OPUS" or "A_OPUS/EXPERIMENTAL" || !level.Field.StartsWith("R128_", StringComparison.Ordinal);
 
     private static StatedIndex IndexStated(List<TagLevels> tags)
     {

@@ -438,7 +438,7 @@ public sealed partial class OpusParser
                 }
 
                 // A comment the data cuts short (vorbis-comment.length-overrun) states no gain.
-                if (field.Children.FirstOrDefault(c => c.Name == "Length")?.Value?.AsInteger() is long declared && declared > field.Length - 4)
+                if (field.Children.FirstOrDefault(c => c.Name == "Length")?.Value?.AsInteger() is long declared && declared > (field.Ranges?.Sum(r => r.Length) ?? field.Length) - 4)
                 {
                     continue;
                 }

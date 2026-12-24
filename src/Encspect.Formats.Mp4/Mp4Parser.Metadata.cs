@@ -133,7 +133,9 @@ public sealed partial class Mp4Parser
                     break;
                 case "data":
                     // A data atom that states more than its parent or the file holds is shown as far as it goes, but states no gain or peak.
-                    isCut |= BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
+                    isCut |= h.IsLarge
+                        ? BinaryPrimitives.ReadUInt64BigEndian(s.Reader.ReadBytesAt(h.Offset + 8, 8)) > (ulong)h.Size
+                        : BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
                     NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.

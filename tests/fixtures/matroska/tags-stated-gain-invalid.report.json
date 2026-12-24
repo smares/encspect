@@ -1323,7 +1323,7 @@
       {
         "severity": "Info",
         "code": "matroska.loudness-invalid",
-        "message": "3 EBU_R128 tags hold no finite number below 1,000,000 in magnitude of 4 or 8 bytes in a TagBinary, which the name's definition asks for (draft-ietf-cellar-tags, section 4.10); the first is EBU_R128_LOUDNESS, so nothing is listed for them.",
+        "message": "3 EBU_R128 tags hold no finite number of 4 or 8 bytes in a TagBinary, the form the name's definition asks for (draft-ietf-cellar-tags, section 4.10), below 1,000,000 in magnitude (the limit of what is listed here); the first is EBU_R128_LOUDNESS, so nothing is listed for them.",
         "offset": 282,
         "length": 8,
         "path": [
