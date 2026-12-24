@@ -14,6 +14,9 @@ internal sealed partial class BlockReader
     // Where the SBR data TallySbr read ended, in the block's own bits.
     private int _sbrConsumedEnd;
 
+    // The patches a header read in the tally pass needs, where they are more than the standard allows; 0 otherwise.
+    private int _sbrPatchesOverLimit;
+
     private void ErLowDelaySbr(ref AacBits bits, Node? root)
     {
         int index = 0;
@@ -98,6 +101,12 @@ internal sealed partial class BlockReader
         }
         else
         {
+            if (dataStart >= blockEnd)
+            {
+                // The block ends with the flag or the header and leaves no room for sbr_data.
+                throw new BlockOverrun();
+            }
+
             _sbrConsumedEnd = blockEnd;
             if (_tally is not null)
             {
@@ -111,6 +120,7 @@ internal sealed partial class BlockReader
 
             // The data's end is where its syntax ends; where it could not be read, the rest of the block belongs to it.
             length = Math.Max(0, Math.Min(_sbrConsumedEnd, blockEnd) - dataStart);
+            ReportSbrPatches(dataStart, dataStart + length);
             _cuts.Add(new BlockCut(CutKind.Sbr, dataStart, length, -1));
             if (crcAt >= 0 && _tally is not null && dataStart + length <= bits.OriginalEnd)
             {
