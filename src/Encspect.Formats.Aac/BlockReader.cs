@@ -22,6 +22,9 @@ internal sealed partial class BlockReader
     private CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
 
+    // The low delay SBR headers in force before the block being read: its length depends on them, so a block that breaks is read again with them (UnitStore.NoteSbrHeaders).
+    private readonly List<KeyValuePair<int, SbrHeader>> _sbrBefore = [];
+
     // The key of the SBR header an ELD stream's extension payload holds: above every (id << 4) | index of the low delay SBR data.
     private const int EldExtensionKey = 0xFF0;
     private readonly Dictionary<int, int> _sbrHeaderBlock = [];
@@ -114,6 +117,15 @@ internal sealed partial class BlockReader
         _where = where;
         _block = blockIndex;
         _blockSbrLost = false;
+        _sbrBefore.Clear();
+        if (_setup.HasLowDelaySbr)
+        {
+            foreach (KeyValuePair<int, SbrHeader> header in _sbr)
+            {
+                _sbrBefore.Add(header);
+            }
+        }
+
         var bits = new AacBits(data, start, limit);
         // A block that breaks later is lost whole (DecodeFeed.Lost), not by its payload: it counts once, as lost, not again as a lost payload.
         BlockResult result = Run(ref bits, null);
@@ -123,6 +135,18 @@ internal sealed partial class BlockReader
         }
 
         return result;
+    }
+
+    // The low delay SBR headers in force before the block read last.
+    public IReadOnlyList<KeyValuePair<int, SbrHeader>> SbrHeadersBefore => _sbrBefore;
+
+    // Takes the headers in force before a block that is read again.
+    public void RestoreSbrHeaders(IReadOnlyList<KeyValuePair<int, SbrHeader>> headers)
+    {
+        foreach (KeyValuePair<int, SbrHeader> header in headers)
+        {
+            _sbr[header.Key] = header.Value;
+        }
     }
 
     // The block's nodes, read from its bytes; error is what stopped the reading, with its node.
@@ -270,8 +294,8 @@ internal sealed partial class BlockReader
         }
         catch (BlockOverrun)
         {
-            // Every element catches its own overrun, so this one is the next element ID's: the block holds no END element.
-            var error = new BlockError("aac.element-past-end", "ends before its END element", null, toEnd: true) { Element = "raw data block" };
+            // Every element catches its own overrun, so this one is the next element ID's: the block holds no END element. The error resilient syntaxes have none.
+            var error = new BlockError("aac.element-past-end", _setup.IsEr ? "ends before its last element" : "ends before its END element", null, toEnd: true) { Element = "raw data block" };
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }

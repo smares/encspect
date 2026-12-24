@@ -34,6 +34,39 @@ internal sealed class UnitStore
         }
     }
 
+    // The low delay SBR headers in force before the broken units, noted where they differ from those noted last: only a broken unit is read again from its own bytes.
+    private readonly List<(long Position, KeyValuePair<int, SbrHeader>[] Headers)> _sbrHeaders = [];
+
+    public void NoteSbrHeaders(long position, IReadOnlyList<KeyValuePair<int, SbrHeader>> headers)
+    {
+        if (_sbrHeaders.Count > 0 ? !headers.SequenceEqual(_sbrHeaders[^1].Headers) : headers.Count > 0)
+        {
+            _sbrHeaders.Add((position, [.. headers]));
+        }
+    }
+
+    public IReadOnlyList<KeyValuePair<int, SbrHeader>> SbrHeadersAt(long position)
+    {
+        int low = 0;
+        int high = _sbrHeaders.Count - 1;
+        KeyValuePair<int, SbrHeader>[] found = [];
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (_sbrHeaders[middle].Position <= position)
+            {
+                found = _sbrHeaders[middle].Headers;
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return found;
+    }
+
     // The setup of the unit at position: that of the last change at or before it, or null where it was never changed.
     public StreamSetup? SetupAt(long position)
     {
