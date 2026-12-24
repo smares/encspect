@@ -5,7 +5,7 @@ namespace Encspect.Tests.Formats.Mp4;
 
 // A track whose stsd box holds sample descriptions of different codings or configurations, used by different chunks or track fragments: the samples of the description
 // the track is read by are analyzed, the others are not handed to its codec, and one finding says so.
-public class Mp4MixedDescriptionTests
+public class Mp4MixedSampleEntryTests
 {
     private static readonly byte[] Unit = Mp4Builder.AacUnit();
 
