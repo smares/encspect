@@ -6,8 +6,8 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 276.
-- With a manifest: 276, of which without a description: 173.
+- Fixtures: 277.
+- With a manifest: 277, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
@@ -236,7 +236,7 @@ Back to the [index of the folders](../README.md).
   - Every frame header counts samples instead of frames (variable block size); the blocks keep their sizes.
   - Alongside: [manifest](built-variable-block-strategy.expected.json), [report](built-variable-block-strategy.report.json), [decode golden](built-variable-block-strategy.decode.json).
 
-## Written by an encoder (203)
+## Written by an encoder (204)
 
 - [`external-11025-stereo.flac`](external-11025-stereo.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
@@ -820,6 +820,9 @@ Back to the [index of the folders](../README.md).
 - [`external-lossyflac-synthetic-b512.flac`](external-lossyflac-synthetic-b512.flac): FLAC; encoder: flac 1.5.0 (the flac package of the CI runner, ubuntu-26.04).
   - No description yet.
   - Alongside: [manifest](external-lossyflac-synthetic-b512.expected.json), [report](external-lossyflac-synthetic-b512.report.json), [decode golden](external-lossyflac-synthetic-b512.decode.json), [provenance](external-lossyflac-synthetic-b512.provenance.json).
+- [`external-metaflac-replaygain.flac`](external-metaflac-replaygain.flac): FLAC; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
+  - A FLAC file that metaflac 1.4.3 --add-replay-gain tagged: the reference loudness, a track and an album gain that differ, and their peaks, in the Vorbis comment.
+  - Alongside: [manifest](external-metaflac-replaygain.expected.json), [report](external-metaflac-replaygain.report.json), [decode golden](external-metaflac-replaygain.decode.json).
 - [`external-ogg-16-mono-l8.ogg`](external-ogg-16-mono-l8.ogg): Ogg; encoder: flac 1.4.3 (flac package of Ubuntu 24.04).
   - No description yet.
   - Alongside: [manifest](external-ogg-16-mono-l8.expected.json), [report](external-ogg-16-mono-l8.report.json), [decode golden](external-ogg-16-mono-l8.decode.json).

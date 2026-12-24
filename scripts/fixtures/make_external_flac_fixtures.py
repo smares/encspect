@@ -273,6 +273,7 @@ def manifest_path(path):
 
 # stem of a fixture: what its manifest's description says it tests.
 DESCRIPTIONS = {
+    "external-metaflac-replaygain": "A FLAC file that metaflac 1.4.3 --add-replay-gain tagged: the reference loudness, a track and an album gain that differ, and their peaks, in the Vorbis comment.",
     "external-unextended-24-stereo-libflac-1.2.1": "A 24-bit 48 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits, which stream_encoder.h says they must be, of a signal that starts at 0 and goes down: a negative sample goes in as an unsigned 24-bit value, so the fixed predictors' residuals where the signal crosses 0 are huge, the file is much larger than the flac program's encode of the same audio, the MD5 holds and the decoded samples leave the 24-bit range.",
     "external-unextended-16-stereo-libflac-1.2.1": "A 16-bit 44.1 kHz stereo file written by libFLAC 1.2.1 through its API (flac_unextended_driver.c) with samples that are not sign-extended to 32 bits: the same case as the 24-bit file, at 16 bits.",
     "external-ffmpeg-level-5-from-aac-stereo": "The 16-bit stereo decode of a 64 kbps AAC file (measurement/lossy-stereo-aac-64k.flac) coded again by FFmpeg's native encoder at level 5, a signal whose frames do not use all the room of level 5 (the guess names every level that fits).",

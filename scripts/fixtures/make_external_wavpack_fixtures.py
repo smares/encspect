@@ -216,6 +216,7 @@ NO_CORRECTION_FILE = {"hybrid-b4-correction-md5", "hybrid-b4-md5"}
 
 
 DESCRIPTIONS = {
+    "wvgain-replaygain": "A WavPack file that wvgain 5.6.0 -a tagged with ReplayGain: a track and an album gain and peak in an APEv2 tag.",
     "dsd-64-modulator-2s": "Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and 39 tones from 500 Hz to 19.5 kHz at random phases. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).",
     "dsd-128-modulator-2s": "The same two seconds at DSD128 (5,644,800 Hz): the conversion's total decimation is 32 and its output rate is the same 176.4 kHz.",
 }

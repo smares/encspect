@@ -311,6 +311,7 @@
  "crosscheck": {
   "flac_test": true
  },
+ "description": "A FLAC file that metaflac 1.4.3 --add-replay-gain tagged: the reference loudness, a track and an album gain that differ, and their peaks, in the Vorbis comment.",
  "statedLevels": [
   "track gain -2.77 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_TRACK_GAIN",
   "track peak -9.78 dBFS; Vorbis comment REPLAYGAIN_TRACK_PEAK",
