@@ -22,6 +22,9 @@ public class Mp3ProSpanTests
 {
     private const string Source = "mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3";
     private const string Prefix = "mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-";
+    // At most this many samples more after a gap while the chirp factor is followed from both ends: six frames to agree within 1/4,096, and the one after them.
+    private const long ChirpReach = 7 * 2304;
+
     private const int Frame = 1152;
     private const double ToleranceDb = 2.0;
     private const double FrameToleranceDb = 10.0;
@@ -228,7 +231,9 @@ public class Mp3ProSpanTests
         int unwrittenCount = unwritten.Count(u => u);
         Assert.Equal(spec.Lost.Length * (long)Frame, measurements.LostSamples);
         Assert.Equal(spec.Mdu.Length * (long)Frame, measurements.WithheldByReason[WithholdReason.MainDataUnavailable]);
-        Assert.Equal(((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame) + (afterUnwritten * Delayed), measurements.WithheldByReason[WithholdReason.AfterGap]);
+        // And the frames written while the chirp factor may still differ, left out of the measurements only (ChirpReach after each gap).
+        long afterGap = ((unwrittenCount - spec.Lost.Length - spec.Mdu.Length) * (long)Frame) + (afterUnwritten * Delayed);
+        Assert.InRange(measurements.WithheldByReason[WithholdReason.AfterGap], afterGap, afterGap + (Math.Max(1, spec.Lost.Length + spec.Mdu.Length) * ChirpReach));
 
         // The "checksum failed" frames: written frames within a failed element's span (through the frame after the next frequency-coded one) or a failed core CRC-16's (the frame and
         // the frames that depend on it).
@@ -255,7 +260,9 @@ public class Mp3ProSpanTests
         }
 
         long Failed(int count) => Enumerable.Range(0, count).Sum(i => LeftOut(failed, unwritten, i));
-        Assert.Equal(Failed(frames), measurements.WithheldByReason[WithholdReason.ChecksumFailed]);
+        // The chirp factor after a failed frame may take some frames more than the core's span, up to ChirpReach after each run of them.
+        long runs = Enumerable.Range(0, frames).Count(i => failed[i] && (i == 0 || !failed[i - 1]));
+        Assert.InRange(measurements.WithheldByReason[WithholdReason.ChecksumFailed], Failed(frames), Failed(frames) + (runs * ChirpReach));
         Assert.Equal(Enumerable.Range(0, frames).Sum(i => noHeader[i] || i == 0 || !failed[i - 1] ? LeftOut(noHeader, unwritten, i) : 0), measurements.WithheldByReason[WithholdReason.NoSbrHeader]);
 
         // Their positions: the count of a file cut after frame N is the failed frames before N, for N at each end of each run.
@@ -269,7 +276,7 @@ public class Mp3ProSpanTests
 
             (Report cut, _) = Decode(data[..(int)fixtureFrames[n].Offset]);
             long count = cut.Streams.Single(s => s.Codec is not null).Measurements!.WithheldByReason[WithholdReason.ChecksumFailed];
-            Assert.True(count == Failed(n), $"{name}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
+            Assert.True(count >= Failed(n) && count <= Failed(n) + (runs * ChirpReach), $"{name}: {count} samples are withheld as checksum failed before frame {n}, expected {Failed(n)}");
         }
 
         // Before the damage: the same samples, bit for bit.
@@ -410,7 +417,8 @@ public class Mp3ProSpanTests
 
         Assert.False(inSpan[frame], $"{name}: frame {frame} lies in a span");
         long delayed = Enumerable.Range(1, frames - 1).Count(i => !inSpan[i] && inSpan[i - 1]) * (long)Delayed;
-        Assert.Equal((inSpan.Count(x => x) * (long)Frame) + delayed, measurements.LostSamples + measurements.WithheldByReason[WithholdReason.AfterGap]);
+        long left = (inSpan.Count(x => x) * (long)Frame) + delayed;
+        Assert.InRange(measurements.LostSamples + measurements.WithheldByReason[WithholdReason.AfterGap], left, left + (records.Count(r => r.Decision == SbrDecision.Lost) * ChirpReach));
         if (lost >= 0)
         {
             Assert.Equal(SbrDecision.Lost, records[lost].Decision);

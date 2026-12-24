@@ -70,7 +70,7 @@ public class SbrReachTests
         units[39] = [0];
         WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 4096)), options).Streams.Single().Measurements!.WithheldByReason;
 
-        // 17,732 samples are the gap's own; the 8,192 more are the file's last ACELP frame and the unit after it.
-        Assert.Equal(17732 + 8192, withheld.AfterGap);
+        // 17,732 samples are the gap's own; 8,192 more while the chirp factors may differ, and 8,192 for the file's last ACELP frame and the unit after it.
+        Assert.Equal(17732 + 8192 + 8192, withheld.AfterGap);
     }
 }
