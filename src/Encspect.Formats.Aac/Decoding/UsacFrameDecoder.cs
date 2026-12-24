@@ -177,6 +177,22 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // (up to 737 LSB of 16 bits for 633 samples on ISO's Cct_1_c1_CAc), so it is withheld too.
     private bool _wasWithheld;
     private bool _startsAfterWithheld;
+
+    // Per channel pair (by its first channel): whether the spectra and the coefficients kept for complex prediction are not the undamaged decode's, after a gap and after a failed checksum. A unit that
+    // predicts from them (use_prev_frame) or codes its coefficients as differences from them (delta_code_time) has a wrong spectrum too, and passes it on; the units it reaches through the overlap are left
+    // out with it (up to 3,832 LSB of 16 bits on ISO's Fd_2_c0_SfbCp).
+    private readonly bool[] _isSavedLost;
+    private readonly bool[] _isSavedFailed;
+    private readonly bool[] _isAlphaLost;
+    private readonly bool[] _isAlphaFailed;
+    private bool _usesPrevious;
+
+    // Whether the unit's estimate of the imaginary part filters with the window shape of a unit that was lost or failed (PreviousStart, CurrentLongShort).
+    private bool _isComplex;
+    private bool _isShapeLost;
+    private bool _isShapeFailed;
+    private int _predictionGapSpan;
+    private int _predictionFailSpan;
     // Per element and channel: the SBR envelope or noise floor values are still wrong after a gap, until a frame codes the channel's first envelope and first noise floor across frequency.
     private readonly bool[][] _sbrPending;
 
@@ -223,6 +239,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _spectrum = new float[_channels][];
         _overlap = new float[_channels][];
         _saved = new float[_channels][];
+        _isSavedLost = new bool[_channels];
+        _isSavedFailed = new bool[_channels];
+        _isAlphaLost = new bool[_channels];
+        _isAlphaFailed = new bool[_channels];
         for (int ch = 0; ch < _channels; ch++)
         {
             _spectrum[ch] = new float[_lines];
@@ -339,7 +359,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // After a failed checksum the same, and with SBR the units a gap withholds for the QMF histories (SbrSettleUnits after the first), which hold what was built from the failed unit: without
     // them up to 455 LSB of 16 bits were left in the first measured unit of the fdk-aac files.
-    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SbrSettleUnits + 1 : 1);
+    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SbrSettleUnits + 3 : 1);
 
     // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
     private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
@@ -474,6 +494,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             Array.Fill(_isThresholdLost, true);
             _untrusted = AfterGapSpan;
+            Array.Fill(_isSavedLost, true);
+            Array.Fill(_isAlphaLost, true);
+            _isShapeLost = true;
             if (_isSbr)
             {
                 for (int e = 0; e < _sbrPending.Length; e++)
@@ -550,7 +573,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isStartPreTainted = false;
         }
 
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _startsAfterWithheld;
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _startsAfterWithheld || _predictionGapSpan > 0;
+        _predictionGapSpan = Math.Max(0, _predictionGapSpan - 1);
+        _isShapeLost = false;
+        _isShapeFailed = false;
         _wasWithheld = _untrusted > 0;
         _startsAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
@@ -559,11 +585,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isLpdTainted = false;
         bool isLpdFailed = _isLpdFailTainted;
         _isLpdFailTainted = false;
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan) || isLpdFailed;
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan) || isLpdFailed || _predictionFailSpan > 0;
+        _predictionFailSpan = Math.Max(0, _predictionFailSpan - 1);
         _untrusted = Math.Max(0, _untrusted - 1);
         isWithheld |= _isMpsAfterGap.Contains(true);
         isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0;
         _headerSettle = Math.Max(0, _headerSettle - 1);
+
+        if (frame.FailsChecksum || _fail.IsUntrusted)
+        {
+            Array.Fill(_isSavedFailed, true);
+            Array.Fill(_isAlphaFailed, true);
+            _isShapeFailed = true;
+        }
 
         // The linear prediction core's memory holds what the failed unit and those that depend on it built.
         if (frame.FailsChecksum || _fail.IsUntrusted)
@@ -669,6 +703,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             Array.Clear(_tail[ch]);
             _lpd[ch]?.Reset();
         }
+
+        Array.Clear(_isSavedLost);
+        Array.Clear(_isSavedFailed);
+        Array.Clear(_isAlphaLost);
+        Array.Clear(_isAlphaFailed);
+        _isShapeLost = false;
+        _isShapeFailed = false;
 
         foreach (SbrElement? element in _sbrElements)
         {
@@ -1306,6 +1347,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ApplyTns(ch + 1, second);
         }
 
+        _usesPrevious = false;
+        _isComplex = false;
         if (mask == 3)
         {
             ComplexPrediction(ch, first, second);
@@ -1320,6 +1363,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             ApplyTns(ch, first);
             ApplyTns(ch + 1, second);
         }
+
+        bool differs = mask == 3 && (first[BlockRecord.UsacStereo] & BlockRecord.UsacFlagDeltaTime) != 0;
+        _isAlphaLost[ch] &= differs;
+        _isAlphaFailed[ch] &= differs;
+        _isSavedLost[ch] = _isAlphaLost[ch] || (_isComplex && _isShapeLost) || (_usesPrevious && _isSavedLost[ch]);
+        _isSavedFailed[ch] = _isAlphaFailed[ch] || (_isComplex && _isShapeFailed) || (_usesPrevious && _isSavedFailed[ch]);
+
+        // This unit's overlap carries a wrong spectrum into the next one.
+        _predictionGapSpan = _isSavedLost[ch] ? 2 : _predictionGapSpan;
+        _predictionFailSpan = _isSavedFailed[ch] ? 2 : _predictionFailSpan;
 
         _spectrum[ch].AsSpan(offset, bins).CopyTo(savedLeft.AsSpan(offset, bins));
         _spectrum[ch + 1].AsSpan(offset, bins).CopyTo(savedRight.AsSpan(offset, bins));
@@ -1488,6 +1541,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         float factor = (stereo & BlockRecord.UsacFlagPredictionDirection) != 0 ? -1f : 1f;
         bool isComplex = (stereo & BlockRecord.UsacFlagComplexCoefficients) != 0;
         bool usesPrevious = (stereo & BlockRecord.UsacFlagPreviousFrame) != 0;
+        _usesPrevious = isComplex && usesPrevious;
+        _isComplex = isComplex;
         ReadOnlySpan<int> used = first.Slice(BlockRecord.MidSide, 512);
         ReadOnlySpan<int> alphas = first.Slice(BlockRecord.Codebooks, 512);
         float[] left = _spectrum[ch];
