@@ -254,6 +254,7 @@ public sealed partial class Analyzer
             var sniff = new SniffContext(window, Path.GetExtension(source)) { FirstEmbeddedTag = inWindow.Count > 0 ? inWindow.Min(t => t.Offset) : null };
             using var companionSession = new CompanionSession(this, source, options.Companions ?? defaultCompanions, options.CancellationToken);
             (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, findings, failures, forced, decodeRun, companionSession);
+            streams = WithTagLevels(streams, leading.Concat(embedded).Concat(trailing));
             companions = companionSession.Finish(decodeRun);
             AddDataBetweenTags(root, embedded.Where(c => c.Tag.Offset >= formatEnd), dataEnd, findings);
         }
@@ -793,6 +794,15 @@ public sealed partial class Analyzer
         }
     }
 
+    // The tags around the file state its figures: they join every audio stream, marked as the file's.
+    private static IReadOnlyList<StreamInfo> WithTagLevels(IReadOnlyList<StreamInfo> streams, IEnumerable<Claim> tags)
+    {
+        List<Claim> ordered = [.. tags.OrderBy(c => c.Tag.Offset)];
+        List<StatedLevel> levels = [.. ordered.SelectMany(c => c.Probe.StatedLevels).Select(l => l with { IsFileLevel = true })];
+        int omitted = ordered.Sum(c => c.Probe.StatedLevelsOmitted);
+        return levels.Count == 0 && omitted == 0 ? streams : [.. streams.Select(s => StatedLevels.With(s, levels, omitted))];
+    }
+
     private static string Describe(long offset, ByteReader reader) => $"0x{offset:X} (EOF-{reader.Length - offset})";
 
     // The parser's node is never changed, so its children may be built on demand: the report shows
@@ -952,7 +962,7 @@ public sealed partial class Analyzer
         decoding?.ThrowIfSinkFailed();
         companions.ThrowIfFailed();
         findings.AddRange(context.Findings);
-        return (context.Streams, detection);
+        return ([.. context.Streams.Select(s => StatedLevels.With(s, context.StatedLevels, context.StatedLevelsOmitted))], detection);
     }
 
     // A parser's sniff with its place in the host's list, which breaks exact ties.

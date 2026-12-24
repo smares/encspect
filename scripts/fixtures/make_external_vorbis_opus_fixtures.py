@@ -102,6 +102,9 @@ FIXTURES = {
     "external-opusenc-hard-cbr": ("opusenc", 48000, 2, 1.5, ["--bitrate", "64", "--hard-cbr"], OPUSENC, []),
     "external-opusenc-cvbr": ("opusenc", 44100, 2, 1.5, ["--bitrate", "64", "--cvbr"], OPUSENC, []),
     "external-opusenc-speech": ("opusenc", 16000, 1, 1.5, ["--bitrate", "12", "--speech", "--framesize", "60"], OPUSENC, []),
+    # The stated gain's R128 tag as a public encoder writes it: opusenc reads a FLAC's ReplayGain comments, moves the album gain into the header's output
+    # gain and writes the track gain as R128_TRACK_GAIN.
+    "external-opusenc-replaygain": ("opusenc", 48000, 2, 1.0, ["--bitrate", "64", "--serial", "128"], OPUSENC, []),
     "external-opusenc-music-5ms": ("opusenc", 48000, 2, 1.0, ["--bitrate", "128", "--music", "--framesize", "5"], OPUSENC, []),
     # Step 8 (inter-channel coherence): 2 s of the measurement fixtures' pink noise at 24 kbit/s, which states an intensity stereo bound; the FLAC decodes are measurement/lossy-stereo-*opus-24k.
     "external-opusenc-24-pink-equal": ("opusenc", 48000, 2, 2.0, ["--bitrate", "24"], OPUSENC, []),
@@ -191,6 +194,7 @@ LIBOPUS_SERIALS = {
 }
 
 DESCRIPTIONS = {
+    "external-opusenc-replaygain": "opusenc 0.2 (libopus 1.4) from a FLAC (written by ffmpeg) with a ReplayGain track gain of -1.00 dB and album gain of +2.68 dB: opusenc moves the album gain into the header's output gain and writes R128_TRACK_GAIN.",
     "external-opusenc-wideband-silk-to-celt": "opusenc 0.2 (libopus 1.4) at 17 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), mono at 48 kHz, on 2.6 s of synthesized speech for 2 s and then synthetic music: SILK-only and then CELT-only, with no hybrid frame between, the last SILK-only frame carrying a redundant CELT frame (RFC 6716, section 4.5.1).",
     "external-opusenc-wideband-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s VBR with the bandwidth capped at wideband (--set-ctl-int 4004=1103), at 48 kHz, on 3.16 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only and then SILK-only, the first SILK-only frame carrying a redundant CELT frame at its start (RFC 6716, section 4.5.1).",
     "external-opusenc-hard-cbr-celt-to-silk": "opusenc 0.2 (libopus 1.4) at 14 kbit/s in hard CBR with no bandwidth cap, at 48 kHz, on 4 s of synthesized speech and pink noise in turn every 1.5 s, stereo input that libopus codes as mono: CELT-only fullband and then SILK-only wideband, without a redundant frame.",
@@ -424,6 +428,11 @@ def encode(name, tool, rate, channels, seconds, arguments, work):
     else:
         raw = signal(rate, channels, seconds)
     source.write_bytes(wav(raw, rate, channels))
+    if name == "external-opusenc-replaygain":
+        tagged = work / "in-replaygain.flac"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-metadata", "REPLAYGAIN_TRACK_GAIN=-1.00 dB",
+                        "-metadata", "REPLAYGAIN_ALBUM_GAIN=+2.68 dB", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(tagged)], check=True)
+        source = tagged
     if tool == "oggenc":
         subprocess.run(["oggenc", "-Q", *arguments, "-o", str(target), str(source)], check=True)
     elif tool.startswith("aotuv:"):
@@ -493,7 +502,16 @@ def manifest(name, encoder, detected, findings):
     }
     if name in DESCRIPTIONS:
         result["description"] = DESCRIPTIONS[name]
+    if name in STATED:
+        result["statedLevels"] = STATED[name]
     return result
+
+
+# What the analyzer lists as stated: opusenc's output gain is the album gain less the 5 dB between the two references (2.68 - 5 = -2.32 dB), and its R128
+# track gain what the track gain leaves beside it (-1.00 - 5 + 2.32 = -3.68 dB).
+STATED = {
+    "external-opusenc-replaygain": ["- gain -2.32 dB applied; OpusHead Output Gain", "track gain -3.68 dB @ -23.00 LUFS; Vorbis comment R128_TRACK_GAIN"],
+}
 
 
 def main():
@@ -502,6 +520,9 @@ def main():
     # libvorbis fixtures are written with their serials, so rerunning them leaves the files as committed).
     prefix = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
     names = [name for name in FIXTURES if name.startswith(prefix)]
+    unused = sorted(set(STATED) - set(FIXTURES))
+    if unused:
+        raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     if not only_manifests:
         needed = {"libopus": ("cc", "cmake"), "oggenc": ("oggenc",), "opusenc": ("opusenc",), "ffmpeg": ("ffmpeg",), "aotuv": ("oggenc", "autoreconf"), "wine": ("wine",),
                   "xiph": ("oggenc", "autoreconf", "gcc", "git")}

@@ -67,6 +67,22 @@ internal sealed class Id3v2FrameDecoder
     // content holds the decoded frame data after any extra header bytes, possibly cut short
     // when the frame is very large; decodedSize is its full decoded length and frameEnd the file
     // offset where the frame ends. image is the format and size of an APIC picture.
+    // The most channels of an RVA2 frame that become nodes: the specification names nine kinds.
+    private const int MaxVolumeChannels = 64;
+
+    private static readonly string[] ChannelTypes =
+    [
+        "Other", "Master Volume", "Front Right", "Front Left", "Back Right", "Back Left", "Front Center", "Back Center", "Subwoofer",
+    ];
+
+    private static readonly string[][] VolumeGroups =
+    [
+        ["Relative Volume Change, Right", "Relative Volume Change, Left", "Peak Volume Right", "Peak Volume Left"],
+        ["Relative Volume Change, Right Back", "Relative Volume Change, Left Back", "Peak Volume Right Back", "Peak Volume Left Back"],
+        ["Relative Volume Change, Center", "Peak Volume Center"],
+        ["Relative Volume Change, Bass", "Peak Volume Bass"],
+    ];
+
     public static NodeValue? Decode(int major, string id, Node frame, MappedBytes content, long decodedSize, long frameEnd, List<Finding> findings, out ImageInfo? image)
     {
         var decoder = new Id3v2FrameDecoder(major, id, frame, content, decodedSize, frameEnd, findings);
@@ -84,6 +100,7 @@ internal sealed class Id3v2FrameDecoder
                 "TXX" => "TXXX",
                 "WXX" => "WXXX",
                 "COM" => "COMM",
+                "RVA" => "RVAD",
                 "ULT" => "USLT",
                 "UFI" => "UFID",
                 "CNT" => "PCNT",
@@ -95,7 +112,7 @@ internal sealed class Id3v2FrameDecoder
 
         return id switch
         {
-            "TXXX" or "WXXX" or "COMM" or "USLT" or "APIC" or "PIC" or "UFID" or "PCNT" or "POPM" or "PRIV" or "GEOB" => id,
+            "TXXX" or "WXXX" or "COMM" or "USLT" or "APIC" or "PIC" or "UFID" or "PCNT" or "POPM" or "PRIV" or "GEOB" or "RVA2" or "RVAD" => id,
             _ when id[0] == 'T' => "T",
             _ when id[0] == 'W' => "W",
             _ => "",
@@ -120,6 +137,8 @@ internal sealed class Id3v2FrameDecoder
                 "POPM" => DecodePopularimeter(),
                 "PCNT" => DecodeCounter(),
                 "GEOB" => DecodeObject(),
+                "RVA2" => DecodeRelativeVolume2(),
+                "RVAD" => DecodeRelativeVolume(),
                 _ => AddBinary("Data", 0, Explain.FrameData),
             };
         }
@@ -251,6 +270,138 @@ internal sealed class Id3v2FrameDecoder
         (string description, next) = AddTerminatedText("Description", next, encoding, Explain.Description);
         AddBinary("Object", next, Explain.ObjectData);
         return $"{mime}, {fileName}, {description}";
+    }
+
+    // ID3v2.4.0 frames section 4.11: an identification string, then per channel its type, a signed 16-bit adjustment in 1/512 dB and a peak of as many bits as it says.
+    private NodeValue? DecodeRelativeVolume2()
+    {
+        if (IsCut)
+        {
+            return AddBinary("Data", 0, Explain.FrameData);
+        }
+
+        int end = Id3v2Text.FindTerminator(Data, 0, Length, 0);
+        if (end >= Length)
+        {
+            AddBinary("Data", 0, Explain.FrameData);
+            InvalidVolume("id3v2.rva2-invalid", "its identification string has no terminating zero byte");
+            return null;
+        }
+
+        string identification = AddLatin1("Identification", 0, end, Explain.Identification);
+        int position = end + 1;
+        int channels = 0;
+        while (position < Length && channels < MaxVolumeChannels)
+        {
+            byte type = Data[position];
+            int bits = position + 3 < Length ? Data[position + 3] : -1;
+            int peakLength = (bits + 7) / 8;
+            if (bits < 0 || position + 4 + peakLength > Length)
+            {
+                AddBinary("Data", position, Explain.FrameData);
+                InvalidVolume("id3v2.rva2-invalid", $"the data of channel {channels + 1} or its peak ends after the frame", isCut: true);
+                return identification;
+            }
+
+            string channel = type < ChannelTypes.Length ? ChannelTypes[type] : "Reserved Channel";
+            short raw = unchecked((short)((Data[position + 1] << 8) | Data[position + 2]));
+            Node group = _frame.Add(channel, _content.OffsetOf(position), _content.FileLength(position, position + 4 + peakLength), NodeValue.Integer(type), Explain.VolumeChannel, Topics.ReplayGain);
+            AddTo(group, "Channel Type", position, position + 1, $"{type} ({channel})", Explain.ChannelType);
+            AddTo(group, "Volume Adjustment", position + 1, position + 3, NodeValue.Decimal(StatedLevel.Shown(raw / 512.0), 2, "dB", showsSign: true), Explain.VolumeAdjustment);
+            AddTo(group, "Peak Bits", position + 3, position + 4, NodeValue.Integer(bits, "bits", "bit"), Explain.PeakBits);
+            if (peakLength > 0)
+            {
+                AddTo(group, "Peak Volume", position + 4, position + 4 + peakLength, Number(position + 4, position + 4 + peakLength), Explain.PeakVolume);
+            }
+
+            position += 4 + peakLength;
+            channels++;
+        }
+
+        if (position < Length)
+        {
+            AddBinary("Data", position, Explain.FrameData);
+        }
+
+        return identification;
+    }
+
+    // ID3v2.3.0 section 4.12 (ID3v2.2 section 4.12 for RVA): increment bits, the bits of a volume field, then the changes and peaks of the right and left channel and, in
+    // ID3v2.3, of the two back channels, the center and the bass, each group only after the one before it.
+    private NodeValue? DecodeRelativeVolume()
+    {
+        if (IsCut)
+        {
+            return AddBinary("Data", 0, Explain.FrameData);
+        }
+
+        if (Length < 2 || Data[1] == 0)
+        {
+            AddBinary("Data", 0, Explain.FrameData);
+            InvalidVolume("id3v2.rvad-invalid", Length < 2 ? "it ends before the bits used for volume description" : "it uses 0 bits for the volume description, which may not be");
+            return null;
+        }
+
+        int bits = Data[1];
+        int width = (bits + 7) / 8;
+        AddRange("Increment/Decrement", 0, 1, NodeValue.Hex(Data[0], 2), Explain.VolumeIncrement);
+        AddRange("Bits Used for Volume Description", 1, 2, NodeValue.Integer(bits, "bits", "bit"), Explain.VolumeBits);
+
+        int position = 2;
+        foreach (string[] group in _major == 2 ? VolumeGroups[..1] : VolumeGroups)
+        {
+            if (position == Length && position > 2)
+            {
+                break;
+            }
+
+            if (position + (group.Length * width) > Length)
+            {
+                AddBinary("Data", position, Explain.FrameData);
+                InvalidVolume("id3v2.rvad-invalid", "its fields end after the frame", isCut: true);
+                return null;
+            }
+
+            foreach (string name in group)
+            {
+                AddRange(name, position, position + width, Number(position, position + width), name.StartsWith("Peak", StringComparison.Ordinal) ? Explain.RvadPeak : Explain.RvadChange);
+                position += width;
+            }
+        }
+
+        if (position < Length)
+        {
+            AddBinary("Data", position, Explain.FrameData);
+        }
+
+        return NodeValue.Integer(bits, "bits", "bit");
+    }
+
+    // A frame cut inside its fields shows the values before the cut, and nothing of it is listed as stated.
+    private void InvalidVolume(string code, string why, bool isCut = false) =>
+        _findings.Add(new Finding(Severity.Warning, code, isCut
+            ? $"Frame {_frame.Name} is not read in full as a volume adjustment: {why}. The values shown stop there, and nothing is listed as stated from it."
+            : $"Frame {_frame.Name} is not read as a volume adjustment: {why}.", _frame));
+
+    private void AddTo(Node group, string name, int start, int end, NodeValue value, string description) =>
+        group.Add(name, _content.OffsetOf(start), _content.FileLength(start, end), value, description);
+
+    // An unsigned big-endian number; one too long for a long shows its bytes.
+    private NodeValue Number(int start, int end)
+    {
+        ReadOnlySpan<byte> bytes = Data[start..end].TrimStart((byte)0);
+        if (bytes.Length > 7)
+        {
+            return "0x" + Convert.ToHexString(Data[start..end]);
+        }
+
+        long value = 0;
+        foreach (byte b in bytes)
+        {
+            value = (value << 8) | b;
+        }
+
+        return NodeValue.Integer(value);
     }
 
     private byte ReadEncoding()

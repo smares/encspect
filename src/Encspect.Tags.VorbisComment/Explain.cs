@@ -53,10 +53,13 @@ internal static class Explain
         ["REPLAYGAIN_TRACK_PEAK"] = "The track's largest sample value, as a fraction of full scale, for ReplayGain's clipping prevention. Common practice, not in the specification's list.",
         ["REPLAYGAIN_ALBUM_GAIN"] = "The ReplayGain album gain: the level change in dB that plays the album at the reference loudness. Common practice, not in the specification's list.",
         ["REPLAYGAIN_ALBUM_PEAK"] = "The album's largest sample value, as a fraction of full scale. Common practice, not in the specification's list.",
+        ["R128_TRACK_GAIN"] = "RFC 7845 section 5.2.1: the gain, in 1/256 dB, a player adds to the output gain of OpusHead to play the track at -23 LUFS (EBU R 128). Defined for Ogg Opus only.",
+        ["R128_ALBUM_GAIN"] = "RFC 7845 section 5.2.1: the gain, in 1/256 dB, a player adds to the output gain of OpusHead to play the album at -23 LUFS (EBU R 128). Defined for Ogg Opus only.",
+        ["REPLAYGAIN_REFERENCE_LOUDNESS"] = "The reference level the ReplayGain gains of this tag aim at, an extension some taggers write. Common practice, not in the specification's list.",
     };
 
     public static string Field(string name) => Fields.GetValueOrDefault(name) ?? OtherField;
 
     public static string? FieldTopic(string name) =>
-        name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase) ? Topics.ReplayGain : null;
+        name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase) || name.StartsWith("R128_", StringComparison.OrdinalIgnoreCase) ? Topics.ReplayGain : null;
 }

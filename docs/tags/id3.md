@@ -39,3 +39,12 @@
 - Containers hand the ID3v2 tags they hold to the same parser, such as an MP4 file's ID32 box.
 - **iTunSMPB:** a COMM frame (COM in ID3v2.2) with the description `iTunSMPB`, whose text holds the hexadecimal words of Apple's gapless comment, is a gapless claim (`GaplessClaim`: the second word the encoder delay, the third the padding, the fourth the samples between them), which the host hands to the format parser with the encoder claims; MPEG audio reports it ([mpeg-audio.md](../formats/mpeg-audio.md)). A comment whose words are not three hexadecimal numbers after the first (of at most 16 digits and a value below 2^40) is no claim and gets the warning `id3v2.itunsmpb-invalid`, as MP4's malformed iTunSMPB does with `mp4.itunsmpb-invalid`.
 - A TSSE frame (TSS in ID3v2.2) is a claim of the encoder role: the specification defines it as the used audio encoder and its settings (ID3v2.3 section 4.2.1, ID3v2.4 frames section 4.2.5). The text of ffmpeg's muxer ("Lavf60.16.100"), which ffmpeg writes into it whatever encoded the audio, is a claim of the writer role, and its libavcodec encoder ID ("Lavc…") one of the encoder role. Either is low confidence, since the software that wrote the tag fills it in.
+
+## Stated gain and loudness
+
+Listed in each audio stream's Stated block, marked as the file's ([cli.md](../cli.md#stated-gain-and-loudness)):
+
+- **ReplayGain** in `TXXX` frames (`TXX` in ID3v2.2) with the description `REPLAYGAIN_TRACK_GAIN` and so on, read as in [APEv2](ape.md#stated-gain-and-loudness); an unreadable value is the finding `id3v2.replaygain-invalid`.
+- **`RVA2`** (ID3v2.4.0 frames section 4.11): the master volume channel's adjustment as a Gain in dB without a reference level. The identification strings `track` and `album`, which taggers write and the specification does not define, give the scope. Every channel has its nodes; a peak has none in the list, since the frame does not say what value is full scale. A frame whose data ends early or that has no identification string is the finding `id3v2.rva2-invalid`.
+- **`RVAD`** (ID3v2.3.0 section 4.12) and ID3v2.2's **`RVA`** state no unit, so their fields are nodes with the plain numbers and nothing is listed; a frame that uses 0 bits or ends inside its fields is the finding `id3v2.rvad-invalid`.
+

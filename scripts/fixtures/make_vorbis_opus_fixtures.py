@@ -166,6 +166,8 @@ class Fixture(hand.Fixture):
             missing = set(stream.pop("model_findings", [])) - listed - {"vorbis.header-extra-data"}
             if missing:
                 raise SystemExit(f"{self.name}: the model predicts {sorted(missing)}, which the fixture does not list")
+        if getattr(self, "stated", None) is not None:
+            manifest["statedLevels"] = self.stated
         path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -1226,6 +1228,39 @@ def opus_encoder_fields():
     f.write()
 
 
+def opus_gain_tags(name, description, comments, findings, stated):
+    f = Fixture(name, ".opus")
+    f.description = description
+    audio = [v.opus_packet(28, 1, [25]) for _ in range(10)]
+    serial = 0x0F0F0520 + len(comments)
+    packets, granules = opus_stream(v.opus_head(2, gain=-594), audio, tags=v.opus_tags(VENDOR, comments))
+    pages = pages_for(serial, packets, granules, opus_cuts(len(audio)))
+    for p in pages:
+        f.w.write(p)
+    f.stream(serial, pages, codec="Opus")
+    for code, contains in findings:
+        f.finding(code, contains)
+    f.stated = stated
+    f.write()
+
+
+# The header's output gain, -594 / 256 = -2.32 dB.
+OUTPUT_GAIN = "- gain -2.32 dB applied; OpusHead Output Gain"
+
+
+def opus_r128_gains():
+    # RFC 7845, section 5.2.1: the track gain, the album gain with a plus sign and leading zeros, a second album gain, which may not be there, and a REPLAYGAIN comment.
+    opus_gain_tags("opus-r128-gains", "An Opus stream with an output gain of -2.32 dB and comments R128_TRACK_GAIN, R128_ALBUM_GAIN (with a plus sign and leading zeros), a second album gain and a REPLAYGAIN comment (RFC 7845, section 5.2.1).", [b"R128_TRACK_GAIN=-1234", b"R128_ALBUM_GAIN=+00256", b"R128_ALBUM_GAIN=1", b"REPLAYGAIN_TRACK_GAIN=-2.00 dB"],
+                   [("opus.r128-gain-duplicate", "at most once"), ("opus.replaygain-tags", "1 REPLAYGAIN comment")],
+                   [OUTPUT_GAIN, "track gain -4.82 dB @ -23.00 LUFS; Vorbis comment R128_TRACK_GAIN", "album gain 1.00 dB @ -23.00 LUFS; Vorbis comment R128_ALBUM_GAIN",
+                    "track gain -2.00 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_TRACK_GAIN"])
+
+
+def opus_r128_invalid():
+    # A value with a space and one that is no integer.
+    opus_gain_tags("opus-r128-invalid", "An Opus stream whose R128_TRACK_GAIN holds a space and whose R128_ALBUM_GAIN is no integer.", [b"R128_TRACK_GAIN= 12", b"R128_ALBUM_GAIN=1.5"], [("opus.r128-gain-invalid", "not an integer")], [OUTPUT_GAIN])
+
+
 def opus_tags_variants():
     # Link 1: binary data after the comments, which RFC 7845 asks tools to keep; link 2: a comment
     # header of "OpusTags" alone; link 3: no comment header at all.
@@ -1516,7 +1551,7 @@ FIXTURES = [
     vorbis_mono, vorbis_writer_claims_differ, vorbis_encoder_other_format, vorbis_encoder_vendor_wins, vorbis_encoder_fields, vorbis_stereo, vorbis_surround, vorbis_start_offset, vorbis_start_trim, vorbis_end_trim_large, vorbis_granule_errors, vorbis_packet_repeated, vorbis_granule_midstream, vorbis_granule_extreme, vorbis_empty_carrier, vorbis_end_page_repeated, vorbis_eos_then_eos, vorbis_eos_mid_then_more, vorbis_first_extreme, vorbis_skip_before_first, vorbis_skip_then_small, vorbis_short_start_trim, vorbis_packet_errors,
     vorbis_ident_invalid, vorbis_header_layout, vorbis_setup_truncated, vorbis_setup_invalid, vorbis_setup_rich, vorbis_codebook_millions, vorbis_vendors,
     opus_toc_configs, opus_cbr, opus_multistream, opus_family255, opus_ambisonics2, opus_ambisonics3, opus_ambisonics3_counts, opus_ambisonics3_dense, opus_head_invalid, opus_granules,
-    opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants,
+    opus_packets_corrupt, opus_writer_claims_differ, opus_encoder_other_format, opus_encoder_vendor_wins, opus_encoder_fields, opus_tags_variants, opus_r128_gains, opus_r128_invalid,
     vorbis_cut_last_packet, opus_cut_last_packet, opus_empty_frame_tail, opus_multistream_empty_frames,
     vorbis_empty_pages_between, opus_empty_pages_between, vorbis_cut_mid_page, opus_cut_mid_page, opus_zero_frames_packet, opus_start_negative, opus_empty_page_bad_crc, opus_start_negative_crc_failed, opus_gap_then_end_page, vorbis_packet_ends_in_floors,
 ]
