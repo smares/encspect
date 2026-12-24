@@ -22,6 +22,10 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private const int LayerUnits = 4;
     private const int LowRateUnits = 160;
 
+    // The frames of output after a restart that the measurements of a stream of the 32 kbit/s mode leave out: what the second signal's filter holds starts empty, and after this many
+    // frames the output is within 3 x 10^-5 of full scale of the undamaged decode (the largest over 600 restarts in 25 encodes: 3.2 x 10^-4 in the seventh frame, 2.3 x 10^-5 in the eighth).
+    private const int RestartFrames = 7;
+
     // The values a band of the upper band layer takes in the record, and the lowest noise level read: (level + 2 d - 1) reaches it from the lowest difference.
     private const int BandValues = 9;
     private const int LowestNoiseLevel = -1000;
@@ -85,6 +89,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int _to;
     private bool _isLastFrame;
     private bool _isBeforeLoss;
+    private int _restartFrames;
 
     // The subframes decoded, and those of them with an extended header (Finish).
     private long _decodedSubframes;
@@ -202,7 +207,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
         {
             string count = Counts.Of(_refusedFrames, "frame", "frames");
             _context.AddFinding(Severity.Info, "decode.extended-header-not-decoded",
-                $"{count} of the 32 kbit/s mode, first at 0x{_firstRefusedOffset:X}, hold headers that are not read, so their output, that of the frames beside them and that of the frames up to the next superframe header are withheld.",
+                $"{count} of the 32 kbit/s mode, first at 0x{_firstRefusedOffset:X}, hold headers that are not read, so their output, that of the frames beside them and that of the frames up to the next superframe header are withheld, and the frames after those are left out of the measurements.",
                 null, (int)Math.Min(_refusedFrames, int.MaxValue));
         }
 
@@ -504,6 +509,19 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private int EmitOutput(LowRateOutput output)
     {
         Array.Copy(output.Planar, 0, _planar, 0, 2 * _frame);
+        if (output.Marks.AsSpan(output.From, output.To - output.From).Contains((byte)1))
+        {
+            _restartFrames = RestartFrames;
+        }
+        else if (_restartFrames > 0)
+        {
+            _restartFrames--;
+            for (int i = output.From; i < output.To; i++)
+            {
+                output.Marks[i] = 2;
+            }
+        }
+
         return Emit(output.FirstSample, output.From, output.To, output.Marks);
     }
 

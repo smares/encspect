@@ -74,6 +74,9 @@ internal sealed class ProLowRateSynthesis
     private const int Lines = ProLowRate.TileLength;
     private const int LargestPower = 25;
     private const int LargestLevel = 27;
+
+    // The levels of bands are clamped to what stays far inside the floats: a single line at full scale in a block of 2,048 is about 150 dB.
+    private const double LargestDecibels = 160;
     private const int Sections = 3;
     private const double Tiny = 1e-30;
 
@@ -568,7 +571,7 @@ internal sealed class ProLowRateSynthesis
     }
 
     // 10^(level / 20), the level held to what the codes of a stream that decodes can mean.
-    public static double Amplitude(double level) => DetMath.Exp(Math.Clamp(level, -600, 900) * (2.302585092994046 / 20));
+    public static double Amplitude(double level) => DetMath.Exp(Math.Clamp(level, -600, LargestDecibels) * (2.302585092994046 / 20));
 
     // The levels in dB of the covered tiles' six bands, from the values in steps of 3 dB: a difference is from the band's last level that is not interpolated, and the line between two
     // levels runs over the places of the tiles in the frame's region, those the part does not cover included.
