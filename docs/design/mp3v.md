@@ -388,7 +388,11 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 ## Patents
 
-- The specification (revision 1.1) names one patent application, Finnish FI-2001 1924, filed on 2001-10-02, and grants its free use to GPL software only. A Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest.
+- Chapter 10 of the specification (revision 1.1) asks for:
+  - a patent license, free for GPL software; other software needs a separate one;
+  - a credit text in the program's help or, without one, in its documentation;
+  - a report of the software product to VLSI Solution.
+- These terms rest on one patent application, Finnish FI-2001 1924, filed on 2001-10-02. A Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest.
 - Applications abroad that claim its priority had to be filed by October 2002, so patents from them would have ended by October 2022. A web search found no patent of VLSI Solution with that priority; no patent register was searched country by country.
 - This is a note of what was checked, not legal advice.
 

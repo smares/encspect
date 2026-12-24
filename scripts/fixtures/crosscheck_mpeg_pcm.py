@@ -521,6 +521,8 @@ ONLY_IN_MINIMP3 = {
     "handbuilt-plusv-lost-frame-576.mp3": [[2304, 3360]],
     "handbuilt-plusv-lost-frame-384.mp3": [[2304, 3360]],
     "handbuilt-plusv-cut-end.mp3": [[1728, 2304]],
+    # The frame cut short in the middle of the stream, which minimp3 decodes, and the 1,056 samples the analyzer withholds after it.
+    "handbuilt-plusv-cut-frame-384.mp3": [[1728, 3360]],
     "external-plusv-44k-stereo-cbr128.mp3": [[33984, 35616]],
 }
 
