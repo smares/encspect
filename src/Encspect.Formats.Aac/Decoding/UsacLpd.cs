@@ -185,6 +185,8 @@ internal sealed class UsacLpd
         Array.Clear(_lspOld);
         _isMemoryTainted = false;
         _isTailTainted = false;
+        _isTailOfFailure = false;
+        IsFromFailure = false;
         Array.Clear(_lsfPrev);
         Array.Clear(_filterPrev);
         Array.Clear(_excitationTail);
@@ -207,6 +209,7 @@ internal sealed class UsacLpd
     // from this core's tail (7.13.3, 7.16). The taint ends after that frame; the next unit with its own lpc0 starts from its own filter.
     public bool Skip(int lines)
     {
+        _isTailOfFailure = false;
         bool reaches = _carry > _lines / 2;
         _carry = Math.Max(_carry - lines, 0);
         return reaches;
@@ -238,6 +241,22 @@ internal sealed class UsacLpd
     private bool _isMemoryTainted;
     private bool _isTailTainted;
     private int _cleanSamples;
+
+    // Whether what is tainted follows a unit that failed its checksum, not one that was lost: the decoder leaves such output out of the measurements instead of withholding it. And whether the frequency
+    // domain frame before the next of this core failed too, so that the memory built from its tail is tainted.
+    public bool IsFromFailure { get; private set; }
+    private bool _isTailOfFailure;
+
+    // The memory was built from a unit that failed its checksum: it is unknown, as after a gap, until a frame states its own filter and the span of the adaptive codebook has passed.
+    public void Taint()
+    {
+        IsFromFailure |= _isKnown && !_isMemoryTainted && _carry == 0;
+        _isKnown = false;
+        _isMemoryTainted = true;
+        _isTailTainted = true;
+        _isTailOfFailure = true;
+        _cleanSamples = 0;
+    }
 
     // Whether a subframe of the ACELP frame whose pitch lags start at pitchAt reads further back than the samples since the last tainted one: its lag, and two subframes for the interpolation
     // and the postfilter's window. The postfilter also reads lag / 2 + 96 samples back from the two subframes before the frame, which take its first lag (the reach of a lag below 192).
@@ -507,8 +526,9 @@ internal sealed class UsacLpd
     private void StartAfterFrequencyDomain(ReadOnlySpan<float> tail, bool wasShort)
     {
         _modePrev = wasShort ? -2 : -1;
-        _isMemoryTainted = false;
-        _isTailTainted = false;
+        _isMemoryTainted = _isTailOfFailure;
+        _isTailTainted = _isTailOfFailure;
+        _cleanSamples = 0;
         Array.Fill(_pitchPrev, 64);
         Array.Clear(_gainPrev);
         _isBassPostfilterPrev = false;
@@ -561,6 +581,9 @@ internal sealed class UsacLpd
         {
             StartAfterFrequencyDomain(tail, wasShort);
         }
+
+        _isTailOfFailure = false;
+        IsFromFailure &= !(_isKnown && !_isMemoryTainted && _carry == 0);
 
         _isThresholdLost = false;
 

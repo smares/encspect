@@ -369,6 +369,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (follows)
         {
             Reset();
+            _mps?.ResumeAt(frame.FirstSample / Math.Max(1, _mpsBands));
             _gap.Lose(position, true);
             _fail.Clear(position);
             for (int ch = 0; ch < _channels; ch++)

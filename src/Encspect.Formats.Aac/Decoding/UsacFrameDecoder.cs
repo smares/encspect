@@ -142,6 +142,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
     private bool _isLpdTainted;
+    // The same after a unit that failed its checksum: written, and left out of the measurements (UsacLpd.Taint).
+    private bool _isLpdFailTainted;
+    private bool _isUnitFailTainted;
+    private int _sbrFailLeak;
     // The same for a unit whose samples may depend on the stand-in filter of 7.13.12: written, and left out of the measurements.
     private bool _isStartUpTainted;
 
@@ -457,6 +461,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             Reset(record);
             Array.Fill(_isAtStart, isStart);
             _sbrGapLeak = 0;
+            _sbrFailLeak = 0;
             _sbrStartLeak = 0;
         }
 
@@ -545,14 +550,25 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
         _isLpdTainted = false;
-        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan);
+        bool isLpdFailed = _isLpdFailTainted;
+        _isLpdFailTainted = false;
+        bool isFailWithheld = _fail.Next(frame.FailsChecksum, isIndependent, AfterFailSpan) || isLpdFailed;
         _untrusted = Math.Max(0, _untrusted - 1);
         isWithheld |= _isMpsAfterGap.Contains(true);
         isFailWithheld |= _isMpsAfterFail.Contains(true) || _headerSettle > 0;
         _headerSettle = Math.Max(0, _headerSettle - 1);
 
-        // The upmix settles from the last unit that is wrong: the failed one, and those that depend on it.
+        // The linear prediction core's memory holds what the failed unit and those that depend on it built.
         if (frame.FailsChecksum || _fail.IsUntrusted)
+        {
+            foreach (UsacLpd? lpd in _lpd)
+            {
+                lpd?.Taint();
+            }
+        }
+
+        // The upmix settles from the last unit that is wrong: the failed one, and those that depend on it.
+        if (frame.FailsChecksum || _fail.IsUntrusted || isLpdFailed)
         {
             for (int e = 0; e < _mps.Length; e++)
             {
@@ -907,7 +923,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isAtStart[ch] = false;
             bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
             _isUnitStartTainted |= isTainted && isFromStartUp;
-            _isUnitGapTainted |= isTainted && !isFromStartUp;
+            bool isFromFailure = _lpd[ch]?.IsFromFailure == true;
+            _isUnitGapTainted |= isTainted && !isFromStartUp && !isFromFailure;
+            _isUnitFailTainted |= isTainted && !isFromStartUp && isFromFailure;
             if (unit != 0)
             {
                 _preTaint[ch] = NextPreTaint(_isLpd[ch], _preTaint[ch], isTainted);
@@ -923,7 +941,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             _isStartUpTainted |= isTainted && isFromStartUp;
-            _isLpdTainted |= isTainted && !isFromStartUp;
+            _isLpdTainted |= isTainted && !isFromStartUp && !isFromFailure;
+            _isLpdFailTainted |= isTainted && !isFromStartUp && isFromFailure;
         }
 
         if (_isSbr)
@@ -933,14 +952,17 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             {
                 _isStartUpTainted |= _sbrStartLeak > 0;
                 _isLpdTainted |= _sbrGapLeak > 0;
+                _isLpdFailTainted |= _sbrFailLeak > 0;
             }
 
             _sbrStartLeak = _isUnitStartTainted ? LeakUnits : Math.Max(0, _sbrStartLeak - 1);
             _sbrGapLeak = _isUnitGapTainted ? LeakUnits : Math.Max(0, _sbrGapLeak - 1);
+            _sbrFailLeak = _isUnitFailTainted ? LeakUnits : Math.Max(0, _sbrFailLeak - 1);
         }
 
         _isUnitStartTainted = false;
         _isUnitGapTainted = false;
+        _isUnitFailTainted = false;
     }
 
     // The SBR stage of every element of the unit: the high band from the core's samples and the element's SBR data of this unit, and the 64-band synthesis to twice the core's rate.

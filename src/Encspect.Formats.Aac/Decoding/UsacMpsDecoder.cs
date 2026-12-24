@@ -144,6 +144,12 @@ internal sealed class UsacMpsDecoder
     private readonly float[] _frameEnergy = new float[3];
     private bool _isTemporalStarted;
     private int _updateCount;
+
+    public bool IsLowDelay => _isLd;
+
+    // The held energies of temporal processing are renewed by the slot's place in the stream: after a loss the count resumes from the slots that have passed, not from zero, since a low delay unit
+    // (16 or 15 slots) is no multiple of the 32 slots between renewals.
+    public void ResumeAt(long slots) => _updateCount = slots == 0 ? 0 : (int)((slots - 1) % 32) + 1;
     private float _directEnergy;
     private readonly float[] _diffEnergy = new float[2];
     private float _directEnergyPrevious;
