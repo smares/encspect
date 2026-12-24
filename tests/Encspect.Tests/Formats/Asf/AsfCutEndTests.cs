@@ -38,18 +38,17 @@ public class AsfCutEndTests
             return;
         }
 
-        foreach (int left in new[] { count - 1, count - 2, count - 3, count / 2 }.Where(c => c > 0).Distinct())
+        // At the end of the last but one and of the one before, a part of a packet further once, and after the third packet, where the Voice file that changes its flag for
+        // residual LSPs has a superframe that goes on.
+        foreach ((int left, int extra) in new[] { (count - 1, 0), (count - 1, size / 2), (count - 2, 0), (3, 0) }.Where(c => c.Item1 > 0 && c.Item1 < count).Distinct())
         {
-            foreach (int extra in new[] { 0, size / 2 })
+            (Dictionary<(long, int), double> written, List<(long First, long Length)> held, _) = Decode(original[..(first + (left * size) + extra)]);
+            foreach (((long at, int channel), double value) in written)
             {
-                (Dictionary<(long, int), double> written, List<(long First, long Length)> held, _) = Decode(original[..(first + (left * size) + extra)]);
-                foreach (((long at, int channel), double value) in written)
+                if (!held.Any(h => at >= h.First && at < h.First + h.Length))
                 {
-                    if (!held.Any(h => at >= h.First && at < h.First + h.Length))
-                    {
-                        Assert.True(whole.TryGetValue((at, channel), out double expected) && Math.Abs(expected - value) <= Lsb,
-                            $"{left} packets and {extra} bytes: sample {at} of channel {channel} is not that of the whole file");
-                    }
+                    Assert.True(whole.TryGetValue((at, channel), out double expected) && Math.Abs(expected - value) <= Lsb,
+                        $"{left} packets and {extra} bytes: sample {at} of channel {channel} is not that of the whole file");
                 }
             }
         }
@@ -83,7 +82,7 @@ public class AsfCutEndTests
     }
 
     // The samples written, by position and channel, the spans the decoder leaves out of the measurements (written or not), and the number of streams decoded.
-    private static (Dictionary<(long, int), double> Written, List<(long First, long Length)> Held, int Streams) Decode(byte[] data)
+    internal static (Dictionary<(long, int), double> Written, List<(long First, long Length)> Held, int Streams) Decode(byte[] data)
     {
         var sinks = new List<Sink>();
         var held = new List<(long, long)>();

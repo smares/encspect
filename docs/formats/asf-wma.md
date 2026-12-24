@@ -343,7 +343,11 @@ A file cut short ends before the packet count its headers state (`asf.packet-cou
 
 - **When:** the File Properties Object counts more packets than the file holds whole, and the Data Object's stated size runs past the end of the file. Not for a broadcast file, whose header states no count.
 - **Why both:** a writer may state a wrong count over a whole file (the Data Object then fits the file), and a false gap at the end of a whole file is worse than a missed one.
-- **What differs:** the 32 kbit/s mode of WMA Professional, whose last frames of output need the next frame ([wma-pro-decoding.md](../design/wma-pro-decoding.md#the-32-kbits-mode-as-built)): they are left out as before any lost frame. The other codings ASF carries here write the same before a gap as at the end, so nothing changes for them.
+- **What differs** (the other codings ASF carries write the same before a gap as at the end):
+  - the 32 kbit/s mode of WMA Professional, whose last frames of output need the next frame ([wma-pro-decoding.md](../design/wma-pro-decoding.md#the-32-kbits-mode-as-built)): they are left out as before any lost frame;
+  - WMA Voice: the superframe still cached after the last packet is left out. The next packet's header would have given its flag for residual LSPs, and with another flag the same bits read as another superframe (seen in a crafted file that changes the flag).
+- **WAV** has the same rule for its Windows Media tags: a `data` chunk whose stated size runs past the end of the file.
+- **Matroska** (A_MS/ACM) does not have it yet: a cut file's last frames are measured ([plan.md](../plan.md)).
 - **Not changed:** Lost Samples and Samples, since the file states how many packets are missing but not how many samples they held.
 - **A packet missing from the middle** of a file whose headers were not rewritten sets the same condition, so its last frames are left out too.
 

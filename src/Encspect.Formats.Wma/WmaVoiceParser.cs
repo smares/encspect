@@ -76,6 +76,7 @@ public sealed class WmaVoiceParser : ICodecParser
             voice.Add(mediaObject);
         }
 
+        feed.IsBeforeLoss = config.IsAudioMissingAtEnd;
         voice.Finish();
         StreamVerification verification = feed.Finish();
         voice.Feed = null;
