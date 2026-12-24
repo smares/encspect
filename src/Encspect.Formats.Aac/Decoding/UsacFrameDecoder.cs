@@ -173,10 +173,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _lostBefore;
     private int _untrusted;
 
-    // Whether the last unit was withheld after a gap, and the current one starts the linear prediction core from the frequency domain core after it: the start reads back over that unit's output, whose overlap was lost
+    // Whether the last unit was withheld after a gap, and the current one changes the core after it: the transition reads back over that unit's output, which lacked what the lost unit left
     // (up to 737 LSB of 16 bits for 633 samples on ISO's Cct_1_c1_CAc), so it is withheld too.
     private bool _wasWithheld;
-    private bool _startsAfterWithheld;
+    private bool _changesAfterWithheld;
 
     // Per channel pair (by its first channel): whether the spectra and the coefficients kept for complex prediction are not the undamaged decode's, after a gap and after a failed checksum. A unit that
     // predicts from them (use_prev_frame) or codes its coefficients as differences from them (delta_code_time) has a wrong spectrum too, and passes it on; the units it reaches through the overlap are left
@@ -583,12 +583,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             _isStartPreTainted = false;
         }
 
-        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _startsAfterWithheld || _predictionGapSpan > 0;
+        bool isWithheld = _untrusted > 0 || _isLpdTainted || sbrPending || _sbrSettle > 0 || _changesAfterWithheld || _predictionGapSpan > 0;
         _predictionGapSpan = Math.Max(0, _predictionGapSpan - 1);
         _isShapeLost = false;
         _isShapeFailed = false;
         _wasWithheld = _untrusted > 0;
-        _startsAfterWithheld = false;
+        _changesAfterWithheld = false;
         _sbrSettle = Math.Max(0, _sbrSettle - 1);
         bool isStartUp = _isStartUpTainted;
         _isStartUpTainted = false;
@@ -923,7 +923,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             ReadOnlySpan<int> slot = record.Slice((first + ch) * BlockRecord.Stride, BlockRecord.Stride);
             _isLpd[ch] = slot[BlockRecord.UsacCoreMode] != 0;
-            _startsAfterWithheld |= unit == 0 && _isLpd[ch] && !_prevLpd[ch] && _wasWithheld;
+            _changesAfterWithheld |= unit == 0 && _isLpd[ch] != _prevLpd[ch] && _wasWithheld;
             if (_isLpd[ch])
             {
                 continue;
