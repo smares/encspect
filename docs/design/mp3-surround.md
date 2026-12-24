@@ -1,6 +1,6 @@
 # MP3 Surround: the study and the decoder's design
 
-**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and not built yet, starts at [Decoder: sources](#decoder-sources). Decisions 1 to 5 are open ([Decisions](#decisions)).
+**Status:** the study was written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The frame around the data was built from it ([mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements)). The same day the lead decided that the decoder goes into 0.6 as well; its design, written then by another Claude agent (Opus) and not built yet, starts at [Decoder: sources](#decoder-sources). Its five decisions were taken the same day, as recommended ([Decisions](#decisions)).
 
 MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
@@ -230,11 +230,11 @@ There is no decorrelator and no use of the coherence. The LFE is what its single
 
 ### What `--measure` measures
 
-**Recommendation: the 5.1 output, and only it.** It is what the stream holds, and every other format measures its full decode: mp3PRO, parametric stereo, the MPEG-2 multichannel extension, although most players play only their core.
+**Decided: the 5.1 output, and only it.** It is what the stream holds, and every other format measures its full decode: mp3PRO, parametric stereo, the MPEG-2 multichannel extension, although most players play only their core.
 
 - Loudness then follows BS.1770 for 5.1: the back pair counts 1.41, the LFE nothing. The peak can lie above the downmix's, and above full scale, since the output is not clipped.
-- The format doc and the article state that a stereo player's loudness and peak differ.
-- **The alternative,** both sets of figures, needs a second set of measurements per stream in the host, the writers, the CSV and the GUI, and would be due for the four formats above too. If wanted, it is an item of its own.
+- **The report says so:** the text of the finding `mpeg-audio.mp3-surround` states that the measurements are those of the 5.1 output, and that players without MP3 Surround play the stereo downmix. The format doc and the article add that a stereo player's loudness and peak differ.
+- **Not chosen,** both sets of figures: it needs a second set of measurements per stream in the host, the writers, the CSV and the GUI, and would be due for the four formats above too. If wanted, it is an item of its own.
 
 ### Nodes
 
@@ -266,7 +266,7 @@ Existing: "Surround Frames", the checksums, "Without Surround data", "Surround D
 
 | Finding | Severity | Meaning |
 |---|---|---|
-| `mpeg-audio.mp3-surround` | info | exists; its text says 5.1 is decoded, and that players without support play the stereo downmix |
+| `mpeg-audio.mp3-surround` | info | exists; its text says that 5.1 is decoded and measured, and that players without support play the stereo downmix |
 | `-crc-mismatch`, `-element-length`, `-element-missing` | warning | exist; the text adds that these frames are written as the downmix |
 | `mpeg-audio.mp3-surround-data-invalid` | warning | an element with a right CRC breaks a rule; the message names it |
 | `mpeg-audio.mp3-surround-configuration` | warning | a configuration that is not supported |
@@ -283,7 +283,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 
 **Why a fixed span does not work here.** The smoothing of step 3 remembers levels for as long as a band is steady, and one decibel step is far more than 4 LSB. In a model of the synthesis on synthetic 5.1 signals of 24 s, one missing element changed the output by more than 4 LSB for up to 141 sets (1.8 s), and one lost MP3 frame for up to 274 (3.6 s). The shortest took 3 sets.
 
-**Recommendation: the decoder carries the bounds of what it does not know.**
+**Decided: the decoder carries the bounds of what it does not know.**
 
 - After a loss it keeps, beside the smoothed level, a lowest and a highest possible one per channel and band. A missing element sets the level of its sets to anything from -24 to +24 dB; each later set moves both bounds by the same formula, and a band that is not steady sets both to the read level.
 - The steadiness itself is known after a missing element, since the downmix is intact. After lost or doubtful MP3 frames it has a margin: per bin 4 × (1 - a)^n times the ratio of the largest energy before and shortly after the loss to the present average, weighted as the steadiness is (n sets since the core is right again, a the constant of the 50 ms averages). A band within the margin of 0.8 takes the wider result of both cases.
@@ -313,7 +313,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 ## Combinations
 
 - **mp3PRO:** excluded by the MPEG version (its cores are MPEG-2).
-- **MP3+V at the full rate:** both can stand in one frame's ancillary bytes. A stream has one decoder. The rule belongs to the item "Invalid combinations of MP3 extensions" of [plan.md](../plan.md); this design's proposal for it: verified elements win over MP3+V's evidence, since they have a checksum and PlusV has none. Until then MP3+V wins, as today.
+- **MP3+V at the full rate:** both can stand in one frame's ancillary bytes. A stream has one decoder. The rule belongs to the item "Invalid combinations of MP3 extensions" of [plan.md](../plan.md); decided for it: verified elements win over MP3+V's evidence, since they have a checksum and PlusV has none. Until it is built MP3+V wins, as today.
 - **mp3HD:** mutually exclusive by the lead's rule, since no known encoder writes both. The host's warning `mp3hd.unexpected-stream` is built; MP3 Surround is decoded as usual.
 - **32 kHz, mono, MPEG-2:** not MP3 Surround. The reference programs refuse 32 kHz, and the element has no other band table. Verified elements there become a finding with the same plan item.
 
@@ -391,13 +391,13 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 
 ## Decisions
 
-For the lead:
+Taken on 2026-12-24, each as this design recommended:
 
-1. **What is measured:** (a) the 5.1 output only; (b) also the stereo downmix, as an item of its own over all formats with a core. **Recommendation: (a)** ([What `--measure` measures](#what---measure-measures)).
-2. **Damage:** (a) the bounds, with about 1.4 s left out after a loss on average, 3.4 s at most in the model; (b) a fixed span, which would have to be longer than the worst case (3.6 s seen) every time. **Recommendation: (a).**
-3. **Elements whose CRC fails:** (a) not applied, the downmix written; (b) decoded as read, as mp3PRO's. **Recommendation: (a)** ([Damage](#damage-and-withheld-samples)).
-4. **A file whose first frame has no usable element:** (a) 5.1 from the first usable element on, with an info finding; (b) stereo throughout, as the reference plays it, and as mp3PRO's first-frame gate follows its reference. **Recommendation: (a):** one damaged frame at the start should not decide what the rest of the stream is, and the finding says how other programs play it. (b) is the consistent choice if agreement with the reference counts more.
-5. **Verified elements and MP3+V data in one stream:** which wins, for the plan's combinations item. **Recommendation: the elements,** which have a checksum.
+1. **What is measured:** the 5.1 output only, and the report says so ([What `--measure` measures](#what---measure-measures)). Not chosen: the stereo downmix's figures beside it.
+2. **Damage:** the level bounds, with about 1.4 s left out after a loss on average, 3.4 s at most in the model ([Damage](#damage-and-withheld-samples)). Not chosen: a fixed span, which would have to be longer than the worst case (3.6 s seen) every time.
+3. **Elements whose CRC fails** are not applied; the downmix is written ([Damage](#damage-and-withheld-samples)). Not chosen: decoding them as read, as mp3PRO's.
+4. **A file whose first frame has no usable element** is 5.1 all the same, with the info finding `mpeg-audio.mp3-surround-late-start`: one damaged frame at the start does not decide what the rest of the stream is. The reference plays such a file as stereo, and mp3PRO's first-frame gate follows its reference; here the finding says it instead.
+5. **Verified elements win over MP3+V data** in one stream, since they have a checksum. Built with the plan's item on invalid combinations ([Combinations](#combinations)).
 
 ## Not determined
 
