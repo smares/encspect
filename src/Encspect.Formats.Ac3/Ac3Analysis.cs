@@ -50,7 +50,8 @@ internal sealed class Ac3Analysis
         Findings.Place = Pieces.Place;
         _syntax = new FrameSyntax(_bits)
         {
-            IssueFound = OnIssue, // What the loudness payload of a frame that fails its CRC states is left out, so no finding about it is raised either.
+            IssueFound = OnIssue,
+            // What the loudness payload of a frame that fails its CRC states is left out, so no finding about it is raised either.
             IssueCounted = issue => (_frameFailsCrc && issue is Issue.LoudnessDialnorm or Issue.LoudnessVersion or Issue.LoudnessShort) || Findings.CountIfKnown(CodeOf(issue)),
             Lent = _writer
         };
