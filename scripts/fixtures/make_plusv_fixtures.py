@@ -329,6 +329,7 @@ def crc_fails(index):
 def main():
     LOST = "mp3guessenc leaves out the ancillary bytes of the frame before the lost one, which the statistics count"
     mp3v = "mpeg-audio.mp3v"
+    MODES = "mp3guessenc counts only the frames of the first frame's channel mode"
     invalid = "mpeg-audio.mp3v-data-invalid"
     build("sines-alone", sines_alone(), "Half-rate MP3+V with four sines and every noise level 0, over silent frames.", [mp3v], "D" * 4)
     build("steps", steps(), "Level steps of 2 and 1 dB, levels above 188, seven and four and two noise bands and 384-sample blocks, each changed at a fat block, "
@@ -359,12 +360,14 @@ def main():
                "bitrate": 160, "channel_mode_changes": True, "protected": True, "protected_frames": list(range(len(MIXED_STRETCHES)))}
     result = plusv_manifest.manifest(data, "Half-rate MP3+V that changes between stereo and mono: the core frames of two of the program's files with blocks of this script, "
                                            "each stretch starting with a fat block; protected frames.", encoder, [mp3v, "mpeg-audio.channel-mode-changed"], packets=plusv_manifest.walk(data))
+    result["guessenc_reads_otherwise"] = MODES
     plusv_manifest.write(OUT, PREFIX + "mixed-channels", data, result)
     data = mono_to_stereo()
     encoder = {"tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)", "info_frame": False, "version": "2", "layer": 3, "sample_rate": 22050, "channel_mode": "Mono",
                "bitrate": 64, "channel_mode_changes": True}
     result = plusv_manifest.manifest(data, "Half-rate MP3+V that turns from mono to stereo over silent frames, with a sine and a noise band in the right channel alone.",
                                      encoder, [mp3v, "mpeg-audio.channel-mode-changed"], packets=plusv_manifest.walk(data))
+    result["guessenc_reads_otherwise"] = MODES
     plusv_manifest.write(OUT, PREFIX + "mono-to-stereo", data, result)
     build("lookalike-sync-alone", sync_alone(), "The sync word of a fat block and nothing that reads as one: plain MP3.", [])
     build("lookalike-one-mixed-frame", one_mixed_frame(), "One mixed frame followed by plain filler: plain MP3.", [])
