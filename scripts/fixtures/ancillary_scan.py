@@ -12,10 +12,11 @@ it follows, confirms both (crosscheck_mpeg_fixtures.py). The definitions:
   holding a VBR header is not part of the scan.
 - mp3PRO encoders start every segment with two signature bytes: the AND of the first two bytes of
   all segments must keep the bits 0xC0 and 0x08, in MPEG-2 and 2.5. An empty segment clears both.
-- MP3 Surround, in MPEG-1 at 44100 or 48000 Hz, is named by its elements (at a segment's start, or
-  at byte 10 behind a first segment's 0xB4 0x08 block): 12 bits 0xCF3, the length in 8 bits, a
-  CRC-12 (0x80F, initial value 0xFFF) over the bytes from bit 32 on. MIN_SEGMENTS elements with a
-  right CRC name it, or else that many with a length that fits, in three quarters of the segments.
+- MP3 Surround, in MPEG-1 at 44100 or 48000 Hz with two channels, is named by its elements:
+  12 bits 0xCF3, the length in 8 bits, a CRC-12 (0x80F, initial value 0xFFF) over the bytes from
+  bit 32 on. MIN_SEGMENTS elements with a right CRC, anywhere in their segments, and at least one
+  in 1,000 segments name it; or else that many with a length that fits at the segment's start (byte
+  10 behind a first segment's 0xB4 0x08 block), in three quarters of the segments.
 - The first segment of an MPEG-1 stream may instead hold an OFL block: 0xB4, a 16-bit delay and a
   32-bit original length in samples, recognized as mp3guessenc does by its second byte, the delay's
   high byte, being 0x04 (plain MP3) or 0x08 (MP3 Surround, whose signature then follows at bytes
@@ -67,24 +68,33 @@ def surround_element(data):
     return bytes([0xCF, 0x30 | length >> 4, (length & 15) << 4 | crc >> 8, crc & 0xFF]) + data
 
 
+def element_at(segment, at):
+    """Where a segment has the sync pattern at at: the element's CRC as verified (True), failed (False), or None."""
+    if len(segment) < at + 4 or segment[at] != 0xCF or segment[at + 1] >> 4 != 3:
+        return None
+    length = (segment[at + 1] & 15) << 4 | segment[at + 2] >> 4
+    if not 4 <= length <= len(segment) - at:
+        return None
+    return surround_crc(segment[at + 4 : at + length]) == ((segment[at + 2] & 15) << 8 | segment[at + 3])
+
+
 def is_surround(segments, scanned):
-    marked = verified = 0
+    verified = in_place = failed = 0
     for k, segment in enumerate(segments):
         if segment is None:
             continue
-        if k == 0 and len(segment) > 10 and segment[:2] == b"\xb4\x08":
-            segment = segment[10:]
-        if len(segment) < 4 or segment[0] != 0xCF or segment[1] >> 4 != 3:
-            continue
-        length = (segment[1] & 15) << 4 | segment[2] >> 4
-        if not 4 <= length <= len(segment):
-            continue
-        marked += 1
-        verified += surround_crc(segment[4:length]) == ((segment[2] & 15) << 8 | segment[3])
-    return verified >= MIN_SEGMENTS or (marked >= MIN_SEGMENTS and marked * 4 >= scanned * 3)
+        place = 10 if k == 0 and len(segment) > 10 and segment[:2] == b"\xb4\x08" else 0
+        found = next((at for at in range(len(segment)) if element_at(segment, at)), None)
+        if found is not None:
+            verified += 1
+            in_place += found == place
+        elif element_at(segment, place) is False:
+            failed += 1
+    marked = in_place + failed
+    return (verified >= MIN_SEGMENTS and verified * 1000 >= scanned) or (marked >= MIN_SEGMENTS and marked * 4 >= scanned * 3)
 
 
-def scan(segments, version, rate):
+def scan(segments, version, rate, mono=False):
     """segments: each audio frame's ancillary segment in stream order (bytes, or None when skipped).
     Returns the enhancement (MP3PRO, SURROUND or None), the scanned bytes, and the OFL block."""
     signature = [0xFF, 0xFF]
@@ -106,6 +116,6 @@ def scan(segments, version, rate):
     if version != "MPEG-1":
         if scanned >= MIN_SEGMENTS and total > 0 and signature[0] & 0xC0 == 0xC0 and signature[1] & 0x08 == 0x08:
             enhancement = MP3PRO
-    elif rate in (44100, 48000) and is_surround(segments, scanned):
+    elif rate in (44100, 48000) and not mono and is_surround(segments, scanned):
         enhancement = SURROUND
     return enhancement, total, block

@@ -97,9 +97,9 @@ public class Mp3SurroundTests
     [Fact]
     public void The_signature_without_elements_names_nothing() => AssertNotNamed(Fixtures.AnalyzeMpeg("mpeg-audio/layer3/mp3-surround-signature.mp3"));
 
-    // Eight elements with a right CRC-12 name the stream whatever their share; the other frames are one finding.
+    // Eight elements with a right CRC-12 name the stream where they are at least one in a thousand segments; the other frames are one finding.
     [Fact]
-    public void Eight_verified_elements_name_the_stream_in_any_share()
+    public void Eight_verified_elements_name_the_stream_above_one_in_a_thousand()
     {
         byte[] data = [.. SurroundBuilder.Frames(8, SurroundBuilder.Element()), .. SurroundBuilder.Frames(92, [])];
 
@@ -108,6 +108,62 @@ public class Mp3SurroundTests
         Finding missing = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-element-missing");
         Assert.StartsWith("92 frames have no MP3 Surround element", missing.Message);
         Assert.Equal("92 frames (92.0%)", Find(report.Root, "Without Surround data").Single().Value!.ToString());
+    }
+
+    [Fact]
+    public void Verified_elements_in_fewer_than_one_segment_in_a_thousand_are_chance()
+    {
+        byte[] data = [.. SurroundBuilder.Frames(8, SurroundBuilder.Element()), .. SurroundBuilder.Frames(8_100, [])];
+
+        AssertNotNamed(Analyze(data));
+    }
+
+    // Files another program converted: the element follows LAME's string, and a chance sync pattern does not hide it.
+    [Theory]
+    [InlineData("LAME3.99.5")]
+    [InlineData("\u00cf\u0030\u0040")]
+    public void An_element_behind_other_ancillary_bytes_is_found(string before)
+    {
+        byte[] ancillary = [.. System.Text.Encoding.Latin1.GetBytes(before), .. SurroundBuilder.Element()];
+
+        Report report = Analyze(SurroundBuilder.Frames(20, ancillary));
+
+        Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround");
+        Assert.Equal(20, Elements(report).Length);
+        Assert.Contains("hold 20 elements of spatial data, 20 of them", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-element-missing");
+        bool isLame = before.StartsWith("LAME", StringComparison.Ordinal);
+        Assert.Equal(!isLame, report.Streams[0].Encoder == "Fraunhofer MP3 Surround encoder");
+    }
+
+    [Fact]
+    public void Elements_of_another_configuration_name_no_encoder()
+    {
+        Report report = Analyze(SurroundBuilder.Frames(20, SurroundBuilder.Element(configuration: 0x503)));
+
+        Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround");
+        Assert.NotEqual("Fraunhofer MP3 Surround encoder", report.Streams[0].Encoder);
+    }
+
+    [Fact]
+    public void A_mono_stream_is_not_MP3_Surround() => AssertNotNamed(Analyze(SurroundBuilder.Frames(20, SurroundBuilder.Element(), isMono: true)));
+
+    // A converter writes an element behind the header frame's own bytes: checked and counted in the tally only.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_header_frames_element_counts_in_the_checksum_tally_only(bool hasElement)
+    {
+        byte[] ancillary = [.. "Xing"u8, 0, 0, 0, 0, .. hasElement ? SurroundBuilder.Element() : []];
+        byte[] data = [.. SurroundBuilder.Frame(ancillary), .. SurroundBuilder.Frames(20, SurroundBuilder.Element())];
+
+        Report report = Analyze(data);
+
+        Assert.Equal(20, Elements(report).Length);
+        int expected = hasElement ? 21 : 20;
+        Assert.Equal(expected, report.Streams[0].Verification!.Checksums.Single(c => c.Name.StartsWith("MP3 Surround", StringComparison.Ordinal)).Stored);
+        Assert.Equal(hasElement ? 1 : 0, Find(report.Root, "Surround Element").Count(n => n.Description!.Contains("header frame", StringComparison.Ordinal)));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-element-missing");
     }
 
     [Fact]

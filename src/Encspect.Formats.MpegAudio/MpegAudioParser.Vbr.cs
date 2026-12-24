@@ -447,7 +447,7 @@ public sealed partial class MpegAudioParser
         {
             string name = context.Enhancement switch
             {
-                "MP3 Surround" => "Fraunhofer MP3 Surround encoder",
+                "MP3 Surround" when context.NamesSurround => "Fraunhofer MP3 Surround encoder",
                 "mp3PRO" => "Fraunhofer mp3PRO encoder",
                 _ => "Fraunhofer",
             };
@@ -588,7 +588,7 @@ public sealed partial class MpegAudioParser
         {
             string name = context.Enhancement switch
             {
-                "MP3 Surround" => "Fraunhofer MP3 Surround encoder",
+                "MP3 Surround" when context.NamesSurround => "Fraunhofer MP3 Surround encoder",
                 "mp3PRO" => "mp3PRO encoder",
                 _ => "Fraunhofer",
             };
@@ -693,12 +693,13 @@ public sealed partial class MpegAudioParser
             {
                 string leftOut = region.EnhancementLeftOut == 1 ? "the one" : $"the {region.EnhancementLeftOut}";
                 string text;
-                if (enhanced.Value?.ToString() == "MP3 Surround")
+                bool isSurround = enhanced.Value?.ToString() == "MP3 Surround";
+                if (isSurround)
                 {
                     SurroundScan scan = region.Surrounds[0];
                     IsWeak = scan.Verified < MinEnhancedSegments;
                     text = IsWeak
-                        ? $"{Counts.Of(scan.Marked, "MP3 Surround element", "MP3 Surround elements")} with a length that fits, {scan.Verified} with a CRC-12 that holds"
+                        ? $"{Counts.Of(scan.Verified + scan.Failed, "MP3 Surround element", "MP3 Surround elements")} with a length that fits, {scan.Verified} with a CRC-12 that holds"
                         : $"{scan.Verified} MP3 Surround elements whose CRC-12 holds";
                 }
                 else
@@ -706,7 +707,13 @@ public sealed partial class MpegAudioParser
                     text = $"{enhanced.Value} signature in the ancillary data of every frame{(region.EnhancementLeftOut == 0 ? "" : $" but {leftOut} left out as damaged")}";
                 }
 
-                AncillaryEvidence.Add(Evidence(enhanced, text));
+                // Elements name Fraunhofer's encoder only where they are written as its encoder 1.5 writes them and no LAME or Gogo string says otherwise:
+                // another program can add them to a stream any encoder wrote.
+                NamesSurround = isSurround && region.Surrounds[0].IsFraunhofer && signature is null;
+                if (!isSurround || NamesSurround)
+                {
+                    AncillaryEvidence.Add(Evidence(enhanced, text));
+                }
             }
 
             if (region.Ofl is { } ofl)
@@ -724,6 +731,8 @@ public sealed partial class MpegAudioParser
         public Node? Ancillary { get; }
 
         public List<Node> AncillaryEvidence { get; } = [];
+
+        public bool NamesSurround { get; }
 
         // MP3 Surround named without enough right CRCs.
         public bool IsWeak { get; }

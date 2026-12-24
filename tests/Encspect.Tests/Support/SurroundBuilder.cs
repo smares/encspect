@@ -6,9 +6,13 @@ public static class SurroundBuilder
 {
     public const int Header = 36;
 
-    public static byte[] Element(int length = 30, bool hasRightCrc = true)
+    // A mono frame's side information is shorter.
+    private const int MonoHeader = 21;
+
+    // configuration is what the 12 bits behind the CRC hold; Fraunhofer's encoder 1.5 writes 0x603.
+    public static byte[] Element(int length = 30, bool hasRightCrc = true, int configuration = 0x603)
     {
-        byte[] data = [.. Enumerable.Range(0, length - 4).Select(i => (byte)i)];
+        byte[] data = [(byte)(configuration >> 4), (byte)(configuration << 4), .. Enumerable.Range(2, length - 6).Select(i => (byte)i)];
         int crc = 0xFFF;
         foreach (byte b in data)
         {
@@ -25,15 +29,15 @@ public static class SurroundBuilder
     }
 
     // 104 bytes at 44,100 Hz, 96 at 48,000 Hz.
-    public static byte[] Frame(byte[] ancillary, bool is48Khz = false)
+    public static byte[] Frame(byte[] ancillary, bool is48Khz = false, bool isMono = false)
     {
         byte[] frame = new byte[is48Khz ? 96 : 104];
-        byte[] header = [0xFF, 0xFB, (byte)(is48Khz ? 0x14 : 0x10), 0x40];
+        byte[] header = [0xFF, 0xFB, (byte)(is48Khz ? 0x14 : 0x10), (byte)(isMono ? 0xC0 : 0x40)];
         header.CopyTo(frame, 0);
-        ancillary.CopyTo(frame, Header);
+        ancillary.CopyTo(frame, isMono ? MonoHeader : Header);
         return frame;
     }
 
-    public static byte[] Frames(int count, byte[] ancillary, bool is48Khz = false) =>
-        [.. Enumerable.Repeat(Frame(ancillary, is48Khz), count).SelectMany(f => f)];
+    public static byte[] Frames(int count, byte[] ancillary, bool is48Khz = false, bool isMono = false) =>
+        [.. Enumerable.Repeat(Frame(ancillary, is48Khz, isMono), count).SelectMany(f => f)];
 }
