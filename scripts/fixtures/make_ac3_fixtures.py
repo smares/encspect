@@ -867,8 +867,8 @@ def build_loudness():
     skip = {"ffprobe": True, "decode": True, "skip_insertion": False,
             "skip": {"skip_insertion": "The frames' auxiliary data would move with the rewritten sizes; the check adds nothing for them."}}
 
-    def frame(*payloads, dialnorm=24):
-        return eac3(acmod=2, words=300, dialnorm=dialnorm, tail=emdf.container(list(payloads)))
+    def frame(*payloads, dialnorm=24, **options):
+        return eac3(**{"acmod": 2, "words": 300, **options}, dialnorm=dialnorm, tail=emdf.container(list(payloads)))
 
     def one(name, what, frames, findings, stated, fields=None, dialnorm=24):
         data = b"".join(frames)
@@ -929,6 +929,49 @@ def build_loudness():
         "loudness of -12.4 LUFS in the first, a relative gated loudness of -23 LUFS without a measurement practice in the second.",
         [frame((emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=68, max_momentary=900)), (emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=70)))] * 3, [],
         [entry("IntegratedLoudness", "loudrelgat", "-24.00 to -23.00"), entry("MaximumMomentaryLoudness", "maxloudmntry", "-12.40")])
+    # What is not compared with dialnorm, one frame each: a loudness at either end of what dialnorm can say or past it, one half a dB from it, and a
+    # speech-gated value of another gating type than the correction's (H.3.1.3.35).
+    remeasured = emdf.loudness_payload(practice=1, corrected=1, correction_gating=1, speech=76, speech_gating=2)
+    quiet = [(36, 31), (118, 1), (67, 24)]
+    frames = [frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=code)), dialnorm=dialnorm) for code, dialnorm in quiet] + [frame((emdf.LOUDNESS, remeasured))]
+    data = b"".join(frames)
+    fixture("emdf-loudness-not-compared", ".eac3", "Four 2/0 frames whose payload 1 differs from dialnorm only where nothing is to compare: -40 LUFS with dialnorm 31, "
+            "+1 LUFS with dialnorm 1, -24.5 LUFS with dialnorm 24, and a speech gated -20 LUFS with dialnorm 24 measured with another gating type than the correction's.",
+            data, frames_of(data), [stream("E-AC-3", 48000, 2, 0, 4 * 1536)], [], crosscheck=skip,
+            stated=["- DialogueLevel -31.00 to -1.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-40.00 to 1.00"),
+                    entry("SpeechGatedLoudness", "loudspchgat", "-20.00")])
+    # A 1+1 stream has a dialnorm per program and the payload names none; the reserved dialnorm 0 has a finding of its own.
+    data = b"".join([frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68)), dialnorm=31, acmod=0)] * 3)
+    fixture("emdf-loudness-1plus1", ".eac3", "Three 1+1 frames with dialnorm 31 for both programs whose payload 1 states -24 LUFS.", data, frames_of(data),
+            [stream("E-AC-3", 48000, 0, 0, 3 * 1536)], [], crosscheck=skip,
+            stated=["- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm", "- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm2", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    data = b"".join([frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68)), dialnorm=0)] * 3)
+    fixture("emdf-loudness-dialnorm-zero", ".eac3", "Three 2/0 frames with the reserved dialnorm 0 whose payload 1 states -24 LUFS.", data, frames_of(data),
+            [stream("E-AC-3", 48000, 2, 0, 3 * 1536)], [("ac-3.dialnorm-reserved", "0")], crosscheck=skip,
+            stated=["- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    # A frame that fails its CRC gives no value and no finding about its values.
+    good = emdf.loudness_payload(practice=1, relative=68)
+    other = frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=40)))
+    damaged = bytearray(other)
+    damaged[40] ^= 0x10
+    data = frame((emdf.LOUDNESS, good)) + bytes(damaged) + frame((emdf.LOUDNESS, good))
+    fixture("emdf-loudness-crc", ".eac3", "Three 2/0 frames whose second, which fails its CRC, states -38 LUFS with dialnorm 24.", data, frames_of(data),
+            [stream("E-AC-3", 48000, 2, 0, 3 * 1536)], [("ac-3.crc-mismatch", "1 frame")], crosscheck=skip,
+            stated=["- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    # A dependent substream's payload is read with its frame and counts for the program.
+    independent = eac3(acmod=7, lfeon=1, words=600, dialnorm=24, tail=emdf.container([(emdf.LOUDNESS, good)]))
+    dependent = eac3(strmtyp=1, acmod=2, chanmap=LRS_RRS, words=300, dialnorm=24,
+                     tail=emdf.container([(emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68, max_momentary=900))]))
+    data = (independent + dependent) * 3
+    fixture("emdf-loudness-dependent", ".eac3", "Three access units of a 3/2 + LFE substream and a dependent substream, each with a payload 1; only the dependent one states a "
+            "maximum momentary loudness.", data, frames_of(data), [stream("E-AC-3", 48000, 7, 1, 3 * 1536, layout=[m.FL, m.FC, m.FR, m.SL, m.SR, m.LFE, m.BL, m.BR])], [],
+            crosscheck={"ffprobe": False, "decode": False, "skip_insertion": False,
+                        "skip": {"ffprobe": "ffmpeg reads substream 0 only.", "decode": "ffmpeg decodes substream 0 only.", "skip_insertion": skip["skip"]["skip_insertion"]}},
+            stated=["- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-24.00"), entry("MaximumMomentaryLoudness", "maxloudmntry", "-12.40")])
+    data = ac3(acmod=2, dialnorm=24, tail=emdf.container([(emdf.LOUDNESS, good)])) * 3
+    fixture("emdf-loudness-ac3", ".ac3", "Three AC-3 2/0 frames whose auxiliary data hold an EMDF container with payload 1.", data, frames_of(data),
+            [stream("AC-3", 48000, 2, 0, 3 * 1536)], [], crosscheck={"ffprobe": True, "decode": True, "liba52": True, "skip_insertion": False, "skip": skip["skip"]},
+            stated=["- DialogueLevel -24.00 dBFS; AC-3 dialnorm", "- IntegratedLoudness -24.00 LUFS; AC-3 loudrelgat"])
     one("emdf-loudness-short", "Three 2/0 frames whose second holds a loudness payload of one byte and a portable device DRC payload of no bytes.",
         [frame((emdf.LOUDNESS, good)), frame((emdf.LOUDNESS, good[:1]), (emdf.PORTABLE_DRC, b"")), frame((emdf.LOUDNESS, good))],
         [("ac-3.emdf-loudness-short", "ends inside its fields")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])

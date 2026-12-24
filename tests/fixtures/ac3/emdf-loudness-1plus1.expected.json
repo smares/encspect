@@ -1,0 +1,75 @@
+{
+ "description": "Three 1+1 frames with dialnorm 31 for both programs whose payload 1 states -24 LUFS.",
+ "length": 1800,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   600
+  ],
+  [
+   600,
+   600
+  ],
+  [
+   1200,
+   600
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "1+1",
+   "channel_layout": [
+    "discrete",
+    "discrete"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "skip_insertion": false,
+  "skip": {
+   "skip_insertion": "The frames' auxiliary data would move with the rewritten sizes; the check adds nothing for them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   229,
+   233,
+   237,
+   241,
+   245,
+   249
+  ],
+  "600": [
+   229,
+   233,
+   237,
+   241,
+   245,
+   249
+  ],
+  "1200": [
+   229,
+   233,
+   237,
+   241,
+   245,
+   249
+  ]
+ },
+ "statedLevels": [
+  "- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm",
+  "- DialogueLevel -31.00 dBFS; E-AC-3 dialnorm2",
+  "- IntegratedLoudness -24.00 LUFS; E-AC-3 loudrelgat"
+ ]
+}
