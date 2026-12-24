@@ -141,6 +141,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private readonly float[] _lpdFac = new float[256];
     private readonly float[] _lpdSlope;
     private readonly float[] _lpdShortSlope;
+    private readonly bool[] _isTailLost;
     private bool _isLpdTainted;
     // The same after a unit that failed its checksum: written, and left out of the measurements (UsacLpd.Taint).
     private bool _isLpdFailTainted;
@@ -265,6 +266,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _isLpd = new bool[_channels];
         _prevLpd = new bool[_channels];
         _preTaint = new bool[_channels];
+        _isTailLost = new bool[_channels];
         _isAtStart = new bool[_channels];
         _tail = new float[_channels][];
         for (int ch = 0; ch < _channels; ch++)
@@ -495,6 +497,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             Reset(record);
             Array.Fill(_isAtStart, isStart);
+            Array.Fill(_isTailLost, follows);
             _sbrGapLeak = 0;
             _sbrFailLeak = 0;
             _sbrStartLeak = 0;
@@ -984,6 +987,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
                 _prevLpd[ch] = false;
             }
 
+            _isTailLost[ch] = false;
             _isAtStart[ch] = false;
             bool isFromStartUp = _lpd[ch]?.IsFromStartUp == true;
             _isUnitStartTainted |= isTainted && isFromStartUp;
@@ -1278,6 +1282,12 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             _isThresholdLost[ch] = false;
             lpd.Distrust();
+        }
+
+        // The unit after a gap starts from no tail: what was before it may have been of either core.
+        if (_isTailLost[ch] && !_prevLpd[ch])
+        {
+            lpd.LoseTail();
         }
 
         lpd.Decode(slot, ref _seed[ch], _prevLpd[ch], _tail[ch], _lastSequence[ch] == 2, output, _isAtStart[ch]);
