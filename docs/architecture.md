@@ -214,7 +214,7 @@ One rule for the raw stream formats MPEG audio, ADTS, AC-3 and E-AC-3, and DTS:
 
 ## Companion files
 
-A format whose stream may have a file beside it, such as the correction file of a WavPack hybrid file (`.wvc`) or of an OptimFROG DualStream file (`.ofc`), reads it through the context. The design is [correction-files.md](design/correction-files.md).
+A format whose stream may have a file beside it, such as the correction file of a WavPack hybrid file (`.wvc`) or of an OptimFROG DualStream file (`.ofc`), reads it through the context. The design is [correction-files.md](design/correction-files.md); [mpeg2-extension.md](design/mpeg2-extension.md) drafts a second use, the extension bitstream of an MPEG-2 multichannel stream (`.ext`).
 
 - **The parser asks, the host opens:** `ParseContext.OpenCompanion(extension)` returns a `Companion`: `Found` with a `ParseContext` over the companion's file, `Missing`, or `Unchecked` with a reason (`IsUnreadable` where the file exists and cannot be read). A parser never opens a file; it asks once per stream and only for a stream that may have a companion (OptimFROG asks when it makes the lossy-part claim, at any confidence). A codec route (WavPack in Matroska, say) has no `OpenCompanion`, so its stream reports no pairing.
 - **The name** is the input's without its last extension, a dot and the companion's extension, in the folder of the input, in the case of the input's extension; one name is tried. `AnalysisOptions.Companions` (`CompanionSource`) says where the host looks: `Beside(path)` (the file system, the default of `AnalyzeFile`), `From(function)` (a caller with no file system, or one that knows other names) and `None`; `Analyze(source, stream)` has no folder and reports the pair as unchecked.
