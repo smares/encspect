@@ -210,3 +210,102 @@ Same units and axes as mp3PRO's rows wherever the concept is the same; "SBR" bec
 ### Limits
 
 - A block has at most 63 bytes, so a frame's data have at most 189. Nothing a file states makes the scan allocate or loop beyond that.
+
+## Decoder
+
+`PlusVDecoder`, codec ID `mp3v`, namespace `Encspect.Formats.MpegAudio.Decoding`, beside `Mp3ProDecoder`. A stream the parser does not decide to be MP3+V stays with `mpeg-audio`.
+
+### What is decoded
+
+| Stream | Output |
+| --- | --- |
+| Half-rate | twice the core's rate, 1,152 samples per frame and channel |
+| Full-rate | the core's rate, 1,152 samples per frame and channel |
+| fChannels differs from the core's | the core alone, by the MPEG decoder at the core's rate, as the program plays no PlusV either |
+
+### The signal path
+
+What follows was found with crafted blocks over a silent core. A model built from it matches the program ([How close the model comes](#how-close-the-model-comes)).
+
+1. **Core:** `FrameDecoder.DecodeCore`, the stage mp3PRO uses, unchanged; floats at full scale 1.0.
+2. **High band:** sines and noise are made at half the output rate, mirrored: a frequency fs/4 + x is made at fs/4 − x.
+3. **Half-rate output:** both go through a 1:2 upsampler of 127 taps and are added: the core through the half-band low-pass filter, the high band through the same filter with every second tap's sign turned, which is the high-pass one.
+4. **Full-rate output:** the core is only delayed, the high band is upsampled as above and added.
+
+- **The filter:** a windowed sinc with cutoff fs/4 and a Kaiser window (β 9.95, half width 65). It has 6.02 dB of attenuation at fs/4, over 100 dB from 0.28 fs on, and under 0.001 dB of ripple below 0.2 fs. The specification asks for 5.5 dB, 80 dB at 0.3 fs and 0.1 dB (6.1). Its taps are within 1.5 of 32,768 of the program's impulse response.
+- mp3PRO's QMF banks are not used: PlusV defines no filter bank, and theirs would add 962 samples of delay.
+
+### Blocks
+
+- A block has N = 288 or 192 samples at half the output rate. A value goes from the old one to the new one in a straight line: old + (new − old) × i / N at sample i (5.1). Amplitudes are ramped, not levels in dB, as the specification recommends.
+- In a transition block the line takes the N / 4 samples of the quarter fTrPos; before it the old value holds, after it the new one.
+- A sine that is off has the amplitude 0. One that was off in the block before takes its new frequency at once (5.1); otherwise the frequency is ramped too.
+- A fat block discards the old values as the base of differences (5.3.1), but the ramp still starts from them, sines included.
+
+### Sines
+
+- The specification asks for 1% of power and 0.5% of frequency (6.2) and says nothing about phase. Encspect follows the program, so that the two can be compared sample by sample:
+  - the phase counts 65,536 steps per turn and advances by (128 − f) × 256 per sample; while f is ramped, the step is computed with 16 more bits, its increment rounded toward zero, and cut to whole steps;
+  - each sample is the amplitude times the sine of the phase after the step;
+  - the phase starts at 0 and runs on while the sine is off;
+  - an active sine whose new frequency is f = 0 (exactly fs/4, where a sampled sine can vanish) starts its block at a quarter turn.
+- A table of the 65,536 phases (a quarter stored) from `DetMath` gives the values.
+
+### Noise
+
+- **What the program does:** one white, evenly distributed sequence, the same in every run, runs from the start of the stream whether or not a band is on. Seven filters cut the bands from it, the level is applied after the filter, and both channels get the same noise. Over 360,000 samples each band's power is within 0.05 dB of its level (0.14 dB in band 0), about 95% of it inside the band's edges.
+- **Its generator is unknown.** Fourteen common linear congruential generators were tried on its output, over every seed, and none fits. It does not matter: the specification fixes only the power of each band (6.3, 2%).
+- **Encspect's noise:**
+  - the sequence is an integer hash of the sample's number in the stream, so it has no state: what follows a gap or a skipped frame is the same noise as before;
+  - seven filters of 127 taps, windowed as the upsampler's, each scaled so that its power is exactly that of its level;
+  - the same noise in both channels, as the program has it.
+
+### Delay
+
+- The upsampler's 63 output samples, for the core and the high band alike. Nothing is trimmed; "PlusV Delay" states it. (The program has 67, and 68 for the core of a full-rate stream; 6.4 allows 256 in all and 16 between the bands.)
+- PlusV frame k starts with the first sample of MP3 frame k's untrimmed output (7.4.3). Checked with a burst of 3 and 15 kHz: both bands of `lamepv.exe`'s encode start at the same output sample, within 32.
+
+### How close the model comes
+
+Python model against `plusv.exe`, the same low band and blocks given to both, 10 seconds of music each:
+
+| Source | Largest difference (LSB of 16 bits) | RMS |
+| --- | --- | --- |
+| 44.1 kHz stereo | 3.6 | 0.37 |
+| 44.1 kHz mono | 4.6 | 0.43 |
+| 48 kHz stereo | 4.5 | 0.38 |
+| 32 kHz stereo (384-sample blocks) | 2.5 | 0.38 |
+
+- The model has the program's own noise there, recorded once per band at a constant level, and the taps of its impulse response.
+- With the closed-form filter above instead, the largest difference is 7.5 to 10.1 and the RMS 0.49 to 0.51.
+- With Encspect's noise, the samples differ, but each band's power over the ten seconds is within 0.4 dB of the program's (mostly within 0.1). In windows of 1,024 samples it scatters by 1.6 to 2.5 dB, as two independent noises do.
+- **Full-rate:** the program's own output is broken there. It damages the core in every run of 2,048 samples (seen under Wine, the same in each run, with the high band silent too). Its high band over a silent core is right and matches the model within 1.5 LSB.
+
+### What "correct" means
+
+- **The core's part:** as for plain MP3, within a few LSB, over the whole file.
+- **Sines:** within a few LSB of the program as long as the scan has read the stream from its start. After a gap the level and the frequency are right, but the phase is not, since it depends on every block before.
+- **Noise:** no sample can be compared with another decoder's. What holds is the power of each band, within 2% of its level over a long enough stretch, the ramp of each block, and the balance of the channels.
+- So the project's rule reads for this format: **in a measured sample the core is right within a few LSB, and the high band has the right level, frequency and timing.** The measurements (spectrum, cutoff, levels, loudness) depend on no more than that. A peak or a sample value does, slightly: another decoder's noise peaks elsewhere. The format page says so.
+
+### What is withheld
+
+| Case | Written | Measured |
+| --- | --- | --- |
+| Frames that wait for a fat block, or whose data are missing or invalid | the core upsampled, the high band faded to 0 within one block, as the specification asks (4.1, 4.1.2) | left out |
+| The mixed frame that ends the wait | yes; its first block rises from 0 instead of from the values the stream had | left out |
+| Lost MP3 frames, or main data not available | no | no |
+| The frames after such a gap | not the first two of a half-rate stream (the core's 1,056 samples at twice the rate and the filter's 126 are 2,238 of 2,304), not the first of a full-rate one | from the third or second on by the first two rows |
+| A core frame whose CRC-16 fails | yes | the frame and the two after it are left out (one after it in a full-rate stream) |
+| A last frame with fewer blocks | yes | yes |
+
+- The left-out frames get a reason of their own, `NoFatBlock`, "no fat block", beside mp3PRO's and AAC's "no SBR header", whose rule they follow.
+- The core's CRC-16 does not cover PlusV data, so its failure changes nothing for them where they read whole.
+- After the span the output equals the undamaged file's decode but for the sines' phases, where the missing frames are still counted; otherwise the noise is another stretch of the same sequence. Tests leave the sines and the noise out of both decodes, as mp3PRO's leave out the noise floor (`ForComparison`), and compare each block's levels and frequencies besides.
+
+### Determinism, work and memory
+
+- The high band is computed in doubles, the phases in integers. `DetMath` gives the sines, the sinc and the level's power of two; the window's Bessel function is a power series of plain operations. Sums run in tap order. The rules for lossy decoders apply unchanged.
+- **Work units,** first weights, which `DecoderWorkTests` corrects: 41 per core sample and channel (mp3PRO's core), 24 per output sample and channel for the upsampler, 10 per output sample and noise band in use (once for both channels), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. That is about a quarter of mp3PRO's work in stereo.
+- **Per input byte:** the smallest frame of an encode (26 bytes, 8 kbit/s) with seven bands in stereo needs about 10,400 units per byte; `WorkPerInputByte` is 16,384, as mp3PRO's.
+- Memory is constant: the filters' histories and one frame.
