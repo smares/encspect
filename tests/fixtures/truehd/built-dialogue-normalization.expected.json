@@ -1,5 +1,5 @@
 {
- "description": "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges.",
+ "description": "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges. The flags say the 8-channel assignment is read with side and height channels, and it names a top side pair.",
  "length": 25768,
  "format": "Dolby TrueHD",
  "entries": [
@@ -85,11 +85,11 @@
   ["unit", 25444, 324, 0, "read"]
  ],
  "syncs": [
-  {"unit": 0, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 15, "arrangement": null, "bits": 24},
-  {"unit": 16, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 15, "arrangement": null, "bits": 24},
-  {"unit": 32, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 15, "arrangement": null, "bits": 24},
-  {"unit": 48, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 15, "arrangement": null, "bits": 24},
-  {"unit": 64, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 15, "arrangement": null, "bits": 24}
+  {"unit": 0, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 31, "arrangement": null, "bits": 24},
+  {"unit": 16, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 31, "arrangement": null, "bits": 24},
+  {"unit": 32, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 31, "arrangement": null, "bits": 24},
+  {"unit": 48, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 31, "arrangement": null, "bits": 24},
+  {"unit": 64, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 2, "mlp": false, "signature": 46930, "info": 60, "assign6": 15, "assign8": 31, "arrangement": null, "bits": 24}
  ],
  "restarts": [
   {"unit": 0, "sub": 0, "bit": 2, "crc_ok": true, "lossless": 0},

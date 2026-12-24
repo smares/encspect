@@ -794,10 +794,13 @@ def set_meaning(unit, offset, width, value):
 
 @builder("dialogue-normalization")
 def dialogue_normalization():
-    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges.")
+    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges. The flags say the 8-channel assignment is read with side and height channels, and it names a top side pair.")
     for n, index in enumerate(sync_indices(b)):
         unit = b.unit(index)
         two, six, eight = (23, 27, 31) if n == 0 else (26, 0, 29)
+        # Flag bit 11 and an 8-channel assignment of bits 0 to 4: the top side pair in place of bit 4's surround pair.
+        m.set_bits(unit, (4 + 10) * 8 + 4, 1, 1)
+        m.set_bits(unit, (4 + 4) * 8 + 19, 13, 0x1F)
         set_meaning(unit, 17, 6, two)
         set_meaning(unit, 23, 6, 35)
         set_meaning(unit, 29, 5, six)
