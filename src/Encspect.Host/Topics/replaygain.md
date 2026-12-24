@@ -2,7 +2,7 @@
 id: replaygain
 title: ReplayGain
 related: stated-gain-and-loudness, lame-tag, global-gain, ape-tag, musepack-sv8-packets, measurements, loudness
-references: ReplayGain specification (David Robinson, 2001); LAME tag specification (Gabriel Bouvigne)
+references: ReplayGain specification (David Robinson, 2001); ReplayGain 2.0 specification; LAME tag specification (Gabriel Bouvigne); RFC 7845 5.2.1; ID3v2.4.0 native frames 4.11
 ---
 
 **The problem.** Tracks from different albums and eras are mastered at very different loudness, and listeners keep reaching for the volume.

@@ -13,8 +13,11 @@ public static class StatedLevelText
     // Larger than any figure a file states in earnest, so that hundredths fit an int with room to spare.
     private const long MaxWhole = 1_000_000;
 
-    // The most ReplayGain fields of one tag that are read: more than any tag holds in earnest, and a bound on what a crafted one costs.
-    public const int MaxReplayGainFields = 1024;
+    // A ReplayGain value longer than this, the spaces around it and zero characters after it apart, is no readable one.
+    private const int MaxValueLength = 1024;
+
+    // What a finding quotes of a value.
+    private const int QuotedLength = 40;
 
     private const string Claimed = " Written by whoever wrote the tag, not checked here.";
     private const string GainMeaning = " in dB a player adds to play it at the reference level: 89 dB SPL (ReplayGain 1.0), which ReplayGain 2.0 words as -18 LUFS, unless the tag states a reference of its own.";
@@ -28,71 +31,112 @@ public static class StatedLevelText
             && key[11..].ToUpperInvariant() is "TRACK_GAIN" or "ALBUM_GAIN" or "TRACK_PEAK" or "ALBUM_PEAK" or "REFERENCE_LOUDNESS";
     }
 
-    // The entries of one tag's ReplayGain fields, in the order given, into a list: fields holds those of IsReplayGainKey, each with its text and its node. The first reference loudness
-    // that reads is the reference of the gains. Returns how many fields hold no readable value, with the first of them.
-    public static (int Count, string Key, string Value, Func<Node>? Node) ReplayGain(IReadOnlyList<(string Key, string Value, Func<Node> Node)> fields, string carrier, StatedLevelList into)
+    // A text cut to at most length characters for a finding's message, with "…" where it was cut; a surrogate pair is not split.
+    public static string Quoted(string text, int length)
     {
-        ArgumentNullException.ThrowIfNull(fields);
-        ArgumentException.ThrowIfNullOrEmpty(carrier);
-        ArgumentNullException.ThrowIfNull(into);
-
-        LevelReference? reference = null;
-        foreach ((string key, string value, _) in fields)
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
+        if (text.Length <= length)
         {
-            if (key.EndsWith("REFERENCE_LOUDNESS", StringComparison.OrdinalIgnoreCase) && TryReference(value, out LevelReference read))
-            {
-                reference = read;
-                break;
-            }
+            return text;
         }
 
-        (int Count, string Key, string Value, Func<Node>? Node) invalid = (0, string.Empty, string.Empty, null);
-        foreach ((string key, string value, Func<Node> node) in fields)
+        return text[..(char.IsHighSurrogate(text[length - 1]) ? length - 1 : length)] + "…";
+    }
+
+    private const string TrackGainDescription = "The ReplayGain track gain: the level change" + GainMeaning + Claimed;
+    private const string AlbumGainDescription = "The ReplayGain album gain: the level change" + GainMeaning + Claimed;
+    private const string TrackPeakDescription = "The track's" + PeakMeaning + Claimed;
+    private const string AlbumPeakDescription = "The album's" + PeakMeaning + Claimed;
+
+    // The ReplayGain fields of one tag: those of IsReplayGainKey are added in the order they stand, each with its text and its node, and AddTo lists the entries. A field is read as it is added,
+    // so every one counts, as an entry, an omitted entry or a field without a readable value, while only as many as a tag may list are held.
+    public sealed class ReplayGain(string carrier)
+    {
+        private readonly List<(StatedQuantity Quantity, int Value, StatedScope Scope, string Field, Func<Node> Node)> _held = [];
+        private LevelReference? _reference;
+        private int _omitted;
+        private string _invalidKey = string.Empty;
+        private string _invalidValue = string.Empty;
+
+        public int InvalidCount { get; private set; }
+
+        // The node of the first field without a readable value, where there is one.
+        public Func<Node>? InvalidNode { get; private set; }
+
+        public string InvalidMessage => InvalidCount == 1
+            ? $"{_invalidKey} holds \"{_invalidValue}\", which is no gain in dB, peak or reference level, so nothing is listed for it."
+            : $"{InvalidCount} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {_invalidKey}, holds \"{_invalidValue}\".";
+
+        public void Add(string key, string value, Func<Node> node)
         {
+            ArgumentNullException.ThrowIfNull(key);
+            ArgumentNullException.ThrowIfNull(value);
+            ArgumentNullException.ThrowIfNull(node);
             string field = key.ToUpperInvariant();
-            bool isAlbum = field.Contains("ALBUM", StringComparison.Ordinal);
-            StatedScope scope = isAlbum ? StatedScope.Album : StatedScope.Track;
+            StatedScope scope = field.Contains("ALBUM", StringComparison.Ordinal) ? StatedScope.Album : StatedScope.Track;
+
+            // A zero character after a value (a terminator some writers store) is not part of it.
+            ReadOnlySpan<char> span = value.AsSpan().TrimEnd('\0').Trim();
+            string text = span.Length <= MaxValueLength ? span.ToString() : string.Empty;
             bool readable;
             if (field.EndsWith("GAIN", StringComparison.Ordinal))
             {
-                readable = TryGain(value, out int gain);
+                readable = TryGain(text, out int gain);
                 if (readable)
                 {
-                    into.Add(StatedLevel.Single(StatedQuantity.Gain, gain, "dB", reference ?? ReplayGainReference, scope, field, carrier, node(),
-                        (isAlbum ? "The ReplayGain album gain: the level change" + GainMeaning : "The ReplayGain track gain: the level change" + GainMeaning) + Claimed));
+                    Hold((StatedQuantity.Gain, gain, scope, field, node));
                 }
             }
             else if (field.EndsWith("PEAK", StringComparison.Ordinal))
             {
-                readable = TryPeak(value, out double fraction);
+                readable = TryPeak(text, out double fraction);
                 if (readable && fraction > 0)
                 {
-                    into.Add(StatedLevel.Single(StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), "dBFS", null, scope, field, carrier, node(),
-                        (isAlbum ? "The album's" + PeakMeaning : "The track's" + PeakMeaning) + Claimed));
+                    Hold((StatedQuantity.Peak, StatedLevel.AmplitudeHundredths(fraction), scope, field, node));
                 }
             }
             else
             {
-                readable = TryReference(value, out _);
+                readable = TryReference(text, out LevelReference read);
+                if (readable)
+                {
+                    _reference ??= read;
+                }
             }
 
-            if (!readable)
+            if (!readable && InvalidCount++ == 0)
             {
-                invalid = invalid.Count == 0 ? (1, field, value, node) : invalid with { Count = invalid.Count + 1 };
+                (_invalidKey, _invalidValue, InvalidNode) = (field, Quoted(value, QuotedLength), node);
             }
         }
 
-        return invalid;
-    }
+        private void Hold((StatedQuantity Quantity, int Value, StatedScope Scope, string Field, Func<Node> Node) entry)
+        {
+            if (_held.Count < StatedLevel.MaxPerTag)
+            {
+                _held.Add(entry);
+            }
+            else
+            {
+                _omitted++;
+            }
+        }
 
-    // The text of the finding for ReplayGain fields that hold no readable value.
-    public static string ReplayGainInvalid(int count, string key, string value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        string shown = value.Length > 40 ? value[..40] + "…" : value;
-        return count == 1
-            ? $"{key} holds \"{shown}\", which is no gain in dB, peak or reference level, so nothing is listed for it."
-            : $"{count} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {key}, holds \"{shown}\".";
+        // The first reference loudness that reads, wherever it stands among the fields, is the reference of all the gains.
+        public void AddTo(StatedLevelList into)
+        {
+            ArgumentNullException.ThrowIfNull(into);
+            foreach ((StatedQuantity quantity, int value, StatedScope scope, string field, Func<Node> node) in _held)
+            {
+                bool isAlbum = scope == StatedScope.Album;
+                into.Add(quantity == StatedQuantity.Gain
+                    ? StatedLevel.Single(quantity, value, "dB", _reference ?? ReplayGainReference, scope, field, carrier, node(), isAlbum ? AlbumGainDescription : TrackGainDescription)
+                    : StatedLevel.Single(quantity, value, "dBFS", null, scope, field, carrier, node(), isAlbum ? AlbumPeakDescription : TrackPeakDescription));
+            }
+
+            into.Omit(_omitted);
+        }
     }
 
     // "[+-]digits[.digits]" with an optional "dB", in any case, spaces around either; the value in hundredths, further digits rounded to the nearest with halves up.

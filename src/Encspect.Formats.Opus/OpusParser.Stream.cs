@@ -397,8 +397,8 @@ public sealed partial class OpusParser
         // RFC 7845 section 5.2.1: R128_TRACK_GAIN and R128_ALBUM_GAIN, each at most once, and no REPLAYGAIN_* comments.
         private void ReadCommentGains(Node comment)
         {
-            bool seenTrack = false;
-            bool seenAlbum = false;
+            long? trackAt = null;
+            long? albumAt = null;
             int read = 0;
             foreach (Node field in comment.Children)
             {
@@ -421,26 +421,26 @@ public sealed partial class OpusParser
                     continue;
                 }
 
-                if (isAlbum ? seenAlbum : seenTrack)
+                if ((isAlbum ? albumAt : trackAt) is long first)
                 {
                     _findings.Add(Severity.Warning, "opus.r128-gain-duplicate", field, count =>
-                        $"{Count(count, "R128 gain comment repeats", "R128 gain comments repeat")} one before {(count == 1 ? "it" : "them")}: the first is at 0x{field.Offset:X}. RFC 7845 section 5.2.1 allows each at most once; the repeats are not listed.");
+                        $"{Count(count, "R128 gain comment repeats", "R128 gain comments repeat")} one before {(count == 1 ? "it" : "them")}: the first is at 0x{first:X}. RFC 7845 section 5.2.1 allows each at most once; the repeats are not listed.");
                     continue;
                 }
 
                 if (isAlbum)
                 {
-                    seenAlbum = true;
+                    albumAt = field.Offset;
                 }
                 else
                 {
-                    seenTrack = true;
+                    trackAt = field.Offset;
                 }
 
                 string value = field.Value?.AsText() ?? string.Empty;
                 if (!StatedLevelText.TryR128(value, out int q78))
                 {
-                    string shown = value.Length > 20 ? value[..20] + "…" : value;
+                    string shown = StatedLevelText.Quoted(value, 20);
                     _findings.Add(Severity.Warning, "opus.r128-gain-invalid", field, count =>
                         $"{Count(count, "R128 gain comment is", "R128 gain comments are")} not an integer from -32768 to 32767 in at most 6 characters (RFC 7845 section 5.2.1): the first is \"{shown}\".");
                     continue;
