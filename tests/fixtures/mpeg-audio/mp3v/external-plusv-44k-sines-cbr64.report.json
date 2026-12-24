@@ -103,7 +103,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 195,
                           "length": 1,
@@ -8174,7 +8174,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 7447,
                           "length": 1,
@@ -16461,7 +16461,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 14424,
                           "length": 1,
@@ -19636,7 +19636,7 @@
                     },
                     {
                       "name": "Level Step",
-                      "value": "4 dB",
+                      "value": "2.0 dB",
                       "offset": 0,
                       "length": 16553
                     },
@@ -49605,7 +49605,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3v",
-        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz.",
+        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz, and so does Encspect for now: only the core is decoded.",
         "offset": 0,
         "length": 16553,
         "path": [

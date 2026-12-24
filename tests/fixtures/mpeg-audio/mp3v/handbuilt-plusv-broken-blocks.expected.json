@@ -1,5 +1,5 @@
 {
- "description": "Frames that each break one rule of the format, each after a good mixed frame: version 1, step 3, private bit 1, counter 3, a wrong counter, lengths 0 and 2, a block past the frame's bytes, a length too short for its fields, padding that is not zero and a fat block in second place.",
+ "description": "Frames that each break one rule of the format, each after a good mixed frame: version 1, step 3, private bit 1, counter 3, a wrong counter, lengths 0 and 2, a block past the frame's bytes, a length too short for its fields, padding that is not zero and a fat block in second place; at the end a block too few before a lean frame.",
  "crosscheck": false,
  "encoder": {
   "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
@@ -114,6 +114,18 @@
   [
    5200,
    208
+  ],
+  [
+   5408,
+   208
+  ],
+  [
+   5616,
+   208
+  ],
+  [
+   5824,
+   208
   ]
  ],
  "findings": [
@@ -122,19 +134,19 @@
  ],
  "statistics": {
   "Statistics/Channel Modes": "1 mode",
-  "Statistics/Channel Modes/Stereo": "26 frames (100.0%)",
-  "Statistics/Stereo Coding": "26 frames",
-  "Statistics/Stereo Coding/Left/right stereo": "26 frames (100.0%)",
-  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "26 frames of 208 bytes",
-  "Statistics/Block Usage": "52 granules",
-  "Statistics/Block Usage/Long": "52 granules (100.0%)",
-  "Statistics/Block Sizes": "52 granules",
-  "Statistics/Block Sizes/Long, start and stop": "52 granules (100.0%)",
+  "Statistics/Channel Modes/Stereo": "29 frames (100.0%)",
+  "Statistics/Stereo Coding": "29 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "29 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "29 frames of 208 bytes",
+  "Statistics/Block Usage": "58 granules",
+  "Statistics/Block Usage/Long": "58 granules (100.0%)",
+  "Statistics/Block Sizes": "58 granules",
+  "Statistics/Block Sizes/Long, start and stop": "58 granules (100.0%)",
   "Statistics/Global Gain/Channel 0/Minimum": "0",
   "Statistics/Global Gain/Channel 0/Maximum": "0",
   "Statistics/Global Gain/Channel 1/Minimum": "0",
   "Statistics/Global Gain/Channel 1/Maximum": "0",
-  "Statistics/Ancillary Data": "4862 bytes",
+  "Statistics/Ancillary Data": "5423 bytes",
   "Statistics/Ancillary Data/Share": "89.9 %",
   "Statistics/Ancillary Data/Data Rate": "57.3 kbps",
   "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
@@ -146,5 +158,12 @@
   "Statistics/Average Main Data Begin": "0.0 bytes",
   "Statistics/Maximum Main Data Begin": "0 bytes"
  },
- "enhancement": "MP3+V (PlusV)"
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 16,
+   "Data invalid": 12,
+   "Waiting for a fat block": 1
+  }
+ }
 }

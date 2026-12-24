@@ -148,7 +148,7 @@ def broken_blocks():
     bad(lambda w: blocks.fat(6, 3, 2, noise=[[0] * 6] * 2) + w.lean())
     bad(fat_with(reserved=1))
     bad(lambda w: blocks.lean(3, 0, noise_diffs=[[0] * 6] * 2))
-    bad(lambda w: blocks.lean(2, 0, noise_diffs=[[0] * 6] * 2))
+    bad(lambda w: blocks.lean(0, 0, noise_diffs=[[0] * 6] * 2))
     bad(lambda w: w.lean(length=0))
     bad(lambda w: w.lean(length=2))
     # Three blocks of 63 bytes end 2 bytes past the 187 ancillary bytes of a frame.
@@ -157,6 +157,10 @@ def broken_blocks():
     bad(lambda w: w.lean(pad=1)[:-1] + b"\x01" + w.lean())
     bad(lambda w: w.lean() + Writer().fat())
     w = good()
+    frames.append(w.lean_frame())
+    # A block too few in the middle of the stream: the lean frame after it shows that the data do not start anew there.
+    w = good()
+    frames.append(w.lean())
     frames.append(w.lean_frame())
     return frames
 
@@ -202,7 +206,9 @@ def one_mixed_frame():
     return [Writer().mixed(noise=levels(2, 6, 20))] + [b""] * 3
 
 
-def build(name, segments, description, findings, edit=None, **kwargs):
+def build(name, segments, description, findings, decisions=None, edit=None, kept=None, cut_frame=None, **kwargs):
+    """decisions: a letter for each audio frame (plusv_manifest.DECISIONS), worked out from the design's rules, not from the analyzer; kept: the indices
+    of the segments of those frames, where an edit removes frames."""
     data = blocks.stream(segments, **kwargs)
     packets = plusv_manifest.walk(data)
     if edit:
@@ -211,7 +217,11 @@ def build(name, segments, description, findings, edit=None, **kwargs):
                "bitrate": 64}
     if kwargs.get("protected"):
         encoder["protected"] = True
-    result = plusv_manifest.manifest(data, description, encoder, findings, packets=packets, cut="mpeg-audio.frame-truncated" in findings)
+    plusv = None
+    if decisions:
+        # A frame's ancillary bytes are its segment and the filler 0x55 to the frame's end.
+        plusv = plusv_manifest.values(decisions, [segments[i] + b"UU" for i in (kept or range(len(decisions)))])
+    result = plusv_manifest.manifest(data, description, encoder, findings, packets=packets, cut=cut_frame if cut_frame is not None else "mpeg-audio.frame-truncated" in findings, plusv=plusv)
     plusv_manifest.write(OUT, PREFIX + name, data, result)
 
 
@@ -220,6 +230,17 @@ def lose(index):
     def edit(data, packets):
         offset, _ = packets[index]
         return data[:offset] + bytes(4) + data[offset + 4:], packets[:index] + packets[index + 1:]
+    return edit
+
+
+def cut_out(first, second):
+    """Removes the bytes from the middle of one frame to the start of another: what is left of the first is cut, and the frames between are lost."""
+    def edit(data, packets):
+        start, length = packets[first]
+        end, _ = packets[second]
+        removed = end - (start + length // 2)
+        rest = [(offset - removed, n) for offset, n in packets[second:]]
+        return data[:start + length // 2] + data[end:], packets[:first] + [(start, length // 2)] + rest
     return edit
 
 
@@ -240,28 +261,30 @@ def crc_fails(index):
 def main():
     mp3v = "mpeg-audio.mp3v"
     invalid = "mpeg-audio.mp3v-data-invalid"
-    build("sines-alone", sines_alone(), "Half-rate MP3+V with four sines and every noise level 0, over silent frames.", [mp3v])
+    build("sines-alone", sines_alone(), "Half-rate MP3+V with four sines and every noise level 0, over silent frames.", [mp3v], "D" * 4)
     build("steps", steps(), "Level steps of 2 and 1 dB, levels above 188, seven and four and two noise bands and 384-sample blocks, each changed at a fat block, "
-                            "and a fat block with five zero bytes of padding.", [mp3v])
+                            "and a fat block with five zero bytes of padding.", [mp3v], "D" * 6)
     build("code-words", code_words(), "Every code word of the three tables of the PlusV Specification 4.3, in lean blocks: level differences with the table of each step, "
-                                      "frequency differences with table 3.", [mp3v])
+                                      "frequency differences with table 3.", [mp3v], "D" * 27)
     build("ramps", ramps(), "What the ramps of a decoder depend on: each transition quarter, a frequency that wraps from 127 to 2, a sine at a quarter of the output rate, "
-                            "a sine switched off and on again and a fat block after loud lean blocks.", [mp3v])
+                            "a sine switched off and on again and a fat block after loud lean blocks.", [mp3v], "D" * 7)
     build("broken-blocks", broken_blocks(), "Frames that each break one rule of the format, each after a good mixed frame: version 1, step 3, private bit 1, counter 3, a "
                                             "wrong counter, lengths 0 and 2, a block past the frame's bytes, a length too short for its fields, padding that is not zero "
-                                            "and a fat block in second place.", [mp3v, invalid])
+                                            "and a fat block in second place; at the end a block too few before a lean frame.", [mp3v, invalid], "DD" + "DI" * 11 + "DD" + "DIW")
     build("frame-without-data", frame_without_data(), "One frame without PlusV data between frames with it: the lean frames after it wait for the next fat block.",
-          [mp3v, "mpeg-audio.mp3v-data-missing"])
+          [mp3v, "mpeg-audio.mp3v-data-missing"], "DDDNWWDD")
     build("lost-frame-576", lost_frame(0), "An MP3 frame lost (its header zeroed) in a stream of 576-sample blocks: the lean frames after it wait for a fat block.",
-          [mp3v, "mpeg-audio.sync-lost"], edit=lose(4))
+          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8])
     build("lost-frame-384", lost_frame(1), "An MP3 frame lost in a stream of 384-sample blocks, where the block counter does not show it.",
-          [mp3v, "mpeg-audio.sync-lost"], edit=lose(4))
+          [mp3v, "mpeg-audio.sync-lost"], "DDDDWWDD", edit=lose(4), kept=[0, 1, 2, 3, 5, 6, 7, 8])
+    build("cut-frame-384", lost_frame(1), "The bytes from the middle of frame 3 to the start of frame 5 removed from a stream of 384-sample blocks: a whole frame is lost "
+          "and another cut, and the block counter does not show it.", [mp3v, "mpeg-audio.frame-cut"], "DDDWWDD", edit=cut_out(3, 5), kept=[0, 1, 2, 5, 6, 7, 8], cut_frame=3)
     build("starts-with-lean-frames", starts_lean(), "A stream cut from a longer one: two frames of lean blocks before the first fat block.",
-          [mp3v, "mpeg-audio.mp3v-before-fat-block"])
-    build("cut-end", plain(4)[1], "A stream cut in its last frame.", [mp3v, "mpeg-audio.frame-truncated"], edit=cut(60))
+          [mp3v, "mpeg-audio.mp3v-before-fat-block"], "WWDD")
+    build("cut-end", plain(4)[1], "A stream cut in its last frame.", [mp3v, "mpeg-audio.frame-truncated"], "DDD", edit=cut(60))
     build("fat-block-late", late_fat_block(), "A fat block that comes 72 blocks after the one before, past the 66 the specification allows.",
-          [mp3v, "mpeg-audio.mp3v-fat-block-late"])
-    build("crc-failed", plain(5)[1], "Protected frames, the third with a CRC that does not match.", [mp3v, "mpeg-audio.crc-mismatch"], edit=crc_fails(2), protected=True)
+          [mp3v, "mpeg-audio.mp3v-fat-block-late"], "D" * 38)
+    build("crc-failed", plain(5)[1], "Protected frames, the third with a CRC that does not match.", [mp3v, "mpeg-audio.crc-mismatch"], "D" * 5, edit=crc_fails(2), protected=True)
     build("lookalike-sync-alone", sync_alone(), "The sync word of a fat block and nothing that reads as one: plain MP3.", [])
     build("lookalike-one-mixed-frame", one_mixed_frame(), "One mixed frame followed by plain filler: plain MP3.", [])
 

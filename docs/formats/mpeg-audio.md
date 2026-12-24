@@ -401,8 +401,9 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 VLSI Solution's PlusV data in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
 
 - **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
-- **Detection:** within the first 34 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
-- **Read:** every block's fields. A frame is decoded, or off because it has no data, a block does not read whole, or it waits for a fat block after missing or broken data or lost MP3 frames.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
+- **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
+- **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
 - **Reported:**
   - an "MP3+V (PlusV)" Enhancement node, with the mode (half-rate or full-rate), the ancillary bytes and their data rate;
   - a "PlusV Frames" list with each frame's blocks, fields and decision;

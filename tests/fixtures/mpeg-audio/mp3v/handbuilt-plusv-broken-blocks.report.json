@@ -10,50 +10,50 @@
       "name": "File",
       "value": "MPEG Audio",
       "offset": 0,
-      "length": 5408,
+      "length": 6032,
       "children": [
         {
           "name": "MPEG Audio",
           "kind": "Stream",
-          "value": 26,
+          "value": 29,
           "unit": "frames",
           "offset": 0,
-          "length": 5408,
+          "length": 6032,
           "children": [
             {
               "name": "Enhancement",
               "value": "MP3+V (PlusV)",
               "offset": 0,
-              "length": 5408,
+              "length": 6032,
               "children": [
                 {
                   "name": "Ancillary Data",
-                  "value": 4862,
+                  "value": 5423,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Data Rate",
                   "value": 57.3,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Mode",
                   "value": "half-rate",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 }
               ]
             },
             {
               "name": "PlusV Frames",
-              "value": 26,
+              "value": 29,
               "unit": "frames",
               "offset": 21,
-              "length": 5210,
+              "length": 5834,
               "children": [
                 {
                   "name": "PlusV Frame",
@@ -103,7 +103,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 26,
                           "length": 1,
@@ -450,7 +450,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 442,
                           "length": 1,
@@ -602,23 +602,40 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 16,
                   "unit": "bytes",
                   "offset": 645,
-                  "length": 63,
+                  "length": 16,
                   "children": [
                     {
                       "name": "Fat Data Block",
-                      "value": 63,
+                      "value": 16,
                       "unit": "bytes",
                       "offset": 645,
-                      "length": 63,
+                      "length": 16,
                       "children": [
                         {
                           "name": "Sync Word",
                           "value": 3595818749,
                           "offset": 645,
                           "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 1,
+                          "offset": 649,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 649,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
                         }
                       ]
                     },
@@ -626,7 +643,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a version other than 0",
                       "offset": 645,
-                      "length": 63
+                      "length": 16
                     }
                   ]
                 },
@@ -678,7 +695,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 858,
                           "length": 1,
@@ -830,17 +847,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 21,
                   "unit": "bytes",
                   "offset": 1061,
-                  "length": 63,
+                  "length": 21,
                   "children": [
                     {
                       "name": "Fat Data Block",
-                      "value": 63,
+                      "value": 21,
                       "unit": "bytes",
                       "offset": 1061,
-                      "length": 63,
+                      "length": 21,
                       "children": [
                         {
                           "name": "Sync Word",
@@ -888,7 +905,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, the reserved level step 3",
                       "offset": 1061,
-                      "length": 63
+                      "length": 21
                     }
                   ]
                 },
@@ -940,7 +957,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 1274,
                           "length": 1,
@@ -1092,17 +1109,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 16,
                   "unit": "bytes",
                   "offset": 1477,
-                  "length": 63,
+                  "length": 16,
                   "children": [
                     {
                       "name": "Fat Data Block",
-                      "value": 63,
+                      "value": 16,
                       "unit": "bytes",
                       "offset": 1477,
-                      "length": 63,
+                      "length": 16,
                       "children": [
                         {
                           "name": "Sync Word",
@@ -1138,7 +1155,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 1482,
                           "length": 1,
@@ -1176,7 +1193,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, private bit 1 set",
                       "offset": 1477,
-                      "length": 63
+                      "length": 16
                     }
                   ]
                 },
@@ -1228,7 +1245,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 1690,
                           "length": 1,
@@ -1380,17 +1397,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 5,
                   "unit": "bytes",
                   "offset": 1893,
-                  "length": 63,
+                  "length": 5,
                   "children": [
                     {
                       "name": "Lean Data Block",
-                      "value": 63,
+                      "value": 5,
                       "unit": "bytes",
                       "offset": 1893,
-                      "length": 63,
+                      "length": 5,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -1415,7 +1432,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block counter out of turn",
                       "offset": 1893,
-                      "length": 63
+                      "length": 5
                     }
                   ]
                 },
@@ -1467,7 +1484,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 2106,
                           "length": 1,
@@ -1619,10 +1636,10 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 68,
+                  "value": 5,
                   "unit": "bytes",
                   "offset": 2309,
-                  "length": 68,
+                  "length": 5,
                   "children": [
                     {
                       "name": "Lean Data Block",
@@ -1633,7 +1650,7 @@
                       "children": [
                         {
                           "name": "Block Counter",
-                          "value": 2,
+                          "value": 0,
                           "offset": 2309,
                           "length": 1,
                           "bitOffset": 0,
@@ -1647,73 +1664,6 @@
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 6
-                        },
-                        {
-                          "name": "IsTransition",
-                          "value": false,
-                          "offset": 2310,
-                          "length": 1,
-                          "bitOffset": 0,
-                          "bitLength": 1
-                        },
-                        {
-                          "name": "Active Sines",
-                          "value": "none",
-                          "offset": 2310,
-                          "length": 1,
-                          "bitOffset": 1,
-                          "bitLength": 4
-                        },
-                        {
-                          "name": "Noise Levels 1",
-                          "value": "-66.2, -64.2, -62.2, -60.2, -58.2, -56.2 dB",
-                          "offset": 2310,
-                          "length": 3,
-                          "bitOffset": 5,
-                          "bitLength": 12
-                        },
-                        {
-                          "name": "Noise Levels 2",
-                          "value": "-64.2, -62.2, -60.2, -58.2, -56.2, -54.2 dB",
-                          "offset": 2312,
-                          "length": 2,
-                          "bitOffset": 1,
-                          "bitLength": 12
-                        },
-                        {
-                          "name": "Padding",
-                          "value": 3,
-                          "unit": "bits",
-                          "offset": 2313,
-                          "length": 1,
-                          "bitOffset": 5,
-                          "bitLength": 3
-                        }
-                      ]
-                    },
-                    {
-                      "name": "Lean Data Block",
-                      "value": 63,
-                      "unit": "bytes",
-                      "offset": 2314,
-                      "length": 63,
-                      "children": [
-                        {
-                          "name": "Block Counter",
-                          "value": 1,
-                          "offset": 2314,
-                          "length": 1,
-                          "bitOffset": 0,
-                          "bitLength": 2
-                        },
-                        {
-                          "name": "Block Length",
-                          "value": 21,
-                          "unit": "bytes",
-                          "offset": 2314,
-                          "length": 1,
-                          "bitOffset": 2,
-                          "bitLength": 6
                         }
                       ]
                     },
@@ -1721,7 +1671,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block counter out of turn",
                       "offset": 2309,
-                      "length": 68
+                      "length": 5
                     }
                   ]
                 },
@@ -1773,7 +1723,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 2522,
                           "length": 1,
@@ -1925,17 +1875,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 5,
                   "unit": "bytes",
                   "offset": 2725,
-                  "length": 63,
+                  "length": 5,
                   "children": [
                     {
                       "name": "Lean Data Block",
-                      "value": 63,
+                      "value": 5,
                       "unit": "bytes",
                       "offset": 2725,
-                      "length": 63,
+                      "length": 5,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -1960,7 +1910,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block length below 3",
                       "offset": 2725,
-                      "length": 63
+                      "length": 5
                     }
                   ]
                 },
@@ -2012,7 +1962,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 2938,
                           "length": 1,
@@ -2164,17 +2114,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 5,
                   "unit": "bytes",
                   "offset": 3141,
-                  "length": 63,
+                  "length": 5,
                   "children": [
                     {
                       "name": "Lean Data Block",
-                      "value": 63,
+                      "value": 5,
                       "unit": "bytes",
                       "offset": 3141,
-                      "length": 63,
+                      "length": 5,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -2199,7 +2149,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block length below 3",
                       "offset": 3141,
-                      "length": 63
+                      "length": 5
                     }
                   ]
                 },
@@ -2251,7 +2201,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 3354,
                           "length": 1,
@@ -2470,10 +2420,10 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 187,
+                  "value": 131,
                   "unit": "bytes",
                   "offset": 3557,
-                  "length": 187,
+                  "length": 131,
                   "children": [
                     {
                       "name": "Lean Data Block",
@@ -2611,10 +2561,10 @@
                     },
                     {
                       "name": "Lean Data Block",
-                      "value": 61,
+                      "value": 5,
                       "unit": "bytes",
                       "offset": 3683,
-                      "length": 61,
+                      "length": 5,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -2639,7 +2589,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block that ends past the frame's ancillary bytes",
                       "offset": 3557,
-                      "length": 187
+                      "length": 131
                     }
                   ]
                 },
@@ -2691,7 +2641,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 3770,
                           "length": 1,
@@ -2843,17 +2793,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 3,
                   "unit": "bytes",
                   "offset": 3973,
-                  "length": 63,
+                  "length": 3,
                   "children": [
                     {
                       "name": "Lean Data Block",
-                      "value": 63,
+                      "value": 3,
                       "unit": "bytes",
                       "offset": 3973,
-                      "length": 63,
+                      "length": 3,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -2894,7 +2844,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a block length too short for its fields",
                       "offset": 3973,
-                      "length": 63
+                      "length": 3
                     }
                   ]
                 },
@@ -2946,7 +2896,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 4186,
                           "length": 1,
@@ -3098,17 +3048,17 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 63,
+                  "value": 6,
                   "unit": "bytes",
                   "offset": 4389,
-                  "length": 63,
+                  "length": 6,
                   "children": [
                     {
                       "name": "Lean Data Block",
-                      "value": 63,
+                      "value": 6,
                       "unit": "bytes",
                       "offset": 4389,
-                      "length": 63,
+                      "length": 6,
                       "children": [
                         {
                           "name": "Block Counter",
@@ -3142,6 +3092,15 @@
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 4
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 11,
+                          "unit": "bits",
+                          "offset": 4393,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 11
                         }
                       ]
                     },
@@ -3149,7 +3108,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, padding that is not zero",
                       "offset": 4389,
-                      "length": 63
+                      "length": 6
                     }
                   ]
                 },
@@ -3201,7 +3160,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 4602,
                           "length": 1,
@@ -3353,10 +3312,10 @@
                 },
                 {
                   "name": "PlusV Frame",
-                  "value": 68,
+                  "value": 21,
                   "unit": "bytes",
                   "offset": 4805,
-                  "length": 68,
+                  "length": 21,
                   "children": [
                     {
                       "name": "Lean Data Block",
@@ -3426,28 +3385,102 @@
                       ]
                     },
                     {
-                      "name": "Lean Data Block",
-                      "value": 63,
+                      "name": "Fat Data Block",
+                      "value": 16,
                       "unit": "bytes",
                       "offset": 4810,
-                      "length": 63,
+                      "length": 16,
                       "children": [
                         {
-                          "name": "Block Counter",
-                          "value": 3,
+                          "name": "Sync Word",
+                          "value": 3595818749,
                           "offset": 4810,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 4814,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
                         },
                         {
                           "name": "Block Length",
-                          "value": 22,
+                          "value": 16,
                           "unit": "bytes",
-                          "offset": 4810,
+                          "offset": 4814,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 6
+                        },
+                        {
+                          "name": "Noise Bands",
+                          "value": 6,
+                          "unit": "bands",
+                          "offset": 4815,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Level Step",
+                          "value": 2,
+                          "unit": "dB",
+                          "offset": 4815,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 2,
+                          "offset": 4815,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Private Bits",
+                          "value": 0,
+                          "offset": 4816,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Duration",
+                          "value": 576,
+                          "unit": "samples",
+                          "offset": 4816,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 4816,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 4816,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 1,
+                          "unit": "bits",
+                          "offset": 4825,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
                         }
                       ]
                     },
@@ -3455,7 +3488,7 @@
                       "name": "PlusV Decision",
                       "value": "Off: data invalid, a fat block that is not first",
                       "offset": 4805,
-                      "length": 68
+                      "length": 21
                     }
                   ]
                 },
@@ -3507,7 +3540,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 5018,
                           "length": 1,
@@ -3805,80 +3838,459 @@
                       "length": 10
                     }
                   ]
+                },
+                {
+                  "name": "PlusV Frame",
+                  "value": 21,
+                  "unit": "bytes",
+                  "offset": 5429,
+                  "length": 21,
+                  "children": [
+                    {
+                      "name": "Fat Data Block",
+                      "value": 16,
+                      "unit": "bytes",
+                      "offset": 5429,
+                      "length": 16,
+                      "children": [
+                        {
+                          "name": "Sync Word",
+                          "value": 3595818749,
+                          "offset": 5429,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 5433,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 5433,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Noise Bands",
+                          "value": 6,
+                          "unit": "bands",
+                          "offset": 5434,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Level Step",
+                          "value": 2,
+                          "unit": "dB",
+                          "offset": 5434,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Channels",
+                          "value": 2,
+                          "offset": 5434,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Private Bits",
+                          "value": 0,
+                          "offset": 5435,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Duration",
+                          "value": 576,
+                          "unit": "samples",
+                          "offset": 5435,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 5435,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 5435,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Noise Levels 1",
+                          "value": "-66.2, -64.2, -62.2, -60.2, -58.2, -56.2 dB",
+                          "offset": 5435,
+                          "length": 6,
+                          "bitOffset": 7,
+                          "bitLength": 36
+                        },
+                        {
+                          "name": "Noise Levels 2",
+                          "value": "-64.2, -62.2, -60.2, -58.2, -56.2, -54.2 dB",
+                          "offset": 5440,
+                          "length": 5,
+                          "bitOffset": 3,
+                          "bitLength": 36
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 1,
+                          "unit": "bits",
+                          "offset": 5444,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Lean Data Block",
+                      "value": 5,
+                      "unit": "bytes",
+                      "offset": 5445,
+                      "length": 5,
+                      "children": [
+                        {
+                          "name": "Block Counter",
+                          "value": 1,
+                          "offset": 5445,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 5,
+                          "unit": "bytes",
+                          "offset": 5445,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 5446,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 5446,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Noise Levels 1",
+                          "value": "-66.2, -64.2, -62.2, -60.2, -58.2, -56.2 dB",
+                          "offset": 5446,
+                          "length": 3,
+                          "bitOffset": 5,
+                          "bitLength": 12
+                        },
+                        {
+                          "name": "Noise Levels 2",
+                          "value": "-64.2, -62.2, -60.2, -58.2, -56.2, -54.2 dB",
+                          "offset": 5448,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 12
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 3,
+                          "unit": "bits",
+                          "offset": 5449,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "PlusV Decision",
+                      "value": "Decoded",
+                      "offset": 5429,
+                      "length": 21
+                    }
+                  ]
+                },
+                {
+                  "name": "PlusV Frame",
+                  "value": 5,
+                  "unit": "bytes",
+                  "offset": 5637,
+                  "length": 5,
+                  "children": [
+                    {
+                      "name": "Lean Data Block",
+                      "value": 5,
+                      "unit": "bytes",
+                      "offset": 5637,
+                      "length": 5,
+                      "children": [
+                        {
+                          "name": "Block Counter",
+                          "value": 2,
+                          "offset": 5637,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 5,
+                          "unit": "bytes",
+                          "offset": 5637,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 5638,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 5638,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Noise Levels 1",
+                          "value": "-66.2, -64.2, -62.2, -60.2, -58.2, -56.2 dB",
+                          "offset": 5638,
+                          "length": 3,
+                          "bitOffset": 5,
+                          "bitLength": 12
+                        },
+                        {
+                          "name": "Noise Levels 2",
+                          "value": "-64.2, -62.2, -60.2, -58.2, -56.2, -54.2 dB",
+                          "offset": 5640,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 12
+                        },
+                        {
+                          "name": "Padding",
+                          "value": 3,
+                          "unit": "bits",
+                          "offset": 5641,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "PlusV Decision",
+                      "value": "Off: data invalid, a block fewer than the frame has",
+                      "offset": 5637,
+                      "length": 5
+                    }
+                  ]
+                },
+                {
+                  "name": "PlusV Frame",
+                  "value": 10,
+                  "unit": "bytes",
+                  "offset": 5845,
+                  "length": 10,
+                  "children": [
+                    {
+                      "name": "Lean Data Block",
+                      "value": 5,
+                      "unit": "bytes",
+                      "offset": 5845,
+                      "length": 5,
+                      "children": [
+                        {
+                          "name": "Block Counter",
+                          "value": 0,
+                          "offset": 5845,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 5,
+                          "unit": "bytes",
+                          "offset": 5845,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 5846,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 5846,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Lean Data Block",
+                      "value": 5,
+                      "unit": "bytes",
+                      "offset": 5850,
+                      "length": 5,
+                      "children": [
+                        {
+                          "name": "Block Counter",
+                          "value": 1,
+                          "offset": 5850,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Block Length",
+                          "value": 5,
+                          "unit": "bytes",
+                          "offset": 5850,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsTransition",
+                          "value": false,
+                          "offset": 5851,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Active Sines",
+                          "value": "none",
+                          "offset": 5851,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "PlusV Decision",
+                      "value": "Off: waiting for a fat block",
+                      "offset": 5845,
+                      "length": 10
+                    }
+                  ]
                 }
               ]
             },
             {
               "name": "Statistics",
               "kind": "Statistics",
-              "value": "26 frames, 0.679 s",
+              "value": "29 frames, 0.758 s",
               "offset": 0,
-              "length": 5408,
+              "length": 6032,
               "children": [
                 {
                   "name": "Frames",
-                  "value": 26,
+                  "value": 29,
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Samples",
-                  "value": 14976,
+                  "value": 16704,
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Duration",
-                  "value": 0.679,
+                  "value": 0.758,
                   "unit": "s",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Bitrate Mode",
                   "value": "constant",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Average Bitrate",
                   "value": 63.7,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Minimum Bitrate",
                   "value": 64,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Maximum Bitrate",
                   "value": 64,
                   "unit": "kbps",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Bitrate Distribution",
                   "value": 1,
                   "unit": "bitrates",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "64 kbps",
-                      "value": "26 frames (100.0%)",
+                      "value": "29 frames (100.0%)",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Unpadded",
-                          "value": "26 frames of 208 bytes",
+                          "value": "29 frames of 208 bytes",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     }
@@ -3889,115 +4301,115 @@
                   "value": 187,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Average Reservoir Fill",
-                  "value": 179.8,
+                  "value": 180.6,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Channel Modes",
                   "value": 1,
                   "unit": "modes",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Stereo",
-                      "value": "26 frames (100.0%)",
+                      "value": "29 frames (100.0%)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
                 {
                   "name": "Stereo Coding",
-                  "value": 26,
+                  "value": 29,
                   "unit": "frames",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Left/right stereo",
-                      "value": "26 frames (100.0%)",
+                      "value": "29 frames (100.0%)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
                 {
                   "name": "Block Usage",
-                  "value": 52,
+                  "value": 58,
                   "unit": "granules",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Long",
-                      "value": "52 granules (100.0%)",
+                      "value": "58 granules (100.0%)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
                 {
                   "name": "Block Sizes",
-                  "value": 52,
+                  "value": 58,
                   "unit": "granules",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Long, start and stop",
-                      "value": "52 granules (100.0%)",
+                      "value": "58 granules (100.0%)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
                 {
                   "name": "Global Gain",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Channel 0",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Minimum",
                           "value": 0,
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Maximum",
                           "value": 0,
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
                     {
                       "name": "Channel 1",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Minimum",
                           "value": 0,
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Maximum",
                           "value": 0,
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     }
@@ -4006,65 +4418,65 @@
                 {
                   "name": "Coded Bandwidth",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Lowest",
                       "value": 0,
                       "unit": "Hz",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Most Common",
                       "value": 0,
                       "unit": "Hz",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Highest",
                       "value": 0,
                       "unit": "Hz",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
                 {
                   "name": "Ancillary Data",
-                  "value": 4862,
+                  "value": 5423,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "Share",
                       "value": 89.9,
                       "unit": "%",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Data Rate",
                       "value": 57.3,
                       "unit": "kbps",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Smallest Nonzero Amount",
                       "value": 187,
                       "unit": "bytes",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Largest Amount",
                       "value": 187,
                       "unit": "bytes",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     }
                   ]
                 },
@@ -4072,112 +4484,112 @@
                   "name": "UsesPadding",
                   "value": false,
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "UsesScfsi",
                   "value": false,
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "UsesScalefactorScaling",
                   "value": false,
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Scalefactor Scaling",
                   "value": 0,
                   "unit": "%",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Average Main Data Begin",
                   "value": 0,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "Maximum Main Data Begin",
                   "value": 0,
                   "unit": "bytes",
                   "offset": 0,
-                  "length": 5408
+                  "length": 6032
                 },
                 {
                   "name": "PlusV",
-                  "value": "26 frames",
+                  "value": "29 frames",
                   "offset": 0,
-                  "length": 5408,
+                  "length": 6032,
                   "children": [
                     {
                       "name": "PlusV Frames",
-                      "value": 26,
+                      "value": 29,
                       "unit": "frames",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "With PlusV data",
-                      "value": "26 frames (100.0%)",
+                      "value": "29 frames (100.0%)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Fat Data Blocks",
-                      "value": 13,
+                      "value": 14,
                       "unit": "blocks",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Lean Data Blocks",
-                      "value": 18,
+                      "value": 19,
                       "unit": "blocks",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "Longest Fat Block Distance",
                       "value": 4,
                       "unit": "blocks",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "PlusV Data Rate",
-                      "value": "13251 bit/s (20.8% of the stream's bits)",
+                      "value": "5998 bit/s (9.4% of the stream's bits)",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "PlusV Data Size",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Smallest",
-                          "value": 10,
+                          "value": 3,
                           "unit": "bytes",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Most Common",
                           "value": 21,
                           "unit": "bytes",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Largest",
-                          "value": 187,
+                          "value": 131,
                           "unit": "bytes",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
@@ -4186,115 +4598,121 @@
                       "value": 22050,
                       "unit": "Hz",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "PlusV Range",
                       "value": "11025 to 19293 Hz",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "PlusV Block Durations",
-                      "value": 15,
+                      "value": 16,
                       "unit": "frames",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "576 samples",
-                          "value": "14 frames (93.3%)",
+                          "value": "15 frames (93.8%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "384 samples",
-                          "value": "1 frame (6.7%)",
+                          "value": "1 frame (6.2%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
                     {
                       "name": "Level Step",
-                      "value": "4 dB",
+                      "value": "2.0 dB",
                       "offset": 0,
-                      "length": 5408
+                      "length": 6032
                     },
                     {
                       "name": "PlusV Fat Blocks",
-                      "value": 15,
+                      "value": 16,
                       "unit": "frames",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "With a fat block",
-                          "value": "13 frames (86.7%)",
+                          "value": "14 frames (87.5%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Lean blocks only",
-                          "value": "2 frames (13.3%)",
+                          "value": "2 frames (12.5%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
                     {
                       "name": "PlusV Sines",
-                      "value": 31,
+                      "value": 33,
                       "unit": "blocks",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "0 sines",
-                          "value": "31 (100.0%)",
+                          "value": "33 (100.0%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
                     {
                       "name": "PlusV Transitions",
-                      "value": 31,
+                      "value": 33,
                       "unit": "blocks",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Normal block",
-                          "value": "31 (100.0%)",
+                          "value": "33 (100.0%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         }
                       ]
                     },
                     {
                       "name": "PlusV Decisions",
-                      "value": "26 frames",
+                      "value": "29 frames",
                       "offset": 0,
-                      "length": 5408,
+                      "length": 6032,
                       "children": [
                         {
                           "name": "Decoded",
-                          "value": "15 frames (57.7%)",
+                          "value": "16 frames (55.2%)",
                           "offset": 0,
-                          "length": 5408
+                          "length": 6032
                         },
                         {
                           "name": "Off",
-                          "value": "11 frames (42.3%)",
+                          "value": "13 frames (44.8%)",
                           "offset": 0,
-                          "length": 5408,
+                          "length": 6032,
                           "children": [
                             {
                               "name": "Data invalid",
-                              "value": "11 frames",
+                              "value": "12 frames",
                               "offset": 0,
-                              "length": 5408
+                              "length": 6032
+                            },
+                            {
+                              "name": "Waiting for a fat block",
+                              "value": "1 frame",
+                              "offset": 0,
+                              "length": 6032
                             }
                           ]
                         }
@@ -13325,6 +13743,1047 @@
                   "length": 187
                 }
               ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "offset": 5408,
+              "length": 208,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 5408,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-2",
+                      "offset": 5409,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 5409,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 5409,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 5410,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 5410,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 5410,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 5410,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 5411,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 5411,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 5411,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 5411,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 5411,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 5412,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 5412,
+                      "length": 1
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 187,
+                      "unit": "bytes",
+                      "offset": 5412,
+                      "length": 1
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 5413,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 5413,
+                      "length": 16,
+                      "bitOffset": 2,
+                      "bitLength": 126,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 5413,
+                          "length": 9,
+                          "bitOffset": 2,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5413,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5414,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5415,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5416,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5418,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5418,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5420,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5420,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5420,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5421,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "offset": 5421,
+                          "length": 8,
+                          "bitOffset": 1,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5421,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5422,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5423,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5424,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5425,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5426,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5427,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5428,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5428,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5428,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 5429,
+                  "length": 0
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 187,
+                  "unit": "bytes",
+                  "offset": 5429,
+                  "length": 187
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "offset": 5616,
+              "length": 208,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 5616,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-2",
+                      "offset": 5617,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 5617,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 5617,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 5618,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 5618,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 5618,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 5618,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 5619,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 5619,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 5619,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 5619,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 5619,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 5620,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 5620,
+                      "length": 1
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 187,
+                      "unit": "bytes",
+                      "offset": 5620,
+                      "length": 1
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 5621,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 5621,
+                      "length": 16,
+                      "bitOffset": 2,
+                      "bitLength": 126,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 5621,
+                          "length": 9,
+                          "bitOffset": 2,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5621,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5622,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5623,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5624,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5626,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5626,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5628,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5628,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5628,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5629,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "offset": 5629,
+                          "length": 8,
+                          "bitOffset": 1,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5629,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5630,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5631,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5632,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5633,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5634,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5635,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5636,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5636,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5636,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 5637,
+                  "length": 0
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 187,
+                  "unit": "bytes",
+                  "offset": 5637,
+                  "length": 187
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "offset": 5824,
+              "length": 208,
+              "children": [
+                {
+                  "name": "Header",
+                  "offset": 5824,
+                  "length": 4,
+                  "children": [
+                    {
+                      "name": "Version",
+                      "value": "MPEG-2",
+                      "offset": 5825,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Layer",
+                      "value": "III",
+                      "offset": 5825,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsProtected",
+                      "value": false,
+                      "offset": 5825,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Bitrate",
+                      "value": 64,
+                      "unit": "kbps",
+                      "offset": 5826,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 4
+                    },
+                    {
+                      "name": "Sample Rate",
+                      "value": 22050,
+                      "unit": "Hz",
+                      "offset": 5826,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasPadding",
+                      "value": false,
+                      "offset": 5826,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsPrivate",
+                      "value": false,
+                      "offset": 5826,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Channel Mode",
+                      "value": "Stereo",
+                      "offset": 5827,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Mode Extension",
+                      "value": "Not used",
+                      "offset": 5827,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "IsCopyrighted",
+                      "value": false,
+                      "offset": 5827,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "IsOriginal",
+                      "value": false,
+                      "offset": 5827,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Emphasis",
+                      "value": "None",
+                      "offset": 5827,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Side Info",
+                  "kind": "SideInfo",
+                  "offset": 5828,
+                  "length": 17,
+                  "children": [
+                    {
+                      "name": "Main Data Begin",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 5828,
+                      "length": 1
+                    },
+                    {
+                      "name": "Reservoir Fill",
+                      "value": 187,
+                      "unit": "bytes",
+                      "offset": 5828,
+                      "length": 1
+                    },
+                    {
+                      "name": "Private Bits",
+                      "value": 0,
+                      "offset": 5829,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Granule 0",
+                      "offset": 5829,
+                      "length": 16,
+                      "bitOffset": 2,
+                      "bitLength": 126,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 5829,
+                          "length": 9,
+                          "bitOffset": 2,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5829,
+                              "length": 2,
+                              "bitOffset": 2,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5830,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5831,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5832,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5834,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5834,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5836,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5836,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5836,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5837,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "offset": 5837,
+                          "length": 8,
+                          "bitOffset": 1,
+                          "bitLength": 63,
+                          "children": [
+                            {
+                              "name": "Part 2 and 3 Length",
+                              "value": 0,
+                              "unit": "bits",
+                              "offset": 5837,
+                              "length": 2,
+                              "bitOffset": 1,
+                              "bitLength": 12
+                            },
+                            {
+                              "name": "Big Values",
+                              "value": 0,
+                              "offset": 5838,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Global Gain",
+                              "value": 0,
+                              "offset": 5839,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Scalefactor Compress",
+                              "value": 0,
+                              "offset": 5840,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 9
+                            },
+                            {
+                              "name": "Block Type",
+                              "value": "Normal",
+                              "offset": 5841,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Table Select",
+                              "value": "0, 0, 0",
+                              "offset": 5842,
+                              "length": 2,
+                              "bitOffset": 0,
+                              "bitLength": 15
+                            },
+                            {
+                              "name": "Region 0 Count",
+                              "value": 0,
+                              "offset": 5843,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Region 1 Count",
+                              "value": 0,
+                              "offset": 5844,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "HasCoarseScalefactors",
+                              "value": false,
+                              "offset": 5844,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Count1 Table",
+                              "value": "A",
+                              "offset": 5844,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Main Data",
+                  "value": 0,
+                  "unit": "bytes",
+                  "offset": 5845,
+                  "length": 0
+                },
+                {
+                  "name": "Ancillary Data",
+                  "value": 187,
+                  "unit": "bytes",
+                  "offset": 5845,
+                  "length": 187
+                }
+              ]
             }
           ]
         }
@@ -13347,8 +14806,8 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 14976,
-        "duration": 0.6791836734693878,
+        "samples": 16704,
+        "duration": 0.7575510204081632,
         "averageBitrate": 63.7,
         "isVbr": false,
         "verification": {
@@ -13417,9 +14876,15 @@
               4576,
               4784,
               4992,
-              5200
+              5200,
+              5408,
+              5616,
+              5824
             ],
             "values": [
+              64,
+              64,
+              64,
               64,
               64,
               64,
@@ -13493,10 +14958,16 @@
               4576,
               4784,
               4992,
-              5200
+              5200,
+              5408,
+              5616,
+              5824
             ],
             "values": [
               0,
+              187,
+              187,
+              187,
               187,
               187,
               187,
@@ -13534,7 +15005,7 @@
               0
             ],
             "values": [
-              180
+              181
             ]
           },
           {
@@ -13569,9 +15040,15 @@
               4576,
               4784,
               4992,
-              5200
+              5200,
+              5408,
+              5616,
+              5824
             ],
             "values": [
+              0,
+              0,
+              0,
               0,
               0,
               0,
@@ -13644,9 +15121,15 @@
               4576,
               4784,
               4992,
-              5200
+              5200,
+              5408,
+              5616,
+              5824
             ],
             "values": [
+              0,
+              0,
+              0,
               0,
               0,
               0,
@@ -13719,34 +15202,40 @@
               4576,
               4784,
               4992,
-              5200
+              5200,
+              5408,
+              5616,
+              5824
             ],
             "values": [
               21,
               10,
               21,
-              63,
+              16,
               21,
-              63,
               21,
-              63,
               21,
-              63,
+              16,
               21,
-              68,
+              5,
               21,
-              63,
+              5,
               21,
-              63,
+              5,
+              21,
+              5,
               26,
-              187,
+              131,
               21,
-              63,
+              3,
               21,
-              63,
+              6,
               21,
-              68,
               21,
+              21,
+              10,
+              21,
+              5,
               10
             ]
           },
@@ -13760,7 +15249,7 @@
               0
             ],
             "values": [
-              187
+              131
             ]
           },
           {
@@ -13784,9 +15273,11 @@
               4160,
               4576,
               4992,
-              5200
+              5200,
+              5408
             ],
             "values": [
+              11025,
               11025,
               11025,
               11025,
@@ -13825,9 +15316,11 @@
               4160,
               4576,
               4992,
-              5200
+              5200,
+              5408
             ],
             "values": [
+              19293,
               19293,
               19293,
               19293,
@@ -13881,9 +15374,13 @@
               5013,
               5029,
               5221,
-              5226
+              5226,
+              5429,
+              5445
             ],
             "values": [
+              -52.2,
+              -52.2,
               -52.2,
               -52.2,
               -52.2,
@@ -13953,9 +15450,13 @@
               5013,
               5029,
               5221,
-              5226
+              5226,
+              5429,
+              5445
             ],
             "values": [
+              -50.1,
+              -50.1,
               -50.1,
               -50.1,
               -50.1,
@@ -13997,7 +15498,7 @@
             "categories": [
               {
                 "name": "Stereo",
-                "count": 26
+                "count": 29
               },
               {
                 "name": "Joint stereo",
@@ -14012,12 +15513,12 @@
                 "count": 0
               }
             ],
-            "total": 26,
+            "total": 29,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                26
+                29
               ]
             ],
             "seconds": [
@@ -14031,7 +15532,7 @@
             "categories": [
               {
                 "name": "Left/right stereo",
-                "count": 26
+                "count": 29
               },
               {
                 "name": "Mid/side stereo",
@@ -14054,12 +15555,12 @@
                 "count": 0
               }
             ],
-            "total": 26,
+            "total": 29,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                26
+                29
               ]
             ],
             "seconds": [
@@ -14078,7 +15579,7 @@
             "categories": [
               {
                 "name": "Long",
-                "count": 52
+                "count": 58
               },
               {
                 "name": "Start",
@@ -14102,12 +15603,12 @@
                 "isReserved": true
               }
             ],
-            "total": 52,
+            "total": 58,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                52
+                58
               ]
             ],
             "seconds": [
@@ -14126,7 +15627,7 @@
             "categories": [
               {
                 "name": "Long, start and stop",
-                "count": 52
+                "count": 58
               },
               {
                 "name": "Short",
@@ -14142,7 +15643,7 @@
                 "isReserved": true
               }
             ],
-            "total": 52,
+            "total": 58,
             "xSeries": "Bitrate",
             "groupOf": "Block Usage",
             "map": [
@@ -14172,15 +15673,15 @@
               },
               {
                 "name": "Without scalefactor scaling",
-                "count": 52
+                "count": 58
               }
             ],
-            "total": 52,
+            "total": 58,
             "xSeries": "Bitrate",
             "runs": [
               [
                 1,
-                52
+                58
               ]
             ],
             "seconds": [
@@ -14193,19 +15694,19 @@
             "categories": [
               {
                 "name": "With PlusV data",
-                "count": 26
+                "count": 29
               },
               {
                 "name": "Without PlusV data",
                 "count": 0
               }
             ],
-            "total": 26,
+            "total": 29,
             "xSeries": "Bitrate",
             "runs": [
               [
                 0,
-                26
+                29
               ]
             ],
             "seconds": [
@@ -14218,14 +15719,14 @@
             "categories": [
               {
                 "name": "Decoded",
-                "count": 15
+                "count": 16
               },
               {
                 "name": "Off",
-                "count": 11
+                "count": 13
               }
             ],
-            "total": 26,
+            "total": 29,
             "xSeries": "Bitrate",
             "runs": [
               [
@@ -14318,6 +15819,10 @@
               ],
               [
                 0,
+                3
+              ],
+              [
+                1,
                 2
               ]
             ],
@@ -14332,14 +15837,14 @@
             "categories": [
               {
                 "name": "576 samples",
-                "count": 14
+                "count": 15
               },
               {
                 "name": "384 samples",
                 "count": 1
               }
             ],
-            "total": 15,
+            "total": 16,
             "xSeries": "Bitrate",
             "runs": [
               [
@@ -14432,6 +15937,10 @@
               ],
               [
                 0,
+                3
+              ],
+              [
+                null,
                 2
               ]
             ],
@@ -14445,14 +15954,14 @@
             "categories": [
               {
                 "name": "With a fat block",
-                "count": 13
+                "count": 14
               },
               {
                 "name": "Lean blocks only",
                 "count": 2
               }
             ],
-            "total": 15,
+            "total": 16,
             "xSeries": "Bitrate",
             "runs": [
               [
@@ -14558,6 +16067,14 @@
               [
                 1,
                 1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                null,
+                2
               ]
             ],
             "seconds": [
@@ -14570,7 +16087,7 @@
             "categories": [
               {
                 "name": "0 sines",
-                "count": 31
+                "count": 33
               },
               {
                 "name": "1 sine",
@@ -14589,7 +16106,7 @@
                 "count": 0
               }
             ],
-            "total": 31,
+            "total": 33,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -14682,13 +16199,17 @@
               ],
               [
                 2,
+                3
+              ],
+              [
+                0,
                 2
               ]
             ],
             "runs": [
               [
                 0,
-                31
+                33
               ]
             ],
             "seconds": [
@@ -14706,10 +16227,10 @@
               },
               {
                 "name": "Normal block",
-                "count": 31
+                "count": 33
               }
             ],
-            "total": 31,
+            "total": 33,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -14802,13 +16323,17 @@
               ],
               [
                 2,
+                3
+              ],
+              [
+                0,
                 2
               ]
             ],
             "runs": [
               [
                 1,
-                31
+                33
               ]
             ],
             "seconds": [
@@ -14822,9 +16347,9 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3v",
-        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz.",
+        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz, and so does Encspect for now: only the core is decoded.",
         "offset": 0,
-        "length": 5408,
+        "length": 6032,
         "path": [
           0,
           0
@@ -14834,9 +16359,9 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.mp3v-data-invalid",
-        "message": "11 frames have PlusV data that do not read whole, the first at 0x270 with a version other than 0; their blocks are not used, and the core plays alone until the next Fat Data Block.",
+        "message": "12 frames have PlusV data that do not read whole, the first at 0x270 with a version other than 0; their blocks are not used, and the core plays alone until the next Fat Data Block.",
         "offset": 645,
-        "length": 63,
+        "length": 16,
         "path": [
           0,
           1,

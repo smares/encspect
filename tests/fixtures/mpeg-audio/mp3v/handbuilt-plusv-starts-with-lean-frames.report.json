@@ -57,10 +57,10 @@
               "children": [
                 {
                   "name": "PlusV Frame",
-                  "value": 31,
+                  "value": 10,
                   "unit": "bytes",
                   "offset": 21,
-                  "length": 31,
+                  "length": 10,
                   "children": [
                     {
                       "name": "Lean Data Block",
@@ -147,52 +147,10 @@
                       ]
                     },
                     {
-                      "name": "Lean Data Block",
-                      "value": 21,
-                      "unit": "bytes",
-                      "offset": 31,
-                      "length": 21,
-                      "children": [
-                        {
-                          "name": "Block Counter",
-                          "value": 1,
-                          "offset": 31,
-                          "length": 1,
-                          "bitOffset": 0,
-                          "bitLength": 2
-                        },
-                        {
-                          "name": "Block Length",
-                          "value": 21,
-                          "unit": "bytes",
-                          "offset": 31,
-                          "length": 1,
-                          "bitOffset": 2,
-                          "bitLength": 6
-                        },
-                        {
-                          "name": "IsTransition",
-                          "value": false,
-                          "offset": 32,
-                          "length": 1,
-                          "bitOffset": 0,
-                          "bitLength": 1
-                        },
-                        {
-                          "name": "Active Sines",
-                          "value": "sine 3, sine 1",
-                          "offset": 32,
-                          "length": 1,
-                          "bitOffset": 1,
-                          "bitLength": 4
-                        }
-                      ]
-                    },
-                    {
                       "name": "PlusV Decision",
                       "value": "Off: waiting for a fat block",
                       "offset": 21,
-                      "length": 31
+                      "length": 10
                     }
                   ]
                 },
@@ -343,7 +301,7 @@
                         },
                         {
                           "name": "Level Step",
-                          "value": 4,
+                          "value": 2,
                           "unit": "dB",
                           "offset": 442,
                           "length": 1,
@@ -978,7 +936,7 @@
                     },
                     {
                       "name": "PlusV Data Rate",
-                      "value": "5512 bit/s (8.7% of the stream's bits)",
+                      "value": "3905 bit/s (6.1% of the stream's bits)",
                       "offset": 0,
                       "length": 832
                     },
@@ -1003,7 +961,7 @@
                         },
                         {
                           "name": "Largest",
-                          "value": 31,
+                          "value": 21,
                           "unit": "bytes",
                           "offset": 0,
                           "length": 832
@@ -1040,7 +998,7 @@
                     },
                     {
                       "name": "Level Step",
-                      "value": "4 dB",
+                      "value": "2.0 dB",
                       "offset": 0,
                       "length": 832
                     },
@@ -2713,7 +2671,7 @@
               624
             ],
             "values": [
-              31,
+              10,
               10,
               21,
               10
@@ -2729,7 +2687,7 @@
               0
             ],
             "values": [
-              31
+              21
             ]
           },
           {
@@ -3203,7 +3161,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3v",
-        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz.",
+        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz, and so does Encspect for now: only the core is decoded.",
         "offset": 0,
         "length": 832,
         "path": [
@@ -3217,7 +3175,7 @@
         "code": "mpeg-audio.mp3v-before-fat-block",
         "message": "The PlusV data start with lean blocks, as in a file cut from a longer one: 2 frames before the first Fat Data Block, the first at 0x0, play the core alone.",
         "offset": 21,
-        "length": 31,
+        "length": 10,
         "path": [
           0,
           1,
