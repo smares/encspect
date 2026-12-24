@@ -734,7 +734,7 @@ Back to the [index of the folders](../README.md).
   - AAC LC whose configuration signals SBR absent through the sync extension 0x2B7, as ffmpeg writes it.
   - Alongside: [manifest](lc-sbr-absent.expected.json), [report](lc-sbr-absent.report.json), [decode golden](lc-sbr-absent.decode.json).
 - [`loudness-box-faults.m4a`](loudness-box-faults.m4a): MP4; origin not recorded.
-  - tlou and alou boxes that break ISO/IEC 14496-12 12.2.7 or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method and measurement systems, version 2 and loudness info type 1.
+  - tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.
   - Alongside: [manifest](loudness-box-faults.expected.json), [report](loudness-box-faults.report.json), [decode golden](loudness-box-faults.decode.json).
 - [`loudness-boxes.m4a`](loudness-boxes.m4a): MP4; origin not recorded.
   - A track's ludt box with a tlou of two entries (every measurement method, and one of EQ set 5, downmix 2 and DRC set 9 without a true peak) and an alou of any DRC set, and a version 0 tlou in moov/udta, which is the file's.
