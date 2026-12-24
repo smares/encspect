@@ -1,12 +1,12 @@
 {
   "measurements": {
     "status": "complete",
-    "samples": 20832,
+    "samples": 21984,
     "firstPosition": 0,
     "lostSamples": 0,
-    "withheldSamples": 3360,
+    "withheldSamples": 2208,
     "withheldReasons": {
-      "checksumFailed": 3360
+      "checksumFailed": 2208
     },
     "gaps": 1,
     "sampleRate": 44100,
@@ -21,8 +21,8 @@
       "rows": {
         "unit": "dB",
         "valuesPerUnit": 10,
-        "combined": "sha256:91704a17d3a591a2db14fcdd050b83877456d525017a6ac06ea1ad8d3fe0d932",
-        "perChannel": ["sha256:6a1ccaa3fb4469e28ba130cdad9c42d3dcf3ab385fec8ea8c358038ea13ff663", "sha256:846234f120953f812a5bfbdbce64d653337a8d72782234ba9037562f06c90206"]
+        "combined": "sha256:3ff3679f75a02c25cdd64c51447c06cee07d6972b795c932a670cb5c46192199",
+        "perChannel": ["sha256:072652d5e8402b27f37dac14693bcd133c98bf72fbaa7fea171fd0a9cefde018", "sha256:383ef99c5512cc8eadf6d2bd2c3d21b81915c461c619781e82c347169d0b586e"]
       },
       "cutoff": {
         "isFound": false,
@@ -31,10 +31,10 @@
           "unit": "Hz"
         },
         "step": {
-          "value": 44.1,
+          "value": 37.1,
           "unit": "dB"
         },
-        "framesShowing": 2,
+        "framesShowing": 1,
         "framesWithSignal": 8
       },
       "channelCutoffs": [
@@ -45,28 +45,28 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 40.7,
+            "value": 30.9,
             "unit": "dB"
           },
-          "framesShowing": 1,
+          "framesShowing": 0,
           "framesWithSignal": 8
         },
         {
           "isFound": true,
           "frequency": {
-            "value": 17442,
+            "value": 17399,
             "unit": "Hz"
           },
           "transitionStart": {
-            "value": 17313,
+            "value": 17356,
             "unit": "Hz"
           },
           "stepFrequency": {
-            "value": 17442,
+            "value": 17399,
             "unit": "Hz"
           },
           "step": {
-            "value": 51.1,
+            "value": 41.5,
             "unit": "dB"
           },
           "framesShowing": 8,
@@ -102,7 +102,7 @@
           "unit": "dB"
         },
         "topStep": {
-          "value": -4.8,
+          "value": -4.7,
           "unit": "dB"
         },
         "slope": {
@@ -126,7 +126,7 @@
             "unit": "dB"
           },
           "topStep": {
-            "value": -6.3,
+            "value": -6.4,
             "unit": "dB"
           },
           "slope": {
@@ -168,10 +168,10 @@
         "framesWithSignal": 8
       },
       "holes": {
-        "holeCells": 476,
-        "cellsWithSignal": 2898,
+        "holeCells": 521,
+        "cellsWithSignal": 2756,
         "share": {
-          "value": 16.4,
+          "value": 18.9,
           "unit": "%"
         },
         "fromFrequency": {
@@ -185,7 +185,7 @@
         "rowShares": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:572e5931480d61dafa54bae37d9ba856318530b3017f33a5dfe670cc8cc99b26"
+          "values": "sha256:80220b7ad315257a4f73d22c39d85394417cf3732f5a5b684a9cf30b5f2aa142"
         }
       },
       "midSide": {
@@ -194,8 +194,8 @@
         "rows": {
           "unit": "dB",
           "valuesPerUnit": 10,
-          "mid": "sha256:608634c75ebe4dd9157dbf203471330c5949824b46e4504e6fc13139dd296dc9",
-          "side": "sha256:9a306ba69818af59879e7565f144adfd6ac73ad062bde314a6cbd0d82f0a45b2"
+          "mid": "sha256:bb876ef91badccf0efcfd33fc66bd95ea81ef9e2a0db272678d556e1fd094ad4",
+          "side": "sha256:61cb0f91c9e9435ba23b0a74d4734551128f2d20a6668a770fb7dc29058715e6"
         },
         "midCutoff": {
           "isFound": false,
@@ -204,10 +204,10 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 45,
+            "value": 35.8,
             "unit": "dB"
           },
-          "framesShowing": 2,
+          "framesShowing": 1,
           "framesWithSignal": 8
         },
         "sideCutoff": {
@@ -217,17 +217,17 @@
             "unit": "Hz"
           },
           "step": {
-            "value": 43.8,
+            "value": 41.6,
             "unit": "dB"
           },
-          "framesShowing": 2,
+          "framesShowing": 1,
           "framesWithSignal": 8
         },
         "midHoles": {
-          "holeCells": 463,
-          "cellsWithSignal": 2649,
+          "holeCells": 511,
+          "cellsWithSignal": 2439,
           "share": {
-            "value": 17.5,
+            "value": 21,
             "unit": "%"
           },
           "fromFrequency": {
@@ -241,14 +241,14 @@
           "rowShares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": "sha256:31a5c060bd5198374f2564918117c18dc5f1a0f763fff5a4bdb1a62351d3fbf5"
+            "values": "sha256:c03e92f32b135ff3160ee76f605572a2825e011a8dd83f98a67c08fea877b5b2"
           }
         },
         "sideHoles": {
-          "holeCells": 524,
-          "cellsWithSignal": 3416,
+          "holeCells": 550,
+          "cellsWithSignal": 3372,
           "share": {
-            "value": 15.3,
+            "value": 16.3,
             "unit": "%"
           },
           "fromFrequency": {
@@ -262,7 +262,7 @@
           "rowShares": {
             "unit": "%",
             "valuesPerUnit": 10,
-            "values": "sha256:bb9e4070736c162497492ef7bcdad138ec807fb191b8a41de3b204931bf13498"
+            "values": "sha256:5a57bee18381099e9810d3ca0532e0fafd0c734b26befed5f4f9b706519dbb58"
           }
         }
       },
@@ -275,12 +275,12 @@
         "rows": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:79b22d65d8380465e11bedd61ea25f28c1b4188aacd1938d5d09100902df42d2"
+          "values": "sha256:191923ee96ec1c10f4be10e1ca42e5812cda1f8aa2a390c2314f1c81eca294bc"
         },
         "shares": {
           "unit": "%",
           "valuesPerUnit": 10,
-          "values": "sha256:e616eef55a2672697600dc683843e5bf7b1137e6e7c8e49d0b7ef3143a1722cc"
+          "values": "sha256:725a6dabe84cb7dccfb453a7a31a881ae8877e9df65606b4003ca104b154031c"
         },
         "stated": null
       },
@@ -317,19 +317,19 @@
         "perChannel": [-9.2, -9.2]
       },
       "rms": {
-        "value": -12.7,
+        "value": -12.6,
         "unit": "dBFS",
-        "perChannel": [-12.7, -12.7]
+        "perChannel": [-12.6, -12.6]
       },
       "dcOffset": {
-        "value": 0.046979,
+        "value": 0.004209,
         "unit": "%",
-        "perChannel": [0.046979, 0.028143]
+        "perChannel": [-0.002642, 0.004209]
       },
       "dcOffsetLevel": {
-        "value": -66.6,
+        "value": -87.5,
         "unit": "dBFS",
-        "perChannel": [-66.6, -71]
+        "perChannel": [-91.6, -87.5]
       },
       "clipping": {
         "minimumRunLength": 3,
@@ -434,14 +434,14 @@
       "unit": "dB",
       "valueOffset": 200,
       "noData": 0,
-      "power": "sha256:2b9d22ee77d8ebdfea2e4696d655f7192042bf19b208af29cfd44df9d3cb54f9"
+      "power": "sha256:8ff65dc3042005146e455ced39c3d03b4254332231d4aa62452a8698dd3e6d31"
     },
     "waveform": {
       "columns": 12,
       "channels": 2,
       "unit": "16-bit sample codes",
-      "minimum": "sha256:f15b083b0eb145571b73060ef10bbec44360203fb80f3db2e9dbc323a6493254",
-      "maximum": "sha256:bf30a185eef2daa70c3f7c6cf2d0616f43ed5f2eeaf2b37fa5a9c40995566fe1"
+      "minimum": "sha256:0fad2994f693799611579ca295b08bdb18674f5767121a979f766b01ea441fb9",
+      "maximum": "sha256:bca0463549eced5191f93452509e5fa6882e9edd5264656a6dc648859672f858"
     }
   },
   "findings": []

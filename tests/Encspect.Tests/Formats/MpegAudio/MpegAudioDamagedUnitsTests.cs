@@ -16,8 +16,7 @@ public class MpegAudioDamagedUnitsTests
         { "mpeg-audio/layer2/crc-mismatch.mp2", 1152 + 480 },
         { "mpeg-audio/damaged-units/layer1-crc-changed.mp1", 384 + 480 },
         { "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2", 1152 + 480 },
-        // The frame after it reaches into it with its main data (main_data_begin): it is left out whole, and the dependent span follows it.
-        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", (2 * 1152) + 1056 },
+        { "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", 1152 + 1056 },
     };
 
     private static (Report Report, string Pcm) Analyze(string name, byte[]? data = null, bool measure = true)
