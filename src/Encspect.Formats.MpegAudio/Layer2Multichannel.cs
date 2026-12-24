@@ -748,7 +748,7 @@ internal sealed class Layer2Multichannel
     // fileOffset is where data starts in the file.
     public Node ToNode(long fileOffset, int rate)
     {
-        Node node = Span("Multichannel", fileOffset, Start, End, Configuration, Explain.Multichannel, Topics.Multichannel);
+        Node node = Span("Multichannel", fileOffset, Start, JoinedEnd, Configuration, Explain.Multichannel, Topics.Multichannel);
         Node header = node.Add(Span("Header", fileOffset, Start, CrcBit, null, Explain.McHeader));
         foreach ((string name, int bit, int length, NodeValue value, string description) in _header)
         {

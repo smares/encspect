@@ -180,6 +180,7 @@ public sealed partial class MpegAudioParser
         }
 
         AddTally(node, region, start, length, bits / 8, ticks);
+        AddExtensionStatistics(node, state, region, start, length, ticks);
         if (SbrOf(region) is { } sbrScan)
         {
             AddSbrStatistics(node, region, sbrScan, start, length, ticks, bits);

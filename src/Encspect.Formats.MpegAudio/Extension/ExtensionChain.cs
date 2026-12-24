@@ -12,8 +12,9 @@ internal readonly struct ExtensionEntry
     private const byte CrcFlag = 2;
     private const byte IdFlag = 4;
 
-    public ExtensionEntry(long offset, long length, bool isGap, bool isCrcValid = false, bool isIdBitSet = false, int declared = 0)
+    public ExtensionEntry(long offset, long length, bool isGap, bool isCrcValid = false, bool isIdBitSet = false, int declared = 0, int storedCrc = 0)
     {
+        StoredCrc = (ushort)storedCrc;
         Offset = offset;
         _length = length;
         _flags = (byte)((isGap ? GapFlag : 0) | (isCrcValid ? CrcFlag : 0) | (isIdBitSet ? IdFlag : 0));
@@ -27,6 +28,9 @@ internal readonly struct ExtensionEntry
 
     // ext_length.
     public ushort Declared { get; }
+
+    // ext_crc_check.
+    public ushort StoredCrc { get; }
 
     public bool IsGap => (_flags & GapFlag) != 0;
 
@@ -138,7 +142,7 @@ internal sealed class ExtensionChain
             isValid = Crc16.ComputeBits(bytes, CrcStart, covered - CrcStart) == stored;
         }
 
-        frame = new ExtensionEntry(position, available, isGap: false, isValid, (header[4] & 1) != 0, length);
+        frame = new ExtensionEntry(position, available, isGap: false, isValid, (header[4] & 1) != 0, length, stored);
         return true;
     }
 

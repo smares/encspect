@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Extension;
 using Encspect.Formats.MpegAudio.Mp3Pro;
 using Encspect.Formats.MpegAudio.PlusV;
 
@@ -117,11 +118,11 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     // stretches: where a container hands the stream over in several pieces, the pieces' file ranges, sorted, apart and inside the reader.
     // map: where the image's bytes lie in the file where that is not the image's own offsets (null where it is).
     // failing: the image's ranges whose bytes come from packets that fail the container's checksum (PacketImage.Failing), sorted and apart.
-    private void Parse(ParseContext context, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing)
+    private void Parse(ParseContext context, IReadOnlyList<ByteRange>? stretches, ImageMap? map, IReadOnlyList<ByteRange>? failing, bool isContained = false)
     {
         var blocks = new BlockReader(context.Reader) { Stretches = stretches };
         var findings = new FindingCollector(map);
-        var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing };
+        var build = new BuildContext { Stretches = stretches, Map = map, Failing = failing, IsContained = isContained };
         var stream = new StreamState(blocks, findings, build, new BitReservoir(build.Runs, blocks.Hop), [], [], context.CancellationToken) { Context = context };
         long position = context.Reader.Start;
 
@@ -136,6 +137,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             position = tag?.End ?? position;
         }
 
+        PairExtension(stream);
         DecideMultichannel(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
@@ -224,7 +226,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         var inner = new ParseContext(payload, context.Parent, encoderClaims: context.EncoderClaims, decodingOwner: context);
         try
         {
-            Parse(inner, stretches, map, failing);
+            Parse(inner, stretches, map, failing, isContained: true);
         }
         finally
         {
@@ -1151,16 +1153,42 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 $"{Frames(count, "needs", "need")} more bits for {(count == 1 ? "its" : "their")} Layer {header.LayerName} audio data than {(count == 1 ? "it holds" : "they hold")}, the first at {findings.At(position)}.");
     }
 
+    // A Layer II frame's candidate as its record keeps it: read from the base frame alone, with the bytes, the base allocation and the bits it starts and
+    // ends at.
+    private static (Layer2Multichannel Mc, byte[] Bytes, int[,] Allocation, int Start, int End) ReadCandidate(BuildContext build, in Entry frame, MpegHeader header)
+    {
+        var audio = Layer2AudioData.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header);
+        int first = audio.End / 8;
+        byte[] bytes = build.Store.Span(frame.Data + (uint)frame.DataLength, frame.MultichannelLength).ToArray();
+        int[,] allocation = audio.BaseAllocation();
+        int start = audio.End - (first * 8);
+        int end = (int)(frame.Length - first) * 8;
+        return (Layer2Multichannel.Read(bytes, start, end, allocation, header.SampleRate), bytes, allocation, start, end);
+    }
+
+    // The base frame alone, whatever it is paired with.
+    private static (Layer2Multichannel Mc, long Offset) ReadBase(BuildContext build, in Entry frame, MpegHeader header)
+    {
+        Layer2Multichannel mc = ReadCandidate(build, frame, header).Mc;
+        var audio = Layer2AudioData.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header);
+        return (mc, frame.Offset + (audio.End / 8));
+    }
+
     // A Layer II frame's multichannel candidate, read again from the bytes its record keeps: those
     // of the audio data up to the samples, which give the base allocation and where the candidate
     // starts, then the candidate's.
     private static (Layer2Multichannel Mc, long Offset) ReadMultichannel(BuildContext build, in Entry frame, MpegHeader header)
     {
+        (Layer2Multichannel mc, byte[] bytes, int[,] allocation, int start, int end) = ReadCandidate(build, frame, header);
         var audio = Layer2AudioData.Read(build.Store.Span(frame.Data, frame.DataLength).ToArray(), header);
-        int first = audio.End / 8;
-        byte[] bytes = build.Store.Span(frame.Data + (uint)frame.DataLength, frame.MultichannelLength).ToArray();
-        var mc = Layer2Multichannel.Read(bytes, audio.End - (first * 8), (int)(frame.Length - first) * 8, audio.BaseAllocation(), header.SampleRate);
-        return (mc, frame.Offset + first);
+        long offset = frame.Offset + (audio.End / 8);
+        if (build.Extension?.Find(frame.Offset) is { } pair)
+        {
+            byte[] joined = Join(bytes, mc.End, build.Store.Span(pair.Data, pair.Kept));
+            mc = Layer2Multichannel.Read(joined, start, end, allocation, header.SampleRate, pair.DataLength * 8);
+        }
+
+        return (mc, offset);
     }
 
     // The ancillary data of MPEG-1 Layer II frames carries the multichannel extension only by
@@ -1254,17 +1282,35 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-crc-mismatch", node, count =>
                     $"{Frames(count, "fails", "fail")} the multichannel CRC check, the first at {state.Findings.At(frame.Offset)}.");
             }
-            else if (!mc.Fits && mc.HasExtension)
+            else if (state.Build.Extension?.Find(frame.Offset) is not null)
+            {
+                if (!mc.Fits || (mc.IsCrcValid && !DataFitsOf(state.Build, frame)))
+                {
+                    state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-too-long", node, count =>
+                        $"{Frames(count, "has", "have")} multichannel data longer than the frame and its extension frame, the first at {state.Findings.At(frame.Offset)}.");
+                }
+            }
+            else if (!mc.Fits && mc.HasExtension && state.Build.Extension is not { Pairing.IsUsed: true })
             {
                 state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-in-extension", node, count =>
                     $"{Frames(count, "continues", "continue")} {(count == 1 ? "its" : "their")} multichannel side information in the extension bitstream, a separate file, so {(count == 1 ? "its" : "their")} multichannel CRC is not verified; the first at {state.Findings.At(frame.Offset)}.");
             }
-            else if (!mc.Fits)
+            else if (!mc.Fits && !mc.HasExtension)
             {
                 state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-too-long", node, count =>
                     $"{Frames(count, "has", "have")} multichannel side information longer than the frame, the first at {state.Findings.At(frame.Offset)}.");
             }
         }
+    }
+
+    private static bool DataFitsOf(BuildContext build, in Entry frame)
+    {
+        (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(build, frame, frame.Parsed);
+        PairedFrame pair = build.Extension!.Find(frame.Offset)!.Value;
+        byte[] joined = Join(bytes, mc.End, build.Store.Span(pair.Data, pair.Kept));
+        Layer2Multichannel read = ReadMultichannel(build, frame, frame.Parsed).Mc;
+        read.ReadData(joined);
+        return read.DataFits;
     }
 
     private static void AddLayer2(List<Node> children, in Entry frame, MpegHeader header, BuildContext build)
@@ -1275,7 +1321,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         if (build.HasMultichannel && frame.IsMultichannelCandidate)
         {
             (Layer2Multichannel mc, long offset) = ReadMultichannel(build, frame, header);
-            children.Add(mc.ToNode(offset, header.SampleRate));
+            children.Add(build.Extension?.Find(frame.Offset) is null
+                ? mc.ToNode(offset, header.SampleRate)
+                : JoinedSplit.BasePart(mc.ToNode(0, header.SampleRate), offset, mc.End)!);
             long start = offset + ((mc.End + 7) / 8);
             if (end > start)
             {
@@ -2141,6 +2189,15 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
         public bool HasMultichannel { get; set; }
+
+        // Whether the stream is one a container holds, which has no file beside it.
+        public bool IsContained { get; init; }
+
+        // The stream that announces an extension bitstream, and what the pairing gave it.
+        public ExtensionState? Extension { get; set; }
+
+        // The later streams that announce one too, and what they are told.
+        public (List<int> Starts, ExtensionPairing Pairing)? ExtensionOfOthers { get; set; }
 
         // The stretches of a stream a container hands over in pieces, or null.
         public IReadOnlyList<ByteRange>? Stretches { get; set; }
