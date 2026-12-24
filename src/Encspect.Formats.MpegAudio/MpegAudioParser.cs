@@ -138,6 +138,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         PairExtension(stream);
+        stream.Feed.Settle(stream, build.Frames.Count);
         DecideMultichannel(stream);
         stream.Feed.DecodeDeferred(stream);
         CheckMusicCrcs(stream);
@@ -599,7 +600,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         DecodeFeed feed = state.Feed;
         if (feed.Previous is not { } previousHeader || !header.IsSameStream(previousHeader))
         {
-            feed.StartStream(index, region.Node, header);
+            feed.StartStream(state, index, region.Node, header);
         }
 
         feed.Previous = header;

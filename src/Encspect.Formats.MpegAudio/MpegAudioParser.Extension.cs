@@ -262,7 +262,12 @@ public sealed partial class MpegAudioParser
             Concept = GraphConcept.BitDistribution,
             Quantity = "Extension Frame Size",
         });
-        double[] rates = [.. bytes.Select((b, s) => ticks[s] > 0 ? (double)RoundHalfEven((Int128)b * 8 * Clock, (Int128)ticks[s] * 1000) : 0)];
+        var rates = new double[starts.Length];
+        for (int s = 0; s < rates.Length; s++)
+        {
+            rates[s] = ticks[s] > 0 ? (double)RoundHalfEven((Int128)bytes[s] * 8 * Clock, (Int128)ticks[s] * 1000) : 0;
+        }
+
         series.Add(new Series("Extension Bitrate", "kbps", SeriesAxis.Seconds, starts, rates, anchor)
         {
             Description = Explain.ExtensionBitrateSeries,
