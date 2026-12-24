@@ -102,7 +102,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
     - SBR's header and parametric stereo's (HE-AAC, ELD with SBR, xHE-AAC): where the header in force differs from the last one that a unit which passed stated, and the unit at hand does not state it, its output is left out. A header garbled in one failed unit would otherwise stay in force to the next header, and in a low delay stream that states its header in the AudioSpecificConfig to the stream's end.
   - The Layer III bit reservoir needs nothing of the decoder: the parser flags every frame whose main data come from a packet that fails its container's checksum, and the frame's own CRC-16 covers no main data.
   - A unit that is corrupted and that nothing flags stays measured.
-  - What is still measured after a failed unit, accepted (the lead's coordinator, 2026-12-24), measured with one unit's bytes changed and flagged, noise and sinusoids left out, in LSB of 16 bits:
+  - What is still measured after a failed unit, accepted (2026-12-24), measured with one unit's bytes changed and flagged, noise and sinusoids left out, in LSB of 16 bits:
     - mp3PRO: up to 32 LSB for 614 samples after one unit of `external-lamex-mp3pro-cbr32-mono` whose frame also cannot be read, so the decoder learns only of a gap; 16 or less otherwise.
     - AAC-ELD with low delay MPEG Surround: up to 14 LSB after one unit of `xaac-eld-v2-decorr-1`, above 8 LSB for 1,858 samples.
 
