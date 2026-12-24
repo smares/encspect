@@ -97,13 +97,14 @@ public sealed partial class MpegAudioParser
 
         if (name is not null)
         {
-            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            bool isSurround = name == "MP3 Surround";
+            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
             if (region.Enhancement is null)
             {
                 region.EnhancementLeftOut = stream.DamagedFrames;
             }
 
-            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), Explain.EnhancementBytes);
+            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), isSurround ? Explain.SurroundEnhancementBytes : Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
             if (region.Enhancement is null)
             {
@@ -125,7 +126,7 @@ public sealed partial class MpegAudioParser
             {
                 string message = name == "mp3PRO"
                     ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
-                    : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the spatial data are checked but not decoded.";
+                    : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Marked, "element", "elements")} of spatial data, {surround.Verified} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the data inside the elements are not decoded.";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
                 if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
                 {
@@ -554,7 +555,6 @@ public sealed partial class MpegAudioParser
             // segment contributes its first two.
             bool mayHoldOfl = _previousIsFirst && stream.Ofl is null;
             byte[] data = Read(from, Math.Min(length, mayHoldOfl ? 20 : 2));
-            bool andFirstTwo = true;
             if (mayHoldOfl)
             {
                 if (!stream.Header.IsMpeg1 && length > 20 && data[0] == 0xE0 && data[1] == 0xBA)
@@ -568,29 +568,13 @@ public sealed partial class MpegAudioParser
                     int delay = data[1] << 8 | data[2];
                     long samples = (long)data[3] << 24 | (long)data[4] << 16 | (long)data[5] << 8 | data[6];
                     stream.Ofl = BlockAt(from, 7, delay, samples, false);
-                    andFirstTwo = false;
-                    if (data[1] == 0x08)
-                    {
-                        if (length > 10)
-                        {
-                            signature[0] &= data[10];
-                        }
-
-                        if (length > 11)
-                        {
-                            signature[1] &= data[11];
-                        }
-                    }
                 }
             }
 
-            if (andFirstTwo)
+            signature[0] &= data[0];
+            if (length >= 2)
             {
-                signature[0] &= data[0];
-                if (length >= 2)
-                {
-                    signature[1] &= data[1];
-                }
+                signature[1] &= data[1];
             }
         }
 

@@ -98,11 +98,6 @@ def scan(segments, version, rate):
         total += len(segment)
         if not segment:
             signature = [0, 0]
-        elif k == 0 and block is not None and block[2] != MP3PRO_OFL:
-            if block[2] == SURROUND_OFL:
-                for i in (0, 1):
-                    if len(segment) > 10 + i:
-                        signature[i] &= segment[10 + i]
         else:
             for i in (0, 1):
                 if len(segment) > i:

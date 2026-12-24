@@ -34,7 +34,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "MP3 Surround signature in the ancillary data of every frame",
+                  "value": "12 MP3 Surround elements whose CRC-12 holds",
                   "offset": 0,
                   "length": 5015
                 },
@@ -8784,7 +8784,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: 3383 bytes of ancillary data carry the spatial data of its 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the spatial data are checked but not decoded.",
+        "message": "The stream is MP3 Surround: its 3383 bytes of ancillary data hold 12 elements of spatial data, 12 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the data inside the elements are not decoded.",
         "offset": 0,
         "length": 5015,
         "path": [

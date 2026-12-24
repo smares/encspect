@@ -371,6 +371,8 @@ internal static class Explain
     public const string SurroundSizeSeries = "The size of each frame's MP3 Surround element in bytes.";
     public const string Enhancement = "An extension carried in the ancillary data of every frame, found by its signature.";
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
+    public const string SurroundEnhancement = "MP3 Surround's spatial data in the ancillary data of the frames, recognized by its elements: a sync pattern, a length that fits and a CRC-12.";
+    public const string SurroundEnhancementBytes = "The ancillary bytes of the stream's frames, which hold the elements and any padding behind them.";
     public const string EnhancementRate = "The data rate of those bytes.";
     public const string Ofl = "Fraunhofer's Original File Length block: the encoder's delay and the length of the audio it was given, in samples.";
     public const string OflDelay = "Samples before the audio in a decoder's output, the decoder's own delay included.";
