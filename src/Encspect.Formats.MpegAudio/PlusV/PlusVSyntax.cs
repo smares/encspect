@@ -18,6 +18,7 @@ internal enum PlusVFault : byte
     PastSegment,
     Padding,
     Sync,
+    Missing,
 }
 
 internal enum PlusVFieldKind : byte
@@ -37,6 +38,7 @@ internal enum PlusVFieldKind : byte
     SineLevels,
     NoiseLevels,
     Padding,
+    BadLevel,
 }
 
 // One field of a block, its bits counted from the first bit of the segment. Channel and Sine index the fields that repeat.
@@ -252,12 +254,15 @@ internal static class PlusVSyntax
             }
 
             trace?.Add(new(PlusVFieldKind.Sync, offset * 8, (offset * 8) + 32));
-            if (header.Read(2) != 0)
+            int version = header.Read(2);
+            trace?.Add(new(PlusVFieldKind.Version, header.Position - 2, header.Position));
+            if (version != 0)
             {
+                // The stated length is shown with the version that was not read further.
+                header.Read(6);
+                trace?.Add(new(PlusVFieldKind.Length, lengthBit, header.Position));
                 return PlusVFault.Version;
             }
-
-            trace?.Add(new(PlusVFieldKind.Version, header.Position - 2, header.Position));
         }
         else
         {
@@ -362,6 +367,7 @@ internal static class PlusVSyntax
                     int value = bits.Read(6 + next.Step);
                     if (value >= next.Modulus)
                     {
+                        trace?.Add(new(PlusVFieldKind.BadLevel, bits.Position - 6 - next.Step, bits.Position, c));
                         return PlusVFault.Level;
                     }
 
@@ -391,6 +397,7 @@ internal static class PlusVSyntax
                     int value = bits.Read(6 + next.Step);
                     if (value >= next.Modulus)
                     {
+                        trace?.Add(new(PlusVFieldKind.BadLevel, bits.Position - 6 - next.Step, bits.Position, c));
                         return PlusVFault.Level;
                     }
 
@@ -418,6 +425,7 @@ internal static class PlusVSyntax
         {
             if (((data[at >> 3] >> (7 - (at & 7))) & 1) != 0)
             {
+                trace?.Add(new(PlusVFieldKind.Padding, bits.Position, end));
                 return PlusVFault.Padding;
             }
         }

@@ -116,7 +116,7 @@ public sealed partial class MpegAudioParser
                 PlusVScan plusV = stream.PlusV!;
                 node.Add("Mode", start, length, plusV.IsHalfRate ? "half-rate" : "full-rate", ExplainPlusV.Mode, Topics.Mp3V);
                 state.Findings.AddNow(Severity.Info, "mpeg-audio.mp3v",
-                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz.", node);
+                    $"The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at {header.SampleRate} Hz, and so does Encspect for now: only the core is decoded.", node);
             }
             else
             {
@@ -246,9 +246,14 @@ public sealed partial class MpegAudioParser
         private bool _previousIsDamaged;
         private bool _afterResync;
 
-        // The last frame with side information, whose segment the next frame gives (its index, or -1) and whether frames were lost before it.
+        // The last frame with side information, whose segment the next frame gives (its index, or -1), and whether data were lost before it.
         private int _plusVFrame = -1;
+        private int _plusVChannels;
+        private bool _plusVIsCut;
         private bool _plusVAfterGap;
+
+        // Data were lost after that frame (a frame cut short or skipped).
+        private bool _plusVLost;
 
         public List<StreamAncillary> Streams { get; } = [];
 
@@ -302,7 +307,7 @@ public sealed partial class MpegAudioParser
 
                 if (header.Layer == 3 && header.SampleRate >= 16000)
                 {
-                    stream.PlusV = new PlusVScan(header.SampleRate, header.IsMono ? 1 : 2, store);
+                    stream.PlusV = new PlusVScan(header.SampleRate, store);
                 }
 
                 _stream = stream;
@@ -327,6 +332,15 @@ public sealed partial class MpegAudioParser
                 if (entry.IsVbrHeader && stream.Pro is { } vbrPro)
                 {
                     ProcessElement(vbrPro, entry, index, true, start);
+                }
+
+                // A frame whose side information cannot be read ends what can be located.
+                if (!entry.IsVbrHeader && stream.PlusV is not null)
+                {
+                    ProcessPlusV(-1, 0);
+                    Await(entry, index, true);
+                    ProcessPlusV(-1, 0);
+                    _plusVLost = true;
                 }
 
                 return;
@@ -369,12 +383,17 @@ public sealed partial class MpegAudioParser
 
             if (_plusVFrame >= 0)
             {
-                bool hasSegment = _hasPrevious && _previousEnd is { } end0 && begin >= 0 && end0 <= begin;
-                ProcessPlusV(hasSegment ? _previousEnd!.Value : -1, begin, false);
+                // After a resync the last frame's segment ends with its own bytes: the next frame's main_data_begin may reach over lost ones.
+                long to = afterResync ? start : begin;
+                bool hasSegment = _hasPrevious && _previousEnd is { } end0 && to >= 0 && end0 <= to;
+                ProcessPlusV(hasSegment ? _previousEnd!.Value : -1, to);
             }
 
-            _plusVFrame = stream.PlusV is not null && !entry.IsTruncated ? index : -1;
-            _plusVAfterGap = afterResync;
+            if (stream.PlusV is not null)
+            {
+                Await(entry, index, _plusVLost || afterResync || overlaps || begin < 0);
+                _plusVLost = entry.IsTruncated;
+            }
 
             // R1: the segment between the previous frame and this one is skipped where this
             // frame's main data starts before the stream or inside the previous frame's, and the
@@ -395,9 +414,17 @@ public sealed partial class MpegAudioParser
             _areas.RemoveAll(a => a.Stream + a.Length <= start - 511);
         }
 
+        private void Await(in Entry entry, int index, bool isAfterGap)
+        {
+            _plusVFrame = index;
+            _plusVChannels = entry.Parsed.IsMono ? 1 : 2;
+            _plusVIsCut = entry.IsTruncated;
+            _plusVAfterGap = isAfterGap;
+        }
+
         // Hands the pending frame's segment, from the end of its main data to the next frame's main data, to the PlusV scan; from below 0
         // is a segment the reservoir cannot place.
-        private void ProcessPlusV(long from, long to, bool isLast)
+        private void ProcessPlusV(long from, long to)
         {
             PlusVScan? plusV = _stream?.PlusV;
             if (_plusVFrame < 0 || plusV is null)
@@ -415,19 +442,19 @@ public sealed partial class MpegAudioParser
             byte[]? data = null;
             IReadOnlyList<ByteRange>? ranges = null;
             int length = 0;
-            if (from >= 0 && to >= from)
+            if (from >= 0 && to >= from && !_plusVIsCut)
             {
                 length = (int)(to - from);
                 data = Read(from, Math.Min(length, PlusVSyntax.MaximumFrameBytes));
                 ranges = RangesOf(from, data.Length);
             }
 
-            plusV.Process(frame, data, length, ranges, _plusVAfterGap, isLast);
+            plusV.Process(frame, data, length, ranges, _plusVAfterGap, _plusVChannels, _plusVIsCut);
         }
 
         public void Close()
         {
-            ProcessPlusV(_hasPrevious && _previousEnd is { } last ? last : -1, _position, true);
+            ProcessPlusV(_hasPrevious && _previousEnd is { } last ? last : -1, _position);
             if (_stream?.PlusV is { } plusV)
             {
                 plusV.Finish();
@@ -449,6 +476,7 @@ public sealed partial class MpegAudioParser
             }
 
             _afterResync = false;
+            _plusVLost = false;
 
             _areas.Clear();
             _stream = null;

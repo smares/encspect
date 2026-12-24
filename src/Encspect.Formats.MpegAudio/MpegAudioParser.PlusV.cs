@@ -54,21 +54,10 @@ public sealed partial class MpegAudioParser
     // Below 0 for every level (v r is at most 191), so the magnitude is rounded.
     private static long LevelTenths(int v, int step) => -RoundHalfEven((Int128)(212 - v * step) * 501716659, 100000000);
 
+    // The step of the levels (fQuant 0 to 2: the specification's 4, 2 or 1 dB, of which 6 are a factor of 2 in energy) in the dB of the levels shown.
+    private static double LevelStep(int quant) => RoundHalfEven((Int128)(4 >> quant) * 501716659, 100000000) / 10.0;
+
     private static string LevelText(int v, int step) => (LevelTenths(v, step) / 10.0).ToString("0.0", CultureInfo.InvariantCulture);
-
-    // The scan whose frames include the frame, with the index of its record, or null.
-    private static (PlusVScan Scan, int Record)? FindPlusV(BuildContext build, int frame)
-    {
-        foreach (PlusVScan scan in build.PlusVScans)
-        {
-            if (frame >= scan.FirstFrame && frame <= scan.LastFrame && scan.FindRecord(frame) is >= 0 and int at)
-            {
-                return (scan, at);
-            }
-        }
-
-        return null;
-    }
 
     private static IReadOnlyList<ByteRange> PlusVRanges(PlusVScan scan, int at)
     {
@@ -146,7 +135,7 @@ public sealed partial class MpegAudioParser
         for (int b = 0; offset < data.Length; b++)
         {
             trace.Clear();
-            bool isFat = b == 0 && PlusVSyntax.StartsWithSync(data);
+            bool isFat = PlusVSyntax.StartsWithSync(data.AsSpan(offset));
             PlusVBlock block;
             bool isWhole;
             bool headerOnly = r.Reason == PlusVReason.Waiting;
@@ -156,7 +145,10 @@ public sealed partial class MpegAudioParser
             }
             else
             {
-                isWhole = PlusVSyntax.Read(data, data.Length, offset, ref state, isFat, out block, trace) == PlusVFault.None;
+                // A Fat Data Block that is not first is read on a copy of the values, to show its header.
+                PlusVState copy = state;
+                bool isMisplaced = isFat && b > 0;
+                isWhole = PlusVSyntax.Read(data, data.Length, offset, ref isMisplaced ? ref copy : ref state, isFat, out block, trace) == PlusVFault.None && !isMisplaced;
             }
 
             // The values of a failed block are not shown: they are not the stream's.
@@ -202,6 +194,9 @@ public sealed partial class MpegAudioParser
                 case PlusVFieldKind.Sync:
                     node.Add(field("Sync Word", f.Start, f.End, NodeValue.Hex(0xD653D6FD, 8), ExplainPlusV.Sync));
                     break;
+                case PlusVFieldKind.BadLevel:
+                    node.Add(field("Level Value", f.Start, f.End, NodeValue.Integer(Value(f)), ExplainPlusV.BadLevel));
+                    break;
                 case PlusVFieldKind.Version:
                     node.Add(field("Version", f.Start, f.End, NodeValue.Integer(Value(f)), ExplainPlusV.Version));
                     break;
@@ -215,7 +210,7 @@ public sealed partial class MpegAudioParser
                     node.Add(field("Noise Bands", f.Start, f.End, NodeValue.Integer(Value(f), "bands", "band"), ExplainPlusV.Bands));
                     break;
                 case PlusVFieldKind.Step:
-                    node.Add(field("Level Step", f.Start, f.End, Value(f) < 3 ? NodeValue.Integer(4 >> Value(f), "dB", "dB") : "reserved", ExplainPlusV.Step));
+                    node.Add(field("Level Step", f.Start, f.End, Value(f) < 3 ? NodeValue.Decimal(LevelStep(Value(f)), 1, "dB") : "reserved", ExplainPlusV.Step));
                     break;
                 case PlusVFieldKind.Channels:
                     node.Add(field("Channels", f.Start, f.End, NodeValue.Integer(Value(f)), ExplainPlusV.Channels));
@@ -278,6 +273,7 @@ public sealed partial class MpegAudioParser
         PlusVReason.None => (r.Flags & PlusVFlags.FewerBlocks) != 0 ? "Decoded: fewer blocks than the frame has" : "Decoded",
         PlusVReason.NoData => "Off: no data",
         PlusVReason.DataInvalid => $"Off: data invalid, {PlusVFaultText(r.Fault)}",
+        PlusVReason.ChannelsDiffer => "Off: channels differ",
         _ => "Off: waiting for a fat block",
     };
 
@@ -294,6 +290,7 @@ public sealed partial class MpegAudioParser
         PlusVFault.TooShort => "a block length too short for its fields",
         PlusVFault.PastSegment => "a block that ends past the frame's ancillary bytes",
         PlusVFault.Padding => "padding that is not zero",
+        PlusVFault.Missing => "a block fewer than the frame has",
         _ => "a block that does not read whole",
     };
 
@@ -339,7 +336,7 @@ public sealed partial class MpegAudioParser
         if (t.ChannelMismatches > 0)
         {
             state.Findings.AddNow(Severity.Warning, "mpeg-audio.mp3v-channels-mismatch",
-                $"The PlusV data declare a different channel count than the {Counts.Of(scan.CoreChannels, "channel", "channels")} of the MP3 core ({Counts.Of(t.ChannelMismatches, "Fat Data Block", "Fat Data Blocks")}, the first at {Where(scan.FirstMismatchFrame)}), which the specification forbids (4.1.1); the stream plays the core alone.",
+                $"The PlusV data declare a different channel count than the {Counts.Of(t.MismatchedChannels, "channel", "channels")} of the MP3 core ({Counts.Of(t.ChannelMismatches, "Fat Data Block", "Fat Data Blocks")}, the first at {Where(scan.FirstMismatchFrame)}), which the specification forbids (4.1.1); the stream plays the core alone.",
                 At(scan.FirstMismatchFrame));
         }
     }
@@ -421,10 +418,10 @@ public sealed partial class MpegAudioParser
         region.Nodes.PlusVDurations = AddPlusVFrameCounts(node, "PlusV Block Durations", [t.LongFrames, t.ShortFrames], PlusVCategories.Durations, ExplainPlusV.StatDuration, start, length);
         if (t.Steps != 0)
         {
-            node.Add("Level Step", start, length, string.Join(", ", Enumerable.Range(0, 3).Where(s => (t.Steps & (1 << s)) != 0).Select(s => $"{4 >> s} dB")), ExplainPlusV.StatStep);
+            node.Add("Level Step", start, length, string.Join(", ", Enumerable.Range(0, 3).Where(s => (t.Steps & (1 << s)) != 0).Select(s => LevelStep(s).ToString("0.0", CultureInfo.InvariantCulture) + " dB")), ExplainPlusV.StatStep);
         }
 
-        region.Nodes.PlusVFat = AddPlusVFrameCounts(node, "PlusV Fat Blocks", [t.WithFat, t.Decoded - t.WithFat], PlusVCategories.Fat, ExplainPlusV.StatFatFrames, start, length);
+        region.Nodes.PlusVFat = AddPlusVFrameCounts(node, "PlusV Fat Blocks", [t.WithFat, t.Decoded + t.ChannelsDiffer - t.WithFat], PlusVCategories.Fat, ExplainPlusV.StatFatFrames, start, length);
         if (t.Blocks > 0)
         {
             region.Nodes.PlusVSines = AddPlusVCounts(node, "PlusV Sines", t.Sines, PlusVCategories.Sines, ExplainPlusV.StatSines, start, length);
@@ -450,6 +447,11 @@ public sealed partial class MpegAudioParser
             if (t.Invalid > 0)
             {
                 offNode.Add("Data invalid", start, length, FramesText(t.Invalid), ExplainPlusV.OffInvalid);
+            }
+
+            if (t.ChannelsDiffer > 0)
+            {
+                offNode.Add("Channels differ", start, length, FramesText(t.ChannelsDiffer), ExplainPlusV.OffChannels);
             }
 
             if (t.Waiting > 0)
@@ -523,7 +525,7 @@ public sealed partial class MpegAudioParser
             Span<byte> sines = stackalloc byte[3];
             Span<byte> transitions = stackalloc byte[3];
             int blocks = 0;
-            if (r.IsDecoded)
+            if (r.IsRead)
             {
                 _durations.Add((r.Flags & PlusVFlags.Short) != 0 ? (byte)1 : (byte)0);
                 _fat.Add((r.Flags & PlusVFlags.Fat) != 0 ? (byte)0 : (byte)1);
