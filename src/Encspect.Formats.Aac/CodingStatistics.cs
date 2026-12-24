@@ -309,6 +309,11 @@ internal static partial class CodingStatistics
             stereo.Add(cover(CodingCategories.LdMpsStereoCodings[0].Name, Share(tally.LdMpsBlocks, tally.LdMpsBlocks, "access unit"), CodingCategories.LdMpsStereoCodings[0].Description, null));
             Node mps = statistics.Add(cover("MPEG Surround", Share(tally.LdMpsBlocks, tally.Blocks, "access unit"), Explain.StatLdMps, Topics.Mps212));
             ldMpsSets = AddCategories(cover, mps, "MPEG Surround Parameter Sets", tally.LdMpsParameterSets[1..], CodingCategories.MpsParameterSets, Explain.StatMpsSets, Topics.Mps212, "frame");
+            if (config is not null && BlockLog.LdMpsDelay(config) is { } surroundDelay)
+            {
+                mps.Add(cover("MPEG Surround Delay", surroundDelay.Value, surroundDelay.Description, Topics.Mps212));
+            }
+
             ldMpsIndependent = AddCategories(cover, mps, "Independent MPEG Surround Frames", [tally.LdMpsIndependent, tally.LdMpsFrames - tally.LdMpsIndependent], CodingCategories.LdMpsIndependent, Explain.StatLdMpsIndependent, Topics.Mps212, "frame");
         }
 

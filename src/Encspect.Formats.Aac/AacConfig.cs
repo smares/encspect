@@ -112,10 +112,16 @@ internal sealed record AacConfig
 
     // The channels the stream carries: two where PS data is signaled or found, else the core's. The decoder outputs two channels for a single channel with SBR unless PS is signaled
     // absent, with the one coded channel on both where no PS data comes (14496-3 1.6.6.3; DecodeFeed.StartSession), which the report's channels do not say.
-    public int? OutputChannels => HasPs ? 2 : Channels;
+    public int? OutputChannels => HasPs || HasLdMpsUpmix ? 2 : Channels;
+
+    // Why the low delay MPEG Surround of an ER AAC ELD configuration is not applied, or null where it is applied or there is none.
+    public string? LdMpsNotApplied => ObjectType == 39 && LdMps is { } mps ? mps.NotApplied(Channels ?? 0, OutputFrameLength, Sbr == true && ExtensionSampleRate == CoreSampleRate, Sbr == true && ExtensionSampleRate != CoreSampleRate) : null;
+
+    // Whether the mono core of ER AAC ELD decodes to two channels through low delay MPEG Surround 2-1-2.
+    public bool HasLdMpsUpmix => ObjectType == 39 && LdMps is not null && LdMpsNotApplied is null;
 
     // With PS, signaled or found, a mono core gives left and right.
-    public IReadOnlyList<Speaker>? OutputLayout => HasPs ? ChannelLayouts.Stereo
+    public IReadOnlyList<Speaker>? OutputLayout => HasPs || HasLdMpsUpmix ? ChannelLayouts.Stereo
         : Layout ?? (ChannelConfiguration == 0 ? null : AacTables.Layout(ChannelConfiguration));
 
     // Whether implicit signaling could still add SBR or PS that the access units were not read for:
@@ -153,6 +159,7 @@ internal sealed record AacConfig
     }
 
     public string? ChannelMode => HasPs ? "Parametric stereo"
+        : HasLdMpsUpmix ? AacTables.ChannelMode(2)
         : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
 }
