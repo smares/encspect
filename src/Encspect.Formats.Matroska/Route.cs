@@ -254,6 +254,7 @@ internal sealed partial class FileReader
             Format = acm.Format.ToAudioFormat(),
             AreSamplesEncrypted = areFramesEncrypted,
             Duration = seconds > 0 ? seconds : null,
+            DurationSamples = seconds > 0 && acm.Format.ToAudioFormat().SampleRate is > 0 and var rate && seconds * rate < long.MaxValue ? (long)Math.Floor((seconds * rate) + 0.5) : null,
         };
     }
 
