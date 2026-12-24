@@ -74,6 +74,7 @@ internal sealed partial class FrameSyntax
 
             int practice = LF("Loudness Practice", 4, Explain.Loudpractyp, v => Ac3Names.LoudnessPractice(v));
             bool? isDialogueCorrected = null;
+            int? correctionGating = null, measurementGating = null;
             if (practice != 0)
             {
                 isDialogueCorrected = LFlag("IsDialogueGatedCorrection", Explain.Loudcorrdialgat);
@@ -138,7 +139,7 @@ internal sealed partial class FrameSyntax
 
             if (isDialogueCorrected == true)
             {
-                LF("Correction Dialogue Gating", 3, Explain.Loudcorrdialgattyp, v => Ac3Names.DialogueGating(v));
+                correctionGating = LF("Correction Dialogue Gating", 3, Explain.Loudcorrdialgattyp, v => Ac3Names.DialogueGating(v));
             }
 
             if (relative is null && LFlag("HasExtendedRelativeGatedLoudness", Explain.Extloudrelgate))
@@ -157,7 +158,7 @@ internal sealed partial class FrameSyntax
 
             if (speech is not null)
             {
-                LF("Measurement Dialogue Gating", 3, Explain.Loudspchdialgattyp, v => Ac3Names.DialogueGating(v));
+                measurementGating = LF("Measurement Dialogue Gating", 3, Explain.Loudspchdialgattyp, v => Ac3Names.DialogueGating(v));
             }
 
             if (shortTerm is null && LFlag("HasExtendedShortTermLoudness", Explain.Extloudstrm3se))
@@ -200,10 +201,11 @@ internal sealed partial class FrameSyntax
             UnreadPayloadRest(end, Explain.LoudnessExtra);
             _r.Loudness = new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range);
 
-            // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34); to the dB it states. Its reserved 0 has a finding of its own,
+            // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34), to the dB it states; a speech-gated value measured with another gating type than
+            // the correction's "shall not be used to set the value of the dialnorm field" (H.3.1.3.35), and dialnorm says only -31 to -1 dB (4.4.2.8). Its reserved 0 has a finding of its own,
             // and the two programs of a 1+1 stream have one dialnorm each, of which the payload names none.
-            int? matched = isDialogueCorrected switch { false => relative, true => speech, null => null };
-            if (matched is { } loudness && _acmod != 0 && _r.Dialnorm > 0 && Math.Abs(loudness + (10 * _r.Dialnorm)) > 5)
+            int? matched = isDialogueCorrected switch { false => relative, true when correctionGating == measurementGating => speech, _ => null };
+            if (matched is { } loudness && _acmod != 0 && _r.Dialnorm > 0 && Math.Abs(Math.Clamp(loudness, -310, -10) + (10 * _r.Dialnorm)) > 5)
             {
                 (string name, int from, int to) = isDialogueCorrected == true ? speechField : relativeField;
                 Report(Issue.LoudnessDialnorm, name, from, to,

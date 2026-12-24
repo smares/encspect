@@ -1,5 +1,5 @@
 {
- "description": "Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated 7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP.",
+ "description": "Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated 7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP. dialnorm 31 is the nearest it can say.",
  "length": 1800,
  "format": "AC-3",
  "frames": [
@@ -32,12 +32,7 @@
   }
  ],
  "fields": {},
- "findings": [
-  [
-   "ac-3.emdf-loudness-dialnorm-differs",
-   "-63.3 LUFS"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": true,
   "decode": true,

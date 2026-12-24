@@ -904,8 +904,8 @@ def build_loudness():
     # Only the extended fields, for values outside the coarse ranges.
     only = emdf.loudness_payload(practice=1, extended={"relative": 1024 - 633, "speech": 1024 + 71, "short": 1024 - 1000, "true_peak": 1024 + 130})
     one("emdf-loudness-extended", "Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated "
-        "7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP.", [frame((emdf.LOUDNESS, only), dialnorm=31)] * 3,
-        [("ac-3.emdf-loudness-dialnorm-differs", "-63.3 LUFS")],
+        "7.1 LUFS, short-term -100 LUFS and true peak 13 dBTP. dialnorm 31 is the nearest it can say.", [frame((emdf.LOUDNESS, only), dialnorm=31)] * 3,
+        [],
         [entry("IntegratedLoudness", "extloudrelgat", "-63.30"), entry("SpeechGatedLoudness", "extloudspchgat", "7.10")], dialnorm=31)
 
     # loudcorrdialgat 1 compares dialnorm with the speech gated value.
