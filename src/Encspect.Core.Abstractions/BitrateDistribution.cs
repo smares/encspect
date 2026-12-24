@@ -34,8 +34,8 @@ public sealed class BitrateDistribution
     // Adds "Bitrate Mode" and "Bitrate Distribution" to statistics, none without a unit; cover makes a node over the stream's bytes, with its
     // description. unitName and unitPlural are the format's unit nouns ("Frame", "Frames"), which the descriptions use. isVariable is the mode the
     // stream or its container states (a nominal bitrate that changes, a variable bitrate flag), or null when it states none; the mode then follows
-    // the units' own bitrates.
-    public void AddTo(Node statistics, Func<string, NodeValue?, string, Node> cover, string unitName, string unitPlural, bool? isVariable = null)
+    // the units' own bitrates. modeBasis describes "Bitrate Mode" where the parser decided it on other grounds.
+    public void AddTo(Node statistics, Func<string, NodeValue?, string, Node> cover, string unitName, string unitPlural, bool? isVariable = null, string? modeBasis = null)
     {
         if (Units == 0)
         {
@@ -45,7 +45,7 @@ public sealed class BitrateDistribution
         string unit = unitName.ToLowerInvariant();
         string plural = unitPlural.ToLowerInvariant();
         string mode = isVariable is { } stated ? (stated ? "variable" : "constant") : Units == 1 ? "unknown" : Maximum > Minimum ? "variable" : "constant";
-        statistics.Add(cover("Bitrate Mode", mode, $"Whether the bitrate is constant or variable: the mode the stream or its container states where it states one, else variable where the {plural} differ in bitrate, constant where they do not, and unknown for a single {unit}, since one {unit} shows no variation."));
+        statistics.Add(cover("Bitrate Mode", mode, modeBasis ?? $"Whether the bitrate is constant or variable: the mode the stream or its container states where it states one, else variable where the {plural} differ in bitrate, constant where they do not, and unknown for a single {unit}, since one {unit} shows no variation."));
         Node distribution = statistics.Add(cover("Bitrate Distribution", null, $"How many {plural} fall in each bitrate range of 32 kbps."));
         foreach ((int bin, int count) in _bins)
         {

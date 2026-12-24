@@ -48,12 +48,12 @@ public sealed class AacCodecParser : ICodecParser
                 "The container hands over AAC without an AudioSpecificConfig, so the object type, sample rate and channels are unknown.", parent);
         }
 
-        ReadUnits(context, config, configNode, "The AudioSpecificConfig", findings, context.Packets!);
+        ReadUnits(context, config, configNode, "The AudioSpecificConfig", findings, context.Packets!, carriesNoMode: true);
     }
 
     // The access units of a stream, one raw_data_block per packet, read and reported under the context's node; where names the configuration the
     // findings about its signaling mention.
-    internal static void ReadUnits(CodecContext context, AacConfig? config, Node? configNode, string where, FindingCollector findings, IEnumerable<MappedBytes> packets)
+    internal static void ReadUnits(CodecContext context, AacConfig? config, Node? configNode, string where, FindingCollector findings, IEnumerable<MappedBytes> packets, bool carriesNoMode = false)
     {
         Node parent = context.Parent;
         var records = new ChildrenOf();
@@ -102,7 +102,7 @@ public sealed class AacCodecParser : ICodecParser
             }
         }
 
-        Report(context, parent, config, configNode, log, findings, stream, records, feed);
+        Report(context, parent, config, configNode, log, findings, stream, records, feed, carriesNoMode);
         findings.Flush(context);
     }
 
@@ -112,14 +112,46 @@ public sealed class AacCodecParser : ICodecParser
         public IReadOnlyList<Node> Children { get; set; } = [];
     }
 
-    private static void Report(CodecContext context, Node parent, AacConfig? config, Node? configNode, UnitLog log, FindingCollector findings, Node stream, ChildrenOf holder, DecodeFeed? feed)
+    // Fewer access units than this say little: the decoder's buffer is large against them, and a variable encode's sizes often fit a constant rate too
+    // (docs/formats/aac.md, "Constant or variable where no mode is stated").
+    internal const int UnitsForConstantRate = 200;
+
+    // The object types whose input buffer is the one of 14496-3 4.5.3.1: AAC Main, LC, SSR and LTP, ER AAC LC, LTP, LD and ELD, SBR and parametric stereo on them.
+    private static bool HasKnownBuffer(int objectType) => objectType is 1 or 2 or 3 or 4 or 17 or 19 or 23 or 39;
+
+    // The channels whose bits the decoder's input buffer holds: the core's but the LFE, one where parametric stereo makes two of a mono core; null where the configuration
+    // does not say which channels are which.
+    internal static int? BufferChannels(AacConfig config)
+    {
+        if (config.HasPs)
+        {
+            return 1;
+        }
+
+        if (config.Channels is not { } channels || (config.OutputLayout is null && channels > 2))
+        {
+            return null;
+        }
+
+        int counted = channels - (config.OutputLayout?.Count(s => s is Speaker.LowFrequency or Speaker.LowFrequency2) ?? 0);
+        return counted > 0 ? counted : null;
+    }
+
+    internal static bool FitsConstantRate(AacConfig config, int units, Func<int, int> bytes, CancellationToken cancellation) =>
+        units >= UnitsForConstantRate && HasKnownBuffer(config.ObjectType) && BufferChannels(config) is { } channels
+        && ConstantRate.Fits(units, i => 8L * bytes(i), 6144L * channels, cancellation);
+
+    // A method of its own, so that the lambda does not share a closure with Report's, which live as long as the report does and must not hold the input.
+    private static bool SizesFit(AacConfig config, ChunkedList<Unit> units, CancellationToken cancellation) => FitsConstantRate(config, units.Count, i => units[i].Length, cancellation);
+
+    private static void Report(CodecContext context, Node parent, AacConfig? config, Node? configNode, UnitLog log, FindingCollector findings, Node stream, ChildrenOf holder, DecodeFeed? feed, bool carriesNoMode)
     {
         Node Cover(string name, NodeValue? value, string description, NodeKind kind = NodeKind.Detail, string? topic = null) =>
             new(name, parent.Offset, parent.Length, value) { Kind = kind, Ranges = parent.Ranges, Description = description, Topic = topic };
 
         int rate = config?.OutputSampleRate ?? 0;
         int frame = config?.OutputFrameLength ?? 1024;
-        var figures = new StreamFigures(rate) { StatedVariable = context.Configuration?.IsVbr == true ? true : null };
+        var figures = new StreamFigures(rate) { StatedVariable = context.Configuration?.IsVbr };
         for (int i = 0; i < log.Units.Count; i++)
         {
             if (i % 4096 == 0)
@@ -215,6 +247,19 @@ public sealed class AacCodecParser : ICodecParser
         if (config is not null && !encrypted && log.Blocks is { } lostBlocks)
         {
             figures.AddLost(lostBlocks.SbrLostSamples(config));
+        }
+
+        if (carriesNoMode && figures.StatedVariable is null && config is not null && HasKnownBuffer(config.ObjectType) && BufferChannels(config) is not null && !encrypted && !log.HasGap && log.Lost == 0)
+        {
+            if (SizesFit(config, log.Units, context.CancellationToken))
+            {
+                figures.StatedVariable = false;
+                figures.ModeBasis = Explain.BitrateModeFitsConstantRate;
+            }
+            else if (figures.IsVariable)
+            {
+                figures.ModeBasis = log.Units.Count < UnitsForConstantRate ? Explain.BitrateModeTooFewUnits : Explain.BitrateModeFitsNoConstantRate;
+            }
         }
 
         Node statistics = figures.Statistics((name, value, kind, description) => Cover(name, value, description, kind), "Access Unit", "Access Units", out Node bitrate);
@@ -408,6 +453,9 @@ public sealed class AacCodecParser : ICodecParser
 
         public ChunkedList<Unit> Units => Records.Units;
 
+        // A packet the container lost, cut or left empty: the units are not the stream's sizes in one piece.
+        public bool HasGap { get; private set; }
+
         public BlockLog? Blocks { get; }
 
         public Dictionary<int, IReadOnlyList<ByteRange>> Splits => Records.Splits;
@@ -478,6 +526,7 @@ public sealed class AacCodecParser : ICodecParser
             }
 
             // Packets the container lost before this one (MappedBytes.FollowsGap), or a packet it cut, leave what the next unit depends on out of reach.
+            HasGap |= packet.FollowsGap || packet.Length == 0 || (packet.IsCut && packet.Length > 0);
             if (packet.FollowsGap)
             {
                 Blocks?.Gap();

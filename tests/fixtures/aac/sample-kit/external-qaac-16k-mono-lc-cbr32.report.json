@@ -3111,7 +3111,7 @@
                             },
                             {
                               "name": "Bitrate Mode",
-                              "value": "variable",
+                              "value": "constant",
                               "offset": 1732,
                               "length": 40704
                             },
@@ -47739,7 +47739,7 @@
         "samples": 162816,
         "duration": 10.176,
         "averageBitrate": 32,
-        "isVbr": true,
+        "isVbr": false,
         "playbackGroup": 1,
         "writer": "qaac 3.07, CoreAudioToolbox 7.10.9.0, AAC-LC Encoder, CBR 32kbps",
         "writerConfidence": "Low",
