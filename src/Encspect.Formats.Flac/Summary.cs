@@ -152,7 +152,7 @@ internal static partial class Summary
         [
             new ChecksumTally { Name = ChecksumNames.HeaderCrc8, Covers = ChecksumCoverage.Header, Stored = s.Frames, Checked = s.Frames, Failed = s.Crc8Failures },
             new ChecksumTally { Name = ChecksumNames.FrameCrc16, Covers = ChecksumCoverage.CodedData, CoversAllAudio = coversAll, Stored = s.Frames, Checked = s.Frames - s.CutFrames, Failed = s.Crc16Failures },
-            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = true, Stored = md5 },
+            new ChecksumTally { Name = ChecksumNames.StreamInfoMd5, Covers = ChecksumCoverage.DecodedAudio, CoversAllAudio = true, Stored = md5, NotComparedReason = s.IsStatedForPart ? "the stored MD5 is of one part of the stream's audio" : null },
         ]);
     }
 

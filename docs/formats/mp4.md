@@ -116,7 +116,7 @@ A track may hold several sample descriptions, and its chunks (stsc) or track fra
   - ALAC: the cookie but for its largest frame and average bit rate;
   - FLAC: rate, channels and bits; Opus: channels, output gain and channel mapping;
   - PCM: channels, rate, sample type, size and byte order.
-- **Figures for a part:** where FLAC or ALAC descriptions that read alike state different figures about the stream (STREAMINFO; the largest frame), each holds for its own part only: `mp4.description-figures-differ` (info) says so, the length, largest sizes and MD5 are not checked against the read one's (the MD5 counts as not compared).
+- **Figures for a part:** where FLAC or ALAC descriptions that samples use and that read alike state different figures about the stream (STREAMINFO; the largest frame), each holds for its own part only: `mp4.description-figures-differ` (info) says so, and the length, block and frame sizes and MD5 are not checked against the read one's (the MD5 counts as not compared, and the verification says that it is one part's). A description that no sample uses changes nothing.
 - **Different:** samples of any other description are not handed to the codec. The samples after them are marked as following a gap, whatever the coding. One warning, `mp4.mixed-sample-descriptions`, names up to three of the descriptions with their sample counts and counts the rest; the track's samples node counts the analyzed ones.
 - **Not done:** a stream for each description.
 

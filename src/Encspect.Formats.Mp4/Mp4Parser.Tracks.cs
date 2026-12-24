@@ -83,7 +83,8 @@ public sealed partial class Mp4Parser
             {
                 track.OtherDescriptions.Add((uint)i + 1);
             }
-            else if (!isStatedForPart)
+            // Only a description that samples use holds a part of the stream: an unused one says nothing about any.
+            else if (!isStatedForPart && track.UsedDescriptions.Contains((uint)i + 1))
             {
                 isStatedForPart = StatesOtherFigures(codec, entry, track.Entries[i]);
             }

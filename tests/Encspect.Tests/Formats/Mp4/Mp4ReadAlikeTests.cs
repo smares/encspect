@@ -87,7 +87,43 @@ public class Mp4ReadAlikeTests
         Report report = Analyze(Movie([first, second], (0, samples), (1, samples)));
 
         Assert.Single(report.Findings, f => f.Code == "mp4.description-figures-differ");
-        Assert.DoesNotContain(report.Findings, f => f.Code is "flac.total-samples-mismatch" or "flac.md5-mismatch" or "alac.frame-larger-than-stated" or "mp4.mixed-sample-descriptions");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "flac.total-samples-mismatch" or "flac.md5-mismatch" or "flac.block-size-out-of-range" or "alac.frame-larger-than-stated" or "mp4.mixed-sample-descriptions");
+    }
+
+    // The MD5 of joined parts is one part's: the text says so, and not that the stream is incomplete.
+    [Fact]
+    public void JoinedPartsSayWhyTheMd5IsNotCompared()
+    {
+        (byte[] entry, List<byte[]> samples) = Read("mp4/external-ffmpeg-flac-in-mp4.mp4");
+
+        Report report = Analyze(Movie([entry, WithAnotherMd5(entry)], (0, samples), (1, samples)));
+
+        string text = VerificationText.Describe(report.Streams[0].Verification!);
+        Assert.Contains("STREAMINFO MD5 not compared: the stored MD5 is of one part of the stream's audio", text);
+    }
+
+    // A description that no sample uses is no part of the stream: the MD5 is compared as without it, whether it holds or not.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnUnusedDescriptionLeavesTheMd5Compared(bool isWrong)
+    {
+        (byte[] entry, List<byte[]> samples) = Read("mp4/external-ffmpeg-flac-in-mp4.mp4");
+        byte[] read = isWrong ? WithAnotherMd5(entry) : entry;
+        byte[] unused = WithAnotherMd5(WithAnotherMd5(WithAnotherMd5(entry, 1), 2), 3);
+
+        Report report = Analyze(Movie([read, unused], (0, samples)));
+
+        Assert.Equal(!isWrong, report.Streams[0].Verification!.IsVerified);
+        Assert.Equal(isWrong, report.Findings.Any(f => f.Code == "flac.md5-mismatch"));
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp4.description-figures-differ");
+    }
+
+    private static byte[] WithAnotherMd5(byte[] entry, int at = 0)
+    {
+        byte[] changed = (byte[])entry.Clone();
+        changed[Payload(changed, "dfLa") + 4 + 4 + 18 + at] ^= 0x55;
+        return changed;
     }
 
     // Opus's decoder applies the output gain of the description it is set up from.

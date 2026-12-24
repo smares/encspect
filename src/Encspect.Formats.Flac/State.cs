@@ -483,7 +483,7 @@ internal sealed class State
         _hasFrame = true;
 
         CheckAgainstStreamInfo(header, coded, offset, index, isCut);
-        if (_previousBlockSize != 0 && Info is { MinBlockSize: > 0 } minimum && _previousBlockSize < minimum.MinBlockSize && !isCut)
+        if (_previousBlockSize != 0 && !IsStatedForPart && Info is { MinBlockSize: > 0 } minimum && _previousBlockSize < minimum.MinBlockSize && !isCut)
         {
             int previousSize = _previousBlockSize;
             int previousIndex = _previousNode;

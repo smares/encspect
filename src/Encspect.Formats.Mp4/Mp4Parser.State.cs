@@ -187,6 +187,9 @@ public sealed partial class Mp4Parser
         // The sample descriptions in use whose coding or configuration differs from that of the entry the track is read by: their samples are not analyzed.
         public HashSet<uint> OtherDescriptions { get; } = [];
 
+        // The sample description indexes (from 1) that the track's chunks and fragments give their samples, as Decide collects them.
+        public IReadOnlySet<uint> UsedDescriptions { get; set; } = new HashSet<uint>();
+
         // The samples of those descriptions, the file offsets of the read samples that follow one of them, and whether the track's last sample is one.
         public long OtherSamples { get; set; }
 
