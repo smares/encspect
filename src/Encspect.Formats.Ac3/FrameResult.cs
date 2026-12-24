@@ -23,6 +23,9 @@ internal enum StopReason : byte
     Invalid,
 }
 
+// The loudness values of a frame's EMDF payload 1 (ETSI TS 102 366 H.3.1) that are entries of the stated levels, in tenths (LUFS, dBTP, LU); null where the payload states none.
+internal readonly record struct EmdfLoudness(int? RelativeGated, bool IsRelativeGatedExtended, int? SpeechGated, bool IsSpeechGatedExtended, int? MaxShortTerm, int? MaxMomentary, int? MaxTruePeak, int? Range);
+
 // What reading a frame found, for the frame's record, the findings and the statistics.
 internal sealed class FrameResult
 {
@@ -139,6 +142,8 @@ internal sealed class FrameResult
 
     public int JocEnd { get; set; }
 
+    public EmdfLoudness Loudness { get; set; }
+
     public FrameResult Clone()
     {
         var c = new FrameResult
@@ -184,6 +189,7 @@ internal sealed class FrameResult
             ExtensionEnd = ExtensionEnd,
             JocStart = JocStart,
             JocEnd = JocEnd,
+            Loudness = Loudness,
         };
         BlockFlags.CopyTo(c.BlockFlags, 0);
         BlockEnds.CopyTo(c.BlockEnds, 0);
@@ -237,5 +243,6 @@ internal sealed class FrameResult
         ExtensionEnd = 0;
         JocStart = 0;
         JocEnd = 0;
+        Loudness = default;
     }
 }

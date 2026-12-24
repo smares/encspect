@@ -1,0 +1,83 @@
+{
+ "description": "Three 2/0 frames with dialnorm 24 whose EMDF container holds payload 1 with every field of the base ranges and their high resolution parts, and payload 4 with a portable device gain and profile.",
+ "length": 1800,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   600
+  ],
+  [
+   600,
+   600
+  ],
+  [
+   1200,
+   600
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {
+  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/Relative Gated Loudness": "-24.0 LUFS",
+  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/High Resolution Relative Gated Loudness": "0.2 LU",
+  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/Program Boundary Distance": "8 syncframes",
+  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[1]/Portable DRC Profile": "5 (speech)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "skip_insertion": false,
+  "skip": {
+   "skip_insertion": "The frames' auxiliary data would move with the rewritten sizes; the check adds nothing for them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "600": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1200": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ]
+ },
+ "statedLevels": [
+  "- IntegratedLoudness -23.80 LUFS; E-AC-3 loudrelgat",
+  "- SpeechGatedLoudness -23.20 LUFS; E-AC-3 loudspchgat",
+  "- MaximumShortTermLoudness -18.50 LUFS; E-AC-3 maxloudstrm3s",
+  "- MaximumMomentaryLoudness -9.00 LUFS; E-AC-3 maxloudmntry",
+  "- TruePeak -1.20 dBTP; E-AC-3 maxtruepk",
+  "- LoudnessRange 7.30 LU; E-AC-3 lra"
+ ]
+}

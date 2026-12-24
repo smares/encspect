@@ -13,6 +13,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     // Those of frames whose checksums did not fail: what the stream is taken to state (docs/design/stated-gain.md).
     private readonly List<int> _statedDialnorms = [];
     private readonly List<int> _statedDialnorms2 = [];
+    private readonly StatedLoudness _loudness = new();
     private Node? _dialnormNode;
     private Node? _dialnorm2Node;
     private readonly List<int> _bsmods = [];
@@ -238,6 +239,11 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             ExtensionFrames++;
             MinComplexity = Math.Min(MinComplexity, result.ComplexityIndex);
             MaxComplexity = Math.Max(MaxComplexity, result.ComplexityIndex);
+        }
+
+        if (!crcError)
+        {
+            _loudness.Add(result.Loudness);
         }
 
         Recorder.Frame(result);
@@ -550,6 +556,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             : Add(name, values.Count == 1 ? Ac3Names.DialogueNormalization(values[0])
                 : string.Join(", ", values.Select(d => d == 0 ? "0 (reserved)" : $"-{d} dB")), Explain.StatDialnorm, Topics.DialogueNormalization);
 
+        _loudness.AddStatistics((name, value, description) => Add(name, value, description, Topics.LoudnessMetadata));
+
         if (_bsmods.Count > 0)
         {
             Add("Bit Stream Mode", string.Join("; ", _bsmods.Select(b => $"{b} ({Ac3Names.ServiceType(b, key.Acmod)})")), Explain.StatBsmod);
@@ -625,6 +633,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     {
         Add(_statedDialnorms, _dialnormNode, "dialnorm");
         Add(_statedDialnorms2, _dialnorm2Node, "dialnorm2");
+        _loudness.AddStatedLevels(levels, Codec);
 
         void Add(List<int> codes, Node? node, string field)
         {

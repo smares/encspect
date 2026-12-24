@@ -418,7 +418,8 @@ Monkey's Audio's old "Peak Level" field and WAV's `levl` and `dbmd` chunks are n
 - **Which ReplayGain version** a tag followed, and whether its peak is a sample peak or a true peak.
 - **The unit of RVAD,** and the full scale of RVA2's peak.
 - **The reference of DTS's dialogue normalization:** the clauses give the gain and no level it aims at.
-- **EMDF payloads 1 and 4 in real files:** none is among the fixtures; the readers would rest on hand-built ones.
+- **EMDF payloads 1 and 4 in real files:** none is among the fixtures; the readers rest on hand-built ones.
+- **As built for pull request 5:** the syntax is that of ETSI TS 102 366 V1.4.1 H.3.1.2 and H.3.4.2. The design's two findings are built, the mismatch only where loudcorrdialgat is sent, to half a dB, not for a 1+1 stream; a third, `ac-3.emdf-loudness-short`, reports a payload that ends inside its fields. The true peak "since the last one stated" stays a node, and only `maxtruepk` is an entry.
 - **Musepack SV7's Max Level** as a peak on a 16-bit scale rests on its name and the values in the fixtures; libmpcdec skips the field.
 
 ## Sources read

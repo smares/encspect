@@ -401,6 +401,9 @@ internal sealed class Ac3Analysis
         Issue.EmdfLimit => "ac-3.emdf-limit",
         Issue.DownmixModeReserved => "ac-3.dmixmod-reserved",
         Issue.MantissaNoValue => "ac-3.mantissa-code-invalid",
+        Issue.LoudnessDialnorm => "ac-3.emdf-loudness-dialnorm-differs",
+        Issue.LoudnessVersion => "ac-3.emdf-loudness-version",
+        Issue.LoudnessShort => "ac-3.emdf-loudness-short",
         _ => "ac-3.auxiliary-length",
     };
 
@@ -498,6 +501,18 @@ internal sealed class Ac3Analysis
             case Issue.EmdfLimit:
                 Findings.Add(Severity.Info, CodeOf(issue), Field, count =>
                     $"An EMDF container goes beyond what the analyzer reads: {detail}, so the rest of the container is not read. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessDialnorm:
+                Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>
+                    $"The EMDF loudness payload and dialnorm differ by more than half a dB: {detail}; ETSI TS 102 366 H.3.1.3 requires them to match. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessVersion:
+                Findings.Add(Severity.Info, CodeOf(issue), Field, count =>
+                    $"An EMDF payload of loudness or portable device DRC data is not read: {detail}. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LoudnessShort:
+                Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>
+                    $"An EMDF payload is too short for its fields: {detail}, so none of its levels are listed. First in {at} ({Times(count)}).");
                 break;
             case Issue.AuxiliaryLength:
                 Findings.Add(Severity.Warning, CodeOf(issue), Field, count =>

@@ -83,6 +83,13 @@ public class StatedRouteTests
     // Every fixture whose manifest lists its stated entries. A manifest that lost its list fails the theory below, and a new one is added here.
     private static readonly string[] Listed =
     [
+        "ac3/emdf-loudness-all.expected.json",
+        "ac3/emdf-loudness-changing.expected.json",
+        "ac3/emdf-loudness-dialnorm.expected.json",
+        "ac3/emdf-loudness-extended.expected.json",
+        "ac3/emdf-loudness-short.expected.json",
+        "ac3/emdf-loudness-version.expected.json",
+        "ac3/emdf-payloads.expected.json",
         "flac/built-comment-replaygain.expected.json",
         "flac/built-comment-replaygain-invalid.expected.json",
         "flac/external-metaflac-replaygain.expected.json",

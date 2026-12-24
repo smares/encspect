@@ -1346,13 +1346,21 @@
                               "bitLength": 9
                             },
                             {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 44,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2
+                            },
+                            {
                               "name": "Payload Data",
-                              "value": 20,
-                              "unit": "bytes",
+                              "value": 158,
+                              "unit": "bits",
                               "offset": 44,
                               "length": 21,
-                              "bitOffset": 3,
-                              "bitLength": 160
+                              "bitOffset": 5,
+                              "bitLength": 158
                             }
                           ]
                         },
@@ -3240,13 +3248,21 @@
                               "bitLength": 9
                             },
                             {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 644,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2
+                            },
+                            {
                               "name": "Payload Data",
-                              "value": 20,
-                              "unit": "bytes",
+                              "value": 158,
+                              "unit": "bits",
                               "offset": 644,
                               "length": 21,
-                              "bitOffset": 3,
-                              "bitLength": 160
+                              "bitOffset": 5,
+                              "bitLength": 158
                             }
                           ]
                         },
@@ -5134,13 +5150,21 @@
                               "bitLength": 9
                             },
                             {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 1244,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 2
+                            },
+                            {
                               "name": "Payload Data",
-                              "value": 20,
-                              "unit": "bytes",
+                              "value": 158,
+                              "unit": "bits",
                               "offset": 1244,
                               "length": 21,
-                              "bitOffset": 3,
-                              "bitLength": 160
+                              "bitOffset": 5,
+                              "bitLength": 158
                             }
                           ]
                         },
@@ -6236,6 +6260,23 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "ac-3.emdf-loudness-version",
+        "message": "An EMDF payload of loudness or portable device DRC data is not read: the loudness payload has version 0, and H.3.1.3.1 defines 1. First in the frame at 0x0 (3 times).",
+        "offset": 44,
+        "length": 1,
+        "path": [
+          0,
+          1,
+          9,
+          0,
+          5,
+          3
+        ],
+        "count": 3
+      }
+    ]
   }
 ]

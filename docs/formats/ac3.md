@@ -43,7 +43,7 @@ Dolby Digital and Dolby Digital Plus, as raw files and in [MP4](mp4.md), Matrosk
 - **ASF:** the stream's WAVEFORMATEX gives the sample rate and channels, compared with the frames (`asf.sample-rate-differs`, `asf.channels-differ`); there is no AC3SpecificBox, so the parser reads no configuration. A media object fragmented across packets is read whole from the bytes handed over. Fixtures: `external-ffmpeg-ac3-51.asf`, `-stereo` and `-mono` (ffmpeg's `-c copy`), whose decoded audio `AsfRouteTests` holds equal to that of the source file.
 - **MP4:** the dac3 and dec3 boxes, compared with the frames. A sample that ends inside its frame is `ac-3.frame-truncated`, counted once for the file.
   - **Interpretation:** num_dep_sub is read as the number of dependent substreams of the independent substream, as the dec3 syntax (chan_loc follows when it is above 0) and the `dec3` boxes ffmpeg's muxer wrote in the fixtures (`external-ffmpeg-*` in `tests/fixtures/mp4`) use it. ETSI TS 102 366 F.6.2.12 words it as the substreamid of the last dependent substream before the next independent one, which is one less than the count; a box that follows the wording is reported as differing from the frames.
-- **Object audio (E-AC-3):** the additional bit stream information's extension flag and complexity index, the EMDF containers with their payloads, and the header of the joint object coding payload. See "Object audio" below.
+- **Object audio (E-AC-3):** the additional bit stream information's extension flag and complexity index, the EMDF containers with their payloads, the loudness and portable device DRC payloads, and the header of the joint object coding payload. See "Object audio" below.
 
 - **dmixmod 3:** A/52:2018 Annex D Table D2.2 reserves it (E-AC-3's mixing metadata has the same field and Annex E gives no table of its own), and the decoder should still reproduce audio. Dolby's own test files write it. It is an info finding (`ac-3.dmixmod-reserved`), not a warning. The other reserved values of the shared tables (the surround mix levels 0 to 2, dheadphonmod and roomtyp 3) stay warnings; no real file the project has uses them.
 
@@ -125,7 +125,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 - **`dialnorm`** (and `dialnorm2` for dual mono): Dialogue Level in dBFS, the code 0 read as -31 dBFS as A/52 has it; a range where the frames differ.
 - The statistic "Dialogue Normalization 2" lists the second program's values.
 - A frame whose crc1 or crc2 fails is left out of the entry; the statistics still list its value.
-- **Not yet:** the values in E-AC-3's EMDF payloads.
+- **EMDF payload 1** (ETSI TS 102 366 H.3.1, version 1): Integrated Loudness (relative gated), Speech-Gated Loudness, Maximum Short-Term and Maximum Momentary Loudness, Maximum True Peak Level and Loudness Range, one entry each with the ends where the frames differ. The extended field is used where there is no coarse one, else the coarse value with its high resolution part. A statistic per quantity lists the values (up to eight by name, then the count and the ends).
+- **Nodes only:** the short-term and momentary loudness and the true peak of the moment, and payload 4's portable device gain and profile (H.3.4, version 0).
 
 ## Channel layout
 
@@ -149,6 +150,8 @@ Dolby Atmos in Dolby Digital Plus adds object audio to an ordinary E-AC-3 stream
 - **Findings:**
   - `ac-3.emdf-truncated`, `ac-3.emdf-length`, `ac-3.emdf-payload-size`: a container longer than its field, fields that end before or after emdf_container_length, a payload that runs past its container.
   - `ac-3.emdf-reserved`, `ac-3.emdf-version-not-read`, `ac-3.emdf-limit`: a reserved protection length, padding that is not 0, a duration with more than the two groups H.2.2.3.4 allows; a version Annex H does not define (its payloads are not read); a container beyond what the analyzer reads (a fifth variable_bits group or more than 32 payloads, limits of the analyzer, not of the specification).
+  - `ac-3.emdf-loudness-dialnorm-differs` (warning): the loudness the correction was gated by (relative gated where loudcorrdialgat is 0, speech gated where it is 1) differs from dialnorm by more than half a dB (H.3.1.3.8, .10, .32, .34). Not checked without loudcorrdialgat, with the reserved dialnorm 0 or in a 1+1 stream.
+  - `ac-3.emdf-loudness-version` (info), `ac-3.emdf-loudness-short` (warning): a payload 1 of another version than 1 or payload 4 than 0, which is not read; one that ends inside its fields, whose levels are not listed.
   - `ac-3.object-payload-short`, `ac-3.joc-reserved`, `ac-3.object-audio-incomplete`: a payload too short for its first fields, a reserved or out-of-range JOC header value, one of the two payloads missing.
   - `ac-3.dependent-gain-words`, `ac-3.last-dependent-compre-clear` (warnings): in a program frame with dependent substreams, one that is not the last sets compre, compr2e, dynrnge or dynrng2e, or the last has compre 0 (Annex E 3.8.5 allows compr and dynrng words in the last only and requires its compre to be 1, which marks it as the last). The check is skipped for a program frame that lost a frame. The hand-built dependent substreams write compre 1 with compr 0 dB.
   - `ac-3.extension-without-joc`, `ac-3.joc-without-extension`: judged over an access unit (an independent frame and its dependent frames), since TS 103 420 8.3.1 puts the flag in the substream that holds the container and ffmpeg reads it from either; the first only when every frame of the unit was read to its end.

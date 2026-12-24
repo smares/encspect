@@ -1,7 +1,7 @@
 ---
 id: stated-gain-and-loudness
 title: Stated gain and loudness
-related: loudness, sample-peak-and-true-peak, replaygain, dialogue-normalization, lame-tag, bwf-broadcast-extension, measurements, sound-check
+related: loudness, sample-peak-and-true-peak, replaygain, dialogue-normalization, lame-tag, bwf-broadcast-extension, measurements, sound-check, eac3-loudness-metadata
 references: ITU-R BS.1770-5; EBU R 128; EBU Tech 3285 v2; ATSC A/52:2018 5.4.2.8; ETSI TS 102 114 5.4.2; RFC 7845 5.1; ISO/IEC 14496-3; ISO/IEC 23003-4
 ---
 
