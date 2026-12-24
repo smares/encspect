@@ -7,7 +7,7 @@ references: PlusV Specification revision 1.1 (2001-12-17, VLSI Solution); Encspe
 
 **The problem.** At low bitrates waveform coding cannot afford the high frequencies, mostly noise.
 
-**How it works.** PlusV, VLSI Solution's format from 2001, describes the upper half of the spectrum with parameters: up to four sines and up to seven noise bands. MP3+V carries them beside an MP3 that codes only the lower half, at half the output rate (half-rate), or at the full rate with only part of the upper half described (full-rate). Nothing in the data says which; the core's rate does.
+**How it works.** PlusV was developed by VLSI Solution Oy. Dating from 2001, it describes the upper half of the spectrum with parameters: up to four sines and up to seven noise bands. MP3+V carries them beside an MP3 that codes only the lower half, at half the output rate (half-rate), or at the full rate with only part of the upper half described (full-rate). Nothing in the data says which; the core's rate does.
 
 **Where the data sits.** A frame's data, its PlusV frame, starts at the first whole byte after the frame's main data, in the bytes counted in the [bit reservoir](bit-reservoir)'s order, ahead of the next frame's main data. Decoders that only know MP3 skip these [ancillary bytes](ancillary-data). It holds two blocks of 576 output samples or three of 384. A block is a Fat Data Block, with a sync word, the settings and the values, or a Lean Data Block, with differences to the block before. A frame that starts with a fat block is a place to start decoding; the specification asks for one at least every 66 blocks.
 
