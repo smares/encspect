@@ -109,7 +109,8 @@ public sealed partial class MpegAudioParser
                 ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
                 : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the spatial data are checked but not decoded.";
             state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
-            if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
+            // Where not one element verifies, the layout is not the one known here (another encoder's, say), and the segments stay plain ancillary data.
+            if (name == "MP3 Surround" && surround is { Verified: > 0 } && SurroundElementsNode(state, surround) is { } elementsNode)
             {
                 region.Surround = surround;
                 region.MoreAncillary.Add(elementsNode);

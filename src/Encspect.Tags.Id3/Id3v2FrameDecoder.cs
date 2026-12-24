@@ -112,7 +112,7 @@ internal sealed class Id3v2FrameDecoder
 
         return id switch
         {
-            "TXXX" or "WXXX" or "COMM" or "USLT" or "APIC" or "PIC" or "UFID" or "PCNT" or "POPM" or "PRIV" or "GEOB" or "RVA2" or "RVAD" => id,
+            "TXXX" or "WXXX" or "COMM" or "USLT" or "APIC" or "PIC" or "UFID" or "PCNT" or "POPM" or "PRIV" or "GEOB" or "RVA2" or "RVAD" or Mp3HdFrame => id,
             _ when id[0] == 'T' => "T",
             _ when id[0] == 'W' => "W",
             _ => "",
@@ -139,6 +139,7 @@ internal sealed class Id3v2FrameDecoder
                 "GEOB" => DecodeObject(),
                 "RVA2" => DecodeRelativeVolume2(),
                 "RVAD" => DecodeRelativeVolume(),
+                Mp3HdFrame => DecodeMp3Hd(),
                 _ => AddBinary("Data", 0, Explain.FrameData),
             };
         }
@@ -147,6 +148,15 @@ internal sealed class Id3v2FrameDecoder
             _findings.Add(new Finding(Severity.Warning, "id3v2.frame-content-truncated", $"Frame {_id} ends before its {ex.Field}.", _frame));
             return null;
         }
+    }
+
+    // mp3HD's lossless data (docs/design/mp3hd.md). No layout of it is public, so the frame is named and its size shown, nothing more.
+    private const string Mp3HdFrame = "XHD3";
+
+    private string DecodeMp3Hd()
+    {
+        AddBinary("Lossless Data", 0, Explain.Mp3HdData);
+        return "mp3HD lossless data (not decoded)";
     }
 
     private string DecodeText()

@@ -106,6 +106,917 @@
               ]
             },
             {
+              "name": "Surround Elements",
+              "value": 22,
+              "unit": "elements",
+              "offset": 263,
+              "length": 13175,
+              "children": [
+                {
+                  "name": "Surround Element",
+                  "value": 29,
+                  "unit": "bytes",
+                  "offset": 263,
+                  "length": 29,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 263,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 29,
+                      "unit": "bytes",
+                      "offset": 264,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 1817,
+                      "offset": 265,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 25,
+                      "unit": "bytes",
+                      "offset": 267,
+                      "length": 25
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 41,
+                  "unit": "bytes",
+                  "offset": 1158,
+                  "length": 41,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 1158,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 41,
+                      "unit": "bytes",
+                      "offset": 1159,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2721,
+                      "offset": 1160,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 37,
+                      "unit": "bytes",
+                      "offset": 1162,
+                      "length": 37
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 58,
+                  "unit": "bytes",
+                  "offset": 1486,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 1486,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 58,
+                      "unit": "bytes",
+                      "offset": 1487,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 293,
+                      "offset": 1488,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 54,
+                      "unit": "bytes",
+                      "offset": 1490,
+                      "length": 54
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 47,
+                  "unit": "bytes",
+                  "offset": 2123,
+                  "length": 47,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 2123,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 47,
+                      "unit": "bytes",
+                      "offset": 2124,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2593,
+                      "offset": 2125,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 43,
+                      "unit": "bytes",
+                      "offset": 2127,
+                      "length": 43
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 2746,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 2746,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 2747,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 988,
+                      "offset": 2748,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 2750,
+                      "length": 46
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 47,
+                  "unit": "bytes",
+                  "offset": 3375,
+                  "length": 47,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 3375,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 47,
+                      "unit": "bytes",
+                      "offset": 3376,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 3322,
+                      "offset": 3377,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 43,
+                      "unit": "bytes",
+                      "offset": 3379,
+                      "length": 43
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 55,
+                  "unit": "bytes",
+                  "offset": 3993,
+                  "length": 55,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 3993,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 55,
+                      "unit": "bytes",
+                      "offset": 3994,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2544,
+                      "offset": 3995,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 51,
+                      "unit": "bytes",
+                      "offset": 3997,
+                      "length": 51
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 47,
+                  "unit": "bytes",
+                  "offset": 4627,
+                  "length": 47,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 4627,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 47,
+                      "unit": "bytes",
+                      "offset": 4628,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 549,
+                      "offset": 4629,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 43,
+                      "unit": "bytes",
+                      "offset": 4631,
+                      "length": 43
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 58,
+                  "unit": "bytes",
+                  "offset": 5242,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 5242,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 58,
+                      "unit": "bytes",
+                      "offset": 5243,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 212,
+                      "offset": 5244,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 54,
+                      "unit": "bytes",
+                      "offset": 5246,
+                      "length": 54
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 53,
+                  "unit": "bytes",
+                  "offset": 5873,
+                  "length": 53,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 5873,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 53,
+                      "unit": "bytes",
+                      "offset": 5874,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 1265,
+                      "offset": 5875,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 49,
+                      "unit": "bytes",
+                      "offset": 5877,
+                      "length": 49
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 58,
+                  "unit": "bytes",
+                  "offset": 6494,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 6494,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 58,
+                      "unit": "bytes",
+                      "offset": 6495,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 1447,
+                      "offset": 6496,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 54,
+                      "unit": "bytes",
+                      "offset": 6498,
+                      "length": 54
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 7128,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 7128,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 7129,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 1805,
+                      "offset": 7130,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 7132,
+                      "length": 46
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 56,
+                  "unit": "bytes",
+                  "offset": 7748,
+                  "length": 56,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 7748,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 56,
+                      "unit": "bytes",
+                      "offset": 7749,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 3923,
+                      "offset": 7750,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 52,
+                      "unit": "bytes",
+                      "offset": 7752,
+                      "length": 52
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 8380,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 8380,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 8381,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 263,
+                      "offset": 8382,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 8384,
+                      "length": 46
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 58,
+                  "unit": "bytes",
+                  "offset": 8998,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 8998,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 58,
+                      "unit": "bytes",
+                      "offset": 8999,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 233,
+                      "offset": 9000,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 54,
+                      "unit": "bytes",
+                      "offset": 9002,
+                      "length": 54
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 9632,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 9632,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 9633,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2544,
+                      "offset": 9634,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 9636,
+                      "length": 46
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 53,
+                  "unit": "bytes",
+                  "offset": 10255,
+                  "length": 53,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 10255,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 53,
+                      "unit": "bytes",
+                      "offset": 10256,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2117,
+                      "offset": 10257,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 49,
+                      "unit": "bytes",
+                      "offset": 10259,
+                      "length": 49
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 52,
+                  "unit": "bytes",
+                  "offset": 10882,
+                  "length": 52,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 10882,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 52,
+                      "unit": "bytes",
+                      "offset": 10883,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 3808,
+                      "offset": 10884,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 48,
+                      "unit": "bytes",
+                      "offset": 10886,
+                      "length": 48
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 56,
+                  "unit": "bytes",
+                  "offset": 11504,
+                  "length": 56,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 11504,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 56,
+                      "unit": "bytes",
+                      "offset": 11505,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 594,
+                      "offset": 11506,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 52,
+                      "unit": "bytes",
+                      "offset": 11508,
+                      "length": 52
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 12136,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 12136,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 12137,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 376,
+                      "offset": 12138,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 12140,
+                      "length": 46
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 58,
+                  "unit": "bytes",
+                  "offset": 12891,
+                  "length": 58,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 12891,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 58,
+                      "unit": "bytes",
+                      "offset": 12892,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 4062,
+                      "offset": 12893,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 54,
+                      "unit": "bytes",
+                      "offset": 12895,
+                      "length": 54
+                    }
+                  ]
+                },
+                {
+                  "name": "Surround Element",
+                  "value": 50,
+                  "unit": "bytes",
+                  "offset": 13388,
+                  "length": 50,
+                  "children": [
+                    {
+                      "name": "Sync Pattern",
+                      "value": 3315,
+                      "offset": 13388,
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Element Length",
+                      "value": 50,
+                      "unit": "bytes",
+                      "offset": 13389,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 8
+                    },
+                    {
+                      "name": "Element CRC",
+                      "value": 2572,
+                      "offset": 13390,
+                      "length": 2,
+                      "bitOffset": 4,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Spatial Data",
+                      "value": 46,
+                      "unit": "bytes",
+                      "offset": 13392,
+                      "length": 46
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "name": "Statistics",
               "kind": "Statistics",
               "value": "22 frames, 0.575 s",
@@ -482,6 +1393,62 @@
                   "unit": "bytes",
                   "offset": 0,
                   "length": 13772
+                },
+                {
+                  "name": "Surround",
+                  "value": "22 frames",
+                  "offset": 0,
+                  "length": 13772,
+                  "children": [
+                    {
+                      "name": "Surround Frames",
+                      "value": 22,
+                      "unit": "frames",
+                      "offset": 0,
+                      "length": 13772
+                    },
+                    {
+                      "name": "Verified Surround Checksums",
+                      "value": 22,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 13772
+                    },
+                    {
+                      "name": "Surround Data Rate",
+                      "value": "15674 bit/s (8.2% of the stream's bits)",
+                      "offset": 0,
+                      "length": 13772
+                    },
+                    {
+                      "name": "Surround Data Size",
+                      "offset": 0,
+                      "length": 13772,
+                      "children": [
+                        {
+                          "name": "Smallest",
+                          "value": 29,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 13772
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 50,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 13772
+                        },
+                        {
+                          "name": "Largest",
+                          "value": 58,
+                          "unit": "bytes",
+                          "offset": 0,
+                          "length": 13772
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -13761,6 +14728,14 @@
               "stored": 0,
               "checked": 0,
               "failed": 0
+            },
+            {
+              "name": "MP3 Surround CRC-12",
+              "covers": "codedData",
+              "coversAllAudio": false,
+              "stored": 22,
+              "checked": 22,
+              "failed": 0
             }
           ]
         },
@@ -14130,6 +15105,74 @@
             "values": [
               79.1
             ]
+          },
+          {
+            "name": "Surround Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Surround Data Size",
+            "x": [
+              0,
+              626,
+              1252,
+              1878,
+              2504,
+              3130,
+              3756,
+              4382,
+              5008,
+              5634,
+              6260,
+              6886,
+              7512,
+              8138,
+              8764,
+              9390,
+              10016,
+              10642,
+              11268,
+              11894,
+              12520,
+              13146
+            ],
+            "values": [
+              29,
+              41,
+              58,
+              47,
+              50,
+              47,
+              55,
+              47,
+              58,
+              53,
+              58,
+              50,
+              56,
+              50,
+              58,
+              50,
+              53,
+              52,
+              56,
+              50,
+              58,
+              50
+            ]
+          },
+          {
+            "name": "Surround Data Size Over Time",
+            "unit": "bytes",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Surround Data Size",
+            "x": [
+              0
+            ],
+            "values": [
+              58
+            ]
           }
         ],
         "categorySeries": [
@@ -14456,7 +15499,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: 1470 bytes of ancillary data carry the spatial data of its 5.1 channels. Decoders without MP3 Surround support play the stereo downmix.",
+        "message": "The stream is MP3 Surround: 1470 bytes of ancillary data carry the spatial data of its 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the spatial data are checked but not decoded.",
         "offset": 0,
         "length": 13772,
         "path": [

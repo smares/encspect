@@ -14,7 +14,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
   - **Dynamic crosstalk:** a channel that dynamic crosstalk leaves out and whose mode names no source copies the base channel on its own side, as ISO/IEC 13818-3 2.5.2.15 says: a left or left surround channel the left one, a right or right surround channel the right one, and a center or surround channel the one `dyn_cross_LR` names. The multichannel CRC checks it, since the number of scfsi fields it covers depends on which base channel a copy took its allocation from.
   - **The reference software's reading:** the ISO reference software was observed to let `dyn_cross_LR` name the source of every copy in 3/1 and 2/2, which the text does not say. A frame is read by the text first; where its multichannel CRC fails and the software's reading holds it, the frame is read that way and a warning (`mpeg-audio.multichannel-reference-software-reading`) says so.
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
-- **mp3PRO and MP3 Surround:** detected from the signature their encoders put into the ancillary data of every frame. mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; MP3 Surround's data are not.
+- **mp3PRO and MP3 Surround:** detected from the signature their encoders put into the ancillary data of every frame. mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; of MP3 Surround's data only the frame around it is read, as [MP3 Surround elements](#mp3-surround-elements) describes.
 - **Fraunhofer's Original File Length block.**
 
 ### Frames and sync
@@ -348,8 +348,9 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
   - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
+  - Elements that verify ([MP3 Surround elements](#mp3-surround-elements)) are evidence too: at least 8 of them, in three quarters of the segments, name the stream even where damage broke the signature of one segment.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
-- **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); MP3 Surround's is not read.
+- **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); of MP3 Surround's only the frame around it, under [MP3 Surround elements](#mp3-surround-elements).
 - **In the report:** the region gets an Enhancement node with the ancillary bytes and their data rate, and an info finding says that decoders without support play only the core or the downmix.
 - **The block's delay** counts the samples before the audio in a plain decoder's output, the decoder's 529 included, which ffmpeg's output of encoder-written fixtures confirms. mp3guessenc adds 576 for MP3 Surround; the report keeps the stored value.
 - **mp3PRO's block** counts at twice the core's sample rate, the rate an mp3PRO decoder outputs: a real encode by Thomson's mp3PRO encoder stores 88,200 samples for two seconds at 44,100 Hz in a 22,050 Hz stream.
@@ -382,6 +383,18 @@ The band replication data of an mp3PRO stream ([mp3pro.md](../design/mp3pro.md) 
 - **Where findings point:** a finding on an element points at its "SBR Element" node, and one on a frame without an element at the frame node.
 - **Findings:** `mpeg-audio.mp3pro-element-missing`, `-crc-mismatch`, `-data-invalid`, `-continuity-mismatch`, `-continuity-bit-clear`, `-header-rejected`, `-header-invalid`, `-border-mismatch`, `-envelope-out-of-range`, `-element-type-changed`, `-element-overlaps-main-data`, `-before-header`, `-reserved-bits`, `-decoded-as-core` and `-channels-changed`.
 - **Checksum:** the "SBR CRC-7" of the stream's verification covers the first 60 to 140 bits of each element, so it never counts as covering the audio.
+
+### MP3 Surround elements
+
+No specification of MP3 Surround is public. The frame around its data is the one Encspect's test files (Fraunhofer's MP3 Surround encoder 1.5) show ([mp3-surround.md](../design/mp3-surround.md#what-the-files-show)), and [MP3 Surround](../../src/Encspect.Host/Topics/mp3-surround.md) is the background article.
+
+- **Which streams:** MPEG-1 Layer III at 44.1 or 48 kHz that are named MP3 Surround (R4) and hold at least one element whose CRC holds. Where none holds, the layout is not the known one, and the segments stay plain ancillary data.
+- **Where an element starts:** at the first byte of the frame's ancillary segment, or 10 bytes later in a first segment that starts with the Original File Length block of MP3 Surround (bytes 0xB4, 0x08).
+- **Layout:** 12 bits 0xCF3, 8 bits of length in bytes (these four bytes included), 12 bits of CRC-12 (polynomial 0x80F, initial value 0xFFF, no final inversion, most significant bit first) over the bytes from bit 32 to the element's end. A segment without the pattern has no element and is no error.
+- **Not read:** the data behind the CRC. Only the stereo downmix is decoded.
+- **In the report:** a list "Surround Elements" with a "Surround Element" node each (Sync Pattern, Element Length, Element CRC, Spatial Data); the region statistics a "Surround" node with the frames, the verified and failed checksums, the data rate of the elements (without the padding after them) and their sizes; the series "Surround Data Size" and "Surround Data Size Over Time".
+- **Checksum:** "MP3 Surround CRC-12" of the stream's verification, over the coded spatial data, so it never counts as covering the audio. Damage there does not withhold anything from the measurements, which are of the downmix.
+- **Findings:** `mpeg-audio.mp3-surround-crc-mismatch` and `mpeg-audio.mp3-surround-element-length` (a length past the frame's segment or below the header's four bytes).
 
 ### mp3PRO decoding
 
@@ -612,4 +625,5 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
-- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study of what could be read or decoded.
+- **MP3 Surround's data** behind each element's CRC are not read: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study.
+- **mp3HD's lossless data** (the ID3v2 frame `XHD3` before the MP3 stream) are named and sized ([ID3v2](../tags/id3.md#mp3hd)), not decoded: no layout of them is public. The host adds the info finding `mp3hd.lossless-data` with their share of the file and average bitrate; the format, figures and measurements stay the MP3 stream's.

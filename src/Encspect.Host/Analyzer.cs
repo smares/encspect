@@ -256,6 +256,7 @@ public sealed partial class Analyzer
             (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, findings, failures, forced, decodeRun, companionSession);
             streams = WithTagLevels(streams, leading.Concat(embedded).Concat(trailing));
             companions = companionSession.Finish(decodeRun);
+            Mp3Hd.Apply(leading.Select(c => c.Tag), streams, reader.Length, findings);
             AddDataBetweenTags(root, embedded.Where(c => c.Tag.Offset >= formatEnd), dataEnd, findings);
         }
         else

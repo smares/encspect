@@ -1,6 +1,6 @@
 # mp3HD: can the lossless part be decoded?
 
-**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "mp3HD: whether the lossless part can be decoded, a study" of [plan.md](../plan.md). It recommends; the lead decides.
+**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "mp3HD: whether the lossless part can be decoded, a study" of [plan.md](../plan.md). The recommendation was taken, and "named and sized" is built; encodes of our own signals made after the study confirmed the frame ([The files](#confirmed-by-encodes)).
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
 
@@ -19,6 +19,16 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 - **ISO/IEC 14496-3:2019, subpart 12:** 12.2.1, 12.4.1, Table 12.11 and Figure 12.1 on the page images; the rest of its structure from an OCR index.
 - **Not reachable from the study's environment:** web.archive.org, the EPO Register and Espacenet. The archived pages of the former mp3HD site were therefore not read.
 - **Left unread on purpose:** a search lists a pull request of Librempeg, a fork of FFmpeg, about decoding mp3HD. It was not opened: the project does not read such source, and how its author came by the format is unknown. The search result itself showed a few claimed details; they are not repeated or used here.
+
+## Confirmed by encodes
+
+The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three one-second encodes of the project's own signals with the tools 1.5.0 (`tests/fixtures/mpeg-audio/mp3hd`) showed:
+
+- The tool's decoder returns the input bit for bit (the two files checked).
+- The ID3v2.4 tag before the MP3 frames holds one frame `XHD3`, the last frame of the tag, followed by 3 bytes of padding.
+- The frame's flags are 0x1000 (read only) without other frames and 0x2000 (discard when the file is altered) with a title and artist.
+- The MP3 stream starts with a Xing header frame and carries an Original File Length block with a delay of 1,201 samples; with a title the tool also writes TENC and an ID3v1 tag.
+- Nothing was probed beyond these ordinary encodes, and nothing inside the frame was looked at.
 
 ## Public sources
 

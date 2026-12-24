@@ -16,7 +16,7 @@ internal static class Fixtures
     {
         var data = new TheoryData<string>();
         string[] extensions = [".mp1", ".mp2", ".mp3"];
-        foreach (string directory in new[] { "mpeg-audio", "mpeg-audio/layer3", "mpeg-audio/mp3pro", "mpeg-audio/layer2", "mpeg-audio/vbr", "mpeg-audio/stats", "mpeg-audio/music", "mpeg-audio/emphasis" })
+        foreach (string directory in new[] { "mpeg-audio", "mpeg-audio/layer3", "mpeg-audio/mp3pro", "mpeg-audio/layer2", "mpeg-audio/vbr", "mpeg-audio/stats", "mpeg-audio/music", "mpeg-audio/emphasis", "mpeg-audio/mp3hd" })
         {
             foreach (string path in Directory.EnumerateFiles(Path.Combine(FixtureDirectory, directory))
                 .Where(p => extensions.Contains(Path.GetExtension(p), StringComparer.Ordinal)).Order(StringComparer.Ordinal))

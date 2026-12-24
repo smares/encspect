@@ -6,8 +6,8 @@ Tags.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_tag_fixtures.py`, `make_external_tag_fixtures.py`.
 
-- Fixtures: 161.
-- With a manifest: 161, of which without a description: 0.
+- Fixtures: 164.
+- With a manifest: 164, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -39,7 +39,7 @@ Back to the [index of the folders](../README.md).
   - MP3 tagged by rsgain 3.4: ReplayGain 2.0 track and album gain and peak in ID3v2 TXXX frames.
   - Alongside: [manifest](external-rsgain-id3v2.expected.json), [report](external-rsgain-id3v2.report.json).
 
-## Origin not recorded (153)
+## Origin not recorded (156)
 
 - [`ape-131-collision.mp3`](ape-131-collision.mp3): MPEG audio; origin not recorded.
   - 131-byte APEv2 tag (32 header, 67 items, 32 footer) ending the file: TAG inside APETAGEX lands at EOF-128. Expect the APE tag only, plus a near-miss finding for the ID3v1 signature.
@@ -260,6 +260,9 @@ Back to the [index of the folders](../README.md).
 - [`id3v23-utf8-text.mp3`](id3v23-utf8-text.mp3): MPEG audio; origin not recorded.
   - ID3v2.3 TIT2 frame in UTF-8 (encoding $03), which only ID3v2.4 defines; taggers write it anyway. The text is decoded as UTF-8.
   - Alongside: [manifest](id3v23-utf8-text.expected.json), [report](id3v23-utf8-text.report.json).
+- [`id3v23-xhd3.mp3`](id3v23-xhd3.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.3 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size stored as a plain integer, before MPEG frames.
+  - Alongside: [manifest](id3v23-xhd3.expected.json).
 - [`id3v24-appended-without-footer.mp3`](id3v24-appended-without-footer.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 tag appended at the end without a footer. Section 3.4 makes the footer the only way to find a tag from the end, so it stays part of the data.
   - Alongside: [manifest](id3v24-appended-without-footer.expected.json), [report](id3v24-appended-without-footer.report.json).
@@ -395,6 +398,12 @@ Back to the [index of the folders](../README.md).
 - [`id3v24-utf16-byte-order-mixed.mp3`](id3v24-utf16-byte-order-mixed.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 TXXX frame in UTF-16 whose description is little-endian and whose value is big-endian; section 4 says "All strings in the same frame SHALL have the same byteorder."
   - Alongside: [manifest](id3v24-utf16-byte-order-mixed.expected.json), [report](id3v24-utf16-byte-order-mixed.report.json).
+- [`id3v24-xhd3.mp3`](id3v24-xhd3.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.4 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size syncsafe, before MPEG frames, as the mp3HD encoder 1.5.0 writes it.
+  - Alongside: [manifest](id3v24-xhd3.expected.json).
+- [`id3v24-xhd3-truncated.mp3`](id3v24-xhd3-truncated.mp3): MPEG audio; origin not recorded.
+  - An ID3v2.4 XHD3 frame that declares 1000 bytes where the tag holds 300.
+  - Alongside: [manifest](id3v24-xhd3-truncated.expected.json).
 - [`lyrics3-without-id3v1.mp3`](lyrics3-without-id3v1.mp3): MPEG audio; origin not recorded.
   - Lyrics3 v2 tag at the very end without the ID3v1 tag its specification requires: kept, one level less confidence.
   - Alongside: [manifest](lyrics3-without-id3v1.expected.json), [report](lyrics3-without-id3v1.report.json).

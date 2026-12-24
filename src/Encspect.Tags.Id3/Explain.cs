@@ -10,6 +10,7 @@ internal static class Topics
     public const string TextEncodings = "id3v2-text-encodings";
     public const string EncoderDetection = "encoder-detection";
     public const string ReplayGain = "replaygain";
+    public const string Mp3Hd = "mp3hd";
 }
 
 // What each ID3 node is. Constants only, shared by every node of their kind.
@@ -115,6 +116,7 @@ internal static class Explain
     public const string Owner = "Who defined the data: an email address or a URL that identifies the organization or program.";
     public const string Identifier = "The identifier the owner gave the file, up to 64 bytes.";
     public const string PrivateData = "Data in a format only its owner defines.";
+    public const string Mp3HdData = "mp3HD's lossless data, which is not decoded: its layout is not public. The MP3 stream of the file is what is analyzed.";
     public const string FrameData = "The frame's content, which the analyzer does not decode.";
     public const string Email = "The email address of the user the rating belongs to.";
     public const string Rating = "The rating, from 1 to 255, higher for tracks the user likes more; 0 means unknown.";
