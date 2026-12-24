@@ -45,6 +45,16 @@ public class Mp3SurroundTests
     }
 
     [Theory]
+    [InlineData("element-crc-changed", "mpeg-audio.mp3-surround-crc-mismatch")]
+    [InlineData("element-length-past-frame", "mpeg-audio.mp3-surround-element-length")]
+    public void The_kind_of_damage_is_named(string name, string code)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{name}.mp3");
+
+        Assert.Contains(report.Findings, f => f.Code == code);
+    }
+
+    [Theory]
     [MemberData(nameof(Derived))]
     public void The_damage_is_found(string name)
     {
