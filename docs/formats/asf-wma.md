@@ -168,7 +168,7 @@ What is reported:
 **The 32 kbit/s mode** ([wma-pro-decoding.md](../design/wma-pro-decoding.md#the-32-kbits-mode), the syntax from the same patent). It is read where the codec-specific data's last word is `C6 20` (32 kHz, two channels, frames of 2,048 samples):
 
 - **Nodes:** under an "Extended Header", "Superframe Header" (the upper band's start line, every tenth frame), "Stereo Parameters", "Coding-Domain Extension" (bands by kind and range in Hz) and "Upper Band Layer" (tiles covered, start line, range, copies and noise bands); a header in a form not seen is one node with the reason.
-- **Statistics:** "Superframe Headers", "Parametric Stereo" (frames with parameters), "Subframes with an Upper Band Layer", "Upper Band Layer Bands" and "Upper Band Layer End"; where they occur, "Frames with Headers not Read" and "Frames with Bits after the Upper Band".
+- **Statistics:** "Superframe Headers", "Parametric Stereo" (frames with parameters), "Subframes with an Upper Band Layer", "Upper Band Layer Bands" and "Upper Band Layer End"; where they occur, "Frames with Headers Not Read" and "Frames with Bits after the Upper Band" (with an info finding, `wma.extended-bits-after-upper`).
 - **Series:** "Parametric Stereo" (a frame as its unit) and "Subframes with an Upper Band Layer".
 
 **The upper band layer** (low-bitrate files; [wma-pro-decoding.md](../design/wma-pro-decoding.md#the-layer-of-low-bitrate-files), the syntax from Microsoft's patent US 7,885,819 B2). It is read where the codec-specific data's last word is `42 C0` (two channels at 44.1 or 48 kHz, frames of 2,048 samples):

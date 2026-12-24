@@ -210,7 +210,7 @@ internal static class ProReport
             Add("Parametric Stereo", NodeValue.Text(WmaText.Share(tally.ParametricStereoFrames, frames, "frame", "frames")), ProExplain.StatParametricStereo, Topics.ParametricStereo);
             if (tally.RefusedFrames > 0)
             {
-                Add("Frames with Headers not Read", NodeValue.Integer(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
+                Add("Frames with Headers Not Read", NodeValue.Integer(tally.RefusedFrames), ProExplain.StatRefusedFrames, Topics.WmaUpperBand);
             }
 
             if (tally.BitsAfterUpper > 0)
