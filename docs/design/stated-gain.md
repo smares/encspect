@@ -162,8 +162,9 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 - **What is public:** only forum posts that describe the ten words as five pairs of left and right. No Apple document was found.
 - **What a check here confirms:** the fourth pair (words 7 and 8) is the peak sample of each channel on a 32768 scale. In `apple-lc-m4a-soundcheck-st44.m4a` it gives -3.97 and -3.96 dBFS, and Apple's own `ludt` in the same file states a sample peak of -3.97 dBFS.
-- **What stays unconfirmed:** the first two pairs as gains, -10·log10(v / 1000) dB and the same on a base of 2500; what level the gain aims at; the third and fifth pair.
-- **The design:** all ten words are nodes with their raw numbers. The higher of the two peaks becomes a `Peak` entry. The gain becomes an entry only after the check of [decision 5](#decisions).
+- **Apple's names for the ten words** (found while building pull request 4): `afinfo` prints, for `apple-lc-m4a-soundcheck-st44.m4a` (its provenance record), "sc ave perceived power coeff: 1906 2479", "sc max perceived power coeff: 2642 3594", "sc max perceived power msec: 395 163", "sc peak amplitude: 20747 20767" and "sc peak amplitude msec: 0 372", which are the ten words of the file's iTunNORM in the order 1-2, 3-4, 5-6, 7-8, 9-10. The nodes carry these names.
+- **What stays unconfirmed:** the coefficients as gains, -10·log10(v / 1000) dB and the same on a base of 2500, and what level the gain aims at.
+- **The design:** all ten words are nodes with their raw numbers, the times in milliseconds. The higher of the two peaks becomes a `Peak` entry. The gain becomes an entry only after the check of [decision 5](#decisions).
 
 ### `ludt`
 
@@ -268,7 +269,9 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `id3v2.itunnorm-invalid`, `mp4.itunnorm-invalid` | Info | not ten hexadecimal words | the form in Encspect's test files; no specification |
 | `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | ISO/IEC 14496-12 12.2.7 |
 | `mp4.loudness-box-extra-data` | Info | bytes after the last entry | the same |
-| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system of 7 to 11 or a reserved method | 23003-4 Tables A.50, A.51 |
+| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system of 7 to 11, a reserved method or reliability | 23003-4 Tables A.50 to A.52 |
+| `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
+| `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
 | `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, rounded to 1 dB, is not dialnorm's | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
