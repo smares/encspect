@@ -139,4 +139,29 @@ public class StatedLevelTextTests
         Assert.Equal(1, read.InvalidCount);
         Assert.StartsWith("REPLAYGAIN_TRACK_GAIN holds \"loud\"", read.InvalidMessage, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void TenHexadecimalWordsAreReadWithTheirPlaces()
+    {
+        Assert.True(StatedLevelText.TryITunNorm(" 1 2 3 4 5 6 0000510b 0000511F 9 A\0 ", out StatedLevelText.ITunNormWords words));
+        Assert.Equal((1, 1, 1L), words[0]);
+        Assert.Equal((13, 8, 0x510BL), words[6]);
+        Assert.Equal(7, words.PeakWord);
+    }
+
+    [Fact]
+    public void APeakOfZeroStatesNone()
+    {
+        Assert.True(StatedLevelText.TryITunNorm("1 2 3 4 5 6 0 0 9 A", out StatedLevelText.ITunNormWords words));
+        Assert.Null(words.PeakWord);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1 2 3 4 5 6 7 8 9")]
+    [InlineData("1 2 3 4 5 6 7 8 9 A B")]
+    [InlineData("1 2 3 4 5 6 7 8 9 G")]
+    [InlineData("1 2 3 4 5 6 7 8 9 000000001")]
+    [InlineData("1,2 3 4 5 6 7 8 9 A B")]
+    public void ATextThatIsNotTenWordsIsNotITunNorm(string text) => Assert.False(StatedLevelText.TryITunNorm(text, out _));
 }

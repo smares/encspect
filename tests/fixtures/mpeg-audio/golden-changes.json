@@ -1,20 +1,10 @@
 {
- "goldens": [
-  "tests/fixtures/mpeg-audio/mp3pro/",
-  "tests/fixtures/mpeg-audio/layer3/",
-  "tests/fixtures/mpeg-audio/sample-kit/"
- ],
+ "goldens": ["tests/fixtures/mpeg-audio/mp3v/"],
  "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "decodedSamples",
-    "withheldSamples",
-    "afterGap",
-    "checksumFailed",
-    "noSbrHeader",
-    "pcmSha256"
-   ]
-  }
+  {"path": ["MPEG Audio", "Statistics", "Samples"], "fields": ["value"]},
+  {"path": ["MPEG Audio", "Statistics", "Lost Samples"], "fields": ["value"]},
+  {"scope": "stream", "fields": ["samples", "sampleRate", "lostSamples"]},
+  {"scope": "finding", "code": "mpeg-audio.mp3v", "fields": ["message"]},
+  {"scope": "decode", "fields": ["decodedSamples", "lostSamples", "gaps", "withheldSamples", "withheldReasons", "afterGap", "noFatBlock", "mainDataUnavailable", "checksumFailed", "pcmSha256"]}
  ]
 }

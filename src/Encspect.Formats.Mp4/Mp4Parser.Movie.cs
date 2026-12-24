@@ -155,6 +155,9 @@ public sealed partial class Mp4Parser
             case "ID32":
                 Id32(state, node, f);
                 return true;
+            case "tlou" or "alou" when state.ParentType == "ludt":
+                LoudnessBox(state, node, header, f);
+                return true;
             case "chpl":
                 NeroChapters(state, node, f);
                 return true;

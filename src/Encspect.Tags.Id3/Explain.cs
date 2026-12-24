@@ -11,6 +11,7 @@ internal static class Topics
     public const string EncoderDetection = "encoder-detection";
     public const string ReplayGain = "replaygain";
     public const string Mp3Hd = "mp3hd";
+    public const string SoundCheck = "sound-check";
 }
 
 // What each ID3 node is. Constants only, shared by every node of their kind.

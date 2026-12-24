@@ -1,0 +1,47 @@
+{
+ "description": "external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: only the headers' counts and sizes show that audio is missing. Not an encoder's output.",
+ "bytes": 4829,
+ "sha256": "dfdad4f51ed318ab48035ce155ffbf802b75a466f53e3fbd8178bece48fb98d0",
+ "reproducible": true,
+ "note": "Written by the script from the committed source; running it again gives the same bytes.",
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-32k-vdrums.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added.",
+  "source": {
+   "source": {
+    "file": "pro-2ch-32000-16-vdrums-32k.wma",
+    "sha256": "f30c8615c14f37a19ec7e9448a9657ba78aeab7f09e53185d9e4f69d05a02a01",
+    "packets": 55
+   },
+   "encoder": {
+    "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+    "path": "media-foundation-sink-writer",
+    "mode": "cbr"
+   },
+   "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+   "input": {
+    "signal": "drum hits",
+    "channels": 2,
+    "rate": 32000,
+    "bits": 16,
+    "generator": "wma_pro_32k_signals.py"
+   },
+   "actual": {
+    "format_tag": 354,
+    "channels": 2,
+    "rate": 32000,
+    "bytes_per_second": 4000,
+    "bits": 16
+   },
+   "run": 51370660069,
+   "runner": {
+    "image_os": "windows-2025-vs2026",
+    "image_version": "20261213.340.1",
+    "windows": "Microsoft Windows Server 2025",
+    "windows_version": "10.0.26100",
+    "architecture": "AMD64"
+   }
+  }
+ }
+}

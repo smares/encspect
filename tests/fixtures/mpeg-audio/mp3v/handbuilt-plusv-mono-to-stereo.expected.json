@@ -1,0 +1,98 @@
+{
+ "description": "Half-rate MP3+V that turns from mono to stereo over silent frames, with a sine and a noise band in the right channel alone.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Mono",
+  "bitrate": 64,
+  "channel_mode_changes": true
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   208
+  ],
+  [
+   832,
+   208
+  ],
+  [
+   1040,
+   208
+  ],
+  [
+   1248,
+   208
+  ],
+  [
+   1456,
+   208
+  ],
+  [
+   1664,
+   208
+  ],
+  [
+   1872,
+   208
+  ],
+  [
+   2080,
+   208
+  ],
+  [
+   2288,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.channel-mode-changed",
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "2 modes",
+  "Statistics/Channel Modes/Stereo": "6 frames (50.0%)",
+  "Statistics/Channel Modes/Mono": "6 frames (50.0%)",
+  "Statistics/Stereo Coding": "12 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "6 frames (50.0%)",
+  "Statistics/Stereo Coding/Mono": "6 frames (50.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "12 frames of 208 bytes",
+  "Statistics/Block Usage": "18 granules",
+  "Statistics/Block Usage/Long": "18 granules (100.0%)",
+  "Statistics/Block Sizes": "18 granules",
+  "Statistics/Block Sizes/Long, start and stop": "18 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "2292 bytes",
+  "Statistics/Ancillary Data/Share": "91.8 %",
+  "Statistics/Ancillary Data/Data Rate": "58.5 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "195 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)",
+ "guessenc_reads_otherwise": "mp3guessenc counts only the frames of the first frame's channel mode"
+}

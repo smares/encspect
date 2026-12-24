@@ -123,7 +123,8 @@ internal static class Wave64Walker
             }
 
             long chunkStart = position;
-            s.ChunkStated = (ulong)length;
+            // The stated size without the header, not clamped to what is left, as the RIFF walk gives it.
+            s.ChunkStated = stated - Wave64.ChunkHeaderLength;
             s.ChunkSize32 = 0;
             s.ChunkSizeIsUnknown = false;
             if (spec.Read is { } read)

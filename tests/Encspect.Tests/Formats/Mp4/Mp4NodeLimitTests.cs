@@ -30,6 +30,7 @@ public class Mp4NodeLimitTests
 
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
         Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"{f.Code}: {f.Message}"));
+        Assert.All(report.Streams.SelectMany(s => s.StatedLevels), l => Assert.True(l.Path is not null, $"{l.Carrier} {l.Field}"));
 
         // With the offsets moved by the padding, the samples are the same ones, so the streams are too.
         Report plain = Analyzer.CreateDefault().Analyze(fileName, new MemoryStream(data));

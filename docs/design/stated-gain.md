@@ -131,7 +131,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | DTS extension substream, nuDRCCode | the same, 7.5.3.3 | -32 + (code + 1) · 0.25 dB | none | none | yes, "Dynamic Range Code" | "DRC Gain" series |
 | AAC, prog_ref_level | ISO/IEC 14496-3:2019 4.5.2.7 | 7 bits, 0.25 dB steps below full scale | full scale | none | yes, "Program Reference Level" | entry |
 | USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
-| MP4, `ludt` with `tlou` and `alou` | ISO/IEC 14496-12:2022 12.2.7, as cited by 23003-4 | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
+| MP4, `ludt` with `tlou` and `alou` | 23003-4 Table I.3 (the boxes); mp4ff (their layout) | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
 | Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
 | TrueHD, the channel meaning's dialogue normalization | Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4 | code 1 to 63 (2-channel) or 1 to 31, read as LKFS; 0 reserved, read as -31 | absolute | the presentation | yes, per presentation | entries `DialogueLevel` in LUFS |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
@@ -162,8 +162,9 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 
 - **What is public:** only forum posts that describe the ten words as five pairs of left and right. No Apple document was found.
 - **What a check here confirms:** the fourth pair (words 7 and 8) is the peak sample of each channel on a 32768 scale. In `apple-lc-m4a-soundcheck-st44.m4a` it gives -3.97 and -3.96 dBFS, and Apple's own `ludt` in the same file states a sample peak of -3.97 dBFS.
-- **What stays unconfirmed:** the first two pairs as gains, -10·log10(v / 1000) dB and the same on a base of 2500; what level the gain aims at; the third and fifth pair.
-- **The design:** all ten words are nodes with their raw numbers. The higher of the two peaks becomes a `Peak` entry. The gain becomes an entry only after the check of [decision 5](#decisions).
+- **Apple's names for the ten words** (found while building pull request 4): `afinfo` prints, for `apple-lc-m4a-soundcheck-st44.m4a` (its provenance record), "sc ave perceived power coeff: 1906 2479", "sc max perceived power coeff: 2642 3594", "sc max perceived power msec: 395 163", "sc peak amplitude: 20747 20767" and "sc peak amplitude msec: 0 372", which are the ten words of the file's iTunNORM in the order 1-2, 3-4, 5-6, 7-8, 9-10. The nodes carry these names written out; reading the first of each pair as the left channel is this project's.
+- **What stays unconfirmed:** the coefficients as gains, -10·log10(v / 1000) dB and the same on a base of 2500, and what level the gain aims at.
+- **The design:** all ten words are nodes with their raw numbers, the times in milliseconds. The higher of the two peaks becomes a `Peak` entry. The gain becomes an entry only after the check of [decision 5](#decisions).
 
 ### `ludt`
 
@@ -266,9 +267,11 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `id3v2.rva2-invalid` | Warning | a channel's data or peak that ends after the frame, or a frame without a terminated identification string | ID3v2.4.0 frames 4.11 |
 | `id3v2.rvad-invalid` | Warning | 0 bits for the volume description, or fields that end after the frame | ID3v2.3.0 4.12 |
 | `id3v2.itunnorm-invalid`, `mp4.itunnorm-invalid` | Info | not ten hexadecimal words | the form in Encspect's test files; no specification |
-| `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | ISO/IEC 14496-12 12.2.7 |
+| `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | mp4ff's layout |
 | `mp4.loudness-box-extra-data` | Info | bytes after the last entry | the same |
-| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system of 7 to 11 or a reserved method | 23003-4 Tables A.50, A.51 |
+| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system above 6, room type above 2 or mixing level above 31, a reserved method or reliability | 23003-4 Tables A.49 to A.52 |
+| `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
+| `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
 | `ac-3.emdf-loudness-dialnorm-differs` | Warning | the loudness that loudcorrdialgat names, rounded to 1 dB, is not dialnorm's | ETSI TS 102 366 H.3.1.3.8, H.3.1.3.10 |
 | `ac-3.emdf-loudness-version` | Info | payload 1 with a version other than 1, or payload 4 with one other than 0; not read | the same, H.3.1.3.1, H.3.4.3.1 |
@@ -387,6 +390,7 @@ All nine are taken as recommended by the lead on 2026-12-23.
    - (b) The gain as an entry now, by the formula from forums, described as unconfirmed.
    - (c) Raw words only, for good.
    - **Recommended: (a).** The project's rule asks for a source that can be cited or a check; the runner check is cheap and settles the scale, the Music check the reference.
+   - **Observed while building pull request 4:** for the same ten words, `afinfo` prints a "sound check volume normalization gain" of -5.00 dB for `apple-lc-m4a-soundcheck-st44.m4a` and `apple-lc-m4a-music-st44.m4a` and 0.00 dB for `apple-lc-m4b-cbr-st44.m4b` (their provenance records), so the words alone do not give the gain `afinfo` states.
 6. **Matroska SimpleTags and ASF attributes,** which [planned.md](../formats/planned.md#stated-gain-and-loudness) does not list.
    - (a) In, as the last pull request.
    - (b) Out, with a line under "not covered" in both format docs.
@@ -410,7 +414,7 @@ Monkey's Audio's old "Peak Level" field and WAV's `levl` and `dbmd` chunks are n
 ## What cannot be verified
 
 - **iTunNORM:** its meaning, apart from the peak words, and the level its gain aims at. Apple publishes neither.
-- **ISO/IEC 14496-12:** the text was not at hand. The layout of `ludt`, `tlou` and `alou` rests on mp4ff (MIT), on the clause number 23003-4 cites and on Apple's three files, which all hold one `tlou` of version 1 and no `alou`. Version 0 and several entries are unchecked against any real file; buying or borrowing the standard settles it.
+- **ISO/IEC 14496-12:** the text was not at hand. The layout of `ludt`, `tlou` and `alou` rests on mp4ff (MIT), on the clause number 23003-4 cites and on Apple's three files, which all hold one `tlou` of version 1 and no `alou`. Version 0 and several entries are unchecked against any real file. 23003-4 Table I.3 names the boxes and their versions 0 and 1 and refers them to 14496-12 12.2.7, which was not read, so where a `ludt` may sit (a track's or the movie's user data) rests on no source read here: the public texts say what Apple's files do and how the analyzer reads them. Buying or borrowing the standard settles it.
 - **Which ReplayGain version** a tag followed, and whether its peak is a sample peak or a true peak.
 - **The unit of RVAD,** and the full scale of RVA2's peak.
 - **The reference of DTS's dialogue normalization:** the clauses give the gain and no level it aims at.

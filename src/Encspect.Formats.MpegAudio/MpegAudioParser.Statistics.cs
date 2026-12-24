@@ -117,9 +117,9 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        if (SbrOf(region) is { IsMp3Pro: true })
+        if (SbrOf(region) is { IsMp3Pro: true } || PlusVOf(region) is { IsDoubled: true })
         {
-            // The output of an mp3PRO decoder has twice the core's rate and so twice its samples (docs/design/mp3pro.md, "Rate and samples in the report").
+            // The output of an MP3+V decoder of a half-rate stream and of an mp3PRO decoder has twice the core's rate and so twice its samples (docs/design/mp3pro.md, "Rate and samples in the report").
             samples *= 2;
             lost *= 2;
         }
@@ -273,9 +273,10 @@ public sealed partial class MpegAudioParser
 
                 // A VBRX counts the core's samples; an mp3PRO decoder outputs twice as many, so the figures are given in the stream's own.
                 bool isVbrx = header.HasVbrx;
-                long factor = isVbrx && pro is not null ? 2 : 1;
+                long factor = (isVbrx && pro is not null) || PlusVOf(region) is { IsDoubled: true } ? 2 : 1;
                 bool isExact = isVbrx && VbrxConsistent(header, covered);
-                (string delayText, string paddingText, string countText) = !isVbrx ? (Explain.EncoderDelay, Explain.EncoderPadding, Explain.GaplessSamples)
+                (string delayText, string paddingText, string countText) = !isVbrx && factor == 2 ? (Explain.PlusVEncoderDelay, Explain.PlusVEncoderPadding, Explain.GaplessSamples)
+                    : !isVbrx ? (Explain.EncoderDelay, Explain.EncoderPadding, Explain.GaplessSamples)
                     : factor == 2 ? (Explain.VbrxGaplessDelayPro, Explain.VbrxGaplessPaddingPro, isExact ? Explain.VbrxGaplessSamplesProExact : Explain.VbrxGaplessSamplesPro)
                     : (Explain.VbrxGaplessDelayCore, Explain.VbrxGaplessPaddingCore, isExact ? Explain.VbrxGaplessSamplesCore : Explain.VbrxGaplessSamplesCoreDerived);
                 gapless.Add("Encoder Delay", from, span, NodeValue.Integer(header.EncoderDelay * factor, "samples"), delayText);

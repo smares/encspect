@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Takes the 32 kbit/s fixtures of WMA Professional into tests/fixtures/asf from the encodes of the windows-wma-pro-32k.yml run 51319813073 (artifact windows-wma-pro-32k).
+"""Takes the 32 kbit/s fixtures of WMA Professional into tests/fixtures/asf from the encodes of the windows-wma-pro-32k.yml runs 51319813073 and, for vdrums, 51370660069 (artifact windows-wma-pro-32k).
 
     python3 scripts/fixtures/import_windows_wma_pro_32k_fixtures.py <folder with the run's .wma files>
 
@@ -18,6 +18,8 @@ from import_windows_wma_fixtures import stream_format
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "asf"
 RUN = 51319813073
+# Of another run than the rest.
+RUNS = {"vdrums": 51370660069}
 RUNNER = {"image_os": "windows-2025-vs2026", "image_version": "20261213.340.1", "windows": "Microsoft Windows Server 2025", "windows_version": "10.0.26100", "architecture": "AMD64"}
 FILE_PROPERTIES = bytes.fromhex("a1dcab8c47a9cf118ee400c00c205365")
 DATA = bytes.fromhex("3626b2758e66cf11a6d900aa0062ce6c")
@@ -27,6 +29,7 @@ FILES = {
                "superframe headers, stereo parameters, tiles of 128 lines, the upper band, and coding-domain copies, copies with noise, noise bands and both other exponents"),
     "iclicks": ("pro-2ch-32000-16-iclicks-32k.wma", "clicks", 12, "coding-domain bands at a level of 2 dB or less, silent stretches and short tiles"),
     "sangle": ("pro-2ch-32000-16-sangle-32k.wma", "a tone whose channels change their phase", 10, "stereo parameters that change phase and correlation from frame to frame"),
+    "vdrums": ("pro-2ch-32000-16-vdrums-32k.wma", "drum hits", 4, "a second packet that ends with a whole frame, so that nothing in a file cut there shows the loss"),
 }
 
 
@@ -64,7 +67,7 @@ def main():
             "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
             "input": {"signal": signal, "channels": 2, "rate": 32000, "bits": 16, "generator": "wma_pro_32k_signals.py"},
             "actual": dict(zip(("format_tag", "channels", "rate", "bytes_per_second", "bits"), stream_format(data))),
-            "run": RUN,
+            "run": RUNS.get(name, RUN),
             "runner": RUNNER,
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),

@@ -196,6 +196,9 @@ public class DecoderSessionInvariantTests
         // An mp3PRO stream states its core's codec name and takes its session from the MPEG audio streams' count, so its decoder has no codec name of its own here.
         Assert.Contains("mp3pro", registered);
         registered.Remove("mp3pro");
+        // The same holds for MP3+V.
+        Assert.Contains("mp3v", registered);
+        registered.Remove("mp3v");
         Assert.All(DecoderOfCodec.Values, id => Assert.Contains(id, registered));
         Assert.Equal(registered.Order(StringComparer.Ordinal), DecoderOfCodec.Values.Distinct().Order(StringComparer.Ordinal));
 

@@ -108,7 +108,12 @@ R12 = (
     "the analyzer keeps the synthesis of the right channel going from the mono signal it put out, and FFmpeg's right channel there is consistent with the history of the last stereo frame before the mono ones "
     "(an inference from its output, not from its source). The two agree to 1e-5 in the stereo frames before the mono ones; the entry covers the whole file")
 
+R13 = (
+    "FFmpeg differs from the analyzer in a stream whose channel mode changes every few frames (mpeg-audio.channel-mode-changed), the core of MP3+V here; observed only, and the cause was not traced. "
+    "minimp3 gives no comparison, since its output changes its channel count; the entry covers the whole file")
+
 EXPLAINED = {
+    "handbuilt-plusv-mixed-channels.mp3": {"ffmpeg": R13},
     "layer1-steps-32k-switch-none.mp1": {"ffmpeg": R12},
     "layer1-steps-32k-switch-j17.mp1": {"ffmpeg": R12 + "; " + R9.format(reference="FFmpeg")},
     "layer1-steps-44k-gap-none.mp1": {
@@ -286,6 +291,8 @@ NO_STREAM = (
 # The files minimp3 gives no comparable output for (it lists no decoded frame or changes its channel count), each with the reason. A listed file that minimp3 decodes, and an unlisted
 # file it does not, fails the run.
 MINIMP3_NOTHING = {
+    "handbuilt-plusv-mixed-channels.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
+    "handbuilt-plusv-mono-to-stereo.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
     "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",

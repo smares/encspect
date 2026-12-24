@@ -52,6 +52,7 @@
 Listed in each audio stream's Stated block, marked as the file's ([cli.md](../cli.md#stated-gain-and-loudness)):
 
 - **ReplayGain** in `TXXX` frames (`TXX` in ID3v2.2) with the description `REPLAYGAIN_TRACK_GAIN` and so on, read as in [APEv2](ape.md#stated-gain-and-loudness); an unreadable value is the finding `id3v2.replaygain-invalid`.
+- **iTunNORM** (a `COMM` frame, `COM` in ID3v2.2, with that description): its ten hexadecimal words are nodes, named as Apple's `afinfo` names the figures of an MP4 file's item, and the higher of the two peak words is a Peak; a comment that is not ten words is the finding `id3v2.itunnorm-invalid`. No gain is derived from the words ([stated-gain.md](../design/stated-gain.md)).
 - **`RVA2`** (ID3v2.4.0 frames section 4.11): the master volume channel's adjustment as a Gain in dB without a reference level. The identification strings `track` and `album`, which taggers write and the specification does not define, give the scope. Every channel has its nodes; a peak has none in the list, since the frame does not say what value is full scale. A frame whose data ends early or that has no identification string is the finding `id3v2.rva2-invalid`.
 - **`RVAD`** (ID3v2.3.0 section 4.12) and ID3v2.2's **`RVA`** state no unit, so their fields are nodes with the plain numbers and nothing is listed; a frame that uses 0 bits or ends inside its fields is the finding `id3v2.rvad-invalid`.
 

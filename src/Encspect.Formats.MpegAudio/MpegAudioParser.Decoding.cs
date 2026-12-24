@@ -1,5 +1,6 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.PlusV;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -16,6 +17,7 @@ public sealed partial class MpegAudioParser
     internal const string SurroundCrc = "MP3 Surround CRC-12";
 
     internal const string Mp3ProCodecId = "mp3pro";
+    internal const string PlusVCodecId = "mp3v";
 
     // What the feeding of one stream keeps.
     private sealed class DecodeFeed
@@ -54,13 +56,22 @@ public sealed partial class MpegAudioParser
 
         public bool IsCandidate { get; private set; }
 
-        public void StartStream(int index, Node? node, MpegHeader header)
+        // A stream of MPEG-1 Layer III may be a full-rate MP3+V one, which only its first frames' ancillary data tell (docs/design/mp3v.md, "Detection"): the decoding waits for
+        // that many of them, and then starts as plain MPEG audio with the frames held so far, or leaves the stream to DecodeCandidates.
+        private const int HeldFrames = PlusVScan.EvidenceFrames + 6;
+
+        private bool _isUndecided;
+        private int _held;
+
+        public void StartStream(StreamState state, int index, Node? node, MpegHeader header)
         {
+            Settle(state, index);
             Streams++;
             IsLimited = Streams > MaxStreams;
             IsDeferred = header.Layer == 2 && header.IsMpeg1;
             IsCandidate = header.Layer == 3 && !header.IsMpeg1 && header.SampleRate is 16000 or 22050 or 24000;
             (Session, StreamStart, StreamNode, Position, PendingGap) = (null, index, node, 0, false);
+            (_isUndecided, _held) = (header.Layer == 3 && header.IsMpeg1 && !IsLimited, 0);
             if (IsDeferred && !IsLimited)
             {
                 Deferred.Add((index, node));
@@ -81,7 +92,12 @@ public sealed partial class MpegAudioParser
                 return (-1, 0, -1, false);
             }
 
-            if (Session is null && !IsCandidate)
+            if (_isUndecided && ++_held > HeldFrames)
+            {
+                Settle(state, index);
+            }
+
+            if (Session is null && !IsCandidate && !_isUndecided)
             {
                 var first = new byte[4];
                 state.Blocks.ReadInto(position, first);
@@ -205,6 +221,82 @@ public sealed partial class MpegAudioParser
             return (codedLines, overruns, intensityLine, isLost);
         }
 
+        // Decides a held stream from the frame records before end.
+        public void Settle(StreamState state, int end)
+        {
+            if (!_isUndecided)
+            {
+                return;
+            }
+
+            _isUndecided = false;
+            ChunkedList<Entry> frames = state.Build.Frames;
+            var scan = new AncillaryScan(state.Blocks, new ByteStore());
+            for (int i = StreamStart; i < end; i++)
+            {
+                ref readonly Entry entry = ref frames[i];
+                if (!entry.IsGap)
+                {
+                    scan.Add(entry, i);
+                }
+                else if (!entry.IsZeroBytes)
+                {
+                    scan.Resync();
+                }
+            }
+
+            scan.Close();
+            if (scan.Streams.Any(s => s.PlusV is { HasEvidence: true }))
+            {
+                IsCandidate = true;
+                Candidates.Add((StreamStart, StreamNode));
+                return;
+            }
+
+            bool isPending = false;
+            long position = 0;
+            for (int i = StreamStart; i < end; i++)
+            {
+                state.CheckCancellation(i - StreamStart);
+                ref readonly Entry entry = ref frames[i];
+                if (entry.IsZeroBytes || entry.IsVbrHeader)
+                {
+                    continue;
+                }
+
+                if (entry.IsGap)
+                {
+                    isPending = true;
+                    continue;
+                }
+
+                var header = entry.Parsed;
+                if (Session is null)
+                {
+                    var first = new byte[4];
+                    state.Blocks.ReadInto(entry.Offset, first);
+                    Session = state.Context!.StartDecoding(CodecId, new DecodeSetup
+                    {
+                        Stream = StreamNode ?? state.Context.Root,
+                        Channels = header.IsMono ? 1 : 2,
+                        BitsPerSample = 32,
+                        Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
+                        IsLossy = true,
+                    });
+                    Sessions[StreamStart] = Session;
+                }
+
+                if (!Session.IsDecoding)
+                {
+                    return;
+                }
+
+                FeedLayer3(Session, state, entry, header, position, header.Samples, isPending);
+                position += header.Samples;
+                isPending = false;
+            }
+        }
+
         // Feeds the streams of MPEG-1 Layer II once the file is read, from the frame records, in the order and with the gap marks the frame loop would have given them.
         // A stream that carries the multichannel extension in full decodes to its configuration's channels (MultichannelPlan), any other as it always did.
         public void DecodeDeferred(StreamState state)
@@ -312,6 +404,8 @@ public sealed partial class MpegAudioParser
 
                 Mp3ProScan? pro = state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
                 Mp3ProPlan? plan = pro is { IsMp3Pro: true } ? new Mp3ProPlan(pro, state.Build.Store) : null;
+                PlusVScan? plusV = state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end);
+                PlusVPlan? plus = plusV is { IsCoreAlone: false } ? new PlusVPlan(plusV, state.Build.Store) : null;
                 IDecodeSession? session = null;
                 bool isPending = false;
                 long position = 0;
@@ -336,20 +430,20 @@ public sealed partial class MpegAudioParser
                     }
 
                     var header = entry.Parsed;
-                    int scale = plan is null ? 1 : 2;
+                    int scale = plan is not null || plusV is { IsDoubled: true } ? 2 : 1;
                     if (session is null)
                     {
                         var first = new byte[4];
                         state.Blocks.ReadInto(entry.Offset, first);
-                        int channels = header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
-                        session = state.Context!.StartDecoding(plan is null ? CodecId : Mp3ProCodecId, new DecodeSetup
+                        int channels = plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                        session = state.Context!.StartDecoding(plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
                             Channels = channels,
                             BitsPerSample = 32,
                             Configuration = new MappedBytes(first, state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset),
                             IsLossy = true,
-                            Shared = plan,
+                            Shared = (object?)plan ?? plus,
                         });
                         Sessions[start] = session;
                         if (!session.IsDecoding)
@@ -370,6 +464,11 @@ public sealed partial class MpegAudioParser
                             isPending = false;
                             continue;
                         }
+                    }
+
+                    if (plus is not null)
+                    {
+                        plus.Current = plusV!.FindRecord(i);
                     }
 
                     FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending);

@@ -891,6 +891,8 @@ def guessenc_frames_differ(path, manifest, counted, ours):
         return "mp3guessenc leaves out every frame whose CRC fails and finds no stream"
     if "derived-nero-rom-mp3pro-cbr64-" in path.stem and manifest.get("encoder", {}).get("channel_mode_changes"):
         return "mp3guessenc stops counting where the channel mode changes (the joined mp3PRO fixtures), after the first 80 frames"
+    if path.stem in ("handbuilt-plusv-mixed-channels", "handbuilt-plusv-mono-to-stereo"):
+        return "observed (mp3guessenc as pinned): it counts only the frames of the first frame's channel mode in these hand-built streams"
     if "-musicmatch10-mp3pro-48k-vbr-q50" in path.stem and counted == ours - 1:
         return "observed (mp3guessenc as pinned): it leaves out the file's last frame, whose channel mode and emphasis differ from the others; the cause is not checked"
     if manifest.get("gaps"):
