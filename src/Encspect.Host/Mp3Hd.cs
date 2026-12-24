@@ -11,25 +11,41 @@ internal static class Mp3Hd
 
     public static void Apply(IEnumerable<Node> leadingTags, IReadOnlyList<StreamInfo> streams, long fileLength, List<Finding> findings)
     {
-        double duration = streams.Where(s => s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal)).Sum(s => s.Duration);
+        double duration = streams.Where(IsLayerIII).Sum(s => s.Duration);
         if (duration <= 0 || fileLength <= 0)
         {
             return;
         }
 
+        // The size the frame states, as stored: a compressed frame's content inflates to any size. Repeated frames are one finding with their sum.
+        Node? first = null;
+        int count = 0;
+        long bytes = 0;
         foreach (Node frame in leadingTags.SelectMany(t => t.Children).Where(c => c.Name == FrameId))
         {
-            if (frame.Children.FirstOrDefault(c => c.Name == "Lossless Data") is not { } data)
+            if (frame.Children.All(c => c.Name != "Lossless Data")
+                || frame.Children.FirstOrDefault(c => c.Name == "Header")?.Children.FirstOrDefault(c => c.Name == "Size") is not { } size)
             {
                 continue;
             }
 
-            long bytes = data.Value!.AsInteger()!.Value;
-            string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-            long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
-            findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
-                $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in an ID3v2 {FrameId} frame, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy, and whether the data still belong to it cannot be checked.",
-                frame));
+            first ??= frame;
+            count++;
+            bytes += size.Value!.AsInteger()!.Value;
         }
+
+        if (first is null)
+        {
+            return;
+        }
+
+        string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
+        string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
+        findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
+            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy, and whether the data still belong to it cannot be checked.",
+            first));
     }
+
+    private static bool IsLayerIII(StreamInfo s) => s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal);
 }
