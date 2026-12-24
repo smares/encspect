@@ -42,6 +42,7 @@ internal static class Topics
     public const string EncoderDetection = "encoder-detection";
     public const string Mp3Pro = "mp3pro";
     public const string Mp3Surround = "mp3-surround";
+    public const string Mp3V = "mp3v";
     public const string CodedBandwidth = "coded-bandwidth";
     public const string Sbr = "sbr";
     public const string ReplicatedBands = "replicated-bands";

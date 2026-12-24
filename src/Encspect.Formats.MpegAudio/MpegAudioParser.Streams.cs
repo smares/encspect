@@ -317,7 +317,8 @@ public sealed partial class MpegAudioParser
         }
 
         StreamCoding coding = new(state.Build, offsets, count, regions, new MpegHeader(frames[firstAudio].Header), hasTwoChannels, hasJointStereo,
-            state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end));
+            state.Build.ProScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end),
+            state.Build.PlusVScans.FirstOrDefault(p => p.FirstFrame >= start && p.FirstFrame < end));
         int n = 0;
         for (int i = start; i < end; i++)
         {

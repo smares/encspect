@@ -123,7 +123,7 @@ import vbr_tags
 from conformance_mpeg_audio import guessenc as guessenc_multichannel
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
-DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis", ROOT / "mpeg-audio" / "mp3hd"]
+DIRECTORIES = [ROOT / "mpeg-audio", ROOT / "mpeg-audio" / "layer3", ROOT / "mpeg-audio" / "mp3pro", ROOT / "mpeg-audio" / "mp3v", ROOT / "mpeg-audio" / "layer2", ROOT / "mpeg-audio" / "vbr", ROOT / "mpeg-audio" / "stats", ROOT / "mpeg-audio" / "music", ROOT / "mpeg-audio" / "emphasis", ROOT / "mpeg-audio" / "mp3hd"]
 TAGS = ROOT / "tags"
 CHANNELS = {"Mono": 1}
 GUESSENC_MODES = {"Simple stereo": "0", "Intensity stereo": "1", "Mid-side stereo": "2", "Intensity and mid-side stereo": "3"}
@@ -1192,9 +1192,16 @@ MP3GUESSENC_MISSES_SIGNATURE = {
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
 MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names Fraunhofer (medium) for these encodes of mp3HD Encoder 1.5.0, Fraunhofer's own tool"
 
+# MP3+V files carry no encoder signature that either reads by; EncSpot guesses from the habits of the frames.
+PLUSV_GUESS = "EncSpot guesses from the habits of the frames; the file has no signature from which the analyzer names an encoder"
 ENCSPOT_ENCODER_DIFFERENCES = {
     "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
+    **{f"external-plusv-{name}": (guess, PLUSV_GUESS) for name, guess in (
+        ("32k-stereo-cbr56", "FhG (ACM or producer pro)"), ("44k-bursts-cbr64", "FhG (l3enc or fastenc)"), ("44k-full-rate", "Xing (new)"), ("44k-mono-cbr48", "Xing (old)"),
+        ("44k-sines-cbr64", "FhG (l3enc)"), ("44k-stereo-cbr128", "FhG (l3enc or fastenc)"), ("44k-stereo-cbr64", "FhG (l3enc)"), ("44k-stereo-input-mono-core", "Xing (old)"),
+        ("48k-stereo-cbr64", "FhG (l3enc)"))},
+    **{f"handbuilt-plusv-{name}": ("Plugger", PLUSV_GUESS) for name in ("broken-blocks", "code-words", "fat-block-late")},
     "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44k-cbr64": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44kmono-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
@@ -1392,7 +1399,7 @@ def encspot_problems(path, manifest):
             problems.append(f"EncSpot: mode {actual['Mode']}, the manifest {modes[0]}")
 
     if "encoder" in manifest and actual["Encoder"] != "Unknown":
-        ours = manifest["detected_encoder"]["name"] if manifest["detected_encoder"] else None
+        ours = (manifest.get("detected_encoder") or {}).get("name")
         theirs = actual["Encoder"]
         known = ENCSPOT_ENCODER_DIFFERENCES.get(path.stem)
         if encspot_names_same(theirs, ours):
@@ -1616,7 +1623,9 @@ MEDIAINFO_END_TAGS = ("observed, not found in the source: without a byte count f
 MEDIAINFO_LONE = ("MediaInfo takes a single frame for a stream where it ends exactly at the end of the file (File_Mpega.cpp, Synchronize), "
                   "where the analyzer needs a chain of frames")
 # Fixtures on which MediaInfo reads a field differently, with the evidence.
+MEDIAINFO_CUT_FRAME = "observed with MediaInfo 26.01: it does not count the frame that is cut short in the middle of the stream"
 MEDIAINFO_READS_OTHERWISE = {
+    "mp3v/handbuilt-plusv-cut-frame-384": {"frames": MEDIAINFO_CUT_FRAME, "samples": MEDIAINFO_CUT_FRAME},
     "mp3pro/derived-nero-rom-mp3pro-cbr64-stereo-after-mono": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, stereo, and the analyzer the stream's first audio frame's, mono"},
     "mp3pro/derived-nero-rom-mp3pro-cbr64-channels-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, stereo"},
     "mp3pro/derived-nero-rom-mp3pro-cbr64-element-type-changed": {"stream's mode": "the channel mode changes within the stream (mpeg-audio.channel-mode-changed): MediaInfo gives the last frame's, mono, and the analyzer the stream's first audio frame's, stereo"},
