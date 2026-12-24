@@ -138,6 +138,32 @@ internal static class Nodes
     private static Node Field(string name, long offset, int startBit, int endBit, NodeValue? value, string description, string? topic = null) =>
         Node.FromBits(name, offset, startBit, endBit, value, NodeKind.Detail, description, topic);
 
+    private static void AddSixteenChannelMeaning(Node extension, long offset, MajorSync s)
+    {
+        SixteenChannelMeaning meaning = SixteenChannelMeaning.Read(s.ExtensionBits, 16 * (s.ExtensionWords + 1));
+        int first = ChannelMeaning.ExtensionFirstBit;
+        Node sixteen = extension.Add(Field("16-Channel Meaning", offset, first + 4, first + meaning.End, null, Explain.SixteenChannelMeaning, Topics.ObjectAudio));
+        foreach ((SixteenChannelMeaning.Field field, int bit, int width, int value) in meaning.Fields)
+        {
+            (string Name, NodeValue Shown, string Description, string Topic) node = field switch
+            {
+                SixteenChannelMeaning.Field.DialogueNormalization => ("16-Channel Dialogue Normalization", Dialogue(value), Explain.DialogueNormalization, Topics.DialogueNormalization),
+                SixteenChannelMeaning.Field.MixingLevel => ("16-Channel Mixing Level", Mixing(value), Explain.MixingLevel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelCount => ("16-Channel Count", NodeValue.Integer(value + 1, "channels", "channel"), Explain.SixteenChannelCount, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectOnly => ("IsDynamicObjectOnly", NodeValue.Boolean(value != 0), Explain.IsDynamicObjectOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfePresent => ("HasLfeChannel", NodeValue.Boolean(value != 0), Explain.HasLfeChannel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ContentDescription => ("Content Description", $"{value} ({SixteenChannelMeaning.ContentName(value)})", Explain.ContentDescription, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelDistribute => ("IsChannelDistributeSet", NodeValue.Boolean(value != 0), Explain.ChannelDistribute, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfeOnly => ("IsLfeOnly", NodeValue.Boolean(value != 0), Explain.IsLfeOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelAssignment => ("Channel Assignment", SixteenChannelMeaning.AssignmentNames(value), Explain.SixteenChannelAssignment, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.IntermediateSpatialFormat => ("Intermediate Spatial Format", $"{value} ({SixteenChannelMeaning.SpatialFormatName(value)})", Explain.IntermediateSpatialFormat, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectCount => ("Dynamic Object Count", NodeValue.Integer(value + 1, "objects", "object"), Explain.DynamicObjectCount, Topics.ObjectAudio),
+                _ => ("Reserved Bit", NodeValue.Integer(value), Explain.SixteenChannelReservedBit, Topics.ObjectAudio),
+            };
+            sixteen.Add(Field(node.Name, offset, first + bit, first + bit + width, node.Shown, node.Description, node.Topic));
+        }
+    }
+
     private static List<Node> UnitChildren(Records r, int index, int length)
     {
         Entry e = r.Entries[index];
@@ -193,7 +219,39 @@ internal static class Nodes
             children.Add(SubstreamNode(r, index, detail, layout, bytes, k, samples));
         }
 
+        if (detail.ExtraData != ExtraDataKind.None)
+        {
+            children.Add(ExtraDataNode(offset + layout.Length - layout.TrailingBytes, bytes.AsSpan(layout.Length - layout.TrailingBytes, layout.TrailingBytes), detail.ExtraData));
+        }
+
         return children;
+    }
+
+    private static Node ExtraDataNode(long offset, ReadOnlySpan<byte> bytes, ExtraDataKind kind)
+    {
+        int length = bytes.Length;
+        var node = new Node("Extra Data", offset, length, NodeValue.Integer(length, "bytes"))
+        {
+            Description = kind == ExtraDataKind.Padding ? Explain.ExtraDataPadding : Explain.ExtraData,
+            Topic = Topics.AccessUnits,
+        };
+        if (kind == ExtraDataKind.Padding)
+        {
+            return node;
+        }
+
+        int word = (bytes[0] << 8) | bytes[1];
+        node.Add(Field("Length Check Nibble", offset, 0, 4, NodeValue.Hex(word >> 12, 1), Explain.ExtraDataCheckNibble, Topics.AccessUnits));
+        node.Add(Field("Extra Data Length", offset, 4, 16, NodeValue.Integer(word & 0xFFF), Explain.ExtraDataLength, Topics.AccessUnits));
+        if (length > 3)
+        {
+            node.Add(new Node("Data and Padding", offset + 2, length - 3, NodeValue.Integer(length - 3, "bytes")) { Description = Explain.ExtraDataBytes, Topic = Topics.AccessUnits });
+        }
+
+        var parity = new Node("Parity Byte", offset + length - 1, 1, NodeValue.Hex(bytes[^1], 2)) { Description = Explain.ExtraDataParity, Topic = Topics.Crc };
+        parity.Add(new Node("IsValid", offset + length - 1, 1, NodeValue.Boolean(kind == ExtraDataKind.Data)) { Description = Explain.IsValid, Topic = Topics.Crc });
+        node.Add(parity);
+        return node;
     }
 
     // The format information of a major sync, which starts 4 bytes after offset (the sync word and the stream type): also the first 4 bytes of an MP4 dmlp box's payload.
@@ -224,6 +282,62 @@ internal static class Nodes
         return info;
     }
 
+    private static NodeValue Dialogue(int code) => code == 0 ? "0 (reserved, read as -31 LUFS)" : NodeValue.Integer(-code, "LUFS");
+
+    private static NodeValue Mixing(int code) => NodeValue.Integer(70 + code, "dB SPL");
+
+    // Dolby TrueHD's 64 bits as their fields; MLP's, which the document does not describe, as they are.
+    private static Node ChannelMeaningNode(long offset, in MajorSync s)
+    {
+        var meaning = new Node("Channel Meaning", offset + 18, 8, NodeValue.Hex(s.ChannelMeaning, 16)) { Description = s.IsTrueHd ? Explain.ChannelMeaning : Explain.MlpChannelMeaning, Topic = Topics.Substreams };
+        if (!s.IsTrueHd)
+        {
+            return meaning;
+        }
+
+        MajorSync sync = s;
+        void Add(string name, int at, int width, NodeValue value, string description, string topic = Topics.Substreams) =>
+            meaning.Add(Field(name, offset, ChannelMeaning.FirstBit + at, ChannelMeaning.FirstBit + at + width, value, description, topic));
+        NodeValue Flag(int at) => NodeValue.Boolean(ChannelMeaning.Field(sync, at, 1) != 0);
+
+        Add("Is2ChannelControlEnabled", 6, 1, Flag(6), Explain.ControlEnabled);
+        Add("Is6ChannelControlEnabled", 7, 1, Flag(7), Explain.ControlEnabled);
+        Add("Is8ChannelControlEnabled", 8, 1, Flag(8), Explain.ControlEnabled);
+        // A signed 7-bit number whose unit the document does not give.
+        int startUp = ChannelMeaning.Field(s, 10, 7);
+        Add("DRC Start-Up Gain", 10, 7, NodeValue.Integer(startUp >= 64 ? startUp - 128 : startUp), Explain.DrcStartUpGain);
+        Add("2-Channel Dialogue Normalization", 17, 6, Dialogue(ChannelMeaning.TwoChannelDialogue(s)), Explain.DialogueNormalization, Topics.DialogueNormalization);
+        Add("2-Channel Mixing Level", 23, 6, Mixing(ChannelMeaning.Field(s, 23, 6)), Explain.MixingLevel);
+        Add("6-Channel Dialogue Normalization", 29, 5, Dialogue(ChannelMeaning.SixChannelDialogue(s)), Explain.DialogueNormalization, Topics.DialogueNormalization);
+        Add("6-Channel Mixing Level", 34, 6, Mixing(ChannelMeaning.Field(s, 34, 6)), Explain.MixingLevel);
+        Add("6-Channel Source Format", 40, 5, NodeValue.Integer(ChannelMeaning.Field(s, 40, 5)), Explain.SourceFormat);
+        Add("8-Channel Dialogue Normalization", 45, 5, Dialogue(ChannelMeaning.EightChannelDialogue(s)), Explain.DialogueNormalization, Topics.DialogueNormalization);
+        Add("8-Channel Mixing Level", 50, 6, Mixing(ChannelMeaning.Field(s, 50, 6)), Explain.MixingLevel);
+        Add("8-Channel Source Format", 56, 6, NodeValue.Integer(ChannelMeaning.Field(s, 56, 6)), Explain.SourceFormat);
+        Add("HasExtraChannelMeaning", 63, 1, Flag(63), Explain.HasExtraChannelMeaning);
+        return meaning;
+    }
+
+    // Section 4.2 of the same description, its tables 13 to 15.
+    private static void AddSubstreamInfo(Node node, long offset, in MajorSync s)
+    {
+        node.Add(Field("Has16ChannelPresentation", offset, 136, 137, NodeValue.Boolean((s.SubstreamInfo & 0x80) != 0), Explain.Has16ChannelPresentation, Topics.Substreams));
+        string eight = ((s.SubstreamInfo >> 4) & 7) switch
+        {
+            1 => "a copy of the 2-channel presentation",
+            2 => "a copy of the 6-channel presentation in substream 1",
+            3 => "a copy of the 6-channel presentation in substreams 0 and 1",
+            4 => "substream 2",
+            5 => "substreams 0 and 2",
+            6 => "substreams 1 and 2",
+            7 => "substreams 0, 1 and 2",
+            _ => "illegal (0)",
+        };
+        string six = ((s.SubstreamInfo >> 2) & 3) switch { 1 => "a copy of the 2-channel presentation", 2 => "substream 1", 3 => "substreams 0 and 1", _ => "illegal (0)" };
+        node.Add(Field("8-Channel Presentation In", offset, 137, 140, eight, Explain.EightChannelSubstreams, Topics.Substreams));
+        node.Add(Field("6-Channel Presentation In", offset, 140, 142, six, Explain.SixChannelSubstreams, Topics.Substreams));
+    }
+
     public static Node SyncNode(long offset, in MajorSync s)
     {
         var node = new Node(MajorSyncName, offset, s.Length) { Description = Explain.MajorSync, Topic = Topics.AccessUnits };
@@ -232,17 +346,40 @@ internal static class Nodes
         Node info = FormatInfoNode(offset, s);
         node.Add(info);
         node.Add(new Node("Signature", offset + 8, 2, NodeValue.Hex(s.Signature, 4)) { Description = Explain.Signature, Topic = Topics.AccessUnits });
-        node.Add(new Node("Flags", offset + 10, 2, NodeValue.Hex(s.Flags, 4)) { Description = Explain.MajorSyncFlags, Topic = Topics.AccessUnits });
+        Node flags = node.Add(new Node("Flags", offset + 10, 2, NodeValue.Hex(s.Flags, 4)) { Description = s.IsTrueHd ? Explain.MajorSyncFlags : Explain.MlpFlags, Topic = Topics.AccessUnits });
+        if (s.IsTrueHd)
+        {
+            flags.Add(Field("HasConstantFifoDelay", offset, 80, 81, NodeValue.Boolean((s.Flags & 0x8000) != 0), Explain.HasConstantFifoDelay, Topics.AccessUnits));
+            flags.Add(Field("UsesAlternateEightChannelAssignment", offset, 84, 85, NodeValue.Boolean(s.UsesAlternateEightChannelAssignment), Explain.UsesAlternateAssignment, Topics.Substreams));
+        }
+
         node.Add(new Node("Reserved", offset + 12, 2, NodeValue.Hex(s.Reserved, 4)) { Description = Explain.ReservedWord, Topic = Topics.AccessUnits });
         node.Add(Field("IsVariableRate", offset, 112, 113, NodeValue.Boolean(s.IsVariableRate), Explain.IsVariableRate, Topics.AccessUnits));
         node.Add(Field("Peak Data Rate", offset, 113, 128, NodeValue.Integer(s.PeakBitsPerSecond, "bits per second"), Explain.PeakDataRate, Topics.AccessUnits));
         node.Add(Field("Substream Count", offset, 128, 132, NodeValue.Integer(s.SubstreamCount, "substreams", "substream"), Explain.SubstreamCount, Topics.Substreams));
-        node.Add(Field("Extended Substream Info", offset, 134, 136, NodeValue.Integer(s.ExtendedSubstreamInfo), Explain.ExtendedSubstreamInfo, Topics.Substreams));
-        node.Add(new Node("Substream Info", offset + 17, 1, NodeValue.Hex(s.SubstreamInfo, 2)) { Description = Explain.SubstreamInfo, Topic = Topics.Substreams });
-        node.Add(new Node("Channel Meaning", offset + 18, 8, NodeValue.Hex(s.ChannelMeaning, 16)) { Description = Explain.ChannelMeaning, Topic = Topics.Substreams });
+        Node extended = node.Add(Field("Extended Substream Info", offset, 134, 136, NodeValue.Integer(s.ExtendedSubstreamInfo), s.IsTrueHd ? Explain.ExtendedSubstreamInfo : Explain.MlpExtendedSubstreamInfo, Topics.Substreams));
+        Node substreams = node.Add(new Node("Substream Info", offset + 17, 1, NodeValue.Hex(s.SubstreamInfo, 2)) { Description = s.IsTrueHd ? Explain.SubstreamInfo : Explain.MlpSubstreamInfo, Topic = Topics.Substreams });
+        if (s.IsTrueHd)
+        {
+            if ((s.SubstreamInfo & 0x80) != 0)
+            {
+                string carried = s.ExtendedSubstreamInfo switch { 0 => "substream 3", 1 => "substreams 2 and 3", 2 => "substreams 1, 2 and 3", _ => "substreams 0, 1, 2 and 3" };
+                extended.Add(Field("16-Channel Presentation In", offset, 134, 136, carried, Explain.SixteenChannelSubstreams, Topics.Substreams));
+            }
+
+            AddSubstreamInfo(substreams, offset, s);
+        }
+
+        node.Add(ChannelMeaningNode(offset, s));
         if (s.HasExtension)
         {
-            node.Add(new Node("Extension", offset + 26, 2 + (2 * s.ExtensionWords), NodeValue.Integer(s.ExtensionWords, "words", "word")) { Description = Explain.Extension, Topic = Topics.Substreams });
+            var extension = new Node("Extension", offset + 26, 2 + (2 * s.ExtensionWords), NodeValue.Integer(s.ExtensionWords, "words", "word")) { Description = Explain.Extension, Topic = Topics.Substreams };
+            if (s.HasSixteenChannelMeaning)
+            {
+                AddSixteenChannelMeaning(extension, offset, s);
+            }
+
+            node.Add(extension);
         }
 
         var crc = new Node("CRC", offset + s.Length - 2, 2, NodeValue.Hex(s.StoredCrc, 4)) { Description = Explain.MajorSyncCrc, Topic = Topics.Crc };
@@ -273,7 +410,11 @@ internal static class Nodes
             entry.Add(Field("Substream End", entryOffset, 4, 16, NodeValue.Integer(e.End * 2, "bytes"), Explain.SubstreamEnd, Topics.Substreams));
             if (e.HasExtraWord)
             {
-                entry.Add(new Node("Extra Word", entryOffset + 2, 2, NodeValue.Hex(e.ExtraWord, 4)) { Description = Explain.ExtraWord, Topic = Topics.Substreams });
+                var extra = new Node("Extra Word", entryOffset + 2, 2, NodeValue.Hex(e.ExtraWord, 4)) { Description = Explain.ExtraWord, Topic = Topics.Substreams };
+                int gain = e.ExtraWord >> 7;
+                extra.Add(Field("DRC Gain Update", entryOffset + 2, 0, 9, NodeValue.Integer(gain >= 256 ? gain - 512 : gain), Explain.DrcGainUpdate, Topics.Substreams));
+                extra.Add(Field("DRC Time Update", entryOffset + 2, 9, 12, NodeValue.Integer((e.ExtraWord >> 4) & 7), Explain.DrcTimeUpdate, Topics.Substreams));
+                entry.Add(extra);
             }
 
             node.Add(entry);
@@ -328,17 +469,11 @@ internal static class Nodes
 
         if (hasCheck)
         {
-            // The fourth substream's last two bytes are shown as they are: the description does not say that substream follows these rules, so the
-            // analyzer does not compare them.
-            bool isCompared = k < Analysis.ParsedSubstreams;
             long at = start + data.Length - 2;
             var parity = new Node("Parity Byte", at, 1, NodeValue.Hex(data[^2], 2)) { Description = Explain.ParityByte, Topic = Topics.Crc };
             var crc = new Node("CRC-8", at + 1, 1, NodeValue.Hex(data[^1], 2)) { Description = Explain.SubstreamCrc, Topic = Topics.Crc };
-            if (isCompared)
-            {
-                parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-                crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
-            }
+            parity.Add(new Node("IsValid", at, 1, NodeValue.Boolean((verdict & 1) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
+            crc.Add(new Node("IsValid", at + 1, 1, NodeValue.Boolean((verdict & 2) != 0)) { Description = Explain.IsValid, Topic = Topics.Crc });
 
             children.Add(parity);
             children.Add(crc);

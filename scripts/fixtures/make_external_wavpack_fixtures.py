@@ -117,6 +117,7 @@ FIXTURES = {
     "dsd-64-high-md5": (("dsf", 2822400, 2, 65536), ["-m", "-h", "--blocksize=8192"], ["wv"]),
     "dsd-64-mono-md5": (("dsf", 2822400, 1, 32768), ["-m"], ["wv"]),
     "apev2-tag": (("wav", 44100, 2, 16, SHORT), ["-w", "Artist=Fixture artist", "-w", "Title=Fixture title", "-w", "Encoder", "-w", "Settings"], ["wv"]),
+    "wvgain-replaygain": (("wav", 44100, 2, 16, SHORT), [], ["wv"]),
     "from-aiff": (("aiff", 44100, 2, SHORT, 16), [], ["wv"]),
     "from-aiff-md5": (("aiff", 44100, 2, SHORT, 16), ["-m"], ["wv"]),
     "from-caf-md5": (("caf", 44100, 2, SHORT, 16, (100 << 16) | 2), ["-m"], ["wv"]),
@@ -124,6 +125,11 @@ FIXTURES = {
     "from-caf": (("caf", 44100, 2, SHORT, 16, (100 << 16) | 2), [], ["wv"]),
     "from-caf-51": (("caf", 48000, 6, 12000, 16, (121 << 16) | 6), [], ["wv"]),
 }
+
+# Fixtures wvgain -a tags: their album holds a second file, a loud signal of the FLAC generator, which is not kept.
+REPLAYGAIN = {"wvgain-replaygain"}
+# What the analyzer lists, from the items wvgain wrote (wvtag -l): gains as written, peaks in dB relative to full scale.
+STATED = {"wvgain-replaygain": ["track gain -3.37 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN", "track peak -8.54 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK", "album gain -11.68 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN", "album peak 0.00 dBFS; APEv2 REPLAYGAIN_ALBUM_PEAK"]}
 
 
 # name: (input, files); the encoder is ffmpeg with its defaults, which stamps the "encoder" item.
@@ -210,6 +216,7 @@ NO_CORRECTION_FILE = {"hybrid-b4-correction-md5", "hybrid-b4-md5"}
 
 
 DESCRIPTIONS = {
+    "wvgain-replaygain": "A WavPack file that wvgain 5.6.0 -a tagged with ReplayGain: a track and an album gain and peak in an APEv2 tag.",
     "dsd-64-modulator-2s": "Two seconds of stereo DSD64 from a fifth-order one-bit sigma-delta modulator of the project's own: a 1 kHz sine at -6 dB of full modulation (left) and two tones, 1 kHz and 7 kHz (right), a stretch of 0x55, the sine 40 dB quieter and 39 tones from 500 Hz to 19.5 kHz at random phases. The file the DSD to PCM conversion is measured on (docs/design/dsd-to-pcm.md).",
     "dsd-128-modulator-2s": "The same two seconds at DSD128 (5,644,800 Hz): the conversion's total decimation is 32 and its output rate is the same 176.4 kHz.",
 }
@@ -232,7 +239,13 @@ def encode(name, spec, arguments, files, work):
     if "wvc" in files:
         shutil.copy(work / "out.wvc", OUT / f"external-{name}-wvc.wvc")
     # "Ubuntu 24.04" is the provenance of the committed files these tools wrote; the cross-check jobs run Ubuntu 26.04 (tool_versions.py).
-    return {"tool": f"{encoder_version()} (wavpack package of Ubuntu 24.04)", "arguments": arguments, "input": describe(spec)}
+    encoder = {"tool": f"{encoder_version()} (wavpack package of Ubuntu 24.04)", "arguments": arguments, "input": describe(spec)}
+    if name in REPLAYGAIN:
+        (work / "other.wav").write_bytes(flac_sig.wav("loud", 44100, 2, SHORT, 16, None, None))
+        subprocess.run(["wavpack", "-y", "-q", str(work / "other.wav"), "-o", str(work / "other.wv")], capture_output=True, check=True)
+        subprocess.run(["wvgain", "-a", "-q", str(OUT / f"external-{name}.wv"), str(work / "other.wv")], capture_output=True, check=True)
+        encoder["tagger"] = "wvgain (wavpack package of Ubuntu 24.04) -a, over this file and a second one of its album, not kept"
+    return encoder
 
 
 def ffmpeg_version():
@@ -310,6 +323,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     count = 0
     everything = {**{n: (s, a, f, False) for n, (s, a, f) in FIXTURES.items()}, **{n: (s, [], f, True) for n, (s, f) in FFMPEG_FIXTURES.items()}}
+    unused = sorted(set(STATED) - set(everything))
+    if unused:
+        raise SystemExit(f"STATED names no fixture: {', '.join(unused)}")
     with tempfile.TemporaryDirectory() as work:
         for name, (spec, arguments, files, is_ffmpeg) in everything.items():
             produced = {"wv": OUT / f"external-{name}.wv", "wvc": OUT / f"external-{name}-wvc.wvc"}
@@ -325,8 +341,8 @@ def main():
                 path = produced[kind]
                 note = dict(encoder, file="main file" if kind == "wv" else "correction file written next to " + produced["wv"].name)
                 findings = [("wavpack.correction-file", "correction data only")] if kind == "wvc" else []
-                if name == "apev2-tag":
-                    # wavpack writes the items in the order given, not sorted by size.
+                if name in ("apev2-tag", "wvgain-replaygain"):
+                    # wavpack writes the items in the order given, not sorted by size, and wvgain likewise.
                     findings.append(("ape.items-unsorted", "is smaller than the item before it"))
                 companion = None
                 if kind == "wv" and "wvc" in files:
@@ -336,6 +352,8 @@ def main():
                 manifest = build_manifest(path, note, findings, companion)
                 if name in DESCRIPTIONS:
                     manifest["description"] = DESCRIPTIONS[name]
+                if name in STATED:
+                    manifest["statedLevels"] = STATED[name]
                 if isinstance(companion, bytes):
                     manifest["companion"] = produced["wvc"].name
                 elif companion is m.MISSING:

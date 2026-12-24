@@ -77,6 +77,7 @@ internal static class Explain
         ["REPLAYGAIN_TRACK_PEAK"] = "The track's largest sample value, as a fraction of full scale, for ReplayGain's clipping prevention.",
         ["REPLAYGAIN_ALBUM_GAIN"] = "The ReplayGain album gain: the level change in dB that plays the album at the reference loudness.",
         ["REPLAYGAIN_ALBUM_PEAK"] = "The album's largest sample value, as a fraction of full scale.",
+        ["REPLAYGAIN_REFERENCE_LOUDNESS"] = "The reference level the ReplayGain gains of this tag aim at, an extension some taggers write.",
         ["MP3GAIN_MINMAX"] = "The smallest and largest global_gain of the frames, as MP3Gain records them.",
         ["MP3GAIN_ALBUM_MINMAX"] = "The smallest and largest global_gain of the album's frames, as MP3Gain records them.",
         ["MP3GAIN_UNDO"] = "The change MP3Gain made to the frames' global_gain, which lets it undo the change.",

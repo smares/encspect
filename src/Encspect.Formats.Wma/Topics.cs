@@ -16,6 +16,7 @@ internal static class Topics
     public const string WmaPackets = "wma-packets";
     public const string WmaSubframes = "wma-subframes";
     public const string WmaUpperBand = "wma-upper-band-layer";
+    public const string ParametricStereo = "parametric-stereo";
     public const string WmaChannelTransforms = "wma-channel-transforms";
     public const string WmaScaleFactors = "wma-scale-factors";
     public const string WmaCoefficients = "wma-coefficients";

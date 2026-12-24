@@ -318,6 +318,8 @@ class Fixture:
         self.data = bytearray()
         self.regions = []
         self.findings = []
+        # What the analyzer lists as stated, from the values written here, worked out by hand; None where the fixture is not about it.
+        self.stated = None
 
     def add(self, data, region=None):
         if region is not None:
@@ -359,6 +361,8 @@ class Fixture:
             "regions": self.regions,
             "findings": self.findings,
         }
+        if self.stated is not None:
+            manifest["statedLevels"] = self.stated
         text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
         (OUT / f"{self.name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
 
@@ -411,6 +415,12 @@ def basic_id3v23():
 
 
 BASIC_ID3V23_FIELDS = {"TIT2/Text": "ID3 Title"}
+
+
+# Silent MPEG-1 Layer III frames (128 kbit/s, 44100 Hz, mono, side information and main data all zero), for the fixtures whose tags state figures of the audio: a
+# stated figure is listed with an audio stream, which the filler bytes of audio() are not.
+def mpeg_frames(f, count=4):
+    return f.add((bytes.fromhex("fffb90c0") + bytes(413)) * count, {"name": "MPEG Audio"})
 
 
 # --- ID3v1 fixtures ---------------------------------------------------------------------------
@@ -2668,6 +2678,104 @@ def collision_cases():
                     "regions": regions,
                     "findings": [] if year.isdigit() else ["id3v1.year-not-numeric"],
                 }
+
+
+# --- Stated gain and loudness fixtures (docs/design/stated-gain.md) ----------------------------
+
+
+def rva2_channel(kind, adjustment, bits=0, peak=b""):
+    return bytes([kind]) + struct.pack(">h", adjustment) + bytes([bits]) + peak
+
+
+def rva2_data(identification, *channels):
+    return identification.encode("latin-1") + b"\x00" + b"".join(channels)
+
+
+@fixture
+def replaygain_two_tags():
+    f = Fixture("replaygain-two-tags", "ReplayGain in an ID3v2.4 TXXX frame and, with other values, in an APEv2 tag: signs, a reference loudness of the ID3v2 tag in LUFS and a peak of 0, which has no level. Both tags' figures are listed.")
+    frames = [frame24("TXXX", txxx_data(UTF8, key, value)) for key, value in [
+        ("REPLAYGAIN_TRACK_GAIN", "+1.5 dB"), ("replaygain_track_peak", "0.5"), ("REPLAYGAIN_ALBUM_GAIN", "-7.895 dB"), ("REPLAYGAIN_REFERENCE_LOUDNESS", "-18.00 LUFS")]]
+    f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=16), "High")
+    mpeg_frames(f)
+    f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_ALBUM_PEAK", "0"), ape_item("replaygain_album_gain", "-4.10"), ape_item("REPLAYGAIN_TRACK_GAIN", "-3.20 dB"),
+                                     ape_item("REPLAYGAIN_TRACK_PEAK", "1.000000")]), "High")
+    f.stated = [
+        "track gain 1.50 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_TRACK_GAIN",
+        "track peak -6.02 dBFS; ID3v2 REPLAYGAIN_TRACK_PEAK",
+        "album gain -7.89 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_ALBUM_GAIN",
+        "album gain -4.10 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+        "track gain -3.20 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN",
+        "track peak 0.00 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK",
+    ]
+    return f
+
+
+@fixture
+def replaygain_invalid():
+    f = Fixture("replaygain-invalid", "ReplayGain values that are no number: a gain and a negative peak in ID3v2.3 TXXX frames and a gain in an APEv2 tag, next to values that read.")
+    frames = [frame23("TXXX", txxx_data(LATIN1, key, value)) for key, value in [("REPLAYGAIN_TRACK_GAIN", "loud"), ("REPLAYGAIN_TRACK_PEAK", "-0.5"), ("REPLAYGAIN_ALBUM_GAIN", "2.00 dB")]]
+    f.tag("ID3v2", "2.3.0", id3v2(3, frames, padding=16), "High")
+    mpeg_frames(f)
+    f.tag("APE", "2.0", ape_tag([ape_item("REPLAYGAIN_ALBUM_PEAK", "loud"), ape_item("REPLAYGAIN_ALBUM_GAIN", "1.25 dB")]), "High")
+    f.finding("id3v2.replaygain-invalid", "2 ReplayGain fields")
+    f.finding("ape.replaygain-invalid", "REPLAYGAIN_ALBUM_PEAK holds")
+    f.stated = [
+        "album gain 2.00 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_ALBUM_GAIN",
+        "album gain 1.25 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+    ]
+    return f
+
+
+@fixture
+def id3v24_rva2():
+    f = Fixture("id3v24-rva2", "ID3v2.4 RVA2 frames: identification strings \"track\", \"album\" and \"normalize\", master volume and other channels, peaks of 0, 8, 16 and 24 bits, and one frame that ends inside a peak.")
+    frames = [
+        frame24("RVA2", rva2_data("track", rva2_channel(1, -3 * 512, 16, b"\x80\x00"), rva2_channel(2, 0x0100, 8, b"\xff"))),
+        frame24("RVA2", rva2_data("album", rva2_channel(1, 1280, 24, b"\x01\x02\x03"))),
+        frame24("RVA2", rva2_data("normalize", rva2_channel(1, -1), rva2_channel(3, 512))),
+        frame24("RVA2", rva2_data("cut", rva2_channel(1, 256, 16, b"\x10"))),
+    ]
+    f.tag("ID3v2", "2.4.0", id3v2(4, frames, padding=16), "Medium")
+    mpeg_frames(f)
+    f.finding("id3v2.rva2-invalid", "ends after the frame")
+    f.stated = [
+        "track gain -3.00 dB; ID3v2 RVA2 master volume",
+        "album gain 2.50 dB; ID3v2 RVA2 master volume",
+        "- gain 0.00 dB; ID3v2 RVA2 master volume",
+    ]
+    return f
+
+
+@fixture
+def id3v23_rvad():
+    f = Fixture("id3v23-rvad", "An ID3v2.3 RVAD frame of 16 bits with all its channel groups, which states no unit, so it is shown as numbers and listed as no figure.")
+    values = [0x0100, 0x0200, 0x7FFF, 0x4000, 0x0010, 0x0020, 0x1000, 0x2000, 0x0030, 0x3000, 0x0040, 0x5000]
+    f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("RVAD", bytes([0x3F, 16]) + b"".join(struct.pack(">H", v) for v in values))], padding=16), "High",
+          {"RVAD/Relative Volume Change, Right": "256", "RVAD/Peak Volume Bass": "20480"})
+    mpeg_frames(f)
+    f.stated = []
+    return f
+
+
+@fixture
+def id3v23_rvad_no_bits():
+    f = Fixture("id3v23-rvad-no-bits", "An ID3v2.3 RVAD frame whose bits used for volume description is 0, which it may not be.")
+    f.tag("ID3v2", "2.3.0", id3v2(3, [frame23("RVAD", bytes([0x03, 0, 0, 0, 0, 0]))], padding=16), "Medium")
+    mpeg_frames(f)
+    f.finding("id3v2.rvad-invalid", "0 bits")
+    f.stated = []
+    return f
+
+
+@fixture
+def id3v22_rva():
+    f = Fixture("id3v22-rva", "An ID3v2.2 RVA frame of 16 bits for the right and left channels.")
+    f.tag("ID3v2", "2.2.0", id3v2(2, [frame22("RVA", bytes([0x01, 16]) + struct.pack(">HHHH", 0x0100, 0x0080, 0x7000, 0x6000))], padding=16), "High",
+          {"RVA/Relative Volume Change, Left": "128"})
+    mpeg_frames(f)
+    f.stated = []
+    return f
 
 
 def write_collisions():

@@ -45,8 +45,14 @@ internal static class Tables
     // The speakers of a channel assignment, in the order of its flags. A surround pair is the back pair where the layout has no rear pair
     // and no back center, else the side pair; beside a back center a surround direct pair takes the sides, so the surround pair stays at the back
     // (docs/architecture.md, "Channel layout"). The surround direct pair has no position of its own.
-    public static Speaker[] SpeakersOf(int assignment)
+    public static Speaker[] SpeakersOf(int assignment, bool isAlternate = false)
     {
+        // With flag bit 11 only the flags 0 to 4 are defined, flag 4 being the top side pair (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
+        if (isAlternate)
+        {
+            assignment &= 0x1F;
+        }
+
         bool isSurroundSide = (assignment & (1 << 6)) != 0 || ((assignment & (1 << 7)) != 0 && (assignment & (1 << 9)) == 0);
         var list = new List<Speaker>();
         for (int flag = 0; flag < FlagChannels.Length; flag++)
@@ -62,7 +68,7 @@ internal static class Tables
                 case 1: list.Add(Speaker.FrontCenter); break;
                 case 2: list.Add(Speaker.LowFrequency); break;
                 case 3: list.AddRange(isSurroundSide ? [Speaker.SideLeft, Speaker.SideRight] : [Speaker.BackLeft, Speaker.BackRight]); break;
-                case 4: list.AddRange([Speaker.TopFrontLeft, Speaker.TopFrontRight]); break;
+                case 4: list.AddRange(isAlternate ? [Speaker.TopSideLeft, Speaker.TopSideRight] : [Speaker.TopFrontLeft, Speaker.TopFrontRight]); break;
                 case 5: list.AddRange([Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter]); break;
                 case 6: list.AddRange([Speaker.BackLeft, Speaker.BackRight]); break;
                 case 7: list.Add(Speaker.BackCenter); break;

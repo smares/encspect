@@ -10,15 +10,17 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
   - the AES paper "MLP Lossless Compression" (Stuart, Craven, Gerzon, Law and Wilson, AES 9th Regional Convention, Tokyo, 1999).
     - The plan listed it as read, but the clean-room record says it was not read for the format description ([truehd-format.md](../design/truehd-format.md#sources), "Sources"), so nothing in the parser or this page rests on it.
     - As cited, it describes the stream's CRC check information, its lossless self-check and the substreams, but no bit layout.
-- **Not read:** Dolby's "Dolby TrueHD high-level bitstream description" (2018) and "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009), both on developer.dolby.com, which refused connections from the session that wrote the description (2026-10-24). A field is added to the scope only if one of them or FFmpeg's source states it.
+- **Dolby's description:** "Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018", read for the major sync's flags, substream info, channel meaning and extension, the substream directory's extra word, the substreams' parity byte and CRC-8, and EXTRA_DATA. It is kept in the project's private copy of the specifications and not in the repository.
+- **Not read:** Dolby's "MLP (Dolby TrueHD) streams within the ISO Base Media File Format" (version 1.0, 2009). A field is added to the scope only if a document or FFmpeg's source states it.
 
 ## What is read
 
 - Every access unit:
   - the 4-byte header: the check nibble, the length in words and the input timing;
   - the major sync where there is one: sync word, stream type, format info (sampling rate, bit depth, channel arrangement or flags), signature, flags, variable-rate bit, peak data rate, substream count, extended substream info, substream info, channel meaning, the extension of a TrueHD sync, and the CRC-16;
-  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit and the end in words; the parity of the header and the directory;
-  - each substream of the first three (the fourth is not read, see "Dolby Atmos"; its last two bytes are shown as the stored parity byte and CRC-8, not compared): its blocks, with the restart header (sync, noise type, channels, noise shift and seed, block size check flag, lossless check, channel assignment and CRC-8), the decoding parameters (block size, matrices, output shifts, quantizer step sizes, and for each channel the FIR and IIR filters, the Huffman offset, the codebook and the LSB count), the padding, the end of stream marker, the parity byte and the CRC-8.
+  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit, the end in words and, in the extra word, the dynamic range control's gain and time update as written; the parity of the header and the directory;
+  - each substream of the first three (the fourth is not read, see "Dolby Atmos"; its parity byte and CRC-8 are compared): its blocks, with the restart header (sync, noise type, channels, noise shift and seed, block size check flag, lossless check, channel assignment and CRC-8), the decoding parameters (block size, matrices, output shifts, quantizer step sizes, and for each channel the FIR and IIR filters, the Huffman offset, the codebook and the LSB count), the padding, the end of stream marker, the parity byte and the CRC-8.
+  - the bytes after the last substream, as EXTRA_DATA in Dolby TrueHD (see "EXTRA_DATA").
 - The residuals are walked: every bit of a block's data is read, so a block whose codewords or length break the syntax is found without decoding.
 - Every unit is an entry of the tree, up to 2,097,152 entries (units and skipped stretches); the units past that are read, checked, decoded and counted, and have one node that counts them (`Counted Access Units`, `truehd.units-limit`). The first 512 units (within 4 MiB of their bytes) keep their bytes, so that their blocks are read again for the nodes when the unit is opened; the units with a major sync after them keep their header, major sync, directory and the ends of their substreams (up to 100,000 of them within 32 MiB), and the others their entry alone. A finding that points into a unit whose detail is not kept points to the unit. See "Memory".
 
@@ -44,6 +46,13 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 - "Stereo Coding", a tally under Statistics and a category series (concept `stereoCoding`, value label "access unit") that shares the x of "Bitrate" and the time index of "Bitrate Over Time" (see [Stereo coding](#stereo-coding));
 - statistics: the units and major syncs, the substreams and the presentations, whether the stream signals Dolby Atmos (`SignalsAtmos`), the restart headers, the checksums that held and failed (a substream of which the parity byte and the CRC-8 both differ counts once), the stored lossless checks, and the shortest and longest unit.
 
+## Stated gain and loudness
+
+What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)); MLP has nothing, since no document describes its channel meaning.
+
+- **Dialogue normalization** of the 2-, 6- and 8-channel presentations, and of the 16-channel one where the extension states it: a Dialogue Level in LUFS (the document's LKFS) with the presentation as scope, lowest and highest where the major syncs differ. The reserved code 0 is read as -31. A major sync whose CRC fails adds nothing. The CSV column `Stated Dialogue Level (dBFS)` does not take it.
+- **Not entries:** the mixing levels (the studio's level), the dynamic range control start-up gain (no unit) and the `drc_gain_update` of the substream directory's extra word (a gain that follows the signal; no unit).
+
 ## Channel layout
 
 - TrueHD: the channel flags of the major sync (the 2-, 6- and 8-channel assignments) name the speakers of each presentation. The layout of the highest substream read is the list of the presentation the channel count selects. The surround pair is the side pair where the presentation also has a rear pair, or a center surround and no surround direct pair.
@@ -68,7 +77,7 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 
 ## Checksums
 
-Six checksums are declared: three cover headers, two the coded data and one, for each presentation, the decoded audio:
+Six checksums are declared: three cover headers, two the coded data and one, for each presentation, the decoded audio; a seventh, EXTRA_DATA's, where a stream has it:
 
 | Checksum | Covers | Counts as covering all of the audio when |
 |---|---|---|
@@ -77,11 +86,12 @@ Six checksums are declared: three cover headers, two the coded data and one, for
 | restart header CRC-8 | the restart header | never |
 | substream parity byte | the substream's bytes | every substream has check data, no gap, no unreadable or cut unit |
 | substream CRC-8 | the substream's bytes | the same |
+| EXTRA_DATA parity byte (only where a unit has one) | the data and padding of EXTRA_DATA | never |
 | lossless check (one per presentation) | the decoded audio of the substream since its previous restart header | see "Decoding" |
 
 - A stream is verified when every checksum it stores was compared, none failed, and at least one compared checksum covers all the audio ([`encspect --learn verification`](../cli.md)).
 - The lossless check can only be compared after decoding. Without it, a stream whose coded-data checksums all hold and cover all the audio is verified from those alone; the verdict with decoding adds the lossless checks.
-- The substream parity byte and CRC-8 are counted for each of the first three substreams of a unit that has check data; the fourth substream of an Atmos stream is neither compared nor counted, and the tree shows its last two bytes without a verdict.
+- The substream parity byte and CRC-8 are counted for each substream of a unit that has check data, the fourth of an Atmos stream included.
 
 ## Decoding
 
@@ -120,10 +130,21 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 - A TrueHD stream has 1,200 units a second at 48 kHz and up to 4,800 at 192 kHz, so a feature-length file has millions: past 2,097,152 entries (about 29 minutes at 48 kHz) a unit has no entry and costs about one byte, the share of the graphs' series (`truehd.units-limit`, info). A 2-hour stream projects to about 110 MB at 48 kHz and 140 MB at 192 kHz in all (`TrueHdUnitsPastTheLimitOfRecordsCostOnlyTheirFigures`). Measured with `encspect --csv` on files of a repeated 12-unit stream: 268 MB resident at 2.5 million units (35 minutes of 48 kHz, 270 MB with `--verify`) and 274 MB at 5.2 million units (72 minutes), against about 94 MB at 600,000 units before the limit and a projected 0.8 GB for a feature-length file.
 - The decoder holds one unit's planes and the filter histories of three substreams, nothing per unit.
 
+## EXTRA_DATA
+
+- The bytes after the last substream's end are read as EXTRA_DATA (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.8): a first word of 0 makes them padding; else a check nibble, a length one less than the number of 16-bit words, data and padding, and a parity byte (`Extra Data` node). A parity byte that differs is `truehd.extra-data-parity-mismatch` (warning). What the data means is not read.
+- Bytes that are neither stay `truehd.unexpected-value` ("belong to no substream"), and so do all of them in MLP, which the description does not cover.
+- The description states the length both as the total in words and as one less than it; the second agrees with the bytes of the real Atmos stream of `tests/conformance/truehd-samples.json` and is used.
+
 ## Dolby Atmos
 
-- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory only.
-- The fourth substream's own parity byte and CRC-8 are neither checked nor counted: the description does not say that substream follows the rules of the others, so the tree shows its last two bytes as stored, without a verdict, and a failure there would mean nothing the analyzer can tell.
+- A major sync with an extension and bit 7 of the substream info set states its 16-channel presentation in the extension (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.4). Each field is a node: the dialogue normalization and mixing level, the channel count, whether all full-bandwidth channels are dynamic objects (then whether an LFE channel comes first), or the content description and what it names: loudspeaker feeds (channel distribute, LFE only or the channel assignment), an Intermediate Spatial Format and the dynamic object count.
+  - **Statistics** (lowest and highest where the major syncs differ): "16-Channel Presentation Channels", "16-Channel Presentation Speaker Channels" (the LFE channels among them), "16-Channel Presentation Intermediate Spatial Format Channels" where there are any, and "16-Channel Presentation Dynamic Objects".
+  - **Findings:** `truehd.sixteen-channel-invalid` (warning: content description 0, a channel count above 16, or channels that do not add up to the count), `truehd.sixteen-channel-reserved` (info: a reserved content description or Intermediate Spatial Format, or a reserved bit that should be 1 and is 0) and `truehd.sixteen-channel-length` (warning: the extension is too short for the fields). A major sync whose CRC fails adds nothing.
+  - **Not read:** what the fourth substream holds, and the positions or other properties of objects. The channel count of the stream stays that of the presentation the analyzer reads.
+- With more than three substreams, the extended substream info permits only some values of the substream info's bits 6 to 4 and 3 to 2 (section 4.2); another is `truehd.unexpected-value` (info) on the major sync.
+- A major sync with four substreams and bit 7 of the substream info set signals Dolby Atmos (`truehd.atmos-signaled`, info; the statistic `SignalsAtmos`). The wording is what the stream signals: the content of the fourth substream is not described, FFmpeg does not decode it, and the analyzer reads the first three and checks the fourth against the directory and its parity byte and CRC-8.
+- The fourth substream's parity byte and CRC-8 are compared and counted with the others' (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.6). Its audio is not decoded, so a failure there is reported and withholds nothing.
 
 ## Encoder detection
 
@@ -135,9 +156,9 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Findings
 
-- Stream: `truehd.no-units`, `truehd.data-skipped`, `truehd.data-after-tag`, `truehd.units-before-major-sync`, `truehd.units-after-damage`, `truehd.units-after-end-of-stream`, `truehd.stream-parameters-change`, `truehd.atmos-signaled`, `truehd.units-limit`, `truehd.codec-id-mismatch`, `truehd.dmlp-short` and `truehd.dmlp-differs` (MP4's `dmlp` box).
+- Stream: `truehd.no-units`, `truehd.data-skipped`, `truehd.data-after-tag`, `truehd.units-before-major-sync`, `truehd.units-after-damage`, `truehd.units-after-end-of-stream`, `truehd.stream-parameters-change`, `truehd.atmos-signaled`, `truehd.sixteen-channel-invalid`, `truehd.sixteen-channel-reserved`, `truehd.sixteen-channel-length`, `truehd.units-limit`, `truehd.codec-id-mismatch`, `truehd.dmlp-short` and `truehd.dmlp-differs` (MP4's `dmlp` box).
 - `truehd.unexpected-value` (info) also reports what the restart header says that FFmpeg does not check: channels coded past the last matrix channel, and a matrix channel that none of the substreams up to it codes (a matrix may still give it a value).
-- Units: `truehd.unit-cut`, `truehd.unit-short`, `truehd.directory-invalid`, `truehd.parity-mismatch`, `truehd.major-sync-invalid`, `truehd.major-sync-crc-mismatch`, `truehd.unexpected-value`, `truehd.unsupported`.
+- Units: `truehd.unit-cut`, `truehd.unit-short`, `truehd.directory-invalid`, `truehd.parity-mismatch`, `truehd.extra-data-parity-mismatch`, `truehd.major-sync-invalid`, `truehd.major-sync-crc-mismatch`, `truehd.unexpected-value`, `truehd.unsupported`.
 - Substreams: `truehd.substream-parity-mismatch`, `truehd.substream-crc-mismatch`, `truehd.substream-end-invalid`, `truehd.substream-without-restart-header`, `truehd.restart-header-invalid`, `truehd.restart-header-crc-mismatch`, `truehd.parameters-invalid`, `truehd.block-invalid`, `truehd.block-size-check`, `truehd.parameters-change-within-unit`, `truehd.channel-assignment`.
 - Decoding: `truehd.lossless-check-failed` and the host's `decode.*` findings.
 
@@ -153,11 +174,12 @@ An `mlpa` sample entry goes to the codec parser with one access unit to a sample
 
 ## Not covered
 
-- **Dialogue normalization:** the value FFmpeg's encoder writes into the channel meaning is shown with the raw 64 bits and is not in the stream's Stated block ([stated gain](../design/stated-gain.md)).
+- **MLP's channel meaning:** shown as the raw 64 bits; no document describes it.
+- **Control flags and dynamic range:** the control enabled flags and the start-up gain are shown as written; the document describes neither's meaning or unit.
 
 - The coding of presentations of more than two channels: no category describes how a matrix over more channels combines them, and no committed file has such matrices (FFmpeg's encoder writes none; the real 5.1 file `TrueHD.raw` has them, and is not committed). A committed file whose larger presentation carries matrices, or a user's request, would bring it back (the plan's "Not planned").
 - A protected Dolby TrueHD track in MP4 is named by its sample entry and not analyzed. Matroska routes `A_TRUEHD` and `A_MLP` to the codec parser (`truehd` and `mlp`), which reads the packets, one access unit each; a track whose frames are zlib-compressed or header-stripped is not routed (`matroska.track-encoding-not-read`).
-- A per-unit check for the fourth (Atmos) substream, which is neither compared nor counted, and for a substream without check data: their units are never withheld.
+- A per-unit check for a substream without check data: its units are never withheld. The fourth (Atmos) substream's check withholds nothing either, since its audio is not decoded.
 - The fourth (Atmos) substream, and MLP streams whose two channel groups have different sampling rates (`truehd.unsupported`; the units are not read, decoded or counted).
 - A negative output shift, and matrices with more than 5 channels together with noise type 0, which the description marks unsupported in FFmpeg (`truehd.unsupported`).
 - Playback and any output other than the checksum comparison.

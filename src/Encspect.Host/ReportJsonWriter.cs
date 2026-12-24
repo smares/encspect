@@ -1971,7 +1971,15 @@ public static class ReportJsonWriter
             writer.WriteString("quantity", QuantityName(level.Quantity));
             if (level.Scope is { } scope)
             {
-                writer.WriteString("scope", scope == StatedScope.Track ? "track" : "album");
+                writer.WriteString("scope", scope switch
+                {
+                    StatedScope.Track => "track",
+                    StatedScope.Album => "album",
+                    StatedScope.TwoChannelPresentation => "twoChannelPresentation",
+                    StatedScope.SixChannelPresentation => "sixChannelPresentation",
+                    StatedScope.EightChannelPresentation => "eightChannelPresentation",
+                    _ => "sixteenChannelPresentation",
+                });
             }
             else
             {

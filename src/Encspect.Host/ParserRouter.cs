@@ -1,4 +1,5 @@
 using Encspect.Core;
+using Encspect.Tags.VorbisComment;
 
 namespace Encspect.Host;
 
@@ -121,6 +122,15 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
             caller.AddGaplessClaim(claim);
         }
 
+        // A codec's own comment states its stream's figures; a tag a container holds beside the audio (an ID3v2 chunk, say) states the file's.
+        bool isFileLevel = parser.Name != VorbisCommentTagParser.TagName && caller is not CodecContext;
+        foreach (StatedLevel level in probe.StatedLevels)
+        {
+            caller.AddStatedLevel(level with { IsFileLevel = isFileLevel });
+        }
+
+        caller.OmitStatedLevels(probe.StatedLevelsOmitted);
+
         return shown;
     }
 
@@ -229,7 +239,7 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
 
         foreach (StreamInfo stream in context.Streams)
         {
-            caller.AddStream(stream);
+            caller.AddStream(StatedLevels.With(stream, context.StatedLevels, context.StatedLevelsOmitted));
         }
 
         // The claims a codec parser makes (the comment of a Vorbis stream, say) are about its stream: they stay with it, so they do not weigh in

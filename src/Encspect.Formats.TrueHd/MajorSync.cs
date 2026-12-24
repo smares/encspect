@@ -118,8 +118,39 @@ internal readonly struct MajorSync
     // The words the extension holds after its first nibble's word.
     public int ExtensionWords { get; init; }
 
+    // The extension's first 8 bytes, or all of them where it is shorter, from the top: the length nibble and, in a stream with a 16-channel
+    // presentation, its channel meaning.
+    public ulong ExtensionBits { get; init; }
+
+    // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2).
+    public bool UsesAlternateEightChannelAssignment => IsTrueHd && (Flags & 0x0800) != 0;
+
+    // Whether the 16-channel presentation's channel meaning is there: bit 7 of the substream info and the extension (sections 3.3 and 4.2).
+    public bool HasSixteenChannelMeaning => HasExtension && (SubstreamInfo & 0x80) != 0;
+
+    private static ulong TopBits(ReadOnlySpan<byte> bytes)
+    {
+        ulong bits = 0;
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            bits |= (ulong)bytes[i] << (56 - (8 * i));
+        }
+
+        return bits;
+    }
+
     // The bits per second the peak data rate states.
     public long PeakBitsPerSecond => SampleRate > 0 ? (((long)PeakDataRate * SampleRate) + 8) / 16 : 0;
+
+    // Section 4.2: with more than three substreams, the extended substream info permits only some values of bits 6 to 4 and 3 to 2.
+    public bool IsSubstreamInfoPermitted => (ExtendedSubstreamInfo, (SubstreamInfo >> 4) & 7, (SubstreamInfo >> 2) & 3) switch
+    {
+        (0, >= 4, >= 1) => true,
+        (1, 4, >= 2) => true,
+        (2, 6, 2) => true,
+        (3, 7, 3) => true,
+        _ => false,
+    };
 
     // A stream of four substreams with bit 7 of the substream info: what the stream signals as Dolby Atmos.
     public bool SignalsAtmos => IsTrueHd && SubstreamCount == 4 && (SubstreamInfo & 0x80) != 0;
@@ -243,11 +274,12 @@ internal readonly struct MajorSync
             ChannelMeaning = BinaryPrimitives.ReadUInt64BigEndian(data[18..]),
             HasExtension = hasExtension,
             ExtensionWords = words,
+            ExtensionBits = hasExtension ? TopBits(data.Slice(26, Math.Min(8, 2 + (2 * words)))) : 0,
         };
     }
 
     // The parameters a change in which the decoder cannot continue its output: the rate, the format and the substream count. Both are usable syncs.
     public bool SameStreamAs(in MajorSync other) =>
         IsTrueHd == other.IsTrueHd && RateCode == other.RateCode && SubstreamCount == other.SubstreamCount && Arrangement == other.Arrangement
-        && SixChannelAssignment == other.SixChannelAssignment && EightChannelAssignment == other.EightChannelAssignment && Group1DepthCode == other.Group1DepthCode;
+        && SixChannelAssignment == other.SixChannelAssignment && EightChannelAssignment == other.EightChannelAssignment && UsesAlternateEightChannelAssignment == other.UsesAlternateEightChannelAssignment && Group1DepthCode == other.Group1DepthCode;
 }

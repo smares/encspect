@@ -1,0 +1,599 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "built-atmos-substream-info-not-permitted.thd",
+    "root": {
+      "name": "File",
+      "value": "TrueHD",
+      "offset": 0,
+      "length": 11396,
+      "children": [
+        {
+          "name": "Dolby TrueHD",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 11396,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 11396,
+              "children": [
+                {
+                  "name": "Access Units",
+                  "value": 24,
+                  "unit": "units",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Major Syncs",
+                  "value": 2,
+                  "unit": "syncs",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Samples",
+                  "value": 960,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.02,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 48000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Channels",
+                  "value": 6,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Channel Layout",
+                  "value": "5.1 (front left, front right, front center, LFE, back left, back right)",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Bits Per Sample",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Substreams",
+                  "value": 4,
+                  "unit": "substreams",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Presentations",
+                  "value": "2 channels, 6 channels, 6 channels",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "SignalsAtmos",
+                  "value": true,
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Restart Headers",
+                  "value": 6,
+                  "unit": "headers",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Verified Parity Nibbles",
+                  "value": 24,
+                  "unit": "units",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Verified Major Sync Checksums",
+                  "value": 2,
+                  "unit": "syncs",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Verified Restart Header Checksums",
+                  "value": 6,
+                  "unit": "headers",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Verified Substream Checksums",
+                  "value": 96,
+                  "unit": "substreams",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Stored Lossless Checks",
+                  "value": 3,
+                  "unit": "checks",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Smallest Access Unit",
+                  "value": 420,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Largest Access Unit",
+                  "value": 840,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "2-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "6-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "8-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 4558.4,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "unknown",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Smallest Run",
+                  "value": 7432,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Largest Run",
+                  "value": 7432,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 4459.2,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 4459.2,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 11396
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 11396,
+                  "children": [
+                    {
+                      "name": "4448 to 4479 kbps",
+                      "value": "1 run (100.0%)",
+                      "offset": 0,
+                      "length": 11396
+                    }
+                  ]
+                },
+                {
+                  "name": "Stereo Coding",
+                  "value": 24,
+                  "unit": "access units",
+                  "offset": 0,
+                  "length": 11396,
+                  "children": [
+                    {
+                      "name": "Left/right stereo",
+                      "value": "24 access units (100.0%)",
+                      "offset": 0,
+                      "length": 11396
+                    }
+                  ]
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 11396,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 64.5,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 11396
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 65.9,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 11396
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 64.5,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 11396
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "Dolby TrueHD",
+        "codingClass": "lossless",
+        "sampleRate": 48000,
+        "channels": 6,
+        "channelMode": "Multichannel",
+        "channelLayout": [
+          "front left",
+          "front right",
+          "front center",
+          "LFE",
+          "back left",
+          "back right"
+        ],
+        "channelLayoutName": "5.1",
+        "bitsPerSample": 24,
+        "samples": 960,
+        "duration": 0.02,
+        "averageBitrate": 4558.4,
+        "isVbr": false,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "major sync CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 2,
+              "checked": 2,
+              "failed": 0
+            },
+            {
+              "name": "unit parity nibble",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 24,
+              "checked": 24,
+              "failed": 0
+            },
+            {
+              "name": "restart header CRC-8",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 6,
+              "checked": 6,
+              "failed": 0
+            },
+            {
+              "name": "substream parity byte",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 96,
+              "checked": 96,
+              "failed": 0
+            },
+            {
+              "name": "substream CRC-8",
+              "covers": "codedData",
+              "coversAllAudio": true,
+              "stored": 96,
+              "checked": 96,
+              "failed": 0
+            },
+            {
+              "name": "lossless check, substream 0",
+              "covers": "decodedAudio",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 0,
+              "failed": 0
+            },
+            {
+              "name": "lossless check, substream 1",
+              "covers": "decodedAudio",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 0,
+              "failed": 0
+            },
+            {
+              "name": "lossless check, substream 2",
+              "covers": "decodedAudio",
+              "coversAllAudio": false,
+              "stored": 1,
+              "checked": 0,
+              "failed": 0
+            }
+          ]
+        },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": "twoChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "2ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              19
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "sixChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "6ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              20
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "eightChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "8ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              21
+            ]
+          }
+        ],
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "frameRuns": {
+              "firstFrames": [
+                1,
+                17
+              ],
+              "frameCount": 24,
+              "samples": [
+                640,
+                320
+              ]
+            },
+            "x": [
+              0,
+              7432
+            ],
+            "values": [
+              4459.2,
+              4756.8
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              4558
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "frameRuns": {
+              "firstFrames": [
+                1,
+                17
+              ],
+              "frameCount": 24,
+              "samples": [
+                640,
+                320
+              ]
+            },
+            "x": [
+              0,
+              7432
+            ],
+            "values": [
+              64.5,
+              68.8
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              65.9
+            ]
+          },
+          {
+            "name": "Highest Predictor Order",
+            "unit": "order",
+            "axis": "frameOffset",
+            "concept": "prediction",
+            "quantity": "Highest Predictor Order",
+            "x": [
+              0,
+              7432
+            ],
+            "values": [
+              5,
+              5
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Stereo Coding",
+            "concept": "stereoCoding",
+            "valueLabel": "access unit",
+            "categories": [
+              {
+                "name": "Left/right stereo",
+                "count": 24
+              },
+              {
+                "name": "Left/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Side/right stereo",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Weighted mix",
+                "count": 0
+              }
+            ],
+            "total": 24,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ]
+            ],
+            "weights": [
+              [
+                16,
+                1
+              ],
+              [
+                8,
+                1
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "truehd.unexpected-value",
+        "message": "The major sync at 0x4 has the substream info 0xAC, which Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 4.2, does not permit with the extended substream info 0 in a stream of more than three substreams; 1 more major syncs do the same.",
+        "offset": 4,
+        "length": 28,
+        "count": 2
+      },
+      {
+        "severity": "Info",
+        "code": "truehd.atmos-signaled",
+        "message": "The stream has four substreams and bit 7 of its substream info set, which is how FFmpeg recognizes Dolby Atmos. The first three substreams are read; the fourth, which FFmpeg does not decode either, is checked against the directory and by its parity byte and CRC-8, and not read.",
+        "offset": 4,
+        "length": 28,
+        "count": 1
+      }
+    ]
+  }
+]

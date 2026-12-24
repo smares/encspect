@@ -6,8 +6,8 @@ WavPack.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wavpack_fixtures.py`, `make_external_wavpack_fixtures.py`, `wavpack_decode.py`.
 
-- Fixtures: 203.
-- With a manifest: 194, of which without a description: 101.
+- Fixtures: 204.
+- With a manifest: 195, of which without a description: 101.
 - Without a manifest: 9.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`legacy`](legacy/README.md).
@@ -290,7 +290,7 @@ Back to the [index of the folders](../README.md).
   - The decorrelation terms left out of the second block, which keeps its weights and samples.
   - Alongside: [manifest](built-weights-without-terms.expected.json), [report](built-weights-without-terms.report.json), [decode golden](built-weights-without-terms.decode.json).
 
-## Written by an encoder (103)
+## Written by an encoder (104)
 
 - [`external-apev2-tag.wv`](external-apev2-tag.wv): WavPack; encoder: wavpack 5.6.0.
   - No description yet.
@@ -601,6 +601,9 @@ Back to the [index of the folders](../README.md).
 - [`external-wv431-mode-high.wv`](external-wv431-mode-high.wv): WavPack; encoder: WavPack 4.31 for DOS (ReallyRareWares: WVDOS431.ZIP), run under DOSBox 0.74-3.
   - No description yet.
   - Alongside: [manifest](external-wv431-mode-high.expected.json), [report](external-wv431-mode-high.report.json), [decode golden](external-wv431-mode-high.decode.json).
+- [`external-wvgain-replaygain.wv`](external-wvgain-replaygain.wv): WavPack; encoder: wavpack 5.6.0.
+  - A WavPack file that wvgain 5.6.0 -a tagged with ReplayGain: a track and an album gain and peak in an APEv2 tag.
+  - Alongside: [manifest](external-wvgain-replaygain.expected.json), [report](external-wvgain-replaygain.report.json), [decode golden](external-wvgain-replaygain.decode.json).
 
 ## Files without a manifest (9)
 

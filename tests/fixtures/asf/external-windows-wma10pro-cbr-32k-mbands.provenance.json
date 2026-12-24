@@ -1,0 +1,39 @@
+{
+ "description": "The first 6 of 108 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of tones in separate bands: superframe headers, stereo parameters, tiles of 128 lines, the upper band, and coding-domain copies, copies with noise, noise bands and both other exponents.",
+ "source": {
+  "file": "pro-2ch-32000-16-mbands-32k.wma",
+  "sha256": "8e77f26acd06c6dbc4bd0b8c89207c236400ef7ea6e7d7e29505d9ca47f6de0b",
+  "packets": 108
+ },
+ "encoder": {
+  "tool": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+  "path": "media-foundation-sink-writer",
+  "mode": "cbr"
+ },
+ "derivation": "header objects and the first packets byte for byte; sizes, packet counts and durations rewritten",
+ "input": {
+  "signal": "tones in separate bands",
+  "channels": 2,
+  "rate": 32000,
+  "bits": 16,
+  "generator": "wma_pro_32k_signals.py"
+ },
+ "actual": {
+  "format_tag": 354,
+  "channels": 2,
+  "rate": 32000,
+  "bytes_per_second": 4000,
+  "bits": 16
+ },
+ "run": 51319813073,
+ "runner": {
+  "image_os": "windows-2025-vs2026",
+  "image_version": "20261213.340.1",
+  "windows": "Microsoft Windows Server 2025",
+  "windows_version": "10.0.26100",
+  "architecture": "AMD64"
+ },
+ "bytes": 11089,
+ "sha256": "2f35246149253c0556d58fa24e7786ac11b73e3a54a4d24b166210a01353d35d",
+ "reproducible": false
+}

@@ -1,82 +1,278 @@
 {
- "goldens": [
-  "tests/fixtures/mp4/er-ld-480-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-480-plain.report.json",
-  "tests/fixtures/mp4/er-ld-480-rvlc.report.json",
-  "tests/fixtures/mp4/er-ld-512-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-512-hcr.report.json",
-  "tests/fixtures/mp4/er-ld-512-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ld-512-plain.report.json",
-  "tests/fixtures/mp4/er-ld-lag-after-loss.report.json",
-  "tests/fixtures/mp4/er-ld-twin-plain.report.json",
-  "tests/fixtures/mp4/er-ld-twin-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-960-mono.report.json",
-  "tests/fixtures/mp4/er-ltp-960-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-mono.report.json",
-  "tests/fixtures/mp4/er-ltp-pair-all-tools.report.json",
-  "tests/fixtures/mp4/er-ltp-twin-plain.report.json",
-  "tests/fixtures/mp4/er-ltp-twin-tools.report.json",
-  "tests/fixtures/mp4/external-ffmpeg-flac-24-bit-51-in-mp4.report.json",
-  "tests/fixtures/mp4/external-ffmpeg-flac-in-mp4.report.json",
-  "tests/fixtures/mp4/flac-entry-differs-in-mp4.report.json",
-  "tests/fixtures/mp4/flac-vorbis-comment-in-mp4.report.json",
-  "tests/fixtures/mp4/ltp-960.report.json",
-  "tests/fixtures/mp4/opus-mono-in-mp4.report.json",
-  "tests/fixtures/mp4/opus-stereo-in-mp4.report.json",
-  "tests/fixtures/mp4/opus-too-lavf-in-mp4.report.json"
- ],
- "added": [
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Pitch"
-  },
-  {
-   "scope": "stream",
-   "array": "series",
-   "name": "Escaped Partitions"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "AAC",
-    "Statistics"
-   ],
-   "name": "Shortest Pitch"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "AAC",
-    "Statistics"
-   ],
-   "name": "Longest Pitch"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "Statistics"
-   ],
-   "name": "Shortest Pitch"
-  },
-  {
-   "scope": "node",
-   "parent": [
-    "MP4",
-    "mdat",
-    "Track 1 Samples",
-    "Statistics"
-   ],
-   "name": "Longest Pitch"
-  }
- ]
+  "goldens": [
+    "tests/fixtures/mp4/"
+  ],
+  "added": [
+    {
+      "scope": "stream",
+      "key": "statedLevels"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Flags"
+      ],
+      "name": "HasConstantFifoDelay"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Flags"
+      ],
+      "name": "UsesAlternateEightChannelAssignment"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "6-Channel Presentation In"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "8-Channel Presentation In"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Substream Info"
+      ],
+      "name": "Has16ChannelPresentation"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "2-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "2-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "6-Channel Source Format"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Mixing Level"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "8-Channel Source Format"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "DRC Start-Up Gain"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "HasExtraChannelMeaning"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is2ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is6ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Access Unit",
+        "Major Sync",
+        "Channel Meaning"
+      ],
+      "name": "Is8ChannelControlEnabled"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "2-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "6-Channel Dialogue Normalization"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "MP4",
+        "mdat",
+        "Track 1 Samples",
+        "Dolby TrueHD",
+        "Statistics"
+      ],
+      "name": "8-Channel Dialogue Normalization"
+    }
+  ]
 }
