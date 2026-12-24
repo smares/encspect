@@ -1851,7 +1851,7 @@ Item 12 of the [plan](../plan.md): `Encspect.Formats.Tak.Decoding.Lossless.TakDe
 
 ## As built: the Opus decoder's work weights
 
-- **Charge:** per frame of each stream, `size * channels * units` with 24 units for SILK, 44 for CELT and 68 for a hybrid frame, plus 12,000 for each CELT or hybrid frame whatever its length, on top of the floor of 22 units a sample and channel (22 for CELT and 8,000 a frame until 2026-11-15; see below).
+- **Charge:** per frame of each stream, `size * channels * units` with 24 units for SILK (40 for a SILK-only frame since [2026-12-24](#as-built-the-silk-and-wma-professional-32-kbits-weights-raised-2026-12-24)), 44 for CELT and 68 for a hybrid frame, plus 12,000 for each CELT or hybrid frame whatever its length, on top of the floor of 22 units a sample and channel (22 for CELT and 8,000 a frame until 2026-11-15; see below).
 - **Measured** (`DecoderWorkTests`, `opus-*` cases, the 5 ms frames' per-frame cost fitted first: 1.65 times the FLAC reference before the 8,000 units): the time per unit against the FLAC reference's on the development machine (linux-x64, shared with other work), at 8,000 and 24:
   - `opus-surround-51` 1.14, `opus-music-5ms` 1.22, `opus-ffmpeg` 1.26, `opus-music` 1.21, `opus-speech` 1.26, `opus-mono-24` 0.80.
   - The first run (22 for SILK, no per-frame units) gave 1.06, 1.65, 1.12, 1.26, 1.34 and 1.18 (the same order).
@@ -1931,6 +1931,21 @@ The nightly runs on `macos-15-intel` failed cases of three decoders over several
 - **GSM 6.10:** the per-sample weight is 104 (64 before), 120 with the output's 16. Local ratios `gsm610-aifc` 1.32 and 0.98, `gsm610-wav` 1.39 and 0.94. By the charge's growth (80 to 120 units a sample, 0.67) the Intel baseline of 1.60 to 1.72 reads about 1.07 to 1.15 and the spike of 2.31 reads 1.54. The densest layout, WAV's 320 samples in 65 bytes, charges 120 x 320 / 65 = 591 units a byte, under the default 2,048.
 - **E-AC-3 enhanced coupling and `opus-surround-51`: not changed.** Both are spikes over a lower baseline: `eac3-enhanced-coupling` 2.13 against 1.29 to 1.64 in the nightly runs of 2026-12-16 to 22 (local 0.91), and `opus-surround-51` 2.13 (run 49807435027, 1.476 against 0.694 ns a unit) against 1.15, 1.11 and 1.03 in runs 50599409665, 50763519838 and 50461849435 (local 1.04). The Opus run was slow throughout (`opus-ambisonics-o1` 1.80, `opus-ffmpeg` 1.73, the reference itself 0.57 to 0.73 ns against 0.44 to 0.49 later), and no code explains either spike. The other Opus cases on Intel read 0.52 to 1.71 in those runs (`opus-speech` is the highest, 1.67 to 1.71, locally 1.47).
 - **Not changed:** the limit of 2.0, the cases, the reference. Golden reports and findings do not hold work units, and none changed.
+
+## As built: the SILK and WMA Professional 32 kbit/s weights raised (2026-12-24)
+
+The nightly run 51548673053 failed two cases on `macos-15-intel` (limit 2.0 times the FLAC reference's time per unit).
+
+- **`opus-speech`** (shard `timing-decoders-b`): 2.04, 1.63 and 2.06. The case had read 1.59 to 1.90 on that runner in every nightly run since 2026-12-17 (1.17 to 1.23 elsewhere), so any spike took it over 2.0.
+  - A SILK-only frame now charges 40 units a sample and channel of the stream (24 before). The SILK half of a hybrid frame keeps 24, so a hybrid frame still charges 68.
+  - With the floor of 22, a SILK-only sample charges 62 (46 before), 1.35 times as much, so the runner's 1.59 to 1.90 reads about 1.18 to 1.41, and 2.06 about 1.53.
+  - Local ratio after the change (linux-x64, in one of two locked lanes of two cores, 2026-12-24): `opus-speech` 0.92, `opus-silk-120ms` 0.78, the other `opus-*` cases 0.39 to 1.13.
+  - **Allowance:** 8,192 stands. SILK at 6 kbit/s (15 bytes a 20 ms frame) charges 5,376 units a byte for a mono stream in stereo output and would charge 7,936 for a stream coded in stereo ([lossy-decoders.md](lossy-decoders.md#per-byte-allowance)). The floor of the budget and the silence figures do not change: silent packets are not SILK-only speech.
+- **`wma-pro-stereo-32k`** (shard `timing-decoders-d`): 2.35, 2.22 and 2.42; 2.00 on `windows-11-arm`, 1.96 on `ubuntu-26.04-arm`, 1.52 on `windows-latest` and 1.18 on `ubuntu-26.04`. The weight of the path that only this case runs (the synthesis of [the 32 kbit/s mode](wma-pro-decoding.md#the-32-kbits-mode-as-built)) was too low.
+  - It now charges 320 units a sample of a frame (160 before). The other `wma-pro-*` cases, which do not run that path, read 0.5 to 1.4 and are unchanged.
+  - The whole charge of the case grows about 1.6 times (an **estimate** from the stages' weights), so the Intel runner's 2.22 to 2.42 reads about 1.4 to 1.5.
+  - Local ratio after the change (as above): 0.91.
+  - **Allowance:** 4,096 stands. A frame of the mode is 256 bytes (32 kbit/s, 2,048 samples at 32 kHz) and charges at most about 877,000 units, 3,424 a byte.
 
 ## Open risks and unverified claims
 
