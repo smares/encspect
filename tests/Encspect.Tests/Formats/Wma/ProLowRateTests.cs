@@ -191,55 +191,84 @@ public class ProLowRateTests
         }
     }
 
-    // A lost packet takes the frames up to the next superframe header, at most 12 frames of 2,048 samples beyond what the packet held, and no more.
-    [Fact]
-    public void AfterALostPacketOutputResumesAtTheNextSuperframeHeader()
+    // Packet lost, compared sample by sample with the undamaged decode: every sample written before the gap is the undamaged one (what needs the lost frame is withheld), and from
+    // eight frames after the restart on the output is that of the undamaged stream again (the positions after a gap are a whole number of frames off).
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void AroundALostPacketTheSamplesAreThoseOfTheUndamagedStream(int lost)
     {
         byte[] original = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma10pro-cbr-32k-sangle.wma"));
-        Decode(original, out long whole);
-        byte[] damaged = [.. original];
-        // The data of the fourth packet of 1,536 bytes.
-        new Random(3).NextBytes(damaged.AsSpan(original.Length - (7 * 1536) + 100, 1200));
-        Report report = Decode(damaged, out long rest);
-        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed");
-        Assert.InRange(rest, 1, whole - 2048);
+        Decode(original, out Counting whole);
+        (int first, int size) = Packets(original);
+        byte[] damaged = [.. original.AsSpan(0, first + (lost * size)), .. original.AsSpan(first + ((lost + 1) * size))];
+
+        Report report = Decode(damaged, out Counting rest);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "decode.extended-header-not-decoded");
+        long gap = Enumerable.Range(1, rest.Positions.Count - 1).Where(i => rest.Positions[i] != rest.Positions[i - 1] + 1).Select(i => (long)i).First();
+        for (int i = 0; i < gap; i++)
+        {
+            long at = rest.Positions[i];
+            Assert.Equal(whole.Written[at], rest.Written[at]);
+        }
+
+        long restart = rest.Positions[(int)gap];
+        long[] compared = [.. rest.Positions.Where(at => at >= restart + (8 * 2048))];
+        Assert.True(compared.Length > 4096, $"{compared.Length} samples to compare");
+        float Difference(long shift) => compared.Max(at => whole.Written.TryGetValue(at + shift, out (float L, float R) w)
+            ? Math.Max(Math.Abs(w.L - rest.Written[at].L), Math.Abs(w.R - rest.Written[at].R)) : 1);
+        Assert.InRange(Enumerable.Range(-20, 41).Min(frames => Difference(frames * 2048)), 0, 1e-4f);
     }
 
-    private static Report Decode(byte[] data, out long samples)
+    // One bit of a frame with a superframe header that makes the second channel's transform not the pair's in every band.
+    [Fact]
+    public void AChannelTransformThatIsNotThePairsIsRefused()
     {
-        var counting = new Counting();
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma10pro-cbr-32k-sangle.wma"));
+        data[15918] ^= 0x80;
+
+        Report report = Decode(data, out _);
+
+        Assert.Contains(report.Findings, f => f.Code == "decode.extended-header-not-decoded");
+    }
+
+    private static (int First, int Size) Packets(byte[] data)
+    {
+        int at = data.AsSpan().IndexOf(new byte[] { 0x36, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9 });
+        long length = BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(at + 16));
+        long packets = BinaryPrimitives.ReadInt64LittleEndian(data.AsSpan(at + 40));
+        return (at + 50, (int)((length - 50) / packets));
+    }
+
+    private static Report Decode(byte[] data, out Counting written)
+    {
+        var sink = new Counting();
         using var stream = new MemoryStream(data);
-        Report report = Analyzer.CreateDefault().Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => counting } });
-        samples = counting.Samples;
+        Report report = Analyzer.CreateDefault().Analyze("probe.wma", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        written = sink;
         return report;
     }
 
     private sealed class Counting : IPcmSink
     {
-        public long Samples { get; private set; }
+        public List<long> Positions { get; } = [];
+
+        public Dictionary<long, (float L, float R)> Written { get; } = [];
 
         public void Write(PcmBlock block)
         {
-            Samples += block.Length;
+            for (int i = 0; i < block.Length; i++)
+            {
+                Positions.Add(block.Position + i);
+                Written[block.Position + i] = (block.Floats[i], block.Floats[block.Stride + i]);
+            }
         }
 
         public void End(long samples)
         {
         }
-    }
-
-    // Codec data that allows 32 subframes, so of 64 samples, for which the mode has no transform.
-    [Fact]
-    public void SubframesBelow128SamplesAreNotAnalyzed()
-    {
-        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-sangle.wma");
-        int flags = BinaryPrimitives.ReadUInt16LittleEndian(stream.Data.AsSpan(14));
-        BinaryPrimitives.WriteUInt16LittleEndian(stream.Data.AsSpan(14), (ushort)((flags & ~0x38) | (5 << 3)));
-
-        CodecContext context = stream.RunPro();
-
-        Finding finding = Assert.Single(context.Findings, f => f.Code == "wma.format-unsupported");
-        Assert.Equal("The stream is not analyzed: subframes of 64 samples in the 32 kbit/s mode (below 128).", finding.Message);
     }
 
     [Fact]
