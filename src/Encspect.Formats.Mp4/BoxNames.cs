@@ -73,7 +73,7 @@ internal static class BoxNames
         "free" or "skip" => "Free Space",
         "wide" => "QuickTime Reserved Space",
         "udta" => "User Data",
-        "ludt" => LoudnessName,
+        "ludt" => "Loudness",
         "tlou" => "Track Loudness",
         "alou" => "Album Loudness",
         "meta" => "Metadata",
@@ -87,9 +87,6 @@ internal static class BoxNames
         "pdin" => "Progressive Download Information",
         _ => null,
     };
-
-    // The name of the ludt box's node, which its boxes look for.
-    public const string LoudnessName = "Loudness";
 
     // iTunes metadata items (Apple's iTunes metadata format), by their type.
     public static string? Item(string type) => type switch
