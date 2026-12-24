@@ -53,7 +53,7 @@ public static class LoudnessInfoTables
         _ => -57.75 + coded / 4.0,
     };
 
-    // Table A.50 gives the mixing level 5 bits and the room type 2, and reserves room type 3; a ludt box stores both in 8, so a higher code is none of the table's.
+    // Table A.49 gives the mixing level 5 bits and the room type 2, and reserves room type 3; a ludt box stores both in 8, so a higher code is none of the table's.
     public static bool IsReservedValue(int method, long coded) => method switch
     {
         7 => coded > 31,

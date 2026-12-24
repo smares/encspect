@@ -269,7 +269,7 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `id3v2.itunnorm-invalid`, `mp4.itunnorm-invalid` | Info | not ten hexadecimal words | the form in Encspect's test files; no specification |
 | `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | mp4ff's layout |
 | `mp4.loudness-box-extra-data` | Info | bytes after the last entry | the same |
-| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system above 6, room type above 2 or mixing level above 31, a reserved method or reliability | 23003-4 Tables A.50 to A.52 |
+| `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system above 6, room type above 2 or mixing level above 31, a reserved method or reliability | 23003-4 Tables A.49 to A.52 |
 | `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
 | `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `wav.bext-loudness-out-of-range` | Warning | a loudness value outside its range that is not 0x7FFF; shown today as "out of range, ignored" without a finding | EBU Tech 3285 v2, 2.4 |
