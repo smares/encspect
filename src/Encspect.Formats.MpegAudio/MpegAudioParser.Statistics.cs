@@ -185,6 +185,11 @@ public sealed partial class MpegAudioParser
             AddSbrStatistics(node, region, sbrScan, start, length, ticks, bits);
         }
 
+        if (PlusVOf(region) is { } plusVScan)
+        {
+            AddPlusVStatistics(node, region, plusVScan, start, length, ticks, bits);
+        }
+
         Node? lameGapless = null;
         (long Delay, long Padding)? lame = null;
 

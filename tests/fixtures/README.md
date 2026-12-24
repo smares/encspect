@@ -43,6 +43,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 74 fixtures. MPEG audio.
 - [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 49 fixtures. MPEG audio.
 - [`mpeg-audio/mp3pro`](mpeg-audio/mp3pro/README.md): 58 fixtures. MPEG audio.
+- [`mpeg-audio/mp3v`](mpeg-audio/mp3v/README.md): 24 fixtures. MPEG audio.
 - [`mpeg-audio/music`](mpeg-audio/music/README.md): 1 fixture. MPEG audio.
 - [`mpeg-audio/sample-kit`](mpeg-audio/sample-kit/README.md): 15 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`mpeg-audio/stats`](mpeg-audio/stats/README.md): 9 fixtures. MPEG audio.
@@ -56,7 +57,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`optimfrog`](optimfrog/README.md): 73 fixtures, 68 without a description. OptimFROG.
 - [`tags`](tags/README.md): 161 fixtures. Tags.
 - [`tak`](tak/README.md): 57 fixtures, 55 without a description. TAK.
-- [`truehd`](truehd/README.md): 74 fixtures, 39 without a description. Dolby TrueHD and MLP.
+- [`truehd`](truehd/README.md): 91 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 73 fixtures, 28 without a description. TTA.
 - [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wav/hydrogenaudio`](wav/hydrogenaudio/README.md): 2 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.

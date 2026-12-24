@@ -1,0 +1,87 @@
+{
+ "description": "The bytes from the middle of frame 3 to the start of frame 5 removed from a stream of 384-sample blocks: a whole frame is lost and another cut, and the block counter does not show it.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 64
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   208
+  ],
+  [
+   208,
+   208
+  ],
+  [
+   416,
+   208
+  ],
+  [
+   624,
+   104
+  ],
+  [
+   728,
+   208
+  ],
+  [
+   936,
+   208
+  ],
+  [
+   1144,
+   208
+  ],
+  [
+   1352,
+   208
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.frame-cut",
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "1 mode",
+  "Statistics/Channel Modes/Stereo": "7 frames (100.0%)",
+  "Statistics/Stereo Coding": "7 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "7 frames (100.0%)",
+  "Statistics/Bitrate Distribution/64 kbps/Unpadded": "7 frames of 208 bytes",
+  "Statistics/Block Usage": "14 granules",
+  "Statistics/Block Usage/Long": "14 granules (100.0%)",
+  "Statistics/Block Sizes": "14 granules",
+  "Statistics/Block Sizes/Long, start and stop": "14 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "0",
+  "Statistics/Global Gain/Channel 0/Maximum": "0",
+  "Statistics/Global Gain/Channel 1/Minimum": "0",
+  "Statistics/Global Gain/Channel 1/Maximum": "0",
+  "Statistics/Ancillary Data": "1309 bytes",
+  "Statistics/Ancillary Data/Share": "89.9 %",
+  "Statistics/Ancillary Data/Data Rate": "57.3 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "187 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "187 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "false",
+  "Statistics/Scalefactor Scaling": "0.0 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 5,
+   "Waiting for a fat block": 2
+  },
+  "fat_blocks": 2,
+  "lean_blocks": 13,
+  "data_bytes": 127
+ }
+}

@@ -103,6 +103,9 @@ internal sealed class UnitDetail
     // Whether the unit's substreams could be read.
     public bool IsReadable { get; init; }
 
+    // What the bytes after the last substream are, where the unit was read.
+    public ExtraDataKind ExtraData { get; init; }
+
     // The major sync in force when the unit was read: its own, or the last usable one.
     public MajorSync? InForce { get; init; }
 }

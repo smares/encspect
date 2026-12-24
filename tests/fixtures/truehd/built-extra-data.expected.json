@@ -1,0 +1,52 @@
+{
+ "description": "Bytes after the substreams of five units: EXTRA_DATA of 5 and of 39 words (unit 1 and 2), padding only (unit 3), EXTRA_DATA whose parity byte differs (unit 4) and one whose check nibble does not fit its length (unit 5), which belongs to no substream.",
+ "length": 2722,
+ "format": "Dolby TrueHD",
+ "entries": [
+  ["unit", 0, 212, 1, "read"],
+  ["unit", 212, 114, 0, "read"],
+  ["unit", 326, 172, 0, "read"],
+  ["unit", 498, 108, 0, "read"],
+  ["unit", 606, 98, 0, "read"],
+  ["unit", 704, 104, 0, "read"],
+  ["unit", 808, 94, 0, "read"],
+  ["unit", 902, 102, 0, "read"],
+  ["unit", 1004, 94, 0, "read"],
+  ["unit", 1098, 102, 0, "read"],
+  ["unit", 1200, 98, 0, "read"],
+  ["unit", 1298, 104, 0, "read"],
+  ["unit", 1402, 98, 0, "read"],
+  ["unit", 1500, 102, 0, "read"],
+  ["unit", 1602, 96, 0, "read"],
+  ["unit", 1698, 106, 0, "read"],
+  ["unit", 1804, 220, 1, "read"],
+  ["unit", 2024, 102, 0, "read"],
+  ["unit", 2126, 96, 0, "read"],
+  ["unit", 2222, 102, 0, "read"],
+  ["unit", 2324, 102, 0, "read"],
+  ["unit", 2426, 96, 0, "read"],
+  ["unit", 2522, 98, 0, "read"],
+  ["unit", 2620, 102, 0, "read"]
+ ],
+ "syncs": [
+  {"unit": 0, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 1, "mlp": false, "signature": 46930, "info": 20, "assign6": 1, "assign8": 1, "arrangement": null, "bits": 24},
+  {"unit": 16, "crc_ok": true, "usable": true, "supported": true, "rate": 48000, "substreams": 1, "mlp": false, "signature": 46930, "info": 20, "assign6": 1, "assign8": 1, "arrangement": null, "bits": 24}
+ ],
+ "restarts": [
+  {"unit": 0, "sub": 0, "bit": 2, "crc_ok": true, "lossless": 0},
+  {"unit": 16, "sub": 0, "bit": 2, "crc_ok": true, "lossless": 61}
+ ],
+ "failures": [],
+ "no_check_data": [],
+ "stream_infos": [{"codec": "Dolby TrueHD", "sample_rate": 48000, "channels": 2, "layout": ["front left", "front right"], "bits_per_sample": 24, "samples": 960, "duration": 0.02}],
+ "decoded_samples": 960,
+ "stereo_coding": {"units": [0, 0, 0, 0, 24], "runs": [[[4, 16]], [[4, 8]]]},
+ "verification": {"default": {"isVerified": false, "decoding": "notRequested", "checksums": [{"name": "major sync CRC-16", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "unit parity nibble", "covers": "header", "coversAllAudio": false, "stored": 24, "checked": 24, "failed": 0}, {"name": "restart header CRC-8", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "substream parity byte", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "substream CRC-8", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "EXTRA_DATA parity byte", "covers": "header", "coversAllAudio": false, "stored": 3, "checked": 3, "failed": 1}, {"name": "lossless check, substream 0", "covers": "decodedAudio", "coversAllAudio": false, "stored": 1, "checked": 0, "failed": 0}]}, "verify": {"isVerified": false, "decoding": "decoded", "checksums": [{"name": "major sync CRC-16", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "unit parity nibble", "covers": "header", "coversAllAudio": false, "stored": 24, "checked": 24, "failed": 0}, {"name": "restart header CRC-8", "covers": "header", "coversAllAudio": false, "stored": 2, "checked": 2, "failed": 0}, {"name": "substream parity byte", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "substream CRC-8", "covers": "codedData", "coversAllAudio": true, "stored": 24, "checked": 24, "failed": 0}, {"name": "EXTRA_DATA parity byte", "covers": "header", "coversAllAudio": false, "stored": 3, "checked": 3, "failed": 1}, {"name": "lossless check, substream 0", "covers": "decodedAudio", "coversAllAudio": false, "stored": 1, "checked": 1, "failed": 0}]}},
+ "counts": {"leading": 0, "after_damage": 0, "unreadable": 0, "cut": 0, "skipped_bytes": 0},
+ "findings": [{"code": "truehd.extra-data-parity-mismatch", "contains": "differs from the one computed"}, {"code": "truehd.unexpected-value", "contains": "belong to no substream"}],
+ "decode_findings": [],
+ "regions": [{"name": "Dolby TrueHD", "offset": 0, "length": 2722}],
+ "crosscheck": {"ffmpeg": true},
+ "golden_hides": ["frames"],
+ "decoded_pcm_md5": "f788708d4da4e190a0a8b68805d0e4d6"
+}

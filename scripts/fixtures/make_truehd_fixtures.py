@@ -230,6 +230,52 @@ def parameters_change():
     return b
 
 
+def append_extra(b, index, tail):
+    """Appends EXTRA_DATA of whole words to a unit, with the unit's length and check nibble set again."""
+    u = b.unit(index)
+    words = ((u[0] & 0xF) << 8 | u[1]) + len(tail) // 2
+    u[0] = (u[0] & 0xF0) | (words >> 8)
+    u[1] = words & 0xFF
+    u += tail
+    b.refresh(index, substreams=False)
+
+
+def extra(data, parity=None, length=None):
+    """EXTRA_DATA of the data and padding given: its first word (the check nibble and the length, one less than the words) and its parity byte."""
+    words = (len(data) + 3) // 2
+    length = words - 1 if length is None else length
+    nibble = 0xF ^ (length >> 8) ^ ((length >> 4) & 0xF) ^ (length & 0xF)
+    value = 0xA9
+    for byte in data:
+        value ^= byte
+    return ((nibble << 12) | length).to_bytes(2, "big") + bytes(data) + bytes([value if parity is None else parity])
+
+
+@builder("extra-data")
+def extra_data():
+    b = Built(Base("truehd-stereo-48k-24", 24), "Bytes after the substreams of five units: EXTRA_DATA of 5 and of 39 words (unit 1 and 2), padding only (unit 3), EXTRA_DATA whose parity byte differs (unit 4) and one whose check nibble does not fit its length (unit 5), which belongs to no substream.")
+    append_extra(b, 1, extra(bytes(range(1, 8))))
+    append_extra(b, 2, extra(bytes((7 * i) & 0xFF for i in range(75))))
+    append_extra(b, 3, bytes(6))
+    append_extra(b, 4, extra(b"abc", parity=0x00))
+    wrong = bytearray(extra(b"abc"))
+    wrong[0] ^= 0x10
+    append_extra(b, 5, wrong)
+    b.findings = [finding("truehd.extra-data-parity-mismatch", "differs from the one computed"), finding("truehd.unexpected-value", "belong to no substream")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("mlp-trailing-bytes")
+def mlp_trailing_bytes():
+    b = Built(Base("mlp-stereo-48k-24", 24), "An MLP stream with bytes after the substreams of two units: zeros (unit 1) and what Dolby TrueHD would read as EXTRA_DATA whose parity byte differs (unit 2). MLP has no EXTRA_DATA, so both belong to no substream.")
+    append_extra(b, 1, bytes(6))
+    append_extra(b, 2, extra(b"abc", parity=0x00))
+    b.findings = [finding("truehd.unexpected-value", "belong to no substream")]
+    b.ffmpeg = True
+    return b
+
+
 @builder("tiny-truehd-stereo")
 def tiny_truehd_stereo():
     b = Built(Base("truehd-stereo-48k-24", 12), "Twelve units of a stereo stream, a major sync and eleven units, for a golden report that lists every node.")
@@ -272,7 +318,7 @@ def mlp_sync_crc_mismatch():
     return b
 
 
-def with_substreams(units, base_count, add, atmos):
+def with_substreams(units, base_count, add, atmos, fourth_check=True, fourth_bytes=40):
     """Rewrites units of a two-substream stream with one or two more substreams: a copy of the second (the third) and, for Atmos, a fourth of
     other bytes; the major sync states the count, and with atmos, bit 7 of its substream info."""
     out = []
@@ -284,14 +330,15 @@ def with_substreams(units, base_count, add, atmos):
         bodies.append(bodies[1])
         entries.append(dict(entries[1]))
         if add == 2:
-            fourth = bytes((0x3C ^ (i * 29)) & 0xFF for i in range(40))
+            fourth = bytes((0x3C ^ (i * 29)) & 0xFF for i in range(fourth_bytes))
             bodies.append(fourth)
-            entries.append({"extra": False, "non_restart": entries[0]["non_restart"], "check": True, "reserved": False, "end": 0})
+            entries.append({"extra": False, "non_restart": entries[0]["non_restart"], "check": fourth_check, "reserved": False, "end": 0})
         new = bytearray(unit[:4 + sync_length])
         if parsed.sync:
             new[4 + 16] = (len(bodies) << 4) | (new[4 + 16] & 0x0F)
             if atmos:
-                new[4 + 17] |= 0x80
+                # Bit 7, and 100 in bits 6 to 4, the 8-channel presentation in substream 2, which more than three substreams require.
+                new[4 + 17] = (new[4 + 17] & 0x0F) | 0x80 | 0x40
         end_words = 0
         directory = bytearray()
         for e, body in zip(entries, bodies):
@@ -340,11 +387,60 @@ def back_center():
 @builder("atmos-signaled")
 def atmos_signaled():
     base = Base("truehd-51-48k-24-cholesky", 48)
-    b = Built(base, "A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is only checked against the directory.")
+    b = Built(base, "A 5.1 stream with a copy of the second substream as the third and a fourth of other bytes, and bit 7 of the substream info set: what a stream with Dolby Atmos signals. The first three substreams are read, the fourth is checked against the directory and its parity byte and CRC-8.")
     b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True)]
     b.base.count = 4
     b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos")]
     b.ffmpeg = True
+    return b
+
+
+@builder("atmos-fourth-substream-damaged")
+def atmos_fourth_substream_damaged():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "As atmos-signaled with a byte of the fourth substream of unit 3 changed, so that its parity byte and CRC-8 both differ. The other substreams are decoded and measured as they are.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True)]
+    b.base.count = 4
+    start, _ = substream(b.unit(3), 3, 4)
+    b.unit(3)[start + 8] ^= 0x5A
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.substream-parity-mismatch", "substream 3"), finding("truehd.substream-crc-mismatch", "substream 3")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("atmos-fourth-substream-unchecked")
+def atmos_fourth_substream_unchecked():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "As atmos-signaled with the fourth substream's directory entry saying that it has no parity byte and CRC-8, so it is counted as a substream without checksums.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True, fourth_check=False)]
+    b.base.count = 4
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("atmos-fourth-substream-empty")
+def atmos_fourth_substream_empty():
+    base = Base("truehd-51-48k-24-cholesky", 48)
+    b = Built(base, "As atmos-signaled with a fourth substream of no bytes whose directory entry says that it has a parity byte and CRC-8: too short for them, which is a finding, while the unit is still read.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True, fourth_bytes=0)]
+    b.base.count = 4
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.substream-end-invalid", "Substream 3")]
+    b.ffmpeg = True
+    return b
+
+
+@builder("atmos-substream-info-not-permitted")
+def atmos_substream_info_not_permitted():
+    base = Base("truehd-51-48k-24-cholesky", 24)
+    b = Built(base, "As atmos-signaled with 010 in bits 6 to 4 of the substream info, which the description does not permit in a stream of more than three substreams.")
+    b.pieces = [["unit", u] for u in with_substreams(base.units, 2, 2, True)]
+    b.base.count = 4
+    for _, unit in b.pieces:
+        if m.Unit(bytes(unit), 0, len(unit), 4).sync:
+            unit[4 + 17] = (unit[4 + 17] & 0x8F) | 0x20
+            m.refresh(unit, count=4)
+    b.findings = [finding("truehd.atmos-signaled", "Dolby Atmos"), finding("truehd.unexpected-value", "does not permit")]
     return b
 
 
@@ -818,22 +914,104 @@ def dialogue_normalization():
     return b
 
 
-@builder("sixteen-channel-meaning")
-def sixteen_channel_meaning():
-    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose major syncs set bit 7 of the substream info and carry an extension of one word with a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL for a 16-channel presentation. It has two substreams, so it is not taken as Dolby Atmos.")
+def sixteen(description, fields, findings=(), channels=None, speakers=None, spatial=None, objects=None):
+    """A 5.1 stream of two substreams whose major syncs set bit 7 of the substream info and carry, in an extension, 16ch_channel_meaning of the
+    given fields, each a value and its width, after a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL. The fields are laid
+    out from Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3 and 4.4, alone."""
+    bits = "".join(format(value, f"0{width}b") for value, width in [(27, 5), (35, 6), *fields])
+    words = (len(bits) + 4 + 15) // 16 - 1
+    extension = int(format(words, "04b") + bits.ljust(16 * (words + 1) - 4, "0"), 2).to_bytes(2 * (words + 1), "big")
+    b = Built(Base("truehd-51-48k-24", 80), f"A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: {description} It is not taken as Dolby Atmos, having fewer than four substreams.")
     for index in sync_indices(b):
         unit = b.unit(index)
-        # Bit 7 of the substream info, the extension flag, the extension after the 64 bits (length 0, level, mixing level, one bit of 0) and the longer access unit.
         unit[4 + 17] |= 0x80
         unit[4 + 25] |= 0x01
-        unit[4 + 26:4 + 26] = ((27 << 7) | (35 << 1)).to_bytes(2, "big")
-        length = ((unit[0] & 0x0F) << 8 | unit[1]) + 1
+        unit[4 + 26:4 + 26] = extension
+        length = ((unit[0] & 0x0F) << 8 | unit[1]) + len(extension) // 2
         unit[0] = (unit[0] & 0xF0) | (length >> 8)
         unit[1] = length & 0xFF
         b.refresh(index)
+    b.findings = list(findings)
+    # The statistics the analyzer lists, from the fields written here; Intermediate Spatial Format channels are listed only where there are any.
+    counts = {"16-Channel Presentation Channels": channels, "16-Channel Presentation Speaker Channels": speakers,
+              "16-Channel Presentation Intermediate Spatial Format Channels": spatial or None, "16-Channel Presentation Dynamic Objects": objects}
+    b.statistics = {name: value for name, value in counts.items() if value is not None}
     # The file this is built from stores the reserved code 0 for its presentations, which stands for -31 LUFS.
     b.stated = [stated_dialogue(n, -31) for n in (2, 6, 8)] + [stated_dialogue(16, -27)]
     return b
+
+
+# The fields after the mixing level: the channel count less one (5), dyn_object_only (1), then, for dynamic objects only, lfe_present (1), or the
+# content description (4) with, in turn, chan_distribute, a reserved bit, lfe_only and, where that is 0, a reserved bit set to 1 and the channel
+# assignment (10); the Intermediate Spatial Format (3); the dynamic object count less one (5).
+def counted(channels, *fields):
+    return [(channels - 1, 5), *fields]
+
+
+def feeds(assignment):
+    return [(0, 1), (0, 1), (0, 1), (1, 1), (assignment, 10)]
+
+
+@builder("sixteen-channel-objects")
+def sixteen_objects():
+    return sixteen("12 channels, all dynamic objects.", counted(12, (1, 1), (0, 1)), channels=12, speakers=0, spatial=0, objects=12)
+
+
+@builder("sixteen-channel-lfe-objects")
+def sixteen_lfe_objects():
+    return sixteen("12 channels, an LFE channel and 11 dynamic objects.", counted(12, (1, 1), (1, 1)), channels=12, speakers=1, spatial=0, objects=11)
+
+
+@builder("sixteen-channel-feeds")
+def sixteen_feeds():
+    return sixteen("content description 1, loudspeaker feeds L/R, C, LFE and Ls/Rs.", counted(6, (0, 1), (1, 4), *feeds(0b1111)), channels=6, speakers=6, spatial=0, objects=0)
+
+
+@builder("sixteen-channel-spatial")
+def sixteen_spatial():
+    return sixteen("content description 2, the 10-channel Intermediate Spatial Format BH7.3.0.0.", counted(10, (0, 1), (2, 4), (2, 3)), channels=10, speakers=0, spatial=10, objects=0)
+
+
+@builder("sixteen-channel-feeds-spatial")
+def sixteen_feeds_spatial():
+    return sixteen("content description 3, an LFE channel as the only loudspeaker feed and the 10-channel format BH7.3.0.0.",
+                   counted(11, (0, 1), (3, 4), (0, 1), (0, 1), (1, 1), (2, 3)), channels=11, speakers=1, spatial=10, objects=0)
+
+
+@builder("sixteen-channel-feeds-objects")
+def sixteen_feeds_objects():
+    return sixteen("content description 5, loudspeaker feeds L/R, C, LFE and Ls/Rs and 5 dynamic objects.", counted(11, (0, 1), (5, 4), *feeds(0b1111), (4, 5)), channels=11, speakers=6, spatial=0, objects=5)
+
+
+@builder("sixteen-channel-spatial-objects")
+def sixteen_spatial_objects():
+    return sixteen("content description 6, the 14-channel format BH9.5.0.0 and 2 dynamic objects.", counted(16, (0, 1), (6, 4), (3, 3), (1, 5)), channels=16, speakers=0, spatial=14, objects=2)
+
+
+@builder("sixteen-channel-all-kinds")
+def sixteen_all_kinds():
+    return sixteen("content description 7, loudspeaker feeds C and LFE, the 10-channel format BH7.3.0.0 and 2 dynamic objects, the document's example.",
+                   counted(14, (0, 1), (7, 4), *feeds(0b110), (2, 3), (1, 5)), channels=14, speakers=2, spatial=10, objects=2)
+
+
+@builder("sixteen-channel-illegal")
+def sixteen_illegal():
+    return sixteen("content description 0, which is illegal.", counted(6, (0, 1), (0, 4)), [finding("truehd.sixteen-channel-invalid", "content description 0")], channels=6)
+
+
+@builder("sixteen-channel-reserved")
+def sixteen_reserved():
+    return sixteen("content description 4, which is reserved.", counted(6, (0, 1), (4, 4)), [finding("truehd.sixteen-channel-reserved", "content description 4")], channels=6)
+
+
+@builder("sixteen-channel-count")
+def sixteen_count():
+    return sixteen("8 channels, but loudspeaker feeds of 6.", counted(8, (0, 1), (1, 4), *feeds(0b1111)), [finding("truehd.sixteen-channel-invalid", "states 8 channels")], channels=8, speakers=6, spatial=0, objects=0)
+
+
+@builder("sixteen-channel-cut")
+def sixteen_cut():
+    return sixteen("an extension of one word, which ends before the channel count.", [], [finding("truehd.sixteen-channel-length", "too short")])
 
 
 # --- the manifests --------------------------------------------------------------------------------------------------------------------------
@@ -854,6 +1032,8 @@ def manifest_of(b, path, data, framing, previous):
                 "crosscheck": {"ffmpeg": b.ffmpeg}}
     if getattr(b, "stated", None) is not None:
         manifest["statedLevels"] = b.stated
+    if getattr(b, "statistics", None) is not None:
+        manifest["statistics"] = b.statistics
     if not getattr(b, "golden_full", False):
         manifest["golden_hides"] = ["frames"]
     if b.ffmpeg:
