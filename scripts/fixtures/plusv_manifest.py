@@ -24,7 +24,7 @@ def walk(data):
     return frames
 
 
-def manifest(data, description, encoder, findings, packets=None, derived=None):
+def manifest(data, description, encoder, findings, packets=None, derived=None, cut=False):
     frames = packets or walk(data)
     infos = []
     for offset, length in frames:
@@ -32,6 +32,8 @@ def manifest(data, description, encoder, findings, packets=None, derived=None):
         version = "1" if coding["version"] == "MPEG-1" else "2"
         bitrate = stream_stats.BITRATES[(version, coding["layer"])][coding["bitrate_index"]]
         infos.append(stream_stats.FrameInfo(offset, length, coding["version"], "III", coding["rate"], bitrate, coding=coding))
+    # A frame cut by the end of the file is no audio frame, and the statistics leave it out.
+    audio = infos[:-1] if cut else infos
     result = {"description": description, "crosscheck": False}
     if derived:
         result["derived"] = derived
@@ -39,7 +41,7 @@ def manifest(data, description, encoder, findings, packets=None, derived=None):
         "encoder": encoder,
         "ffprobe_packets": [[o, n] for o, n in frames],
         "findings": sorted(findings),
-        "statistics": stream_stats.coding_fields(infos, infos, sum(f.ticks for f in infos)),
+        "statistics": stream_stats.coding_fields(audio, audio, sum(f.ticks for f in audio)),
     })
     if "mpeg-audio.mp3v" in findings:
         result["enhancement"] = "MP3+V (PlusV)"

@@ -211,7 +211,7 @@ def build(name, segments, description, findings, edit=None, **kwargs):
                "bitrate": 64}
     if kwargs.get("protected"):
         encoder["protected"] = True
-    result = plusv_manifest.manifest(data, description, encoder, findings, packets=packets)
+    result = plusv_manifest.manifest(data, description, encoder, findings, packets=packets, cut="mpeg-audio.frame-truncated" in findings)
     plusv_manifest.write(OUT, PREFIX + name, data, result)
 
 
