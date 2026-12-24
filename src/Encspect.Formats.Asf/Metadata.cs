@@ -179,6 +179,17 @@ public sealed partial class AsfParser
             state.ExtendedContentNames.Add(name);
         }
 
+        // The ReplayGain fields, which players and taggers write as attributes of these names (docs/design/stated-gain.md): no ASF document names them.
+        if (type == 0 && StatedLevelText.IsReplayGainKey(name) && value.AsText() is { } gain)
+        {
+            if (!state.ReplayGain.TryGetValue(stream, out StatedLevelText.ReplayGain? replayGain))
+            {
+                state.ReplayGain.Add(stream, replayGain = new StatedLevelText.ReplayGain("ASF"));
+            }
+
+            replayGain.Add(name, gain, () => valueNode);
+        }
+
         if (name == "IsVBR" && (value.AsBoolean() ?? (value.AsInteger() is { } flag ? flag != 0 : null)) is { } isVbr)
         {
             state.AddIsVbr(stream, isVbr);
