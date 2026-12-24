@@ -1190,7 +1190,11 @@ MP3GUESSENC_MISSES_SIGNATURE = {
     "derived-nero-rom-mp3pro-cbr64-damaged-frame-signature": "the last frame is cut short and the first two bytes of its ancillary data, which the analyzer leaves out of the signature as the cut frame's segment, are zeroed",
 }
 MP3PRO_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names an encoder here from the mp3PRO signature, which EncSpot does not read"
+MP3HD_GUESS = "EncSpot guesses from the habits of the frames; the analyzer names Fraunhofer (medium) for these encodes of mp3HD Encoder 1.5.0, Fraunhofer's own tool"
+
 ENCSPOT_ENCODER_DIFFERENCES = {
+    "external-mp3hd-st44-cbr128": ("Gogo (before 3.0)", MP3HD_GUESS),
+    "external-mp3hd-st44-title": ("Gogo (before 3.0)", MP3HD_GUESS),
     "external-audition3-mp3pro-44k-cbr48-lcs": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44k-cbr64": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
     "external-impload-mp3pro-44kmono-cbr40": ("FhG (fastenc or mp3enc)", MP3PRO_GUESS),
@@ -1562,7 +1566,9 @@ def check(path, manifest, tools):
                 problems.append(f"ffprobe channels {stream['channels']} differ from {settings['channel_mode']}")
             # ffprobe divides the stream's bytes, the VBRI header frame included, by its duration (63,988 bits per second for 64 kbps in the LAME-X files).
             has_vbri = any(key.startswith("VBRI/") for key in manifest.get("vbr_header_fields", {}))
-            if settings.get("bitrate") and not has_vbri and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
+            # A Xing (not Info) header frame makes ffprobe take the average of the header's frame and byte counts, as in the mp3HD encodes.
+            has_xing = (manifest.get("vbr_header") or {}).get("type") == "Xing"
+            if settings.get("bitrate") and not has_vbri and not has_xing and int(stream["bit_rate"]) != settings["bitrate"] * 1000:
                 problems.append(f"ffprobe bitrate {stream['bit_rate']} differs from {settings['bitrate']} kbps")
         # Plugger writes a CRC of 0000 with the protection bit: libmad fails every whole frame (the manifest lists mpeg-audio.crc-mismatch).
         if settings.get("protected"):

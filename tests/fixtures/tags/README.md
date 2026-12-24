@@ -262,7 +262,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](id3v23-utf8-text.expected.json), [report](id3v23-utf8-text.report.json).
 - [`id3v23-xhd3.mp3`](id3v23-xhd3.mp3): MPEG audio; origin not recorded.
   - An ID3v2.3 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size stored as a plain integer, before MPEG frames.
-  - Alongside: [manifest](id3v23-xhd3.expected.json).
+  - Alongside: [manifest](id3v23-xhd3.expected.json), [report](id3v23-xhd3.report.json).
 - [`id3v24-appended-without-footer.mp3`](id3v24-appended-without-footer.mp3): MPEG audio; origin not recorded.
   - ID3v2.4 tag appended at the end without a footer. Section 3.4 makes the footer the only way to find a tag from the end, so it stays part of the data.
   - Alongside: [manifest](id3v24-appended-without-footer.expected.json), [report](id3v24-appended-without-footer.report.json).
@@ -400,10 +400,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](id3v24-utf16-byte-order-mixed.expected.json), [report](id3v24-utf16-byte-order-mixed.report.json).
 - [`id3v24-xhd3.mp3`](id3v24-xhd3.mp3): MPEG audio; origin not recorded.
   - An ID3v2.4 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size syncsafe, before MPEG frames, as the mp3HD encoder 1.5.0 writes it.
-  - Alongside: [manifest](id3v24-xhd3.expected.json).
+  - Alongside: [manifest](id3v24-xhd3.expected.json), [report](id3v24-xhd3.report.json).
 - [`id3v24-xhd3-truncated.mp3`](id3v24-xhd3-truncated.mp3): MPEG audio; origin not recorded.
   - An ID3v2.4 XHD3 frame that declares 1000 bytes where the tag holds 300.
-  - Alongside: [manifest](id3v24-xhd3-truncated.expected.json).
+  - Alongside: [manifest](id3v24-xhd3-truncated.expected.json), [report](id3v24-xhd3-truncated.report.json).
 - [`lyrics3-without-id3v1.mp3`](lyrics3-without-id3v1.mp3): MPEG audio; origin not recorded.
   - Lyrics3 v2 tag at the very end without the ID3v1 tag its specification requires: kept, one level less confidence.
   - Alongside: [manifest](lyrics3-without-id3v1.expected.json), [report](lyrics3-without-id3v1.report.json).
