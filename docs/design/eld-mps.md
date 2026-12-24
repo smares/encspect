@@ -2,7 +2,7 @@
 
 Status: decided by the lead on 2026-12-23, every recommendation as written but decision 2, which was changed the same day ([Decisions](#decisions)) (plan 0.6, "ELD v2's low-delay MPEG Surround"). Checked clause by clause against ISO/IEC 23003-2:2018 on the same day; what that changed is in [What the standard changed](#what-the-standard-changed). Written at `main` 8416de6a4 and libxaac `2fbadd57`.
 
-An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. Encspect decodes the core and SBR today and writes one channel; the parser reads the parameters and the decoder does not apply them yet (before pull request 1 they were only named and skipped).
+An ELD v2 stream is a mono ER AAC ELD core, usually with low-delay SBR, and a small parameter stream that turns the mono signal into stereo. When this design was written Encspect decoded the core and SBR and wrote one channel; both pull requests are in, and the decoder applies the parameters ([As built](#as-built-pull-request-2)).
 
 ## In short
 
@@ -36,7 +36,7 @@ What the first version of this design took from libxaac and the standard correct
 | A pair of sets with the first coded across time and the second across frequency | time differences always refer backward; no bit is read (Table B.5) | reads a direction bit, as 23003-1 Table 26 does |
 | When differences to the frame before are allowed | not in an independent frame's first *coded* set (Table B.4) | not in its first *parameter* set, so one bit too many where set 0 sends nothing and set 1 does |
 | Subband temporal processing | defined in filter bank subbands (23003-1 6.7) | keeps the numbers of the hybrid bands, so everything starts 7 subbands too high |
-| Decorrelator regions | Table B.14; this design had each start one band too high | equals Table B.14 |
+| Decorrelator regions | Table B.14; this design had each start one band too high, and in configurations 1 and 2 the orders one column off | equals Table B.14 |
 | Modulation phases of the filter bank | given in full (7.14.2.2 to 7.14.2.5); this design called them free | equal the standard's |
 | ancType 1, the header before a frame | Table B.18 gives its layout | not read |
 
@@ -194,8 +194,8 @@ It is the USAC structure, a delay and an all-pass filter per band, with other fi
 | bsDecorrConfig | Order 15, 7 slots | Order 6, 2 slots | Order 3, 1 slot |
 | --- | --- | --- | --- |
 | 0 | 0 to 13 | 14 to 22 | 23 to 63 |
-| 1 | none | 0 to 48 | 49 to 63 |
-| 2 | 0 to 13 | none | 14 to 63 |
+| 1 | 0 to 48 | 49 to 63 | none |
+| 2 | 0 to 13 | 14 to 63 | none |
 
 - Table B.11 states the borders one higher; its numbers are not band indices from 0.
 - **The filter with fractional delay** (23003-1 Table 91) is described as an alternative, without a rule that selects it. We take the plain one, which matches ISO's references in libxaac.
@@ -268,7 +268,7 @@ State across units: the previous parameters, the last matrices, the smoothing, t
 - **The unit after it** still differs by 1.0 to 2.7 percent, later ones by 0.2 percent at most, when the start lies ten or more units back.
 - **When the start is only two units back,** the difference falls below 1 percent after 4 to 8 units.
 
-**Rule** ([decision 3](#decisions)): withhold through the unit after the first independent frame, and at least 8 units. `UsacMpsDecoder.CodesAcrossFrequency` already tells an independent frame, including one that says so only by its coding modes. The pull request repeats the measurement on the analyzer's own decoder, as USAC's did.
+**Rule** ([decision 3](#decisions)): the span ends at the later of two points: the unit after the first independent frame, and 128 time slots (8 units of 16 slots, 16 of 8) for the tail of the decorrelators and filter banks; with smoothing on, also when less than a hundredth of the lost matrices is left in the smoothed ones (a set with `bsSmoothMode` 1 keeps a smoothing that was lost, so it counts as unknown until a set with another mode). `UsacMpsDecoder.CodesAcrossFrequency` tells an independent frame, including one that says so only by its coding modes. With no independent frame the span does not end. A stream whose first frame does not code across frequency (a cut one) is treated the same from its start: written, and left out of the measurements as "start-up filter". The measurement on the analyzer's own decoder is under [As built](#as-built-pull-request-2).
 
 - **A failed checksum** ([damaged-units.md](damaged-units.md)): of the ELD payloads only SBR data can carry a CRC. The unit is decoded and withheld, and the span after it is the same.
 - **A unit whose upmix data is missing or broken** while the core is fine: the core is decoded, the last matrices are held, and the unit is withheld as after a gap.
@@ -276,7 +276,7 @@ State across units: the previous parameters, the last matrices, the smoothing, t
 ## Work, memory and determinism
 
 - **Work:** 400 units per output sample for the mono SBR and 500 per sample of each output channel for the upmix (`MpsUnits`), about 1.4 million for a unit of 1,024 samples. **Estimate:** the low-delay form should cost less, since it has no hybrid bank and no phase; `DecoderWorkTests` decides.
-- **Per-byte allowance:** AAC declares 32,768 units a byte. A unit of 64 bytes (16 kbit/s at 32 kHz, 24 at 48) needs about 23,000, one of 43 bytes (16 kbit/s at 48 kHz) about 34,000, which is over. The decoder's pull request measures it and raises the figure if a file in reach needs it ([decision 4](#decisions)).
+- **Per-byte allowance:** AAC declares 32,768 units a byte. A unit of 64 bytes (16 kbit/s at 32 kHz, 24 at 48) needs about 23,000, one of 43 bytes (16 kbit/s at 48 kHz) about 34,000, which is over ([As built](#as-built-pull-request-2)).
 - **Memory:** about 100 KB per stream, as for USAC's upmix (**estimate**).
 - **Determinism:** the rules for lossy decoders apply unchanged. The new modulation tables come from `DetMath`, and states are flushed at the start of each unit.
 
@@ -366,14 +366,14 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
    - Smoothing and subband temporal processing are decoded as the standard says, marked unverified, and compared with FDK AAC as a black box on derived files.
    - Guided envelope shaping is decoded only if FDK AAC on a derived file shows which band numbers apply. Otherwise it is refused with a finding.
    - This replaces the first decision, to decode what libxaac and FDK AAC decode alike: libxaac contradicts the standard on subband temporal processing.
-3. **The span after a gap.** (a) Through the unit after the first independent frame, and at least 8 units. (b) A fixed 4 frames, as USAC. **Recommendation: (a):** with a frame every 20 units (0.43 s at 48 kHz), a fixed span would measure wrong stereo.
+3. **The span after a gap.** (a) Through the unit after the first independent frame, and at least 8 units (built as 128 time slots, which is 8 units of 16 slots, and the smoothing's memory). (b) A fixed 4 frames, as USAC. **Recommendation: (a):** with a frame every 20 units (0.43 s at 48 kHz), a fixed span would measure wrong stereo.
 4. **The per-byte allowance.** (a) Keep 32,768 until a file needs more. (b) Raise it for AAC to 65,536 now. **Recommendation: (a),** measured in pull request 2; the lowest bit rates are at the limit.
 5. **ER AAC LD with low-delay MPEG Surround.** (a) Leave it out and name it in the report. (b) Add it as pull request 3. **Recommendation: (a),** to be brought back by a real file. It needs the other place of the configuration, and 14 public streams with references would check it.
 6. **Trees 0 to 2.** (a) Not planned. (b) A later item. **Recommendation: (a),** with the same trigger.
 
 ## What cannot be verified
 
-- Smoothing, both shapings, the header (ancType 1) and split payloads in 2-1-2, against a reference: no 2-1-2 stream at hand has them.
+- Smoothing, temporal processing, the header (ancType 1) and split payloads in 2-1-2, against a reference stream: none at hand has them. Smoothing and temporal processing are compared with other decoders on streams written for it ([As built](#as-built-pull-request-2)); guided envelope shaping is refused.
 - Which band numbers guided envelope shaping uses without the hybrid bank: the standard does not say.
 - Which reading of the frame's two paths on which libxaac and the standard differ a real file needs: none at hand decides it ([As built](#as-built-pull-request-1)).
 - Why the sinusoids of `ldqmf_2` have another phase in libxaac and FDK AAC than in the reference.
@@ -387,6 +387,19 @@ ISO/IEC 14496-26:2024 lists 26 ELD streams with low-delay MPEG Surround (Table 1
 - **ISO's conformance streams** wrap the payload in `EXT_DATA_LENGTH` (ISO/IEC 14496-3 4.4.2.7), which the parser reads in ELD.
 - **libxaac's two departures** ([What the standard changed](#what-the-standard-changed)): the parser follows the standard, and no file at hand decides between them. Six frames of Apple's files take the first path (a direction bit), and both readings of each end inside the payload in zero bits; no frame of the ISO streams takes either.
 - **What libxaac's encoder leaves after a frame:** 15 to 247 bits in every frame of its four files, shown as "Bits After Frame" (the ISO streams leave fewer than 8 zero bits); what they hold could not be told.
+
+## As built (pull request 2)
+
+- **The work** of a unit of 1,024 output samples, dual-rate SBR and the upmix: 22,528 units for the core, 409,600 for SBR and 1,024,000 for the upmix, 1,456,128 together. That is under 32,768 a byte for a unit of 45 bytes or more; the units of libxaac's encoder are 109 to 180 bytes and more. A stream at 16 kbit/s and 48 kHz (43 bytes) is 4 percent over, which matters only past 2^35 units (about 23,000 units, 8 minutes), so the figure stays ([decision 4](#decisions)). `DecoderWorkTests` holds the time per unit.
+- **The span after a loss,** measured by decoding the four libxaac files from their 3rd, 6th, 12th, 17th and 25th unit and comparing each unit with the full decode, in percent of the full decode's peak: the difference stays at 30 to 75 until the first frame that codes its parameters across frequency (in these files often earlier than the independent frames, which are every 20 units: units 15, 18 and 19 of `48-512`, for one). From the unit after that frame on it is what the mono core with SBR alone differs by after the same start: under 1, with two units up to 16 where the difference is SBR's. So the independent frame and the unit after it end the upmix's part; the 128 slots are for the tail of the decorrelator, which these comparisons do not show apart.
+- **Smoothing** (modes 0 to 3, at 480 and 512, without SBR at 24 kHz and with it): the analyzer and FDK AAC 2.0.2, run as a black box, agree within 1 LSB of 16 bits on the streams without SBR, and on those with SBR as closely as on the streams without smoothing. `eld-mps-smoothing-480` is one of them.
+- **Subband temporal processing** (on neither, one and both channels, the same matrix of files): the analyzer follows ISO/IEC 23003-1 6.7 on filter bank subbands, and the other decoders do not. 6.7.2 puts the splitter at subband 5 (lower subbands take the diffuse signal unscaled), 6.7.4 takes the envelopes from subbands 6 to 24 with the band pass and spectral flattening weights of Table 95 (corrigendum 1), and 6.7.6 scales subbands 0 to 8 by the band pass weights too.
+  - **Why subbands, not hybrid bands:** the tool follows the Nyquist synthesis (23003-1 Figure 36, 6.7.2), its ranges end at subband 63 where the hybrid bands end at 70, and 23003-2 B.1, 7.14.2.1, 7.14.2.7 and B.3.1 leave out the Nyquist bank without renumbering 6.7.
+  - **libxaac** (`ixheaacd_mps_temp_process.c`) keeps the 7 extra bands of the hybrid bank for low delay (splitter at 12, envelopes from 13 to 31): with them put into the analyzer its output is as close to libxaac's as on files without the tool (1.0 and 1.1 LSB RMS against 8.5 and 5.4 on a 512 stream with SBR, 3.0 and 2.7 against 11.1 and 16.8 on a 480 one). FDK AAC changes nothing below subband 11 and differs from both readings.
+  - **Unverified against a reference:** ISO/IEC 14496-26's low-delay streams with temporal shaping are over trees 0 to 2 only (Table 106), which the analyzer does not decode. `eld-mps-temporal-shaping-512` is one of the files.
+  - **The slot the held envelopes are sampled in** is the one ISO's xHE-AAC reference fits, one later than 6.7.4 reads, as in libxaac ([usac.md](usac.md)); the upmix is shared, so ELD follows it.
+- **libxaac without SBR** writes the upmix at about a third of the level of the analyzer and FDK AAC, so the files without SBR are not compared with it.
+- **libxaac on the encoder's files** differs in the same blocks with or without the upmix: on the 512 files by its 16-bit TNS path (a build with 32-bit TNS agrees within 14 LSB), on the 480 files by a cause that is open.
 
 ## Sources read
 

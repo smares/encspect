@@ -1,0 +1,259 @@
+{
+ "description": "Written by make_eld_mps_fixtures.py --derive: 512-sample frames of ER AAC ELD with no SBR, mono at 24000 Hz (a pattern, not audio), and low-delay MPEG Surround 2-1-2 frames with subband temporal processing (bsTempShapeConfig 1) on neither, one and both channels, which none of the encoded streams uses.",
+ "encoder": {
+  "command": [
+   "make_eld_mps_fixtures.py",
+   "--derive",
+   "eld-mps-temporal-shaping-512"
+  ]
+ },
+ "length": 8860,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "moov",
+   null,
+   667
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   551
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   451
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   366
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   306
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   110
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   94
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   58
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   116
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "mdat",
+   null,
+   8169
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "ER AAC ELD with MPEG Surround",
+   "sample_rate": 24000,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "ELD",
+   "ffprobe_channels": 1,
+   "samples": 12288
+  }
+ ],
+ "units": [
+  [
+   699,
+   341
+  ],
+  [
+   1040,
+   341
+  ],
+  [
+   1381,
+   341
+  ],
+  [
+   1722,
+   340
+  ],
+  [
+   2062,
+   339
+  ],
+  [
+   2401,
+   339
+  ],
+  [
+   2740,
+   339
+  ],
+  [
+   3079,
+   339
+  ],
+  [
+   3418,
+   340
+  ],
+  [
+   3758,
+   339
+  ],
+  [
+   4097,
+   340
+  ],
+  [
+   4437,
+   341
+  ],
+  [
+   4778,
+   341
+  ],
+  [
+   5119,
+   341
+  ],
+  [
+   5460,
+   340
+  ],
+  [
+   5800,
+   339
+  ],
+  [
+   6139,
+   339
+  ],
+  [
+   6478,
+   340
+  ],
+  [
+   6818,
+   340
+  ],
+  [
+   7158,
+   340
+  ],
+  [
+   7498,
+   340
+  ],
+  [
+   7838,
+   340
+  ],
+  [
+   8178,
+   341
+  ],
+  [
+   8519,
+   341
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "24000 units per second",
+  "MP4/moov/mvhd/Duration": "12288 (0.512 s)",
+  "MP4/moov/trak/tkhd/Track ID": "1",
+  "MP4/moov/trak/tkhd/Duration": "12288 (0.512 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "24000 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "12288 (0.512 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "1",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 reads AAC LD and ELD in no MP4 file here.",
+   "faad_trace": "faad2 does not decode the file."
+  }
+ }
+}
