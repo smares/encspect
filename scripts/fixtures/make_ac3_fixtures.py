@@ -929,6 +929,21 @@ def build_loudness():
         "loudness of -12.4 LUFS in the first, a relative gated loudness of -23 LUFS without a measurement practice in the second.",
         [frame((emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=68, max_momentary=900)), (emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=70)))] * 3, [],
         [entry("IntegratedLoudness", "loudrelgat", "-24.00 to -23.00"), entry("MaximumMomentaryLoudness", "maxloudmntry", "-12.40")])
+    # Away from the ends of dialnorm's range, and just over half a dB off: both are compared.
+    for name, payload, dialnorm, lufs, what_it_is in (("emdf-loudness-dialnorm-quiet", emdf.loudness_payload(practice=1, relative=36), 20, "-40.0", "-40 LUFS with dialnorm 20"),
+                                                      ("emdf-loudness-dialnorm-half", emdf.loudness_payload(practice=1, relative=67, fine={"relative": 3}), 24, "-24.6",
+                                                       "-24.6 LUFS with dialnorm 24")):
+        one(name, f"Three 2/0 frames whose payload 1 states a relative gated loudness of {what_it_is}.", [frame((emdf.LOUDNESS, payload), dialnorm=dialnorm)] * 3,
+            [("ac-3.emdf-loudness-dialnorm-differs", f"relative gated loudness is {lufs} LUFS")], [entry("IntegratedLoudness", "loudrelgat", f"{lufs}0")], dialnorm=dialnorm)
+    # The two uses of ac-3.emdf-reserved in payload 1: fill bits that are not 0, and a program boundary further than 512 syncframes (ten prgmbndy bits; nine, 512, are allowed).
+    filled = bytearray(emdf.loudness_payload(practice=1, relative=68))
+    filled[-1] |= 1
+    one("emdf-loudness-fill", "Three 2/0 frames whose payload 1 has a fill bit after its last field that is not 0.", [frame((emdf.LOUDNESS, bytes(filled)))] * 3,
+        [("ac-3.emdf-reserved", "fill a loudness or portable device DRC payload")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    one("emdf-loudness-boundary", "Three 2/0 frames whose payload 1 states a program boundary 512 syncframes away in the first and 1,024 in the others.",
+        [frame((emdf.LOUDNESS, emdf.loudness_payload(practice=1, relative=68, boundary=(bits, 1, None)))) for bits in (9, 10, 10)],
+        [("ac-3.emdf-reserved", "prgmbndy is above the 512 syncframes")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+
     # What is not compared with dialnorm, one frame each: a loudness at either end of what dialnorm can say or past it, one half a dB from it, and a
     # speech-gated value of another gating type than the correction's (H.3.1.3.35).
     remeasured = emdf.loudness_payload(practice=1, corrected=1, correction_gating=1, speech=76, speech_gating=2)
