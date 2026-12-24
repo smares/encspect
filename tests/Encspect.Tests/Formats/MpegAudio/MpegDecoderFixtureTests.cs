@@ -52,6 +52,7 @@ public class MpegDecoderFixtureTests
         nodes = sinkNodes;
         var options = new AnalysisOptions
         {
+            Companions = Fixtures.CompanionOptions(name)?.Companions,
             Decoding = new DecodeOptions
             {
                 Measure = DecodeGoldenCounts.Measure,
@@ -167,9 +168,10 @@ public class MpegDecoderFixtureTests
             StreamVerification verification = stream.Verification!;
             Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
             Assert.True(verification.IsLossy);
-            // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data, and a VBRX header its CRC-16, which covers a header.
+            // An mp3PRO stream also declares the 7-bit CRC of its elements, which covers coded data, a VBRX header its CRC-16, which covers a header, and an extension bitstream
+            // the CRC-16 of its frames.
             Assert.Equal(FrameCrc, verification.Checksums[0].Name);
-            Assert.All(verification.Checksums.Skip(1), c => Assert.Contains(c.Name, new[] { "SBR CRC-7", "VBRX CRC-16" }));
+            Assert.All(verification.Checksums.Skip(1), c => Assert.Contains(c.Name, new[] { "SBR CRC-7", "VBRX CRC-16", "extension CRC-16" }));
             Assert.Equal(ChecksumCoverage.Header, verification.Checksums[0].Covers);
 
             // The CRCs cover no sample, so the stream is never verified; a CRC that fails says the stream is not.

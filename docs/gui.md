@@ -107,6 +107,7 @@ Only the other files are analyzed.
   - the findings list holds the correction file's own findings after the file's, each with the file's name, and the findings counts include them, as the list's do; selecting one selects its node in the correction file's tree;
   - a refresh keeps the selected node in its tree;
   - "Decode Audio" analyzes the pair again with decoding, since the host finds the companion beside the file as it does for any analysis, so the pairing, the second tree and the selection stay.
+- **Extension bitstream:** an MPEG-2 multichannel stream with its `.ext` file is shown in the same way: the line "Extension bitstream: consistent (song.ext)" in the summary and the streams line, the second tree "Extension Bitstream" and its findings.
 - **Explanations:**
   - Every row's tooltip says what the field is and what its value means.
   - The panel under the hex view shows that for the selected node, with a "Learn More" link to a background article on the concept behind it, such as mid/side stereo or the bit reservoir.

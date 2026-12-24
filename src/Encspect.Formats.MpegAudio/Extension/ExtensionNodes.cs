@@ -7,7 +7,7 @@ internal static class ExtensionNodes
 {
     public const string CrcName = "extension CRC-16";
 
-    private const string Codec = "MPEG-2 extension bitstream";
+    private const string Codec = "MPEG-2 audio";
 
     // continuation gives, by the chain's index of a frame, the nodes of the multichannel fields that lie in that frame's data, or null.
     public static void Add(ParseContext context, ExtensionChain chain, Func<int, Node?>? continuation, bool isAlone)

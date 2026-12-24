@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day; not built yet. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull request 1 (the extension file and the pair) is built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -398,6 +398,12 @@ Lines are estimates from the size of the existing code (`Layer2Multichannel.cs` 
 - Each needs the one before it. In pull request 3, reading multilingual data from the base frames alone needs only pull request 1's correction, so it could start beside pull request 2.
 - **Risk:** the pairing after gaps is the part most likely to grow. If it does, it can leave pull request 1 with "no pairing after a gap" and come back as a fourth.
 - Each updates [mpeg-audio.md](../formats/mpeg-audio.md), [development.md](../development.md), the survey and [plan.md](../plan.md); pull request 1 also [architecture.md](../architecture.md#companion-files), [cli.md](../cli.md) and [gui.md](../gui.md).
+
+## As built: pull request 1
+
+- **A gap before the base file's first frame** is counted where it holds whole frames of the first frame's length, and otherwise taken as no lost frame; rule 4 guards the guess. The rule of this design does not say.
+- **The joined side information** gives the figures of the transmission channels for continued frames already, which the survey listed with pull request 2.
+- **A removed extension frame that leaves no gap** shifts the pairs; only the CRCs and lengths can show it.
 
 ## Decisions for the lead
 

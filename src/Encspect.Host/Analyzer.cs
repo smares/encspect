@@ -103,6 +103,8 @@ public sealed partial class Analyzer
     // a format's own or the start of it.
     private static readonly Dictionary<string, string> Aliases = new()
     {
+        // The start of the extension bitstream's name too, which is a second file beside an MPEG audio stream.
+        ["mpeg"] = "MPEG Audio",
         ["mp1"] = "MPEG Audio",
         ["mp2"] = "MPEG Audio",
         ["mp3"] = "MPEG Audio",

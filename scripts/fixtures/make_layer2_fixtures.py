@@ -883,6 +883,7 @@ def mc_extension():
         "checks it.",
         guessenc=guessenc(True, False, 3, 0, "3/2"),
     )
+    f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.add_frames(mc_stream(6, 384, 48000, lambda i: Multichannel(center=1, surround=2, n_ad_bytes=12, seed=i),
                                   ancillary=text(12, b"MPEG-1 anc. ")))
 
@@ -901,6 +902,7 @@ def mc_unverified():
     f.add_frames(mc_stream(6, 128, 48000, lambda i: Multichannel(center=1, surround=2, lfe=1, lfe_alloc=2, n_ad_bytes=255, seed=i,
                                                                   continues=True), ancillary=bytes(i % 251 for i in range(255)),
                            allocation=sparse))
+    f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.finding("mpeg-audio.multichannel-unverified", "3/2 + LFE")
 
 
@@ -918,6 +920,7 @@ def mc_in_extension():
                                                                   n_ad_bytes=12 if i < 4 else 255, continues=i >= 4, accepted=True),
                            ancillary=lambda i: text(12, b"MPEG-1 anc. ") if i < 4 else bytes(i % 251 for i in range(255)),
                            allocation=sparse))
+    f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.finding("mpeg-audio.multichannel-in-extension", "2 frames")
 
 
@@ -970,6 +973,7 @@ def mc_ancillary_overflow():
     mc_start = frame.offsets[4][0]
     crc_end = mc_start + 24 + 16
     fields["Ancillary Data"] = bytes_text(frame.length() - 4 - (crc_end + 7) // 8)
+    f.finding("mpeg-audio.extension-unchecked", "not looked for")
     return f.finding("mpeg-audio.multichannel-ancillary-overflow", "1 frame declares more MPEG-1 ancillary bytes")
 
 

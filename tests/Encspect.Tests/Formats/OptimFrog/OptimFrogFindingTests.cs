@@ -615,7 +615,7 @@ public class OptimFrogFindingTests
         var csv = new StringWriter();
         ReportCsvWriter.Write([report], csv);
         string[] lines = csv.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.Contains(",Processor,Processor Confidence,Lossy Part,Lossy Part Confidence,Correction File,Tags,", lines[0], StringComparison.Ordinal);
+        Assert.Contains(",Processor,Processor Confidence,Lossy Part,Lossy Part Confidence,Correction File,Extension Bitstream,Tags,", lines[0], StringComparison.Ordinal);
         Assert.Contains(",,,DualStream,Medium,unchecked,", lines[1], StringComparison.Ordinal);
         var json = new MemoryStream();
         ReportJsonWriter.Write([report], json);
