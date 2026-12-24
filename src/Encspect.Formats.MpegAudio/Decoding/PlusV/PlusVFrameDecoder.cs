@@ -146,7 +146,22 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
             }
 
             at += block.Length;
-            blocks[count++] = new PlusVSynthesis.Target { IsTransition = block.IsTransition, TransitionQuarter = block.TransitionQuarter, Sines = block.Sines, State = state };
+            PlusVState values = state;
+            if (values.Channels < _channels)
+            {
+                // Mono data where the stream's channel mode changes: both output channels get the one channel's high band, as they get its core.
+                for (int i = 0; i < 4; i++)
+                {
+                    values.Sine[4 + i] = values.Sine[i];
+                }
+
+                for (int i = 0; i < 7; i++)
+                {
+                    values.Noise[7 + i] = values.Noise[i];
+                }
+            }
+
+            blocks[count++] = new PlusVSynthesis.Target { IsTransition = block.IsTransition, TransitionQuarter = block.TransitionQuarter, Sines = block.Sines, State = values };
         }
 
         return count;

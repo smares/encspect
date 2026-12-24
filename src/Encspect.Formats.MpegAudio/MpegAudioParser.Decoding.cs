@@ -434,7 +434,7 @@ public sealed partial class MpegAudioParser
                     {
                         var first = new byte[4];
                         state.Blocks.ReadInto(entry.Offset, first);
-                        int channels = plus is not null ? plusV!.CoreChannels : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
+                        int channels = plus is not null ? (header.IsMono ? 1 : 2) : header.IsMono ? (pro is { HasPseudoStereoLatch: true } && plan is not null ? 2 : 1) : 2;
                         session = state.Context!.StartDecoding(plan is not null ? Mp3ProCodecId : plus is not null ? PlusVCodecId : CodecId, new DecodeSetup
                         {
                             Stream = node ?? state.Context.Root,
