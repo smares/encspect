@@ -6,15 +6,15 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_plusv_fixtures.py`, `plusv_tool.py`.
 
-- Fixtures: 24.
-- With a manifest: 24, of which without a description: 0.
+- Fixtures: 26.
+- With a manifest: 26, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Hand-built (15)
+## Hand-built (17)
 
 - [`handbuilt-plusv-broken-blocks.mp3`](handbuilt-plusv-broken-blocks.mp3): MPEG audio; hand-built (scripts/fixtures/make_plusv_fixtures.py).
   - Frames that each break one rule of the format, each after a good mixed frame: version 1, step 3, private bit 1, counter 3, a wrong counter, lengths 0 and 2, a block past the frame's bytes, a length too short for its fields, padding that is not zero and a fat block in second place; at the end a block too few before a lean frame.
@@ -49,6 +49,12 @@ Back to the [index of the folders](../../README.md).
 - [`handbuilt-plusv-lost-frame-576.mp3`](handbuilt-plusv-lost-frame-576.mp3): MPEG audio; hand-built (scripts/fixtures/make_plusv_fixtures.py).
   - An MP3 frame lost (its header zeroed) in a stream of 576-sample blocks: the lean frames after it wait for a fat block.
   - Alongside: [manifest](handbuilt-plusv-lost-frame-576.expected.json), [report](handbuilt-plusv-lost-frame-576.report.json), [decode golden](handbuilt-plusv-lost-frame-576.decode.json).
+- [`handbuilt-plusv-mixed-channels.mp3`](handbuilt-plusv-mixed-channels.mp3): MPEG audio; hand-built (scripts/fixtures/make_plusv_fixtures.py).
+  - Half-rate MP3+V that changes between stereo and mono: the core frames of two of the program's files with blocks of this script, each stretch starting with a fat block; protected frames.
+  - Alongside: [manifest](handbuilt-plusv-mixed-channels.expected.json), [report](handbuilt-plusv-mixed-channels.report.json), [decode golden](handbuilt-plusv-mixed-channels.decode.json).
+- [`handbuilt-plusv-mono-to-stereo.mp3`](handbuilt-plusv-mono-to-stereo.mp3): MPEG audio; hand-built (scripts/fixtures/make_plusv_fixtures.py).
+  - Half-rate MP3+V that turns from mono to stereo over silent frames, with a sine and a noise band in the right channel alone.
+  - Alongside: [manifest](handbuilt-plusv-mono-to-stereo.expected.json), [report](handbuilt-plusv-mono-to-stereo.report.json), [decode golden](handbuilt-plusv-mono-to-stereo.decode.json).
 - [`handbuilt-plusv-ramps.mp3`](handbuilt-plusv-ramps.mp3): MPEG audio; hand-built (scripts/fixtures/make_plusv_fixtures.py).
   - What the ramps of a decoder depend on: each transition quarter, a frequency that wraps from 127 to 2, a sine at a quarter of the output rate, a sine switched off and on again and a fat block after loud lean blocks.
   - Alongside: [manifest](handbuilt-plusv-ramps.expected.json), [report](handbuilt-plusv-ramps.report.json), [decode golden](handbuilt-plusv-ramps.decode.json).
