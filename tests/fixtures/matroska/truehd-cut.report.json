@@ -3489,6 +3489,27 @@
                           "length": 1468
                         },
                         {
+                          "name": "2-Channel Dialogue Normalization",
+                          "value": -31,
+                          "unit": "LUFS",
+                          "offset": 167,
+                          "length": 1468
+                        },
+                        {
+                          "name": "6-Channel Dialogue Normalization",
+                          "value": -31,
+                          "unit": "LUFS",
+                          "offset": 167,
+                          "length": 1468
+                        },
+                        {
+                          "name": "8-Channel Dialogue Normalization",
+                          "value": -31,
+                          "unit": "LUFS",
+                          "offset": 167,
+                          "length": 1468
+                        },
+                        {
                           "name": "Average Bitrate",
                           "value": 272.097,
                           "unit": "kbps",
@@ -3716,7 +3737,25 @@
                               "name": "Flags",
                               "value": 0,
                               "offset": 181,
-                              "length": 2
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "HasConstantFifoDelay",
+                                  "value": false,
+                                  "offset": 181,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UsesAlternateEightChannelAssignment",
+                                  "value": false,
+                                  "offset": 181,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "Reserved",
@@ -3762,13 +3801,148 @@
                               "name": "Substream Info",
                               "value": 20,
                               "offset": 188,
-                              "length": 1
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Has16ChannelPresentation",
+                                  "value": false,
+                                  "offset": 188,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "8-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 188,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "6-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 188,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                }
+                              ]
                             },
                             {
                               "name": "Channel Meaning",
                               "value": 0,
                               "offset": 189,
-                              "length": 8
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Is2ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 189,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is6ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 189,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is8ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 190,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DRC Start-Up Gain",
+                                  "value": 0,
+                                  "offset": 190,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 7
+                                },
+                                {
+                                  "name": "2-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 191,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "2-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 191,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 192,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "6-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 193,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 194,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 194,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 195,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "8-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 196,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasExtraChannelMeaning",
+                                  "value": false,
+                                  "offset": 196,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "CRC",
@@ -6797,7 +6971,25 @@
                               "name": "Flags",
                               "value": 0,
                               "offset": 773,
-                              "length": 2
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "HasConstantFifoDelay",
+                                  "value": false,
+                                  "offset": 773,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UsesAlternateEightChannelAssignment",
+                                  "value": false,
+                                  "offset": 773,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "Reserved",
@@ -6843,13 +7035,148 @@
                               "name": "Substream Info",
                               "value": 20,
                               "offset": 780,
-                              "length": 1
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Has16ChannelPresentation",
+                                  "value": false,
+                                  "offset": 780,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "8-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 780,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "6-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 780,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                }
+                              ]
                             },
                             {
                               "name": "Channel Meaning",
                               "value": 0,
                               "offset": 781,
-                              "length": 8
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Is2ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 781,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is6ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 781,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is8ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 782,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DRC Start-Up Gain",
+                                  "value": 0,
+                                  "offset": 782,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 7
+                                },
+                                {
+                                  "name": "2-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 783,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "2-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 783,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 784,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "6-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 785,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 786,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 786,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 787,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "8-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 788,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasExtraChannelMeaning",
+                                  "value": false,
+                                  "offset": 788,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "CRC",
@@ -9894,7 +10221,25 @@
                               "name": "Flags",
                               "value": 0,
                               "offset": 1345,
-                              "length": 2
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "HasConstantFifoDelay",
+                                  "value": false,
+                                  "offset": 1345,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "UsesAlternateEightChannelAssignment",
+                                  "value": false,
+                                  "offset": 1345,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "Reserved",
@@ -9940,13 +10285,148 @@
                               "name": "Substream Info",
                               "value": 20,
                               "offset": 1352,
-                              "length": 1
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Has16ChannelPresentation",
+                                  "value": false,
+                                  "offset": 1352,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "8-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 1352,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "6-Channel Presentation In",
+                                  "value": "a copy of the 2-channel presentation",
+                                  "offset": 1352,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 2
+                                }
+                              ]
                             },
                             {
                               "name": "Channel Meaning",
                               "value": 0,
                               "offset": 1353,
-                              "length": 8
+                              "length": 8,
+                              "children": [
+                                {
+                                  "name": "Is2ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 1353,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is6ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 1353,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Is8ChannelControlEnabled",
+                                  "value": false,
+                                  "offset": 1354,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "DRC Start-Up Gain",
+                                  "value": 0,
+                                  "offset": 1354,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 7
+                                },
+                                {
+                                  "name": "2-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 1355,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "2-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 1355,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 1356,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "6-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 1357,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "6-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 1358,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Dialogue Normalization",
+                                  "value": "0 (reserved, read as -31 LUFS)",
+                                  "offset": 1358,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "8-Channel Mixing Level",
+                                  "value": 70,
+                                  "unit": "dB SPL",
+                                  "offset": 1359,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "8-Channel Source Format",
+                                  "value": 0,
+                                  "offset": 1360,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasExtraChannelMeaning",
+                                  "value": false,
+                                  "offset": 1360,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                }
+                              ]
                             },
                             {
                               "name": "CRC",
@@ -11540,6 +12020,62 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": "twoChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "2ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              0,
+              20
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "sixChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "6ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              0,
+              21
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "eightChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "8ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              0,
+              0,
+              22
+            ]
+          }
+        ],
         "writer": "encspect fixtures",
         "writerConfidence": "Low",
         "series": [

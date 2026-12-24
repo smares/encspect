@@ -92,7 +92,7 @@ One entry per substream, the count taken from the most recent major sync:
 | 1 | check data present | the substream ends with a parity byte and a CRC-8 |
 | 1 | reserved | FFmpeg skips it; set in some units of every real test file, never in FFmpeg's encoder output; meaning unknown |
 | 12 | substream end | where the substream's data ends, in words, counted from the first byte after the directory |
-| 16 | extra word | only where flagged; FFmpeg skips it; content unknown |
+| 16 | extra word | only where flagged; FFmpeg skips it. Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, section 3.3, names it dynamic range control: a signed 9-bit drc_gain_update, a 3-bit drc_time_update and 4 reserved bits; it gives neither a unit |
 
 - The ends are cumulative: substream i occupies the bytes from the end of substream i − 1 (0 for the first) to its own end.
 - An end smaller than the previous one is invalid. An end past the unit is invalid (FFmpeg logs it and clamps the substream to the unit).
@@ -869,7 +869,7 @@ Observed behavior of the encoders behind Encspect's test files, not rules; none 
 
 ## Not determined
 
-- The meaning of the reserved directory bit, the extra word, the restart header's 16 skipped bits (its 19 skipped bits fit the reading under [Observations](#observations-on-the-test-files), which no specification confirms), the MLP flags word, the multichannel type bits, the MLP channel meaning fields, the TrueHD control enabled flags, start-up gain unit and source format values.
+- The meaning of the reserved directory bit, the units of the extra word's drc_gain_update and drc_time_update, the restart header's 16 skipped bits (its 19 skipped bits fit the reading under [Observations](#observations-on-the-test-files), which no specification confirms), the MLP flags word, the multichannel type bits, the MLP channel meaning fields, the TrueHD control enabled flags, start-up gain unit and source format values.
 - For MLP, whether the encoder's flag names for the substream info byte are the format's.
 - Which TrueHD presentation each substream outputs in a three-substream stream and how a single substream chooses between the 6-channel and 8-channel assignment; no test file has three substreams or an 8-channel assignment that differs from the 6-channel one.
 - Whether matrix, output shift and quantizer changes inside a unit apply from their block or to the whole unit.

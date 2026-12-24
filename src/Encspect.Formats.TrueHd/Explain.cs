@@ -78,7 +78,9 @@ internal static class Explain
     public const string HasCheckData = "Whether the substream ends with a parity byte and a CRC-8.";
     public const string ReservedBit = "A bit that FFmpeg's decoder skips; it is set in some access units of the real files among Encspect's test files, and nothing uses it.";
     public const string SubstreamEnd = "Where the substream's data ends, in 16-bit words from the end of the directory; the report shows bytes.";
-    public const string ExtraWord = "A 16-bit word that FFmpeg's decoder skips; what it holds is not known.";
+    public const string DrcGainUpdate = "drc_gain_update, a signed 9-bit number (Dolby TrueHD (MLP) high-level bitstream description, section 3.3). The document gives it no unit, so it is shown as written.";
+    public const string DrcTimeUpdate = "drc_time_update, a 3-bit number that comes with the gain update (Dolby TrueHD (MLP) high-level bitstream description, section 3.3). The document does not describe its values.";
+    public const string ExtraWord = "The word that follows an entry whose extra word bit is set, for dynamic range control: a 9-bit gain update, a 3-bit time update and 4 reserved bits (Dolby TrueHD (MLP) high-level bitstream description, section 3.3).";
 
     public const string Substream = "The data of one substream: its blocks, an optional end of stream marker and, where the directory says so, a parity byte and a CRC-8. A substream codes some channels and outputs a presentation, built from them and from the channels of the lower substreams.";
     public const string SubstreamOpaque = "The fourth substream of a stream that signals Dolby Atmos. FFmpeg's decoder never decodes it and its source calls it non-audio data, so the analyzer checks its bytes against the directory and reads no further; its last two bytes are shown as the stored parity byte and CRC-8, and not compared, since nothing says that substream follows the rules of the others.";

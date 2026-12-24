@@ -18,7 +18,7 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 - Every access unit:
   - the 4-byte header: the check nibble, the length in words and the input timing;
   - the major sync where there is one: sync word, stream type, format info (sampling rate, bit depth, channel arrangement or flags), signature, flags, variable-rate bit, peak data rate, substream count, extended substream info, substream info, channel meaning, the extension of a TrueHD sync, and the CRC-16;
-  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit and the end in words; the parity of the header and the directory;
+  - the substream directory: for each substream the extra-word bit, the non-restart bit, the check data bit, the reserved bit, the end in words and, in the extra word, the dynamic range control's gain and time update as written; the parity of the header and the directory;
   - each substream of the first three (the fourth is not read, see "Dolby Atmos"; its last two bytes are shown as the stored parity byte and CRC-8, not compared): its blocks, with the restart header (sync, noise type, channels, noise shift and seed, block size check flag, lossless check, channel assignment and CRC-8), the decoding parameters (block size, matrices, output shifts, quantizer step sizes, and for each channel the FIR and IIR filters, the Huffman offset, the codebook and the LSB count), the padding, the end of stream marker, the parity byte and the CRC-8.
 - The residuals are walked: every bit of a block's data is read, so a block whose codewords or length break the syntax is found without decoding.
 - Every unit is an entry of the tree, up to 2,097,152 entries (units and skipped stretches); the units past that are read, checked, decoded and counted, and have one node that counts them (`Counted Access Units`, `truehd.units-limit`). The first 512 units (within 4 MiB of their bytes) keep their bytes, so that their blocks are read again for the nodes when the unit is opened; the units with a major sync after them keep their header, major sync, directory and the ends of their substreams (up to 100,000 of them within 32 MiB), and the others their entry alone. A finding that points into a unit whose detail is not kept points to the unit. See "Memory".
@@ -50,7 +50,7 @@ Raw Dolby TrueHD files (`.thd`) and Meridian Lossless Packing files (`.mlp`): ac
 What a Dolby TrueHD stream states is listed in the stream's Stated block ([cli.md](../cli.md#stated-gain-and-loudness)); MLP has nothing, since no document describes its channel meaning.
 
 - **Dialogue normalization** of the 2-, 6- and 8-channel presentations, and of the 16-channel one where the extension states it: a Dialogue Level in LUFS (the document's LKFS) with the presentation as scope, lowest and highest where the major syncs differ. The reserved code 0 is read as -31. A major sync whose CRC fails adds nothing. The CSV column `Stated Dialogue Level (dBFS)` does not take it.
-- **Not entries:** the mixing levels (the studio's level), the dynamic range control start-up gain (no unit) and the `drc_gain_update` of the substream directory (a gain that follows the signal; no unit).
+- **Not entries:** the mixing levels (the studio's level), the dynamic range control start-up gain (no unit) and the `drc_gain_update` of the substream directory's extra word (a gain that follows the signal; no unit).
 
 ## Channel layout
 

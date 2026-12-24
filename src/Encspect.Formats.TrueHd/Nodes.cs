@@ -354,7 +354,11 @@ internal static class Nodes
             entry.Add(Field("Substream End", entryOffset, 4, 16, NodeValue.Integer(e.End * 2, "bytes"), Explain.SubstreamEnd, Topics.Substreams));
             if (e.HasExtraWord)
             {
-                entry.Add(new Node("Extra Word", entryOffset + 2, 2, NodeValue.Hex(e.ExtraWord, 4)) { Description = Explain.ExtraWord, Topic = Topics.Substreams });
+                var extra = new Node("Extra Word", entryOffset + 2, 2, NodeValue.Hex(e.ExtraWord, 4)) { Description = Explain.ExtraWord, Topic = Topics.Substreams };
+                int gain = e.ExtraWord >> 7;
+                extra.Add(Field("DRC Gain Update", entryOffset + 2, 0, 9, NodeValue.Integer(gain >= 256 ? gain - 512 : gain), Explain.DrcGainUpdate, Topics.Substreams));
+                extra.Add(Field("DRC Time Update", entryOffset + 2, 9, 12, NodeValue.Integer((e.ExtraWord >> 4) & 7), Explain.DrcTimeUpdate, Topics.Substreams));
+                entry.Add(extra);
             }
 
             node.Add(entry);
