@@ -31,7 +31,8 @@ internal static class Mp3Hd
 
             first ??= frame;
             count++;
-            bytes += size.Value!.AsInteger()!.Value;
+            // A frame cut short stores less than it declares (the frame header is ten bytes).
+            bytes += Math.Min(size.Value!.AsInteger()!.Value, frame.Length - 10);
         }
 
         if (first is null)
@@ -41,13 +42,21 @@ internal static class Mp3Hd
 
         StreamInfo audio = streams[0];
         string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
-        // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows. Other extensions of MPEG-1 Layer III
-        // (MP3 Surround, full-rate MP3+V) are not ruled out by any.
+        // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
         {
             string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in a {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
+                first));
+            return;
+        }
+
+        // No known encoder writes a file that is mp3HD and also MP3 Surround or MP3+V (the lead, 2026-12-24): each decoder still reads its own part.
+        if (OtherExtension(audio) is { } extension)
+        {
+            findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
+                $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, and the audio is {extension}; no known encoder writes both. The two are reported as they are.",
                 first));
             return;
         }
@@ -63,6 +72,17 @@ internal static class Mp3Hd
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
             $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy, and whether the data still belong to it cannot be checked.",
             first));
+    }
+
+    // The extension of the stream's first run of frames: its Enhancement node starts where that run does, behind a header frame at most.
+    private static string? OtherExtension(StreamInfo stream)
+    {
+        const int HeaderFrameBytes = 2048;
+        Node region = stream.Nodes[0];
+        return region.Children
+            .Where(c => c.Name == "Enhancement" && c.Offset - region.Offset < HeaderFrameBytes)
+            .Select(c => c.Value!.ToString())
+            .FirstOrDefault(v => v is "MP3 Surround" or "MP3+V (PlusV)");
     }
 
     private static bool IsLayerIII(StreamInfo s) => s.Codec.StartsWith("MPEG-", StringComparison.Ordinal) && s.Codec.EndsWith("Layer III", StringComparison.Ordinal);
