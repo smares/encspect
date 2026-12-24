@@ -705,10 +705,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](tags-chapters-attachments.expected.json), [report](tags-chapters-attachments.report.json), [decode golden](tags-chapters-attachments.decode.json).
 - [`tags-stated-gain.mka`](tags-stated-gain.mka): Matroska; origin not recorded.
   - Two Opus tracks and Tags that state gain and loudness: REPLAYGAIN_GAIN and REPLAYGAIN_PEAK of the whole Segment (no TargetTypeValue, which is 50, the album) and of the first track, the five EBU_R128 names as binary floating-point numbers, the ReplayGain keys that name track and album for the second track, and Tags that give no entry: TargetTypeValue 40, a chapter's Tag and a nested SimpleTag.
-  - Alongside: [manifest](tags-stated-gain.expected.json), [report](tags-stated-gain.report.json).
+  - Alongside: [manifest](tags-stated-gain.expected.json), [report](tags-stated-gain.report.json), [decode golden](tags-stated-gain.decode.json).
 - [`tags-stated-gain-invalid.mka`](tags-stated-gain-invalid.mka): Matroska; origin not recorded.
   - Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, with a TagBinary of 3 bytes and with a value that is no number.
-  - Alongside: [manifest](tags-stated-gain-invalid.expected.json), [report](tags-stated-gain-invalid.report.json).
+  - Alongside: [manifest](tags-stated-gain-invalid.expected.json), [report](tags-stated-gain-invalid.report.json), [decode golden](tags-stated-gain-invalid.decode.json).
 - [`text-and-values.mka`](text-and-values.mka): Matroska; origin not recorded.
   - Values the types do not allow: a UTF-8 title with an invalid sequence, a String with a control character, an unsigned integer of nine bytes and a float of three.
   - Alongside: [manifest](text-and-values.expected.json), [report](text-and-values.report.json), [decode golden](text-and-values.decode.json).
