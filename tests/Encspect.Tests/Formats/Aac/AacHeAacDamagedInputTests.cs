@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Host;
 using Encspect.Tests.Decoding;
@@ -23,6 +24,36 @@ public class AacHeAacDamagedInputTests
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         Assert.Contains(report.Findings, f => f.Code == "aac.sbr-data-invalid" && f.Message.Contains("envelope borders", StringComparison.Ordinal));
+    }
+
+    // Low delay SBR data (ER AAC ELD) states no length, so its node ends where the data was read to: the finding on a header that needs seven patches points to that node, not to the rest of the unit.
+    [Fact]
+    public void AFindingOnLowDelaySbrDataPointsToItsNode()
+    {
+        Report report = Decode("aac-eld-sbr-patches-over-limit.bin");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.sbr-patches-over-limit");
+        Assert.Contains("7 patches", finding.Message, StringComparison.Ordinal);
+        Assert.Equal((6204, 11), (finding.Node!.Offset, finding.Node.Length));
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
+    }
+
+    // The same access unit cut right after its SBR header: no SBR data is left that a finding could point to, so the block is one that ends too early.
+    [Fact]
+    public void AnAccessUnitThatEndsWithItsLowDelaySbrHeaderEndsTooEarly()
+    {
+        const int unit = 6123;
+        const int extraFlags = 6204; // the byte with bs_header_extra_1 and bs_header_extra_2 in its first two bits
+        const int sizeEntry = 562 + 16 + (41 * 4); // the unit's entry in stsz
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "fuzz", "aac-eld-sbr-patches-over-limit.bin"));
+        file[extraFlags] = (byte)(0x40 | (file[extraFlags] & 0x3F)); // only bs_header_extra_2, whose six bits end the header with the byte
+        BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(sizeEntry), extraFlags + 1 - unit);
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.m4a", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "aac.element-past-end");
+        Assert.Equal((unit, extraFlags + 1 - unit), (finding.Node!.Offset, finding.Node.Length));
+        Assert.All(report.Findings, f => Assert.True(f.Path is not null, $"The node of {f.Code} is not in the tree."));
     }
 
     // Fine IID values of 15 and then a coarse header in a frame without envelopes: the carried values are held to the coarse range.

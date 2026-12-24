@@ -557,7 +557,7 @@ public sealed partial class Mp4Parser
     }
 
     // What the file says about the bitrate: Apple's encoder records its mode in Encoding Params, and
-    // ISO/IEC 14496-1 7.2.6.6.2 sets avgBitrate to 0 for a variable bitrate.
+    // ISO/IEC 14496-1 7.2.6.6.2 sets avgBitrate to 0 for a variable bitrate; another avgBitrate states no mode.
     private static bool? IsVbr(State state, SampleEntry entry, bool first)
     {
         if (first && state.EncodingParams is { Mode: { } mode })
@@ -565,7 +565,7 @@ public sealed partial class Mp4Parser
             return mode != 0;
         }
 
-        return entry.AverageBitrate is { } average ? average == 0 : null;
+        return entry.AverageBitrate == 0 ? true : null;
     }
 
     private static long SampleCount(Track track) =>
