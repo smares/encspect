@@ -3,7 +3,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Mp4;
 
-// The reserved values of the ludt box (ISO/IEC 23003-4 Tables A.50 to A.52) in boxes built here: which raise mp4.loudness-reserved and how the value reads.
+// The reserved values of the ludt box (ISO/IEC 23003-4 Tables A.49 to A.52) in boxes built here: which raise mp4.loudness-reserved and how the value reads.
 public class Mp4LoudnessTests
 {
     // One AAC track with a tlou box of version 1 and one entry: no peaks, the given measurement system of the true peak and one measurement.
