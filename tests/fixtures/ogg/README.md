@@ -420,10 +420,10 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](opus-packets-corrupt.expected.json), [report](opus-packets-corrupt.report.json), [decode golden](opus-packets-corrupt.decode.json).
 - [`opus-r128-gains.opus`](opus-r128-gains.opus): Ogg Opus; origin not recorded.
   - An Opus stream with an output gain of -2.32 dB and comments R128_TRACK_GAIN, R128_ALBUM_GAIN (with a plus sign and leading zeros), a second album gain and a REPLAYGAIN comment (RFC 7845, section 5.2.1).
-  - Alongside: [manifest](opus-r128-gains.expected.json), [report](opus-r128-gains.report.json).
+  - Alongside: [manifest](opus-r128-gains.expected.json), [report](opus-r128-gains.report.json), [decode golden](opus-r128-gains.decode.json).
 - [`opus-r128-invalid.opus`](opus-r128-invalid.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose R128_TRACK_GAIN holds a space and whose R128_ALBUM_GAIN is no integer.
-  - Alongside: [manifest](opus-r128-invalid.expected.json), [report](opus-r128-invalid.report.json).
+  - Alongside: [manifest](opus-r128-invalid.expected.json), [report](opus-r128-invalid.report.json), [decode golden](opus-r128-invalid.decode.json).
 - [`opus-start-negative.opus`](opus-start-negative.opus): Ogg Opus; origin not recorded.
   - An Opus stream whose first audio page, which is not its last, has a granule position 960 samples smaller than the samples of the packets up to it. RFC 7845 section 4.5 requires such a stream to be treated as invalid: the parse and the opus.start-negative warning stay, and nothing is decoded or measured (decode.not-possible).
   - Alongside: [manifest](opus-start-negative.expected.json), [report](opus-start-negative.report.json), [decode golden](opus-start-negative.decode.json).

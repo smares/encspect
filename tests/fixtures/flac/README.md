@@ -6,15 +6,15 @@ FLAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_flac_fixtures.py`, `make_external_flac_encoder_fixtures.py`, `make_external_flac_fixtures.py`.
 
-- Fixtures: 275.
-- With a manifest: 275, of which without a description: 173.
+- Fixtures: 276.
+- With a manifest: 276, of which without a description: 173.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (72)
+## Hand-built (73)
 
 - [`built-block-size-out-of-range.flac`](built-block-size-out-of-range.flac): FLAC; hand-built.
   - STREAMINFO gives a block size of 2048, below the frames' 4096; FFmpeg refuses the frames.
@@ -28,6 +28,9 @@ Back to the [index of the folders](../README.md).
 - [`built-comment-replaygain.flac`](built-comment-replaygain.flac): FLAC; hand-built.
   - A Vorbis comment with ReplayGain: a track and an album gain that differ, one with a plus sign, peaks and the reference loudness of 89.0 dB, as metaflac writes it.
   - Alongside: [manifest](built-comment-replaygain.expected.json), [report](built-comment-replaygain.report.json), [decode golden](built-comment-replaygain.decode.json).
+- [`built-comment-replaygain-invalid.flac`](built-comment-replaygain-invalid.flac): FLAC; hand-built.
+  - A Vorbis comment whose ReplayGain track gain is not a number and whose album peak is negative.
+  - Alongside: [manifest](built-comment-replaygain-invalid.expected.json), [report](built-comment-replaygain-invalid.report.json).
 - [`built-comment-trailing-bytes.flac`](built-comment-trailing-bytes.flac): FLAC; hand-built.
   - A Vorbis comment followed by 5 bytes that belong to no comment.
   - Alongside: [manifest](built-comment-trailing-bytes.expected.json), [report](built-comment-trailing-bytes.report.json), [decode golden](built-comment-trailing-bytes.decode.json).

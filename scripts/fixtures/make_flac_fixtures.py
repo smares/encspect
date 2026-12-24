@@ -583,6 +583,9 @@ def metadata():
     case("comment-trailing-bytes", "A Vorbis comment followed by 5 bytes that belong to no comment.", stream([(4, comment(b"vendor", [b"A=b"]) + b"extra")]), extra=[{"code": "flac.comment-trailing-bytes"}], flac_test=None)
     case("comment-replaygain", "A Vorbis comment with ReplayGain: a track and an album gain that differ, one with a plus sign, peaks and the reference loudness of 89.0 dB, as metaflac writes it.",
          stream([(4, comment(b"hand-built", [b"REPLAYGAIN_REFERENCE_LOUDNESS=89.0 dB", b"REPLAYGAIN_TRACK_GAIN=+1.53 dB", b"REPLAYGAIN_ALBUM_GAIN=-2.68 dB", b"REPLAYGAIN_TRACK_PEAK=0.97653198", b"REPLAYGAIN_ALBUM_PEAK=1.00000000"]))]), flac_test=True)
+    case("comment-replaygain-invalid", "A Vorbis comment whose ReplayGain track gain is not a number and whose album peak is negative.",
+         stream([(4, comment(b"hand-built", [b"REPLAYGAIN_TRACK_GAIN=loud", b"REPLAYGAIN_ALBUM_PEAK=-1.000000"]))]),
+         extra=[{"code": "vorbis-comment.replaygain-invalid"}] * 2, flac_test=True)
     case("cuesheet-invalid", "A cue sheet shorter than its fixed fields, one that counts three tracks and holds one, and one whose last track is not the lead-out.",
          stream([(5, bytes(100)), (5, cuesheet([(0, 1, b"", 0, [])])[:-0 or None].replace(b"\x01" + bytes(0), b"\x01", 1) if False else cuesheet([(0, 1, b"", 0, [])])[:395] + b"\x03" + cuesheet([(0, 1, b"", 0, [])])[396:]),
                  (5, cuesheet([(0, 1, b"", 0, [])]))]),
