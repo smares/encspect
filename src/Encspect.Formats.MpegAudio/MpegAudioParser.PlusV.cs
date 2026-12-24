@@ -239,32 +239,32 @@ public sealed partial class MpegAudioParser
                         block.IsFat ? ExplainPlusV.SineFrequency : ExplainPlusV.SineFrequencyLean));
                     break;
                 case PlusVFieldKind.SineLevels when showValues:
-                {
-                    var levels = new List<string>();
-                    for (int s = 3; s >= 0; s--)
                     {
-                        if (((block.Sines >> s) & 1) != 0)
+                        var levels = new List<string>();
+                        for (int s = 3; s >= 0; s--)
                         {
-                            levels.Add($"sine {s}: {LevelText(state.Sine[(f.Channel * 4) + s], state.StepDecibels)} dB");
+                            if (((block.Sines >> s) & 1) != 0)
+                            {
+                                levels.Add($"sine {s}: {LevelText(state.Sine[(f.Channel * 4) + s], state.StepDecibels)} dB");
+                            }
                         }
-                    }
 
-                    node.Add(field("Sine Levels" + channel, f.Start, f.End, string.Join(", ", levels), block.IsFat ? ExplainPlusV.SineLevels : ExplainPlusV.SineLevelsLean));
-                    break;
-                }
+                        node.Add(field("Sine Levels" + channel, f.Start, f.End, string.Join(", ", levels), block.IsFat ? ExplainPlusV.SineLevels : ExplainPlusV.SineLevelsLean));
+                        break;
+                    }
 
                 case PlusVFieldKind.NoiseLevels when showValues:
-                {
-                    var levels = new List<string>();
-                    for (int band = 0; band < state.Bands; band++)
                     {
-                        int v = state.Noise[(f.Channel * 7) + band];
-                        levels.Add(v == 0 ? "mute" : LevelText(v, state.StepDecibels));
-                    }
+                        var levels = new List<string>();
+                        for (int band = 0; band < state.Bands; band++)
+                        {
+                            int v = state.Noise[(f.Channel * 7) + band];
+                            levels.Add(v == 0 ? "mute" : LevelText(v, state.StepDecibels));
+                        }
 
-                    node.Add(field("Noise Levels" + channel, f.Start, f.End, string.Join(", ", levels) + " dB", block.IsFat ? ExplainPlusV.NoiseLevels : ExplainPlusV.NoiseLevelsLean));
-                    break;
-                }
+                        node.Add(field("Noise Levels" + channel, f.Start, f.End, string.Join(", ", levels) + " dB", block.IsFat ? ExplainPlusV.NoiseLevels : ExplainPlusV.NoiseLevelsLean));
+                        break;
+                    }
 
                 case PlusVFieldKind.Padding:
                     node.Add(field("Padding", f.Start, f.End, NodeValue.Integer(f.End - f.Start, "bits"), ExplainPlusV.Padding));
