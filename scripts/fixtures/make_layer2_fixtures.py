@@ -380,7 +380,7 @@ class Multichannel:
         fields[node + "Header/Dematrix Procedure"] = str(self.dematrix)
         fields[node + "Header/Multilingual Channels"] = str(self.ml)
         fields[node + "Header/Multilingual Sample Rate"] = "Half" if self.ml_fs else "Full"
-        fields[node + "Header/Multilingual Layer"] = "I" if self.ml_layer else "II"
+        fields[node + "Header/Multilingual Layer"] = "III" if self.ml_layer else "II"
         fields[node + "Header/HasCopyrightIdentification"] = "true" if self.copyright_bit else "false"
         fields[node + "Header/IsCopyrightIdentificationStart"] = "true" if self.copyright_start else "false"
         stored = crc

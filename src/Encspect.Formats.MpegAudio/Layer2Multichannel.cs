@@ -321,7 +321,7 @@ internal sealed class Layer2Multichannel
         mc.DematrixProcedure = Field(mc._header, "Dematrix Procedure", 2, Integer, Explain.McDematrix);
         mc.MultilingualChannels = Field(mc._header, "Multilingual Channels", 3, Integer, Explain.McMultilingualChannels);
         Field(mc._header, "Multilingual Sample Rate", 1, v => v == 0 ? "Full" : "Half", Explain.McMultilingualRate);
-        Field(mc._header, "Multilingual Layer", 1, v => v == 0 ? "II" : "I", Explain.McMultilingualLayer);
+        Field(mc._header, "Multilingual Layer", 1, v => v == 0 ? "II" : "III", Explain.McMultilingualLayer);
         Field(mc._header, "HasCopyrightIdentification", 1, Bool, Explain.McCopyrightBit);
         Field(mc._header, "IsCopyrightIdentificationStart", 1, Bool, Explain.McCopyrightStart);
         int headerEnd = bits.Position;

@@ -147,7 +147,7 @@ internal static class Explain
     public const string McDematrix = "dematrix_procedure: which matrix mixed the added channels into the stereo base, so the decoder can undo it.";
     public const string McMultilingualChannels = "no_of_multi_lingual_ch: how many additional commentary or language channels the frames carry.";
     public const string McMultilingualRate = "multi_lingual_fs: whether the multilingual channels use the main sample rate or half of it.";
-    public const string McMultilingualLayer = "multi_lingual_layer: the layer the multilingual channels are coded in.";
+    public const string McMultilingualLayer = "multi_lingual_layer (ISO/IEC 13818-3 2.5.2.13): the layer the multilingual channels are coded in, II for Layer II and III for Layer III.";
     public const string McCopyrightBit = "copyright_identification_bit: one bit of a copyright identifier that the frames carry a bit at a time.";
     public const string McCopyrightStart = "copyright_identification_start: whether the copyright identifier starts with this frame's bit.";
     public const string McCrc = "The multichannel CRC-16 over the multichannel header and the side information after it, which tells a real extension from random ancillary data (ISO/IEC 13818-3 2.5.2.14).";
