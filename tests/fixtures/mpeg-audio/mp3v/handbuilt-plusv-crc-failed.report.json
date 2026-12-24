@@ -866,7 +866,7 @@
                 },
                 {
                   "name": "Samples",
-                  "value": 2880,
+                  "value": 5760,
                   "offset": 0,
                   "length": 1040
                 },
@@ -3152,7 +3152,7 @@
         ],
         "codec": "MPEG-2 Layer III",
         "codingClass": "lossy",
-        "sampleRate": 22050,
+        "sampleRate": 44100,
         "channels": 2,
         "channelMode": "Stereo",
         "channelLayout": [
@@ -3160,7 +3160,7 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 2880,
+        "samples": 5760,
         "duration": 0.1306122448979592,
         "averageBitrate": 63.7,
         "isVbr": false,
