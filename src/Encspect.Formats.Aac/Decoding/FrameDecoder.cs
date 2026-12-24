@@ -370,6 +370,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (follows)
         {
             Reset();
+            foreach (SbrElement? element in _elements)
+            {
+                element?.ForgetChirp(false);
+            }
+
             _mps?.ResumeAt(frame.FirstSample / Math.Max(1, _mpsBands));
             _gap.Lose(position, true);
             _fail.Clear(position);
@@ -735,6 +740,21 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             }
 
             element.Process(_planar, ch, _lines, slot);
+
+            // This block and the one after it, which the filter bank's history reaches, while the chirp factors may differ.
+            if (failsChecksum)
+            {
+                element.ForgetChirp(true);
+            }
+            else if (element.IsChirpUnsettled && element.IsChirpUnsettledByFailure)
+            {
+                _failSettle = Math.Max(_failSettle, 2);
+            }
+            else if (element.IsChirpUnsettled)
+            {
+                _gapSettle = Math.Max(_gapSettle, 2);
+            }
+
             for (int c = 0; c < width; c++)
             {
                 _hadSbr[ch + c] |= element.IsActive;

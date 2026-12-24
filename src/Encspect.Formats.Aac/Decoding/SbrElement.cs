@@ -118,6 +118,19 @@ internal sealed class SbrElement
     public int K2 => _layout?.K2 ?? 64;
 
     // Resets what crosses frames, at a loss.
+    // SbrChannel.IsChirpUnsettled of the last frame, of any channel, and whether a failed unit is why.
+    public bool IsChirpUnsettled => _channel.Take(_channels).Any(static x => x.IsChirpUnsettled);
+
+    public bool IsChirpUnsettledByFailure => _channel.Take(_channels).Where(static x => x.IsChirpUnsettled).All(static x => x.IsChirpUnsettledByFailure);
+
+    public void ForgetChirp(bool failed)
+    {
+        foreach (SbrChannel channel in _channel)
+        {
+            channel.ForgetChirp(failed);
+        }
+    }
+
     public void Reset()
     {
         foreach (SbrChannel channel in _channel)
@@ -145,6 +158,11 @@ internal sealed class SbrElement
         _afterUpmix = upmix is not null;
         bool valid = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 && (slot[SbrRecord.Pair] == 1) == (_channels == 2);
         bool reset = false;
+        foreach (SbrChannel channel in _channel)
+        {
+            channel.ClearChirpUnsettled();
+        }
+
         if (valid)
         {
             int previousKx = _previousKx;

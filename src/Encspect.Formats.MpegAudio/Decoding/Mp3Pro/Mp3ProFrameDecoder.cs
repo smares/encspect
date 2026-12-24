@@ -49,6 +49,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private bool _keepsWide;
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
+    private int _chirpSpan;
+    private bool _isChirpSpanByFailure;
     private int _coreSpan;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
     // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
@@ -252,6 +254,23 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Synthesize(_synth[c]);
         }
 
+        // While a chirp factor may differ, this frame and the next, which the delay reaches, are left out of the measurements (written all the same).
+        foreach (Mp3ProChannel channel in _bands)
+        {
+            if (channel.IsChirpUnsettled)
+            {
+                (_chirpSpan, _isChirpSpanByFailure) = (2, channel.IsChirpUnsettledByFailure);
+            }
+
+            if (failsCrc || isRangeLost)
+            {
+                channel.ForgetChirp(failsCrc);
+            }
+        }
+
+        bool isChirpSettling = _chirpSpan > 0;
+        _chirpSpan = Math.Max(0, _chirpSpan - 1);
+
         if (isRangeLost)
         {
             _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1], isStated: false, isDamaged: true);
@@ -377,9 +396,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
         }
 
-        if (isWidthSettling && !isChecksum && !isUnheaded)
+        if ((isWidthSettling || isChirpSettling) && !isChecksum && !isUnheaded)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, WithholdReason.AfterGap);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
@@ -437,6 +456,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         foreach (Mp3ProChannel channel in _bands)
         {
             channel.Reset();
+            channel.ForgetChirp(false);
         }
 
         _pseudo?.Reset();

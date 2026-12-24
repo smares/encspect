@@ -18,7 +18,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
     // In 16-bit steps. Past a correct span the two decodes nearly always differ by less than 1 (round-off), and most outputs that still depend on a fault by 16 and more; 20,000
     // sequences also hold a few from 8 to 16, among the known differences of docs/plan.md.
-    private const double Bound = 8;
+    private const double Bound = DamageRule.MaximumLsb;
 
     private enum Fault { Lost, ElementChecksum, CoreChecksum, LevelOutOfRange }
 
