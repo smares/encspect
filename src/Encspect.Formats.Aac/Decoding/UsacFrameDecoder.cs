@@ -212,6 +212,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleUnits = 2;
+
+    // A stream that changes its crossover band between units keeps a difference longer: up to 78 LSB for 5,336 samples past the span above, lost, and 14 LSB, failed (ISO's eSbr_1_c2_TttXo). No bound is
+    // derived from the syntax, so the span is the largest measured, five units more, with one unit of margin.
+    private const int VaryingCrossoverSettleUnits = 4;
+    private readonly int[] _xover;
+    private bool _isXoverVarying;
+
+    private int SettleUnits => SbrSettleUnits + (_isXoverVarying ? VaryingCrossoverSettleUnits : 0);
     private int _sbrSettle;
     private int _headerSettle;
     private FailSpan _fail;
@@ -286,6 +294,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int elements = setup.Elements.Count;
         _sbrElements = new SbrElement?[elements];
         _sbrPending = new bool[elements][];
+        _xover = new int[elements];
+        Array.Fill(_xover, -1);
         _sbrHeader = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
         _sbrInfo = [.. Enumerable.Range(0, elements).Select(static _ => new HeaderTrust())];
         _isThresholdLost = new bool[_channels];
@@ -359,7 +369,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // After a failed checksum the same, and with SBR the units a gap withholds for the QMF histories (SbrSettleUnits after the first), which hold what was built from the failed unit: without
     // them up to 455 LSB of 16 bits were left in the first measured unit of the fdk-aac files.
-    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SbrSettleUnits + 3 : 1);
+    private int AfterFailSpan => Math.Max(AfterGapSpan, _isSbr ? SettleUnits + 1 : 1);
 
     // The units after one that depends on an unknown filter that depend on it too: eSBR's delay, and with MPEG Surround the upmix's decorrelators and envelopes, which carry it as far as after a gap.
     private int LeakUnits => Math.Max(SbrSettleUnits, _hasMps ? MpsUntrusted - 1 : 0);
@@ -521,7 +531,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
         if (follows)
         {
-            _sbrSettle = _isSbr ? SbrSettleUnits + 1 : 0;
+            _sbrSettle = _isSbr ? SettleUnits + 1 : 0;
         }
 
         int at = 0;
@@ -1051,10 +1061,16 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             int sbrChannels = SbrChannels(e);
+            if (sbrChannels > 0 && !failsChecksum && slot[SbrRecord.Valid] == 1)
+            {
+                _isXoverVarying |= _xover[e] >= 0 && _xover[e] != slot[SbrRecord.XoverBand];
+                _xover[e] = slot[SbrRecord.XoverBand];
+            }
+
             if (sbrChannels > 0 && IsSbrHeaderDoubtful(e, slot, failsChecksum) && !failsChecksum)
             {
                 // As after the failed unit itself, for as long as its header is in force.
-                _headerSettle = SbrSettleUnits + 1;
+                _headerSettle = SettleUnits + 1;
                 Array.Fill(_sbrPending[e], true, 0, sbrChannels);
             }
 
@@ -1116,6 +1132,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             if (_sbrPending[e][c] && SbrElement.CodesAcrossFrequency(element.IsActive, slot, c, true))
             {
                 _sbrPending[e][c] = false;
+                // The banks' and the generator's histories still hold the wrong units, from the unit that states the values again, not from the gap.
+                _sbrSettle = SettleUnits + 1;
             }
         }
     }
