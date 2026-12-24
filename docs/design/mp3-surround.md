@@ -133,7 +133,7 @@ The study had guesses and open questions here. The clean-room description answer
 
 ## What the frame reader must change
 
-The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, the sampling rates, and on header frames: a Xing, Info or VBRI frame has no element and does not count as a frame without one. They differ in four places, all because of files that another program of Fraunhofer's writes: the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3.
+The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, the sampling rates, and on header frames: a Xing, Info or VBRI frame has no element and does not count as a frame without one. They differ in four places. The first three come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3.
 
 1. **An element need not come first.** It can follow other ancillary bytes, such as LAME's version string. `ProcessSurround` looks at the segment's first byte only (or behind the Original File Length block), so such a stream has "no element" in every frame and is not named.
    - **Change:** search every byte position of the segment for the sync pattern, a length of at least 4 that fits, and a right CRC; the first position where all hold is the element. This also covers the Original File Length block, whose 10-byte skip goes.
