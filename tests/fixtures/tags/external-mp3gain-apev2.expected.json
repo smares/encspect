@@ -1,0 +1,22 @@
+{
+  "description": "MP3 analyzed by mp3gain 1.6.2, which writes its MP3GAIN_ and REPLAYGAIN_ items into an APEv2 tag and leaves the audio unchanged.",
+  "regions": [
+    {
+      "name": "MPEG Audio"
+    },
+    {
+      "name": "APE",
+      "version": "2.0"
+    }
+  ],
+  "findings": [
+    {
+      "code": "ape.items-unsorted",
+      "contains": "is smaller than the item before it"
+    }
+  ],
+  "statedLevels": [
+    "track gain 3.70 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN",
+    "track peak -18.49 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK"
+  ]
+}

@@ -164,5 +164,11 @@
   "flac_test": true,
   "decodes": true,
   "ffmpeg": true
- }
+ },
+ "statedLevels": [
+  "track gain 1.53 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_TRACK_GAIN",
+  "album gain -2.68 dB @ 89.00 dB SPL; Vorbis comment REPLAYGAIN_ALBUM_GAIN",
+  "track peak -0.21 dBFS; Vorbis comment REPLAYGAIN_TRACK_PEAK",
+  "album peak 0.00 dBFS; Vorbis comment REPLAYGAIN_ALBUM_PEAK"
+ ]
 }

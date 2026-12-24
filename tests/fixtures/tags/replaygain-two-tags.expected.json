@@ -22,5 +22,13 @@
       "length": 206
     }
   ],
-  "findings": []
+  "findings": [],
+  "statedLevels": [
+    "track gain 1.50 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_TRACK_GAIN",
+    "track peak -6.02 dBFS; ID3v2 REPLAYGAIN_TRACK_PEAK",
+    "album gain -7.89 dB @ -18.00 LUFS; ID3v2 REPLAYGAIN_ALBUM_GAIN",
+    "album gain -4.10 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+    "track gain -3.20 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN",
+    "track peak 0.00 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK"
+  ]
 }

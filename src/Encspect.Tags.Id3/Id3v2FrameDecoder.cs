@@ -299,7 +299,7 @@ internal sealed class Id3v2FrameDecoder
             if (bits < 0 || position + 4 + peakLength > Length)
             {
                 AddBinary("Data", position, Explain.FrameData);
-                InvalidVolume("id3v2.rva2-invalid", $"the data of channel {channels + 1} or its peak ends after the frame");
+                InvalidVolume("id3v2.rva2-invalid", $"the data of channel {channels + 1} or its peak ends after the frame", isCut: true);
                 return identification;
             }
 
@@ -358,7 +358,7 @@ internal sealed class Id3v2FrameDecoder
             if (position + (group.Length * width) > Length)
             {
                 AddBinary("Data", position, Explain.FrameData);
-                InvalidVolume("id3v2.rvad-invalid", "its fields end after the frame");
+                InvalidVolume("id3v2.rvad-invalid", "its fields end after the frame", isCut: true);
                 return null;
             }
 
@@ -377,8 +377,11 @@ internal sealed class Id3v2FrameDecoder
         return NodeValue.Integer(bits, "bits", "bit");
     }
 
-    private void InvalidVolume(string code, string why) =>
-        _findings.Add(new Finding(Severity.Warning, code, $"Frame {_frame.Name} is not read as a volume adjustment: {why}.", _frame));
+    // A frame cut inside its fields shows the values before the cut, and nothing of it is listed as stated.
+    private void InvalidVolume(string code, string why, bool isCut = false) =>
+        _findings.Add(new Finding(Severity.Warning, code, isCut
+            ? $"Frame {_frame.Name} is not read in full as a volume adjustment: {why}. The values shown stop there, and nothing is listed as stated from it."
+            : $"Frame {_frame.Name} is not read as a volume adjustment: {why}.", _frame));
 
     private void AddTo(Node group, string name, int start, int end, NodeValue value, string description) =>
         group.Add(name, _content.OffsetOf(start), _content.FileLength(start, end), value, description);

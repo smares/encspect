@@ -197,8 +197,7 @@ public sealed class ApeTagParser : ITagParser
         private long _keptBytes;
         private uint _read;
         private int _encoderClaims;
-        private readonly List<(string Key, string Value, Func<Node> Node)> _replayGain = [];
-        private int _replayGainUnread;
+        private readonly StatedLevelText.ReplayGain _replayGain = new(anchor.Version == 1000 ? "APEv1" : "APEv2");
         private Node _itemsRef = null!;
         private Confidence _confidence = Confidence.High;
 
@@ -345,11 +344,10 @@ public sealed class ApeTagParser : ITagParser
             }
 
             var stated = new StatedLevelList(StatedLevel.MaxPerTag);
-            (int invalid, string invalidKey, string invalidValue, Func<Node>? invalidNode) = StatedLevelText.ReplayGain(_replayGain, IsV1 ? "APEv1" : "APEv2", stated);
-            if (invalid > 0)
+            _replayGain.AddTo(stated);
+            if (_replayGain.InvalidCount > 0)
             {
-                invalid += _replayGainUnread;
-                _findings.Add(new Finding(Severity.Info, "ape.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid, invalidKey, invalidValue), invalidNode!()) { Count = invalid });
+                _findings.Add(new Finding(Severity.Info, "ape.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
             }
 
             return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims, statedLevels: stated);
@@ -470,16 +468,12 @@ public sealed class ApeTagParser : ITagParser
 
                 if (type == 0 && StatedLevelText.IsReplayGainKey(key))
                 {
-                    foreach (string text in TextValues(IsV1, value))
+                    // APEv2 separates the values of a list with zero bytes: an empty one beside a value (a terminator some writers store) is none.
+                    List<string> texts = TextValues(IsV1, value);
+                    bool hasText = texts.Exists(t => t.Length > 0);
+                    foreach (string text in texts.Where(t => t.Length > 0 || !hasText))
                     {
-                        if (_replayGain.Count < StatedLevelText.MaxReplayGainFields)
-                        {
-                            _replayGain.Add((key, text.Length > 64 ? text[..64] + "…" : text, itemNode));
-                        }
-                        else
-                        {
-                            _replayGainUnread++;
-                        }
+                        _replayGain.Add(key, text, itemNode);
                     }
                 }
 

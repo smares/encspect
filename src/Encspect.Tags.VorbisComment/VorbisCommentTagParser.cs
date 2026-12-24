@@ -72,8 +72,7 @@ public sealed class VorbisCommentTagParser : ITagParser
         private readonly ChunkedList<CommentRecord> _records = new();
         private bool _inComments;
         private int _encoderFields;
-        private readonly List<(string Key, string Value, Func<Node> Node)> _replayGain = [];
-        private int _replayGainUnread;
+        private readonly StatedLevelText.ReplayGain _replayGain = new("Vorbis comment");
         private Confidence _confidence = Confidence.High;
 
         public TagProbe Build()
@@ -145,10 +144,10 @@ public sealed class VorbisCommentTagParser : ITagParser
             }
 
             var stated = new StatedLevelList(StatedLevel.MaxPerTag);
-            (int invalid, string key, string value, Func<Node>? node) = StatedLevelText.ReplayGain(_replayGain, "Vorbis comment", stated);
-            if (invalid > 0)
+            _replayGain.AddTo(stated);
+            if (_replayGain.InvalidCount > 0)
             {
-                findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid + _replayGainUnread, key, value), node!()) { Count = invalid + _replayGainUnread });
+                findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
             }
 
             return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated);
@@ -237,15 +236,10 @@ public sealed class VorbisCommentTagParser : ITagParser
                 string field = Decode(text[..separator], out _);
                 if (StatedLevelText.IsReplayGainKey(field))
                 {
-                    if (_replayGain.Count < StatedLevelText.MaxReplayGainFields)
-                    {
-                        string value = Decode(text[(separator + 1)..Math.Min(text.Length, separator + 66)], out _);
-                        _replayGain.Add((field, value.Length > 64 ? value[..64] + "…" : value, () => RecordNode(record)));
-                    }
-                    else
-                    {
-                        _replayGainUnread++;
-                    }
+                    // More than 4096 bytes are not decoded: the mark of the cut keeps such a value unreadable.
+                    int valueEnd = Math.Min(text.Length, separator + 1 + 4096);
+                    string value = Decode(text[(separator + 1)..valueEnd], out _);
+                    _replayGain.Add(field, valueEnd < text.Length ? value + "…" : value, () => RecordNode(record));
                 }
             }
 
