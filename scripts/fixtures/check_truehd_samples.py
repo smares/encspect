@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks tests/conformance/truehd-samples.json against real Dolby TrueHD and MLP files from the FFmpeg sample archive, which this repository
-does not commit: a commercial 5.1 stream of two substreams that begins with 13 units before its first major sync, and two MLP stereo files, one
-of them with IIR filters that carry state. The script downloads them into a cache directory and checks each file's SHA-256 against the manifest
+does not commit: a commercial 5.1 stream of two substreams that begins with 13 units before its first major sync, two MLP stereo files, one
+of them with IIR filters that carry state, and a Matroska file with a Dolby Atmos TrueHD stream, of which only what it states about its 16-channel
+presentation is checked, against MediaInfo. The script downloads them into a cache directory and checks each file's SHA-256 against the manifest
 before using it.
 
 They are the real data the format description was checked against (docs/design/truehd-format.md, "Sources"): the lossless check of every
@@ -40,7 +41,7 @@ def addresses(sample):
 
 def fetch(manifest, cache):
     cache.mkdir(parents=True, exist_ok=True)
-    for sample in manifest["samples"]:
+    for sample in manifest["samples"] + manifest["atmos_samples"]:
         downloads.fetch(addresses(sample), sample["sha256"], cache / sample["file"])
 
 
@@ -131,6 +132,20 @@ def analyzer_problems(analyzer, path, sample):
     return problems
 
 
+def atmos_problems(analyzer, path, sample):
+    """What the file states about its 16-channel presentation: the analyzer's statistics, or without --analyzer MediaInfo's figures."""
+    if analyzer:
+        report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
+        found = {name: (find_node(report["root"], name) or {}).get("value") for name in sample["statistics"]}
+        return [f"the analyzer's {name} is {found[name]!r}, the manifest {value!r}" for name, value in sample["statistics"].items() if found[name] != value]
+    problems = []
+    info = mi.read_or_problem(path, problems, full=True)
+    if info is None:
+        return problems
+    extra = (info["Audio"][0] if info["Audio"] else {}).get("extra", {})
+    return [f"MediaInfo's {key} is {extra.get(key)!r}, expected {value!r}" for key, value in sample["mediainfo"].items() if extra.get(key) != value]
+
+
 def main():
     arguments = sys.argv[1:]
     analyzer = None
@@ -149,8 +164,12 @@ def main():
         for problem in found:
             problems += 1
             print(f"{sample['file']}: {problem}")
+    for sample in manifest["atmos_samples"]:
+        for problem in atmos_problems(analyzer, cache / sample["file"], sample):
+            problems += 1
+            print(f"{sample['file']}: {problem}")
     what = "Analyzed" if analyzer else "Checked"
-    print(f"{what} {len(manifest['samples'])} Dolby TrueHD and MLP samples, {problems} problems.", file=sys.stderr)
+    print(f"{what} {len(manifest['samples']) + len(manifest['atmos_samples'])} Dolby TrueHD and MLP samples, {problems} problems.", file=sys.stderr)
     sys.exit(1 if problems else 0)
 
 
