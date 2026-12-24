@@ -1185,7 +1185,7 @@ def mp4_pack_gaps():
 
 
 def loudness_entry(eq, downmix, drc, sample_peak, true_peak, system, reliability, measurements, version=1, reserved=0):
-    """One entry of a tlou or alou box (ISO/IEC 14496-12 12.2.7): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
+    """One entry of a tlou or alou box (the layout is that of mp4ff, MIT): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
     head = u8((reserved << 6) | eq) if version >= 1 else b""
     peaks = ((sample_peak << 12) | true_peak).to_bytes(3, "big")
     body = head + u16((downmix << 6) | drc) + peaks + u8((system << 4) | reliability) + u8(len(measurements))

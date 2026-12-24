@@ -243,7 +243,10 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         if (!crcError)
         {
-            _loudness.Add(result.Loudness);
+            foreach (EmdfLoudness loudness in result.Loudness)
+            {
+                _loudness.Add(loudness);
+            }
         }
 
         Recorder.Frame(result);

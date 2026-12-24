@@ -296,7 +296,7 @@ internal static class Ac3Names
         3 => "3 (ARIB TR-B32)",
         4 => "4 (FreeTV OP-59)",
         14 => "14 (manual)",
-        15 => "15 (consumer leveller)",
+        15 => "15 (consumer leveler)",
         _ => $"{code} (reserved)",
     };
 

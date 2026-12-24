@@ -515,6 +515,7 @@ MEDIAINFO_READS_OTHERWISE = {
                            **dict.fromkeys(["samples", "duration"], COMPLETE_FRAMES + "; it derives them from the bitrate of the first frames and the file size")},
     "eac3-dependent-lost": {**dict.fromkeys(["bitrate", "bitrate mode", "stream size"], FIRST_FRAME_RATE + "; it takes the broken dependent frame's bytes as part of the file and calls the stream constant where the analyzer's bitrate varies")},
     "eac3-independent-lost": dict.fromkeys(["frames", "samples", "duration", "stream size"], "MediaInfo counts 12 frames (the figures follow: 18432 samples, 0.384 s, 98304 bytes) where the analyzer, whose sixth independent frame lost its sync word, counts 11"),
+    "emdf-loudness-crc": {"frames": "MediaInfo counts 2 frames, without the second one, which fails its CRC, where the analyzer counts 3"},
     "joc-auxiliary-data": {"joint object coding": AUXILIARY_FIELD},
     "joc-short": {"frames": "MediaInfo reads the one-byte JOC payload's joc_header and joc_info past the payload and then skips to the end of the data (File_Ac3.cpp, emdf_container: \"Problem during emdf_payload parsing, going to end directly\"), so it does not count that frame",
                   "joint object coding": "MediaInfo reads joc_header and joc_info without regard to the payload's size (File_Ac3.cpp, joc_header, joc_info), so the one-byte JOC payload gives it a second joc_num_objects, and it reports JOC only when all frames agree on one (HasJOC: joc_num_objects_map.size()==1)"},

@@ -142,7 +142,8 @@ internal sealed class FrameResult
 
     public int JocEnd { get; set; }
 
-    public EmdfLoudness Loudness { get; set; }
+    // One for each loudness payload of the frame: a second one (H.2 allows repeats) states further values, as a later frame does.
+    public List<EmdfLoudness> Loudness { get; } = [];
 
     public FrameResult Clone()
     {
@@ -189,8 +190,8 @@ internal sealed class FrameResult
             ExtensionEnd = ExtensionEnd,
             JocStart = JocStart,
             JocEnd = JocEnd,
-            Loudness = Loudness,
         };
+        c.Loudness.AddRange(Loudness);
         BlockFlags.CopyTo(c.BlockFlags, 0);
         BlockEnds.CopyTo(c.BlockEnds, 0);
         ExponentStrategies.CopyTo(c.ExponentStrategies, 0);
@@ -243,6 +244,6 @@ internal sealed class FrameResult
         ExtensionEnd = 0;
         JocStart = 0;
         JocEnd = 0;
-        Loudness = default;
+        Loudness.Clear();
     }
 }

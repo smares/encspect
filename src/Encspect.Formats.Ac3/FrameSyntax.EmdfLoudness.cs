@@ -2,7 +2,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Ac3;
 
-// The two EMDF payloads that state levels (ETSI TS 102 366 H.3): 1, programme loudness data (H.3.1), whose loudness, peak and range values the analysis keeps,
+// The two EMDF payloads that state levels (ETSI TS 102 366 H.3): 1, program loudness data (H.3.1), whose loudness, peak and range values the analysis keeps,
 // and 4, dynamic range compression data for portable devices (H.3.4), which is shown only. Both are bit-packed; "byte boundary" is counted from the payload's start.
 internal sealed partial class FrameSyntax
 {
@@ -29,19 +29,26 @@ internal sealed partial class FrameSyntax
     // The extended and maximum fields: (code - 1 024) / 10 (H.3.1.3.32 to H.3.1.3.50).
     private int Extended(string name, string unit, string description) => Level(name, 11, -1024, 1, unit, description);
 
-    // version and, where it is 3, extended_version added to it.
-    private int PayloadVersion(string description)
+    // version and, where it is 3, extended_version added to it. field: the last of the two read, whose node a finding about the version points to.
+    private int PayloadVersion(string description, out string field)
     {
-        int version = LF("Version", 2, description);
-        return version == 3 ? version + LF("Version Extension", 4, description) : version;
+        field = "Version";
+        int version = LF(field, 2, description);
+        if (version != 3)
+        {
+            return version;
+        }
+
+        field = "Version Extension";
+        return version + LF(field, 4, description);
     }
 
     private void SkipToPayloadByte(int start, string description)
     {
         int fill = (8 - ((_b.Position - start) & 7)) & 7;
-        if (fill > 0)
+        if (fill > 0 && LF("Fill Bits", fill, description) != 0)
         {
-            LF("Fill Bits", fill, description);
+            Report(Issue.EmdfReserved, "Fill Bits", _lastStart, _lastEnd, "the bits that fill a loudness or portable device DRC payload to a byte boundary are not 0 (H.3.1.2, H.3.4.2)");
         }
     }
 
@@ -59,10 +66,10 @@ internal sealed partial class FrameSyntax
         _emdfBound = end;
         try
         {
-            int version = PayloadVersion(Explain.LoudnessVersion);
+            int version = PayloadVersion(Explain.LoudnessVersion, out string versionField);
             if (version != 1)
             {
-                Report(Issue.LoudnessVersion, "Version", _lastStart, _lastEnd, $"the loudness payload has version {version}, and H.3.1.3.1 defines 1");
+                Report(Issue.LoudnessVersion, versionField, _lastStart, _lastEnd, $"the loudness payload has version {version}, and H.3.1.3.1 defines 1");
                 UnreadPayloadRest(end, Explain.LoudnessUnread);
                 return;
             }
@@ -74,6 +81,7 @@ internal sealed partial class FrameSyntax
 
             int practice = LF("Loudness Practice", 4, Explain.Loudpractyp, v => Ac3Names.LoudnessPractice(v));
             bool? isDialogueCorrected = null;
+            int? correctionGating = null, measurementGating = null;
             if (practice != 0)
             {
                 isDialogueCorrected = LFlag("IsDialogueGatedCorrection", Explain.Loudcorrdialgat);
@@ -138,7 +146,7 @@ internal sealed partial class FrameSyntax
 
             if (isDialogueCorrected == true)
             {
-                LF("Correction Dialogue Gating", 3, Explain.Loudcorrdialgattyp, v => Ac3Names.DialogueGating(v));
+                correctionGating = LF("Correction Dialogue Gating", 3, Explain.Loudcorrdialgattyp, v => Ac3Names.DialogueGating(v));
             }
 
             if (relative is null && LFlag("HasExtendedRelativeGatedLoudness", Explain.Extloudrelgate))
@@ -157,7 +165,7 @@ internal sealed partial class FrameSyntax
 
             if (speech is not null)
             {
-                LF("Measurement Dialogue Gating", 3, Explain.Loudspchdialgattyp, v => Ac3Names.DialogueGating(v));
+                measurementGating = LF("Measurement Dialogue Gating", 3, Explain.Loudspchdialgattyp, v => Ac3Names.DialogueGating(v));
             }
 
             if (shortTerm is null && LFlag("HasExtendedShortTermLoudness", Explain.Extloudstrm3se))
@@ -198,12 +206,13 @@ internal sealed partial class FrameSyntax
 
             SkipToPayloadByte(start, Explain.LoudnessFill);
             UnreadPayloadRest(end, Explain.LoudnessExtra);
-            _r.Loudness = new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range);
+            _r.Loudness.Add(new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range));
 
-            // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34); to the dB it states. Its reserved 0 has a finding of its own,
+            // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34), to the dB it states; a speech-gated value measured with another gating type than
+            // the correction's "shall not be used to set the value of the dialnorm field" (H.3.1.3.35), and dialnorm says only -31 to -1 dB (4.4.2.8). Its reserved 0 has a finding of its own,
             // and the two programs of a 1+1 stream have one dialnorm each, of which the payload names none.
-            int? matched = isDialogueCorrected switch { false => relative, true => speech, null => null };
-            if (matched is { } loudness && _acmod != 0 && _r.Dialnorm > 0 && Math.Abs(loudness + (10 * _r.Dialnorm)) > 5)
+            int? matched = isDialogueCorrected switch { false => relative, true when correctionGating == measurementGating => speech, _ => null };
+            if (matched is { } loudness && _acmod != 0 && _r.Dialnorm > 0 && Math.Abs(Math.Clamp(loudness, -310, -10) + (10 * _r.Dialnorm)) > 5)
             {
                 (string name, int from, int to) = isDialogueCorrected == true ? speechField : relativeField;
                 Report(Issue.LoudnessDialnorm, name, from, to,
@@ -229,6 +238,11 @@ internal sealed partial class FrameSyntax
         }
         while (_b.Read(1) == 0);
 
+        if (bits > 9)
+        {
+            Report(Issue.EmdfReserved, "Program Boundary Distance", start, _b.Position, "prgmbndy is above the 512 syncframes that H.3.1.3.18 limits it to");
+        }
+
         _t?.Field("Program Boundary Distance", start, _b.Position,
             bits <= 30 ? NodeValue.Integer(1L << bits, "syncframes", "syncframe") : $"over 2^30 syncframes ({bits} bits)", Explain.PrgmbndyBit, Topics.LoudnessMetadata);
         LF("Boundary Direction", 1, Explain.EndOrStart, v => v == 0 ? "0 (the previous boundary)" : "1 (the next boundary)");
@@ -243,10 +257,10 @@ internal sealed partial class FrameSyntax
         _emdfBound = end;
         try
         {
-            int version = PayloadVersion(Explain.PortableDrcVersion);
+            int version = PayloadVersion(Explain.PortableDrcVersion, out string versionField);
             if (version != 0)
             {
-                Report(Issue.LoudnessVersion, "Version", _lastStart, _lastEnd, $"the portable device DRC payload has version {version}, and H.3.4.3.1 defines 0");
+                Report(Issue.LoudnessVersion, versionField, _lastStart, _lastEnd, $"the portable device DRC payload has version {version}, and H.3.4.3.1 defines 0");
                 UnreadPayloadRest(end, Explain.LoudnessUnread);
                 return;
             }
