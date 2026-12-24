@@ -48,8 +48,12 @@ internal sealed class Ac3Analysis
         _streamNode = streamNode;
         Records = new FrameRecords(Frames, Store, Pieces, recordMismatch);
         Findings.Place = Pieces.Place;
-        _syntax = new FrameSyntax(_bits) { IssueFound = OnIssue, // What the loudness payload of a frame that fails its CRC states is left out, so no finding about it is raised either.
-            IssueCounted = issue => (_frameFailsCrc && issue is Issue.LoudnessDialnorm or Issue.LoudnessVersion or Issue.LoudnessShort) || Findings.CountIfKnown(CodeOf(issue)), Lent = _writer };
+        _syntax = new FrameSyntax(_bits)
+        {
+            IssueFound = OnIssue, // What the loudness payload of a frame that fails its CRC states is left out, so no finding about it is raised either.
+            IssueCounted = issue => (_frameFailsCrc && issue is Issue.LoudnessDialnorm or Issue.LoudnessVersion or Issue.LoudnessShort) || Findings.CountIfKnown(CodeOf(issue)),
+            Lent = _writer
+        };
     }
 
     // Makes the node of a region that has none when its stream starts a session: the session's stream node must be the one StreamInfo.Nodes names first, or the host
