@@ -1,5 +1,6 @@
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.PlusV;
 using static Encspect.Formats.MpegAudio.CodingCategories;
 
 namespace Encspect.Formats.MpegAudio;
@@ -155,6 +156,22 @@ public sealed partial class MpegAudioParser
 
         public Node? SbrDataSize { get; set; }
 
+        public Node? PlusV { get; set; }
+
+        public Node? PlusVRange { get; set; }
+
+        public Node? PlusVDataSize { get; set; }
+
+        public Node? PlusVDurations { get; set; }
+
+        public Node? PlusVFat { get; set; }
+
+        public Node? PlusVSines { get; set; }
+
+        public Node? PlusVTransitions { get; set; }
+
+        public Node? PlusVDecisions { get; set; }
+
         public Node? SbrFrameClasses { get; set; }
 
         public Node? SbrEnvelopes { get; set; }
@@ -224,10 +241,12 @@ public sealed partial class MpegAudioParser
         private readonly Numeric[] _channelBits = [];
         private int _unit;
         private readonly SbrSeriesSet? _sbr;
+        private readonly PlusVSeriesSet? _plusV;
 
-        public StreamCoding(BuildContext build, double[] offsets, int count, IReadOnlyList<RegionState> regions, MpegHeader header, bool hasTwoChannels, bool hasJointStereo, Mp3ProScan? pro)
+        public StreamCoding(BuildContext build, double[] offsets, int count, IReadOnlyList<RegionState> regions, MpegHeader header, bool hasTwoChannels, bool hasJointStereo, Mp3ProScan? pro, PlusVScan? plusV)
         {
             _sbr = pro is null ? null : new SbrSeriesSet(pro, offsets, count);
+            _plusV = plusV is null ? null : new PlusVSeriesSet(plusV, build.Store, offsets, count);
             (_build, _offsets, _regions, _hasTwoChannels, _layer) = (build, offsets, regions, hasTwoChannels, header.Layer);
             _channels = hasTwoChannels ? 2 : 1;
             if (_layer == 3)
@@ -272,6 +291,7 @@ public sealed partial class MpegAudioParser
         public void Add(in Entry frame, MpegHeader header, int second, int index)
         {
             _sbr?.Add(index, second);
+            _plusV?.Add(index, second);
             _modes.Add((byte)header.ChannelModeBits);
             _stereo.Add(StereoCode(header));
             bool isJoint = header.ChannelModeBits == 1;
@@ -408,6 +428,7 @@ public sealed partial class MpegAudioParser
 
             BuildTransmission(x, bitrate, time, series, categories);
             _sbr?.Build(x, bitrate, time, secondStarts, series, categories, Anchor);
+            _plusV?.Build(x, bitrate, time, secondStarts, series, categories, Anchor);
             if (_share?.Count > 0)
             {
                 Node? anchor = Anchor(r => r.Nodes.ChannelBitShare);

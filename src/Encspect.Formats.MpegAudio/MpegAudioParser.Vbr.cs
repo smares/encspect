@@ -688,7 +688,8 @@ public sealed partial class MpegAudioParser
                     Description = Explain.Evidence,
                 }
                 : null;
-            if (region.Enhancement is { } enhanced)
+            // MP3+V names no encoder: the program that wrote it ran LAME, which the LAME tag names.
+            if (region.Enhancement is { } enhanced && enhanced.Value?.ToString() != PlusVName)
             {
                 AncillaryEvidence.Add(Evidence(enhanced, region.EnhancementLeftOut == 0
                     ? $"{enhanced.Value} signature in the ancillary data of every frame"
