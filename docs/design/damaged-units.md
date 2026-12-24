@@ -102,9 +102,8 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
     - SBR's header and parametric stereo's (HE-AAC, ELD with SBR, xHE-AAC): where the header in force differs from the last one that a unit which passed stated, and the unit at hand does not state it, its output is left out. A header garbled in one failed unit would otherwise stay in force to the next header, and in a low delay stream that states its header in the AudioSpecificConfig to the stream's end.
   - The Layer III bit reservoir needs nothing of the decoder: the parser flags every frame whose main data come from a packet that fails its container's checksum, and the frame's own CRC-16 covers no main data.
   - A unit that is corrupted and that nothing flags stays measured.
-  - What is still measured after a failed unit, accepted (2026-12-24), measured with one unit's bytes changed and flagged, noise and sinusoids left out, in LSB of 16 bits:
-    - mp3PRO: up to 32 LSB for 614 samples after one unit of `external-lamex-mp3pro-cbr32-mono` whose frame also cannot be read, so the decoder learns only of a gap; 16 or less otherwise.
-    - AAC-ELD with low delay MPEG Surround: up to 14 LSB after one unit of `xaac-eld-v2-decorr-1`, above 8 LSB for 1,858 samples.
+  - The rule below was checked by losing and failing single units of the streams we have of each coding tool.
+- **The rule for measured audio after damage** (decided by the lead, 2026-12-24), for every lossy decoder: after a lost unit or a failed checksum, a sample is measured again only once it is within 4 LSB of 16 bits (about -78 dBFS) of the undamaged decode. Where that cannot be ensured, more is left out, even if it is good audio. Outside it: generated noise whose generator the damage shifts (its level stays right), and damage that nothing in the file reveals. `DamageRule.MaximumLsb` in the tests states the figure.
 
 ### Units with no check
 
@@ -122,7 +121,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
 ### Contract (Core.Abstractions)
 
 - `CodedFrame.FailsChecksum`: the parser compared a counting check over the unit and it failed (or is missing where stated). It is set beside `IsDamaged`, whose comment is rewritten to "cut or syntax damage".
-- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `AfterGap` (mp3PRO's pseudo-stereo width after a restart, up to about 21 s: [mp3pro.md](mp3pro.md#what-is-withheld)), `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
+- `DecodeContext.WithholdFromMeasurements(long firstSample, long samples, WithholdReason reason = ChecksumFailed)`: the decoder reports positions whose output it still writes but the measurements leave out. The reasons it takes are `AfterGap` (mp3PRO's pseudo-stereo width after a restart or damage, up to about 30 s: [mp3pro.md](mp3pro.md#what-is-withheld)), `ChecksumFailed`, `NoSbrHeader` and `StartUpFilter`.
   - It is for a check over decoded audio, and for the dependent span after a failed unit.
   - Spans come before the `Write` of their first position, as `Withhold`'s do (which also come in stream order); a span may start before one already reported (it is inserted in order and merged with the ones it meets).
 - `WithholdReason.ChecksumFailed`, the fifth reason: text "checksum failed", JSON `checksumFailed`, with a field in `WithheldCounts`.

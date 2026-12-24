@@ -389,6 +389,8 @@ The lead's rule of 2026-11-01: a unit the decoder cannot decode is a gap, never 
 
 ### Withheld output
 
+**How long** follows the rule for measured audio after damage ([damaged-units.md](damaged-units.md)): within 4 LSB of 16 bits of the undamaged decode.
+
 **Recommendation (decision 4):** after a gap, or after a unit that was unreadable or not decoded, the decoder resets its state and withholds the output that depends on the lost state. The withheld positions are **withheld samples**, a figure of their own:
 
 - **Not lost samples.** Lost samples keep the meaning of [samples-definition.md](samples-definition.md): the declared samples of units that are cut, unreadable or in a stream whose state was lost, a figure at the coded stage and in the measurements. Withheld samples belong to units that were read and decoded; the decoder holds their output back because it would be wrong.
