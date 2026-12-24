@@ -1,11 +1,6 @@
 {
  "goldens": ["tests/fixtures/aac/"],
  "changed": [
-  {"scope": "stream", "fields": ["channels", "channelMode", "channelLayout", "channelLayoutName"]},
-  {"path": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Delay"], "fields": ["value"]},
-  {"scope": "decode", "fields": ["pcmSha256", "decodedSamples", "gaps", "withheldSamples", "withheldReasons"], "goldens": ["tests/fixtures/aac/apple-aacg-m4a-default-b24-st44.decode.json", "tests/fixtures/aac/apple-aacg-m4a-default-b64-st44.decode.json", "tests/fixtures/aac/apple-aacg-m4a-dual-b32-st44.decode.json", "tests/fixtures/aac/xaac-eld-v2-32-480.decode.json", "tests/fixtures/aac/xaac-eld-v2-44-512.decode.json", "tests/fixtures/aac/xaac-eld-v2-48-480.decode.json", "tests/fixtures/aac/xaac-eld-v2-48-512.decode.json", "tests/fixtures/aac/xaac-eld-v2-decorr-1.decode.json", "tests/fixtures/aac/xaac-eld-v2-decorr-2.decode.json", "tests/fixtures/aac/xaac-eld-v2-frame-length.decode.json", "tests/fixtures/aac/xaac-eld-v2-header-differs.decode.json", "tests/fixtures/aac/xaac-eld-v2-payload-cut.decode.json", "tests/fixtures/aac/xaac-eld-v2-payloads.decode.json", "tests/fixtures/aac/xaac-eld-v2-reserved-resolution.decode.json", "tests/fixtures/aac/xaac-eld-v2-split-frame.decode.json", "tests/fixtures/aac/xaac-eld-v2-tree-5151.decode.json", "tests/fixtures/aac/xaac-eld-v2-unit-lost.decode.json"]},
-  {"scope": "decode", "fields": ["message"], "goldens": ["tests/fixtures/aac/xaac-eld-v2-frame-length.decode.json", "tests/fixtures/aac/xaac-eld-v2-header-differs.decode.json", "tests/fixtures/aac/xaac-eld-v2-reserved-resolution.decode.json", "tests/fixtures/aac/xaac-eld-v2-tree-5151.decode.json"]}
- ],
- "removed": [
-  {"scope": "finding", "code": "decode.mps-not-applied", "goldens": ["tests/fixtures/aac/apple-aacg-m4a-default-b24-st44.decode.json", "tests/fixtures/aac/apple-aacg-m4a-default-b64-st44.decode.json", "tests/fixtures/aac/apple-aacg-m4a-dual-b32-st44.decode.json", "tests/fixtures/aac/xaac-eld-v2-32-480.decode.json", "tests/fixtures/aac/xaac-eld-v2-44-512.decode.json", "tests/fixtures/aac/xaac-eld-v2-48-480.decode.json", "tests/fixtures/aac/xaac-eld-v2-48-512.decode.json", "tests/fixtures/aac/xaac-eld-v2-decorr-1.decode.json", "tests/fixtures/aac/xaac-eld-v2-decorr-2.decode.json", "tests/fixtures/aac/xaac-eld-v2-payload-cut.decode.json", "tests/fixtures/aac/xaac-eld-v2-payloads.decode.json", "tests/fixtures/aac/xaac-eld-v2-split-frame.decode.json", "tests/fixtures/aac/xaac-eld-v2-unit-lost.decode.json"]}
+  {"path": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "Bitrate Mode"], "fields": ["value"]},
+  {"scope": "stream", "fields": ["isVbr"]}
  ]}
