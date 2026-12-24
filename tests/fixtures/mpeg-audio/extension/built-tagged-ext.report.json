@@ -5,12 +5,12 @@
       "name": "encspect",
       "version": "(build)"
     },
-    "source": "crafted-frame-sizes-ext.ext",
+    "source": "built-tagged-ext.ext",
     "root": {
       "name": "File",
       "value": "MPEG-2 extension bitstream",
       "offset": 0,
-      "length": 110,
+      "length": 238,
       "children": [
         {
           "name": "Extension Frames",
@@ -91,7 +91,7 @@
                 },
                 {
                   "name": "CRC",
-                  "value": 44844,
+                  "value": 53330,
                   "offset": 6,
                   "length": 3,
                   "bitOffset": 4,
@@ -151,7 +151,7 @@
                 },
                 {
                   "name": "CRC",
-                  "value": 41397,
+                  "value": 20693,
                   "offset": 18,
                   "length": 3,
                   "bitOffset": 4,
@@ -264,7 +264,7 @@
                 },
                 {
                   "name": "CRC",
-                  "value": 11273,
+                  "value": 54020,
                   "offset": 42,
                   "length": 3,
                   "bitOffset": 4,
@@ -356,6 +356,77 @@
                   "length": 1,
                   "bitOffset": 7,
                   "bitLength": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ID3v1",
+          "kind": "Tag",
+          "value": "1.0",
+          "offset": 110,
+          "length": 128,
+          "children": [
+            {
+              "name": "Signature",
+              "value": "TAG",
+              "offset": 110,
+              "length": 3
+            },
+            {
+              "name": "Title",
+              "value": "Extension",
+              "offset": 113,
+              "length": 30
+            },
+            {
+              "name": "Artist",
+              "value": "",
+              "offset": 143,
+              "length": 30
+            },
+            {
+              "name": "Album",
+              "value": "",
+              "offset": 173,
+              "length": 30
+            },
+            {
+              "name": "Year",
+              "value": "",
+              "offset": 203,
+              "length": 4
+            },
+            {
+              "name": "Comment",
+              "value": "",
+              "offset": 207,
+              "length": 30
+            },
+            {
+              "name": "Genre",
+              "value": "0 (Blues)",
+              "offset": 237,
+              "length": 1
+            },
+            {
+              "name": "Detection",
+              "value": "Medium",
+              "offset": 110,
+              "length": 128,
+              "children": [
+                {
+                  "name": "Evidence",
+                  "value": "Signature \"TAG\" 128 bytes before the anchor",
+                  "offset": 110,
+                  "length": 3
+                },
+                {
+                  "name": "Evidence",
+                  "value": "All text fields hold printable text",
+                  "offset": 113,
+                  "length": 124
                 }
               ]
             }

@@ -1,0 +1,1028 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "philips-384-192-ext.ext",
+    "root": {
+      "name": "File",
+      "value": "MPEG-2 extension bitstream",
+      "offset": 0,
+      "length": 9216,
+      "children": [
+        {
+          "name": "Extension Frames",
+          "kind": "Stream",
+          "value": 16,
+          "unit": "frames",
+          "offset": 0,
+          "length": 9216,
+          "children": [
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 0,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 0,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 20811,
+                  "offset": 1,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 1,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 3,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 4,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 5,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 576,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 576,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 25439,
+                  "offset": 577,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 577,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 579,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 580,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 581,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 1152,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 1152,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 23309,
+                  "offset": 1153,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 1153,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 1155,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 1156,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 1157,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 1728,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 1728,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 45571,
+                  "offset": 1729,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 1729,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 1731,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 1732,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 1733,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 2304,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 2304,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 13656,
+                  "offset": 2305,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 2305,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 2307,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 2308,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 2309,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 2880,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 2880,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 5984,
+                  "offset": 2881,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 2881,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 2883,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 2884,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 2885,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 3456,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 3456,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 54663,
+                  "offset": 3457,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 3457,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 3459,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 3460,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 3461,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 4032,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 4032,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 52379,
+                  "offset": 4033,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 4033,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 4035,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 4036,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 4037,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 4608,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 4608,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 64580,
+                  "offset": 4609,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 4609,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 4611,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 4612,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 4613,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 5184,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 5184,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 48822,
+                  "offset": 5185,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 5185,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 5187,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 5188,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 5189,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 5760,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 5760,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 8569,
+                  "offset": 5761,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 5761,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 5763,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 5764,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 5765,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 6336,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 6336,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 48282,
+                  "offset": 6337,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 6337,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 6339,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 6340,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 6341,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 6912,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 6912,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 26645,
+                  "offset": 6913,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 6913,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 6915,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 6916,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 6917,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 7488,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 7488,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 42022,
+                  "offset": 7489,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 7489,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 7491,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 7492,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 7493,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 8064,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 8064,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 33632,
+                  "offset": 8065,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 8065,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 8067,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 8068,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 8069,
+                  "length": 571
+                }
+              ]
+            },
+            {
+              "name": "Extension Frame",
+              "kind": "Frame",
+              "value": 576,
+              "unit": "bytes",
+              "offset": 8640,
+              "length": 576,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 2047,
+                  "offset": 8640,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "CRC",
+                  "value": 15515,
+                  "offset": 8641,
+                  "length": 3,
+                  "bitOffset": 4,
+                  "bitLength": 16,
+                  "children": [
+                    {
+                      "name": "Holds",
+                      "value": true,
+                      "offset": 8641,
+                      "length": 3,
+                      "bitOffset": 4,
+                      "bitLength": 16
+                    }
+                  ]
+                },
+                {
+                  "name": "Length",
+                  "value": 576,
+                  "unit": "bytes",
+                  "offset": 8643,
+                  "length": 2,
+                  "bitOffset": 4,
+                  "bitLength": 11
+                },
+                {
+                  "name": "ID Bit",
+                  "value": 0,
+                  "offset": 8644,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Extension Data",
+                  "value": 571,
+                  "unit": "bytes",
+                  "offset": 8645,
+                  "length": 571
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "MPEG-2 audio",
+        "kind": "Other",
+        "duration": 0,
+        "verification": {
+          "decoding": "notPossible",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "extension CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 16,
+              "checked": 16,
+              "failed": 0
+            }
+          ]
+        },
+        "series": []
+      }
+    ],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mpeg-audio.extension-bitstream",
+        "message": "This is the extension bitstream of an MPEG-2 multichannel stream (ISO/IEC 13818-3 2.5). It belongs to a base stream, a separate file, and cannot be decoded alone.",
+        "offset": 0,
+        "length": 9216,
+        "path": [
+          0
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

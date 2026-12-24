@@ -206,6 +206,8 @@ public class FormatDetectionTests
 
         Assert.Equal(["MPEG Audio"], analyzer.MatchFormats("mpeg"));
         Assert.Equal(["MPEG Audio"], analyzer.MatchFormats("MPEG audio"));
+        Assert.Empty(analyzer.MatchFormats("mpeg-2"));
+        Assert.Equal(["MPEG-2 extension bitstream"], analyzer.MatchFormats("mpeg-2 extension bitstream"));
         Assert.Equal(["AAC"], analyzer.MatchFormats("aac"));
         Assert.Equal(["AC-3"], analyzer.MatchFormats("ac-3"));
         Assert.Equal(["AAC", "AC-3", "ASF", "AIFF"], analyzer.MatchFormats("a"));

@@ -401,7 +401,16 @@ Lines are estimates from the size of the existing code (`Layer2Multichannel.cs` 
 
 ## As built: pull request 1
 
-- **A gap before the base file's first frame** is counted where it holds whole frames of the first frame's length, and otherwise taken as no lost frame; rule 4 guards the guess. The rule of this design does not say.
+The rules below were decided in the review of pull request 1 (the lead, 2026-12-24) and replace what [Pairing](#pairing) says where they differ.
+
+- **A gap before the base file's first frame** leaves the file unused: any bytes there may be what is left of a lost frame.
+- **A gap in the base file** is counted only where one number of frames fits it, from the lengths of the frames on both sides (mixes of the two included; a byte of padding per frame at 44.1 kHz only). Otherwise nothing after it is paired.
+- **A difference of counts that no gap or cut explains** (an extension file that ends between two frames short, frames left over) is stated as such, with the place unknown. **Pull request 2 does not decode such a stream with its extension:** it decodes the base channels only and says why, since pairs that are shifted would reach the measurements.
+- **The extension CRC** covers `ext_data` as far as the pair shows it (2.5.2.10). With multilingual channels, whose data are not read yet, it keeps the 128 bits. A file alone holds where the CRC does over the 128 bits or over the length and ID bit alone.
+- **A file that does not belong** is judged by its first 64 extension frames (enough that a few damaged ones do not decide, at most 128 KiB). No more than twice the announcing frames and 64 are read or listed, and a search of 1 MiB without a frame ends the reading.
+- **Asked only** for a stream the multichannel decision accepts; a possible, unverified extension whose header reads forbidden values (padding) asks for nothing.
+- **Not in the fixtures:** a changing `ext_bit_stream_present`, the 640 and 1,002 kbps pairs and a pair of varying frame lengths, and a forbidden scalefactor that lies in the extension.
+
 - **The joined side information** gives the figures of the transmission channels for continued frames already, which the survey listed with pull request 2.
 - **A removed extension frame that leaves no gap** shifts the pairs; only the CRCs and lengths can show it.
 

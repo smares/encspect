@@ -21,21 +21,22 @@ import make_layer2_fixtures as layer2
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "extension"
 
 
-def extension_crc(data):
-    """The CRC of an extension frame: that of the Layer II frames, over the 128 bits from ext_length (bit 28) on, or fewer where the frame ends earlier."""
+def extension_crc(data, data_bits=0):
+    """The CRC of an extension frame (13818-3 2.5.2.10): that of the Layer II frames, over the 128 bits from ext_length (bit 28) on, or fewer where ext_data,
+    of data_bits bits after the 40-bit header, ends earlier. The bytes after ext_data are ext_ancillary_data, which the CRC does not cover."""
     bits = [(byte >> (7 - i)) & 1 for byte in data for i in range(8)]
-    return layer2.crc16(bits[28 : min(28 + 128, len(bits))])
+    return layer2.crc16(bits[28 : min(28 + 128, 40 + data_bits)])
 
 
-def extension_frame(length, payload, id_bit=0):
-    """An extension frame of length bytes: the 40-bit header, then payload, cut or padded with zero bytes."""
+def extension_frame(length, payload, id_bit=0, data_bits=0):
+    """An extension frame of length bytes: the 40-bit header, then payload (data_bits of ext_data, then ancillary data), cut or padded with zero bytes."""
     data = bytearray(length)
     data[5 : 5 + length - 5] = payload[: length - 5].ljust(length - 5, b"\0")
     data[0] = 0x7F
     data[1] = 0xF0
     data[3] = (length >> 7) & 0x0F
     data[4] = ((length & 0x7F) << 1) | id_bit
-    crc = extension_crc(data)
+    crc = extension_crc(data, data_bits)
     data[1] |= crc >> 12
     data[2] = (crc >> 4) & 0xFF
     data[3] |= (crc & 0x0F) << 4
@@ -43,6 +44,7 @@ def extension_frame(length, payload, id_bit=0):
 
 
 def write(name, data, manifest):
+    """Writes a fixture and its manifest."""
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / name).write_bytes(data)
     stem = pathlib.Path(name).stem
@@ -56,17 +58,41 @@ def crafted():
     extension = b"".join(extension_frame(size, bytes((i * 17 + k) % 251 for k in range(size - 5)), id_bit=1 if i == 4 else 0)
                          for i, size in enumerate(sizes))
     base = b"".join(frame.bytes() for frame in frames)
-    write("crafted-frame-sizes.mp2", base, {
+    write("built-frame-sizes.mp2", base, {
         "description": "MPEG-1 Layer II at 48000 Hz and 384 kbps, 3/2, whose frames announce an extension bitstream and 12 bytes of MPEG-1 "
-                       "ancillary data; its multichannel data fit the base frames. Beside crafted-frame-sizes-ext.ext.",
-        "companion": "crafted-frame-sizes-ext.ext",
+                       "ancillary data; its multichannel data fit the base frames. Beside built-frame-sizes-ext.ext.",
+        "companion": "built-frame-sizes-ext.ext",
         "extension": {"status": "consistent", "frames": len(sizes)},
         "findings": [],
     })
-    write("crafted-frame-sizes-ext.ext", extension, {
-        "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes: headers alone, frames whose data end before the "
-                       "128 bits the CRC covers, and one with the reserved ID bit set.",
+    write("built-frame-sizes-ext.ext", extension, {
+        "description": "An extension bitstream of six frames of 5, 12, 19, 5, 64 and 5 bytes, none with ext_data: headers alone and frames of a header and "
+                       "extension ancillary data, so that the CRC covers the length and the ID bit alone; one has the reserved ID bit set.",
         "frames": len(sizes),
+        "findings": ["mpeg-audio.extension-id-bit", "mpeg-audio.extension-bitstream"],
+    })
+
+
+def variants():
+    """A tagged file alone and a pair whose base file lost the first half of its first frame."""
+    extension = (OUT / "built-frame-sizes-ext.ext").read_bytes()
+    base = (OUT / "built-frame-sizes.mp2").read_bytes()
+    tag = b"TAG" + b"Extension".ljust(30, b"\0") + bytes(95)
+    write("built-tagged-ext.ext", extension + tag, {
+        "description": "built-frame-sizes-ext.ext with an ID3v1 tag at its end, alone.",
+        "frames": 6,
+        "findings": ["mpeg-audio.extension-id-bit", "mpeg-audio.extension-bitstream"],
+    })
+    write("built-front-cut.mp2", base[576:], {
+        "description": "built-frame-sizes.mp2 without the first 576 bytes: what is left of its first frame is no frame, so how many frames were lost before "
+                       "the first one is not known, and the extension bitstream built-front-cut-ext.ext is not used.",
+        "companion": "built-front-cut-ext.ext",
+        "extension": {"status": "inconsistent", "frames": 6},
+        "findings": [{"code": "mpeg-audio.extension-mismatch", "contains": "before the stream's first frame"}],
+    })
+    write("built-front-cut-ext.ext", extension, {
+        "description": "The extension bitstream of built-front-cut.mp2: that of built-frame-sizes.mp2 whole.",
+        "frames": 6,
         "findings": ["mpeg-audio.extension-id-bit", "mpeg-audio.extension-bitstream"],
     })
 
@@ -104,11 +130,13 @@ def encode():
                 "description": f"MPEG-1 Layer II, 3/2 with LFE, {rates}, encoded by Philips' multichannel encoder 2.5 (pub_enc {' '.join(arguments)}) "
                                f"from six sines with noise: {continued} in the extension bitstream {name}-ext.ext.",
                 "companion": f"{name}-ext.ext",
+                "encoder": {"name": "Philips multichannel encoder", "version": "2.5"},
                 "extension": {"status": "consistent", "frames": 16},
                 "findings": [],
             })
             write(f"{name}-ext.ext", (work / f"{name}.ext").read_bytes(), {
                 "description": f"The extension bitstream of {name}.mp2, as Philips' multichannel encoder 2.5 wrote it.",
+                "encoder": {"name": "Philips multichannel encoder", "version": "2.5"},
                 "frames": 16,
                 "findings": ["mpeg-audio.extension-bitstream"],
             })
@@ -116,6 +144,7 @@ def encode():
 
 def main():
     crafted()
+    variants()
     if "--encode" in sys.argv[1:]:
         encode()
 

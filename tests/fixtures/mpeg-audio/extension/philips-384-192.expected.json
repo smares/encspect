@@ -1,4 +1,8 @@
 {
+  "encoder": {
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
   "description": "MPEG-1 Layer II, 3/2 with LFE, 384 kbps over 192, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 320 -L -b 384 -B 192) from six sines with noise: the multichannel side information of every frame continues in the extension bitstream philips-384-192-ext.ext.",
   "companion": "philips-384-192-ext.ext",
   "extension": {

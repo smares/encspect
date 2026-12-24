@@ -14,6 +14,12 @@ internal static class ExtensionNodes
     {
         ByteReader reader = context.Reader;
         ChunkedList<ExtensionEntry> entries = chain.Entries;
+        if (chain.IsCapped)
+        {
+            long unread = entries.Count > 0 ? entries[entries.Count - 1].End : reader.Start;
+            context.Root.Add(new Node("Unread Bytes", unread, reader.End - unread, NodeValue.Integer(reader.End - unread, "bytes", "byte")) { Description = ExtensionExplain.Unread });
+        }
+
         if (entries.Count == 0)
         {
             return;
@@ -92,11 +98,6 @@ internal static class ExtensionNodes
         {
             context.AddFinding(Severity.Info, "mpeg-audio.extension-bitstream",
                 "This is the extension bitstream of an MPEG-2 multichannel stream (ISO/IEC 13818-3 2.5). It belongs to a base stream, a separate file, and cannot be decoded alone.", frames);
-        }
-
-        if (chain.IsCapped && end < reader.End)
-        {
-            context.Root.Add(new Node("Unread Bytes", end, reader.End - end, NodeValue.Integer(reader.End - end, "bytes", "byte")) { Description = ExtensionExplain.Unread });
         }
 
         context.AddStream(new StreamInfo
