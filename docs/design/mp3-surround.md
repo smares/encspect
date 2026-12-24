@@ -133,9 +133,9 @@ The study had guesses and open questions here. The clean-room description answer
 
 ## What the frame reader must change
 
-The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, and the sampling rates. They differ in five places. All but the last come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3. The changes were checked with this design's own reader on four of its files.
+The description and the detection built from the study agree on the sync pattern, the length, the CRC-12 and its coverage, and the sampling rates. They differ in five places. All but the fourth come from files of another Fraunhofer program, the MP3 SX converter 1.1.0, which adds elements to an existing stereo MP3. The changes were checked with this design's own reader on four of its files.
 
-**What the converter does:** it keeps the audio data and the ancillary bytes of each frame and puts the element behind them, with zero bytes after it at most. Every frame of its output gets one, silent ones and the header frame included. It takes 44.1 kHz with two channels at 128 to 192 kbit/s, and refuses a file that has elements already.
+**What the converter does:** it keeps the audio data and the ancillary bytes of each frame and puts the element behind them, with at most zero bytes after it (other bytes in the last frame). Every frame of its output gets one, silent ones and the header frame included. It takes 44.1 kHz with two channels at 128 to 192 kbit/s, and refuses a file that has elements already.
 
 1. **An element need not come first.** It can follow other ancillary bytes, such as LAME's version string. `ProcessSurround` looks at the segment's first byte only (or behind the Original File Length block), so in the converter's version of a LAME file with silence (192 kbit/s) it finds 24 of 37 elements and reports the other 13 as missing. They lie 44 to 591 bytes into the segment.
    - **Change:** search every byte position of the segment, from the first whole byte behind the frame's main data to where the next frame's main data begin (for the last frame, to the end of its data), for the sync pattern, a length of at least 4 that fits, and a right CRC; the first position where all hold is the element. This also covers the Original File Length block, whose 10-byte skip goes.
@@ -154,7 +154,7 @@ The description and the detection built from the study agree on the sync pattern
 
 **A missing element stays a warning,** since both programs write one in every frame.
 
-**Fixtures for the change:** the four converter files ([Fixtures](#fixtures)), and crafted from the committed ones: a chance sync pattern before an element, verified elements in fewer than one in 1,000 segments, a mono stream, a payload that does not start with 0x603.
+**Fixtures for the change:** the four converter files ([Fixtures](#fixtures)), and crafted from the committed ones: a chance sync pattern before an element, verified elements in fewer than one in 1,000 segments, a mono stream.
 
 ## The data in short
 
