@@ -38,6 +38,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // The same spans counted over two-channel frames, for the second channel's core state, which mono frames leave as it was (as the MPEG decoder counts them).
     private int _skipSecond;
     private int _failedSecond;
+    // Why the frame before was left out for the second channel's state: the upsampler still holds that channel's samples of it.
+    private WithholdReason? _secondTail;
     private bool _wasSilent;
     private bool _isFresh = true;
     private bool _isShort;
@@ -104,29 +106,56 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
             _failedSecond = isTwoChannel ? _failed : _failedSecond;
         }
 
-        bool isFailed = Step(ref _failed) | (isTwoChannel && Step(ref _failedSecond));
-        if (Step(ref _skip) | (isTwoChannel && Step(ref _skipSecond)))
+        bool isFailedSecond = isTwoChannel && Step(ref _failedSecond);
+        bool isFailed = Step(ref _failed) | isFailedSecond;
+        bool isSkippedSecond = isTwoChannel && Step(ref _skipSecond);
+        // The first output samples after a frame that was left out for the second channel are filtered from its samples. That frame's end is right where its span is over; where
+        // it is not, only a mono frame is written next without being left out itself.
+        WithholdReason? tail = _secondTail;
+        _secondTail = isSkippedSecond && _skipSecond > 0 ? WithholdReason.AfterGap : isFailedSecond && _failedSecond > 0 ? WithholdReason.ChecksumFailed : null;
+        if (Step(ref _skip) | isSkippedSecond)
         {
             _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.AfterGap);
             return 0;
         }
 
+        // Delayed output of a frame that was not written is not written either.
+        int skipped = tail == WithholdReason.AfterGap ? PlusVKernels.FilterTail : 0;
+        if (skipped > 0)
+        {
+            _context.Withhold(frame.FirstSample, skipped, WithholdReason.AfterGap);
+            for (int c = 0; c < _channels; c++)
+            {
+                _planar.AsSpan((c * OutputSamples) + skipped, OutputSamples - skipped).CopyTo(_planar.AsSpan(c * OutputSamples));
+            }
+        }
+
+        long first = frame.FirstSample + skipped;
+        int samples = OutputSamples - skipped;
         // A failed checksum comes first, so that the output it spoils is counted as "checksum failed".
         if (isFailed)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, OutputSamples);
+            _context.WithholdFromMeasurements(first, samples);
         }
-        else if (isSilent || isRising)
+        else
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, OutputSamples, WithholdReason.NoFatBlock);
+            if (tail == WithholdReason.ChecksumFailed)
+            {
+                _context.WithholdFromMeasurements(first, PlusVKernels.FilterTail);
+            }
+
+            if (isSilent || isRising)
+            {
+                _context.WithholdFromMeasurements(first, samples, WithholdReason.NoFatBlock);
+            }
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
         {
             ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : _stream.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo,
         });
-        _sink.Write(new PcmBlock(frame.FirstSample, OutputSamples, _channels, OutputSamples, _planar));
-        return OutputSamples;
+        _sink.Write(new PcmBlock(first, samples, _channels, OutputSamples, _planar));
+        return samples;
     }
 
     // The targets of the frame's blocks, as many as were read whole; none where the frame is off.
@@ -202,6 +231,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     {
         _skip = SkippedFrames;
         _skipSecond = SkippedFrames;
+        _secondTail = null;
         _wasSilent = false;
         _synthesis.Reset();
     }

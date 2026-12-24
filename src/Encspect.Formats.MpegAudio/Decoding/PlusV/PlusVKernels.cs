@@ -13,6 +13,9 @@ internal static class PlusVKernels
     // The upsampler's delay at the output rate, and the input samples its history holds.
     public const int Delay = 63;
 
+    // The output samples that still depend on the input before them: twice the delay.
+    public const int FilterTail = 2 * Delay;
+
     // The noise filters' reach on each side.
     public const int NoiseReach = 63;
 

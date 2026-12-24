@@ -10,6 +10,7 @@ files differ. The fixtures the programs wrote are plusv_tool.py's.
 
 import pathlib
 
+import make_mpeg_fixtures as mpeg
 import plusv_blocks as blocks
 import plusv_manifest
 
@@ -206,6 +207,58 @@ def one_mixed_frame():
     return [Writer().mixed(noise=levels(2, 6, 20))] + [b""] * 3
 
 
+# Which frames of the mixed stream have two channels, a letter a stretch of frames: stretches of 1 to 8, so that the frames after a loss change their mode inside the
+# spans that depend on it (docs/design/damaged-units.md).
+MIXED_STRETCHES = "SSSMSSMMMSMSSSMMSSMSMSSSSSMMMMSSSMSMMSSS"
+
+
+def externals_core(name):
+    """Each frame of a program's file as (header, side information with main_data_begin 0, main data), the bit reservoir taken out (ISO/IEC 13818-3 2.4.1.7)."""
+    data = (OUT / f"{name}.mp3").read_bytes()
+    reservoir = b""
+    frames = []
+    for offset, length in plusv_manifest.walk(data):
+        mono = data[offset + 3] >> 6 == 3
+        start = offset + 4 + (0 if data[offset + 1] & 1 else 2)
+        side = bytearray(data[start:start + (9 if mono else 17)])
+        bits = int.from_bytes(side, "big")
+        size = len(side) * 8
+        channels = 1 if mono else 2
+        first = 8 + channels
+        parts = sum(bits >> (size - first - 63 * c - 12) & 0xFFF for c in range(channels))
+        at = len(reservoir) - side[0]
+        reservoir += data[start + len(side):offset + length]
+        side[0] = 0
+        main = reservoir[at:at + (parts + 7) // 8] if at >= 0 else None
+        frames.append((data[offset:offset + 4], bytes(side), main))
+    return frames
+
+
+def mixed_channels():
+    """A half-rate stream whose channel mode changes: the core frames of the stereo and the mono encode of the same source, with blocks of this script, each stretch
+    starting with a fat block. Protected, at 160 kbps so that every frame's main data fit it."""
+    stereo = externals_core("external-plusv-44k-stereo-cbr64")
+    mono = externals_core("external-plusv-44k-mono-cbr48")
+    data = b""
+    writer = None
+    for i, letter in enumerate(MIXED_STRETCHES):
+        head, side, main = (stereo if letter == "S" else mono)[i + 2]
+        assert main is not None
+        channels = 2 if letter == "S" else 1
+        sines = {1: 0}
+        if writer is None or writer.channels != channels:
+            writer = Writer(channels=channels)
+            segment = writer.mixed(sines=sines, noise=levels(channels, 6, 22))
+        else:
+            segment = writer.lean_frame(sines=sines)
+        head = blocks.header(blocks.MPEG2, channels == 1, protected=True, bitrate_index=14)
+        length = 72 * 160000 // blocks.MPEG2["rate"] + 0
+        frame = head + mpeg.crc16(head[2:] + side).to_bytes(2, "big") + side + main + segment
+        assert len(frame) <= length, (i, len(frame), length)
+        data += frame + b"\x55" * (length - len(frame))
+    return data
+
+
 def build(name, segments, description, findings, decisions=None, edit=None, kept=None, cut_frame=None, guessenc_reads_otherwise=None, **kwargs):
     """decisions: a letter for each audio frame (plusv_manifest.DECISIONS), worked out from the design's rules, not from the analyzer; kept: the indices
     of the segments of those frames, where an edit removes frames."""
@@ -289,6 +342,12 @@ def main():
     build("fat-block-late", late_fat_block(), "A fat block that comes 72 blocks after the one before, past the 66 the specification allows.",
           [mp3v, "mpeg-audio.mp3v-fat-block-late"], "D" * 38)
     build("crc-failed", plain(5)[1], "Protected frames, the third with a CRC that does not match.", [mp3v, "mpeg-audio.crc-mismatch"], "D" * 5, edit=crc_fails(2), protected=True)
+    data = mixed_channels()
+    encoder = {"tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)", "info_frame": False, "version": "2", "layer": 3, "sample_rate": 22050, "channel_mode": "Stereo",
+               "bitrate": 160, "channel_mode_changes": True, "protected": True, "protected_frames": list(range(len(MIXED_STRETCHES)))}
+    result = plusv_manifest.manifest(data, "Half-rate MP3+V that changes between stereo and mono: the core frames of two of the program's files with blocks of this script, "
+                                           "each stretch starting with a fat block; protected frames.", encoder, [mp3v, "mpeg-audio.channel-mode-changed"], packets=plusv_manifest.walk(data))
+    plusv_manifest.write(OUT, PREFIX + "mixed-channels", data, result)
     build("lookalike-sync-alone", sync_alone(), "The sync word of a fat block and nothing that reads as one: plain MP3.", [])
     build("lookalike-one-mixed-frame", one_mixed_frame(), "One mixed frame followed by plain filler: plain MP3.", [])
 

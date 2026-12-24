@@ -1,0 +1,256 @@
+{
+ "description": "Half-rate MP3+V that changes between stereo and mono: the core frames of two of the program's files with blocks of this script, each stretch starting with a fat block; protected frames.",
+ "crosscheck": false,
+ "encoder": {
+  "tool": "hand-built (scripts/fixtures/make_plusv_fixtures.py)",
+  "info_frame": false,
+  "version": "2",
+  "layer": 3,
+  "sample_rate": 22050,
+  "channel_mode": "Stereo",
+  "bitrate": 160,
+  "channel_mode_changes": true,
+  "protected": true,
+  "protected_frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39
+  ]
+ },
+ "ffprobe_packets": [
+  [
+   0,
+   522
+  ],
+  [
+   522,
+   522
+  ],
+  [
+   1044,
+   522
+  ],
+  [
+   1566,
+   522
+  ],
+  [
+   2088,
+   522
+  ],
+  [
+   2610,
+   522
+  ],
+  [
+   3132,
+   522
+  ],
+  [
+   3654,
+   522
+  ],
+  [
+   4176,
+   522
+  ],
+  [
+   4698,
+   522
+  ],
+  [
+   5220,
+   522
+  ],
+  [
+   5742,
+   522
+  ],
+  [
+   6264,
+   522
+  ],
+  [
+   6786,
+   522
+  ],
+  [
+   7308,
+   522
+  ],
+  [
+   7830,
+   522
+  ],
+  [
+   8352,
+   522
+  ],
+  [
+   8874,
+   522
+  ],
+  [
+   9396,
+   522
+  ],
+  [
+   9918,
+   522
+  ],
+  [
+   10440,
+   522
+  ],
+  [
+   10962,
+   522
+  ],
+  [
+   11484,
+   522
+  ],
+  [
+   12006,
+   522
+  ],
+  [
+   12528,
+   522
+  ],
+  [
+   13050,
+   522
+  ],
+  [
+   13572,
+   522
+  ],
+  [
+   14094,
+   522
+  ],
+  [
+   14616,
+   522
+  ],
+  [
+   15138,
+   522
+  ],
+  [
+   15660,
+   522
+  ],
+  [
+   16182,
+   522
+  ],
+  [
+   16704,
+   522
+  ],
+  [
+   17226,
+   522
+  ],
+  [
+   17748,
+   522
+  ],
+  [
+   18270,
+   522
+  ],
+  [
+   18792,
+   522
+  ],
+  [
+   19314,
+   522
+  ],
+  [
+   19836,
+   522
+  ],
+  [
+   20358,
+   522
+  ]
+ ],
+ "findings": [
+  "mpeg-audio.channel-mode-changed",
+  "mpeg-audio.mp3v"
+ ],
+ "statistics": {
+  "Statistics/Channel Modes": "2 modes",
+  "Statistics/Channel Modes/Stereo": "24 frames (60.0%)",
+  "Statistics/Channel Modes/Mono": "16 frames (40.0%)",
+  "Statistics/Stereo Coding": "40 frames",
+  "Statistics/Stereo Coding/Left/right stereo": "24 frames (60.0%)",
+  "Statistics/Stereo Coding/Mono": "16 frames (40.0%)",
+  "Statistics/Bitrate Distribution/160 kbps/Unpadded": "40 frames of 522 bytes",
+  "Statistics/Block Usage": "64 granules",
+  "Statistics/Block Usage/Long": "62 granules (96.9%)",
+  "Statistics/Block Usage/Stop": "2 granules (3.1%)",
+  "Statistics/Block Sizes": "64 granules",
+  "Statistics/Block Sizes/Long, start and stop": "64 granules (100.0%)",
+  "Statistics/Global Gain/Channel 0/Minimum": "165",
+  "Statistics/Global Gain/Channel 0/Maximum": "195",
+  "Statistics/Global Gain/Channel 1/Minimum": "172",
+  "Statistics/Global Gain/Channel 1/Maximum": "196",
+  "Statistics/Channel Bit Share/Lowest": "46.7 %",
+  "Statistics/Channel Bit Share/Overall": "52.5 %",
+  "Statistics/Channel Bit Share/Highest": "70.0 %",
+  "Statistics/Ancillary Data": "12691 bytes",
+  "Statistics/Ancillary Data/Share": "60.8 %",
+  "Statistics/Ancillary Data/Data Rate": "97.2 kbps",
+  "Statistics/Ancillary Data/Smallest Nonzero Amount": "260 bytes",
+  "Statistics/Ancillary Data/Largest Amount": "342 bytes",
+  "Statistics/UsesPadding": "false",
+  "Statistics/UsesScfsi": "false",
+  "Statistics/UsesScalefactorScaling": "true",
+  "Statistics/Scalefactor Scaling": "9.4 %",
+  "Statistics/Average Main Data Begin": "0.0 bytes",
+  "Statistics/Maximum Main Data Begin": "0 bytes"
+ },
+ "enhancement": "MP3+V (PlusV)"
+}

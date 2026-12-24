@@ -13,7 +13,7 @@ public class PlusVDamageTests(ITestOutputHelper output)
     private const int Frame = 1152;
     private const double Bound = 4;
 
-    public enum Fault { Zeroed, Cut, BrokenData }
+    public enum Fault { Zeroed, Cut, BrokenData, FailedChecksum }
 
     private sealed record Decoded(Dictionary<long, float[][]> Blocks, List<(long From, long To)> Unmeasured, List<(long Offset, long Length)> Frames, List<(long Offset, long End)> Data);
 
@@ -62,6 +62,9 @@ public class PlusVDamageTests(ITestOutputHelper output)
     }
 
     [Theory]
+    [InlineData("handbuilt-plusv-mixed-channels", Fault.Zeroed)]
+    [InlineData("handbuilt-plusv-mixed-channels", Fault.Cut)]
+    [InlineData("handbuilt-plusv-mixed-channels", Fault.FailedChecksum)]
     [InlineData("external-plusv-44k-stereo-cbr64", Fault.Zeroed)]
     [InlineData("external-plusv-44k-stereo-cbr64", Fault.Cut)]
     [InlineData("external-plusv-44k-stereo-cbr64", Fault.BrokenData)]
@@ -96,6 +99,10 @@ public class PlusVDamageTests(ITestOutputHelper output)
                     removed = length / 2;
                     damaged = [.. file[..(int)(offset + length - removed)], .. file[(int)(offset + length)..]];
                     break;
+                case Fault.FailedChecksum:
+                    damaged = [.. file];
+                    damaged[offset + 4] ^= 1;
+                    break;
                 default:
                     if (k >= intact.Data.Count)
                     {
@@ -110,6 +117,12 @@ public class PlusVDamageTests(ITestOutputHelper output)
             }
 
             Decoded actual = Decode(damaged);
+            // Where the frames before the damage are too few to be found, the stream starts after it and is another stream: its first frame may be a mono one.
+            if (actual.Frames[0].Offset != 0)
+            {
+                continue;
+            }
+
             for (int j = 0; j < actual.Frames.Count; j++)
             {
                 long position = (long)j * Frame;
@@ -121,6 +134,8 @@ public class PlusVDamageTests(ITestOutputHelper output)
                 }
 
                 double largest = 0;
+                int first = -1, last = 0;
+                var channels = new HashSet<int>();
                 for (int n = 0; n < Frame; n++)
                 {
                     if (actual.Unmeasured.Any(u => position + n >= u.From && position + n < u.To))
@@ -131,13 +146,20 @@ public class PlusVDamageTests(ITestOutputHelper output)
                     measured++;
                     for (int c = 0; c < got.Length; c++)
                     {
-                        largest = Math.Max(largest, Math.Abs(got[c][n] - want[c][n]) * 32768.0);
+                        double d = Math.Abs(got[c][n] - want[c][n]) * 32768.0;
+                        largest = Math.Max(largest, d);
+                        if (d > Bound)
+                        {
+                            first = first < 0 ? n : first;
+                            last = n;
+                            channels.Add(c);
+                        }
                     }
                 }
 
                 if (largest > Bound)
                 {
-                    misses.Add($"frame {k} damaged: frame {i} differs by {largest:F0} LSB");
+                    misses.Add($"frame {k} damaged: frame {i} differs by {largest:F0} LSB at {first}-{last} channels {string.Join(',', channels)}");
                 }
             }
         }
