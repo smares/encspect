@@ -1,0 +1,24 @@
+{
+  "description": "An ID3v2.3 RVAD frame of 16 bits with all its channel groups, which states no unit, so it is shown as numbers and listed as no figure.",
+  "length": 1730,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.3.0",
+      "confidence": "High",
+      "fields": {
+        "RVAD/Relative Volume Change, Right": "256",
+        "RVAD/Peak Volume Bass": "20480"
+      },
+      "offset": 0,
+      "length": 62
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 62,
+      "length": 1668
+    }
+  ],
+  "findings": [],
+  "statedLevels": []
+}

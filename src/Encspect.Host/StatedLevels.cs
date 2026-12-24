@@ -6,9 +6,15 @@ namespace Encspect.Host;
 // ordered, the stream's own before the file's, each group by the offset of the source; the first StatedLevel.MaxPerStream stay, the rest are counted; and the paths are resolved.
 internal static class StatedLevels
 {
+    // The stream with the entries a tag brought, where it is audio.
+    public static StreamInfo With(StreamInfo stream, IReadOnlyList<StatedLevel> levels, int omitted) =>
+        stream.Kind != StreamKind.Audio || (levels.Count == 0 && omitted == 0)
+            ? stream
+            : stream with { StatedLevels = [.. stream.StatedLevels, .. levels], StatedLevelsOmitted = stream.StatedLevelsOmitted + omitted };
+
     public static StreamInfo Attach(StreamInfo stream, TreePaths paths, IReadOnlyDictionary<Node, Node>? shown)
     {
-        if (stream.StatedLevels.Count == 0)
+        if (stream.StatedLevels.Count == 0 && stream.StatedLevelsOmitted == 0)
         {
             return stream;
         }

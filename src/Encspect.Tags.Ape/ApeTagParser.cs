@@ -197,6 +197,7 @@ public sealed class ApeTagParser : ITagParser
         private long _keptBytes;
         private uint _read;
         private int _encoderClaims;
+        private readonly StatedLevelText.ReplayGain _replayGain = new(anchor.Version == 1000 ? "APEv1" : "APEv2");
         private Node _itemsRef = null!;
         private Confidence _confidence = Confidence.High;
 
@@ -342,7 +343,14 @@ public sealed class ApeTagParser : ITagParser
                 _findings.Add(new Finding(Severity.Warning, code, message, node ?? tag));
             }
 
-            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims);
+            var stated = new StatedLevelList(StatedLevel.MaxPerTag);
+            _replayGain.AddTo(stated);
+            if (_replayGain.InvalidCount > 0)
+            {
+                _findings.Add(new Finding(Severity.Info, "ape.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
+            }
+
+            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims, statedLevels: stated);
         }
 
         // The Items node: the nodes of the first items, then the kept ones, built in blocks when read.
@@ -456,6 +464,17 @@ public sealed class ApeTagParser : ITagParser
                 {
                     _encoderClaims++;
                     _claims.Add(new EncoderClaim(encoder, itemNode(), IsV1 ? "APEv1 Encoder item" : "APEv2 Encoder item", ClaimRoles.Of(ClaimRole.Writer, encoder)));
+                }
+
+                if (type == 0 && StatedLevelText.IsReplayGainKey(key))
+                {
+                    // APEv2 separates the values of a list with zero bytes: an empty one beside a value (a terminator some writers store) is none.
+                    List<string> texts = TextValues(IsV1, value);
+                    bool hasText = texts.Exists(t => t.Length > 0);
+                    foreach (string text in texts.Where(t => t.Length > 0 || !hasText))
+                    {
+                        _replayGain.Add(key, text, itemNode);
+                    }
                 }
 
                 if (IsV1 && flags != 0)

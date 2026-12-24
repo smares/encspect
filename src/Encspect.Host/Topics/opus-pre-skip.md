@@ -11,6 +11,6 @@ references: RFC 7845, sections 4 and 5.1
 
 **End trimming.** Only the end-of-stream page may give fewer samples than its packets decode to; the decoder then drops the rest, which ends the stream between frame boundaries. Pre-skip and end trimming together give [gapless playback](gapless-playback).
 
-**Output gain.** The header also carries a gain in steps of 1/256 dB, up to about 128 dB either way, that players should apply to the decoded audio by default, so a stream's level can change without re-encoding. Any gain from tags such as R128_TRACK_GAIN comes on top of it.
+**Output gain.** The header also carries a gain in steps of 1/256 dB, up to about 128 dB either way, that players should apply to the decoded audio by default, so a stream's level can change without re-encoding. Any gain from the R128_TRACK_GAIN and R128_ALBUM_GAIN comments comes on top of it (RFC 7845, section 5.2.1): they are 1/256 dB steps toward -23 LUFS, listed among the stated values.
 
 **What you see.** The header's Pre-skip and Output Gain, and in the statistics the decoded samples, start offset, end trimming, samples and duration, with findings where positions do not match the packets.
