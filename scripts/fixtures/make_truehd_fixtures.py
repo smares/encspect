@@ -792,6 +792,12 @@ def set_meaning(unit, offset, width, value):
     m.set_bits(unit, (4 + 18) * 8 + offset, width, value)
 
 
+def stated_dialogue(channels, lowest, highest=None):
+    """An entry of the Stated block, as StatedRouteTests writes it."""
+    levels = f"{lowest:.2f}" if highest is None else f"{lowest:.2f} to {highest:.2f}"
+    return f"{channels}ch DialogueLevel {levels} LUFS; Dolby TrueHD {channels}ch_dialogue_norm"
+
+
 @builder("dialogue-normalization")
 def dialogue_normalization():
     b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose first major sync states dialogue normalization -23, -27 and -31 LUFS for its 2-, 6- and 8-channel presentations and mixing levels of 105, 100 and 95 dB SPL, and whose later major syncs state -26, the reserved 0 (read as -31) and -29: the levels are listed as ranges. The flags say the 8-channel assignment is read with side and height channels, and it names a top side pair.")
@@ -808,6 +814,7 @@ def dialogue_normalization():
         set_meaning(unit, 45, 5, eight)
         set_meaning(unit, 50, 6, 25)
         b.refresh(index)
+    b.stated = [stated_dialogue(2, -26, -23), stated_dialogue(6, -31, -27), stated_dialogue(8, -31, -29)]
     return b
 
 
@@ -824,6 +831,8 @@ def sixteen_channel_meaning():
         unit[0] = (unit[0] & 0xF0) | (length >> 8)
         unit[1] = length & 0xFF
         b.refresh(index)
+    # FFmpeg's encoder writes 31 for the presentations of the file this is built from.
+    b.stated = [stated_dialogue(n, -31) for n in (2, 6, 8)] + [stated_dialogue(16, -27)]
     return b
 
 
@@ -843,6 +852,8 @@ def manifest_of(b, path, data, framing, previous):
     result = m.manifest(data, framing, b.counts, b.unreadable, b.lossless_failures, stereo_overrides=getattr(b, "stereo_overrides", None))
     manifest = {"description": b.description, **result, "findings": b.findings, "decode_findings": b.decode_findings, "regions": [{"name": result["format"], "offset": 0, "length": len(data)}],
                 "crosscheck": {"ffmpeg": b.ffmpeg}}
+    if getattr(b, "stated", None) is not None:
+        manifest["statedLevels"] = b.stated
     if not getattr(b, "golden_full", False):
         manifest["golden_hides"] = ["frames"]
     if b.ffmpeg:
