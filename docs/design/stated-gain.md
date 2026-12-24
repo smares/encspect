@@ -406,7 +406,7 @@ All nine are taken as recommended by the lead on 2026-12-23.
    - (c) Raw words only, for good.
    - **Recommended: (a).** The project's rule asks for a source that can be cited or a check; the runner check is cheap and settles the scale, the Music check the reference.
    - **Observed while building pull request 4:** for the same ten words, `afinfo` prints a "sound check volume normalization gain" of -5.00 dB for `apple-lc-m4a-soundcheck-st44.m4a` and `apple-lc-m4a-music-st44.m4a` and 0.00 dB for `apple-lc-m4b-cbr-st44.m4b` (their provenance records), so the words alone do not give the gain `afinfo` states.
-6. **Matroska SimpleTags and ASF attributes,** which [planned.md](../formats/planned.md#stated-gain-and-loudness) does not list.
+6. **Matroska SimpleTags and ASF attributes,** which the item's text in [planned.md](../formats/planned.md) did not list.
    - (a) In, as the last pull request.
    - (b) Out, with a line under "not covered" in both format docs.
    - **Recommended: (a).** "The same name for every format" is the item's goal, and both parsers show the texts already.

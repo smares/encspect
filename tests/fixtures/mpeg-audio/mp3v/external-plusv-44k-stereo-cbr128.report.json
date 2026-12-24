@@ -15725,7 +15725,7 @@
                 },
                 {
                   "name": "Samples",
-                  "value": 66240,
+                  "value": 132480,
                   "offset": 0,
                   "length": 48817
                 },
@@ -56802,7 +56802,7 @@
         ],
         "codec": "MPEG-2 Layer III",
         "codingClass": "lossy",
-        "sampleRate": 22050,
+        "sampleRate": 44100,
         "channels": 2,
         "channelMode": "Joint stereo",
         "channelLayout": [
@@ -56810,7 +56810,7 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 66240,
+        "samples": 132480,
         "duration": 3.0040816326530613,
         "averageBitrate": 130.00179347826088,
         "isVbr": true,
@@ -60525,7 +60525,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3v",
-        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz, and so does Encspect for now: only the core is decoded.",
+        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz.",
         "offset": 0,
         "length": 48817,
         "path": [
