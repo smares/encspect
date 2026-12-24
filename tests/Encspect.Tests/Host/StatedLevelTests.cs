@@ -100,6 +100,22 @@ public class StatedLevelTests
         Assert.Null(Summary(Loudness(-900, null, 5)).IntegratedLoudness);
     }
 
+    // The CSV's one reference column is true of both gains: an album gain stands beside a track gain only with the same carrier, kind and reference level.
+    [Theory]
+    [InlineData("Vorbis comment", "R128_ALBUM_GAIN", -2300, 100)]
+    [InlineData("Vorbis comment", "REPLAYGAIN_ALBUM_GAIN", -2300, null)]
+    [InlineData("APEv2", "R128_ALBUM_GAIN", -2300, null)]
+    [InlineData("Vorbis comment", "R128_ALBUM_GAIN", -1800, null)]
+    public void TheCsvAlbumGainStandsBesideTheTrackGainOnlyWhereTheyAgree(string carrier, string field, int reference, int? expected)
+    {
+        static StatedLevel Gain(int value, StatedScope scope, string field, string carrier, int reference) =>
+            StatedLevel.Single(StatedQuantity.Gain, value, "dB", new LevelReference(reference, "LUFS"), scope, field, carrier, new Node("Field", offset: 0, length: 1), "d");
+
+        StatedSummary summary = Summary(Gain(-482, StatedScope.Track, "R128_TRACK_GAIN", "Vorbis comment", -2300), Gain(100, StatedScope.Album, field, carrier, reference));
+
+        Assert.Equal((-482, expected), (summary.TrackGain, summary.AlbumGain));
+    }
+
     private static StatedSummary Summary(params StatedLevel[] levels) =>
         ReportSummary.From(new Report("x", new Node("File", offset: 0, length: 1), [], [new StreamInfo { Nodes = [], Codec = "Test", Kind = StreamKind.Audio, StatedLevels = levels }])).Stated!;
 

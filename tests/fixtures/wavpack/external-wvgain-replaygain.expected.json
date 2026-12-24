@@ -310,5 +310,11 @@
    "errors": 0
   }
  },
- "description": "A WavPack file that wvgain 5.6.0 -a tagged with ReplayGain: a track and an album gain and peak in an APEv2 tag."
+ "description": "A WavPack file that wvgain 5.6.0 -a tagged with ReplayGain: a track and an album gain and peak in an APEv2 tag.",
+ "statedLevels": [
+  "track gain -3.37 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAIN",
+  "track peak -8.54 dBFS; APEv2 REPLAYGAIN_TRACK_PEAK",
+  "album gain -11.68 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_ALBUM_GAIN",
+  "album peak 0.00 dBFS; APEv2 REPLAYGAIN_ALBUM_PEAK"
+ ]
 }

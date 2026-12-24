@@ -166,6 +166,8 @@ class Fixture(hand.Fixture):
             missing = set(stream.pop("model_findings", [])) - listed - {"vorbis.header-extra-data"}
             if missing:
                 raise SystemExit(f"{self.name}: the model predicts {sorted(missing)}, which the fixture does not list")
+        if getattr(self, "stated", None) is not None:
+            manifest["statedLevels"] = self.stated
         path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
