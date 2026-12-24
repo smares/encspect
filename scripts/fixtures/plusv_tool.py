@@ -11,12 +11,14 @@ tests/fixtures/mpeg-audio/mp3v from signals this file generates; each with its m
 make_plusv_fixtures.py's). The programs' output is committed because CI has no Wine for them.
 """
 
+import atexit
 import hashlib
 import io
 import math
 import os
 import pathlib
 import random
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -39,8 +41,9 @@ SECONDS = 2
 
 
 def fetch():
-    """Downloads the package, checks it and unpacks the four programs into a temporary directory."""
+    """Downloads the package, checks it and unpacks the four programs into a temporary directory, removed when the script ends."""
     directory = pathlib.Path(tempfile.mkdtemp(prefix="plusv-"))
+    atexit.register(shutil.rmtree, directory, ignore_errors=True)
     archive = directory / "plusv.zip"
     downloads.fetch([URL], SHA256, archive)
     with zipfile.ZipFile(io.BytesIO(archive.read_bytes())) as packed:
@@ -226,10 +229,35 @@ def encoder_of(data, frame_count, tool):
     return {"tool": tool, "info_frame": False, "version": version, "layer": 3, "sample_rate": rate, "channel_mode": mode}
 
 
+def decisions_of(frame_segments, mono):
+    """The decisions of a file an encoder wrote, where nothing is broken: a frame without data makes the lean frames after it wait for a fat block, and
+    data for another channel count than the core's are decoded nowhere (lamepv.exe -m m)."""
+    letters = []
+    waiting = True
+    differ = False
+    for segment in frame_segments:
+        if segment is None:
+            letters.append("W")
+            waiting = True
+            continue
+        if len(segment) < 3 or segment.strip(b"U") == b"" or segment.strip(b"\0") == b"":
+            letters.append("N")
+            waiting = True
+            continue
+        if segment[:4] == plusv_blocks.SYNC:
+            waiting = False
+            # fChannels after the sync word, version, length, bands and step (4.1.1).
+            differ |= ((int.from_bytes(segment[:8], "big") >> (63 - 47)) & 7) != (1 if mono else 2)
+        letters.append("W" if waiting else "D")
+    return "".join(letters).replace("D", "C") if differ else "".join(letters)
+
+
 def write_manifest(name, data, description, tool, findings):
     packets = make_external_mpeg_fixtures.ffprobe_packets(OUT / f"{name}.mp3")
     encoder = encoder_of(data, len(packets), tool)
-    result = plusv_manifest.manifest(data, description, encoder, ["mpeg-audio.mp3v", *findings], packets=packets)
+    frame_segments = plusv_manifest.segments(data, packets)
+    plusv = plusv_manifest.values(decisions_of(frame_segments, encoder["channel_mode"] == "Mono"), frame_segments)
+    result = plusv_manifest.manifest(data, description, encoder, ["mpeg-audio.mp3v", *findings], packets=packets, plusv=plusv)
     result["crosscheck"] = False
     (OUT / f"{name}.expected.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 

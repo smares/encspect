@@ -9,6 +9,9 @@ internal enum PlusVReason : byte
     NoData,
     DataInvalid,
     Waiting,
+
+    // The blocks read whole, but the stream's Fat Data Blocks declare another channel count than the core's.
+    ChannelsDiffer,
 }
 
 [Flags]
@@ -18,6 +21,15 @@ internal enum PlusVFlags : byte
     Fat = 1,
     Short = 2,
     FewerBlocks = 4,
+
+    // The frame's core has one channel.
+    Mono = 8,
+
+    // The frame's Fat Data Block declares another channel count than the frame has.
+    Mismatch = 16,
+
+    // The MP3 frame is cut short: its data are not read, and the statistics and series leave it out as they do its audio.
+    Cut = 32,
 }
 
 // One frame's record: where its blocks are and what became of it.
@@ -44,6 +56,10 @@ internal struct PlusVRecord
 
     public readonly bool IsDecoded => Reason == PlusVReason.None;
 
+    public readonly bool IsRead => Reason is PlusVReason.None or PlusVReason.ChannelsDiffer;
+
+    public readonly int Channels => (Flags & PlusVFlags.Mono) != 0 ? 1 : 2;
+
     public readonly bool HasData => DataLength > 0;
 }
 
@@ -61,6 +77,7 @@ internal sealed class PlusVTally
     public int NoData;
     public int Invalid;
     public int Waiting;
+    public int ChannelsDiffer;
     public int WithFat;
     public int LongFrames;
     public int ShortFrames;
@@ -83,22 +100,25 @@ internal sealed class PlusVTally
     public int BeforeFirstFat;
 
     public int ChannelMismatches;
+    public int MismatchedChannels;
 }
 
 // The state and records of one stream of Layer III frames, at a core rate PlusV can double or keep (MPEG-1 and MPEG-2). Only the stream's
-// first 35 frames are read before it is known to carry PlusV data; a stream that does not is forgotten.
-internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
+// first 101 frames are read before it is known to carry PlusV data; a stream that does not is forgotten.
+internal sealed class PlusVScan(int coreRate, ByteStore store)
 {
-    public const int EvidenceFrames = 34;
+    // Three of the longest distances of two Fat Data Blocks (33 frames) and the frame that confirms one.
+    public const int EvidenceFrames = 100;
 
     private PlusVState _state;
     private bool _isWaiting = true;
     private bool _isCandidate;
     private int _processed;
 
-    public int CoreRate => coreRate;
+    // The record of a frame with fewer blocks than it has, until the next frame shows that the data start anew there; or -1.
+    private int _shortRecord = -1;
 
-    public int CoreChannels => coreChannels;
+    public int CoreRate => coreRate;
 
     // Half-rate where the core is MPEG-2: the output rate is twice the core's (nothing in the bit stream says; the core does).
     public bool IsHalfRate => coreRate < 32000;
@@ -138,9 +158,9 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
     public int FirstInvalidRecord { get; private set; } = -1;
 
     // Processes one frame's segment. data holds its first bytes (up to PlusVSyntax.MaximumFrameBytes) and length its whole size; a null data
-    // is a segment the reservoir could not place (lost or damaged frames). ranges are the file ranges of data's bytes. isAfterGap: MP3 frames
-    // were lost between the frame before and this one.
-    public void Process(int frame, byte[]? data, int length, IReadOnlyList<ByteRange>? ranges, bool isAfterGap, bool isLast)
+    // is a segment that cannot be read (a frame cut short or skipped, or a reservoir that cannot place it). ranges are the file ranges of
+    // data's bytes. isAfterGap: MP3 data were lost between the frame before and this one. channels is the frame's own.
+    public void Process(int frame, byte[]? data, int length, IReadOnlyList<ByteRange>? ranges, bool isAfterGap, int channels, bool isCut)
     {
         if (IsDead)
         {
@@ -153,12 +173,28 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         }
 
         LastFrame = frame;
+        if (_shortRecord >= 0)
+        {
+            // Lean blocks after a frame with a block too few: that block is missing, not left out at the end of a file.
+            if (data is not null && !isAfterGap && !PlusVSyntax.IsAbsent(data, length) && !PlusVSyntax.StartsWithSync(data))
+            {
+                PlusVRecord shorter = Records[_shortRecord];
+                shorter.Reason = PlusVReason.DataInvalid;
+                shorter.Fault = PlusVFault.Missing;
+                shorter.Flags &= ~PlusVFlags.FewerBlocks;
+                Records.Set(_shortRecord, shorter);
+                _isWaiting = true;
+            }
+
+            _shortRecord = -1;
+        }
+
         if (isAfterGap)
         {
             _isWaiting = true;
         }
 
-        var record = new PlusVRecord { Frame = frame, Offset = -1 };
+        var record = new PlusVRecord { Frame = frame, Offset = -1, Flags = (channels == 1 ? PlusVFlags.Mono : PlusVFlags.None) | (isCut ? PlusVFlags.Cut : PlusVFlags.None) };
         PlusVState before = _state;
         int stored = 0;
         if (data is null)
@@ -175,7 +211,7 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         }
         else
         {
-            stored = ReadFrame(data, length, isLast, ref record);
+            stored = ReadFrame(data, length, ref record);
         }
 
         if (record.Reason != PlusVReason.None)
@@ -202,6 +238,10 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         if (record.IsDecoded)
         {
             HasEvidence |= _isCandidate;
+            if ((record.Flags & PlusVFlags.FewerBlocks) != 0)
+            {
+                _shortRecord = Records.Count;
+            }
         }
 
         _isCandidate = record.IsDecoded && (record.Flags & PlusVFlags.Fat) != 0 && _processed < EvidenceFrames;
@@ -232,12 +272,14 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         return pieces;
     }
 
-    // A lean frame whose values cannot be read: the headers of up to three blocks with consecutive counters.
-    private static int WaitingBlocks(byte[] data, int length, ref PlusVRecord record)
+    // A lean frame whose values cannot be read: the headers of its blocks, with consecutive counters. The number of blocks is the one in
+    // force; before the first Fat Data Block it is not known, and the frames are cut to that block's number when it comes.
+    private int WaitingBlocks(byte[] data, int length, ref PlusVRecord record)
     {
+        int count = _state.Channels != 0 ? _state.Blocks : 3;
         int at = 0;
         int previous = -1;
-        for (int i = 0; i < 3 && PlusVSyntax.ReadLeanHeader(data, length, at, out PlusVBlock block); i++)
+        for (int i = 0; i < count && PlusVSyntax.ReadLeanHeader(data, length, at, out PlusVBlock block); i++)
         {
             if (previous >= 0 && block.Counter != (previous + 1) % 3)
             {
@@ -253,15 +295,35 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         {
             record.Reason = PlusVReason.DataInvalid;
             record.Fault = data[0] >> 6 == 3 ? PlusVFault.Counter : (data[0] & 63) < 3 ? PlusVFault.Length : PlusVFault.PastSegment;
-            return Math.Min(data.Length, PlusVSyntax.MaximumBlockBytes);
+            return FailedBytes(data, 0);
         }
 
         record.Reason = PlusVReason.Waiting;
         return at;
     }
 
+    // The bytes of a block that fails, kept so that its header can be shown: the length it states where that lies in the segment, else
+    // the segment's rest without the filler.
+    private static int FailedBytes(byte[] data, int at)
+    {
+        ReadOnlySpan<byte> rest = data.AsSpan(Math.Min(at, data.Length));
+        int lengthByte = PlusVSyntax.StartsWithSync(rest) ? 4 : 0;
+        if (lengthByte < rest.Length && (rest[lengthByte] & 63) is var stated && stated >= 3 && stated <= rest.Length)
+        {
+            return stated;
+        }
+
+        int count = Math.Min(rest.Length, PlusVSyntax.MaximumBlockBytes);
+        while (count > 0 && rest[count - 1] is 0x55 or 0)
+        {
+            count--;
+        }
+
+        return count;
+    }
+
     // A frame of two or three blocks: a mixed one (a fat block first) or a lean one.
-    private int ReadFrame(byte[] data, int length, bool isLast, ref PlusVRecord record)
+    private int ReadFrame(byte[] data, int length, ref PlusVRecord record)
     {
         PlusVState state = _state;
         bool isFat = PlusVSyntax.StartsWithSync(data);
@@ -283,7 +345,7 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                 continue;
             }
 
-            if (i > 0 && isLast && PlusVSyntax.IsAbsent(data.AsSpan(Math.Min(at, data.Length)), length - at))
+            if (i > 0 && PlusVSyntax.IsAbsent(data.AsSpan(Math.Min(at, data.Length)), length - at))
             {
                 record.Flags |= PlusVFlags.FewerBlocks;
                 break;
@@ -291,15 +353,56 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
 
             record.Reason = PlusVReason.DataInvalid;
             record.Fault = fault;
+            return at + FailedBytes(data, at);
+        }
 
-            // The failed block's bytes are kept so that its header can be shown.
-            int rest = Math.Max(0, data.Length - at);
-            return at + Math.Min(rest, PlusVSyntax.MaximumBlockBytes);
+        if (isFat)
+        {
+            record.Flags |= state.Channels != record.Channels ? PlusVFlags.Mismatch : PlusVFlags.None;
+            if (_state.Channels == 0)
+            {
+                CutWaitingFrames(state.Blocks);
+            }
         }
 
         _state = state;
         _isWaiting = false;
         return at;
+    }
+
+    private void CutWaitingFrames(int blocks)
+    {
+        for (int i = 0; i < Records.Count; i++)
+        {
+            PlusVRecord r = Records[i];
+            if (r.Reason != PlusVReason.Waiting || r.Blocks <= blocks)
+            {
+                continue;
+            }
+
+            ReadOnlySpan<byte> bytes = store.Span(r.Data, PlusVState.SnapshotBytes + r.DataLength)[PlusVState.SnapshotBytes..];
+            int length = 0;
+            for (int b = 0; b < blocks; b++)
+            {
+                length += bytes[length] & 63;
+            }
+
+            r.Blocks = (byte)blocks;
+            r.DataLength = (ushort)length;
+            Records.Set(i, r);
+            if (Ranges.TryGetValue(i, out ByteRange[]? pieces))
+            {
+                List<ByteRange> kept = Clip(pieces, length);
+                if (kept.Count > 1)
+                {
+                    Ranges[i] = [.. kept];
+                }
+                else
+                {
+                    Ranges.Remove(i);
+                }
+            }
+        }
     }
 
     // The stream's end: the evidence of a mixed frame that ends it, and the tallies.
@@ -314,6 +417,24 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         }
 
         PlusVTally t = Tally;
+
+        // One Fat Data Block with another channel count than its frame and the whole stream plays the core alone.
+        bool isMismatched = false;
+        for (int i = 0; i < Records.Count; i++)
+        {
+            isMismatched |= (Records[i].Flags & PlusVFlags.Mismatch) != 0;
+        }
+
+        for (int i = 0; isMismatched && i < Records.Count; i++)
+        {
+            PlusVRecord r = Records[i];
+            if (r.Reason == PlusVReason.None)
+            {
+                r.Reason = PlusVReason.ChannelsDiffer;
+                Records.Set(i, r);
+            }
+        }
+
         bool hasFat = false;
         bool isAfterMissing = false;
         int pendingMissing = 0;
@@ -321,6 +442,12 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
         for (int i = 0; i < Records.Count; i++)
         {
             PlusVRecord r = Records[i];
+            if ((r.Flags & PlusVFlags.Cut) != 0)
+            {
+                sinceFat = -1;
+                continue;
+            }
+
             t.Records++;
             if (r.HasData)
             {
@@ -359,14 +486,15 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
 
                     break;
                 default:
-                    t.Decoded++;
+                    t.Decoded += r.IsDecoded ? 1 : 0;
+                    t.ChannelsDiffer += r.IsDecoded ? 0 : 1;
                     // Frames without data count as missing only where data follow them.
                     t.Missing += pendingMissing;
                     pendingMissing = 0;
                     break;
             }
 
-            if (!r.IsDecoded)
+            if (!r.IsRead)
             {
                 sinceFat = -1;
                 continue;
@@ -411,8 +539,9 @@ internal sealed class PlusVScan(int coreRate, int coreChannels, ByteStore store)
                     hasFat = true;
                     isAfterMissing = false;
                     t.Steps |= 1 << state.Step;
-                    if (state.Channels != coreChannels)
+                    if ((r.Flags & PlusVFlags.Mismatch) != 0)
                     {
+                        t.MismatchedChannels = FirstMismatchFrame < 0 ? r.Channels : t.MismatchedChannels;
                         t.ChannelMismatches++;
                         FirstMismatchFrame = FirstMismatchFrame < 0 ? r.Frame : FirstMismatchFrame;
                     }

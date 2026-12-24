@@ -86,7 +86,7 @@ public class PlusVParserTests
             "Decoded", Invalid("a block counter out of turn"), "Decoded", Invalid("a block counter out of turn"), "Decoded", Invalid("a block length below 3"),
             "Decoded", Invalid("a block length below 3"), "Decoded", Invalid("a block that ends past the frame's ancillary bytes"), "Decoded",
             Invalid("a block length too short for its fields"), "Decoded", Invalid("padding that is not zero"), "Decoded", Invalid("a fat block that is not first"),
-            "Decoded", "Decoded",
+            "Decoded", "Decoded", "Decoded", Invalid("a block fewer than the frame has"), Waiting,
         ];
 
         Assert.Equal(expected, Decisions(Analyze("handbuilt-plusv-broken-blocks")));
@@ -128,7 +128,8 @@ public class PlusVParserTests
         Assert.Equal(bands, Value(fat, "Noise Bands"));
         Assert.Equal(duration, Value(fat, "Block Duration"));
         Assert.Equal(channels.ToString(System.Globalization.CultureInfo.InvariantCulture), Value(fat, "Channels"));
-        Assert.Equal("4 dB", Value(fat, "Level Step"));
+        // The specification's 4 dB step (a factor of 2 in energy is its 6 dB) in the dB of the levels shown.
+        Assert.Equal("2.0 dB", Value(fat, "Level Step"));
         Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3v-fat-block-late");
         Assert.All(Decisions(report), d => Assert.StartsWith("Decoded", d));
     }
@@ -155,6 +156,83 @@ public class PlusVParserTests
 
         // plusv.exe -b 3 states bands 3 to 5, 15,159 to 19,293 Hz at 44.1 kHz.
         Assert.Equal("15159 to 19293 Hz", Value(report.Root, "PlusV Range").Replace(",", string.Empty, StringComparison.Ordinal));
+    }
+
+    // The generators' own count of what they wrote (plusv_manifest.values) against the report.
+    [Fact]
+    public void Every_fixtures_frames_blocks_and_decisions_are_those_its_generator_wrote()
+    {
+        int checkedFiles = 0;
+        foreach (string path in Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, Folder), "*.expected.json"))
+        {
+            using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(path));
+            if (!manifest.RootElement.TryGetProperty("plusv", out System.Text.Json.JsonElement expected))
+            {
+                continue;
+            }
+
+            string name = Path.GetFileName(path)[..^".expected.json".Length];
+            Report report = Analyze(name);
+            Node statistics = Named(report, "PlusV").Single(n => Walk(n).Any(c => c.Name == "PlusV Decisions"));
+            Node decisions = Walk(statistics).Single(n => n.Name == "PlusV Decisions");
+            var counted = Walk(decisions).Skip(1).Where(n => n.Name != "Off").ToDictionary(n => n.Name, n => int.Parse(n.Value!.ToString()!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture));
+            var written = expected.GetProperty("decisions").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32());
+            Assert.True(written.Count == counted.Count && !written.Except(counted).Any(), $"{name}: {string.Join(", ", counted)}");
+            if (expected.TryGetProperty("fat_blocks", out System.Text.Json.JsonElement fat))
+            {
+                Assert.True(Value(statistics, "Fat Data Blocks").StartsWith(fat.GetInt32() + " ", StringComparison.Ordinal), $"{name}: fat blocks {Value(statistics, "Fat Data Blocks")}");
+                Assert.True(Value(statistics, "Lean Data Blocks").StartsWith(expected.GetProperty("lean_blocks").GetInt32() + " ", StringComparison.Ordinal), $"{name}: lean blocks {Value(statistics, "Lean Data Blocks")}");
+                long bytes = Named(report, "PlusV Frame").Sum(n => long.Parse(n.Value!.ToString()!.Split(' ')[0].Replace(",", string.Empty, StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture));
+                Assert.True(expected.GetProperty("data_bytes").GetInt64() == bytes, $"{name}: {bytes} bytes");
+            }
+
+            checkedFiles++;
+        }
+
+        Assert.True(checkedFiles >= 20, $"{checkedFiles} manifests");
+    }
+
+    [Fact]
+    public void A_frame_cut_or_lost_with_no_resync_at_its_place_makes_the_lean_frames_wait()
+    {
+        // Frame 3 is cut in its middle and frame 4 is gone, in a stream of three blocks a frame, where the block counter runs on.
+        Assert.Equal(["Decoded", "Decoded", "Decoded", Waiting, Waiting, "Decoded", "Decoded"], Decisions(Analyze("handbuilt-plusv-cut-frame-384")));
+    }
+
+    private static byte[] Bytes(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + name + ".mp3"));
+
+    [Fact]
+    public void The_channel_count_is_each_frames_own()
+    {
+        byte[] data = [.. Bytes("external-plusv-44k-stereo-cbr64"), .. Bytes("external-plusv-44k-mono-cbr48"), .. Bytes("external-plusv-44k-stereo-cbr64")];
+
+        Report report = Analyzer.CreateDefault().Analyze("joined.mp3", new MemoryStream(data));
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3v-channels-mismatch");
+        Assert.DoesNotContain("Off: channels differ", Decisions(report));
+    }
+
+    [Fact]
+    public void Data_of_another_channel_count_than_the_cores_are_off_in_every_frame()
+    {
+        Report report = Analyze("external-plusv-44k-stereo-input-mono-core");
+
+        Assert.All(Decisions(report), d => Assert.Equal("Off: channels differ", d));
+        Assert.DoesNotContain(Walk(report.Root), n => n.Name == "PlusV Decisions" && Walk(n).Any(c => c.Name == "Decoded"));
+    }
+
+    // Frames of plain filler before the first fat block: the evidence may come within the first 100 frames and no later.
+    [Theory]
+    [InlineData(95, true)]
+    [InlineData(101, false)]
+    public void The_evidence_is_looked_for_in_the_first_hundred_frames(int before, bool isFound)
+    {
+        byte[] filler = Bytes("handbuilt-plusv-lookalike-one-mixed-frame")[208..416];
+        byte[] data = [.. Enumerable.Range(0, before).SelectMany(_ => filler), .. Bytes("handbuilt-plusv-sines-alone")];
+
+        Report report = Analyzer.CreateDefault().Analyze("late.mp3", new MemoryStream(data));
+
+        Assert.Equal(isFound, report.Findings.Any(f => f.Code == "mpeg-audio.mp3v"));
     }
 
     [Fact]

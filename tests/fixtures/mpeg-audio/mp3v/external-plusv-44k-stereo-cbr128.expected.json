@@ -518,5 +518,15 @@
   "Statistics/Average Main Data Begin": "23.1 bytes",
   "Statistics/Maximum Main Data Begin": "50 bytes"
  },
- "enhancement": "MP3+V (PlusV)"
+ "enhancement": "MP3+V (PlusV)",
+ "plusv": {
+  "decisions": {
+   "Decoded": 82,
+   "No data": 3,
+   "Waiting for a fat block": 30
+  },
+  "fat_blocks": 4,
+  "lean_blocks": 160,
+  "data_bytes": 1906
+ }
 }

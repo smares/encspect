@@ -1,6 +1,6 @@
 # MP3+V (PlusV): parser and decoder
 
-**Status:** design, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3+V (PlusV)" of [plan.md](../plan.md). Nothing is built. The [decisions](#decisions-for-the-lead) at the end are open.
+**Status:** design, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3+V (PlusV)" of [plan.md](../plan.md). Step 1, the parser, is built; the decoder follows. The [decisions](#decisions) at the end are made.
 
 PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, from 2001: up to four sines and seven noise bands, in small blocks. MP3+V carries these blocks in the unused bytes between a Layer III frame's main data and the next frame's. A plain MP3 decoder plays the core alone.
 
@@ -106,14 +106,15 @@ PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, fr
 ### The rule
 
 - **Candidates:** every MPEG-1 and MPEG-2 Layer III stream. The mode follows from the core's rate, as above.
-- **Evidence:** within the stream's first 34 frames that have side information,
+- **Evidence:** within the stream's first 101 frames that have side information,
   - a segment starts with the sync word and reads whole as a mixed frame, and
   - the next frame's segment reads whole as a PlusV frame that continues it, or the stream ends there.
 - **"Reads whole"** means, for each of the two or three blocks:
   - version 0, step 0 to 2, 1 or 2 channels, fPrivate bit 1 clear, levels within the step's modulus (fat levels have room for larger values);
   - the expected counter in a lean block, a fat block only in the first place;
   - a length that is at least 3, holds the fields and lies in the segment, with zero bits from the last field to the end.
-- **34 frames** are the longest distance of two fat blocks (33 frames) and the frame that confirms one, so a stream cut anywhere is still recognized. A stream without a fat block there is plain MP3.
+- **101 frames** are three of the longest distances of two fat blocks (33 frames) and the frame that confirms one. One interval would not do: `lamepv.exe` leaves frames out where the core is full, and where the only mixed frame of a window or the frame after it is left out there is no evidence. A stream is still missed where three fat blocks in a row, or the frames after them, are left out. A stream without the evidence there is plain MP3.
+- The sync word test costs four bytes a frame, and reading on stops at the last of these frames. The decoder's waiting feed has to hold as many frames before it starts decoding, about 100 (for an MPEG-1 Layer III stream that is plain MP3, the whole of them).
 - The parser takes the decision in every analysis; the decoding feed holds the frames until it stands, as it does for mp3PRO (`DecodeFeed.DecodeCandidates`), now for MPEG-1 streams too. Step 2 measures what that costs an ordinary MP3.
 - Channels that differ from the core's do not stop the detection, only the decoding ([below](#what-is-decoded)).
 
@@ -147,12 +148,14 @@ PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, fr
 | Case | Decision | What a decoder does |
 | --- | --- | --- |
 | All blocks read whole | decoded | core and high band |
-| The last frame, with fewer blocks than its count | decoded | the blocks it has, then the high band fades within one block |
+| A frame with fewer blocks than its count, the last one or before a fat block | decoded | the blocks it has, then the high band fades within one block |
+| The same before lean blocks | off (data invalid, a block fewer than the frame has) | the core alone |
+| The data declare another channel count than the core's | off (channels differ), in every frame of the stream | the core alone |
 | The segment is empty or holds no block | off (no data) | the core alone, until the next mixed frame |
 | A block does not read whole | off (data invalid) | the same; no block of the frame is used |
 | A lean frame after either, before the first mixed frame, or after lost or damaged MP3 frames | off (waiting for a fat block) | the same |
 
-- **Any gap in the MP3 stream** (a lost frame, a resync, main data that are not available) makes the scan wait for a fat block. The counter alone does not show it: with 384-sample blocks each frame has three, so a whole lost frame leaves the counter right, and with 576-sample blocks three lost frames do.
+- **Any gap in the MP3 stream** (a frame cut short or skipped, a resync, main data that are not available) makes the scan wait for a fat block. The frame that is cut or skipped has a record of its own (a cut one has no decision in the statistics, as it is left out of them); after a resync the last frame before it ends its segment with its own bytes. The core's channel count is the frame's own, since a stream may change its channel mode. The counter alone does not show it: with 384-sample blocks each frame has three, so a whole lost frame leaves the counter right, and with 576-sample blocks three lost frames do.
 - **There is no checksum.** Of 20,000 single-bit errors set at random in an encode's PlusV data, the checks above notice 65%. The others change a level or a frequency until the next fat block, at most 33 frames later, and nobody can tell. The format page says so.
 
 ### Nodes
@@ -202,7 +205,7 @@ Same units and axes as mp3PRO's rows wherever the concept is the same; "SBR" bec
 | `mpeg-audio.mp3v-data-missing` | warning | frames without PlusV data between frames with it, and how many frames wait for a fat block because of them |
 | `mpeg-audio.mp3v-before-fat-block` | info | the stream starts with lean frames (a cut file) |
 | `mpeg-audio.mp3v-fat-block-late` | info | more than 66 blocks from one fat block to the next (7.5) |
-| `mpeg-audio.mp3v-channels-mismatch` | warning | fChannels differs from the core's channels; the stream is decoded as the core alone |
+| `mpeg-audio.mp3v-channels-mismatch` | warning | fChannels differs from the channels of the frame's core; the stream is decoded as the core alone |
 
 - Each is one finding with a count and the first frames, on the first frame's "PlusV Frame" node or, where it has none, its frame node.
 - One background article, `mp3v`, and a line in `sbr` and `mp3pro` that points to it.
@@ -341,7 +344,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 ## Verification
 
-- **Reader:** all 336 code words against the tables, a block writer and reader round trip in the tests, and the bytes of each encoder-written fixture against `deinterleave.exe` up to the first frame without data, where that program stops.
+- **Reader:** all 336 code words against the tables, a block writer and reader round trip in the tests, and every fixture's frames, blocks, data bytes and decisions against what its generator wrote (the manifests' `plusv` values; for the programs' files the generator reads them with its own walk of the reservoir). `deinterleave.exe`, which stops at the first frame without data, gives the same bytes up to there (checked once, 2026-12-24; it adds 21 bytes of filler at the end of the 32 kHz file).
 - **Goldens:** reports for every fixture, decode goldens for every decoded one, and the PCM hashes of `DecoderDeterminismTests` for one fixture of each mode.
 - **Other tests:** `DescriptionTests`, the findings' coverage, a mutation test of the block reader like `Mp3ProMutationTests`, `DecoderWorkTests` cases for stereo at seven bands and for full-rate, a `MemoryTests` case.
 - **Detection:** no plain MP3 fixture's report changes, and none of the mp3PRO and MP3 Surround fixtures is named MP3+V, nor the reverse.
