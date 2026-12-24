@@ -40,6 +40,8 @@ internal struct MpsTrust
             _isParameterLost = false;
             _after = 2;
             _slots = mps.HasSubbandShaping ? Math.Max(_slots, ShapingSlots) : _slots;
+            // The low delay decorrelator was fed through wrong matrices until this frame, so its tail counts from here (11.8 LSB without it on er_eld_ldmps_22khz, parameters 28 units late).
+            _slots = mps.IsLowDelay ? Math.Max(_slots, LowDelaySettleSlots) : _slots;
         }
 
         if (_isParameterLost)

@@ -69,14 +69,14 @@ public class LdMpsWithheldTests
     [InlineData(16)]
     public void TheSpanLastsUntilAnIndependentFrame(int slots)
     {
-        Assert.Equal(Math.Max(42, 384 / slots), Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
+        Assert.Equal(40 + (384 / slots), Withheld(slots, n => Record(slots, n == 40, n == 40 ? "00" : "01")));
         Assert.Equal(400, Withheld(slots, _ => Record(slots, false, "01")));
     }
 
-    // Subband-domain temporal processing holds energies that come from the matrices: the span lasts 160 slots from the frame that states the parameters.
+    // Subband-domain temporal processing holds energies that come from the matrices: the span lasts 160 slots from the frame that states the parameters, and low delay 384 from it for the decorrelator.
     [Fact]
     public void WithSubbandTemporalProcessingTheSpanLastsFromTheIndependentFrame() =>
-        Assert.Equal(50, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
+        Assert.Equal(64, Withheld(16, n => Record(16, n == 40, n == 40 ? "00" : "01"), shaping: 1));
 
     // Smoothing keeps a part of the lost matrices: the span lasts until less than 1/8,192 is left of it, (1 - slots / time)^units, time 64 (bsSmoothTime 0) here.
     [Theory]
