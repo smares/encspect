@@ -51,6 +51,10 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private Tracker _head;
     private int _chirpSpan;
     private bool _isChirpSpanByFailure;
+
+    // A gap, a lost frame or a failed SBR CRC may have taken a header with it; and the next record, if any, that holds an accepted one.
+    private bool _isHeaderDoubted;
+    private int _nextHeader = -1;
     private int _coreSpan;
     // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
     // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
@@ -160,6 +164,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (gap)
         {
             BeginSpan();
+            _isHeaderDoubted = true;
         }
 
         int index = _plan.Current;
@@ -173,6 +178,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             Restart();
             BeginSpan();
+            _isHeaderDoubted = true;
             _leftOut = WithholdReason.AfterGap;
             return 0;
         }
@@ -268,6 +274,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             }
         }
 
+        _isHeaderDoubted |= (record.Flags & SbrFlags.CrcFailed) != 0 || isRangeLost;
+        bool isHeaderStale = _isHeaderDoubted && IsHeaderStale(index, record);
         bool isChirpSettling = _chirpSpan > 0;
         _chirpSpan = Math.Max(0, _chirpSpan - 1);
 
@@ -360,7 +368,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
 
         bool isWidthSettling = _pseudo is not null
-            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1], isStated: isActive, isDamaged: failsCrc);
+            && _pseudo.Process(_synth[0], isActive && capture!.PseudoStereo ? capture.Header.PseudoStereoWidth : 0, _synth[0], _synth[1], isStated: isActive, isDamaged: failsCrc || isHeaderStale);
 
         ToPlanar(samples);
 
@@ -396,7 +404,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
         }
 
-        if ((isWidthSettling || isChirpSettling) && !isChecksum && !isUnheaded)
+        if ((isWidthSettling || isChirpSettling || isHeaderStale) && !isChecksum && !isUnheaded)
         {
             _context.WithholdFromMeasurements(frame.FirstSample + skipped, samples - skipped, isChirpSettling && _isChirpSpanByFailure ? WithholdReason.ChecksumFailed : WithholdReason.AfterGap);
         }
@@ -441,6 +449,29 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
     // Whether the frame a span has just withheld is the last one it withholds.
     private static bool IsLast(in Tracker span) => span.Found && span.Count >= span.Minimum && span.Count > span.At + 1;
+
+    // Whether the header in force differs from the next one the stream holds, so that a header lost before this frame may have changed it: a cut frame that changed the pseudo-stereo width left 22.0 LSB in audio that was measured.
+    // With no later header, or an equal one, the header in force is taken as it is.
+    private bool IsHeaderStale(int index, SbrRecord record)
+    {
+        ChunkedList<SbrRecord> records = _plan.Scan.Records;
+        bool Holds(int i) => (records[i].Flags & (SbrFlags.HasHeader | SbrFlags.CrcFailed)) == SbrFlags.HasHeader;
+        if (index < 0 || index >= records.Count || Holds(index) || record.Header < 0)
+        {
+            _isHeaderDoubted = false;
+            return false;
+        }
+
+        if (_nextHeader <= index)
+        {
+            for (_nextHeader = index + 1; _nextHeader < records.Count && !Holds(_nextHeader); _nextHeader++)
+            {
+            }
+        }
+
+        _isHeaderDoubted = _nextHeader < records.Count && _plan.Scan.Headers[records[_nextHeader].Header] != _plan.Scan.Headers[record.Header];
+        return _isHeaderDoubted;
+    }
 
     private void Restart()
     {
