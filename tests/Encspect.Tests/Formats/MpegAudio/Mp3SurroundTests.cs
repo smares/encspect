@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Encspect.Core;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.MpegAudio;
 
@@ -42,6 +43,28 @@ public class Mp3SurroundTests
         Assert.Contains(stream.Series, s => s.Name == "Surround Data Size Over Time");
         Node rate = Find(report.Root, "Surround Data Rate").Single();
         Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
+    }
+
+    // Two streams in one region, the first with five failed CRCs: each has its own elements, tally and size series, and the region's statistics count both.
+    [Fact]
+    public void Two_joined_streams_keep_their_own_figures()
+    {
+        byte[] first =
+        [
+            .. SurroundBuilder.Frames(17, SurroundBuilder.Element()),
+            .. SurroundBuilder.Frames(5, SurroundBuilder.Element(hasRightCrc: false)),
+        ];
+        byte[] data = [.. first, .. SurroundBuilder.Frames(60, SurroundBuilder.Element(40), is48Khz: true)];
+
+        Report report = Analyzer.CreateDefault().Analyze("joined.mp3", new MemoryStream(data));
+
+        Assert.Equal(2, report.Streams.Count);
+        Assert.Equal(
+            [(22L, 22L, 5L), (60L, 60L, 0L)],
+            report.Streams.Select(s => s.Verification!.Checksums.Single(c => c.Name == "MP3 Surround CRC-12")).Select(t => (t.Stored, t.Checked, t.Failed)));
+        Assert.Equal([22, 60], report.Streams.Select(s => s.Series.Single(x => x.Name == "Surround Data Size").Values.Length));
+        Assert.Equal("82 frames", Find(report.Root, "Surround Frames").Single().Value!.ToString());
+        Assert.Equal("5 elements", Find(report.Root, "Failed Surround Checksums").Single().Value!.ToString());
     }
 
     [Theory]

@@ -138,7 +138,7 @@ public class ComplexityTests
     [Fact]
     public void ManyRegionsOfSurroundElements()
     {
-        byte[] frames = [.. Enumerable.Repeat(SurroundFrame(), 9).SelectMany(f => f)];
+        byte[] frames = SurroundBuilder.Frames(9, SurroundBuilder.Element());
         byte[] offset = new byte[4];
         BinaryPrimitives.WriteInt32BigEndian(offset, frames.Length);
         byte[] stretch = [.. Id3v2(Frame("SEEK", offset)), .. frames];
@@ -149,29 +149,6 @@ public class ComplexityTests
         Series size = Assert.Single(report.Streams).Series.Single(s => s.Name == "Surround Data Size");
         Assert.Equal(12_000 * 9, size.Values.Length);
         Assert.Equal(30, size.Values.Span[^1]);
-    }
-
-    // A silent MPEG-1 Layer III frame of 32 kbit/s at 44,100 Hz whose ancillary data start with a 30-byte MP3 Surround element with a right CRC-12.
-    private static byte[] SurroundFrame()
-    {
-        byte[] data = [.. Enumerable.Range(0, 26).Select(i => (byte)i)];
-        int crc = 0xFFF;
-        foreach (byte b in data)
-        {
-            for (int bit = 7; bit >= 0; bit--)
-            {
-                bool top = (crc & 0x800) != 0;
-                crc = (crc << 1) & 0xFFF;
-                crc ^= top ^ (((b >> bit) & 1) != 0) ? 0x80F : 0;
-            }
-        }
-
-        byte[] frame = new byte[104];
-        byte[] head = [0xFF, 0xFB, 0x10, 0x40];
-        head.CopyTo(frame, 0);
-        byte[] element = [0xCF, 0x31, (byte)(0xE0 | (crc >> 8)), (byte)crc, .. data];
-        element.CopyTo(frame, 4 + 32);
-        return frame;
     }
 
     // Packets of 40 bytes that each start a media object of 16 MiB and never finish it: the buffer of an object

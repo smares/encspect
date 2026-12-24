@@ -157,7 +157,7 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        List<SurroundScan> surrounds = regions.Select(r => r.Surround).OfType<SurroundScan>().ToList();
+        List<SurroundScan> surrounds = SurroundScansOf(state, start, end);
         bool isMp3Pro = pro is { IsMp3Pro: true };
         if (isMp3Pro)
         {
@@ -392,7 +392,7 @@ public sealed partial class MpegAudioParser
 
         var categories = new List<CategorySeries>();
         coding.Build(bitrate, new TimeIndex(starts, firstUnits.ToArray()), starts, series, categories);
-        AddSurroundSeries(state, start, end, offsets, starts, regions, series);
+        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), series);
         return (series, categories);
     }
 

@@ -180,9 +180,9 @@ public sealed partial class MpegAudioParser
         }
 
         AddTally(node, region, start, length, bits / 8, ticks);
-        if (region.Surround is { } surroundScan)
+        if (region.Surrounds.Count > 0)
         {
-            AddSurroundStatistics(node, region, surroundScan, start, length, ticks, bits);
+            AddSurroundStatistics(node, region, region.Surrounds, start, length, ticks, bits);
         }
 
         if (SbrOf(region) is { } sbrScan)

@@ -109,34 +109,45 @@ public sealed partial class MpegAudioParser
         }
     }
 
-    // The "Surround" statistics of a region, under mp3PRO's names where the concept is the same.
-    private static void AddSurroundStatistics(Node statistics, RegionState region, SurroundScan scan, long start, long length, long ticks, long bits)
+    // The scans of the streams among the frames of the records start to end.
+    private static List<SurroundScan> SurroundScansOf(StreamState state, int start, int end) =>
+        [.. state.Build.SurroundScans.Where(s => s.Records[0].Frame >= start && s.Records[0].Frame < end)];
+
+    // The "Surround" statistics of a region, over all its streams, under mp3PRO's names where the concept is the same.
+    private static void AddSurroundStatistics(Node statistics, RegionState region, IReadOnlyList<SurroundScan> scans, long start, long length, long ticks, long bits)
     {
-        Node surround = statistics.Add("Surround", start, length, FramesText(scan.Records.Count), Explain.StatSurround, Topics.Mp3Surround);
+        int records = scans.Sum(s => s.Records.Count);
+        int verified = scans.Sum(s => s.Verified);
+        int failed = scans.Sum(s => s.Failed);
+        long elementBytes = scans.Sum(s => s.ElementBytes);
+        Node surround = statistics.Add("Surround", start, length, FramesText(records), Explain.StatSurround, Topics.Mp3Surround);
         region.Nodes.Surround = surround;
-        surround.Add("Surround Frames", start, length, NodeValue.Integer(scan.Records.Count, "frames", "frame"), Explain.StatSurroundFrames);
-        if (scan.Verified + scan.Failed > 0)
+        surround.Add("Surround Frames", start, length, NodeValue.Integer(records, "frames", "frame"), Explain.StatSurroundFrames);
+        if (verified + failed > 0)
         {
-            surround.Add("Verified Surround Checksums", start, length, NodeValue.Integer(scan.Verified, "elements", "element"), Explain.StatSurroundChecksums, Topics.Crc);
-            if (scan.Failed > 0)
+            surround.Add("Verified Surround Checksums", start, length, NodeValue.Integer(verified, "elements", "element"), Explain.StatSurroundChecksums, Topics.Crc);
+            if (failed > 0)
             {
-                surround.Add("Failed Surround Checksums", start, length, NodeValue.Integer(scan.Failed, "elements", "element"), Explain.StatSurroundChecksumsFailed, Topics.Crc);
+                surround.Add("Failed Surround Checksums", start, length, NodeValue.Integer(failed, "elements", "element"), Explain.StatSurroundChecksumsFailed, Topics.Crc);
             }
         }
 
-        if (ticks > 0 && scan.ElementBytes > 0)
+        if (ticks > 0 && elementBytes > 0)
         {
-            long rate = RoundHalfEven((Int128)scan.ElementBytes * 8 * Clock, ticks);
-            surround.Add("Surround Data Rate", start, length, $"{Number(rate)} bit/s ({TenthsText(RoundHalfEven((Int128)scan.ElementBytes * 8 * 1000, Math.Max(1, bits)))}% of the stream's bits)", Explain.StatSurroundRate);
+            long rate = RoundHalfEven((Int128)elementBytes * 8 * Clock, ticks);
+            surround.Add("Surround Data Rate", start, length, $"{Number(rate)} bit/s ({TenthsText(RoundHalfEven((Int128)elementBytes * 8 * 1000, Math.Max(1, bits)))}% of the stream's bits)", Explain.StatSurroundRate);
         }
 
         var sizes = new SortedDictionary<int, int>();
-        for (int at = 0; at < scan.Records.Count; at++)
+        foreach (SurroundScan scan in scans)
         {
-            SurroundRecord r = scan.Records[at];
-            if (r.Status != SurroundStatus.BadLength)
+            for (int at = 0; at < scan.Records.Count; at++)
             {
-                sizes[r.Bytes] = sizes.GetValueOrDefault(r.Bytes) + 1;
+                SurroundRecord r = scan.Records[at];
+                if (r.Status != SurroundStatus.BadLength)
+                {
+                    sizes[r.Bytes] = sizes.GetValueOrDefault(r.Bytes) + 1;
+                }
             }
         }
 
@@ -151,9 +162,8 @@ public sealed partial class MpegAudioParser
     }
 
     // The element sizes per frame and per second, under mp3PRO's SBR Data Size. offsets are those of the stream's audio frames.
-    private static void AddSurroundSeries(StreamState state, int start, int end, double[] offsets, double[] secondStarts, IReadOnlyList<RegionState> regions, List<Series> series)
+    private static void AddSurroundSeries(StreamState state, int start, int end, double[] offsets, double[] secondStarts, IReadOnlyList<RegionState> regions, List<SurroundScan> scans, List<Series> series)
     {
-        List<SurroundScan> scans = regions.Select(r => r.Surround).OfType<SurroundScan>().ToList();
         if (scans.Count == 0)
         {
             return;

@@ -134,7 +134,8 @@ public sealed partial class MpegAudioParser
                 // Where not one element verifies, the layout is not the one known here (another encoder's, say), and the segments stay plain ancillary data.
                 if (name == "MP3 Surround" && surround is { Verified: > 0 } && SurroundElementsNode(state, surround) is { } elementsNode)
                 {
-                    region.Surround = surround;
+                    region.Surrounds.Add(surround);
+                    state.Build.SurroundScans.Add(surround);
                     region.MoreAncillary.Add(elementsNode);
                     ReportSurround(state, surround);
                 }
