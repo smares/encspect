@@ -280,3 +280,58 @@ Checked on 2026-12-23. The author of FFmpeg's decoder wrote in 2010 that the cod
 - **Test:** a throwaway copy of the decoder ran the contour backward, in the adaptive codebook, in the block pitches, and in both, over the six Windows fixtures. Its output was compared with Microsoft's (run 51063797803, Windows Server 2025).
 - **Microsoft's current decoder does not run it backward.** Only the 4 and 5 kbit/s speech fixtures have frames where it matters. There the decoder as it is stands at 15.1 and 19.2 dB from Microsoft's output, and with the adaptive codebook's contour backward at 6.7 and 6.5 dB. With only the block pitches backward it is 13.6 dB on the first and unchanged on the second, so the block pitches' direction rests on the first file's type 2 frames and no others.
 - **Against the signals the files were encoded from** (`wma_signals.py`), neither decoder is clearly closer: the waveforms match the originals about equally badly (0.3 to 3.3 dB, about 15 dB on the 16 kHz tones; the two decoders within 0.7 dB of each other), so this comparison decides little. The mean spectral distance is 0.1 to 0.8 dB lower for Microsoft's decoder on the four speech files and 0.1 to 0.3 dB lower for this decoder on the two tone files. So the remaining difference between the two decoders is not an error the originals can assign to one of them.
+- **Windows Media 9 does not run it backward either** ([Older versions of Windows](#older-versions-of-windows)). With the postfilter flag off, the 4 and 5 kbit/s speech encodes stand at 16.2 and 22.6 dB from its output as the decoder is, at 6.5 and 6.3 dB with the adaptive codebook's contour backward, and at 14.1 and 22.6 dB with only the block pitches backward. No version of Microsoft's decoder examined here shows the bug.
+
+## Older versions of Windows
+
+Run on 2026-12-23 and 2026-12-24. The question: did an older decoder of Microsoft use the settings in the codec data (denoise strength, tilt correction, DC level) that today's ignores?
+
+- **Program:** `scripts/fixtures/windows/WmfSyncDecode/wmfdecode.c` decodes a folder of files with the synchronous reader of the Windows Media Format runtime (`IWMSyncReader`), which every Windows since XP has or can have. Microsoft's decoders ran as black boxes.
+- **Files:** 1,171, by `scripts/fixtures/windows/make_xp_voice_set.py`: the 1,011 probe streams of `make_voice_probes.py`, and 160 copies of eight encodes of Microsoft's encoder with changed flags (bits 0 and 1 in all four combinations, each as it is, with the denoise strengths 0 and 15, the tilt flag inverted and the DC level 8).
+- **Versions of `WMSPDMOD.DLL`:** 9.0.0.4503, 10.0.0.3802 and 11.0.5721.5145 on Windows XP SP3 (run by the lead), and 10.0.26100 on Windows Server 2025 (`windows-xp-voice.yml`, run 51461811799). Every version decodes all files.
+
+### Two decoders
+
+- **Versions 9 and 10 are one decoder:** identical in 1,124 files and within 1 LSB in the other 47.
+- **Version 11 and today's are another:** 54 to 92 dB apart on the 8 and 11 kHz encodes. On the two 16 kHz encodes they are 24 to 36 dB apart, below about 700 Hz; the cause is not known.
+- Between the two, the encodes are 11 to 34 dB apart. Versions 9 and 10 also write fewer samples of most probe streams.
+
+### The flags
+
+| Setting | Versions 9 and 10 | Version 11 and today |
+| --- | --- | --- |
+| Denoise strength (0 and 15 against the file's own) | used with the postfilter flag, up to 8,869 LSB | no sample changes |
+| Tilt correction | used with the postfilter flag, up to 1,517 LSB | no sample changes |
+| DC level (8) | no sample changes | no sample changes |
+| Postfilter (bit 0) | changes every encode | depends on bit 1 |
+
+- **Bit 1 of the flags** (no name is known) does nothing where bit 0 is clear, in any version. With bit 0 set, in version 11 and today's:
+  - at 8 and 11 kHz the output with bit 1 set is that with the postfilter off, to the sample;
+  - at 16 kHz it differs from it by up to 1,026 and 1,509 LSB (today's), less than with bit 1 clear (3,770 and 9,387).
+- Versions 9 and 10 filter with bit 1 set as well, with another result than with it clear.
+- **Microsoft's encoder** sets both bits in the five 8 kHz encodes, and bit 0 alone in the 11 and 16 kHz ones. The probe streams of the rounds above set bit 0 alone at 8 kHz, so their figures with the flag on are not those of Windows' own 8 kHz files; the figures with the flag off are.
+
+### Our decoder against version 9
+
+Signal to difference, both rounded to 16 bits, with the postfilter flag off:
+
+| Encode | Version 9 | Today's |
+| --- | --- | --- |
+| 11 kHz, 10 kbit/s, noise | 74.6 dB | 23.7 dB |
+| 8 kHz, 8 kbit/s, noise | 70.8 dB | 20.7 dB |
+| 8 kHz, 8 kbit/s, speech | 57.3 dB | 19.5 dB |
+| 16 kHz, 16 kbit/s, speech | 39.9 dB | 21.0 dB |
+| 16 kHz, 16 kbit/s, tones | 27.7 dB | 21.6 dB |
+| 8 kHz, 5 kbit/s, speech | 22.6 dB | 17.1 dB |
+| 8 kHz, 5 kbit/s, tones | 20.1 dB | 16.6 dB |
+| 8 kHz, 4 kbit/s, speech | 16.2 dB | 14.3 dB |
+
+- So the excitation, the filters and the gains of this decoder are those of versions 9 and 10 in the frame types of the first three encodes. What separates it from today's decoder there is what that decoder adds after the synthesis, with the flag off too.
+- At 4 and 5 kbit/s single frames differ from version 9 as well (37 to 121 of 150 to 300 are below 20 dB); the cause is open.
+- With the postfilter flag on, the decoder is 12 to 23 dB from version 9 with the files' own settings: its postfilter is not that version's.
+- Not reading bit 1 costs little now: on the five 8 kHz encodes, where today's decoder does not filter, this decoder's output with its postfilter is 0.8 to 2.1 dB closer to today's than without it on four, and 0.6 dB farther on the noise.
+
+### Decision
+
+- **The reference stays the latest behavior** (the lead, 2026-12-24): version 11 and today's Windows, as for mp3PRO, since that is what a listener hears now. The tilt correction flag stays ignored, and the strengths change nothing.
+- What the older decoder adds is a way to separate the two: a stage that agrees with version 9 is read correctly from the format, and the rest is what version 11 changed.

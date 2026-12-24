@@ -19,13 +19,13 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build
         run: |
-          sudo apt-get update -q
+          bash scripts/ci/apt_update.sh
           sudo apt-get install -y -q gcc-mingw-w64-i686 python3-numpy
           mkdir -p set
           i686-w64-mingw32-gcc -O2 -Wall -Werror -static-libgcc -s -o set/wmfdecode.exe scripts/fixtures/windows/WmfSyncDecode/wmfdecode.c -lole32 -lversion
           i686-w64-mingw32-objdump -p set/wmfdecode.exe | grep -E "DLL Name|SubsystemVersion"
           python3 scripts/fixtures/windows/make_xp_voice_set.py set/files
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: xp-voice-set
           path: set
@@ -40,7 +40,7 @@ jobs:
       matrix:
         part: [1, 2, 3, 4]
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: xp-voice-set
           path: set
@@ -60,7 +60,7 @@ jobs:
         run: |
           set\wmfdecode.exe %CD%\set\files %CD%\results
           type results\log.txt | findstr /b "#"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: xp-voice-server-2025-part-${{ matrix.part }}
