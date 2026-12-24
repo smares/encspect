@@ -335,7 +335,9 @@ public sealed class Id3v2TagParser : ITagParser
             state.Findings.Add(new Finding(Severity.Info, "id3v2.replaygain-invalid", StatedLevelText.ReplayGainInvalid(invalid + unread, invalidKey, invalidValue), node!()) { Count = invalid + unread });
         }
 
-        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !state.Findings.Any(x => x.Code == "id3v2.rva2-invalid" && x.Node == f)))
+        // The invalid frames once, as a set: a search of the findings for each frame would take time that grows with the square of their number.
+        HashSet<Node?> invalidVolumes = [.. state.Findings.Where(f => f.Code == "id3v2.rva2-invalid").Select(f => f.Node)];
+        foreach (Node frame in state.Frames.Where(f => f.Name == "RVA2" && !invalidVolumes.Contains(f)))
         {
             StatedScope? scope = frame.Children.FirstOrDefault(c => c.Name == "Identification")?.Value?.AsText()?.ToUpperInvariant() switch
             {
