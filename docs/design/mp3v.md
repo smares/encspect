@@ -322,8 +322,8 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 | 44.1 kHz mono | one channel |
 | 48 kHz stereo | five bands |
 | 32 kHz stereo | 384-sample blocks, three per frame, seven bands |
-| Castanet-like bursts | transition blocks |
-| Four sines above 11 kHz | sine tracks alone, for the sample-exact comparison |
+| Noise bursts, 44.1 kHz stereo | transition blocks (14 of 230 in a trial) |
+| Sines at 12, 14, 16 and 18 kHz | four active sines with weak noise beside them; in a trial with equal channels the encoder left the 14 kHz sine out of the second one, and the program plays it that way |
 | 44.1 kHz stereo, 128 kbit/s | frames without PlusV data |
 | Stereo input, `-m m` | a mono core with two PlusV channels |
 
@@ -332,6 +332,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 `plusv_blocks.py` writes blocks from values, and puts them into a Layer III stream that keeps no reservoir (`main_data_begin` 0), so that any segment can be given.
 
 - **Full-rate,** which the package cannot write into an MP3: blocks of `plusv.exe -b 3` over a LAME encode at 44.1 kHz.
+- **Sines alone,** every noise level 0, for the sample-exact comparison.
 - **Fields the encoder leaves alone:** steps of 2 and 1 dB, all code words of the three tables, levels above 188, a longer block with padding, a change of step, bands and block length at a fat block.
 - **Rules of the ramps:** each transition quarter, a wrapped frequency, a sine at fs/4, a sine switched off and on again, a fat block after loud lean ones.
 - **Broken data:** version 1, step 3, private bit 1, counter 3 and a wrong counter, lengths of 0 to 2 and past the segment, a length too short for its fields, padding that is not zero, a fat block in second place.
@@ -365,7 +366,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 | Step | Content | Size (estimate) |
 | --- | --- | --- |
-| 1. Parser | syntax, scan and detection, nodes, statistics, series, findings, the article, `docs/formats/mpeg-audio.md`, the survey rows, the fixtures with their generators | 1,500 lines of code, 900 of tests, 900 of scripts, about 30 fixtures |
+| 1. Parser | syntax, scan and detection, nodes, statistics, series, findings, the article, [mpeg-audio.md](../formats/mpeg-audio.md), the survey rows, the fixtures with their generators | 1,500 lines of code, 900 of tests, 900 of scripts, about 30 fixtures |
 | 2. Decoder | synthesis, upsampler, registration and feed for both modes, withholding with its reason and the row of [damaged-units.md](damaged-units.md), goldens, work and determinism tests, the cross-check | 1,000 lines of code, 900 of tests, 400 of scripts |
 
 - For scale: mp3PRO's parser is about 3,100 lines and its decoder 1,650. PlusV has no entropy-coded grid, no header state and no filter bank.
