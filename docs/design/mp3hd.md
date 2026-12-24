@@ -14,9 +14,9 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 - **The clean-room description:** no published specification of the format was found ([Public sources](#public-sources)). The implementer works from a description of the bit stream and the arithmetic, in words, formulas and number tables, written under the project's clean-room split ([CLAUDE.md](../../CLAUDE.md), "Architecture rules"). It is kept privately.
 - **The black-box comparison with Fraunhofer's mp3HD decoder** (1.5.0), whose output the description was checked against:
   - Encspect's three fixtures and 81 further encodes of synthetic signals, 78 of them equal to their source in every sample (the encoder itself cut the other 3 short: heavily clipped signals at the lowest bitrate);
-  - about 20 further encodes of 60 to 35,000 frames, for the frame access table;
+  - about 20 further encodes of 60 to 35,000 frames, for what the entries of the frame access table count;
   - more than 280 crafted streams, and about 150 files with changed header fields or damage.
-- **What this design checked itself,** with a script written from the description, on the three fixtures: the header, the table and the entropy code. Every frame that has a table entry ends on the byte the table states, and the last frame ends on the last byte of the data. The same script read parts of an encode that reached ID3v2's size limit ([below](#at-id3v2s-size-limit)).
+- **What this design checked itself,** with a script written from the description, on the three fixtures: the header, the table and the entropy code. Every frame that has a table entry ends on the byte the table states, and the last frame ends on the last byte of the data. About 120 more encodes were read for the table's layout and ID3v2's size limit ([below](#at-id3v2s-size-limit)).
 - **MP3 itself:** ISO/IEC 11172-3, as Encspect's parser implements it.
 
 "The description" below means this document. Its arithmetic is not repeated here: an implementer works from it, and the fields become public with the code and [mpeg-audio.md](../formats/mpeg-audio.md).
@@ -162,7 +162,7 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 
 There is no sync word in the lossless data. What helps is the table, and it is coarse:
 
-- **The encoder writes at most 100 entries.** Up to 103 MP3 frames (2.7 s at 44.1 kHz) an entry is one frame. Above that there are 100 entries of g frames each, g being a hundredth of the number of MP3 frames, rounded down: 2 from about 200 frames (5 s), 10 at 1,000, about 1,380 for an hour. So several frames per entry is the normal case.
+- **The encoder writes at most 100 entries.** Up to 103 MP3 frames (2.7 s at 44.1 kHz) an entry is one frame. Above that there are 100 entries of g frames each, g being a hundredth of the number of MP3 frames (the header frame included, less 2), rounded down: 2 from about 200 frames (5 s), 10 at 1,000, about 1,380 for an hour. So several frames per entry is the normal case.
 - **What it gives** is the start of every g-th lossless frame and of the MP3 frame that goes with it. An entry covers about a hundredth of the file.
 - **The last frames have no entry,** up to about 100 of them, since the division leaves a rest.
 - Playing from the start needs none of it: a table of zeros or none at all changes nothing in the output.
@@ -193,18 +193,39 @@ The parser does all this before it feeds the decoder, so nothing written has to 
 
 An ID3v2 tag holds at most 268,435,455 bytes. An hour of audio reaches that when its lossless data average about 600 kbit/s. The encoder 1.5.0 then ends the whole file, the MP3 frames included, and reports no error.
 
-What such a file shows (one encode, 1,800 s of full-scale noise at 44.1 kHz):
+It was tested with ordinary encodes of generated noise, some with tones: 11 whose data go past the limit, 4 complete ones just below it, and 106 short ones (41 to 1,003 MP3 frames, the three fixtures among them; constant and variable bitrate, mono and stereo, 32, 44.1 and 48 kHz).
 
-- **The header states the shortened length:** 75,575,808 samples, 1,713.7 s. The MP3 size and the layer's size fit the shortened file, and the last lossless frame is whole. Nothing is damaged, and it decodes like any other.
-- **The table shows the cut.** It was laid out for the source: 100 entries of 689 frames, where the file's own 65,607 MP3 frames would give 656. Entries 95 to 99 are zero.
-- **The tag** ends 20,699 bytes below the limit, about five lossless frames.
+- **Nothing in a cut file is damaged.** The header states the shortened length, the sizes fit, the last lossless frame is whole, and it decodes like any other.
+- **The tag** of the cut files ends 436 to 28,760 bytes below the limit.
+- **The group size shows the cut.** It is laid out for the source, before encoding. In all complete files it is (N - 2) / 100, rounded down and at least 1, N being the number of MP3 frames with the header frame; in a cut file it is the source's.
+- **The sample count** of a cut file is a multiple of 1,152 in all 11.
+- **Empty entries at the table's end** occur in 9 of the 11 and in no complete file. They add nothing: those 9 are the ones the group size shows, and a smaller cut leaves none.
 
-So `mp3hd.tag-size-limit` has two wordings:
+| Encode | Samples lost | Bytes below the limit | Frames per entry: table, by the header's samples | Empty entries |
+| --- | --- | --- | --- | --- |
+| 44.1 kHz stereo, 128 kbit/s, 1,713.3 s, complete | 0 | 88,498 | 655, 655 | 0 |
+| the same, 1,713.7 s, complete | 0 | 26,752 | 656, 656 | 0 |
+| the same, 75,575,808 samples (65,604 × 1,152), complete | 0 | 20,699 | 656, 656 | 0 |
+| the same and one sample more, complete | 0 | 20,700 | 656, 656 | 0 |
+| the same, 1,714.5 s | 33,642 (0.8 s) | 20,699 | 656, 656 | 0 |
+| the same, 1,714.5 s, with title and artist | 35,946 (0.8 s) | 28,760 | 656, 656 | 0 |
+| the same, 1,720 s | 276,192 (6.3 s) | 20,699 | 658, 656 | 1 |
+| the same, 1,800 s | 3,804,192 (86 s) | 20,699 | 689, 656 | 5 |
+| 48 kHz stereo, 320 kbit/s, 1,650 s | 76,032 (1.6 s) | 17,164 | 687, 686 | 1 |
+| 48 kHz stereo, 320 kbit/s, 1,900 s, full scale | 19,741,440 (411 s) | 13,733 | 791, 620 | 22 |
+| 32 kHz stereo, 128 kbit/s, 2,500 s | 2,054,528 (64 s) | 22,149 | 694, 676 | 3 |
+| 44.1 kHz mono, 64 kbit/s, 3,600 s | 7,259,328 (165 s) | 436 | 1,378, 1,315 | 5 |
+| 44.1 kHz stereo, VBR mode 1, 1,850 s | 2,449,512 (56 s) | 23,076 | 708, 686 | 3 |
+| 44.1 kHz stereo, VBR mode 5, 1,745 s | 727,812 (17 s) | 21,005 | 668, 661 | 1 |
+| 44.1 kHz stereo, 128 kbit/s, tones and noise, 1,900 s | 3,088,944 (70 s) | 22,939 | 727, 700 | 4 |
 
-- **Certain,** where the tag nearly reaches the limit and the table ends in entries of zero: the encoder stopped before the end of its source, which had at least entries times frames per entry MP3 frames (here 68,900, about 1,800 s).
-- **Possible,** where only the size says so, for example without a table.
+**The rule** for `mp3hd.tag-size-limit`, on a tag that ends less than 64 KiB below the limit. With S the header's sample count, a complete file has at most g = (S / 1,152, rounded up, + 1) / 100, rounded down.
 
-Entries of zero at the end are no known places, and no `size-mismatch` in such a file. In a smaller file they are a `size-mismatch` of the table.
+- **Certain (warning),** where the table's frames per entry are more than that: the encoder stopped before the end of its source. The source had about 1,152 × (100g - 1) samples or up to 100 frames more, so the message gives the least that is missing. This holds for 9 of the 11.
+- **Possible (info),** where they are not, or there is no table, and S is a multiple of 1,152: the file may be cut. With a table less than 100 frames are missing (2.6 s at 44.1 kHz). A complete file whose source happens to have such a length looks the same (the third row), so the text says "may".
+- **None** otherwise: a sample count that is not a multiple of 1,152 is the source's own.
+
+A group size too large in a tag well below the limit is a `size-mismatch` of the table. Empty entries at the end are no known places. The rule rests on the encoder 1.5.0, the only one at hand.
 
 #### Files changed afterwards
 
@@ -239,7 +260,7 @@ MP3 Surround and full-rate MP3+V exclude mp3HD: no known encoder writes both. A 
 
 All with the prefix `mp3hd.`, which the host already uses.
 
-- **Warnings:** `header-invalid`, `data-truncated`, `data-mismatch`, `size-mismatch` (samples, MP3 size, layer size or table, once per kind), `frame-invalid`, `frame-size-mismatch`, `checksum-mismatch`, `frames-missing`, `position-lost`, `data-after-frames`, `sample-out-of-range`, `duplicate-data`, `tag-size-limit`, and the host's `unexpected-stream`.
+- **Warnings:** `header-invalid`, `data-truncated`, `data-mismatch`, `size-mismatch` (samples, MP3 size, layer size or table, once per kind), `frame-invalid`, `frame-size-mismatch`, `checksum-mismatch`, `frames-missing`, `position-lost`, `data-after-frames`, `sample-out-of-range`, `duplicate-data`, `tag-size-limit` (info where the cut is only possible), and the host's `unexpected-stream`.
 - `frame-size-mismatch` compares at the start of each group, so with several frames per entry it names the group, not the frame.
 - `frames-missing` names the frames lost, their time and where reading went on, once per run.
 - **Info:** `not-decoded`, `extra-layer`, `unknown-value`.
@@ -315,7 +336,7 @@ With mp3HD encoder 1.5.0, 0.25 to 0.5 s each unless stated, imported by `import_
 | Mostly silent, 5.5 s | two frames per entry |
 | With a comment | the text after the Xing fields |
 
-- **Not committed:** the encode that reached the size limit (about 290 MB). A test for `mp3hd.tag-size-limit` generates the tag as a stream, without a file on disk.
+- **Not committed:** the encodes around the size limit (about 290 MB each). Tests for `mp3hd.tag-size-limit` generate the tag as a stream, without a file on disk: one for each wording, and a complete file just below the limit without the finding.
 
 #### Crafted files
 
