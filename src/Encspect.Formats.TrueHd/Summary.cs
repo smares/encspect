@@ -196,6 +196,9 @@ internal static class Summary
             statistics.Add(Cover("Largest Access Unit", NodeValue.Integer(a.LongestUnit, "bytes"), Explain.Largest));
         }
 
+        var stated = new StatedLevelList();
+        a.Dialogue.AddTo(statistics, (name, value, description, topic) => Cover(name, value, description, topic), stated);
+
         Node Covered(string name, NodeValue? value, string description) => Cover(name, value, description, null);
         a.Figures?.AddTo(statistics, Covered, "Run", "runs", true, out _);
         Node? anchor = a.Figures is null ? null : statistics.Children.FirstOrDefault(c => c.Name == "Average Bitrate");
@@ -214,6 +217,7 @@ internal static class Summary
         string? mode = channels switch { 1 => "Mono", 2 => "Stereo", _ => "Multichannel" };
         return new StreamInfo
         {
+            StatedLevels = stated.Items,
             Nodes = [a.Stream],
             Codec = followed.IsTrueHd ? "Dolby TrueHD" : "MLP",
             SampleRate = rate,

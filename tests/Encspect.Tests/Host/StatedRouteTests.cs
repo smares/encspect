@@ -99,6 +99,8 @@ public class StatedRouteTests
         "tags/id3v24-rva2.expected.json",
         "tags/replaygain-invalid.expected.json",
         "tags/replaygain-two-tags.expected.json",
+        "truehd/built-dialogue-normalization.expected.json",
+        "truehd/built-sixteen-channel-meaning.expected.json",
         "wavpack/external-wvgain-replaygain.expected.json",
     ];
 
@@ -111,7 +113,7 @@ public class StatedRouteTests
             .Select(f => Path.GetRelativePath(Fixtures.FixtureDirectory, f).Replace('\\', '/'))
             .Order(StringComparer.Ordinal));
 
-    // The manifest lists each entry as "scope quantity value unit [@ reference]; carrier field", from the values its generator or writing tool was given.
+    // The manifest lists each entry as "scope quantity value [to highest] unit [@ reference]; carrier field", from the values its generator or writing tool was given.
     [Theory]
     [MemberData(nameof(ManifestsWithStatedLevels))]
     public void TheFixtureStatesTheEntriesItsManifestLists(string manifest)
@@ -131,9 +133,18 @@ public class StatedRouteTests
     private static string Describe(StatedLevel level)
     {
         static string Number(int hundredths) => (hundredths / 100.0).ToString("F2", CultureInfo.InvariantCulture);
-        string scope = level.Scope switch { StatedScope.Track => "track", StatedScope.Album => "album", _ => "-" };
+        string scope = level.Scope switch
+        {
+            StatedScope.Track => "track",
+            StatedScope.Album => "album",
+            StatedScope.TwoChannelPresentation => "2ch",
+            StatedScope.SixChannelPresentation => "6ch",
+            StatedScope.EightChannelPresentation => "8ch",
+            StatedScope.SixteenChannelPresentation => "16ch",
+            _ => "-",
+        };
         string quantity = level.Quantity switch { StatedQuantity.Gain => "gain", StatedQuantity.Peak => "peak", _ => level.Quantity.ToString() };
         string reference = level.Reference is { } at ? $" @ {Number(at.Level)} {at.Unit}" : string.Empty;
-        return $"{scope} {quantity} {Number(level.Lowest)} {level.Unit}{reference}{(level.IsApplied ? " applied" : string.Empty)}; {level.Carrier} {level.Field}";
+        return $"{scope} {quantity} {Number(level.Lowest)}{(level.Highest == level.Lowest ? string.Empty : $" to {Number(level.Highest)}")} {level.Unit}{reference}{(level.IsApplied ? " applied" : string.Empty)}; {level.Carrier} {level.Field}";
     }
 }

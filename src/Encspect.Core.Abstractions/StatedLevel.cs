@@ -92,6 +92,12 @@ public enum StatedScope
 {
     Track,
     Album,
+
+    // The presentations of a Dolby TrueHD stream.
+    TwoChannelPresentation,
+    SixChannelPresentation,
+    EightChannelPresentation,
+    SixteenChannelPresentation,
 }
 
 // The level a gain aims at, in hundredths of its unit: -2300 LUFS, 8900 dB SPL.

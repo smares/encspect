@@ -162,6 +162,27 @@
                   "length": 12946
                 },
                 {
+                  "name": "2-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 12946
+                },
+                {
+                  "name": "6-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 12946
+                },
+                {
+                  "name": "8-Channel Dialogue Normalization",
+                  "value": -31,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 12946
+                },
+                {
                   "name": "Average Bitrate",
                   "value": 2678.6909090909094,
                   "unit": "kbps",
@@ -365,6 +386,56 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "dialogueLevel",
+            "scope": "twoChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "2ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              20
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "sixChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "6ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              21
+            ]
+          },
+          {
+            "quantity": "dialogueLevel",
+            "scope": "eightChannelPresentation",
+            "value": -31.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "8ch_dialogue_norm",
+            "carrier": "Dolby TrueHD",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              22
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",
