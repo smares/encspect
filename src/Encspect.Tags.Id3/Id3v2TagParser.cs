@@ -320,6 +320,11 @@ public sealed class Id3v2TagParser : ITagParser
             }
         }
 
+        foreach (Node frame in state.Frames.Where(f => f.Name is "COMM" or "COM"))
+        {
+            ITunNormLevel(state, frame, levels);
+        }
+
         replayGain.AddTo(levels);
         if (replayGain.InvalidCount > 0)
         {
@@ -345,6 +350,42 @@ public sealed class Id3v2TagParser : ITagParser
         }
 
         return levels;
+    }
+
+    // iTunNORM, the Sound Check comment of Apple's iTunes (a COMM frame, ID3v2.2's COM, with that description): ten hexadecimal words (StatedLevelText), each shown as a node under the frame's text;
+    // the higher of the two peak words is an entry.
+    private static void ITunNormLevel(ParseState state, Node frame, StatedLevelList levels)
+    {
+        if (frame.Children.FirstOrDefault(c => c.Name == "Description")?.Value?.AsText() != "iTunNORM" || frame.Children.FirstOrDefault(c => c.Name == "Text") is not { } node
+            || node.Value?.AsText() is not { } text)
+        {
+            return;
+        }
+
+        if (!StatedLevelText.TryITunNorm(text, out StatedLevelText.ITunNormWords words))
+        {
+            state.Findings.Add(new Finding(Severity.Info, "id3v2.itunnorm-invalid", "The iTunNORM comment does not hold ten hexadecimal words, so nothing is listed for it.", frame));
+            return;
+        }
+
+        // A character is a byte of the frame's text except where the frame is UTF-16, unsynchronized, compressed or cut; the words then point at the whole text.
+        bool isByteText = node.Ranges is null && node.Length >= text.Length && node.Length <= text.Length + 1;
+        var shown = new Node[StatedLevelText.ITunNormWords.Count];
+        for (int i = 0; i < shown.Length; i++)
+        {
+            (int start, int length, long number) = words[i];
+            shown[i] = node.Add(new Node(StatedLevelText.ITunNormWordName(i), isByteText ? node.Offset + start : node.Offset, isByteText ? length : node.Length, StatedLevelText.ITunNormWordValue(i, number))
+            {
+                Description = StatedLevelText.ITunNormWordDescription(i),
+                Topic = Topics.SoundCheck,
+                Ranges = isByteText ? null : node.Ranges,
+            });
+        }
+
+        if (words.PeakWord is { } peak)
+        {
+            levels.Add(StatedLevelText.ITunNormPeak(words, "ID3v2", shown[peak]));
+        }
     }
 
     // iTunSMPB, the gapless comment of Apple's iTunes (a COMM frame, ID3v2.2's COM, with that description): space-separated hexadecimal words, the

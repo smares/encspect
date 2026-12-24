@@ -187,7 +187,7 @@ public sealed partial class Mp4Parser
         bool isTogether = made.Count == 1 || (made.Count > 1 && made[0].PlaybackGroup is not null && made.All(s => s.PlaybackGroup == made[0].PlaybackGroup));
         foreach (StreamInfo stream in made)
         {
-            state.Context.UpdateStream(stream, WithUnkept(track, stream) with { PlaybackGroup = isTogether ? 1 : null });
+            state.Context.UpdateStream(stream, WithStated(track, WithUnkept(track, stream)) with { PlaybackGroup = isTogether ? 1 : null });
         }
     }
 
@@ -421,6 +421,12 @@ public sealed partial class Mp4Parser
         long padding = (long)total - media[0].MediaTime - presented;
         return padding > 0 ? padding / (double)track.Timescale : null;
     }
+
+    // The entries of the track's ludt box and items, after the codec's own; the host orders them.
+    private static StreamInfo WithStated(Track track, StreamInfo stream) =>
+        stream.Kind != StreamKind.Audio || (track.Stated.Items.Count == 0 && track.Stated.Omitted == 0)
+            ? stream
+            : stream with { StatedLevels = [.. stream.StatedLevels, .. track.Stated.Items], StatedLevelsOmitted = stream.StatedLevelsOmitted + track.Stated.Omitted };
 
     // The fragment samples past the cap on kept ones were never handed to the codec: their duration and bytes (from the runs' sizes and durations) are
     // added to the stream's figures.

@@ -104,6 +104,9 @@ public sealed partial class Mp4Parser
 
         public GaplessInfo? Smpb { get; set; }
 
+        // The ReplayGain values of the freeform items that are the file's (those of a track are on the track).
+        public StatedLevelText.ReplayGain? FileReplayGain { get; set; }
+
         // What Nero's tags box holds, for the comparison with the iTunes metadata and the chapter list once the boxes are read: its text fields, its covers, the
         // number of the segment being read and the field count; the iTunes items' text by key (the item's type, or a freeform item's name), their cover images,
         // and the chapter titles of the chpl box.
@@ -159,6 +162,11 @@ public sealed partial class Mp4Parser
         public double StreamRate { get; set; }
 
         public Node Box => box;
+
+        // What the track's ludt box and items state about gain and loudness; the track's streams list it.
+        public StatedLevelList Stated { get; } = new();
+
+        public StatedLevelText.ReplayGain? ReplayGain { get; set; }
 
         public uint? Id { get; set; }
 
