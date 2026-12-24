@@ -245,6 +245,20 @@ public class TrueHdDamageTests
         Assert.All(fourth.Children, c => Assert.Equal("True", c.Children.Single(k => k.Name == "IsValid").Value!.ToString(), ignoreCase: true));
     }
 
+    // The two bits that say which substreams carry the 16-channel presentation lie in the byte before the substream info (found by the fuzz test of pull request #592).
+    [Theory]
+    [InlineData("built-atmos-signaled")]
+    [InlineData("built-sixteen-channel-meaning")]
+    public void EveryNodeOfAStreamWithASixteenChannelPresentationLiesInItsParent(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"truehd/{name}.thd");
+
+        static IEnumerable<(Node Node, Node Parent)> Pairs(Node parent) => parent.Children.SelectMany(c => Pairs(c).Prepend((c, parent)));
+        (Node Node, Node Parent)[] pairs = [.. Pairs(report.Root)];
+        Assert.Contains(pairs, p => p.Node.Name == "16-Channel Presentation In" && p.Parent.Name == "Extended Substream Info");
+        Assert.All(pairs, p => Assert.True(p.Node.Offset >= p.Parent.Offset && p.Node.End <= p.Parent.End, $"{p.Node.Name} is outside {p.Parent.Name}."));
+    }
+
     // For MLP a channel assignment past the last matrix channel is invalid whatever the arrangement lists (arrangements 21 to 31 list none).
     [Fact]
     public void AnMlpChannelAssignmentPastTheLastMatrixChannelIsInvalidAndATrueHdOneIsNot()
