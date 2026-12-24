@@ -6,8 +6,8 @@ Matroska and WebM.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_matroska_fixtures.py`, `make_external_matroska_fixtures.py`.
 
-- Fixtures: 273.
-- With a manifest: 273, of which without a description: 0.
+- Fixtures: 274.
+- With a manifest: 274, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md).
@@ -266,7 +266,7 @@ Back to the [index of the folders](../README.md).
   - mkvmerge v5.9.0 ('On The Loose') (Wine)
   - Alongside: [manifest](external-mkvmerge590-mp3-header-stripped.expected.json), [report](external-mkvmerge590-mp3-header-stripped.report.json).
 
-## Origin not recorded (190)
+## Origin not recorded (191)
 
 - [`aac-delay.mka`](aac-delay.mka): Matroska; origin not recorded.
   - A clear A_AAC track with a CodecDelay of 50 ms, which the AAC parser ignores: six frames.
@@ -707,8 +707,11 @@ Back to the [index of the folders](../README.md).
   - Two Opus tracks and Tags that state gain and loudness: REPLAYGAIN_GAIN and REPLAYGAIN_PEAK of the whole Segment (no TargetTypeValue, which is 50, the album) and of the first track, the five EBU_R128 names as binary floating-point numbers, the ReplayGain keys that name track and album for the second track, and Tags that give no entry: TargetTypeValue 40, a chapter's Tag and a nested SimpleTag.
   - Alongside: [manifest](tags-stated-gain.expected.json), [report](tags-stated-gain.report.json), [decode golden](tags-stated-gain.decode.json).
 - [`tags-stated-gain-invalid.mka`](tags-stated-gain-invalid.mka): Matroska; origin not recorded.
-  - Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, with a TagBinary of 3 bytes and with a value that is no number.
+  - Tags whose gain and loudness values cannot be read: a gain that is no number, an empty one (which states nothing), an EBU_R128 name with a TagString, with a TagBinary of 3 bytes and with a value that is no number, and an R128 gain that is no integer.
   - Alongside: [manifest](tags-stated-gain-invalid.expected.json), [report](tags-stated-gain-invalid.report.json), [decode golden](tags-stated-gain-invalid.decode.json).
+- [`tags-stated-gain-targets.mka`](tags-stated-gain-targets.mka): Matroska; origin not recorded.
+  - Two Opus tracks and a PCM track, and Tags that test what they are about: an empty TagBinary and TagString, which state that no value applies (RFC 9559, section 24.2); TagTrackUID 0 beside another, which is every track; a TagTrackUID of 9 bytes and a TagBlockAddIDValue, which give nothing; R128 gain comments as ffmpeg copies them, listed for the Opus tracks only; and a TagBinary and a TagString that state more bytes than their SimpleTag holds.
+  - Alongside: [manifest](tags-stated-gain-targets.expected.json), [report](tags-stated-gain-targets.report.json), [decode golden](tags-stated-gain-targets.decode.json).
 - [`text-and-values.mka`](text-and-values.mka): Matroska; origin not recorded.
   - Values the types do not allow: a UTF-8 title with an invalid sequence, a String with a control character, an unsigned integer of nine bytes and a float of three.
   - Alongside: [manifest](text-and-values.expected.json), [report](text-and-values.report.json), [decode golden](text-and-values.decode.json).
