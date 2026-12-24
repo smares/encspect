@@ -27,7 +27,7 @@ internal static class ExplainPlusV
     public const string NoiseLevels = "The energy of the noise in each band in use, lowest first, as the level of a sine with the same energy relative to a full-scale sine; mute is no noise (PlusV Specification 1.1, 4.1.1).";
     public const string NoiseLevelsLean = "The energies of the noise bands after adding this block's differences, which the stream holds, to the values before them (PlusV Specification 1.1, 4.1.2).";
     public const string Padding = "Zero bits from the last field to the block's length (PlusV Specification 1.1, 4.1.1).";
-    public const string Decision = "What a decoder does with the frame: the blocks can be decoded, or the core plays alone until the next Fat Data Block, because the frame has no data, a block that does not read whole, or blocks whose earlier values are unknown (PlusV Specification 1.1, 4.1), or for the whole stream where the data declare another channel count than the core's.";
+    public const string Decision = "What a decoder does with the frame: the blocks are decoded, or the core plays alone until the next Fat Data Block, because the frame has no data, a block that does not read whole, or blocks whose earlier values are unknown (PlusV Specification 1.1, 4.1), or for the whole stream where the data declare another channel count than the core's.";
 
     public const string Enhancement = "The PlusV extension of the MP3 core: parametric data for the upper half of the spectrum in the ancillary bytes of the frames, found by reading them.";
     public const string Mode = "Half-rate: the core codes the lower half of the spectrum at half the output rate and PlusV the upper half. Full-rate: the core has the output rate and PlusV only part of the upper half (PlusV Specification 1.1, 2.2 and 2.3).";
@@ -57,7 +57,7 @@ internal static class ExplainPlusV
     public const string TransitionBlock = "A transition block: the values change within one quarter of it.";
     public const string NormalBlock = "A normal block: the values change over its whole length.";
     public const string StatDecisions = "What a decoder does with each frame's PlusV data.";
-    public const string Decoded = "The blocks read whole and can be decoded.";
+    public const string Decoded = "The blocks read whole and are decoded.";
     public const string Off = "The core plays alone: the frame has no data, a block does not read whole, a block's earlier values are unknown, or the data declare another channel count than the core's.";
     public const string OffNoData = "The frame has no PlusV data, so the high band stops until the next Fat Data Block.";
     public const string OffInvalid = "A block of the frame breaks a rule of the format, so none of the frame's blocks is used.";
