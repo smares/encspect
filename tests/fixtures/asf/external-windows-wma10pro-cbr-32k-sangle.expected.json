@@ -1,0 +1,23 @@
+{
+ "description": "The first 10 of 55 packets of a Windows Media Audio 10 Professional encode at 32 kbit/s (32 kHz, stereo, 16 bits) of a tone whose channels change their phase: stereo parameters that change phase and correlation from frame to frame.",
+ "format": "ASF",
+ "encoder": "Media Foundation's Sink Writer with Microsoft's WMA encoder (wmadmoe.dll), the properties set through the encoder's IPropertyStore",
+ "encoder_path": "media-foundation-sink-writer",
+ "mode": "cbr",
+ "sha256": "4ed1d44cc16bd82f2f23ce7c5c1bdab67bd9c833da9d74b0e5fa207219e7e563",
+ "reproducible": false,
+ "ffprobe": {
+  "codec": "wmapro",
+  "channels": 2,
+  "rate": 32000,
+  "block_align": null,
+  "bit_rate": 32000,
+  "extradata_size": 18,
+  "packets": 10,
+  "packet_sizes": [
+   1536
+  ],
+  "decoded_samples": 75776,
+  "file_bytes": 17349
+ }
+}

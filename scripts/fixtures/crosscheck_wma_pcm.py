@@ -110,13 +110,18 @@ UPPER_BAND_LAYER = (
     "external-windows-wma10pro-cbr-stereo-44k-64.wma", "external-windows-wma10pro-vbr-stereo-44k-q10.wma", "external-windows-wma10pro-cbr-stereo-48k-48-left.wma",
     "external-windows-wma10pro-cbr-stereo-44k-96-anti.wma", "external-windows-wma10pro-vbr-stereo-44k-24-q10-left.wma",
 )
+# Samples per channel that Microsoft's decoder writes after the analyzer's end: these files are cut after a frame that says another follows, and the 32 kbit/s mode withholds what needs
+# the missing frame, where Microsoft's decoder writes it with that frame as 0 (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode as built").
+MICROSOFT_WRITES_MORE = {f"external-windows-wma10pro-cbr-32k-{name}.wma": count for name, count in (("iclicks", 1600), ("mbands", 640), ("sangle", 640))}
+
 # Files with a form of frame that FFmpeg's decoder does not read, listed with the same rule: it fails on them and drops frames.
+LOW_RATE_FFMPEG = "FFmpeg's decoder outputs the one coded signal on both channels of the 32 kbit/s mode, without its stereo part and upper bands"
 LONG_FFMPEG = "FFmpeg's decoder takes a frame that is longer than its length prefix for a damaged one"
 LISTED_FFMPEG = {name: LAYER_FFMPEG for name in UPPER_BAND_LAYER} | {
     "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma": "FFmpeg's decoder does not read a lossless subframe",
-}
+} | {f"external-windows-wma10pro-cbr-32k-{name}.wma": LOW_RATE_FFMPEG for name in ("iclicks", "mbands", "sangle")}
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
 # angles where Microsoft's decoder (and the analyzer) rounds it to steps of 1/256. The difference lies in the samples of those frames, which the entry lists as ranges (the start of the output
@@ -385,7 +390,7 @@ def check_professional(path, args, work):
             return messages + [f"has no record of Microsoft's decoder in {args.microsoft}"], failed
         theirs = read_floats(pcm)
         note = []
-        if len(theirs) != len(mine):
+        if len(theirs) - len(mine) != MICROSOFT_WRITES_MORE.get(path.name, 0) * channels:
             note.append(f"Microsoft's decoder gives {len(theirs) // channels} samples, the analyzer {len(mine) // channels}")
         n = min(len(theirs), len(mine)) // channels
         figures = channel_figures(mine, theirs, channels, n)

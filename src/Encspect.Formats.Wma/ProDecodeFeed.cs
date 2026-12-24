@@ -58,6 +58,9 @@ internal sealed class ProDecodeFeed : IFrameFeed
 
     private long _pendingTail;
 
+    // Whether frames follow the last one that the stream does not hold whole (the unfinished frame, a cut media object).
+    private bool _isCutShort;
+
     public bool IsDecoding => _session.IsDecoding;
 
     // The values of the frame being read, or null where nothing is decoded.
@@ -85,6 +88,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         _lastLength = result.LastSize;
         _lastTrimEnd = result.TrimEnd;
         _isLastValid = true;
+        _isCutShort = false;
         long first = _next++ * _parameters.FrameLength;
         _tailFrame = _next;
         if (!_session.IsDecoding)
@@ -118,7 +122,9 @@ internal sealed class ProDecodeFeed : IFrameFeed
     public void Lost(long count, bool isUnfinished = false)
     {
         int length = _parameters.FrameLength;
-        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0)
+        _isCutShort |= count > 0 && isUnfinished;
+        // The 32 kbit/s mode withholds that tail, which needs the lost frame.
+        if (count > 0 && _isLastValid && !isUnfinished && _validFrames > 0 && !_parameters.IsLowRate)
         {
             _pendingTail = Tail();
         }
@@ -156,7 +162,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
     }
 
     // Hands the held frame over, with the positions of the timeline it is to write: from the start cut, and where it is the last, up to the end cut.
-    private void Release(bool isLast)
+    private void Release(bool isLast, bool isNoFlush = false, bool isBeforeLoss = false)
     {
         if (!_isHeld)
         {
@@ -172,7 +178,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         if (!lent.IsEmpty)
         {
             lent.Narrow[0] = from | (_isHeldFollowsGap ? ProRecordWriter.AfterMissingInput : 0);
-            lent.Narrow[1] = to;
+            lent.Narrow[1] = to | (isNoFlush ? ProRecordWriter.IsLastFrame : 0) | (isBeforeLoss ? ProRecordWriter.IsBeforeLoss : 0);
             _held.AsSpan(0, _heldCount).CopyTo(lent.Narrow[2..]);
         }
 
@@ -214,7 +220,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
         }
 
         _end = end;
-        Release(isLast: _isLastValid && !isTrailingLost);
+        Release(isLast: _isLastValid && !isTrailingLost, isNoFlush: tail <= 0, isBeforeLoss: !_isLastValid || (_isCutShort && _parameters.IsLowRate));
         HandOverLost();
         if (tail > 0 && _session.IsDecoding)
         {

@@ -22,7 +22,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`alac`](alac/README.md): 110 fixtures, 35 without a description. ALAC.
 - [`alac/hydrogenaudio`](alac/hydrogenaudio/README.md): 2 fixtures. Files of the Hydrogenaudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`alac/sample-kit`](alac/sample-kit/README.md): 1 fixture. A selection of the files of a private sample kit, imported without running an encoder.
-- [`asf`](asf/README.md): 263 fixtures. ASF and WMA.
+- [`asf`](asf/README.md): 267 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dts`](dts/README.md): 239 fixtures. DTS and DTS-HD files.
 - [`flac`](flac/README.md): 277 fixtures, 173 without a description. FLAC.

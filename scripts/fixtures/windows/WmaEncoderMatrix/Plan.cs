@@ -26,6 +26,9 @@ public static class Plan
     public static readonly string[] Signals = { "tones", "noise", "clicks", "speech" };
     public static double Seconds = 3;
 
+    // The folder of WAVs the plan "wma32k" takes its signals from: every file of 2 channels, 32 kHz and 16 bits (wma_pro_32k_signals.py).
+    public static string SignalFolder = "signals";
+
     // "none", "cbr" or "quality": the video stream beside the audio.
     public static string Video = "none";
     // The declared average bit rate to put on the output type before AddStream (0 leaves the encoder's own); for asking whether the Sink Writer's ASF sink then keeps every media object.
@@ -185,6 +188,22 @@ public static class Plan
                         Add($"{kbps}k", new Fmt(6, 48000, 24), signal, "config");
                         jobs[^1] = jobs[^1] with { TargetBytes = kbps * 125 };
                     }
+                }
+            }
+
+            return jobs;
+        }
+
+        if (plan == "wma32k")
+        {
+            // The 32 kbit/s mode of the Professional encoder, codec data word C6 20 (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode").
+            if (codec == 'P')
+            {
+                const string Tail = "-2ch-32000-16.wav";
+                foreach (string path in Directory.GetFiles(SignalFolder, "*" + Tail).Order(StringComparer.Ordinal))
+                {
+                    Add("32k", new Fmt(2, 32000, 16), Path.GetFileName(path)[..^Tail.Length], "config");
+                    jobs[^1] = jobs[^1] with { TargetBytes = 4000 };
                 }
             }
 
