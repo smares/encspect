@@ -386,7 +386,7 @@ The decoder of `src/Encspect.Formats.Wma/Decoding` follows this text; Microsoft'
   - **Crafted one-channel frames** (run 51216522241, set `r3`, 12 files with random kinds, exponents, signs and vectors): 9 equal the rebuilt samples to 7 x 10^-8. 3 gave no samples: the 2 in which a channel is sent (its bit is 1) with no line, and the only one with copy vectors past the last place (47 and 42 where R is 39). In the encoder's files a channel is sent exactly where it has a line, so what decides whether a channel takes part, the bit or the lines, is open.
   - Run 51215581066 failed in its crafted part (numpy was missing on the runner); its encodes are complete.
   - **Ruled out:** the level codes are no codebook of the coded part (scale factors included); noise from a generator; a layer that starts at each channel's own output lines where the pair is transformed; a replacement of small, nonzero source lines at threshold 3.
-  - **The 32 kbit/s mode at 32 kHz, a first look only:** both channels share one coded signal below 8 kHz (every subframe sends at most the first channel, with the transform), and Microsoft's output has differing channels and content up to 16 kHz. So the bits carry a parametric stereo part and an upper band part. Every tenth frame starts with the same 87 bits, `1010000000011...`, where version 2 of the same patent's syntax puts a header (Tables 3, 4 and 22 to 34; the first fields fit, the rest was not tested). The patent names a filter, band tables, step tables and run-level codes for it without giving their values. Nothing of it was rebuilt.
+  - **The 32 kbit/s mode at 32 kHz, a first look only:** both channels share one coded signal below 8 kHz (every subframe sends at most the first channel, with the transform), and Microsoft's output has differing channels and content up to 16 kHz. So the bits carry a parametric stereo part and an upper band part. Every tenth frame starts with the same 87 bits, `1010000000011...`, where version 2 of the same patent's syntax puts a header (Tables 3, 4 and 22 to 34; the first fields fit, the rest was not tested). The patent names a filter, band tables, step tables and run-level codes for it without giving their values. It has since been solved: [the 32 kbit/s mode](#the-32-kbits-mode).
 - **Proposal for the lead after round 6 (superseded by round 7):** do not implement from this yet. The shape rule, the gain steps and the step's scale match Microsoft's output where tested, but the steps' table, the start level of the chain, the field of bits 734 to 737, the first channel's and the second channel's start, the noise shape and the 011 variant are not known, so no frame can be rebuilt from the bits. To rebuild frames an implementation would need: the header grammar (the gain list's syntax, which most single flips break), the second channel's coded start, the 9-bit group's decoding (copy start from the 6- or 5-bit position, sign, noise) normalized to the band level, and the level chain with its flags; each is checked against Microsoft's output by the offline fit of the earlier rounds. The probes that remain need a stream writer for the coded part (to change the coded energy at a known place and read the upper levels), which is more than flips can give.
 
 ### The layer of low-bitrate files
@@ -401,7 +401,7 @@ What Microsoft's decoder does with the extended header's bits where the codec da
 
 - 48, 64, 80 and 96 kbit/s at 44.1 and 48 kHz, and quality 10 at 44.1 kHz: this layer.
 - 128 kbit/s and up, qualities 25 and 50, and 5.1 at the bitrates the encoder offers: the last word is 0 and no subframe has a layer.
-- 32 kbit/s at 32 kHz: the word is `C6 20` and the syntax another one, not covered here.
+- 32 kbit/s at 32 kHz: the word is `C6 20` and the syntax another one ([its section](#the-32-kbits-mode)).
 - The encoder refuses mono and the rates of 22.05 and 16 kHz for Professional.
 
 **Header of a subframe's layer.** Fields in this order; "fixed" is the only value in the 77 encoded files, and others are not covered:
@@ -450,11 +450,178 @@ A channel that codes no line in a subframe without a channel transform takes no 
 
 **Sources of error in this check:** of the 1,023 noise values the first two rest on quiet bands (to about 10^-3). Codes for the rarest levels were read from one crafted file each.
 
-**Not covered:** the header values marked fixed (other encoders may use them; run 51207005540 decoded crafted files with the other vector ranges and predictions, not analyzed), a frame whose first coded layer has one channel, and the syntaxes of `C6 20` and of the public `v3c` files.
+**Not covered:** the header values marked fixed (other encoders may use them; run 51207005540 decoded crafted files with the other vector ranges and predictions, not analyzed), a frame whose first coded layer has one channel, and the syntax of the public `v3c` files.
+
+### The 32 kbit/s mode
+
+Codec data word `C6 20`: 32 kbit/s at 32 kHz, two channels, frames of 2,048 samples. **Built** (`ProLowRate.cs`, `Decoding/ProLowRateSynthesis.cs`, 0.6; [as built](#the-32-kbits-mode-as-built)). `scripts/fixtures/windows/wma_pro_32k.py` carries it out and is the exact form of this text; `wma_pro_32k_tables.json` beside it holds the codes. The names of the parts are those of US 7,885,819 B2, whose bitstream version 2 (Tables 1 to 4, 22 to 34, 41 to 47 and 52 to 56) the syntax follows; the patent note of the [layer above](#the-layer-of-low-bitrate-files) applies here too.
+
+Each item is marked established, inferred or open. Evidence:
+
+- **R0:** the 11 encodes of run 51215581066.
+- **R1:** 13 encodes of test signals (`wma_pro_32k_signals.py`), run 51319813073, compared with Microsoft's float output line by line.
+- **R2 to R6:** crafted streams (`make_wma_pro_32k_probes.py`, sets `r2` to `r6`), runs 51323908117, 51343715485, 51370660069, 51385611383 and 51404262340, made by the scripts of the commits caac492fe, cb722ce32, ab9236874, 9f737db15 and 7f33bb141 (branch `ci/windows-wma-pro-32k`); the scripts as they are now give other streams for r2 to r4, since the tables have been completed.
+- **V4, V5 and V6:** four encodes each, made in the runs of R4, R5 and R6 to test the script as it stood before the run: voices, drums, music, mixtures and unrelated channels (1,411, 4,380 and 4,380 frames).
+
+**Result:** the script reads every frame of R1 (5,415), V4, V5 and V6 and rebuilds Microsoft's float output to between -120 and -127 dB of its power (median per file over the frames that are not silent, those whose power in Microsoft's output is above 10^-6; our output is silent in the others too), about the precision of 32-bit floats. A constant part of it is a level difference: Microsoft's output is louder by about 5 x 10^-7 in most files.
+
+- **Evidence base:** every encode is a synthetic signal from one encoder (Windows Server 2025). No file from another version or of recorded sound has been read.
+
+- **Test on files it had not seen.** V4 first had 6 frames that did not read (rare codes) and V5 had 15 (shorter vectors, long runs) and two files with a frame read wrong; the rules below include what they showed. V6, the last test, read without a change to the script: 4,380 frames, error over each whole file -87.5 to -98.4 dB.
+- **The worse frames.** 95 % of the frames are below -77 dB in the files of drums, below -85 dB in all others; the worst are at -63 dB. They are Microsoft's rounding (established for eight files): such frames raise or copy lines close to 0, and noise of the size of a 32-bit float's rounding, added to the time signal here, gives the same error in the same frames (correlation of the errors in dB 0.94 to 0.99). A decoder that computes in 64 bits will differ from Microsoft's by this much.
+
+**The order of the work** (established, R0 and R1):
+
+1. The ordinary decoder gives the coded first channel, the sum of the channels, at most 8 kHz wide.
+2. The coding-domain extension adds lines to a subframe's own lines, before the inverse transform.
+3. The result in the time domain goes into a second transform, the **reconstruction domain**: tiles of 256 lines. A subframe above 256 lines is split into tiles of 256, one of 128 or 256 is one tile. The slopes of the sine windows follow the smaller neighbor, as in the ordinary transform.
+4. The upper band replaces the lines from its start on. Inverse transform.
+5. The time signal goes into the same tiles again, now as complex lines: cosine transform plus j times sine transform, the same window.
+6. The stereo part makes both channels' complex lines.
+7. The output is the mean of the inverse cosine transform of the real part and the inverse sine transform of the imaginary part, windowed and overlapped. No delay is added.
+
+After the last frame the time signals of steps 3 and 5 count as 0 from the end of that frame's samples on: the half of the last tile that no frame completes is not used (established, R1).
+
+**Which subframe holds what** (established, R1):
+
+- The extended header of a frame's first subframe starts with the superframe bit; 1 means that a superframe header follows. No other subframe has this bit.
+- A subframe other than the frame's last has an extended header only for a coding-domain extension, which starts right there.
+- The last subframe has the stereo part, then, if that subframe sends coefficients of the first channel, a flag for the coding-domain extension and that extension, then the upper band. Otherwise there is no flag and the upper band follows directly. The stereo part's first bit does not decide it: in 47 frames of 11 files it is 1 and the last subframe sends nothing, and in the 147 frames where it is 0 the last subframe sends nothing either.
+- Established (R1, R5): an extended header may end after any of these parts, and does so exactly: bits that are left are the next part (5,402 frames of R1). Microsoft's decoder refuses a header with bits left that are not a valid part, except after the upper band, the last part: what follows it is ignored (R4: 186 frames with 76 to 172 random bits there decode as without them). One that ends too early it reads on.
+- Before the first superframe header of a stream the extended headers are not read (open: every encode starts with one).
+
+**Superframe header**
+
+- Established (R0, R1, V4 to V6): every tenth frame. The superframe bit and 74 bits that are always the same, together `101000000001100001000101110111000000000000001110010001000000011000000101011`, then the upper band's start line in a code of its own, then always `10100000`.
+- Established (R5, R6; 45 values from 96 to 224, rebuilt to -125 dB): **the start line's code** is a base and an offset.
+  - Base: `0` is 96. `1` is followed by 2 bits n, 112 + 16 n; after n = 3 come 2 more bits that count the same way (`11100` 160, `1111100` 208), and so on after each further 3.
+  - Offset: `0` is 0. `1` is followed by 2 bits m: 0 to 2 add 4 m + 4, 3 is followed by 2 bits and adds 2 + 4 times these.
+  - Examples: `1010` 128, `1000` 112, `0101` 104, `100101` 120, `10011111` 126, `011100` 98.
+  - Open: a start from 240 on (error -44 dB, 8 lines for six bands). The encoder stayed between 94 and 130.
+- Established (R1, R4): the header sets the start line to that value. The encoder writes the line that holds at that moment where the frame has no upper band part, and 128 where it has one.
+- Inferred (from the patent's Tables 22 to 34): the constant bits are the global parameters of the three parts; the start line is `iMinFreq` of group B and `10100000` is group C. R3 turned each bit once: most changes make the decoder drop the frame, 18 change nothing, some change the output. No encode has other values.
+
+**Stereo part** (Tables 55 and 56)
+
+- Established (R0): `0` where no subframe of the frame sends the first channel (147 of 147 frames; 47 frames of such a kind have 1 all the same); else `1`, then per reconstruction tile of the frame a bit that says whether it carries parameters, and after a 1 a bit and the parameters: 1, they hold at the tile's start; 0, at its center.
+- Established (R1, V4 to V6): the encoder writes exactly one set per frame, in tile floor(N/2) of N, with the bit 1 where N is even; N is 8 to 11 (15,439 frames). The 147 frames whose first bit is 0 have none.
+- Sets in other tiles, or several, read as described where Microsoft's decoder took them (R3: tiles 2 to 6), but it refuses most such streams (R3, R4). Open: its rule; no encode needs it.
+- Established (R1): **parameters.** Prediction types, then for each of 20 bands the level, the correlation and the phase. Edges of the bands, lines of a 256-line tile: 0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 36, 44, 56, 72, 92, 140, 256.
+  - Types: level `0` from the frame before, `10` from the band before, `11` none; correlation `0` from the frame before, `1` from the band before; phase as the level. With the band before, the first band's value is a difference from 0.
+  - Level q, the ratio left to right in steps of 2 dB. Differences: `0` is 0; else `1`, then the magnitude m as m - 1 zeros and a 1 for m up to 7; from 8, seven zeros, then m - 8 ones and a 0 for 8 to 12, or five ones and 6 bits (m - 13); then the sign (1 positive). Without prediction (established to 43, R4): `1` is 0; else `0`, then for m up to 5 m - 1 ones and a `0`, from 6 on `11111` and `1` 6, `00` 7, `0100` 8, `011` 9, `01010` 10, `010110` 11, or `010111` and 5 bits (m - 12); then the sign (1 positive).
+  - The level counts as at most 27 and at least -27 before the ratio is formed (established, R1, R3); the prediction goes on from the value as coded.
+  - Correlation index i, 0 to 10: the correlation is 1 - i/10. The difference from the prediction p is coded as its magnitude m, m ones and a 0, the 0 left out where m is the largest possible, max(p, 10 - p); then a sign (1 toward 0) only where m is above 0 and both p - m and p + m are in range.
+  - Phase in steps of 45 degrees, modulo 8: `0` is 0, `100` 1, `1011` 2, `1101` 3, `1111` 4, `1110` 5, `1100` 6, `1010` 7. No phase is coded where the correlation index is 10; such a band counts as phase 0.
+  - A prediction from the frame before takes the last set that was read, over frames without parameters too (not measured: the first set after such a frame, and the first of a superframe, never predicts so in the encodes). Where there is none, the set cannot be read.
+- Established (R1): **between two tiles with parameters** three values run on straight lines: the amplitude ratio l = 10^(q/10) (not q), the correlation c, and the phase as a number from -3 to 4 (5 to 7 are -3 to -1), whose difference has 8 taken off or added where it is above 4 or below -4. The lines run over the count of the tiles, not over time: a tile of 128 lines counts as one like a tile of 256. For even N the parameters hold at the boundary before tile N/2, for odd N at the center of the middle tile; a tile takes the values at its center.
+- Established (R1): **a frame without parameters** (first bit 0) has equal channels, and the parameters of the frames around it are not joined over it: before the first and after the last set of a run of frames with parameters the values stay as they are. The filters of the second signal stand still over such a frame.
+- Established (R1): **reconstruction.** l is the amplitude ratio, c the correlation, t the angle, -45 degrees x phase, M the lines of the coded channel.
+  - p = min(4 l^2 / (l^2 + 1 + 2 l c cos t), 25 l); S = sqrt(p / (l^2 + 2 l c + 1)). The limit applies where l + 1/l + 2 c cos t is below 0.16. Four other forms of it miss by far; this one gives -117 to -122 dB in the files that reach it.
+  - u = exp(j atan2(c sin t, l + c cos t)), with atan2(0, 0) = 0; v = u exp(-j t). |sin t| and |l + c cos t| below 10^-9 count as 0 (computed, they are about 10^-16 where they are 0, and the angle would come out as 90 degrees), and the divisor of p is at least 10^-9.
+  - Left = P + sqrt(1 - c^2) / (l + c) x F(P) with P = S (l + c) u M; right = P - sqrt(1 - c^2) / (1 / l + c) x F(P) with P = S (1 / l + c) v M. F(x) is the second signal of x. Each output channel has a filter of its own, fed with its own P, so earlier levels and angles stay in the filter's state.
+- Established (R1): **the second signal F.** Per band with the edges a and e, over the complex lines X fed to it, tile by tile:
+  1. The input is the band's lines of the tile before, X[t - 1].
+  2. Then up to three all-pass sections, y[t] = g x[t] - w x[t - n] + g w y[t - n], with g = 0.7, 0.6, 0.5 and n = 1, 2, 3 tiles, and w = exp(j angle), angle = pi (1 + s m / 256), s = -1.2, -1.6, +1.2, m = floor((a + e) / 2), a whole number (it matters in the bands of one line). Bands from line 140 on use the first section, from 72 to 140 the first two, below 72 all three.
+  3. F is scaled by min(1, sqrt(sum of |X|^2 / sum of |F|^2)) over the band's lines in the tile; the filter's own state is not scaled.
+- The reconstruction domain's transforms are the ordinary transform of that size with its scale and sign, and its forward form is its exact inverse (the noise lines and the levels in dB depend on both).
+- Open: **the start of a stream and every restart.** Where a stream starts loud (only in crafted streams: an encode starts silent), the first frames differ from Microsoft's: -39, -52, -67, -95, -113, -123 dB. Only the second signal is affected (a correlation of 1 is exact from the first frame). A file cut at a packet, or one with a lost or refused packet, shows it; the measurements leave those frames out ([as built](#the-32-kbits-mode-as-built)).
+- Established (R3): **tiles of 128 lines.**
+  - The bands' edges are the 256-line edges halved and rounded down; the empty bands (0 and 2) fall out, so line 0 takes the parameters of band 1 and line 1 those of band 3.
+  - The filter always works on 256 lines with the bands, angles and delays (in tiles) above. A tile X of 128 lines enters it as the lines 2k = sqrt(2) X[k] and 2k + 1 = (X[k] + X[k + 1]) / sqrt(2), the last line standing in for the one after it. Its output Y gives the lines sqrt(2) (Y[2k] + Y[2k + 1]).
+  - The scale of step 3 is taken over the 128-line bands, against the tile's own lines. The state goes on over changes of the tile size.
+
+**Coding-domain extension** (Tables 44, 46 and 52 with one tile). Established from R1 unless marked:
+
+- In the frame's first subframe with this part a parameter update bit, always 0. Then three flags: copies with noise, exponents, signs.
+- Then 5 bits v for the number n of bands with a level and the number of bands with a vector, the same table for all subframe sizes (established, R1 for the seven values in use, R3 for the kinds of the others):
+  - v below 8: n = floor(v / 2) + 4; odd v: a vector per band, even v: half as many.
+  - v from 8 on: n = floor((v - 8) / 3) + 8; (v - 8) mod 3 = 2: a vector per band, 1: about three quarters as many, 0: half.
+  - Half: the bands are joined in pairs, the first staying alone where n is odd. Three quarters: the last floor((floor(n / 2) + 1) / 2) pairs are joined, the bands before them stay alone.
+  - The encoder writes only the kind with a vector per band: 1, 3, 10, 13, 16, 19 and 22.
+- Levels, all n of them first: `1`, 7 bits for the first band's RMS in dB (steps of 1 dB, the scale of the dequantized lines), then n - 1 differences from the band before in the code "coding difference" (complete: 161 values, -64 to 96). The encodes use 94 of them; the rest follow one pattern (`00110001`, 5 bits n, a sign bit: 65 + n or -33 - n), 7 of which a crafted frame confirms, so they are inferred by the pattern.
+- Established (R6, and one frame of V5): **a band with a level of 0, 1 or 2 has no further bits** (a level below 0, which differences can reach and no encode has, counts the same). It is filled with the noise table from its first value on, at that level (0 is 0 dB, not silence).
+- Then per other band: kind, `1` noise, `0` copy; with the first flag a 0 is followed by a bit, 0 copy, 1 copy with noise. Exponent (with its flag, not for copies with noise): `0` 0.5, `10` 1, `11` 2. Sign, with its flag: 1 inverts. The vector. For a copy with noise then 6 bits of noise vector and the noise level relative to the band's level in dB, in the code "coding noise level" (complete: 33 values, -16 to 16; the encodes use -4 to 0, the others are from R4 and R6).
+- Established (V5): **the vector's size.** 6 bits for noise. For a copy, with R as below, min(6, ceil(log2 R)) bits, none where R is at most 1.
+- A joined pair is filled as one band and then each of its two bands is scaled to its own level (R3, R6). Whether the j-th pair has bits is decided by the j-th level of the list, not by the pair's own levels (R6). Open: the noise of a pair's second band in a copy with noise. No encode has pairs.
+- Edges: those of the [layer above](#the-layer-of-low-bitrate-files), from the line after the last nonzero coded line to line 1,984 x size / 2,048.
+- Copy: with R = start - width + 1 the band takes the subframe's coded lines from position floor((vector + 0.5) x R / 64 + 0.5) on, or from the vector itself where R is at most 64. Noise: the noise table from line 4 x vector + 2. Shape and level as in the layer above.
+- Copy with noise: the source lines that are 0 take the noise at the same places, scaled so that the RMS over these lines alone is the noise level N; the kept lines get the RMS (T - z N) / (1 - z), T being the band's level as an amplitude and z the share of zero lines.
+
+**Upper band in the reconstruction domain** (Tables 41, 44, 45, 47, 52)
+
+- Established (R0, R1): **the frame's region.** Its parameters hold for the tiles whose input is complete once the frame's lines are known. A tile of size s that starts at sample a of the transforms' time axis (frame k at 2,048 k) belongs to frame ceil((a + 1.5 s - 1,024) / 2,048). With tiles of 256 this is the region from 1,280 samples before the frame's start to 1,280 before its end.
+- Established (R1): **the tiles covered.** `0`: the region's tiles whose subframe has no coding-domain extension. `10`: all. `111`: a bit per tile, 1 covered. `110`, a bit e and 3 bits v: tiles 0 to v for e = 1, tiles v + 1 to N - 1 for e = 0 (every value for 8 and 9 tiles in R4, and one frame of 10 tiles in V4). A tile not covered keeps its lines.
+- Established (R0, R1): a parameter update bit, always 0. Inferred: a 1 would be followed by the patent's Table 40; Microsoft's decoder refused the crafted ones.
+- Established (R1): **the start line** S for a tile of 256 lines: `0` unchanged; `1 nn s` changes it by 2, 4, 8 or 16 lines (nn = 0 to 3), s = 1 downward. It carries over from frame to frame; a superframe header sets it first, also in a frame without an upper band part. A tile of 128 lines uses S/2.
+- Established (R0, R1): six bands from S to line 248 with the weights 1, 1, 2, 2, 4, 4, edges by the rule of the layer above (in tiles of 128 lines from S/2 to 124). The lines from 248 (124) on are set to 0.
+- Established (R1): **levels.** A bit 1, then the first level, then a type per further covered tile: `0` from the tile before, `10` and a first level for a tile of its own, `11` interpolated. A first level is 5 bits; 31 adds 3 bits more. The band's RMS is 3 dB times the level in the scale of the dequantized lines of a 16-bit stream, exactly.
+- Established (R1, R2): then three groups of absolute values, each with a code table of its own (keys "run,value"): all tiles of their own (table "intra", five values each, every band from the band before), all tiles from the tile before ("inter", six each), all interpolated tiles ("between", six each).
+  - In the first two tables a code stands for a run of ones and the value that ends it (0, or 2 and up); in the third for a run of tiles' bands left on the line and the value of the one that is set (0 and up).
+  - After all groups comes one sign bit (1 negative) for every value that is not 0, in the same order. Where the last code of a group passes the group's end by `past` cells, it also holds the start of this list; the list goes on with plain bits:
+    - First two groups: `past` ones, then the lowest bit of the value.
+    - Third group: the value in binary, right aligned in past + 1 digits (its low bits). For the value 0 one sign bit fewer is read, and the last value that is not 0 counts as positive.
+    - `past` is the run less the cells left in the group; it can be 0, where the run fills the group and the value's own cell lies past it, and the bits above are still there (one bit in the first two groups, one digit in the third). Where more than one group ends so, their bits follow each other in the order of the groups, and the list is cut to the number of values that are not 0. This is the common case: about 6,600 groups of the 25 encodes.
+    - Third group, run of 24, the longest of its table: `past` zeros and nothing for the value (5 frames of R1 and V4). Ending exactly at the group's end it adds nothing (R5). Within the group the same code is an ordinary run of 24 and the value 1.
+  - The first table's escape is `10101011`, the run minus the number of runs the table holds for that value (13, 10, 8, 7, 5, 4, 4, 4, 4, 3 for the values 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 0 from 11 on) in 4 bits, where 15 is followed by 4 more bits to add, and again after each further 15 (V5, R6), then 3 bits value (0 for 0, else value minus 1; 7 is followed by 3 bits for 8 and up, there 7 again by 3 more).
+  - The third table's code `1110110101001001` ("between rest") stands for all cells left in the group, on the line, and holds no signs.
+  - All three tables are complete prefix codes: 62 codes and the escape, 57, and 109 and the rest code.
+  - **Codes that rest on completeness or a pattern only,** since no encode has them: "intra" 3,9 and 6,4; "inter" 1,7, 2,7, 4,5, 6,4 and 12,2; 58 to 65 of the "coding difference" values as above; 13 of the "coding noise level" values. The "between" codes no encode has (runs of 20 to 22 with value 0, 16,2, 20,2, 15,3, values 4 and 5) are confirmed by crafted frames. Encspect decodes all of them.
+- Established (R1): **what a value refers to.** A tile from the tile before, or an interpolated tile's set band, is a difference from the band's last level that is not interpolated. The levels between two such points lie on a straight line in dB over the tiles' places in the region, tiles not covered included; after the last point the level stays.
+- Established (R0, R1; R3 for more than one set): **sets of vectors.** `0`: the set that follows holds for all covered tiles that are left. `1` and 3 bits c: it holds for the next c + 1 of them, with 3 more bits to add after each 7, and then another set follows. The encoder writes only the `0`.
+- Established (R1, V5): a set is, for each of the six bands, `0` copy, exponent (`0` 0.5, `10` 1, `11` 2), sign bit, vector; or `1` noise, sign bit, 6-bit vector. A copy's vector has min(6, ceil(log2 R)) bits, R as below: fewer than 6 where the start line is low. Open: whether a later set that starts in a tile of another size counts R from that tile; the script always takes the frame's first covered tile.
+- Established (R1): **copies** take the tile's lines below the start, shaped and scaled as in the layer above. The position comes from the size f of the first covered tile: R = S f / 256 - (the band's width at that size) + 1, position = vector where R is at most 64, else floor((vector + 0.5) x R / 64 + 0.5); a tile of another size s takes position x s / f, rounded down.
+- Established (R0, R1): **noise** starts at line 4 x vector + 2 of the noise table in the first covered tile and moves on by the band's width with every further covered tile of the same set; a new set starts again. The table is that of the layer above (1,023 values); lines past it are 0.
+
+**A header that Microsoft's decoder does not accept** (inferred, R3, R4): the frames of the packet from there on are missing from the output, and then the frames come out as the coded channel alone, both channels equal, until the next superframe header.
+
+**What Encspect refuses.** No encode has any of these (15,586 frames of R1 and V4 to V6), and all can be seen from the bits:
+
+- codec data that allows subframes of 64 samples, for which the reconstruction has no transform: the stream is not analyzed (`wma.format-unsupported`);
+- other constant bits or a start line of 240 or more in the superframe header;
+- a parameter update bit in the coding-domain extension or the upper band, and a first-level bit of 0;
+- in the stereo part: a first bit of 1 and no tile with parameters, parameters in another tile than the middle one or in more than one, a prediction from a set where there is none;
+- in the coding-domain extension: pairs of bands, a start at or past the end, a level more than 1,000 from 0, a copy's vector of R or more where R is at most 64;
+- in the upper band: no tile covered, the `110` form in a region of fewer than 8 or more than 10 tiles, a start line outside 0 to 239, more than one set of vectors (which crafted streams confirm; no encode has it, a single flipped bit often gives it, 24 of 750 tried, 17 of them with no other sign, and the format has no checksum, so reading on could decode garbage), a copy's vector of R or more where R is at most 64;
+- a second channel that sends coefficients, or a subframe whose channel transform is not the pair's in every band;
+- a header that ends inside a part, or has bits left after a part other than the upper band. Bits after the upper band are ignored, as Microsoft's decoder ignores them (the statistics count the frames, with an info finding `wma.extended-bits-after-upper`).
+
+After a refusal the frame's output is withheld, with that of the frames beside it, which depend on its input, and that of the frames that follow up to the next superframe header (`decode.extended-header-not-decoded`). Nothing is guessed. The same holds up to the next superframe header after a lost or unreadable frame, without a finding of its own, and before the first one of a stream.
+
+A superframe header states the start line anew, and no set is predicted from before it (none of 1,554 measured). The upper band's syntax is not stated anew: it needs the number and sizes of the tiles that wait from the frame before, and, for the form `0`, whether their subframes had a coding-domain extension. So in the first frame with a superframe header after a loss, a refusal or a cut start (a first packet that continues a frame or does not have the sequence number 0), the upper band is not decoded, and that frame and those beside it are withheld. For the forms `0`, `10` and `110` the tile list's bits, the parameter update bit and a change of the start line are still read; the list of one bit per tile (`111`) has no known length, so there the parts wait for the next superframe header.
+
+### The 32 kbit/s mode as built
+
+- The stereo part and the upper band of a frame need the next frame's parameters and tiles, so the decoder writes a frame's output when it has the frame two after it, and at the end and before a gap what it holds, the coded signal counting as 0 beyond the last frame.
+- The transforms compute in 32-bit floats, the gains, filters and angles in 64.
+- A band's level is clamped to 160 dB (a single line at full scale in a block of 2,048 is about 150 dB). The codes reach 1,000 dB, which would leave the floats and stay in the filters.
+- A gap, a refusal and a cut start leave the parser without the region of the upper band. The first frame that starts so, and the 8 frames of output after it (0.58 s), are written but left out of the measurements (reason "start-up filter"): the second signal's filter starts empty there.
+- Measured on the 25 encodes, every packet from the second to the 46th dropped, zeroed (but for its first 200 bytes), and as the first or the last of a cut file (4,384 files), comparing every measured sample with the undamaged decode: the largest difference is 3.8 x 10^-6 of full scale (an eighth of a 16-bit step), but for the 5 files below.
+- Before a gap, the samples that need a lost frame are withheld. The same holds at the end of a stream that shows that a frame is missing (`wma.frame-unfinished`, or a cut media object): Microsoft's decoder writes 640 to 1,600 samples more there (the three committed encodes, cut after their first packets), decoded with the missing frame as 0. A file cut off just at a frame's end, in a packet that does not say that another frame follows, shows nothing in its WMA packets, and its last samples are written and measured (4 of the 4,384 files, off by up to 0.7 of full scale). The ASF header does tell: it states more packets than the file holds (`asf.packet-count`), which the decoder does not get to know yet ([plan.md](../plan.md), "ASF: a file that ends before its stated packet count"). Likewise a damaged frame that reads as a valid one is measured as it decodes (1 zeroed packet, off by 4.2 x 10^-2): the format has no checksum.
+- A refused frame withholds the frame and the frame before it, whose output depends on it, and the end of the frame two before, which depends on that one: a refusal is often the first sign of damage in the frame before (a flipped bit there left 100 samples of the frame two before off by up to 2 x 10^-3).
+- A flipped bit can turn a coefficient code into an escape with a large value (up to 2^31, which the format allows), and the format has no checksum, so a damaged file can decode far above full scale without a finding (7 of 900 one-bit files passed 8 times full scale; the three traced each gained such an escape).
+- Against Microsoft's float output over the 25 encodes, error over the whole file and median per frame that is not silent, in dB. The script computes in 64 bits and reaches -87 to -123 over a file. Encspect is 1 to 4 dB above it in nearly every file, from 32-bit arithmetic in the whole decoder (the lines and transforms of the ordinary decoder as much as the new part): a build with 64 bits throughout gave the script's figures to 0.1 dB in all 25.
+
+| Encode | File | Median | Encode | File | Median |
+|---|---:|---:|---|---:|---:|
+| R1 iclicks | -91.0 | -124.3 | V4 vdrums | -87.5 | -120.5 |
+| R1 inoise | -99.0 | -121.2 | V4 vfade | -94.5 | -121.2 |
+| R1 mbands | -106.3 | -120.7 | V4 vtwo | -92.6 | -121.2 |
+| R1 mlevels | -103.5 | -121.5 | V4 vvoice | -92.8 | -120.6 |
+| R1 mmusic | -91.2 | -121.4 | V5 vdrums2 | -85.6 | -119.1 |
+| R1 mpulses | -86.0 | -120.9 | V5 vmix2 | -100.8 | -121.3 |
+| R1 sall | -118.4 | -121.0 | V5 vmusic2 | -90.9 | -120.6 |
+| R1 sangle | -120.8 | -121.3 | V5 vvoice2 | -90.5 | -120.6 |
+| R1 sbanda | -107.0 | -120.4 | V6 vdrums3 | -85.2 | -119.6 |
+| R1 sbandc | -119.7 | -119.7 | V6 vdrums4 | -85.7 | -119.9 |
+| R1 sbandl | -103.0 | -121.0 | V6 vmix3 | -95.8 | -121.5 |
+| R1 scorr | -120.2 | -120.4 | V6 vvoice3 | -90.8 | -120.7 |
+| R1 slevel | -100.7 | -120.7 | | | |
+
+The fixtures `external-windows-wma10pro-cbr-32k-*` are the first packets of three R1 encodes.
 
 ## Not determined
 
-- The extended header of the public `v3c` files and of the encoder's 32 kbit/s mode at 32 kHz (codec data word `C6 20`); the 64 kbit/s and quality 10 files are [solved](#the-layer-of-low-bitrate-files). For the `v3c` files rounds 4 to 6 above give the shape rule of the copy shapes (exact for 0 1 0; the other shapes leave residuals or are not found), the per-band gain steps and the step's scale, and leave the bands' base level, the second channel's start, the field after the gains, the gain list's grammar and the noise shape.
+- The extended header of the public `v3c` files; the 64 kbit/s and quality 10 files are [solved](#the-layer-of-low-bitrate-files), and the 32 kbit/s mode but for the points marked open in [its section](#the-32-kbits-mode). For the `v3c` files rounds 4 to 6 above give the shape rule of the copy shapes (exact for 0 1 0; the other shapes leave residuals or are not found), the per-band gain steps and the step's scale, and leave the bands' base level, the second channel's start, the field after the gains, the gain list's grammar and the noise shape.
 - The default matrices of groups above six channels.
 - The postprocessing transform and the dynamic range gain.
 - Microsoft's arithmetic: whether it rounds anywhere this text does not (its PCM will tell how far it is from this text's output).

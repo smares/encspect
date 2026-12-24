@@ -610,6 +610,9 @@ damaged_fixture("derived-windows-wma92-stereo-44k-128-header-damaged",
 damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before")],
                 "a media object is missing from the file.")
+damaged_fixture("derived-windows-wma10pro-32k-object-lost",
+                [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before"), finding("wma.frame-unfinished", "no packet follows to finish one")],
+                "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-short",
                 [finding("asf.object-incomplete", "handed to the codec's parser"), finding("wma.packet-short", "fewer bytes than the block alignment")],
                 "a media object arrives short.")

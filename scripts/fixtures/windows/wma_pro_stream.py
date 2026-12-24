@@ -484,22 +484,22 @@ def frame_bits(pro):
     return out
 
 
-def build_file(template, frames):
+def build_file(template, frames, alone=False):
     """The template (bytes) with its audio replaced by frames (bit strings; their trailer bits are set here): the packets are
-    filled one after another and the template's later packets are cut."""
+    filled one after another, or hold one frame each (alone), and the template's later packets are cut."""
     pro = ProFile(template)
     w, size = pro.w, pro.block_align * 8
     packets, payload, carry = [], "", 0
     room = size - 6 - w
     for i, text in enumerate(frames):
-        if room - len(payload) <= w:
+        if room - len(payload) <= w or alone and i:
             # a reader takes a frame only where more than w bits are left: pad this packet, start in the next
             packets.append((carry, payload.ljust(room, "0")))
             payload, carry = "", 0
         left = room - len(payload)
         # as in the encoder's files: the last frame that starts in a packet has trailer bit 0, the others 1
         after = left - len(text)
-        text = text[:-1] + ("1" if after > w and i + 1 < len(frames) else "0")
+        text = text[:-1] + ("1" if after > w and i + 1 < len(frames) and not alone else "0")
         if after >= 0:
             payload += text
         else:

@@ -34,6 +34,7 @@ public class WmaFindingTests
         ["wma.writer-other-format"] = () => Header(new WmaStandardParser(), FFmpeg, 0x0161, _ => { }, [new EncoderClaim("LAME 3.100", new Node("Claim", 0, 1), "test claim", ClaimRole.Writer)]),
         ["wma.encoder-claim-differs"] = () => Header(new WmaStandardParser(), FFmpeg, 0x0161, _ => { }, [new EncoderClaim("LAME 3.100", new Node("Claim", 0, 1), "test claim", ClaimRole.Encoder), new EncoderClaim("Windows Media Audio 9.2", new Node("Claim", 0, 1), "test claim", ClaimRole.Encoder)]),
         ["wma.format-unsupported"] = () => Header(new WmaLosslessParser(), Lossless, 0x0163, s => BinaryPrimitives.WriteUInt16LittleEndian(s.Data, 12)),
+        ["wma.extended-bits-after-upper"] = () => FromStream(WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-mbands.wma"), s => s.Objects[0][379] ^= 0x80, new WmaProParser()),
         ["wma.frame-boundary"] = () => FromStream(WmaStream.LoadLossless(), s => WmaStream.SetBits(s.Objects[1], 6, 17, 4036), new WmaLosslessParser()),
         ["wma.frame-invalid"] = () => FromStream(WmaStream.LoadPro(), s => WmaStream.SetBits(s.Objects[0], 22, 16, WmaStream.GetBits(s.Objects[0], 22, 16) + 1), new WmaProParser()),
         ["wma.lossless-subframe-not-read"] = () => FromStream(WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma"), s => s.Data[0] = 24, new WmaProParser()),
