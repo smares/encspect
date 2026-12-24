@@ -248,7 +248,7 @@ public class TrueHdDamageTests
     // The two bits that say which substreams carry the 16-channel presentation lie in the byte before the substream info (found by the fuzz test of pull request #592).
     [Theory]
     [InlineData("built-atmos-signaled")]
-    [InlineData("built-sixteen-channel-meaning")]
+    [InlineData("built-sixteen-channel-all-kinds")]
     public void EveryNodeOfAStreamWithASixteenChannelPresentationLiesInItsParent(string name)
     {
         Report report = Fixtures.AnalyzeMpeg($"truehd/{name}.thd");
