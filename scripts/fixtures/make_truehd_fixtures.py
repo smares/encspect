@@ -914,7 +914,7 @@ def sixteen(description, fields, findings=(), channels=None, speakers=None, spat
     counts = {"16-Channel Presentation Channels": channels, "16-Channel Presentation Speaker Channels": speakers,
               "16-Channel Presentation Intermediate Spatial Format Channels": spatial or None, "16-Channel Presentation Dynamic Objects": objects}
     b.statistics = {name: value for name, value in counts.items() if value is not None}
-    # FFmpeg's encoder writes 31 for the presentations of the file this is built from.
+    # The file this is built from stores the reserved code 0 for its presentations, which stands for -31 LUFS.
     b.stated = [stated_dialogue(n, -31) for n in (2, 6, 8)] + [stated_dialogue(16, -27)]
     return b
 
