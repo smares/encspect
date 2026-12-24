@@ -1798,16 +1798,17 @@ def gain(scope, value, field, carrier="Matroska"):
 
 # The entries each fixture's streams state, in the order StatedRouteTests reads them: a stream's own before the file's.
 ALBUM_OF_SEGMENT = [gain("album", "-7.25", "REPLAYGAIN_GAIN"), "album peak -6.02 dBFS; Matroska REPLAYGAIN_PEAK"]
+OUTPUT_GAIN = "- gain 0.00 dB applied; OpusHead Output Gain"  # every Opus stream's own
 STATED = {
     "tags-stated-gain": [
-        gain("track", "-6.50", "REPLAYGAIN_GAIN"), "track peak -0.10 dBFS; Matroska REPLAYGAIN_PEAK", "track IntegratedLoudness -18.50 LUFS; Matroska EBU_R128_LOUDNESS",
+        OUTPUT_GAIN, gain("track", "-6.50", "REPLAYGAIN_GAIN"), "track peak -0.10 dBFS; Matroska REPLAYGAIN_PEAK", "track IntegratedLoudness -18.50 LUFS; Matroska EBU_R128_LOUDNESS",
         "track LoudnessRange 7.25 LU; Matroska EBU_R128_LOUDNESS_RANGE", "track TruePeak -1.00 dBTP; Matroska EBU_R128_MAX_TRUE_PEAK",
         "track MaximumMomentaryLoudness -10.50 LUFS; Matroska EBU_R128_MAX_MOMENTARY_LOUDNESS", "track MaximumShortTermLoudness -12.25 LUFS; Matroska EBU_R128_MAX_SHORT_LOUDNESS",
         *ALBUM_OF_SEGMENT,
-        gain("track", "1.25", "REPLAYGAIN_TRACK_GAIN"), gain("album", "-2.00", "REPLAYGAIN_ALBUM_GAIN"),
+        OUTPUT_GAIN, gain("track", "1.25", "REPLAYGAIN_TRACK_GAIN"), gain("album", "-2.00", "REPLAYGAIN_ALBUM_GAIN"),
         *ALBUM_OF_SEGMENT,
     ],
-    "tags-stated-gain-invalid": [],
+    "tags-stated-gain-invalid": [OUTPUT_GAIN],
 }
 
 

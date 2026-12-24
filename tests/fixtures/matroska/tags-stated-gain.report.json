@@ -1,0 +1,2796 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "tags-stated-gain.mka",
+    "root": {
+      "name": "File",
+      "value": "Matroska",
+      "offset": 0,
+      "length": 1094,
+      "children": [
+        {
+          "name": "Matroska",
+          "value": "2 audio tracks",
+          "offset": 0,
+          "length": 1094,
+          "children": [
+            {
+              "name": "EBML",
+              "offset": 0,
+              "length": 40,
+              "children": [
+                {
+                  "name": "EBMLVersion",
+                  "value": 1,
+                  "offset": 5,
+                  "length": 4
+                },
+                {
+                  "name": "EBMLReadVersion",
+                  "value": 1,
+                  "offset": 9,
+                  "length": 4
+                },
+                {
+                  "name": "EBMLMaxIDLength",
+                  "value": 4,
+                  "unit": "bytes",
+                  "offset": 13,
+                  "length": 4
+                },
+                {
+                  "name": "EBMLMaxSizeLength",
+                  "value": 8,
+                  "unit": "bytes",
+                  "offset": 17,
+                  "length": 4
+                },
+                {
+                  "name": "DocType",
+                  "value": "matroska",
+                  "offset": 21,
+                  "length": 11
+                },
+                {
+                  "name": "DocTypeVersion",
+                  "value": 4,
+                  "offset": 32,
+                  "length": 4
+                },
+                {
+                  "name": "DocTypeReadVersion",
+                  "value": 2,
+                  "offset": 36,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "Segment",
+              "value": "2 tracks, 1 cluster",
+              "offset": 40,
+              "length": 1054,
+              "children": [
+                {
+                  "name": "Info",
+                  "offset": 46,
+                  "length": 63,
+                  "children": [
+                    {
+                      "name": "TimestampScale",
+                      "value": 1000000,
+                      "unit": "ns",
+                      "offset": 51,
+                      "length": 7
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 100,
+                      "unit": "ticks",
+                      "offset": 58,
+                      "length": 11
+                    },
+                    {
+                      "name": "MuxingApp",
+                      "value": "encspect fixtures",
+                      "offset": 69,
+                      "length": 20
+                    },
+                    {
+                      "name": "WritingApp",
+                      "value": "encspect fixtures",
+                      "offset": 89,
+                      "length": 20
+                    },
+                    {
+                      "name": "Writer",
+                      "value": "encspect fixtures",
+                      "offset": 46,
+                      "length": 63,
+                      "children": [
+                        {
+                          "name": "Confidence",
+                          "value": "Low",
+                          "offset": 46,
+                          "length": 63
+                        },
+                        {
+                          "name": "Evidence",
+                          "value": "Segment WritingApp element at 0x59 names \"encspect fixtures\"",
+                          "offset": 89,
+                          "length": 20
+                        },
+                        {
+                          "name": "Evidence",
+                          "value": "Segment MuxingApp element at 0x45 names \"encspect fixtures\"",
+                          "offset": 69,
+                          "length": 20
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Tracks",
+                  "offset": 109,
+                  "length": 148,
+                  "children": [
+                    {
+                      "name": "TrackEntry",
+                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "offset": 115,
+                      "length": 71,
+                      "children": [
+                        {
+                          "name": "TrackNumber",
+                          "value": 1,
+                          "offset": 117,
+                          "length": 3
+                        },
+                        {
+                          "name": "TrackUID",
+                          "value": 4097,
+                          "offset": 120,
+                          "length": 5
+                        },
+                        {
+                          "name": "TrackType",
+                          "value": "2 (audio)",
+                          "offset": 125,
+                          "length": 3
+                        },
+                        {
+                          "name": "CodecID",
+                          "value": "A_OPUS",
+                          "offset": 128,
+                          "length": 8
+                        },
+                        {
+                          "name": "CodecPrivate",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 136,
+                          "length": 22
+                        },
+                        {
+                          "name": "CodecDelay",
+                          "value": 6500000,
+                          "unit": "ns",
+                          "offset": 158,
+                          "length": 6
+                        },
+                        {
+                          "name": "SeekPreRoll",
+                          "value": 80000000,
+                          "unit": "ns",
+                          "offset": 164,
+                          "length": 7
+                        },
+                        {
+                          "name": "Audio",
+                          "offset": 171,
+                          "length": 15,
+                          "children": [
+                            {
+                              "name": "SamplingFrequency",
+                              "value": 48000,
+                              "unit": "Hz",
+                              "offset": 173,
+                              "length": 10
+                            },
+                            {
+                              "name": "Channels",
+                              "value": 1,
+                              "offset": 183,
+                              "length": 3
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "TrackEntry",
+                      "value": "audio, A_OPUS, 1 channel, 48000 Hz",
+                      "offset": 186,
+                      "length": 71,
+                      "children": [
+                        {
+                          "name": "TrackNumber",
+                          "value": 2,
+                          "offset": 188,
+                          "length": 3
+                        },
+                        {
+                          "name": "TrackUID",
+                          "value": 4098,
+                          "offset": 191,
+                          "length": 5
+                        },
+                        {
+                          "name": "TrackType",
+                          "value": "2 (audio)",
+                          "offset": 196,
+                          "length": 3
+                        },
+                        {
+                          "name": "CodecID",
+                          "value": "A_OPUS",
+                          "offset": 199,
+                          "length": 8
+                        },
+                        {
+                          "name": "CodecPrivate",
+                          "value": 19,
+                          "unit": "bytes",
+                          "offset": 207,
+                          "length": 22
+                        },
+                        {
+                          "name": "CodecDelay",
+                          "value": 6500000,
+                          "unit": "ns",
+                          "offset": 229,
+                          "length": 6
+                        },
+                        {
+                          "name": "SeekPreRoll",
+                          "value": 80000000,
+                          "unit": "ns",
+                          "offset": 235,
+                          "length": 7
+                        },
+                        {
+                          "name": "Audio",
+                          "offset": 242,
+                          "length": 15,
+                          "children": [
+                            {
+                              "name": "SamplingFrequency",
+                              "value": 48000,
+                              "unit": "Hz",
+                              "offset": 244,
+                              "length": 10
+                            },
+                            {
+                              "name": "Channels",
+                              "value": 1,
+                              "offset": 254,
+                              "length": 3
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Tags",
+                  "kind": "Tag",
+                  "offset": 257,
+                  "length": 546,
+                  "children": [
+                    {
+                      "name": "Tag",
+                      "offset": 263,
+                      "length": 93,
+                      "children": [
+                        {
+                          "name": "Targets",
+                          "offset": 266,
+                          "length": 3
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 269,
+                          "length": 60,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_GAIN",
+                              "offset": 272,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "-7.25 dB",
+                              "offset": 290,
+                              "length": 11
+                            },
+                            {
+                              "name": "SimpleTag",
+                              "offset": 301,
+                              "length": 28,
+                              "children": [
+                                {
+                                  "name": "TagName",
+                                  "value": "REPLAYGAIN_PEAK",
+                                  "offset": 304,
+                                  "length": 18
+                                },
+                                {
+                                  "name": "TagString",
+                                  "value": "0.25",
+                                  "offset": 322,
+                                  "length": 7
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 329,
+                          "length": 27,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_PEAK",
+                              "offset": 332,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "0.5",
+                              "offset": 350,
+                              "length": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Tag",
+                      "offset": 356,
+                      "length": 273,
+                      "children": [
+                        {
+                          "name": "Targets",
+                          "offset": 360,
+                          "length": 12,
+                          "children": [
+                            {
+                              "name": "TargetTypeValue",
+                              "value": "30 (TRACK / SONG / CHAPTER)",
+                              "offset": 363,
+                              "length": 4
+                            },
+                            {
+                              "name": "TagTrackUID",
+                              "value": 4097,
+                              "offset": 367,
+                              "length": 5
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 372,
+                          "length": 32,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_GAIN",
+                              "offset": 375,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "-6.50 dB",
+                              "offset": 393,
+                              "length": 11
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 404,
+                          "length": 32,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_PEAK",
+                              "offset": 407,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "0.988553",
+                              "offset": 425,
+                              "length": 11
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 436,
+                          "length": 30,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "EBU_R128_LOUDNESS",
+                              "offset": 439,
+                              "length": 20
+                            },
+                            {
+                              "name": "TagBinary",
+                              "value": 4,
+                              "unit": "bytes",
+                              "offset": 459,
+                              "length": 7
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 466,
+                          "length": 40,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "EBU_R128_LOUDNESS_RANGE",
+                              "offset": 469,
+                              "length": 26
+                            },
+                            {
+                              "name": "TagBinary",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 495,
+                              "length": 11
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 506,
+                          "length": 35,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "EBU_R128_MAX_TRUE_PEAK",
+                              "offset": 509,
+                              "length": 25
+                            },
+                            {
+                              "name": "TagBinary",
+                              "value": 4,
+                              "unit": "bytes",
+                              "offset": 534,
+                              "length": 7
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 541,
+                          "length": 44,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "EBU_R128_MAX_MOMENTARY_LOUDNESS",
+                              "offset": 544,
+                              "length": 34
+                            },
+                            {
+                              "name": "TagBinary",
+                              "value": 4,
+                              "unit": "bytes",
+                              "offset": 578,
+                              "length": 7
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 585,
+                          "length": 44,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "EBU_R128_MAX_SHORT_LOUDNESS",
+                              "offset": 588,
+                              "length": 30
+                            },
+                            {
+                              "name": "TagBinary",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 618,
+                              "length": 11
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Tag",
+                      "offset": 629,
+                      "length": 85,
+                      "children": [
+                        {
+                          "name": "Targets",
+                          "offset": 632,
+                          "length": 12,
+                          "children": [
+                            {
+                              "name": "TargetTypeValue",
+                              "value": "30 (TRACK / SONG / CHAPTER)",
+                              "offset": 635,
+                              "length": 4
+                            },
+                            {
+                              "name": "TagTrackUID",
+                              "value": 4098,
+                              "offset": 639,
+                              "length": 5
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 644,
+                          "length": 35,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "replaygain_track_gain",
+                              "offset": 647,
+                              "length": 24
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "+1.25",
+                              "offset": 671,
+                              "length": 8
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 679,
+                          "length": 35,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_ALBUM_GAIN",
+                              "offset": 682,
+                              "length": 24
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "-2 dB",
+                              "offset": 706,
+                              "length": 8
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Tag",
+                      "offset": 714,
+                      "length": 44,
+                      "children": [
+                        {
+                          "name": "Targets",
+                          "offset": 717,
+                          "length": 12,
+                          "children": [
+                            {
+                              "name": "TargetTypeValue",
+                              "value": "40 (PART / SESSION)",
+                              "offset": 720,
+                              "length": 4
+                            },
+                            {
+                              "name": "TagTrackUID",
+                              "value": 4097,
+                              "offset": 724,
+                              "length": 5
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 729,
+                          "length": 29,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_GAIN",
+                              "offset": 732,
+                              "length": 18
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "-3 dB",
+                              "offset": 750,
+                              "length": 8
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Tag",
+                      "offset": 758,
+                      "length": 45,
+                      "children": [
+                        {
+                          "name": "Targets",
+                          "offset": 761,
+                          "length": 7,
+                          "children": [
+                            {
+                              "name": "TagChapterUID",
+                              "value": 5,
+                              "offset": 764,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "SimpleTag",
+                          "offset": 768,
+                          "length": 35,
+                          "children": [
+                            {
+                              "name": "TagName",
+                              "value": "REPLAYGAIN_TRACK_GAIN",
+                              "offset": 771,
+                              "length": 24
+                            },
+                            {
+                              "name": "TagString",
+                              "value": "-4 dB",
+                              "offset": 795,
+                              "length": 8
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Cluster",
+                  "kind": "Stream",
+                  "value": 6,
+                  "unit": "blocks",
+                  "offset": 803,
+                  "length": 291,
+                  "children": [
+                    {
+                      "name": "Timestamp",
+                      "value": 0,
+                      "unit": "ticks",
+                      "offset": 809,
+                      "length": 3
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 812,
+                      "length": 46,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 1,
+                          "offset": 814,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 0,
+                          "unit": "ticks",
+                          "offset": 815,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 817,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 817,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 817,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 817,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 817,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 817,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 40,
+                          "unit": "bytes",
+                          "offset": 818,
+                          "length": 40
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 858,
+                      "length": 47,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 1,
+                          "offset": 860,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 20,
+                          "unit": "ticks",
+                          "offset": 861,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 863,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 863,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 863,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 863,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 863,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 863,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 864,
+                          "length": 41
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 905,
+                      "length": 48,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 1,
+                          "offset": 907,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 40,
+                          "unit": "ticks",
+                          "offset": 908,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 910,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 910,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 910,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 910,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 910,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 910,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 42,
+                          "unit": "bytes",
+                          "offset": 911,
+                          "length": 42
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 953,
+                      "length": 46,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 2,
+                          "offset": 955,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 0,
+                          "unit": "ticks",
+                          "offset": 956,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 958,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 958,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 958,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 958,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 958,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 958,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 40,
+                          "unit": "bytes",
+                          "offset": 959,
+                          "length": 40
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 999,
+                      "length": 47,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 2,
+                          "offset": 1001,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 20,
+                          "unit": "ticks",
+                          "offset": 1002,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 1004,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 1004,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 1004,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 1004,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 1004,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 1004,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 1005,
+                          "length": 41
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SimpleBlock",
+                      "kind": "Frame",
+                      "value": 1,
+                      "unit": "frames",
+                      "offset": 1046,
+                      "length": 48,
+                      "children": [
+                        {
+                          "name": "Track Number",
+                          "value": 2,
+                          "offset": 1048,
+                          "length": 1
+                        },
+                        {
+                          "name": "Timestamp",
+                          "value": 40,
+                          "unit": "ticks",
+                          "offset": 1049,
+                          "length": 2
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 128,
+                          "offset": 1051,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Keyframe",
+                              "value": true,
+                              "offset": 1051,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 0,
+                              "offset": 1051,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 3
+                            },
+                            {
+                              "name": "Invisible",
+                              "value": false,
+                              "offset": 1051,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Lacing",
+                              "value": "0 (none)",
+                              "offset": 1051,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "Discardable",
+                              "value": false,
+                              "offset": 1051,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 42,
+                          "unit": "bytes",
+                          "offset": 1052,
+                          "length": 42
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Track 1 Frames",
+              "kind": "Stream",
+              "value": 3,
+              "unit": "frames",
+              "offset": 139,
+              "length": 814,
+              "children": [
+                {
+                  "name": "Opus Head",
+                  "value": "1 channel, pre-skip 312",
+                  "offset": 139,
+                  "length": 19,
+                  "children": [
+                    {
+                      "name": "Magic Signature",
+                      "value": "OpusHead",
+                      "offset": 139,
+                      "length": 8
+                    },
+                    {
+                      "name": "Version",
+                      "value": 1,
+                      "offset": 147,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 1,
+                      "offset": 148,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "Mono: front center",
+                      "offset": 148,
+                      "length": 1
+                    },
+                    {
+                      "name": "Pre-skip",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 149,
+                      "length": 2
+                    },
+                    {
+                      "name": "Input Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 151,
+                      "length": 4
+                    },
+                    {
+                      "name": "Output Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 155,
+                      "length": 2
+                    },
+                    {
+                      "name": "Mapping Family",
+                      "value": "0 (mono or stereo)",
+                      "offset": 157,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "value": "3 packets, 0.053 s",
+                  "offset": 818,
+                  "length": 135,
+                  "children": [
+                    {
+                      "name": "Packets",
+                      "value": 3,
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Frames",
+                      "value": 3,
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 2880,
+                      "unit": "samples",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Start Trimming",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 2568,
+                      "unit": "samples",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.0535,
+                      "unit": "s",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 16.4,
+                      "unit": "kbps",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Minimum Bitrate",
+                      "value": 16,
+                      "unit": "kbps",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Maximum Bitrate",
+                      "value": 16.8,
+                      "unit": "kbps",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Bitrate Mode",
+                      "value": "variable",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Bitrate Distribution",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "0 to 31 kbps",
+                          "value": "3 packets (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Sizes",
+                      "value": "40 to 42 bytes, 41.0 on average",
+                      "offset": 818,
+                      "length": 135
+                    },
+                    {
+                      "name": "Modes",
+                      "value": "1 mode",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "CELT-only",
+                          "value": "3 frames (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Bandwidths",
+                      "value": "1 bandwidth",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Fullband (20 kHz)",
+                          "value": "3 frames (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Coded Bandwidth",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 818,
+                          "length": 135
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 818,
+                          "length": 135
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Sizes",
+                      "value": "1 size",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "20 ms",
+                          "value": "3 frames (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel Coding",
+                      "value": 0,
+                      "unit": "stereo packets",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Stereo",
+                          "value": "0 packets (0.0%)",
+                          "offset": 818,
+                          "length": 135
+                        },
+                        {
+                          "name": "Mono",
+                          "value": "3 packets (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Packing",
+                      "value": "1 code",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Code 0 (one frame)",
+                          "value": "3 packets (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Sizes",
+                      "value": 3,
+                      "unit": "CELT frames",
+                      "offset": 818,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Long",
+                          "value": "3 frames (100.0%)",
+                          "offset": 818,
+                          "length": 135
+                        },
+                        {
+                          "name": "Short",
+                          "value": "0 frames (0.0%)",
+                          "offset": 818,
+                          "length": 135
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Packets",
+                  "kind": "Stream",
+                  "value": 3,
+                  "unit": "packets",
+                  "offset": 818,
+                  "length": 135,
+                  "children": [
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "40 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 818,
+                      "length": 40,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 818,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 818,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 818,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 818,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 39,
+                          "unit": "bytes",
+                          "offset": 819,
+                          "length": 39
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "41 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 864,
+                      "length": 41,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 864,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 864,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 864,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 864,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 40,
+                          "unit": "bytes",
+                          "offset": 865,
+                          "length": 40
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "42 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 911,
+                      "length": 42,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 911,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 911,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 911,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 911,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 912,
+                          "length": 41
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Container Duration",
+                  "value": 0.06,
+                  "unit": "s",
+                  "offset": 139,
+                  "length": 814
+                },
+                {
+                  "name": "Container Samples",
+                  "value": 2880,
+                  "unit": "samples",
+                  "offset": 139,
+                  "length": 814
+                }
+              ]
+            },
+            {
+              "name": "Track 2 Frames",
+              "kind": "Stream",
+              "value": 3,
+              "unit": "frames",
+              "offset": 210,
+              "length": 884,
+              "children": [
+                {
+                  "name": "Opus Head",
+                  "value": "1 channel, pre-skip 312",
+                  "offset": 210,
+                  "length": 19,
+                  "children": [
+                    {
+                      "name": "Magic Signature",
+                      "value": "OpusHead",
+                      "offset": 210,
+                      "length": 8
+                    },
+                    {
+                      "name": "Version",
+                      "value": 1,
+                      "offset": 218,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channels",
+                      "value": 1,
+                      "offset": 219,
+                      "length": 1
+                    },
+                    {
+                      "name": "Channel Layout",
+                      "value": "Mono: front center",
+                      "offset": 219,
+                      "length": 1
+                    },
+                    {
+                      "name": "Pre-skip",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 220,
+                      "length": 2
+                    },
+                    {
+                      "name": "Input Sample Rate",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 222,
+                      "length": 4
+                    },
+                    {
+                      "name": "Output Gain",
+                      "value": 0,
+                      "unit": "dB",
+                      "offset": 226,
+                      "length": 2
+                    },
+                    {
+                      "name": "Mapping Family",
+                      "value": "0 (mono or stereo)",
+                      "offset": 228,
+                      "length": 1
+                    }
+                  ]
+                },
+                {
+                  "name": "Statistics",
+                  "kind": "Statistics",
+                  "value": "3 packets, 0.053 s",
+                  "offset": 959,
+                  "length": 135,
+                  "children": [
+                    {
+                      "name": "Packets",
+                      "value": 3,
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Frames",
+                      "value": 3,
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Coded Samples",
+                      "value": 2880,
+                      "unit": "samples",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Start Trimming",
+                      "value": 312,
+                      "unit": "samples",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Samples",
+                      "value": 2568,
+                      "unit": "samples",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Duration",
+                      "value": 0.0535,
+                      "unit": "s",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 16.4,
+                      "unit": "kbps",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Minimum Bitrate",
+                      "value": 16,
+                      "unit": "kbps",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Maximum Bitrate",
+                      "value": 16.8,
+                      "unit": "kbps",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Bitrate Mode",
+                      "value": "variable",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Bitrate Distribution",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "0 to 31 kbps",
+                          "value": "3 packets (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet Sizes",
+                      "value": "40 to 42 bytes, 41.0 on average",
+                      "offset": 959,
+                      "length": 135
+                    },
+                    {
+                      "name": "Modes",
+                      "value": "1 mode",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "CELT-only",
+                          "value": "3 frames (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Bandwidths",
+                      "value": "1 bandwidth",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Fullband (20 kHz)",
+                          "value": "3 frames (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Coded Bandwidth",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 959,
+                          "length": 135
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 959,
+                          "length": 135
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 20000,
+                          "unit": "Hz",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Sizes",
+                      "value": "1 size",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "20 ms",
+                          "value": "3 frames (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel Coding",
+                      "value": 0,
+                      "unit": "stereo packets",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Stereo",
+                          "value": "0 packets (0.0%)",
+                          "offset": 959,
+                          "length": 135
+                        },
+                        {
+                          "name": "Mono",
+                          "value": "3 packets (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Frame Packing",
+                      "value": "1 code",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Code 0 (one frame)",
+                          "value": "3 packets (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Sizes",
+                      "value": 3,
+                      "unit": "CELT frames",
+                      "offset": 959,
+                      "length": 135,
+                      "children": [
+                        {
+                          "name": "Long",
+                          "value": "3 frames (100.0%)",
+                          "offset": 959,
+                          "length": 135
+                        },
+                        {
+                          "name": "Short",
+                          "value": "0 frames (0.0%)",
+                          "offset": 959,
+                          "length": 135
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Audio Packets",
+                  "kind": "Stream",
+                  "value": 3,
+                  "unit": "packets",
+                  "offset": 959,
+                  "length": 135,
+                  "children": [
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "40 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 959,
+                      "length": 40,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 959,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 959,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 959,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 959,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 39,
+                          "unit": "bytes",
+                          "offset": 960,
+                          "length": 39
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "41 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 1005,
+                      "length": 41,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 1005,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 1005,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1005,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1005,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 40,
+                          "unit": "bytes",
+                          "offset": 1006,
+                          "length": 40
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Packet",
+                      "kind": "Frame",
+                      "value": "42 bytes, CELT-only, fullband, 20 ms, mono, 1 frame",
+                      "offset": 1052,
+                      "length": 42,
+                      "children": [
+                        {
+                          "name": "TOC",
+                          "value": "CELT-only, fullband, 20 ms, mono, code 0",
+                          "offset": 1052,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "Config",
+                              "value": "31: CELT-only, fullband, 20 ms",
+                              "offset": 1052,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "IsStereo",
+                              "value": false,
+                              "offset": 1052,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Frame Count Code",
+                              "value": "0 (one frame)",
+                              "offset": 1052,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 1053,
+                          "length": 41
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Container Duration",
+                  "value": 0.06,
+                  "unit": "s",
+                  "offset": 210,
+                  "length": 884
+                },
+                {
+                  "name": "Container Samples",
+                  "value": 2880,
+                  "unit": "samples",
+                  "offset": 210,
+                  "length": 884
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0,
+            2
+          ]
+        ],
+        "codec": "Opus",
+        "codingClass": "lossy",
+        "sampleRate": 48000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 2568,
+        "duration": 0.0535,
+        "averageBitrate": 16.4,
+        "isVbr": true,
+        "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              2,
+              0,
+              6
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.50,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_GAIN",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "track",
+            "value": -0.10,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_PEAK",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "quantity": "integratedLoudness",
+            "scope": "track",
+            "value": -18.50,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "EBU_R128_LOUDNESS",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              3,
+              1
+            ]
+          },
+          {
+            "quantity": "loudnessRange",
+            "scope": "track",
+            "value": 7.25,
+            "unit": "LU",
+            "reference": null,
+            "field": "EBU_R128_LOUDNESS_RANGE",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              4,
+              1
+            ]
+          },
+          {
+            "quantity": "truePeak",
+            "scope": "track",
+            "value": -1.00,
+            "unit": "dBTP",
+            "reference": null,
+            "field": "EBU_R128_MAX_TRUE_PEAK",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              5,
+              1
+            ]
+          },
+          {
+            "quantity": "maximumMomentaryLoudness",
+            "scope": "track",
+            "value": -10.50,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "EBU_R128_MAX_MOMENTARY_LOUDNESS",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              6,
+              1
+            ]
+          },
+          {
+            "quantity": "maximumShortTermLoudness",
+            "scope": "track",
+            "value": -12.25,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "EBU_R128_MAX_SHORT_LOUDNESS",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              1,
+              7,
+              1
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -7.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_GAIN",
+            "carrier": "Matroska",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "album",
+            "value": -6.02,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_PEAK",
+            "carrier": "Matroska",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              0,
+              2,
+              1
+            ]
+          }
+        ],
+        "writer": "encspect fixtures",
+        "writerConfidence": "Low",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              818,
+              864,
+              911
+            ],
+            "values": [
+              16,
+              16.4,
+              16.8
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              16.4
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              818,
+              864,
+              911
+            ],
+            "values": [
+              20000,
+              20000,
+              20000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              20000
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Modes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "SILK-only",
+                "count": 0
+              },
+              {
+                "name": "Hybrid",
+                "count": 0
+              },
+              {
+                "name": "CELT-only",
+                "count": 3
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Frame Sizes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "2.5 ms",
+                "count": 0
+              },
+              {
+                "name": "5 ms",
+                "count": 0
+              },
+              {
+                "name": "10 ms",
+                "count": 0
+              },
+              {
+                "name": "20 ms",
+                "count": 3
+              },
+              {
+                "name": "40 ms",
+                "count": 0
+              },
+              {
+                "name": "60 ms",
+                "count": 0
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                3,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Channel Coding",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 3
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Long",
+                "count": 3
+              },
+              {
+                "name": "Short",
+                "count": 0
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "nodes": [
+          [
+            0,
+            3
+          ]
+        ],
+        "codec": "Opus",
+        "codingClass": "lossy",
+        "sampleRate": 48000,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 2568,
+        "duration": 0.0535,
+        "averageBitrate": 16.4,
+        "isVbr": true,
+        "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "gain",
+            "scope": null,
+            "value": 0.00,
+            "unit": "dB",
+            "reference": null,
+            "field": "Output Gain",
+            "carrier": "OpusHead",
+            "isFileLevel": false,
+            "isApplied": true,
+            "path": [
+              0,
+              3,
+              0,
+              6
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": 1.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_TRACK_GAIN",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              2,
+              1,
+              1
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -2.00,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_ALBUM_GAIN",
+            "carrier": "Matroska",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              2,
+              2,
+              1
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "album",
+            "value": -7.25,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "REPLAYGAIN_GAIN",
+            "carrier": "Matroska",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "quantity": "peak",
+            "scope": "album",
+            "value": -6.02,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "REPLAYGAIN_PEAK",
+            "carrier": "Matroska",
+            "isFileLevel": true,
+            "isApplied": false,
+            "path": [
+              0,
+              1,
+              2,
+              0,
+              2,
+              1
+            ]
+          }
+        ],
+        "writer": "encspect fixtures",
+        "writerConfidence": "Low",
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              959,
+              1005,
+              1052
+            ],
+            "values": [
+              16,
+              16.4,
+              16.8
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              16.4
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              959,
+              1005,
+              1052
+            ],
+            "values": [
+              20000,
+              20000,
+              20000
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              20000
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Modes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "SILK-only",
+                "count": 0
+              },
+              {
+                "name": "Hybrid",
+                "count": 0
+              },
+              {
+                "name": "CELT-only",
+                "count": 3
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Frame Sizes",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "2.5 ms",
+                "count": 0
+              },
+              {
+                "name": "5 ms",
+                "count": 0
+              },
+              {
+                "name": "10 ms",
+                "count": 0
+              },
+              {
+                "name": "20 ms",
+                "count": 3
+              },
+              {
+                "name": "40 ms",
+                "count": 0
+              },
+              {
+                "name": "60 ms",
+                "count": 0
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                3,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Channel Coding",
+            "valueLabel": "packet",
+            "categories": [
+              {
+                "name": "Stereo",
+                "count": 0
+              },
+              {
+                "name": "Mono",
+                "count": 3
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Long",
+                "count": 3
+              },
+              {
+                "name": "Short",
+                "count": 0
+              }
+            ],
+            "total": 3,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                3
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]
