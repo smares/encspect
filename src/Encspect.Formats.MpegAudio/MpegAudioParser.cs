@@ -2092,6 +2092,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // mp3PRO or MP3 Surround, and the Original File Length block, from the ancillary data.
         public Node? Enhancement { get; set; }
 
+        // The elements of the region's MP3 Surround stream.
+        public SurroundScan? Surround { get; set; }
+
         // The frames the Enhancement's signature leaves out as damaged.
         public int EnhancementLeftOut { get; set; }
 

@@ -351,6 +351,22 @@ internal static class Explain
     public const string Evidence = "What points to the encoder, at the bytes it was found in.";
     public const string Lookalikes = "Other encoders that show the same habits in Encspect's test files, so the name given is not exclusive to this encoder.";
 
+    public const string SurroundElements = "The frame around MP3 Surround's spatial data in each frame's ancillary data. No specification describes it; the layout is the one Encspect's test files show. The data inside are not decoded.";
+    public const string SurroundElement = "One frame's MP3 Surround element: a sync pattern, the element's length, a CRC-12 and the spatial data. It starts where the frame's main data end, or behind the Original File Length block of the first frame.";
+    public const string SurroundSync = "The pattern that starts the element, 0xCF3 in every element of Encspect's test files.";
+    public const string SurroundLength = "The element's length in bytes, its four header bytes included.";
+    public const string SurroundBadLength = "The element's length in bytes. It runs past the frame's ancillary data, or is shorter than the four bytes of the header, so the element is not checked.";
+    public const string SurroundCrcVerified = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It matches the one computed.";
+    public const string SurroundCrcFailed = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It differs from the one computed, so the spatial data are damaged.";
+    public const string SurroundCrcUnchecked = "The CRC-12 of the element. It is not checked, since the element's length is wrong.";
+    public const string SurroundData = "The spatial data, not decoded: their fields are not known. Only the stereo downmix is decoded.";
+    public const string StatSurround = "MP3 Surround's elements. Their data are not decoded: only the stereo downmix is.";
+    public const string StatSurroundFrames = "The frames that have an MP3 Surround element.";
+    public const string StatSurroundChecksums = "The elements whose CRC-12 matches the covered bytes.";
+    public const string StatSurroundChecksumsFailed = "The elements whose CRC-12 differs from the one computed.";
+    public const string StatSurroundRate = "The bit rate of the elements: their bytes over the duration of the region's frames, with its share of the stream's bit rate. Padding in the ancillary data after an element is not counted.";
+    public const string StatSurroundSize = "The element sizes in bytes per frame: the smallest, the most common and the largest.";
+    public const string SurroundSizeSeries = "The size of each frame's MP3 Surround element in bytes.";
     public const string Enhancement = "An extension carried in the ancillary data of every frame, found by its signature.";
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
     public const string EnhancementRate = "The data rate of those bytes.";
