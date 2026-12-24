@@ -476,6 +476,8 @@ ONLY_IN_MINIMP3 = {
     "side-info-invalid.mp3": [[1152, 3360], [3456, 5664]],
     "sync-inside-header.mp3": [[5760, 7968]],
     "truncated-last-frame.mp3": [[5760, 6912]],
+    # external-fhg-surround-cbr.mp3 cut inside its last frame: the analyzer decodes whole frames only, as in truncated-last-frame.mp3.
+    "element-cut.mp3": [[24192, 25344]],
     "lame-joined-other-version.mp3": [[11520, 12672]],
     "lame-mid-stream.mp3": [[11520, 12672]],
     "lame-truncated-last-frame.mp3": [[8064, 9216]],
