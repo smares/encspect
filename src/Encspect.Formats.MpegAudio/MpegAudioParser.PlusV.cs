@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.PlusV;
 
@@ -50,9 +51,10 @@ public sealed partial class MpegAudioParser
 
     // The level v of a step of r dB: an amplitude of 2^((v r - 188) / 12) of a quarter of full scale (the specification's 6 dB is a factor of
     // 2), so v r - 212 sixteenths of an octave of amplitude, 20 log10(2) / 12 = 0.50171666 dB, below a full-scale sine. In tenths of a dB.
-    private static long LevelTenths(int v, int step) => RoundHalfEven((Int128)(v * step - 212) * 501716659, 100000000);
+    // Below 0 for every level (v r is at most 191), so the magnitude is rounded.
+    private static long LevelTenths(int v, int step) => -RoundHalfEven((Int128)(212 - v * step) * 501716659, 100000000);
 
-    private static string LevelText(int v, int step) => TenthsText(LevelTenths(v, step));
+    private static string LevelText(int v, int step) => (LevelTenths(v, step) / 10.0).ToString("0.0", CultureInfo.InvariantCulture);
 
     // The scan whose frames include the frame, with the index of its record, or null.
     private static (PlusVScan Scan, int Record)? FindPlusV(BuildContext build, int frame)
@@ -558,7 +560,7 @@ public sealed partial class MpegAudioParser
                         if (power > 0)
                         {
                             _noiseX[c].Add(x);
-                            _noise[c].Add(RoundHalfEven((Int128)(long)(DetMath.Decibels(power) * 1000), 100) / 10.0);
+                            _noise[c].Add(Math.Floor((DetMath.Decibels(power) * 10) + 0.5) / 10.0);
                         }
                     }
                 }

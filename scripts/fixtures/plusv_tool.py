@@ -118,6 +118,27 @@ def sines(rate, channels, seconds=SECONDS):
     return out
 
 
+def dense(rate, channels, seconds=3):
+    """Short noise bursts over a loud chord and low noise, so that the core fills its largest frames at 128 kbit/s and lamepv.exe leaves
+    PlusV frames out."""
+    out = []
+    for channel in range(channels):
+        noise = random.Random(10 + channel)
+        samples = []
+        low = 0.0
+        for n in range(rate * seconds):
+            x = n / rate
+            value = noise.uniform(-1, 1) * (0.9 if (x % 0.11) < 0.012 else 0.05)
+            low = 0.5 * low + 0.5 * noise.uniform(-1, 1)
+            if (x % 0.7) > 0.35:
+                value += low * 0.5
+            for k in range(1, 25):
+                value += 0.015 * math.sin(2 * math.pi * (173.1 * k * (1 + 0.013 * channel)) * x + k * k)
+            samples.append(max(-1.0, min(1.0, value)))
+        out.append(samples)
+    return out
+
+
 # Name, sample rate, channels, signal and lamepv.exe's arguments.
 ENCODES = (
     ("external-plusv-44k-stereo-cbr64", 44100, 2, music, ("-b", "64")),
@@ -126,7 +147,7 @@ ENCODES = (
     ("external-plusv-32k-stereo-cbr56", 32000, 2, music, ("-b", "56")),
     ("external-plusv-44k-bursts-cbr64", 44100, 2, bursts, ("-b", "64")),
     ("external-plusv-44k-sines-cbr64", 44100, 2, sines, ("-b", "64")),
-    ("external-plusv-44k-stereo-cbr128", 44100, 2, music, ("-b", "128")),
+    ("external-plusv-44k-stereo-cbr128", 44100, 2, dense, ("-b", "128")),
     ("external-plusv-44k-stereo-input-mono-core", 44100, 2, music, ("-m", "m", "-b", "48")),
 )
 

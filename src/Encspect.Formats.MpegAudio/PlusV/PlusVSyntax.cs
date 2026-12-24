@@ -45,7 +45,7 @@ internal readonly record struct PlusVField(PlusVFieldKind Kind, int Start, int E
 // What a block leaves in force: the values after adding a lean block's differences (5.3).
 internal struct PlusVState
 {
-    public const int SnapshotBytes = 30;
+    public const int SnapshotBytes = 31;
 
     public byte Step;
     public byte Bands;
