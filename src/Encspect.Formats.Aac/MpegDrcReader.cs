@@ -774,8 +774,8 @@ internal static class MpegDrcReader
         double? samplePeak = null;
         if (b.Flag(one, "HasSamplePeak", Explain.LoudnessSamplePeakPresent))
         {
-            long coded = b.Read(one, "Sample Peak Level", 12, Explain.LoudnessSamplePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(20 - v / 32.0, 5, "dBFS"));
-            samplePeak = coded == 0 ? null : 20 - coded / 32.0;
+            long coded = b.Read(one, "Sample Peak Level", 12, Explain.LoudnessSamplePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(LoudnessInfoTables.PeakNumber(v), 5, "dBFS"));
+            samplePeak = coded == 0 ? null : LoudnessInfoTables.PeakNumber(coded);
         }
 
         double? truePeak = null;
@@ -783,15 +783,15 @@ internal static class MpegDrcReader
         int truePeakReliability = 0;
         if (b.Flag(one, "HasTruePeak", Explain.LoudnessTruePeakPresent))
         {
-            long coded = b.Read(one, "True Peak Level", 12, Explain.LoudnessTruePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(20 - v / 32.0, 5, "dBTP"));
-            truePeak = coded == 0 ? null : 20 - coded / 32.0;
-            truePeakSystem = (int)b.Read(one, "True Peak Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
+            long coded = b.Read(one, "True Peak Level", 12, Explain.LoudnessTruePeak, v => v == 0 ? NodeValue.Text("0 (undefined)") : NodeValue.Decimal(LoudnessInfoTables.PeakNumber(v), 5, "dBTP"));
+            truePeak = coded == 0 ? null : LoudnessInfoTables.PeakNumber(coded);
+            truePeakSystem = (int)b.Read(one, "True Peak Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(LoudnessInfoTables.MeasurementSystemName((int)v)));
             if (truePeakSystem > 6)
             {
                 found.Add(("aac.loudness-reserved-system", "A true peak states a measurement system that Table A.51 reserves or does not permit."));
             }
 
-            truePeakReliability = (int)b.Read(one, "True Peak Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
+            truePeakReliability = (int)b.Read(one, "True Peak Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(LoudnessInfoTables.ReliabilityName((int)v)));
         }
 
         int measurements = (int)b.Read(one, "Measurements", 4, Explain.LoudnessMeasurementCount, v => NodeValue.Integer(v, "measurements", "measurement"));
@@ -809,7 +809,7 @@ internal static class MpegDrcReader
     {
         int at = b.Position;
         var one = new Node("LoudnessMeasurement", 0, 0);
-        int method = (int)b.Read(one, "Method Definition", 4, Explain.LoudnessMethodDefinition, v => NodeValue.Text(MpegDrcTables.MethodName((int)v)));
+        int method = (int)b.Read(one, "Method Definition", 4, Explain.LoudnessMethodDefinition, v => NodeValue.Text(LoudnessInfoTables.MethodName((int)v)));
         if (method > 9)
         {
             found.Add(("aac.loudness-reserved-method", "A loudness measurement uses a method definition that Table A.50 reserves, so its value and the fields after it cannot be read."));
@@ -817,16 +817,16 @@ internal static class MpegDrcReader
         }
 
         int width = MpegDrcTables.MethodWidth(method);
-        long coded = b.Read(one, "Method Value", width, Explain.LoudnessMethodValue, v => MpegDrcTables.MethodValue(method, v));
-        int system = (int)b.Read(one, "Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(MpegDrcTables.MeasurementSystemName((int)v)));
+        long coded = b.Read(one, "Method Value", width, Explain.LoudnessMethodValue, v => LoudnessInfoTables.MethodValue(method, v));
+        int system = (int)b.Read(one, "Measurement System", 4, Explain.LoudnessMeasurementSystem, v => NodeValue.Text(LoudnessInfoTables.MeasurementSystemName((int)v)));
         if (system > 6)
         {
             found.Add(("aac.loudness-reserved-system", "A loudness measurement states a measurement system that Table A.51 reserves or does not permit."));
         }
 
-        int reliability = (int)b.Read(one, "Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(MpegDrcTables.ReliabilityName((int)v)));
-        n.Add(b.Span("LoudnessMeasurement", at, MpegDrcTables.MethodValue(method, coded), Explain.LoudnessMeasurement, one));
-        return new LoudnessMeasurement(method, MpegDrcTables.MethodNumber(method, coded), system, reliability);
+        int reliability = (int)b.Read(one, "Reliability", 2, Explain.LoudnessReliability, v => NodeValue.Text(LoudnessInfoTables.ReliabilityName((int)v)));
+        n.Add(b.Span("LoudnessMeasurement", at, LoudnessInfoTables.MethodValue(method, coded), Explain.LoudnessMeasurement, one));
+        return new LoudnessMeasurement(method, LoudnessInfoTables.MethodNumber(method, coded), system, reliability);
     }
 
     // The extensions of loudnessInfoSet (Table 61): type 1 holds the loudnessInfoV1 entries; others are skipped by their declared size.

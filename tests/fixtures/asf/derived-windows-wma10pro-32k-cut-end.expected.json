@@ -1,0 +1,180 @@
+{
+ "description": "external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: only the headers' counts and sizes show that audio is missing.",
+ "format": "ASF",
+ "length": 4829,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   1649
+  ],
+  [
+   "Data Object",
+   1649,
+   3180
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Bitrate Properties Object",
+   134,
+   32
+  ],
+  [
+   "Stream Properties Object",
+   166,
+   122
+  ],
+  [
+   "Header Extension Object",
+   288,
+   225
+  ],
+  [
+   "Padding Object",
+   513,
+   1024
+  ],
+  [
+   "Extended Content Description Object",
+   1537,
+   112
+  ]
+ ],
+ "extension_objects": [
+  [
+   "Language List Object",
+   334,
+   39
+  ],
+  [
+   "Extended Stream Properties Object",
+   373,
+   88
+  ],
+  [
+   "Metadata Object",
+   461,
+   52
+  ]
+ ],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 36,
+   "tag": 354,
+   "channels": 2,
+   "rate": 32000,
+   "avg_bytes": 4000,
+   "block_align": 1536,
+   "bits": 16,
+   "codec_data": "10000300000000000000000000006000c620"
+  }
+ ],
+ "packets": [
+  [
+   1699,
+   1565,
+   1
+  ],
+  [
+   3264,
+   1565,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   0,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ],
+  [
+   1,
+   1,
+   1,
+   0,
+   8,
+   1536,
+   false,
+   false
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   0,
+   1536,
+   3000,
+   [
+    [
+     1727,
+     1536
+    ]
+   ]
+  ],
+  [
+   1,
+   1,
+   1536,
+   3384,
+   [
+    [
+     3292,
+     1536
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 7959,
+  "packets": 4,
+  "play_duration": 44580363,
+  "send_duration": 15082170,
+  "preroll": 3000,
+  "flags": 2,
+  "min_packet": 1565,
+  "max_packet": 1565,
+  "max_bitrate": 32546
+ },
+ "derived": {
+  "from": "external-windows-wma10pro-cbr-32k-vdrums.wma",
+  "tool": "scripts/fixtures/windows/make_wma_damaged_variants.py",
+  "note": "Not an encoder's output: the source's bytes with a cut or damage added."
+ },
+ "findings": [
+  {
+   "code": "asf.file-size",
+   "contains": "but the file holds"
+  },
+  {
+   "code": "asf.packet-count",
+   "contains": "counts 4 data packets"
+  },
+  {
+   "code": "asf.packet-count",
+   "contains": "Data Object counts 4"
+  },
+  {
+   "code": "asf.object-truncated",
+   "contains": "the file is cut short"
+  }
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "reason": "the file is cut short after a packet."
+ }
+}

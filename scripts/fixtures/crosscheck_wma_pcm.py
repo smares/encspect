@@ -112,7 +112,7 @@ UPPER_BAND_LAYER = (
 )
 # Samples per channel that Microsoft's decoder writes after the analyzer's end: these files are cut after a frame that says another follows, and the 32 kbit/s mode withholds what needs
 # the missing frame, where Microsoft's decoder writes it with that frame as 0 (docs/design/wma-pro-decoding.md, "The 32 kbit/s mode as built").
-MICROSOFT_WRITES_MORE = {f"external-windows-wma10pro-cbr-32k-{name}.wma": count for name, count in (("iclicks", 1600), ("mbands", 640), ("sangle", 640))}
+MICROSOFT_WRITES_MORE = {f"external-windows-wma10pro-cbr-32k-{name}.wma": count for name, count in (("iclicks", 1600), ("mbands", 640), ("sangle", 640), ("vdrums", 1152))}
 
 # Files with a form of frame that FFmpeg's decoder does not read, listed with the same rule: it fails on them and drops frames.
 LOW_RATE_FFMPEG = "FFmpeg's decoder outputs the one coded signal on both channels of the 32 kbit/s mode, without its stereo part and upper bands"
@@ -121,7 +121,7 @@ LISTED_FFMPEG = {name: LAYER_FFMPEG for name in UPPER_BAND_LAYER} | {
     "external-windows-wma10pro-cbr-stereo-48k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-44k-48-av-long-frames.wma": LONG_FFMPEG,
     "external-windows-wma10pro-cbr-stereo-48k-256-lossless-subframe.wma": "FFmpeg's decoder does not read a lossless subframe",
-} | {f"external-windows-wma10pro-cbr-32k-{name}.wma": LOW_RATE_FFMPEG for name in ("iclicks", "mbands", "sangle")}
+} | {f"external-windows-wma10pro-cbr-32k-{name}.wma": LOW_RATE_FFMPEG for name in ("iclicks", "mbands", "sangle", "vdrums")} | {"derived-windows-wma10pro-32k-cut-end.asf": LOW_RATE_FFMPEG}
 
 # Professional files whose output differs from ffmpeg's: the 5.1 files send channel matrices as angles in three frames of the first, and ffmpeg keeps the matrix at the precision of the
 # angles where Microsoft's decoder (and the analyzer) rounds it to steps of 1/256. The difference lies in the samples of those frames, which the entry lists as ranges (the start of the output

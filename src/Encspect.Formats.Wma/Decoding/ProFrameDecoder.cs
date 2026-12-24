@@ -20,7 +20,7 @@ internal sealed class ProFrameDecoder : IFrameDecoder
     private const int DequantizeUnits = 2;
     private const int OverlapUnits = 2;
     private const int LayerUnits = 4;
-    private const int LowRateUnits = 160;
+    private const int LowRateUnits = 320;
 
     // The frames of output after a restart that the measurements of a stream of the 32 kbit/s mode leave out: what the second signal's filter holds starts empty, and after this many
     // frames the output is within 3 x 10^-5 of full scale of the undamaged decode (the largest over 600 restarts in 25 encodes: 3.2 x 10^-4 in the seventh frame, 2.3 x 10^-5 in the eighth).

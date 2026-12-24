@@ -196,6 +196,11 @@ public sealed partial class AsfParser
                 $"The File Properties Object counts {state.PacketCount} data packets, but the Data Object holds {figures.PacketCount}.", state.PacketCountNode!);
         }
 
+        // Audio is missing after the last packet where the header counts more packets than the file holds whole and the Data Object's stated size runs past the end of
+        // the file. The count alone is no safe sign: a writer may state a wrong one over a whole file.
+        long whole = state.PacketSizeIsFixed ? Math.Min(figures.PacketCount, (figures.LastEnd - start) / state.PacketSize) : figures.PacketCount;
+        state.IsEndMissing = state.FilePropertiesNode is not null && !state.IsBroadcast && header.End > state.Reader.Start + state.Reader.Length && state.PacketCount > (ulong)whole;
+
         Node? counted = totalNode;
         if (!state.IsBroadcast && (long)total != figures.PacketCount && counted is not null)
         {

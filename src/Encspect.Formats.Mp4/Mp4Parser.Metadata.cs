@@ -131,7 +131,7 @@ public sealed partial class Mp4Parser
                     child.Value = name;
                     break;
                 case "data":
-                    NodeValue? value = Data(s, node, child, fields, header.Type, name, out uint dataType);
+                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.
                     text = dataType is >= 1 and <= 5 && value?.AsText() is { } t ? t.TrimEnd('\0') : null;
@@ -157,6 +157,14 @@ public sealed partial class Mp4Parser
             state.ItunesText.TryAdd(header.Type == "----" ? name! : header.Type, text);
         }
 
+        if (dataAtoms == 1 && text is not null && header.Type == "----" && mean == "com.apple.iTunes" && name is not null && StatedLevelText.IsReplayGainKey(name))
+        {
+            if (!state.IsMovieIgnored)
+            {
+                ItemReplayGain(state).Add(name, text, () => state.Findings.Resolve(node));
+            }
+        }
+
         if (header.Type == "----" && name is not null)
         {
             node.Value = node.Value is null ? $"{mean}:{name}" : node.Value;
@@ -165,7 +173,7 @@ public sealed partial class Mp4Parser
 
     // Apple's iTunes metadata format, "Data atom": a type (one byte of type set, then three of the
     // well-known type), a locale and the value.
-    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, out uint dataType)
+    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, out uint dataType)
     {
         uint type = (uint)f.Field(node, "Data Type", 4, Explain.DataType, v => $"{v & 0xFFFFFF} ({DataTypeName((int)(v & 0xFFFFFF))})") & 0xFFFFFF;
         f.U32(node, "Locale", Explain.Locale);
@@ -191,6 +199,10 @@ public sealed partial class Mp4Parser
         if (freeform == "iTunSMPB" && text is not null)
         {
             Smpb(state, shown, bytes, at);
+        }
+        else if (freeform == "iTunNORM" && mean == "com.apple.iTunes" && text is not null)
+        {
+            ITunNorm(state, shown, bytes, at);
         }
         else if (freeform == "Encoding Params")
         {
