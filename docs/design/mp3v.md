@@ -82,7 +82,7 @@ PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, fr
 - **The first PlusV frame of a file is a mixed one,** and a fat block comes at least every 66 blocks (7.4.1, 7.5): every 33 MP3 frames, or 22 with 384-sample blocks. The encoder writes exactly that.
 - **Only the first block of a frame may be fat** (7.5). The program accepts one anywhere.
 - **The last frame** of an encode can hold fewer blocks than it should.
-- **Frames without data:** at 96 kbit/s and more, `lamepv.exe` leaves the whole PlusV frame out where the core fills the largest MPEG-2 frame (160 kbit/s). The lean blocks after it cannot be used until the next fat block. In one ten-second encode of music at 96 kbit/s that made 44 of 383 frames unusable, at 128 kbit/s 66.
+- **Frames without data:** at 96 kbit/s and more, `lamepv.exe` leaves the whole PlusV frame out where the core fills the largest MPEG-2 frame (160 kbit/s). The lean blocks after it cannot be used until the next fat block. In one ten-second encode of music at 96 kbit/s that made 44 of 383 frames unusable, at 128 kbit/s 66; most of them have data and only wait for a fat block.
 
 ### What the specification leaves open
 
@@ -254,7 +254,7 @@ What follows was found with crafted blocks over a silent core. A model built fro
 ### Noise
 
 - **What the program does:** one white, evenly distributed sequence, the same in every run, runs from the start of the stream whether or not a band is on. Seven filters cut the bands from it, the level is applied after the filter, and both channels get the same noise. Over 360,000 samples each band's power is within 0.05 dB of its level (0.14 dB in band 0), about 95% of it inside the band's edges.
-- **Its generator is unknown.** Fourteen common linear congruential generators were tried on its output, over every seed, and none fits. It does not matter: the specification fixes only the power of each band (6.3, 2%).
+- **Its generator is unknown.** Fifteen parameter sets of common linear congruential generators were tried on its output and none fits. It does not matter: the specification fixes only the power of each band (6.3, 2%).
 - **Encspect's noise:**
   - the sequence is an integer hash of the sample's number in the stream, so it has no state: what follows a gap or a skipped frame is the same noise as before;
   - seven filters of 127 taps, windowed as the upsampler's, each scaled so that its power is exactly that of its level;
@@ -309,3 +309,99 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 - **Work units,** first weights, which `DecoderWorkTests` corrects: 41 per core sample and channel (mp3PRO's core), 24 per output sample and channel for the upsampler, 10 per output sample and noise band in use (once for both channels), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. That is about a quarter of mp3PRO's work in stereo.
 - **Per input byte:** the smallest frame of an encode (26 bytes, 8 kbit/s) with seven bands in stereo needs about 10,400 units per byte; `WorkPerInputByte` is 16,384, as mp3PRO's.
 - Memory is constant: the filters' histories and one frame.
+
+## Fixtures
+
+All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`. The programs' output is committed, the programs are not: `scripts/fixtures/plusv_tool.py` fetches the zip by its pinned SHA-256 and runs it in the shared Wine prefix, as `xing_tool.py` does. It gives `plusv.exe` a third file name for the blocks, since its standard input and output are in text mode and damage binary data.
+
+### Written by the encoder
+
+| Fixture | What it covers |
+| --- | --- |
+| 44.1 kHz stereo, 64 kbit/s | the usual case, fat and lean blocks, six bands |
+| 44.1 kHz mono | one channel |
+| 48 kHz stereo | five bands |
+| 32 kHz stereo | 384-sample blocks, three per frame, seven bands |
+| Castanet-like bursts | transition blocks |
+| Four sines above 11 kHz | sine tracks alone, for the sample-exact comparison |
+| 44.1 kHz stereo, 128 kbit/s | frames without PlusV data |
+| Stereo input, `-m m` | a mono core with two PlusV channels |
+
+### Hand-built
+
+`plusv_blocks.py` writes blocks from values, and puts them into a Layer III stream that keeps no reservoir (`main_data_begin` 0), so that any segment can be given.
+
+- **Full-rate,** which the package cannot write into an MP3: blocks of `plusv.exe -b 3` over a LAME encode at 44.1 kHz.
+- **Fields the encoder leaves alone:** steps of 2 and 1 dB, all code words of the three tables, levels above 188, a longer block with padding, a change of step, bands and block length at a fat block.
+- **Rules of the ramps:** each transition quarter, a wrapped frequency, a sine at fs/4, a sine switched off and on again, a fat block after loud lean ones.
+- **Broken data:** version 1, step 3, private bit 1, counter 3 and a wrong counter, lengths of 0 to 2 and past the segment, a length too short for its fields, padding that is not zero, a fat block in second place.
+- **Broken streams:** a PlusV frame removed, an MP3 frame removed in each block length, a start among lean frames, a cut end, a core CRC that fails.
+- **Look-alikes:** the sync word alone in a segment, one mixed frame followed by plain filler, both reported as plain MP3.
+
+## Verification
+
+- **Reader:** all 336 code words against the tables, a block writer and reader round trip in the tests, and the bytes of each encoder-written fixture against `deinterleave.exe` up to the first frame without data, where that program stops.
+- **Goldens:** reports for every fixture, decode goldens for every decoded one, and the PCM hashes of `DecoderDeterminismTests` for one fixture of each mode.
+- **Other tests:** `DescriptionTests`, the findings' coverage, a mutation test of the block reader like `Mp3ProMutationTests`, `DecoderWorkTests` cases for stereo at seven bands and for full-rate, a `MemoryTests` case.
+- **Detection:** no plain MP3 fixture's report changes, and none of the mp3PRO and MP3 Surround fixtures is named MP3+V, nor the reverse.
+- **Rules of the specification, as tests:** the upsampler's attenuation and ripple (6.1), a sine's power and frequency (6.2), a band's power (6.3), the delay (6.4), the ramps (5.1).
+
+### Cross-check with the program
+
+`scripts/fixtures/check_plusv.py`, run by hand since it needs Wine. For each half-rate fixture it gives `plusv.exe` the blocks and Encspect's own core rounded to 16 bits, so that the two differ in the high band and the upsampling only, and shifts by the 4 samples between the delays.
+
+| Comparison | Bar |
+| --- | --- |
+| Silent high band, sines alone | at most 12 LSB, RMS at most 1 |
+| Everything, with the program's noise | the same bar |
+| Everything, with Encspect's noise | each band's power within 0.5 dB over a file of ten seconds |
+| Full-rate | the high band alone, over a silent core |
+
+- For the second row the decoder has an internal noise source that a test can replace. The script records the program's noise per band with crafted blocks; it is not committed.
+- **Residuals known in advance:** noise levels above 188, which the program holds; the start of a file, where the core's rounding differs; the filter's taps (up to 10 LSB on loud music).
+- The core has no second reference here: it is the MPEG decoder's, with its own cross-checks.
+
+## Pull requests
+
+| Step | Content | Size (estimate) |
+| --- | --- | --- |
+| 1. Parser | syntax, scan and detection, nodes, statistics, series, findings, the article, `docs/formats/mpeg-audio.md`, the survey rows, the fixtures with their generators | 1,500 lines of code, 900 of tests, 900 of scripts, about 30 fixtures |
+| 2. Decoder | synthesis, upsampler, registration and feed for both modes, withholding with its reason and the row of [damaged-units.md](damaged-units.md), goldens, work and determinism tests, the cross-check | 1,000 lines of code, 900 of tests, 400 of scripts |
+
+- For scale: mp3PRO's parser is about 3,100 lines and its decoder 1,650. PlusV has no entropy-coded grid, no header state and no filter bank.
+- Damaged units are part of step 2, since the rules are few and mostly the core's.
+- Step 1 names a file MP3+V before Encspect decodes it. Until step 2 the stream decodes as its core, at the core's rate, and the report states that rate.
+
+## Reused and new
+
+| Reused | New |
+| --- | --- |
+| the walk of the reservoir, segments and file ranges | the block reader, its tables and the counter's state |
+| the scan's pattern, the plan for the decoder, the feed that waits for the decision | the evidence rule, and MPEG-1 streams in the waiting feed |
+| the MPEG decoder's core stage with its rules after gaps | the 1:2 upsampler, sines, noise, ramps |
+| the output rate's statement, the delay statistic, `WithholdFromMeasurements` | the reason "no fat block" |
+| the names and axes of mp3PRO's data rate, data size, decisions and edges | the four block series |
+
+## Patents
+
+- The specification (revision 1.1) names one patent application, Finnish FI-2001 1924, filed on 2001-10-02, and grants its free use to GPL software only. A Finnish patent lasts at most 20 years from filing, so rights from it ended by October 2021 at the latest.
+- Applications abroad that claim its priority had to be filed by October 2002, so patents from them would have ended by October 2022. A web search found no patent of VLSI Solution with that priority; no patent register was searched country by country.
+- This is a note of what was checked, not legal advice.
+
+## Decisions for the lead
+
+1. **Noise.** Encspect's own, with the right power per band and the same in both channels, since the program's generator is not known. *Recommended.* The alternative, to write the high band's sines only, would leave most of the band empty.
+2. **Phases of the sines** as the program has them, though the specification leaves them open. *Recommended:* it costs nothing and makes the comparison exact.
+3. **Frames that wait for a fat block:** written as the core alone and left out of the measurements, with the new reason "no fat block". *Recommended,* as for mp3PRO before its first header. At 96 kbit/s and more this leaves out a tenth or more of an encoder-written file; the alternative, to measure them, would mix a band-limited spectrum into the stream's figures.
+4. **Channels that differ** (`lamepv.exe -m m`): decode the core alone at its own rate, with a warning, as the program does. *Recommended.* The alternative, to use the first PlusV channel, is a guess that no decoder makes.
+5. **Broken values the program accepts or crashes on** (version not 0, step 3, a fat block in second place): read as invalid data. *Recommended:* the specification allows none of them, and no encoder writes them.
+6. **Full-rate streams:** build them, from hand-muxed fixtures. *Recommended:* the bit stream is the same and the output is simpler, but no file from the field is known, and the program's own full-rate decode is damaged, so only the high band is cross-checked.
+7. **Noise levels above 188:** follow the specification, not the program's limit. *Recommended:* encoders do not write them.
+
+## Not determined
+
+- **The program's noise generator,** and so any comparison of noise sample by sample without its recorded noise.
+- **Whether the damaged full-rate decode** is the program's own fault or an effect of Wine. A run on Windows would tell.
+- **Files from the field:** none was available. All that is said here about encoders is about version 1.10 of the package.
+- **Other decoders,** such as those of VLSI Solution's chips: whether they share the program's phases, noise or limits.
+- **The cost of the waiting feed** for ordinary MPEG-1 files, measured in step 2.
