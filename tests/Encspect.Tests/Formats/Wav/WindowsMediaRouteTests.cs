@@ -41,13 +41,19 @@ public class WindowsMediaRouteTests
         Assert.Contains("block alignment", finding.Message, StringComparison.Ordinal);
     }
 
-    // The frames of the 32 kbit/s mode as ASF carries them, in a WAVE file that ends after two of the four blocks its data chunk states: the last frames need the next
+    // The frames of the 32 kbit/s mode as ASF carries them, in a WAVE or Wave64 file that ends after two of the four blocks its data chunk states: the last frames need the next
     // block, and only the chunk's size shows that there was one.
-    [Fact]
-    public void ADataChunkThatEndsBeforeItsStatedSizeIsAGapAtTheEnd()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ADataChunkThatEndsBeforeItsStatedSizeIsAGapAtTheEnd(bool isWave64)
     {
         byte[] asf = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "external-windows-wma10pro-cbr-32k-vdrums.wma"));
         byte[] wave = AsWave(asf, out int block);
+        if (isWave64)
+        {
+            wave = AsWave64(wave);
+        }
 
         (Dictionary<(long, int), double> whole, _, _) = AsfCutEndTests.Decode(wave);
         Assert.Equal(AsfCutEndTests.Decode(asf).Written, whole);
@@ -88,6 +94,17 @@ public class WindowsMediaRouteTests
 
         writer.Flush();
         return wave.ToArray();
+    }
+
+    // The fmt and data chunks of the file AsWave builds, as Wave64 writes them.
+    private static byte[] AsWave64(byte[] wave)
+    {
+        static byte[] Id(string id) => [.. System.Text.Encoding.ASCII.GetBytes(id), .. Convert.FromHexString("F3ACD3118CD100C04F8EDB8A")];
+        static byte[] Chunk(string id, byte[] body) => [.. Id(id), .. BitConverter.GetBytes(24L + body.Length), .. body, .. new byte[-body.Length & 7]];
+
+        int length = BinaryPrimitives.ReadInt32LittleEndian(wave.AsSpan(16));
+        byte[] chunks = [.. Id("wave"), .. Chunk("fmt ", wave[20..(20 + length)]), .. Chunk("data", wave[(28 + length)..])];
+        return [.. Convert.FromHexString("726966662E91CF11A5D628DB04C10000"), .. BitConverter.GetBytes(24L + chunks.Length), .. chunks];
     }
 
     // A data chunk that ends inside a block hands the block over cut, and the analysis goes on without a failure.
