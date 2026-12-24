@@ -19,6 +19,9 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // The frames after a frame whose core CRC-16 fails that depend on it: 2 x (576 + 1,056) + 962 = 4,226 output samples from its first, which end 770 samples into the third frame after it.
     private const int CoreDependentFrames = 3;
 
+    // The band replication's delay at the output rate: so many samples at the start of a frame are the delayed output of the frame before.
+    private const int DelaySamples = 962;
+
     private readonly DecodeContext _context;
     private readonly FrameDecoder _core;
     private readonly MpegHeader _stream;
@@ -36,6 +39,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     private Mp3ProScan? _replay;
     private int _replayed;
     private IPcmSink? _sink;
+    // Why the frame before was left out, if it was: its delayed output is left out of this one the same way.
+    private WithholdReason? _leftOut;
     private bool _isFresh = true;
     // The span a gap or a lost frame opens (its frames are not written) and the span a failed checksum opens (its frames are written and left out of the measurements); they end
     // independently, so a checksum that fails in the last frames of the first still withholds the frames that depend on it.
@@ -45,6 +50,22 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     // The frames before the first accepted header and the settle frames after it: written, and left out of the measurements as "no SBR header".
     private Tracker _head;
     private int _coreSpan;
+    // The same spans for the second channel of the core's frames. Mono frames feed the band replication of the second channel with their signal, but leave its core state (overlap and
+    // synthesis history) and its coded references alone, so what a loss or a failed checksum did to those is still there at the next two-channel frame: these count two-channel frames only.
+    // Positions cannot be withheld for one channel alone, so both channels are (docs/design/mp3pro.md, "What is withheld").
+    private Tracker _gapSecond;
+    private Tracker _crcSecond;
+    // Two-channel frames that still take the second channel's core state: after a restart of the core, and after a failed core CRC-16 of a two-channel frame.
+    private int _lostSecond;
+    private int _failedSecond;
+    // The frame before held core output that depends on that state, so the band replication's delay carries it into this one, whatever its channels.
+    private int _lostTail;
+    private int _failedTail;
+    private Tracker _headSecond;
+    // The mono frame after a frame withheld for the second channel's coded references, which takes its output through the band replication's delay.
+    private bool _gapTail;
+    private bool _crcTail;
+    private bool _headTail;
 
     private struct Tracker
     {
@@ -60,7 +81,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         public void Begin(int minimum) => (Active, Found, Count, At, Minimum, Tight) = (true, false, 0, 0, minimum, false);
     }
 
-    public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan)
+    public Mp3ProFrameDecoder(DecodeContext context, MpegHeader stream, int channels, Mp3ProPlan plan, bool forComparison)
     {
         _context = context;
         _stream = stream;
@@ -72,7 +93,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         _bands = new Mp3ProChannel[coreChannels];
         for (int c = 0; c < coreChannels; c++)
         {
-            _bands[c] = new Mp3ProChannel(_outputRate);
+            _bands[c] = new Mp3ProChannel(_outputRate) { ForComparison = forComparison };
         }
 
         if (stream.IsMono && channels == 2)
@@ -112,15 +133,24 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         int previous = _plan.Current - 1;
         // The tables stay unbuilt after a header whose tables cannot be built, as before a first header, so the slot-coded blocks above the top band that follow the previous header again are written, as Musicmatch 10 writes them.
         _keepsWide = frame.FollowsGap && previous >= 0 && previous < _plan.Scan.Records.Count && _plan.Scan.Records[previous].Reason == SbrReason.TablesNotBuilt;
+        if (gap)
+        {
+            _lostSecond = CoreDependentFrames;
+        }
+
         if (gap && !_isFresh)
         {
-            Restart();
+            // The core stage reset itself before it decoded this frame, so only the band replication starts again; a second reset would drop this frame's own state.
+            RestartReplication();
         }
 
         _isFresh = false;
         if (!decoded)
         {
+            // Also for a stream's first frame, which restarts nothing: the second channel's core has no state either.
+            _lostSecond = CoreDependentFrames;
             _context.Withhold(frame.FirstSample, samples, WithholdReason.MainDataUnavailable);
+            _leftOut = WithholdReason.AfterGap;
             BeginSpan();
             return 0;
         }
@@ -141,6 +171,7 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             Restart();
             BeginSpan();
+            _leftOut = WithholdReason.AfterGap;
             return 0;
         }
 
@@ -148,9 +179,25 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             // The element's levels are out of range, so the frame is lost and band replication is off in it, but nothing else of the decoder's state is: the black-box comparison with Musicmatch 10 shows the
             // frames after the span (to the first frame that codes across frequency, since the scan clears the references) equal to the undamaged decode, with the noise table's place advanced by the slots the element's grid covers.
+            // The core is not restarted, so a failed core CRC-16's span runs on through this frame.
+            int coreSpan = _coreSpan;
+            // An after-gap span that was running keeps what is left of its minimum, for each channel.
+            int left = _gap.Active ? _gap.Minimum - _gap.Count - 1 : 0;
+            int leftSecond = _gapSecond.Active ? _gapSecond.Minimum - _gapSecond.Count - (header.IsMono ? 0 : 1) : 0;
             BeginSpan();
+            _coreSpan = frame.FailsChecksum ? CoreDependentFrames : Math.Max(0, coreSpan - 1);
+            SecondCore(ref _lostSecond, ref _lostTail, !header.IsMono);
+            SecondCore(ref _failedSecond, ref _failedTail, !header.IsMono);
+            _gapTail = _crcTail = _headTail = false;
+            if (frame.FailsChecksum && !header.IsMono)
+            {
+                _failedSecond = CoreDependentFrames;
+            }
+
             // The core is not restarted, so only the lost frame's QMF tail reaches the next frame; the frame after a second channel's failure waits for the channel's values coded across frequency as after a gap.
-            (_gap.Minimum, _gap.Tight) = (1, record.Reason == SbrReason.Range);
+            (_gap.Minimum, _gap.Tight) = (Math.Max(1, left), record.Reason == SbrReason.Range);
+            _gapSecond = _gap;
+            _gapSecond.Minimum = Math.Max(1, leftSecond);
             Mp3ProBands lostTables = _plan.Scan.Tables[record.Header];
             for (int c = 0; c < coreChannels; c++)
             {
@@ -166,11 +213,18 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         {
             _gap.Active = false;
             _crc.Active = false;
+            _crcSecond.Active = false;
+            // The second channel's core has not passed its state through mono frames: its spans run on, the after-gap one for its own minimum.
+            if (_gapSecond.Count >= _gapSecond.Minimum)
+            {
+                _gapSecond.Active = false;
+            }
         }
         else if (!isActive && !isNoHeader && record.Decision == SbrDecision.Off && record.Reason == SbrReason.UnderFailedTables)
         {
             BeginSpan();
             _gap.Minimum = 0;
+            _gapSecond.Minimum = 0;
         }
 
         for (int c = 0; c < coreChannels; c++)
@@ -201,17 +255,21 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         if (isRangeLost)
         {
             _pseudo?.Process(_synth[0], 0, _synth[0], _synth[1]);
+            _leftOut = WithholdReason.AfterGap;
             return 0;
         }
 
         bool isGapSpan = Span(ref _gap, record, isActive);
         bool isCrcSpan = Span(ref _crc, record, isActive);
-        if (isBeforeHeader)
+        // Also where a gap's span still runs over the frame without a header: the frames after the header that restarts band replication hold no state either.
+        if (isNoHeader)
         {
             _head.Begin(0);
+            _headSecond.Begin(0);
         }
 
-        bool isHeadSpan = !isBeforeHeader && Span(ref _head, record, isActive);
+        bool isHeadSpan = !isNoHeader && Span(ref _head, record, isActive);
+
         bool isCoreSpan = _coreSpan > 0;
         if (isCoreSpan)
         {
@@ -225,10 +283,61 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _coreSpan = CoreDependentFrames;
         }
 
+        // The second channel's spans, stepped on two-channel frames before a span opens, as the first channel's are. What one of them withholds reaches into the frame after it through the
+        // band replication's delay, unless it is the span's last frame.
+        bool isTwoChannel = !header.IsMono;
+        bool isFlush = record.Decision == SbrDecision.Off && record.Reason == SbrReason.FlushFrame;
+        if (!isFlush)
+        {
+            isGapSpan |= SecondCore(ref _lostSecond, ref _lostTail, isTwoChannel);
+        }
+
+        if (header.IsMono && !isFlush)
+        {
+            isGapSpan |= _gapTail;
+            isCrcSpan |= _crcTail;
+            isHeadSpan |= _headTail;
+        }
+
+        _gapTail = _crcTail = _headTail = false;
+
+        isCoreSpan |= SecondCore(ref _failedSecond, ref _failedTail, isTwoChannel);
+        if (frame.FailsChecksum && isTwoChannel)
+        {
+            _failedSecond = CoreDependentFrames;
+        }
+
+        if (isTwoChannel)
+        {
+            if (Span(ref _gapSecond, record, isActive))
+            {
+                isGapSpan = true;
+                // Before a header the span ends with its minimum: band replication is off, and nothing later depends on it.
+                _gapTail = isNoHeader ? _gapSecond.Count < _gapSecond.Minimum : !IsLast(_gapSecond);
+            }
+
+            if (Span(ref _crcSecond, record, isActive))
+            {
+                isCrcSpan = true;
+                _crcTail = !IsLast(_crcSecond);
+            }
+
+            if (!isNoHeader && Span(ref _headSecond, record, isActive))
+            {
+                isHeadSpan = true;
+                _headTail = !IsLast(_headSecond);
+            }
+        }
+
         // Before the first header the element is off and nothing after the frame depends on it: only the frame itself is withheld (failsCrc).
         if ((record.Flags & SbrFlags.CrcFailed) != 0 && !isNoHeader)
         {
             _crc.Begin(0);
+            // A mono element leaves the second channel's references alone.
+            if (isTwoChannel)
+            {
+                _crcSecond.Begin(0);
+            }
         }
 
         if (isActive && _pseudo is not null)
@@ -242,29 +351,44 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
 
         ToPlanar(samples);
 
+        WithholdReason? before = _leftOut;
+        bool isChecksum = isCrcSpan || isCoreSpan || failsCrc;
+        bool isUnheaded = isBeforeHeader || isHeadSpan;
+        _leftOut = isGapSpan ? WithholdReason.AfterGap : isChecksum ? WithholdReason.ChecksumFailed : isUnheaded ? WithholdReason.NoSbrHeader : null;
         if (isGapSpan)
         {
             _context.Withhold(frame.FirstSample, samples, WithholdReason.AfterGap);
             return 0;
         }
 
-        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
-        if (isCrcSpan || isCoreSpan || failsCrc)
+        // Delayed output of a frame that was not written is not written either.
+        int skipped = before == WithholdReason.AfterGap ? DelaySamples : 0;
+        if (skipped > 0)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, samples);
+            _context.Withhold(frame.FirstSample, skipped, WithholdReason.AfterGap);
+            for (int c = 0; c < _channels; c++)
+            {
+                _planar.AsSpan((c * 1152) + skipped, samples - skipped).CopyTo(_planar.AsSpan(c * 1152));
+            }
         }
 
-        if (isBeforeHeader || isHeadSpan)
+        // A failed checksum comes first, so that the output it spoils is counted as "checksum failed", with the gap after it.
+        if (isChecksum || before == WithholdReason.ChecksumFailed)
         {
-            _context.WithholdFromMeasurements(frame.FirstSample, samples, WithholdReason.NoSbrHeader);
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isChecksum ? samples - skipped : DelaySamples);
+        }
+
+        if (isUnheaded || before == WithholdReason.NoSbrHeader)
+        {
+            _context.WithholdFromMeasurements(frame.FirstSample + skipped, isUnheaded ? samples - skipped : DelaySamples, WithholdReason.NoSbrHeader);
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_outputRate, _channels, 32, SampleFormat.Float32)
         {
             ChannelLayout = _channels == 1 ? ChannelLayouts.Mono : _stream.ChannelModeBits == 2 ? ChannelLayouts.Discrete(2) : ChannelLayouts.Stereo,
         });
-        _sink.Write(new PcmBlock(frame.FirstSample, samples, _channels, 1152, _planar));
-        return samples;
+        _sink.Write(new PcmBlock(frame.FirstSample + skipped, samples - skipped, _channels, 1152, _planar));
+        return samples - skipped;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -280,9 +404,37 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
         }
     }
 
+    // Whether a frame takes core state of the second channel that a restart or a failed checksum left wrong: the two-channel frames counted down, the first two of which hold the core's
+    // 1,056 samples that depend on it, and the frame after each of those two, which its output reaches through the 962-sample delay.
+    private static bool SecondCore(ref int left, ref int tail, bool isTwoChannel)
+    {
+        bool taken = tail > 0;
+        tail = Math.Max(0, tail - 1);
+        if (isTwoChannel && left > 0)
+        {
+            // A two-channel frame whose core state is still that of the damage reaches as many further frames as are left of its span, whatever their channels.
+            taken = true;
+            left--;
+            tail = Math.Max(tail, left);
+        }
+
+        return taken;
+    }
+
+    // Whether the frame a span has just withheld is the last one it withholds.
+    private static bool IsLast(in Tracker span) => span.Found && span.Count >= span.Minimum && span.Count > span.At + 1;
+
     private void Restart()
     {
         _core.Restart();
+        RestartReplication();
+    }
+
+    private void RestartReplication()
+    {
+        _lostSecond = CoreDependentFrames;
+        _failedSecond = 0;
+        _failedTail = 0;
         foreach (Mp3ProChannel channel in _bands)
         {
             channel.Reset();
@@ -307,6 +459,8 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
     {
         _gap.Begin(MinimumSpan);
         _crc = default;
+        _gapSecond = _gap;
+        _crcSecond = default;
         _coreSpan = 0;
     }
 
