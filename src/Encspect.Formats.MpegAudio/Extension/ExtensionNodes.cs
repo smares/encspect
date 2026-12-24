@@ -94,6 +94,11 @@ internal static class ExtensionNodes
                 "This is the extension bitstream of an MPEG-2 multichannel stream (ISO/IEC 13818-3 2.5). It belongs to a base stream, a separate file, and cannot be decoded alone.", frames);
         }
 
+        if (chain.IsCapped && end < reader.End)
+        {
+            context.Root.Add(new Node("Unread Bytes", end, reader.End - end, NodeValue.Integer(reader.End - end, "bytes", "byte")) { Description = ExtensionExplain.Unread });
+        }
+
         context.AddStream(new StreamInfo
         {
             Nodes = [frames],

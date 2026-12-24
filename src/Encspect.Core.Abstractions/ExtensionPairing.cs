@@ -20,10 +20,13 @@ public enum ExtensionProblemKind
     // The companion holds no extension frames, or belongs to another stream.
     Mismatch,
 
-    // Extension frames that are missing for frames that announce one.
+    // Extension frames that are missing for frames that announce one, at a known place.
     FramesMissing,
 
-    // Extension frames that no frame of the stream takes.
+    // Fewer extension frames than the stream takes, where no gap or cut says which are missing: the pairs may be shifted.
+    FramesShort,
+
+    // More extension frames than the stream takes, where no gap says which are too many: the pairs may be shifted.
     FramesLeft,
 
     // Extension frames whose CRC fails.
@@ -35,7 +38,7 @@ public enum ExtensionProblemKind
     // The last extension frame is cut.
     Truncated,
 
-    // Frames after a gap whose number of lost frames cannot be counted, so that they are not paired.
+    // Frames after a gap whose number of lost frames cannot be counted, or all of them after a gap before the first, so that they are not paired.
     PairingLost,
 
     // Pairs whose multichannel CRC fails or whose data run past the joined string.

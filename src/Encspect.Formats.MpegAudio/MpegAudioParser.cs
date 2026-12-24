@@ -1192,6 +1192,55 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         return (mc, offset);
     }
 
+    // What the candidate frames of the records from to to say about a multichannel extension: the frames whose CRC holds, those that fit, those whose side
+    // information continues in an extension bitstream, and those that set ext_bit_stream_present and hold one of the two.
+    private readonly record struct Assessment(int Candidates, int Verified, int Fitting, int Continued, int Announcing, bool IsOneHeader,
+        (int Index, Layer2Multichannel Mc)? FirstContinued)
+    {
+        public bool IsVerified => Verified >= 2 && Verified * 2 >= Fitting;
+
+        // Nothing can be checked, and one header in nearly every frame continues its side information.
+        public bool IsContinued => Continued >= 2 && Continued * 10 >= Candidates * 9 && IsOneHeader;
+
+        // Whether such frames are worth asking for the second file: not padding, whose bytes read as forbidden values.
+        public bool IsPossibleExtension => IsContinued && FirstContinued is { Mc.ForbiddenValue: null };
+    }
+
+    private static Assessment Assess(StreamState state, int from, int to)
+    {
+        ChunkedList<Entry> frames = state.Build.Frames;
+        int candidates = 0;
+        int verified = 0;
+        int fitting = 0;
+        int continued = 0;
+        int announcing = 0;
+        bool isOneHeader = true;
+        (int Index, Layer2Multichannel Mc)? firstContinued = null;
+        for (int i = from; i < to; i++)
+        {
+            state.CheckCancellation(i - from);
+            if (!frames[i].IsMultichannelCandidate)
+            {
+                continue;
+            }
+
+            // Joined with the extension data once a pair is in use; before that, the base frame alone.
+            Layer2Multichannel mc = ReadMultichannel(state.Build, frames[i], frames[i].Parsed).Mc;
+            candidates++;
+            verified += mc.IsCrcValid ? 1 : 0;
+            fitting += mc.Fits ? 1 : 0;
+            bool isContinued = !mc.Fits && mc.HasExtension && !mc.HasAncillaryOverflow;
+            announcing += mc.HasExtension && (mc.IsCrcValid || isContinued) ? 1 : 0;
+            if (isContinued)
+            {
+                continued++;
+                firstContinued ??= (i, mc);
+                isOneHeader &= mc.HeaderKey == firstContinued.Value.Mc.HeaderKey;
+            }
+        }
+
+        return new Assessment(candidates, verified, fitting, continued, announcing, isOneHeader, firstContinued);
+    }
     // The ancillary data of MPEG-1 Layer II frames carries the multichannel extension only by
     // convention, so a file counts as multichannel once at least two frames' multichannel CRCs
     // hold, and at least half of those whose side information fits the frame: random ancillary
@@ -1203,37 +1252,13 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static void DecideMultichannel(StreamState state)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        int candidates = 0;
-        int verified = 0;
-        int fitting = 0;
-        int continued = 0;
-        bool isOneHeader = true;
-        (int Index, Layer2Multichannel Mc)? firstContinued = null;
-        for (int i = 0; i < frames.Count; i++)
+        Assessment all = Assess(state, 0, frames.Count);
+        if (!all.IsVerified)
         {
-            state.CheckCancellation(i);
-            if (!frames[i].IsMultichannelCandidate)
-            {
-                continue;
-            }
-
-            Layer2Multichannel mc = ReadMultichannel(state.Build, frames[i], frames[i].Parsed).Mc;
-            candidates++;
-            verified += mc.IsCrcValid ? 1 : 0;
-            fitting += mc.Fits ? 1 : 0;
-            if (!mc.Fits && mc.HasExtension && !mc.HasAncillaryOverflow)
-            {
-                continued++;
-                firstContinued ??= (i, mc);
-                isOneHeader &= mc.HeaderKey == firstContinued.Value.Mc.HeaderKey;
-            }
-        }
-
-        if (verified < 2 || verified * 2 < fitting)
-        {
-            if (continued >= 2 && continued * 10 >= candidates * 9 && isOneHeader && firstContinued is { } found)
+            if (all.IsContinued && all.FirstContinued is { } found)
             {
                 Layer2Multichannel first = found.Mc;
+                int continued = all.Continued;
                 state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-unverified", FindingNode(frames[found.Index]), count =>
                     $"The ancillary data of {Counts.Of(continued, "frame", "frames")} looks like an MPEG-2 multichannel extension ({first.Configuration}) whose side information continues in an extension bitstream, a separate file, so it cannot be verified.");
             }
@@ -1255,7 +1280,8 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
             Node node = FindingNode(frame);
             if (mc.IsCrcValid)
             {
-                if ((mc.ForbiddenValue ?? (frame.HasMultichannelUndefinedScalefactor ? "a scalefactor index of 63" : null)) is { } forbidden)
+                bool isUndefined = frame.HasMultichannelUndefinedScalefactor || state.Build.Extension?.Find(frame.Offset) is { HasUndefinedScalefactor: true };
+                if ((mc.ForbiddenValue ?? (isUndefined ? "a scalefactor index of 63" : null)) is { } forbidden)
                 {
                     state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-value-forbidden", node, count =>
                         $"{Frames(count, "has", "have")} a value in {(count == 1 ? "its" : "their")} multichannel side information that ISO/IEC 13818-3 forbids or leaves unassigned, which decoders read in their own way (the first: {forbidden}, at {state.Findings.At(frame.Offset)}).");
@@ -1283,9 +1309,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-crc-mismatch", node, count =>
                     $"{Frames(count, "fails", "fail")} the multichannel CRC check, the first at {state.Findings.At(frame.Offset)}.");
             }
-            else if (state.Build.Extension?.Find(frame.Offset) is not null)
+            else if (state.Build.Extension?.Find(frame.Offset) is { } pair)
             {
-                if (!mc.Fits || (mc.IsCrcValid && !DataFitsOf(state.Build, frame)))
+                if (!mc.Fits || (mc.IsCrcValid && !pair.DataFits))
                 {
                     state.Findings.Add(Severity.Warning, "mpeg-audio.multichannel-too-long", node, count =>
                         $"{Frames(count, "has", "have")} multichannel data longer than the frame and its extension frame, the first at {state.Findings.At(frame.Offset)}.");
@@ -1302,16 +1328,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                     $"{Frames(count, "has", "have")} multichannel side information longer than the frame, the first at {state.Findings.At(frame.Offset)}.");
             }
         }
-    }
-
-    private static bool DataFitsOf(BuildContext build, in Entry frame)
-    {
-        (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(build, frame, frame.Parsed);
-        PairedFrame pair = build.Extension!.Find(frame.Offset)!.Value;
-        byte[] joined = Join(bytes, mc.End, build.Store.Span(pair.Data, pair.Kept));
-        Layer2Multichannel read = ReadMultichannel(build, frame, frame.Parsed).Mc;
-        read.ReadData(joined);
-        return read.DataFits;
     }
 
     private static void AddLayer2(List<Node> children, in Entry frame, MpegHeader header, BuildContext build)

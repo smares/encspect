@@ -40,6 +40,8 @@ internal readonly struct ExtensionEntry
 
     public bool IsTruncated => !IsGap && Length < Declared;
 
+    public ExtensionEntry WithCrc(bool isValid) => new(Offset, Length, IsGap, isValid, IsIdBitSet, Declared, StoredCrc);
+
     public long End => Offset + Length;
 
     // The bytes of ext_data and ext_ancillary_data, after the header.
@@ -47,7 +49,9 @@ internal readonly struct ExtensionEntry
 }
 
 // The extension bitstream (ISO/IEC 13818-3 2.5.1.5, 2.5.2.10): a chain of frames of a 12-bit sync word 0x7FF, a CRC, an 11-bit length in bytes and an
-// ID bit, then the data. The CRC, that of the Layer II frames, covers the 128 bits from ext_length on, or fewer where the frame ends earlier. A frame is
+// ID bit, then the data. The CRC, that of the Layer II frames, covers the 128 bits from ext_length on, or fewer where ext_data ends earlier. Where
+// ext_data ends is not stated, so a frame on its own is taken to hold where the CRC does over the 128 bits (or the rest of a shorter frame), or over
+// ext_length and the ID bit alone, that of a frame with no ext_data. A frame is
 // taken by its sync word and length, where its CRC holds or the next sync word is at its end; otherwise the next frame whose CRC holds and that another
 // frame or the end of the file follows is searched for, and the bytes before it are a gap.
 internal sealed class ExtensionChain
@@ -57,6 +61,7 @@ internal sealed class ExtensionChain
     // The bits from the frame's start that the CRC covers at most: from ext_length (bit 28), 128 bits.
     private const int CrcStart = 28;
     private const int CrcEnd = CrcStart + 128;
+    private const int DataStart = HeaderBytes * 8;
 
     private ExtensionChain()
     {
@@ -70,7 +75,18 @@ internal sealed class ExtensionChain
 
     public int Gaps { get; private set; }
 
-    public static ExtensionChain Read(BlockReader blocks, long start, long end, CancellationToken cancellationToken)
+    // Whether the reading stopped before the end of the data, at the frames or the searched bytes a caller allows.
+    public bool IsCapped { get; private set; }
+
+    // Whether the CRC holds where ext_data has dataBits bits.
+    public static bool CrcHolds(BlockReader blocks, in ExtensionEntry entry, int dataBits)
+    {
+        int covered = Math.Min(CrcEnd, DataStart + dataBits);
+        return covered <= entry.Length * 8 && Crc16.ComputeBits(blocks.Read(entry.Offset, (covered + 7) / 8), CrcStart, covered - CrcStart) == entry.StoredCrc;
+    }
+
+    public static ExtensionChain Read(BlockReader blocks, long start, long end, CancellationToken cancellationToken, int maxFrames = int.MaxValue,
+        long maxSearch = long.MaxValue)
     {
         var chain = new ExtensionChain();
         long position = start;
@@ -81,6 +97,12 @@ internal sealed class ExtensionChain
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
+            if (chain.Frames >= maxFrames)
+            {
+                chain.IsCapped = true;
+                break;
+            }
+
             if (TryTake(blocks, position, end, out ExtensionEntry frame))
             {
                 chain.Add(frame);
@@ -88,7 +110,14 @@ internal sealed class ExtensionChain
                 continue;
             }
 
-            long next = Search(blocks, position + 1, end, cancellationToken);
+            long limit = end - position > maxSearch ? position + maxSearch : end;
+            long next = Search(blocks, position + 1, limit, end, cancellationToken);
+            if (next < 0 && limit < end)
+            {
+                chain.IsCapped = true;
+                break;
+            }
+
             long gapEnd = next < 0 ? end : next;
             chain.Entries.Add(new ExtensionEntry(position, gapEnd - position, isGap: true));
             chain.Gaps++;
@@ -139,7 +168,8 @@ internal sealed class ExtensionChain
         if (covered <= available * 8)
         {
             byte[] bytes = blocks.Read(position, (covered + 7) / 8);
-            isValid = Crc16.ComputeBits(bytes, CrcStart, covered - CrcStart) == stored;
+            isValid = Crc16.ComputeBits(bytes, CrcStart, covered - CrcStart) == stored
+                || Crc16.ComputeBits(bytes, CrcStart, DataStart - CrcStart) == stored;
         }
 
         frame = new ExtensionEntry(position, available, isGap: false, isValid, (header[4] & 1) != 0, length, stored);
@@ -157,9 +187,9 @@ internal sealed class ExtensionChain
     }
 
     // The next frame from position on whose CRC holds and that a sync word or the end of the data follows, or -1.
-    private static long Search(BlockReader blocks, long position, long end, CancellationToken cancellationToken)
+    private static long Search(BlockReader blocks, long position, long limit, long end, CancellationToken cancellationToken)
     {
-        for (long at = position; at + HeaderBytes <= end; at++)
+        for (long at = position; at < limit && at + HeaderBytes <= end; at++)
         {
             if ((at - position) % 65536 == 0)
             {

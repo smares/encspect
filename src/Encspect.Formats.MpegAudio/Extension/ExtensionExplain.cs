@@ -8,9 +8,11 @@ internal static class ExtensionExplain
 
     public const string SyncWord = "ext_syncword (ISO/IEC 13818-3 2.5.2.10): the 12 bits 0x7FF, which differ from the base stream's 0xFFF.";
 
-    public const string Crc = "ext_crc_check (ISO/IEC 13818-3 2.5.2.10): a CRC that is always there, over the 128 bits from ext_length on, or fewer where the frame ends earlier; the rest of the frame has no check.";
+    public const string Crc = "ext_crc_check (ISO/IEC 13818-3 2.5.2.10): a CRC that is always there, over the 128 bits from ext_length on, or fewer where ext_data ends earlier; the rest of the frame has no check.";
 
-    public const string CrcHolds = "Whether the CRC computed over the covered bits equals the stored one.";
+    public const string CrcHolds = "Whether the CRC computed over the covered bits equals the stored one. Where the frame stands alone, the end of ext_data is not stated, and the CRC is compared over the 128 bits and over the header's own bits.";
+
+    public const string Unread = "Bytes that are not read: the extension bitstream holds far more frames than the stream takes, or no extension frame for a long stretch.";
 
     public const string Length = "ext_length (ISO/IEC 13818-3 2.5.2.10): the bytes of the whole extension frame, header included, at most 2,047; 5 is a header alone, for a base frame that needs no continuation.";
 

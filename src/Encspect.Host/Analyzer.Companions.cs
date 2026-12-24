@@ -93,7 +93,8 @@ public sealed partial class Analyzer
             ParserRouter router = _router!;
             var reader = new ByteReader(stream, cancellationToken);
             var root = role == CompanionReport.Extension
-                ? new Node("Extension Bitstream", 0, reader.Length) { Description = HostText.ExtensionBitstream, Value = _parser!.Name }
+                // Named for what the file is, as when it is opened alone, not for the stream it belongs to.
+                ? new Node("Extension Bitstream", 0, reader.Length) { Description = HostText.ExtensionBitstream, Value = ExtensionFormat }
                 : new Node("Correction File", 0, reader.Length) { Description = HostText.CorrectionFile, Value = _parser!.Name };
             var findings = new List<Finding>();
             var pending = new List<PendingFinding>();

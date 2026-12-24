@@ -26,11 +26,12 @@ public static class ExtensionText
     {
         ExtensionProblemKind.Mismatch => "holds no extension frames of this stream",
         ExtensionProblemKind.FramesMissing => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} missing",
-        ExtensionProblemKind.FramesLeft => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} left over",
+        ExtensionProblemKind.FramesShort => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} missing at an unknown place",
+        ExtensionProblemKind.FramesLeft => $"{Counts.Of(problem.Count, "extension frame", "extension frames")} left over at an unknown place",
         ExtensionProblemKind.ChecksumsFail => $"{Counts.Of(problem.Count, "extension CRC", "extension CRCs")} {Counts.Agree(problem.Count, "fails", "fail")}",
         ExtensionProblemKind.Junk => $"{Counts.Of(problem.Count, "place", "places")} with bytes that are no extension frame",
         ExtensionProblemKind.Truncated => "the last extension frame is cut",
-        ExtensionProblemKind.PairingLost => $"{Counts.Of(problem.Count, "frame", "frames")} after a gap not paired",
+        ExtensionProblemKind.PairingLost => "frames after a gap not paired",
         _ => $"{Counts.Of(problem.Count, "pair", "pairs")} {Counts.Agree(problem.Count, "does", "do")} not fit together",
     };
 
@@ -47,6 +48,7 @@ public static class ExtensionText
     {
         ExtensionProblemKind.Mismatch => "mismatch",
         ExtensionProblemKind.FramesMissing => "framesMissing",
+        ExtensionProblemKind.FramesShort => "framesShort",
         ExtensionProblemKind.FramesLeft => "framesLeft",
         ExtensionProblemKind.ChecksumsFail => "checksumsFail",
         ExtensionProblemKind.Junk => "junk",
