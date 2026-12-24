@@ -35,6 +35,9 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     private int _skip;
     // The frames after one whose core CRC-16 failed that depend on its state.
     private int _failed;
+    // The same spans counted over two-channel frames, for the second channel's core state, which mono frames leave as it was (as the MPEG decoder counts them).
+    private int _skipSecond;
+    private int _failedSecond;
     private bool _wasSilent;
     private bool _isFresh = true;
     private bool _isShort;
@@ -58,6 +61,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // The frames after lost ones that are not written: the core's 1,056 samples that depend on them are 2,112 of a half-rate stream's output, with the upsampler's 126 within
     // two frames; a full-rate stream's within one.
     private int SkippedFrames => _isHalfRate ? 2 : 1;
+
+    public bool ForComparison { get; init; }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
 
@@ -92,16 +97,16 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         // The mixed frame that ends a wait starts its first block at 0 instead of at the values the stream had.
         bool isRising = !isSilent && _wasSilent;
         _wasSilent = isSilent;
+        bool isTwoChannel = !header.IsMono;
         if (frame.FailsChecksum)
         {
             _failed = SkippedFrames + 1;
+            _failedSecond = isTwoChannel ? _failed : _failedSecond;
         }
 
-        bool isFailed = _failed > 0;
-        _failed = Math.Max(0, _failed - 1);
-        if (_skip > 0)
+        bool isFailed = Step(ref _failed) | (isTwoChannel && Step(ref _failedSecond));
+        if (Step(ref _skip) | (isTwoChannel && Step(ref _skipSecond)))
         {
-            _skip--;
             _context.Withhold(frame.FirstSample, OutputSamples, WithholdReason.AfterGap);
             return 0;
         }
@@ -182,9 +187,21 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
             + (BandUnits * bands * OutputSamples));
     }
 
+    private static bool Step(ref int left)
+    {
+        if (left == 0)
+        {
+            return false;
+        }
+
+        left--;
+        return true;
+    }
+
     private void Lose()
     {
         _skip = SkippedFrames;
+        _skipSecond = SkippedFrames;
         _wasSilent = false;
         _synthesis.Reset();
     }
@@ -202,6 +219,11 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
         for (int b = 0; b * samples < HalfSamples; b++)
         {
             var target = b < blocks.Length ? blocks[b] : new PlusVSynthesis.Target { IsSilent = true };
+            if (ForComparison)
+            {
+                _synthesis.ResetPhases();
+            }
+
             _synthesis.Render(target, samples, (firstSample / 2) + (b * samples), _high, PlusVKernels.Delay + (b * samples));
         }
     }

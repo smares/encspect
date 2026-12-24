@@ -307,6 +307,9 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 - The core's CRC-16 does not cover PlusV data, so its failure changes nothing for them where they read whole.
 - After the span the output equals the undamaged file's decode but for the sines' phases, where the missing frames are still counted; otherwise the noise is another stretch of the same sequence. Tests leave the sines and the noise out of both decodes, as mp3PRO's leave out the noise floor (`ForComparison`), and compare each block's levels and frequencies besides.
 
+- **The bound** ([plan.md](../plan.md), "One bound for measured audio after damage"): a measured sample is within 4 LSB of 16 bits of the undamaged decode. `PlusVDamageTests` loses, cuts and breaks the data of one frame at every place of the programs' files and compares. Outside the bound, as generators the damage shifts: the noise, and the sines' phases, which count from the start of the stream; their levels and frequencies are inside it.
+- **Two-channel spans:** the spans after a gap or a failed core CRC-16 are counted again over two-channel frames, as the MPEG decoder counts them, so a mono stretch does not use them up.
+
 ### Determinism, work and memory
 
 - The high band is computed in doubles, the phases in integers. `DetMath` gives the sines, the sinc and the level's power of two; the window's Bessel function is a power series of plain operations. Sums run in tap order. The rules for lossy decoders apply unchanged.

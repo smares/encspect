@@ -44,6 +44,8 @@ internal sealed class PlusVSynthesis
         Array.Clear(_isOn);
     }
 
+    public void ResetPhases() => Array.Clear(_phase);
+
     // Renders one block of samples (288 or 192) into the channels' buffers at offset. position is the stream position of the block's first sample at half the output rate.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public void Render(in Target target, int samples, long position, double[][] into, int offset)

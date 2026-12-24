@@ -12,6 +12,10 @@ public sealed class PlusVDecoder : IDecoder
     // the output rate) of the first value and fills one buffer per band, each with the band's noise at the level of a sine of amplitude one quarter.
     internal Action<long, double[][]>? NoiseSource { get; init; }
 
+    // For the tests that compare a damaged stream's decode with the undamaged one's: every block starts the sines at phase 0, since no later frame tells what phase the program
+    // would have after a loss.
+    internal bool ForComparison { get; init; }
+
     public string Id => "mp3v";
 
     public bool DeclaresChecksums => false;
@@ -34,6 +38,6 @@ public sealed class PlusVDecoder : IDecoder
             throw new InvalidDataException("The stream's first frame header is not an MPEG-1 or MPEG-2 Layer III one");
         }
 
-        return new PlusVFrameDecoder(context, header, Math.Clamp(context.Setup.Channels, 1, 2), plan, NoiseSource);
+        return new PlusVFrameDecoder(context, header, Math.Clamp(context.Setup.Channels, 1, 2), plan, NoiseSource) { ForComparison = ForComparison };
     }
 }
