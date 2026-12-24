@@ -49,8 +49,8 @@ STATED_MP3GAIN = ["track gain 3.70 dB @ 89.00 dB SPL; APEv2 REPLAYGAIN_TRACK_GAI
 STATED_RSGAIN = ["track gain 4.24 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_TRACK_GAIN", "track peak -18.49 dBFS; ID3v2 REPLAYGAIN_TRACK_PEAK", "album gain 4.24 dB @ 89.00 dB SPL; ID3v2 REPLAYGAIN_ALBUM_GAIN", "album peak -18.49 dBFS; ID3v2 REPLAYGAIN_ALBUM_PEAK"]
 
 
-def write_manifest(name, description, regions, stated=None):
-    manifest = {"description": description, "regions": regions, "findings": []}
+def write_manifest(name, description, regions, stated=None, findings=()):
+    manifest = {"description": description, "regions": regions, "findings": list(findings)}
     if stated is not None:
         manifest["statedLevels"] = stated
     text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
@@ -178,6 +178,8 @@ def mp3gain_apev2():
         f"MP3 analyzed by mp3gain {MP3GAIN_VERSION}, which writes its MP3GAIN_ and REPLAYGAIN_ items into an APEv2 tag and leaves the audio unchanged.",
         [data_region(), {"name": "APE", "version": "2.0"}],
         STATED_MP3GAIN,
+        # mp3gain writes the items in its own order, not sorted by size.
+        [{"code": "ape.items-unsorted", "contains": "is smaller than the item before it"}],
     )
 
 
