@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Encspect.Core;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.PlusV;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -2133,6 +2134,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         // The mp3PRO scans of the regions whose streams pass the evidence test.
         public List<Mp3ProScan> ProScans { get; } = [];
+
+        // The MP3+V scans of the streams that pass the evidence test.
+        public List<PlusVScan> PlusVScans { get; } = [];
 
         public ChunkedList<MainDataRun> Runs { get; } = new();
 
