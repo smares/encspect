@@ -109,6 +109,13 @@
                   "length": 1800
                 },
                 {
+                  "name": "Integrated Loudness",
+                  "value": -27,
+                  "unit": "LUFS",
+                  "offset": 0,
+                  "length": 1800
+                },
+                {
                   "name": "Frames With Compression Gain",
                   "value": 0,
                   "unit": "frames",
@@ -1170,9 +1177,9 @@
                     {
                       "name": "EMDF Container",
                       "offset": 34,
-                      "length": 75,
+                      "length": 60,
                       "bitOffset": 2,
-                      "bitLength": 592,
+                      "bitLength": 472,
                       "children": [
                         {
                           "name": "Sync Word",
@@ -1184,7 +1191,7 @@
                         },
                         {
                           "name": "Container Length",
-                          "value": 70,
+                          "value": 55,
                           "unit": "bytes",
                           "offset": 36,
                           "length": 3,
@@ -1219,9 +1226,9 @@
                           "name": "Payload",
                           "value": "1 (program loudness data)",
                           "offset": 39,
-                          "length": 26,
+                          "length": 11,
                           "bitOffset": 3,
-                          "bitLength": 200,
+                          "bitLength": 80,
                           "children": [
                             {
                               "name": "Payload ID",
@@ -1338,7 +1345,7 @@
                             },
                             {
                               "name": "Payload Size",
-                              "value": 20,
+                              "value": 5,
                               "unit": "bytes",
                               "offset": 43,
                               "length": 2,
@@ -1347,27 +1354,195 @@
                             },
                             {
                               "name": "Version",
-                              "value": 0,
+                              "value": 1,
                               "offset": 44,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 2
                             },
                             {
-                              "name": "Payload Data",
-                              "value": 158,
-                              "unit": "bits",
+                              "name": "HasDialogueChannels",
+                              "value": false,
                               "offset": 44,
-                              "length": 21,
+                              "length": 1,
                               "bitOffset": 5,
-                              "bitLength": 158
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 44,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 45,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 45,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 45,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Relative Gated Loudness",
+                              "value": -27,
+                              "unit": "LUFS",
+                              "offset": 45,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 46,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasHighResolutionRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 47,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 48,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 48,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7
                             }
                           ]
                         },
                         {
                           "name": "Payload",
                           "value": "3 (E-AC-3 substream structure)",
-                          "offset": 64,
+                          "offset": 49,
                           "length": 11,
                           "bitOffset": 3,
                           "bitLength": 78,
@@ -1375,20 +1550,20 @@
                             {
                               "name": "Payload ID",
                               "value": "3 (E-AC-3 substream structure)",
-                              "offset": 64,
+                              "offset": 49,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 65,
+                              "offset": 50,
                               "length": 6,
                               "children": [
                                 {
                                   "name": "HasSampleOffset",
                                   "value": true,
-                                  "offset": 65,
+                                  "offset": 50,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -1397,7 +1572,7 @@
                                   "name": "Sample Offset",
                                   "value": 300,
                                   "unit": "samples",
-                                  "offset": 65,
+                                  "offset": 50,
                                   "length": 2,
                                   "bitOffset": 1,
                                   "bitLength": 11
@@ -1405,7 +1580,7 @@
                                 {
                                   "name": "Reserved",
                                   "value": 0,
-                                  "offset": 66,
+                                  "offset": 51,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1413,7 +1588,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": true,
-                                  "offset": 66,
+                                  "offset": 51,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1422,7 +1597,7 @@
                                   "name": "Duration",
                                   "value": 5000,
                                   "unit": "samples",
-                                  "offset": 66,
+                                  "offset": 51,
                                   "length": 4,
                                   "bitOffset": 6,
                                   "bitLength": 24
@@ -1430,7 +1605,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 69,
+                                  "offset": 54,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1438,7 +1613,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 69,
+                                  "offset": 54,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -1446,7 +1621,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 70,
+                                  "offset": 55,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -1454,7 +1629,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 3,
-                                  "offset": 70,
+                                  "offset": 55,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 5
@@ -1462,7 +1637,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "2 (kept after sample rate conversion, mixing in sounds, changed informational metadata or a changed channel configuration)",
-                                  "offset": 70,
+                                  "offset": 55,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 2
@@ -1473,7 +1648,7 @@
                               "name": "Payload Size",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 71,
+                              "offset": 56,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -1482,7 +1657,7 @@
                               "name": "Payload Data",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 72,
+                              "offset": 57,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 16
@@ -1492,7 +1667,7 @@
                         {
                           "name": "Payload",
                           "value": "36 (not defined by the specifications read)",
-                          "offset": 74,
+                          "offset": 59,
                           "length": 11,
                           "bitOffset": 1,
                           "bitLength": 81,
@@ -1500,7 +1675,7 @@
                             {
                               "name": "Payload ID",
                               "value": "31 (extended)",
-                              "offset": 74,
+                              "offset": 59,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -1508,14 +1683,14 @@
                             {
                               "name": "Payload ID Extension",
                               "value": 5,
-                              "offset": 74,
+                              "offset": 59,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 6
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 75,
+                              "offset": 60,
                               "length": 2,
                               "bitOffset": 4,
                               "bitLength": 5,
@@ -1523,7 +1698,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 75,
+                                  "offset": 60,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1531,7 +1706,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 75,
+                                  "offset": 60,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1539,7 +1714,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 75,
+                                  "offset": 60,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1547,7 +1722,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 75,
+                                  "offset": 60,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -1555,7 +1730,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": true,
-                                  "offset": 76,
+                                  "offset": 61,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -1566,7 +1741,7 @@
                               "name": "Payload Size",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 76,
+                              "offset": 61,
                               "length": 2,
                               "bitOffset": 1,
                               "bitLength": 9
@@ -1575,7 +1750,7 @@
                               "name": "Payload Data",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 77,
+                              "offset": 62,
                               "length": 8,
                               "bitOffset": 2,
                               "bitLength": 56
@@ -1585,7 +1760,7 @@
                         {
                           "name": "Payload",
                           "value": "6 (external data)",
-                          "offset": 84,
+                          "offset": 69,
                           "length": 4,
                           "bitOffset": 2,
                           "bitLength": 23,
@@ -1593,14 +1768,14 @@
                             {
                               "name": "Payload ID",
                               "value": "6 (external data)",
-                              "offset": 84,
+                              "offset": 69,
                               "length": 1,
                               "bitOffset": 2,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 84,
+                              "offset": 69,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 9,
@@ -1608,7 +1783,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 84,
+                                  "offset": 69,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -1616,7 +1791,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -1624,7 +1799,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -1632,7 +1807,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 3
@@ -1640,7 +1815,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1648,7 +1823,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1656,7 +1831,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": false,
-                                  "offset": 85,
+                                  "offset": 70,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -1667,7 +1842,7 @@
                               "name": "Payload Size",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 86,
+                              "offset": 71,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -1676,7 +1851,7 @@
                               "name": "Payload Data",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 87,
+                              "offset": 72,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 0
@@ -1686,14 +1861,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 87,
+                          "offset": 72,
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 87,
+                          "offset": 72,
                           "length": 22,
                           "bitOffset": 6,
                           "bitLength": 164,
@@ -1701,7 +1876,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "3 (128 bits)",
-                              "offset": 87,
+                              "offset": 72,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -1709,7 +1884,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "2 (32 bits)",
-                              "offset": 88,
+                              "offset": 73,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 2
@@ -1718,7 +1893,7 @@
                               "name": "Primary Protection Bits",
                               "value": 128,
                               "unit": "bits",
-                              "offset": 88,
+                              "offset": 73,
                               "length": 17,
                               "bitOffset": 2,
                               "bitLength": 128
@@ -1727,7 +1902,7 @@
                               "name": "Secondary Protection Bits",
                               "value": 32,
                               "unit": "bits",
-                              "offset": 104,
+                              "offset": 89,
                               "length": 5,
                               "bitOffset": 2,
                               "bitLength": 32
@@ -1738,7 +1913,7 @@
                     },
                     {
                       "name": "EMDF Container",
-                      "offset": 108,
+                      "offset": 93,
                       "length": 68,
                       "bitOffset": 2,
                       "bitLength": 536,
@@ -1746,7 +1921,7 @@
                         {
                           "name": "Sync Word",
                           "value": 22584,
-                          "offset": 108,
+                          "offset": 93,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -1755,7 +1930,7 @@
                           "name": "Container Length",
                           "value": 63,
                           "unit": "bytes",
-                          "offset": 110,
+                          "offset": 95,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -1763,7 +1938,7 @@
                         {
                           "name": "Version",
                           "value": 0,
-                          "offset": 112,
+                          "offset": 97,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 2
@@ -1771,7 +1946,7 @@
                         {
                           "name": "Key ID",
                           "value": 0,
-                          "offset": 112,
+                          "offset": 97,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 3
@@ -1779,7 +1954,7 @@
                         {
                           "name": "Payload",
                           "value": "11 (object audio metadata)",
-                          "offset": 112,
+                          "offset": 97,
                           "length": 45,
                           "bitOffset": 7,
                           "bitLength": 352,
@@ -1787,14 +1962,14 @@
                             {
                               "name": "Payload ID",
                               "value": "11 (object audio metadata)",
-                              "offset": 112,
+                              "offset": 97,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 113,
+                              "offset": 98,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -1802,7 +1977,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 113,
+                                  "offset": 98,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1810,7 +1985,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 113,
+                                  "offset": 98,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1818,7 +1993,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 113,
+                                  "offset": 98,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1826,7 +2001,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 113,
+                                  "offset": 98,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -1834,7 +2009,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -1842,7 +2017,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -1850,7 +2025,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1858,7 +2033,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1866,7 +2041,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1874,7 +2049,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 114,
+                                  "offset": 99,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -1882,7 +2057,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 115,
+                                  "offset": 100,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -1893,7 +2068,7 @@
                               "name": "Payload Size",
                               "value": 40,
                               "unit": "bytes",
-                              "offset": 115,
+                              "offset": 100,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
@@ -1901,7 +2076,7 @@
                             {
                               "name": "OAMD Version",
                               "value": 0,
-                              "offset": 116,
+                              "offset": 101,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 2
@@ -1910,7 +2085,7 @@
                               "name": "Object Count",
                               "value": 3,
                               "unit": "objects",
-                              "offset": 117,
+                              "offset": 102,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -1920,7 +2095,7 @@
                         {
                           "name": "Payload",
                           "value": "14 (joint object coding)",
-                          "offset": 156,
+                          "offset": 141,
                           "length": 17,
                           "bitOffset": 7,
                           "bitLength": 128,
@@ -1928,14 +2103,14 @@
                             {
                               "name": "Payload ID",
                               "value": "14 (joint object coding)",
-                              "offset": 156,
+                              "offset": 141,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 157,
+                              "offset": 142,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -1943,7 +2118,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 157,
+                                  "offset": 142,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1951,7 +2126,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 157,
+                                  "offset": 142,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -1959,7 +2134,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 157,
+                                  "offset": 142,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -1967,7 +2142,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 157,
+                                  "offset": 142,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -1975,7 +2150,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -1983,7 +2158,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -1991,7 +2166,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -1999,7 +2174,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -2007,7 +2182,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -2015,7 +2190,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 158,
+                                  "offset": 143,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -2023,7 +2198,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 159,
+                                  "offset": 144,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -2034,14 +2209,14 @@
                               "name": "Payload Size",
                               "value": 12,
                               "unit": "bytes",
-                              "offset": 159,
+                              "offset": 144,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
                             },
                             {
                               "name": "JOC Header",
-                              "offset": 160,
+                              "offset": 145,
                               "length": 3,
                               "bitOffset": 7,
                               "bitLength": 12,
@@ -2049,7 +2224,7 @@
                                 {
                                   "name": "Downmix Configuration",
                                   "value": "0 (5.X: left, right, center, left surround, right surround)",
-                                  "offset": 160,
+                                  "offset": 145,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -2058,7 +2233,7 @@
                                   "name": "JOC Object Count",
                                   "value": 3,
                                   "unit": "objects",
-                                  "offset": 161,
+                                  "offset": 146,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 6
@@ -2066,7 +2241,7 @@
                                 {
                                   "name": "Extension Configuration",
                                   "value": "0 (none)",
-                                  "offset": 162,
+                                  "offset": 147,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 3
@@ -2075,7 +2250,7 @@
                             },
                             {
                               "name": "JOC Info",
-                              "offset": 162,
+                              "offset": 147,
                               "length": 3,
                               "bitOffset": 3,
                               "bitLength": 18,
@@ -2083,7 +2258,7 @@
                                 {
                                   "name": "Clip Gain X Bits",
                                   "value": 3,
-                                  "offset": 162,
+                                  "offset": 147,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 3
@@ -2091,7 +2266,7 @@
                                 {
                                   "name": "Clip Gain Y Bits",
                                   "value": 12,
-                                  "offset": 162,
+                                  "offset": 147,
                                   "length": 2,
                                   "bitOffset": 6,
                                   "bitLength": 5
@@ -2099,7 +2274,7 @@
                                 {
                                   "name": "Sequence Count",
                                   "value": 1,
-                                  "offset": 163,
+                                  "offset": 148,
                                   "length": 2,
                                   "bitOffset": 3,
                                   "bitLength": 10
@@ -2111,14 +2286,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 172,
+                          "offset": 157,
                           "length": 2,
                           "bitOffset": 7,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 173,
+                          "offset": 158,
                           "length": 2,
                           "bitOffset": 4,
                           "bitLength": 12,
@@ -2126,7 +2301,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "1 (8 bits)",
-                              "offset": 173,
+                              "offset": 158,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 2
@@ -2134,7 +2309,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "0 (none)",
-                              "offset": 173,
+                              "offset": 158,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -2143,7 +2318,7 @@
                               "name": "Primary Protection Bits",
                               "value": 8,
                               "unit": "bits",
-                              "offset": 174,
+                              "offset": 159,
                               "length": 1
                             }
                           ]
@@ -2151,7 +2326,7 @@
                         {
                           "name": "Padding",
                           "value": 0,
-                          "offset": 175,
+                          "offset": 160,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -2185,7 +2360,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 20356,
+                      "value": 12972,
                       "offset": 598,
                       "length": 2,
                       "children": [
@@ -3072,9 +3247,9 @@
                     {
                       "name": "EMDF Container",
                       "offset": 634,
-                      "length": 75,
+                      "length": 60,
                       "bitOffset": 2,
-                      "bitLength": 592,
+                      "bitLength": 472,
                       "children": [
                         {
                           "name": "Sync Word",
@@ -3086,7 +3261,7 @@
                         },
                         {
                           "name": "Container Length",
-                          "value": 70,
+                          "value": 55,
                           "unit": "bytes",
                           "offset": 636,
                           "length": 3,
@@ -3121,9 +3296,9 @@
                           "name": "Payload",
                           "value": "1 (program loudness data)",
                           "offset": 639,
-                          "length": 26,
+                          "length": 11,
                           "bitOffset": 3,
-                          "bitLength": 200,
+                          "bitLength": 80,
                           "children": [
                             {
                               "name": "Payload ID",
@@ -3240,7 +3415,7 @@
                             },
                             {
                               "name": "Payload Size",
-                              "value": 20,
+                              "value": 5,
                               "unit": "bytes",
                               "offset": 643,
                               "length": 2,
@@ -3249,27 +3424,195 @@
                             },
                             {
                               "name": "Version",
-                              "value": 0,
+                              "value": 1,
                               "offset": 644,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 2
                             },
                             {
-                              "name": "Payload Data",
-                              "value": 158,
-                              "unit": "bits",
+                              "name": "HasDialogueChannels",
+                              "value": false,
                               "offset": 644,
-                              "length": 21,
+                              "length": 1,
                               "bitOffset": 5,
-                              "bitLength": 158
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 644,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 645,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 645,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 645,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Relative Gated Loudness",
+                              "value": -27,
+                              "unit": "LUFS",
+                              "offset": 645,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 646,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 646,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 646,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 646,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasHighResolutionRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 647,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 648,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 648,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7
                             }
                           ]
                         },
                         {
                           "name": "Payload",
                           "value": "3 (E-AC-3 substream structure)",
-                          "offset": 664,
+                          "offset": 649,
                           "length": 11,
                           "bitOffset": 3,
                           "bitLength": 78,
@@ -3277,20 +3620,20 @@
                             {
                               "name": "Payload ID",
                               "value": "3 (E-AC-3 substream structure)",
-                              "offset": 664,
+                              "offset": 649,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 665,
+                              "offset": 650,
                               "length": 6,
                               "children": [
                                 {
                                   "name": "HasSampleOffset",
                                   "value": true,
-                                  "offset": 665,
+                                  "offset": 650,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -3299,7 +3642,7 @@
                                   "name": "Sample Offset",
                                   "value": 300,
                                   "unit": "samples",
-                                  "offset": 665,
+                                  "offset": 650,
                                   "length": 2,
                                   "bitOffset": 1,
                                   "bitLength": 11
@@ -3307,7 +3650,7 @@
                                 {
                                   "name": "Reserved",
                                   "value": 0,
-                                  "offset": 666,
+                                  "offset": 651,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3315,7 +3658,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": true,
-                                  "offset": 666,
+                                  "offset": 651,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3324,7 +3667,7 @@
                                   "name": "Duration",
                                   "value": 5000,
                                   "unit": "samples",
-                                  "offset": 666,
+                                  "offset": 651,
                                   "length": 4,
                                   "bitOffset": 6,
                                   "bitLength": 24
@@ -3332,7 +3675,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 669,
+                                  "offset": 654,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3340,7 +3683,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 669,
+                                  "offset": 654,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -3348,7 +3691,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 670,
+                                  "offset": 655,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -3356,7 +3699,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 3,
-                                  "offset": 670,
+                                  "offset": 655,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 5
@@ -3364,7 +3707,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "2 (kept after sample rate conversion, mixing in sounds, changed informational metadata or a changed channel configuration)",
-                                  "offset": 670,
+                                  "offset": 655,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 2
@@ -3375,7 +3718,7 @@
                               "name": "Payload Size",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 671,
+                              "offset": 656,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -3384,7 +3727,7 @@
                               "name": "Payload Data",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 672,
+                              "offset": 657,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 16
@@ -3394,7 +3737,7 @@
                         {
                           "name": "Payload",
                           "value": "36 (not defined by the specifications read)",
-                          "offset": 674,
+                          "offset": 659,
                           "length": 11,
                           "bitOffset": 1,
                           "bitLength": 81,
@@ -3402,7 +3745,7 @@
                             {
                               "name": "Payload ID",
                               "value": "31 (extended)",
-                              "offset": 674,
+                              "offset": 659,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -3410,14 +3753,14 @@
                             {
                               "name": "Payload ID Extension",
                               "value": 5,
-                              "offset": 674,
+                              "offset": 659,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 6
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 675,
+                              "offset": 660,
                               "length": 2,
                               "bitOffset": 4,
                               "bitLength": 5,
@@ -3425,7 +3768,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 675,
+                                  "offset": 660,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3433,7 +3776,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 675,
+                                  "offset": 660,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3441,7 +3784,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 675,
+                                  "offset": 660,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3449,7 +3792,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 675,
+                                  "offset": 660,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -3457,7 +3800,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": true,
-                                  "offset": 676,
+                                  "offset": 661,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -3468,7 +3811,7 @@
                               "name": "Payload Size",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 676,
+                              "offset": 661,
                               "length": 2,
                               "bitOffset": 1,
                               "bitLength": 9
@@ -3477,7 +3820,7 @@
                               "name": "Payload Data",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 677,
+                              "offset": 662,
                               "length": 8,
                               "bitOffset": 2,
                               "bitLength": 56
@@ -3487,7 +3830,7 @@
                         {
                           "name": "Payload",
                           "value": "6 (external data)",
-                          "offset": 684,
+                          "offset": 669,
                           "length": 4,
                           "bitOffset": 2,
                           "bitLength": 23,
@@ -3495,14 +3838,14 @@
                             {
                               "name": "Payload ID",
                               "value": "6 (external data)",
-                              "offset": 684,
+                              "offset": 669,
                               "length": 1,
                               "bitOffset": 2,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 684,
+                              "offset": 669,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 9,
@@ -3510,7 +3853,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 684,
+                                  "offset": 669,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -3518,7 +3861,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -3526,7 +3869,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -3534,7 +3877,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 3
@@ -3542,7 +3885,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3550,7 +3893,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3558,7 +3901,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": false,
-                                  "offset": 685,
+                                  "offset": 670,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -3569,7 +3912,7 @@
                               "name": "Payload Size",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 686,
+                              "offset": 671,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -3578,7 +3921,7 @@
                               "name": "Payload Data",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 687,
+                              "offset": 672,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 0
@@ -3588,14 +3931,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 687,
+                          "offset": 672,
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 687,
+                          "offset": 672,
                           "length": 22,
                           "bitOffset": 6,
                           "bitLength": 164,
@@ -3603,7 +3946,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "3 (128 bits)",
-                              "offset": 687,
+                              "offset": 672,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -3611,7 +3954,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "2 (32 bits)",
-                              "offset": 688,
+                              "offset": 673,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 2
@@ -3620,7 +3963,7 @@
                               "name": "Primary Protection Bits",
                               "value": 128,
                               "unit": "bits",
-                              "offset": 688,
+                              "offset": 673,
                               "length": 17,
                               "bitOffset": 2,
                               "bitLength": 128
@@ -3629,7 +3972,7 @@
                               "name": "Secondary Protection Bits",
                               "value": 32,
                               "unit": "bits",
-                              "offset": 704,
+                              "offset": 689,
                               "length": 5,
                               "bitOffset": 2,
                               "bitLength": 32
@@ -3640,7 +3983,7 @@
                     },
                     {
                       "name": "EMDF Container",
-                      "offset": 708,
+                      "offset": 693,
                       "length": 68,
                       "bitOffset": 2,
                       "bitLength": 536,
@@ -3648,7 +3991,7 @@
                         {
                           "name": "Sync Word",
                           "value": 22584,
-                          "offset": 708,
+                          "offset": 693,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -3657,7 +4000,7 @@
                           "name": "Container Length",
                           "value": 63,
                           "unit": "bytes",
-                          "offset": 710,
+                          "offset": 695,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -3665,7 +4008,7 @@
                         {
                           "name": "Version",
                           "value": 0,
-                          "offset": 712,
+                          "offset": 697,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 2
@@ -3673,7 +4016,7 @@
                         {
                           "name": "Key ID",
                           "value": 0,
-                          "offset": 712,
+                          "offset": 697,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 3
@@ -3681,7 +4024,7 @@
                         {
                           "name": "Payload",
                           "value": "11 (object audio metadata)",
-                          "offset": 712,
+                          "offset": 697,
                           "length": 45,
                           "bitOffset": 7,
                           "bitLength": 352,
@@ -3689,14 +4032,14 @@
                             {
                               "name": "Payload ID",
                               "value": "11 (object audio metadata)",
-                              "offset": 712,
+                              "offset": 697,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 713,
+                              "offset": 698,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -3704,7 +4047,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 713,
+                                  "offset": 698,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3712,7 +4055,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 713,
+                                  "offset": 698,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3720,7 +4063,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 713,
+                                  "offset": 698,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3728,7 +4071,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 713,
+                                  "offset": 698,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -3736,7 +4079,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -3744,7 +4087,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -3752,7 +4095,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3760,7 +4103,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3768,7 +4111,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3776,7 +4119,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 714,
+                                  "offset": 699,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -3784,7 +4127,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 715,
+                                  "offset": 700,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -3795,7 +4138,7 @@
                               "name": "Payload Size",
                               "value": 40,
                               "unit": "bytes",
-                              "offset": 715,
+                              "offset": 700,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
@@ -3803,7 +4146,7 @@
                             {
                               "name": "OAMD Version",
                               "value": 0,
-                              "offset": 716,
+                              "offset": 701,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 2
@@ -3812,7 +4155,7 @@
                               "name": "Object Count",
                               "value": 3,
                               "unit": "objects",
-                              "offset": 717,
+                              "offset": 702,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -3822,7 +4165,7 @@
                         {
                           "name": "Payload",
                           "value": "14 (joint object coding)",
-                          "offset": 756,
+                          "offset": 741,
                           "length": 17,
                           "bitOffset": 7,
                           "bitLength": 128,
@@ -3830,14 +4173,14 @@
                             {
                               "name": "Payload ID",
                               "value": "14 (joint object coding)",
-                              "offset": 756,
+                              "offset": 741,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 757,
+                              "offset": 742,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -3845,7 +4188,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 757,
+                                  "offset": 742,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3853,7 +4196,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 757,
+                                  "offset": 742,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3861,7 +4204,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 757,
+                                  "offset": 742,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3869,7 +4212,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 757,
+                                  "offset": 742,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -3877,7 +4220,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -3885,7 +4228,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -3893,7 +4236,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -3901,7 +4244,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -3909,7 +4252,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -3917,7 +4260,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 758,
+                                  "offset": 743,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -3925,7 +4268,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 759,
+                                  "offset": 744,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -3936,14 +4279,14 @@
                               "name": "Payload Size",
                               "value": 12,
                               "unit": "bytes",
-                              "offset": 759,
+                              "offset": 744,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
                             },
                             {
                               "name": "JOC Header",
-                              "offset": 760,
+                              "offset": 745,
                               "length": 3,
                               "bitOffset": 7,
                               "bitLength": 12,
@@ -3951,7 +4294,7 @@
                                 {
                                   "name": "Downmix Configuration",
                                   "value": "0 (5.X: left, right, center, left surround, right surround)",
-                                  "offset": 760,
+                                  "offset": 745,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -3960,7 +4303,7 @@
                                   "name": "JOC Object Count",
                                   "value": 3,
                                   "unit": "objects",
-                                  "offset": 761,
+                                  "offset": 746,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 6
@@ -3968,7 +4311,7 @@
                                 {
                                   "name": "Extension Configuration",
                                   "value": "0 (none)",
-                                  "offset": 762,
+                                  "offset": 747,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 3
@@ -3977,7 +4320,7 @@
                             },
                             {
                               "name": "JOC Info",
-                              "offset": 762,
+                              "offset": 747,
                               "length": 3,
                               "bitOffset": 3,
                               "bitLength": 18,
@@ -3985,7 +4328,7 @@
                                 {
                                   "name": "Clip Gain X Bits",
                                   "value": 3,
-                                  "offset": 762,
+                                  "offset": 747,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 3
@@ -3993,7 +4336,7 @@
                                 {
                                   "name": "Clip Gain Y Bits",
                                   "value": 12,
-                                  "offset": 762,
+                                  "offset": 747,
                                   "length": 2,
                                   "bitOffset": 6,
                                   "bitLength": 5
@@ -4001,7 +4344,7 @@
                                 {
                                   "name": "Sequence Count",
                                   "value": 1,
-                                  "offset": 763,
+                                  "offset": 748,
                                   "length": 2,
                                   "bitOffset": 3,
                                   "bitLength": 10
@@ -4013,14 +4356,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 772,
+                          "offset": 757,
                           "length": 2,
                           "bitOffset": 7,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 773,
+                          "offset": 758,
                           "length": 2,
                           "bitOffset": 4,
                           "bitLength": 12,
@@ -4028,7 +4371,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "1 (8 bits)",
-                              "offset": 773,
+                              "offset": 758,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 2
@@ -4036,7 +4379,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "0 (none)",
-                              "offset": 773,
+                              "offset": 758,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -4045,7 +4388,7 @@
                               "name": "Primary Protection Bits",
                               "value": 8,
                               "unit": "bits",
-                              "offset": 774,
+                              "offset": 759,
                               "length": 1
                             }
                           ]
@@ -4053,7 +4396,7 @@
                         {
                           "name": "Padding",
                           "value": 0,
-                          "offset": 775,
+                          "offset": 760,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -4087,7 +4430,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 20356,
+                      "value": 12972,
                       "offset": 1198,
                       "length": 2,
                       "children": [
@@ -4974,9 +5317,9 @@
                     {
                       "name": "EMDF Container",
                       "offset": 1234,
-                      "length": 75,
+                      "length": 60,
                       "bitOffset": 2,
-                      "bitLength": 592,
+                      "bitLength": 472,
                       "children": [
                         {
                           "name": "Sync Word",
@@ -4988,7 +5331,7 @@
                         },
                         {
                           "name": "Container Length",
-                          "value": 70,
+                          "value": 55,
                           "unit": "bytes",
                           "offset": 1236,
                           "length": 3,
@@ -5023,9 +5366,9 @@
                           "name": "Payload",
                           "value": "1 (program loudness data)",
                           "offset": 1239,
-                          "length": 26,
+                          "length": 11,
                           "bitOffset": 3,
-                          "bitLength": 200,
+                          "bitLength": 80,
                           "children": [
                             {
                               "name": "Payload ID",
@@ -5142,7 +5485,7 @@
                             },
                             {
                               "name": "Payload Size",
-                              "value": 20,
+                              "value": 5,
                               "unit": "bytes",
                               "offset": 1243,
                               "length": 2,
@@ -5151,27 +5494,195 @@
                             },
                             {
                               "name": "Version",
-                              "value": 0,
+                              "value": 1,
                               "offset": 1244,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 2
                             },
                             {
-                              "name": "Payload Data",
-                              "value": 158,
-                              "unit": "bits",
+                              "name": "HasDialogueChannels",
+                              "value": false,
                               "offset": 1244,
-                              "length": 21,
+                              "length": 1,
                               "bitOffset": 5,
-                              "bitLength": 158
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Practice",
+                              "value": "1 (ATSC A/85)",
+                              "offset": 1244,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "IsDialogueGatedCorrection",
+                              "value": false,
+                              "offset": 1245,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Loudness Correction Type",
+                              "value": "0 (infinite look-ahead)",
+                              "offset": 1245,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasRelativeGatedLoudness",
+                              "value": true,
+                              "offset": 1245,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Relative Gated Loudness",
+                              "value": -27,
+                              "unit": "LUFS",
+                              "offset": 1245,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 7
+                            },
+                            {
+                              "name": "HasSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 1246,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasShortTermLoudness",
+                              "value": false,
+                              "offset": 1246,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTruePeak",
+                              "value": false,
+                              "offset": 1246,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasDownmixLoudnessOffset",
+                              "value": false,
+                              "offset": 1246,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasProgramBoundary",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasHighResolutionRelativeGatedLoudness",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedSpeechGatedLoudness",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedShortTermLoudness",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasExtendedTruePeak",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 6,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumShortTermLoudness",
+                              "value": false,
+                              "offset": 1247,
+                              "length": 1,
+                              "bitOffset": 7,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumTruePeak",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasLoudnessRange",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMomentaryLoudness",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasMaximumMomentaryLoudness",
+                              "value": false,
+                              "offset": 1248,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Fill Bits",
+                              "value": 0,
+                              "offset": 1248,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 7
                             }
                           ]
                         },
                         {
                           "name": "Payload",
                           "value": "3 (E-AC-3 substream structure)",
-                          "offset": 1264,
+                          "offset": 1249,
                           "length": 11,
                           "bitOffset": 3,
                           "bitLength": 78,
@@ -5179,20 +5690,20 @@
                             {
                               "name": "Payload ID",
                               "value": "3 (E-AC-3 substream structure)",
-                              "offset": 1264,
+                              "offset": 1249,
                               "length": 1,
                               "bitOffset": 3,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 1265,
+                              "offset": 1250,
                               "length": 6,
                               "children": [
                                 {
                                   "name": "HasSampleOffset",
                                   "value": true,
-                                  "offset": 1265,
+                                  "offset": 1250,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -5201,7 +5712,7 @@
                                   "name": "Sample Offset",
                                   "value": 300,
                                   "unit": "samples",
-                                  "offset": 1265,
+                                  "offset": 1250,
                                   "length": 2,
                                   "bitOffset": 1,
                                   "bitLength": 11
@@ -5209,7 +5720,7 @@
                                 {
                                   "name": "Reserved",
                                   "value": 0,
-                                  "offset": 1266,
+                                  "offset": 1251,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5217,7 +5728,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": true,
-                                  "offset": 1266,
+                                  "offset": 1251,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5226,7 +5737,7 @@
                                   "name": "Duration",
                                   "value": 5000,
                                   "unit": "samples",
-                                  "offset": 1266,
+                                  "offset": 1251,
                                   "length": 4,
                                   "bitOffset": 6,
                                   "bitLength": 24
@@ -5234,7 +5745,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 1269,
+                                  "offset": 1254,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5242,7 +5753,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 1269,
+                                  "offset": 1254,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -5250,7 +5761,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 1270,
+                                  "offset": 1255,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -5258,7 +5769,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 3,
-                                  "offset": 1270,
+                                  "offset": 1255,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 5
@@ -5266,7 +5777,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "2 (kept after sample rate conversion, mixing in sounds, changed informational metadata or a changed channel configuration)",
-                                  "offset": 1270,
+                                  "offset": 1255,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 2
@@ -5277,7 +5788,7 @@
                               "name": "Payload Size",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 1271,
+                              "offset": 1256,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -5286,7 +5797,7 @@
                               "name": "Payload Data",
                               "value": 2,
                               "unit": "bytes",
-                              "offset": 1272,
+                              "offset": 1257,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 16
@@ -5296,7 +5807,7 @@
                         {
                           "name": "Payload",
                           "value": "36 (not defined by the specifications read)",
-                          "offset": 1274,
+                          "offset": 1259,
                           "length": 11,
                           "bitOffset": 1,
                           "bitLength": 81,
@@ -5304,7 +5815,7 @@
                             {
                               "name": "Payload ID",
                               "value": "31 (extended)",
-                              "offset": 1274,
+                              "offset": 1259,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -5312,14 +5823,14 @@
                             {
                               "name": "Payload ID Extension",
                               "value": 5,
-                              "offset": 1274,
+                              "offset": 1259,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 6
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 1275,
+                              "offset": 1260,
                               "length": 2,
                               "bitOffset": 4,
                               "bitLength": 5,
@@ -5327,7 +5838,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 1275,
+                                  "offset": 1260,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5335,7 +5846,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 1275,
+                                  "offset": 1260,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5343,7 +5854,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": false,
-                                  "offset": 1275,
+                                  "offset": 1260,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5351,7 +5862,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 1275,
+                                  "offset": 1260,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -5359,7 +5870,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": true,
-                                  "offset": 1276,
+                                  "offset": 1261,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -5370,7 +5881,7 @@
                               "name": "Payload Size",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 1276,
+                              "offset": 1261,
                               "length": 2,
                               "bitOffset": 1,
                               "bitLength": 9
@@ -5379,7 +5890,7 @@
                               "name": "Payload Data",
                               "value": 7,
                               "unit": "bytes",
-                              "offset": 1277,
+                              "offset": 1262,
                               "length": 8,
                               "bitOffset": 2,
                               "bitLength": 56
@@ -5389,7 +5900,7 @@
                         {
                           "name": "Payload",
                           "value": "6 (external data)",
-                          "offset": 1284,
+                          "offset": 1269,
                           "length": 4,
                           "bitOffset": 2,
                           "bitLength": 23,
@@ -5397,14 +5908,14 @@
                             {
                               "name": "Payload ID",
                               "value": "6 (external data)",
-                              "offset": 1284,
+                              "offset": 1269,
                               "length": 1,
                               "bitOffset": 2,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 1284,
+                              "offset": 1269,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 9,
@@ -5412,7 +5923,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 1284,
+                                  "offset": 1269,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -5420,7 +5931,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 1
@@ -5428,7 +5939,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -5436,7 +5947,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 3
@@ -5444,7 +5955,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5452,7 +5963,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5460,7 +5971,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": false,
-                                  "offset": 1285,
+                                  "offset": 1270,
                                   "length": 1,
                                   "bitOffset": 7,
                                   "bitLength": 1
@@ -5471,7 +5982,7 @@
                               "name": "Payload Size",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 1286,
+                              "offset": 1271,
                               "length": 2,
                               "bitOffset": 0,
                               "bitLength": 9
@@ -5480,7 +5991,7 @@
                               "name": "Payload Data",
                               "value": 0,
                               "unit": "bytes",
-                              "offset": 1287,
+                              "offset": 1272,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 0
@@ -5490,14 +6001,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 1287,
+                          "offset": 1272,
                           "length": 1,
                           "bitOffset": 1,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 1287,
+                          "offset": 1272,
                           "length": 22,
                           "bitOffset": 6,
                           "bitLength": 164,
@@ -5505,7 +6016,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "3 (128 bits)",
-                              "offset": 1287,
+                              "offset": 1272,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -5513,7 +6024,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "2 (32 bits)",
-                              "offset": 1288,
+                              "offset": 1273,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 2
@@ -5522,7 +6033,7 @@
                               "name": "Primary Protection Bits",
                               "value": 128,
                               "unit": "bits",
-                              "offset": 1288,
+                              "offset": 1273,
                               "length": 17,
                               "bitOffset": 2,
                               "bitLength": 128
@@ -5531,7 +6042,7 @@
                               "name": "Secondary Protection Bits",
                               "value": 32,
                               "unit": "bits",
-                              "offset": 1304,
+                              "offset": 1289,
                               "length": 5,
                               "bitOffset": 2,
                               "bitLength": 32
@@ -5542,7 +6053,7 @@
                     },
                     {
                       "name": "EMDF Container",
-                      "offset": 1308,
+                      "offset": 1293,
                       "length": 68,
                       "bitOffset": 2,
                       "bitLength": 536,
@@ -5550,7 +6061,7 @@
                         {
                           "name": "Sync Word",
                           "value": 22584,
-                          "offset": 1308,
+                          "offset": 1293,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -5559,7 +6070,7 @@
                           "name": "Container Length",
                           "value": 63,
                           "unit": "bytes",
-                          "offset": 1310,
+                          "offset": 1295,
                           "length": 3,
                           "bitOffset": 2,
                           "bitLength": 16
@@ -5567,7 +6078,7 @@
                         {
                           "name": "Version",
                           "value": 0,
-                          "offset": 1312,
+                          "offset": 1297,
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 2
@@ -5575,7 +6086,7 @@
                         {
                           "name": "Key ID",
                           "value": 0,
-                          "offset": 1312,
+                          "offset": 1297,
                           "length": 1,
                           "bitOffset": 4,
                           "bitLength": 3
@@ -5583,7 +6094,7 @@
                         {
                           "name": "Payload",
                           "value": "11 (object audio metadata)",
-                          "offset": 1312,
+                          "offset": 1297,
                           "length": 45,
                           "bitOffset": 7,
                           "bitLength": 352,
@@ -5591,14 +6102,14 @@
                             {
                               "name": "Payload ID",
                               "value": "11 (object audio metadata)",
-                              "offset": 1312,
+                              "offset": 1297,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 1313,
+                              "offset": 1298,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -5606,7 +6117,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 1313,
+                                  "offset": 1298,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5614,7 +6125,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 1313,
+                                  "offset": 1298,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5622,7 +6133,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 1313,
+                                  "offset": 1298,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5630,7 +6141,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 1313,
+                                  "offset": 1298,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -5638,7 +6149,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -5646,7 +6157,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -5654,7 +6165,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5662,7 +6173,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5670,7 +6181,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5678,7 +6189,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 1314,
+                                  "offset": 1299,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -5686,7 +6197,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 1315,
+                                  "offset": 1300,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -5697,7 +6208,7 @@
                               "name": "Payload Size",
                               "value": 40,
                               "unit": "bytes",
-                              "offset": 1315,
+                              "offset": 1300,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
@@ -5705,7 +6216,7 @@
                             {
                               "name": "OAMD Version",
                               "value": 0,
-                              "offset": 1316,
+                              "offset": 1301,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 2
@@ -5714,7 +6225,7 @@
                               "name": "Object Count",
                               "value": 3,
                               "unit": "objects",
-                              "offset": 1317,
+                              "offset": 1302,
                               "length": 1,
                               "bitOffset": 1,
                               "bitLength": 5
@@ -5724,7 +6235,7 @@
                         {
                           "name": "Payload",
                           "value": "14 (joint object coding)",
-                          "offset": 1356,
+                          "offset": 1341,
                           "length": 17,
                           "bitOffset": 7,
                           "bitLength": 128,
@@ -5732,14 +6243,14 @@
                             {
                               "name": "Payload ID",
                               "value": "14 (joint object coding)",
-                              "offset": 1356,
+                              "offset": 1341,
                               "length": 2,
                               "bitOffset": 7,
                               "bitLength": 5
                             },
                             {
                               "name": "Payload Configuration",
-                              "offset": 1357,
+                              "offset": 1342,
                               "length": 3,
                               "bitOffset": 4,
                               "bitLength": 18,
@@ -5747,7 +6258,7 @@
                                 {
                                   "name": "HasSampleOffset",
                                   "value": false,
-                                  "offset": 1357,
+                                  "offset": 1342,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5755,7 +6266,7 @@
                                 {
                                   "name": "HasDuration",
                                   "value": false,
-                                  "offset": 1357,
+                                  "offset": 1342,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5763,7 +6274,7 @@
                                 {
                                   "name": "HasGroupId",
                                   "value": true,
-                                  "offset": 1357,
+                                  "offset": 1342,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5771,7 +6282,7 @@
                                 {
                                   "name": "Group ID",
                                   "value": 0,
-                                  "offset": 1357,
+                                  "offset": 1342,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -5779,7 +6290,7 @@
                                 {
                                   "name": "HasCodecData",
                                   "value": false,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -5787,7 +6298,7 @@
                                 {
                                   "name": "DiscardsUnknownPayload",
                                   "value": false,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 1
@@ -5795,7 +6306,7 @@
                                 {
                                   "name": "IsFrameAligned",
                                   "value": true,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 1
@@ -5803,7 +6314,7 @@
                                 {
                                   "name": "CreatesDuplicate",
                                   "value": false,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 1,
                                   "bitOffset": 5,
                                   "bitLength": 1
@@ -5811,7 +6322,7 @@
                                 {
                                   "name": "RemovesDuplicate",
                                   "value": false,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 1,
                                   "bitOffset": 6,
                                   "bitLength": 1
@@ -5819,7 +6330,7 @@
                                 {
                                   "name": "Priority",
                                   "value": 0,
-                                  "offset": 1358,
+                                  "offset": 1343,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 5
@@ -5827,7 +6338,7 @@
                                 {
                                   "name": "Processing Allowed",
                                   "value": "0 (kept only if nothing is processed)",
-                                  "offset": 1359,
+                                  "offset": 1344,
                                   "length": 1,
                                   "bitOffset": 4,
                                   "bitLength": 2
@@ -5838,14 +6349,14 @@
                               "name": "Payload Size",
                               "value": 12,
                               "unit": "bytes",
-                              "offset": 1359,
+                              "offset": 1344,
                               "length": 2,
                               "bitOffset": 6,
                               "bitLength": 9
                             },
                             {
                               "name": "JOC Header",
-                              "offset": 1360,
+                              "offset": 1345,
                               "length": 3,
                               "bitOffset": 7,
                               "bitLength": 12,
@@ -5853,7 +6364,7 @@
                                 {
                                   "name": "Downmix Configuration",
                                   "value": "0 (5.X: left, right, center, left surround, right surround)",
-                                  "offset": 1360,
+                                  "offset": 1345,
                                   "length": 2,
                                   "bitOffset": 7,
                                   "bitLength": 3
@@ -5862,7 +6373,7 @@
                                   "name": "JOC Object Count",
                                   "value": 3,
                                   "unit": "objects",
-                                  "offset": 1361,
+                                  "offset": 1346,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 6
@@ -5870,7 +6381,7 @@
                                 {
                                   "name": "Extension Configuration",
                                   "value": "0 (none)",
-                                  "offset": 1362,
+                                  "offset": 1347,
                                   "length": 1,
                                   "bitOffset": 0,
                                   "bitLength": 3
@@ -5879,7 +6390,7 @@
                             },
                             {
                               "name": "JOC Info",
-                              "offset": 1362,
+                              "offset": 1347,
                               "length": 3,
                               "bitOffset": 3,
                               "bitLength": 18,
@@ -5887,7 +6398,7 @@
                                 {
                                   "name": "Clip Gain X Bits",
                                   "value": 3,
-                                  "offset": 1362,
+                                  "offset": 1347,
                                   "length": 1,
                                   "bitOffset": 3,
                                   "bitLength": 3
@@ -5895,7 +6406,7 @@
                                 {
                                   "name": "Clip Gain Y Bits",
                                   "value": 12,
-                                  "offset": 1362,
+                                  "offset": 1347,
                                   "length": 2,
                                   "bitOffset": 6,
                                   "bitLength": 5
@@ -5903,7 +6414,7 @@
                                 {
                                   "name": "Sequence Count",
                                   "value": 1,
-                                  "offset": 1363,
+                                  "offset": 1348,
                                   "length": 2,
                                   "bitOffset": 3,
                                   "bitLength": 10
@@ -5915,14 +6426,14 @@
                         {
                           "name": "Payload ID",
                           "value": "0 (end of payloads)",
-                          "offset": 1372,
+                          "offset": 1357,
                           "length": 2,
                           "bitOffset": 7,
                           "bitLength": 5
                         },
                         {
                           "name": "Protection",
-                          "offset": 1373,
+                          "offset": 1358,
                           "length": 2,
                           "bitOffset": 4,
                           "bitLength": 12,
@@ -5930,7 +6441,7 @@
                             {
                               "name": "Primary Protection Length",
                               "value": "1 (8 bits)",
-                              "offset": 1373,
+                              "offset": 1358,
                               "length": 1,
                               "bitOffset": 4,
                               "bitLength": 2
@@ -5938,7 +6449,7 @@
                             {
                               "name": "Secondary Protection Length",
                               "value": "0 (none)",
-                              "offset": 1373,
+                              "offset": 1358,
                               "length": 1,
                               "bitOffset": 6,
                               "bitLength": 2
@@ -5947,7 +6458,7 @@
                               "name": "Primary Protection Bits",
                               "value": 8,
                               "unit": "bits",
-                              "offset": 1374,
+                              "offset": 1359,
                               "length": 1
                             }
                           ]
@@ -5955,7 +6466,7 @@
                         {
                           "name": "Padding",
                           "value": 0,
-                          "offset": 1375,
+                          "offset": 1360,
                           "length": 1,
                           "bitOffset": 0,
                           "bitLength": 2
@@ -5989,7 +6500,7 @@
                     },
                     {
                       "name": "CRC2",
-                      "value": 20356,
+                      "value": 12972,
                       "offset": 1798,
                       "length": 2,
                       "children": [
@@ -6063,6 +6574,22 @@
               0,
               0,
               10
+            ]
+          },
+          {
+            "quantity": "integratedLoudness",
+            "scope": null,
+            "value": -27.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "loudrelgat",
+            "carrier": "E-AC-3",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              0,
+              11
             ]
           }
         ],
@@ -6260,23 +6787,6 @@
         ]
       }
     ],
-    "findings": [
-      {
-        "severity": "Info",
-        "code": "ac-3.emdf-loudness-version",
-        "message": "An EMDF payload of loudness or portable device DRC data is not read: the loudness payload has version 0, and H.3.1.3.1 defines 1. First in the frame at 0x0 (3 times).",
-        "offset": 44,
-        "length": 1,
-        "path": [
-          0,
-          1,
-          9,
-          0,
-          5,
-          3
-        ],
-        "count": 3
-      }
-    ]
+    "findings": []
   }
 ]

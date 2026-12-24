@@ -33,7 +33,7 @@
  ],
  "fields": {
   "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/Relative Gated Loudness": "-24.0 LUFS",
-  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/High Resolution Relative Gated Loudness": "0.2 LU",
+  "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/High Resolution Relative Gated Loudness": "+0.2 LU",
   "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[0]/Program Boundary Distance": "8 syncframes",
   "AC-3/Frame[0]/Auxiliary Data/EMDF Container/Payload[1]/Portable DRC Profile": "5 (speech)"
  },
@@ -73,6 +73,7 @@
   ]
  },
  "statedLevels": [
+  "- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm",
   "- IntegratedLoudness -23.80 LUFS; E-AC-3 loudrelgat",
   "- SpeechGatedLoudness -23.20 LUFS; E-AC-3 loudspchgat",
   "- MaximumShortTermLoudness -18.50 LUFS; E-AC-3 maxloudstrm3s",
