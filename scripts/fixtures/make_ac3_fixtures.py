@@ -924,6 +924,11 @@ def build_loudness():
         [frame((emdf.LOUDNESS, good)), frame((emdf.PORTABLE_DRC, emdf.portable_drc_payload(version=4)), (emdf.LOUDNESS, emdf.loudness_payload(version=5, relative=1))),
          frame((emdf.LOUDNESS, good))],
         [("ac-3.emdf-loudness-version", "has version 4")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+    # Two loudness payloads in one frame's container: the values of both count, as those of two frames do.
+    one("emdf-loudness-repeated", "Three 2/0 frames whose container holds two loudness payloads: a relative gated loudness of -24 and a maximum momentary "
+        "loudness of -12.4 LUFS in the first, a relative gated loudness of -23 LUFS without a measurement practice in the second.",
+        [frame((emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=68, max_momentary=900)), (emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=70)))] * 3, [],
+        [entry("IntegratedLoudness", "loudrelgat", "-24.00 to -23.00"), entry("MaximumMomentaryLoudness", "maxloudmntry", "-12.40")])
     one("emdf-loudness-short", "Three 2/0 frames whose second holds a loudness payload of one byte and a portable device DRC payload of no bytes.",
         [frame((emdf.LOUDNESS, good)), frame((emdf.LOUDNESS, good[:1]), (emdf.PORTABLE_DRC, b"")), frame((emdf.LOUDNESS, good))],
         [("ac-3.emdf-loudness-short", "ends inside its fields")], [entry("IntegratedLoudness", "loudrelgat", "-24.00")])

@@ -1,0 +1,75 @@
+{
+ "description": "Three 2/0 frames whose container holds two loudness payloads: a relative gated loudness of -24 and a maximum momentary loudness of -12.4 LUFS in the first, a relative gated loudness of -23 LUFS without a measurement practice in the second.",
+ "length": 1800,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   600
+  ],
+  [
+   600,
+   600
+  ],
+  [
+   1200,
+   600
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "skip_insertion": false,
+  "skip": {
+   "skip_insertion": "The frames' auxiliary data would move with the rewritten sizes; the check adds nothing for them."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "600": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1200": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ]
+ },
+ "statedLevels": [
+  "- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm",
+  "- IntegratedLoudness -24.00 to -23.00 LUFS; E-AC-3 loudrelgat",
+  "- MaximumMomentaryLoudness -12.40 LUFS; E-AC-3 maxloudmntry"
+ ]
+}

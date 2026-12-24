@@ -206,7 +206,7 @@ internal sealed partial class FrameSyntax
 
             SkipToPayloadByte(start, Explain.LoudnessFill);
             UnreadPayloadRest(end, Explain.LoudnessExtra);
-            _r.Loudness = new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range);
+            _r.Loudness.Add(new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range));
 
             // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34), to the dB it states; a speech-gated value measured with another gating type than
             // the correction's "shall not be used to set the value of the dialnorm field" (H.3.1.3.35), and dialnorm says only -31 to -1 dB (4.4.2.8). Its reserved 0 has a finding of its own,
