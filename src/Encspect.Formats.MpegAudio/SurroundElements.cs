@@ -92,24 +92,4 @@ internal sealed class SurroundScan
                 break;
         }
     }
-
-    // The record of a frame, or -1; the records are in frame order.
-    public int Find(int frame)
-    {
-        int low = 0;
-        int high = Records.Count - 1;
-        while (low <= high)
-        {
-            int middle = (low + high) >> 1;
-            int at = Records[middle].Frame;
-            if (at == frame)
-            {
-                return middle;
-            }
-
-            (low, high) = at < frame ? (middle + 1, high) : (low, middle - 1);
-        }
-
-        return -1;
-    }
 }

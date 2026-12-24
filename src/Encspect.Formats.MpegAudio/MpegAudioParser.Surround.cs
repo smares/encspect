@@ -163,6 +163,9 @@ public sealed partial class MpegAudioParser
         var size = new Numeric(offsets.Length, offsets);
         long time = 0;
         int unit = 0;
+        // Scans and their records are in frame order, as the frames are: one pass over both.
+        int scan = 0;
+        int record = 0;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -172,14 +175,20 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            double? value = null;
-            foreach (SurroundScan scan in scans)
+            while (scan < scans.Count && (record >= scans[scan].Records.Count || scans[scan].Records[record].Frame < i))
             {
-                if (scan.Find(i) is >= 0 and int at && scan.Records[at] is { Status: not SurroundStatus.BadLength } r)
+                if (record >= scans[scan].Records.Count)
                 {
-                    value = r.Bytes;
+                    scan++;
+                    record = 0;
+                }
+                else
+                {
+                    record++;
                 }
             }
+
+            double? value = scan < scans.Count && scans[scan].Records[record] is { Status: not SurroundStatus.BadLength } r && r.Frame == i ? r.Bytes : null;
 
             size.Add(unit++, (int)(time / Clock), value, 0);
             time += Ticks(frame);
