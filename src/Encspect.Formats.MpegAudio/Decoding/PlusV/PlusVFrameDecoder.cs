@@ -11,8 +11,8 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
     // The work units (docs/design/mp3v.md, "Determinism, work and memory"): per core sample and channel the core's; per output sample and channel the upsampler's and the
     // write's; per output sample and noise band in use (once for both channels); per output sample, channel and active sine.
     internal const long CoreUnits = FrameDecoder.Layer3StageUnits;
-    internal const long UpsampleUnits = 24;
-    internal const long BandUnits = 10;
+    internal const long UpsampleUnits = 48;
+    internal const long BandUnits = 20;
     internal const long SineUnits = 4;
 
     private const int OutputSamples = 1152;

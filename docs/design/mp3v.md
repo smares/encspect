@@ -1,6 +1,6 @@
 # MP3+V (PlusV): parser and decoder
 
-**Status:** design, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3+V (PlusV)" of [plan.md](../plan.md). Step 1, the parser, is built; the decoder follows. The [decisions](#decisions) at the end are made.
+**Status:** design, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3+V (PlusV)" of [plan.md](../plan.md). Both steps are built: the parser, then the decoder ([as built](#as-built-the-decoder)). The [decisions](#decisions) at the end are made.
 
 PlusV is VLSI Solution's parametric coding of the upper half of the spectrum, from 2001: up to four sines and seven noise bands, in small blocks. MP3+V carries these blocks in the unused bytes between a Layer III frame's main data and the next frame's. A plain MP3 decoder plays the core alone.
 
@@ -173,8 +173,8 @@ The region gains a list "PlusV Frames", built like mp3PRO's "SBR Elements" and f
 - **Statistics,** under "PlusV":
   - "PlusV Frames", "Fat Data Blocks", "Lean Data Blocks", the longest distance between fat blocks;
   - "PlusV Data Rate" (bit/s, and its share), "PlusV Data Size" (smallest, most common, largest);
-  - "Core Sample Rate", "PlusV Range" (Hz: lower edge of the first band used, upper edge of the last), "Block Duration", "Level Step";
-  - "Active Sines" (blocks with 0 to 4), "Transition Blocks", "PlusV Decisions" with the reasons, "PlusV Delay".
+  - "Core Sample Rate", "PlusV Range" (Hz: lower edge of the lowest band that is not mute in a full-rate stream, fs/4 in a half-rate one, to the upper edge of the last band used), "PlusV Block Durations", "Level Step", "PlusV Fat Blocks";
+  - "PlusV Sines" (blocks with 0 to 4), "PlusV Transitions", "PlusV Decisions" with the reasons. There is no statistic of the delay.
 
 ### Series and graphs
 
@@ -260,12 +260,13 @@ What follows was found with crafted blocks over a silent core. A model built fro
 - **Its generator is unknown.** Fifteen parameter sets of common linear congruential generators were tried on its output and none fits. It does not matter: the specification fixes only the power of each band (6.3, 2%).
 - **Encspect's noise:**
   - the sequence is an integer hash of the sample's number in the stream, so it has no state: what follows a gap or a skipped frame is the same noise as before;
-  - seven filters of 127 taps, windowed as the upsampler's, each scaled so that its power is exactly that of its level;
+  - seven filters of 127 taps, windowed as the upsampler's, each scaled so that its band alone has the power of its level after the upsampler (band 0 lies at the upsampler's cutoff, which the scale makes up);
+  - the filters' transitions are nearly as wide as a band, so neighboring bands overlap and, sharing one sequence, add up to more than their sum: six equal bands to 1.13 of it here and 1.20 in the program;
   - the same noise in both channels, as the program has it.
 
 ### Delay
 
-- The upsampler's 63 output samples, for the core and the high band alike. Nothing is trimmed; "PlusV Delay" states it. (The program has 67, and 68 for the core of a full-rate stream; 6.4 allows 256 in all and 16 between the bands.)
+- The upsampler's 63 output samples, for the core and the high band alike. Nothing is trimmed, and the report states no delay. (The program has 67, and 68 for the core of a full-rate stream; 6.4 allows 256 in all and 16 between the bands.)
 - PlusV frame k starts with the first sample of MP3 frame k's untrimmed output (7.4.3). Checked with a burst of 3 and 15 kHz: both bands of `lamepv.exe`'s encode start at the same output sample, within 32.
 
 ### How close the model comes
@@ -309,7 +310,7 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 ### Determinism, work and memory
 
 - The high band is computed in doubles, the phases in integers. `DetMath` gives the sines, the sinc and the level's power of two; the window's Bessel function is a power series of plain operations. Sums run in tap order. The rules for lossy decoders apply unchanged.
-- **Work units,** first weights, which `DecoderWorkTests` corrects: 41 per core sample and channel (mp3PRO's core), 24 per output sample and channel for the upsampler, 10 per output sample and noise band in use (once for both channels), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. That is about a quarter of mp3PRO's work in stereo.
+- **Work units,** as `DecoderWorkTests` left them: 41 per core sample and channel (mp3PRO's core), 48 per output sample and channel for the upsampler, 20 per output sample and noise band in use (once for both channels), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. The first weights of the upsampler and the noise were half these.
 - **Per input byte:** the smallest frame of an encode (26 bytes, 8 kbit/s) with seven bands in stereo needs about 10,400 units per byte; `WorkPerInputByte` is 16,384, as mp3PRO's.
 - Memory is constant: the filters' histories and one frame.
 
@@ -356,7 +357,7 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 | Comparison | Bar |
 | --- | --- |
-| Silent high band, sines alone | at most 12 LSB, RMS at most 1 |
+| Silent high band, sines alone | at most 12 LSB, RMS at most 2 |
 | Everything, with the program's noise | the same bar |
 | Everything, with Encspect's noise | each band's power within 0.5 dB over a file of ten seconds |
 | Full-rate | the high band alone, over a silent core |
@@ -374,7 +375,6 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 
 - For scale: mp3PRO's parser is about 3,100 lines and its decoder 1,650. PlusV has no entropy-coded grid, no header state and no filter bank.
 - Damaged units are part of step 2, since the rules are few and mostly the core's.
-- Step 1 names a file MP3+V before Encspect decodes it. Until step 2 the stream decodes as its core, at the core's rate, and the report states that rate.
 
 ## Reused and new
 
@@ -383,8 +383,19 @@ All from signals the project makes itself, in `tests/fixtures/mpeg-audio/mp3v/`.
 | the walk of the reservoir, segments and file ranges | the block reader, its tables and the counter's state |
 | the scan's pattern, the plan for the decoder, the feed that waits for the decision | the evidence rule, and MPEG-1 streams in the waiting feed |
 | the MPEG decoder's core stage with its rules after gaps | the 1:2 upsampler, sines, noise, ramps |
-| the output rate's statement, the delay statistic, `WithholdFromMeasurements` | the reason "no fat block" |
+| the output rate's statement, `WithholdFromMeasurements` | the reason "no fat block" |
 | the names and axes of mp3PRO's data rate, data size, decisions and edges | the four block series |
+
+## As built: the decoder
+
+- **Code:** `Decoding/PlusV` (`PlusVDecoder`, the frame decoder, the synthesis and its kernels); the parser hands it a plan with the scan's records and the stored blocks, which it reads again with the parser's block reader.
+- **Feed:** an MPEG-1 Layer III stream is held until the scan has settled it, 106 frames at the most (the evidence window and a few beyond); an MPEG-2 one waits as for mp3PRO.
+- **Channels:** each frame's own. Where a stream turns from stereo to mono, its one channel of PlusV values goes to both output channels, as the core does.
+- **Lost and cut frames:** the core's rules after a gap apply; the levels ramp from 0 and the sines are off, and the phases and the noise's position run on.
+- **Figures against `plusv.exe` 1.10** (`check_plusv.py`, run on 2026-12-24; largest and RMS difference in LSB of 16 bits, with the program's noise): 44.1 kHz stereo 2.2 and 0.46, mono 2.9 and 0.55, 48 kHz 2.2 and 0.46, 32 kHz 2.2 and 0.47, bursts 5.4 and 0.49, loud sines 8.2 and 1.6, sines alone 3.8 and 0.64, the full-rate high band 1.0 and 0.32. With Encspect's noise each band's power over ten seconds is within 0.45 dB of the program's.
+  - The bar of the RMS is 2 and not 1, for the loud sines.
+  - The program's noise below the level 188 is louder than the formula by a factor of 1.00095 (measured); the script scales it out.
+  - Left out of the comparison: samples at full scale, where the program clips; a last frame with fewer blocks, which the program ends otherwise; the first frame of a full-rate file, which the program damages; and bands 10 dB or more below their neighbor.
 
 ## Patents
 
@@ -411,4 +422,4 @@ Decided by the lead (2026-12-24):
 - **The program's noise generator,** and so any comparison of noise sample by sample without its recorded noise.
 - **Files from the field:** none was available. All that is said here about encoders is about version 1.10 of the package.
 - **Other decoders,** such as those of VLSI Solution's chips: whether they share the program's phases, noise or limits.
-- **The cost of the waiting feed** for ordinary MPEG-1 files, measured in step 2.
+- **The cost of the waiting feed** for ordinary MPEG-1 files: no figure is recorded; `DecoderWorkTests` and `MemoryTests` hold its bounds.

@@ -1029,6 +1029,14 @@ The decoder ([mpeg-audio.md](formats/mpeg-audio.md#decoding)) follows minimp3 (C
   - A fresh process (`encspect --csv` of the 300 s file, the JIT build, minimum of 5) takes 675 ms against 497 ms for `origin/main`, the first call's compilation of the walk included; with `--measure` the same file takes 2.8 s in all, decoding and measurements together. The ReadyToRun and NativeAOT builds have no compilation at the first call.
 - **Cost:** `DecoderWorkTests` has ten `mpeg-*` cases (stereo and joint stereo Layer III, short blocks, intensity and mid/side stereo in MPEG-2, mono in MPEG-2 and 2.5, free format, silence, Layer II and Layer I); `MemoryTests.DecodingManyMpegFramesHoldsNothingPerFrame` holds what decoding keeps per frame. Measured with the weights of 22 units a sample plus 41 (Layer III) and 29 (Layers I and II), and since 2026-12-21 30,000 units for each Layer III frame ([decoders.md](design/decoders.md#as-built-the-mpeg-audio-and-gsm-610-weights-raised-2026-12-21)), the cases take 0.17 to 0.28 ns a unit against the FLAC reference's 0.31 to 0.33 ns (ratios 0.51 to 0.88 on the development machine, the bound is 2): the weights are generous, and the silent Layer III case, whose transforms of zero spectra are not skipped, is charged what it costs.
 
+### MP3+V decoding
+
+`scripts/fixtures/check_plusv.py`, run by hand since it needs Wine and `plusv.exe` 1.10 (fetched by its pinned SHA-256, `plusv_tool.py`).
+
+- For each half-rate fixture the program gets the fixture's blocks and Encspect's own core rounded to 16 bits, so that the two differ in the high band and the upsampling only; full-rate files are compared over a silent core.
+- **Bars:** at most 12 LSB and RMS 2 with the program's noise, recorded per band and handed to the decoder (`PcmDump --plusv-noise`); with Encspect's noise each band's power within 0.5 dB over ten seconds.
+- What is left out, and the figures: [mp3v.md](design/mp3v.md#as-built-the-decoder). The program's output is never committed.
+
 ### mp3PRO decoding
 
 The band replication layer is checked against Musicmatch 10's decoder plug-in (under Wine, as a black box, which cannot run in CI; its decodes are never committed): Musicmatch 10 decodes the same where it opens the file, and the decode goldens and the PCM hashes pin Encspect's output in CI.

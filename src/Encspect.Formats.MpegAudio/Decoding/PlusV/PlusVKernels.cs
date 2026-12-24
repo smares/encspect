@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using Encspect.Core;
 
 namespace Encspect.Formats.MpegAudio.Decoding;
@@ -53,51 +54,57 @@ internal static class PlusVKernels
         return ((long)(x >> 40) - (1 << 23)) * (1.0 / (1 << 23));
     }
 
-    // The seven bands' noise for count samples from first: white holds the noise from first - NoiseReach to first + count + NoiseReach - 1. into[b] gets band b.
+    // The seven bands' noise for count samples from first: white holds the noise from first - NoiseReach to first + count + NoiseReach - 1. into[b] gets band b. Two samples are
+    // computed at a time, each with its sum in the order of the taps; count is even.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void FilterNoise(ReadOnlySpan<double> white, int count, double[][] into)
     {
-        Span<double> folded = stackalloc double[NoiseReach + 1];
-        for (int n = 0; n < count; n++)
+        Span<Vector128<double>> folded = stackalloc Vector128<double>[NoiseReach + 1];
+        ReadOnlySpan<double> source = white[..(count + (2 * NoiseReach))];
+        for (int n = 0; n < count; n += 2)
         {
             int center = n + NoiseReach;
-            folded[0] = white[center];
+            folded[0] = Vector128.Create(source.Slice(center, 2));
             for (int j = 1; j <= NoiseReach; j++)
             {
-                folded[j] = white[center - j] + white[center + j];
+                folded[j] = Vector128.Create(source.Slice(center - j, 2)) + Vector128.Create(source.Slice(center + j, 2));
             }
 
             for (int b = 0; b < NoiseBands; b++)
             {
                 double[] q = Bands[b];
-                double sum = 0;
+                Vector128<double> sum = Vector128<double>.Zero;
                 for (int j = 0; j <= NoiseReach; j++)
                 {
-                    sum += q[j] * folded[j];
+                    sum += Vector128.Create(q[j]) * folded[j];
                 }
 
-                into[b][n] = sum;
+                sum.CopyTo(into[b].AsSpan(n, 2));
             }
         }
     }
 
     // Upsamples the core and the high band together: out[2i] and out[2i + 1] come from the inputs up to i. low and high hold Delay samples of history before the count new ones.
-    // The core goes through the low-pass half-band filter and the high band through the same filter with every second tap's sign turned, the high-pass one.
+    // The core goes through the low-pass half-band filter and the high band through the same filter with every second tap's sign turned, the high-pass one. As above, two input
+    // samples are filtered at a time; count is even.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void Upsample(ReadOnlySpan<double> low, ReadOnlySpan<double> high, int count, Span<float> output)
     {
         double[] taps = HalfBand;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i += 2)
         {
             int at = i + Delay;
-            double filtered = 0;
+            Vector128<double> filtered = Vector128<double>.Zero;
             for (int j = 0; j < HalfBandTaps; j++)
             {
-                filtered += taps[j] * (low[at - j] - high[at - j]);
+                filtered += Vector128.Create(taps[j]) * (Vector128.Create(low.Slice(at - j, 2)) - Vector128.Create(high.Slice(at - j, 2)));
             }
 
-            output[2 * i] = (float)filtered;
-            output[(2 * i) + 1] = (float)(low[at - 31] + high[at - 31]);
+            Vector128<double> direct = Vector128.Create(low.Slice(at - 31, 2)) + Vector128.Create(high.Slice(at - 31, 2));
+            output[2 * i] = (float)filtered.GetElement(0);
+            output[(2 * i) + 1] = (float)direct.GetElement(0);
+            output[(2 * i) + 2] = (float)filtered.GetElement(1);
+            output[(2 * i) + 3] = (float)direct.GetElement(1);
         }
     }
 
@@ -106,17 +113,19 @@ internal static class PlusVKernels
     public static void AddHigh(ReadOnlySpan<double> core, ReadOnlySpan<double> high, int count, Span<float> output)
     {
         double[] taps = HalfBand;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count; i += 2)
         {
             int at = i + Delay;
-            double filtered = 0;
+            Vector128<double> filtered = Vector128<double>.Zero;
             for (int j = 0; j < HalfBandTaps; j++)
             {
-                filtered += taps[j] * high[at - j];
+                filtered += Vector128.Create(taps[j]) * Vector128.Create(high.Slice(at - j, 2));
             }
 
-            output[2 * i] = (float)(core[2 * i] - filtered);
+            output[2 * i] = (float)(core[2 * i] - filtered.GetElement(0));
             output[(2 * i) + 1] = (float)(core[(2 * i) + 1] + high[at - 31]);
+            output[(2 * i) + 2] = (float)(core[(2 * i) + 2] - filtered.GetElement(1));
+            output[(2 * i) + 3] = (float)(core[(2 * i) + 3] + high[at - 30]);
         }
     }
 

@@ -409,9 +409,21 @@ VLSI Solution's PlusV data in the ancillary bytes of Layer III frames ([mp3v.md]
   - a "PlusV Frames" list with each frame's blocks, fields and decision;
   - "PlusV" statistics and the series of the frames' data, decisions, block length, sines, transitions, range and noise level;
   - the findings `mpeg-audio.mp3v`, `-data-invalid`, `-data-missing`, `-before-fat-block`, `-fat-block-late` and `-channels-mismatch`.
-- **Not yet:** the decoder. The stream decodes as its MP3 core, at the core's rate, which the report states. A level or frequency changed by damage that stays within the rules cannot be noticed: PlusV has no checksum.
+- **Damage:** a level or frequency changed by damage that stays within the rules cannot be noticed: PlusV has no checksum.
+- **Half-rate report:** the stream states the output rate, twice the core's, and 1,152 samples per frame, with "Core Sample Rate" as a statistic.
 - **Encoder detection:** none. The programs run LAME, which the LAME tag names where one is written.
 - **Fixtures:** `tests/fixtures/mpeg-audio/mp3v` (`plusv_tool.py` for the programs' files, `make_plusv_fixtures.py` for the hand-built ones).
+
+### MP3+V decoding
+
+The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-plusv) detection names, but for those whose data declare another channel count than the core's, which are decoded as MPEG audio.
+
+- **Output:** 1,152 samples per frame and channel, at twice the core's rate for a half-rate stream and at the core's for a full-rate one; none trimmed (the upsampler delays by 63 output samples). The core stage is the MPEG decoder's; sines and noise bands are made at half the output rate and upsampled.
+- **What holds sample by sample:** the core and the sines, within a few LSB of the program (the sines' phases only while the stream has been read from its start). The noise is Encspect's own, with the level of each band, so another decoder's noise peaks elsewhere.
+- **Off frames** (no data, invalid data, waiting for a fat block) are written as the core alone, the high band fading out, and left out of the measurements as "no fat block", with the frame that ends the wait.
+- **Lost or cut MP3 frames:** not written, nor the two frames after them (one in a full-rate stream).
+- **A core CRC-16 that fails:** written, and left out of the measurements with the two frames after it (one in a full-rate stream).
+- **Cross-check:** against `plusv.exe` 1.10 ([development.md](../development.md#mp3v-decoding); figures in [mp3v.md](../design/mp3v.md#as-built-the-decoder)). The program damages the core of full-rate streams, so only their high band is compared.
 
 ## Stated gain and loudness
 
