@@ -14,6 +14,7 @@ internal static class Program
 {
     private static bool s_coreOnly;
     private static bool s_measure;
+    private static Action<long, double[][]>? s_plusVNoise;
     private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true };
 
     private static int Main(string[] args)
@@ -21,11 +22,19 @@ internal static class Program
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump [--core] [--measure] <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--measure] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
         }
 
-        // --core: an mp3PRO stream is decoded by its MPEG-2 Layer III core alone, at the core's rate and positions, as the reference decoders play it.
+        // --plusv-noise: the MP3+V decoder takes its noise bands from a file (seven bands of 64-bit floats one after another, each a value per sample at half the output
+        // rate from the stream's start), for the cross-check with the reference program's own noise.
+        if (args[0] == "--plusv-noise")
+        {
+            s_plusVNoise = RecordedNoise(args[1]);
+            args = args[2..];
+        }
+
+        // --core: an mp3PRO or MP3+V stream is decoded by its Layer III core alone, at the core's rate and positions, as the reference decoders play it.
         if (args[0] == "--core")
         {
             s_coreOnly = true;
@@ -152,19 +161,39 @@ internal static class Program
         }
     }
 
-    private static Analyzer CreateAnalyzer() => s_coreOnly
-        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats.Select(CoreOnlyParser), DefaultParsers.Codecs.Select(CoreOnlyParser), DefaultParsers.Decoders.Select(d => d.Id == "mp3pro" ? new CoreOnlyDecoder() : d))
+    private static Action<long, double[][]> RecordedNoise(string path)
+    {
+        byte[] bytes = File.ReadAllBytes(path);
+        double[] values = new double[bytes.Length / sizeof(double)];
+        Buffer.BlockCopy(bytes, 0, values, 0, values.Length * sizeof(double));
+        int length = values.Length / 7;
+        return (position, into) =>
+        {
+            for (int b = 0; b < 7; b++)
+            {
+                for (int i = 0; i < into[b].Length; i++)
+                {
+                    into[b][i] = position + i < length ? values[(b * length) + position + i] : 0;
+                }
+            }
+        };
+    }
+
+    private static Analyzer CreateAnalyzer() => s_plusVNoise is not null
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3v" ? new Encspect.Formats.MpegAudio.Decoding.PlusVDecoder { NoiseSource = s_plusVNoise } : d))
+        : s_coreOnly
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats.Select(CoreOnlyParser), DefaultParsers.Codecs.Select(CoreOnlyParser), DefaultParsers.Decoders.Select(d => d.Id is "mp3pro" or "mp3v" ? new CoreOnlyDecoder(d.Id) : d))
         : Analyzer.CreateDefault();
 
     // A lost frame's element is no reason to drop its core frame: the reference decoders play the core as the plain decoder does.
     private static T CoreOnlyParser<T>(T parser) => parser is Encspect.Formats.MpegAudio.MpegAudioParser ? (T)(object)s_corePlain : parser;
 
     // Stands in for the mp3PRO decoder: the plain MPEG audio decoder over the core's frames, with the positions the feed scaled to the output rate brought back to the core's.
-    private sealed class CoreOnlyDecoder : IDecoder
+    private sealed class CoreOnlyDecoder(string id) : IDecoder
     {
         private readonly Encspect.Formats.MpegAudio.Decoding.MpegDecoder _plain = new();
 
-        public string Id => "mp3pro";
+        public string Id => id;
 
         public bool DeclaresChecksums => false;
 
@@ -174,7 +203,12 @@ internal static class Program
 
         private sealed class Core(IFrameDecoder inner) : IFrameDecoder
         {
-            public int Decode(in CodedFrame frame) => 2 * inner.Decode(frame with { FirstSample = frame.FirstSample / 2, Samples = frame.Samples / 2 });
+            // The feed scaled the positions by 1 (a full-rate MP3+V stream) or 2; the frame's header tells the core's own samples.
+            public int Decode(in CodedFrame frame)
+            {
+                int scale = frame.Bytes.Length >= 4 && (frame.Bytes.Span[1] & 0x18) == 0x18 ? 1 : 2;
+                return scale * inner.Decode(frame with { FirstSample = frame.FirstSample / scale, Samples = frame.Samples / scale });
+            }
 
             public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => inner.Finish(end);
         }
