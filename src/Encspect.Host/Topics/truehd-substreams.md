@@ -1,8 +1,8 @@
 ---
 id: truehd-substreams
 title: TrueHD substreams and presentations
-related: truehd-access-units, truehd-rematrixing, truehd-lossless-check, channel-layouts
-references: Encspect's TrueHD and MLP format description (docs/design/truehd-format.md), sections "Presentations and substreams" and "Dolby Atmos"
+related: truehd-access-units, truehd-rematrixing, truehd-lossless-check, channel-layouts, truehd-object-audio
+references: Dolby TrueHD (MLP) high-level bitstream description (7 February 2018) 4.2; Encspect's TrueHD and MLP format description (docs/design/truehd-format.md), sections "Presentations and substreams" and "Dolby Atmos"
 ---
 
 **The problem.** A listener may have stereo speakers, a 5.1 system or a larger one, and one stream can serve them without storing every mix in full.

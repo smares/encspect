@@ -811,20 +811,98 @@ def dialogue_normalization():
     return b
 
 
-@builder("sixteen-channel-meaning")
-def sixteen_channel_meaning():
-    b = Built(Base("truehd-51-48k-24", 80), "A 5.1 stream whose major syncs set bit 7 of the substream info and carry an extension of one word with a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL for a 16-channel presentation. It has two substreams, so it is not taken as Dolby Atmos.")
+def sixteen(description, fields, findings=()):
+    """A 5.1 stream of two substreams whose major syncs set bit 7 of the substream info and carry, in an extension, 16ch_channel_meaning of the
+    given fields, each a value and its width, after a dialogue normalization of -27 LUFS and a mixing level of 105 dB SPL. The fields are laid
+    out from Dolby's high-level bitstream description of 7 February 2018, sections 3.3 and 4.4, alone."""
+    bits = "".join(format(value, f"0{width}b") for value, width in [(27, 5), (35, 6), *fields])
+    words = (len(bits) + 4 + 15) // 16 - 1
+    extension = int(format(words, "04b") + bits.ljust(16 * (words + 1) - 4, "0"), 2).to_bytes(2 * (words + 1), "big")
+    b = Built(Base("truehd-51-48k-24", 80), f"A 5.1 stream of two substreams whose major syncs carry 16ch_channel_meaning in an extension: {description} It is not taken as Dolby Atmos, having fewer than four substreams.")
     for index in sync_indices(b):
         unit = b.unit(index)
-        # Bit 7 of the substream info, the extension flag, the extension after the 64 bits (length 0, level, mixing level, one bit of 0) and the longer access unit.
         unit[4 + 17] |= 0x80
         unit[4 + 25] |= 0x01
-        unit[4 + 26:4 + 26] = ((27 << 7) | (35 << 1)).to_bytes(2, "big")
-        length = ((unit[0] & 0x0F) << 8 | unit[1]) + 1
+        unit[4 + 26:4 + 26] = extension
+        length = ((unit[0] & 0x0F) << 8 | unit[1]) + len(extension) // 2
         unit[0] = (unit[0] & 0xF0) | (length >> 8)
         unit[1] = length & 0xFF
         b.refresh(index)
+    b.findings = list(findings)
     return b
+
+
+# The fields after the mixing level: the channel count less one (5), dyn_object_only (1), then, for dynamic objects only, lfe_present (1), or the
+# content description (4) with, in turn, chan_distribute, a reserved bit, lfe_only and, where that is 0, a reserved bit set to 1 and the channel
+# assignment (10); the Intermediate Spatial Format (3); the dynamic object count less one (5).
+def counted(channels, *fields):
+    return [(channels - 1, 5), *fields]
+
+
+def feeds(assignment):
+    return [(0, 1), (0, 1), (0, 1), (1, 1), (assignment, 10)]
+
+
+@builder("sixteen-channel-objects")
+def sixteen_objects():
+    return sixteen("12 channels, all dynamic objects.", counted(12, (1, 1), (0, 1)))
+
+
+@builder("sixteen-channel-lfe-objects")
+def sixteen_lfe_objects():
+    return sixteen("12 channels, an LFE channel and 11 dynamic objects.", counted(12, (1, 1), (1, 1)))
+
+
+@builder("sixteen-channel-feeds")
+def sixteen_feeds():
+    return sixteen("content description 1, loudspeaker feeds L/R, C, LFE and Ls/Rs.", counted(6, (0, 1), (1, 4), *feeds(0b1111)))
+
+
+@builder("sixteen-channel-spatial")
+def sixteen_spatial():
+    return sixteen("content description 2, the 10-channel Intermediate Spatial Format BH7.3.0.0.", counted(10, (0, 1), (2, 4), (2, 3)))
+
+
+@builder("sixteen-channel-feeds-spatial")
+def sixteen_feeds_spatial():
+    return sixteen("content description 3, an LFE channel as the only loudspeaker feed and the 10-channel format BH7.3.0.0.",
+                   counted(11, (0, 1), (3, 4), (0, 1), (0, 1), (1, 1), (2, 3)))
+
+
+@builder("sixteen-channel-feeds-objects")
+def sixteen_feeds_objects():
+    return sixteen("content description 5, loudspeaker feeds L/R, C, LFE and Ls/Rs and 5 dynamic objects.", counted(11, (0, 1), (5, 4), *feeds(0b1111), (4, 5)))
+
+
+@builder("sixteen-channel-spatial-objects")
+def sixteen_spatial_objects():
+    return sixteen("content description 6, the 14-channel format BH9.5.0.0 and 2 dynamic objects.", counted(16, (0, 1), (6, 4), (3, 3), (1, 5)))
+
+
+@builder("sixteen-channel-all-kinds")
+def sixteen_all_kinds():
+    return sixteen("content description 7, loudspeaker feeds C and LFE, the 10-channel format BH7.3.0.0 and 2 dynamic objects, the document's example.",
+                   counted(14, (0, 1), (7, 4), *feeds(0b110), (2, 3), (1, 5)))
+
+
+@builder("sixteen-channel-illegal")
+def sixteen_illegal():
+    return sixteen("content description 0, which is illegal.", counted(6, (0, 1), (0, 4)), [finding("truehd.sixteen-channel-invalid", "content description 0")])
+
+
+@builder("sixteen-channel-reserved")
+def sixteen_reserved():
+    return sixteen("content description 4, which is reserved.", counted(6, (0, 1), (4, 4)), [finding("truehd.sixteen-channel-reserved", "content description 4")])
+
+
+@builder("sixteen-channel-count")
+def sixteen_count():
+    return sixteen("8 channels, but loudspeaker feeds of 6.", counted(8, (0, 1), (1, 4), *feeds(0b1111)), [finding("truehd.sixteen-channel-invalid", "states 8 channels")])
+
+
+@builder("sixteen-channel-cut")
+def sixteen_cut():
+    return sixteen("an extension of one word, which ends before the channel count.", [], [finding("truehd.sixteen-channel-length", "too short")])
 
 
 # --- the manifests --------------------------------------------------------------------------------------------------------------------------

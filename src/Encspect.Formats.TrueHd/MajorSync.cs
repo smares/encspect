@@ -118,14 +118,26 @@ internal readonly struct MajorSync
     // The words the extension holds after its first nibble's word.
     public int ExtensionWords { get; init; }
 
-    // The extension's first 16 bits: the length nibble and, in a stream with a 16-channel presentation, the start of its channel meaning.
-    public int ExtensionHead { get; init; }
+    // The extension's first 8 bytes, or all of them where it is shorter, from the top: the length nibble and, in a stream with a 16-channel
+    // presentation, its channel meaning.
+    public ulong ExtensionBits { get; init; }
 
     // Bit 11 of the flags: the 8-channel assignment has side and height channels instead (High-level bitstream description, 7 February 2018, section 4.2).
     public bool UsesAlternateEightChannelAssignment => IsTrueHd && (Flags & 0x0800) != 0;
 
     // Whether the 16-channel presentation's channel meaning is there: bit 7 of the substream info and the extension (sections 3.3 and 4.2).
     public bool HasSixteenChannelMeaning => HasExtension && (SubstreamInfo & 0x80) != 0;
+
+    private static ulong TopBits(ReadOnlySpan<byte> bytes)
+    {
+        ulong bits = 0;
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            bits |= (ulong)bytes[i] << (56 - (8 * i));
+        }
+
+        return bits;
+    }
 
     // The bits per second the peak data rate states.
     public long PeakBitsPerSecond => SampleRate > 0 ? (((long)PeakDataRate * SampleRate) + 8) / 16 : 0;
@@ -252,7 +264,7 @@ internal readonly struct MajorSync
             ChannelMeaning = BinaryPrimitives.ReadUInt64BigEndian(data[18..]),
             HasExtension = hasExtension,
             ExtensionWords = words,
-            ExtensionHead = hasExtension ? BinaryPrimitives.ReadUInt16BigEndian(data[26..]) : 0,
+            ExtensionBits = hasExtension ? TopBits(data.Slice(26, Math.Min(8, 2 + (2 * words)))) : 0,
         };
     }
 

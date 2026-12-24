@@ -164,6 +164,8 @@ internal sealed class Analysis
 
     public DialogueLevels Dialogue { get; } = new();
 
+    public SixteenChannelFigures SixteenChannels { get; } = new();
+
     public long[] LosslessStored { get; } = new long[ParsedSubstreams];
 
     public MajorSync? FirstSync => _firstSync;
@@ -634,6 +636,36 @@ internal sealed class Analysis
         _ => "is damaged",
     };
 
+    private void CheckSixteenChannels(SixteenChannelMeaning meaning, long offset, int index)
+    {
+        Records records = R;
+        string At(int count) => count > 1 ? $"; {count - 1} more major syncs do too" : string.Empty;
+        if (meaning.Illegal is { } illegal)
+        {
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} states {illegal} for its 16-channel presentation, which the format does not allow{At(count)}.", "value");
+        }
+
+        if (meaning.Reserved is { } reserved)
+        {
+            Findings.Add(Severity.Info, "truehd.sixteen-channel-reserved", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} has {reserved} in the channel meaning of its 16-channel presentation, a value the format reserves{At(count)}.");
+        }
+
+        if (meaning.IsCut)
+        {
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-length", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The extension of the major sync at 0x{offset + 4:X} is too short for the channel meaning of its 16-channel presentation{At(count)}.");
+        }
+
+        if (meaning.DoesNotAddUp)
+        {
+            (int channels, int speakers, int spatial, int objects) = (meaning.Channels!.Value, meaning.SpeakerChannels!.Value, meaning.SpatialFormatChannels!.Value, meaning.DynamicObjects!.Value);
+            Findings.Add(Severity.Warning, "truehd.sixteen-channel-invalid", () => Nodes.MajorSyncOf(records, index), count =>
+                $"The major sync at 0x{offset + 4:X} states {channels} channels for its 16-channel presentation, but its fields name {speakers} speaker, {spatial} Intermediate Spatial Format and {objects} dynamic object channels{At(count)}.", "count");
+        }
+    }
+
     private void NewSync(MajorSync sync, long offset, int index)
     {
         Records records = R;
@@ -661,6 +693,10 @@ internal sealed class Analysis
         if (sync.IsTrueHd && sync.IsCrcValid)
         {
             Dialogue.Add(sync);
+            if (sync.HasSixteenChannelMeaning)
+            {
+                CheckSixteenChannels(SixteenChannels.Add(sync), offset, index);
+            }
         }
 
         if (_firstSync is null)

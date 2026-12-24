@@ -138,6 +138,32 @@ internal static class Nodes
     private static Node Field(string name, long offset, int startBit, int endBit, NodeValue? value, string description, string? topic = null) =>
         Node.FromBits(name, offset, startBit, endBit, value, NodeKind.Detail, description, topic);
 
+    private static void AddSixteenChannelMeaning(Node extension, long offset, MajorSync s)
+    {
+        SixteenChannelMeaning meaning = SixteenChannelMeaning.Read(s.ExtensionBits, 16 * (s.ExtensionWords + 1));
+        int first = ChannelMeaning.ExtensionFirstBit;
+        Node sixteen = extension.Add(Field("16-Channel Meaning", offset, first + 4, first + meaning.End, null, Explain.SixteenChannelMeaning, Topics.ObjectAudio));
+        foreach ((SixteenChannelMeaning.Field field, int bit, int width, int value) in meaning.Fields)
+        {
+            (string Name, NodeValue Shown, string Description, string Topic) node = field switch
+            {
+                SixteenChannelMeaning.Field.DialogueNormalization => ("16-Channel Dialogue Normalization", Dialogue(value), Explain.DialogueNormalization, Topics.DialogueNormalization),
+                SixteenChannelMeaning.Field.MixingLevel => ("16-Channel Mixing Level", Mixing(value), Explain.MixingLevel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelCount => ("16-Channel Count", NodeValue.Integer(value + 1, "channels", "channel"), Explain.SixteenChannelCount, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectOnly => ("IsDynamicObjectOnly", NodeValue.Boolean(value != 0), Explain.IsDynamicObjectOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfePresent => ("HasLfeChannel", NodeValue.Boolean(value != 0), Explain.HasLfeChannel, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ContentDescription => ("Content Description", $"{value} ({SixteenChannelMeaning.ContentName(value)})", Explain.ContentDescription, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelDistribute => ("IsChannelDistributeSet", NodeValue.Boolean(value != 0), Explain.ChannelDistribute, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.LfeOnly => ("IsLfeOnly", NodeValue.Boolean(value != 0), Explain.IsLfeOnly, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.ChannelAssignment => ("Channel Assignment", SixteenChannelMeaning.AssignmentNames(value), Explain.SixteenChannelAssignment, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.IntermediateSpatialFormat => ("Intermediate Spatial Format", $"{value} ({SixteenChannelMeaning.SpatialFormatName(value)})", Explain.IntermediateSpatialFormat, Topics.ObjectAudio),
+                SixteenChannelMeaning.Field.DynamicObjectCount => ("Dynamic Object Count", NodeValue.Integer(value + 1, "objects", "object"), Explain.DynamicObjectCount, Topics.ObjectAudio),
+                _ => ("Reserved Bit", NodeValue.Integer(value), Explain.SixteenChannelReservedBit, Topics.ObjectAudio),
+            };
+            sixteen.Add(Field(node.Name, offset, first + bit, first + bit + width, node.Shown, node.Description, node.Topic));
+        }
+    }
+
     private static List<Node> UnitChildren(Records r, int index, int length)
     {
         Entry e = r.Entries[index];
@@ -318,9 +344,7 @@ internal static class Nodes
             var extension = new Node("Extension", offset + 26, 2 + (2 * s.ExtensionWords), NodeValue.Integer(s.ExtensionWords, "words", "word")) { Description = Explain.Extension, Topic = Topics.Substreams };
             if (s.HasSixteenChannelMeaning)
             {
-                Node sixteen = extension.Add(Field("16-Channel Meaning", offset, ChannelMeaning.SixteenChannelFirstBit, ChannelMeaning.SixteenChannelFirstBit + 11, null, Explain.SixteenChannelMeaning, Topics.Substreams));
-                sixteen.Add(Field("16-Channel Dialogue Normalization", offset, 212, 217, Dialogue(ChannelMeaning.SixteenChannelDialogue(s)), Explain.DialogueNormalization, Topics.DialogueNormalization));
-                sixteen.Add(Field("16-Channel Mixing Level", offset, 217, 223, Mixing(ChannelMeaning.SixteenChannelMixing(s)), Explain.MixingLevel, Topics.Substreams));
+                AddSixteenChannelMeaning(extension, offset, s);
             }
 
             node.Add(extension);

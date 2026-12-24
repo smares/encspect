@@ -198,6 +198,7 @@ internal static class Summary
 
         var stated = new StatedLevelList();
         a.Dialogue.AddTo(statistics, (name, value, description, topic) => Cover(name, value, description, topic), stated);
+        a.SixteenChannels.AddTo((name, value, description, topic) => statistics.Add(Cover(name, value, description, topic)));
 
         Node Covered(string name, NodeValue? value, string description) => Cover(name, value, description, null);
         a.Figures?.AddTo(statistics, Covered, "Run", "runs", true, out _);
