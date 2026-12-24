@@ -1,7 +1,7 @@
 ---
 id: sample-peak-and-true-peak
 title: Sample peak and true peak
-related: levels, loudness, clipping, measurements
+related: stated-gain-and-loudness, levels, loudness, clipping, measurements
 references: ITU-R BS.1770-5 Annex 2; EBU Tech 3341 section 2.6 and Table 1 (signals 15 to 23)
 ---
 
@@ -15,4 +15,4 @@ references: ITU-R BS.1770-5 Annex 2; EBU Tech 3341 section 2.6 and Table 1 (sign
 
 The filter has a little ripple, so a figure can read a few tenths of a dB under or over the waveform's peak; EBU Tech 3341 allows +0.2 and -0.4 dB. The analyzer never reports a true peak below the sample peak.
 
-**What you see.** Maximum True Peak Level in dBTP for the stream and each channel, next to the [sample peak](levels) in dBFS. A true peak above 0 dBTP means the waveform passes full scale between samples; it says nothing about whether a converter clips there.
+**What you see.** Maximum True Peak Level in dBTP for the stream and each channel, next to the [sample peak](levels) in dBFS. A true peak above 0 dBTP means the waveform passes full scale between samples; it says nothing about whether a converter clips there. A peak a file [states](stated-gain-and-loudness) is another figure, and often does not say which of the two it is.

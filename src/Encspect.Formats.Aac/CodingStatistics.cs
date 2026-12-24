@@ -16,9 +16,10 @@ internal static partial class CodingStatistics
     // cover makes a node over the stream's bytes with a value, description and topic.
     public static CodingNodes Add(Node statistics, BlockLog log, AacConfig? config, Func<string, NodeValue?, string, string?, Node> cover)
     {
+        var stated = new StatedLevelList();
         if (log.Setup.IsUsac)
         {
-            return AddUsac(statistics, log, cover);
+            return AddUsac(statistics, log, cover, stated);
         }
 
         CodingTally tally = log.Tally;
@@ -308,6 +309,11 @@ internal static partial class CodingStatistics
             stereo.Add(cover(CodingCategories.LdMpsStereoCodings[0].Name, Share(tally.LdMpsBlocks, tally.LdMpsBlocks, "access unit"), CodingCategories.LdMpsStereoCodings[0].Description, null));
             Node mps = statistics.Add(cover("MPEG Surround", Share(tally.LdMpsBlocks, tally.Blocks, "access unit"), Explain.StatLdMps, Topics.Mps212));
             ldMpsSets = AddCategories(cover, mps, "MPEG Surround Parameter Sets", tally.LdMpsParameterSets[1..], CodingCategories.MpsParameterSets, Explain.StatMpsSets, Topics.Mps212, "frame");
+            if (config is not null && BlockLog.LdMpsDelay(config) is { } surroundDelay)
+            {
+                mps.Add(cover("MPEG Surround Delay", surroundDelay.Value, surroundDelay.Description, Topics.Mps212));
+            }
+
             ldMpsIndependent = AddCategories(cover, mps, "Independent MPEG Surround Frames", [tally.LdMpsIndependent, tally.LdMpsFrames - tally.LdMpsIndependent], CodingCategories.LdMpsIndependent, Explain.StatLdMpsIndependent, Topics.Mps212, "frame");
         }
 
@@ -338,10 +344,11 @@ internal static partial class CodingStatistics
             }
         }
 
-        Node? drcGainNode = AddAacDrc(statistics, tally, cover);
+        Node? drcGainNode = AddAacDrc(statistics, tally, cover, stated);
 
         return new CodingNodes(windows, sizes, stereo, bandwidth, intensityBound)
         {
+            Stated = stated,
             Shapes = shapesNode,
             MidSideBands = midSideBandsNode,
             Noise = noiseNode,

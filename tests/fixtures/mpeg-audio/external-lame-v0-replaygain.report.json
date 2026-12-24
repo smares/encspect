@@ -14101,6 +14101,45 @@
             }
           ]
         },
+        "statedLevels": [
+          {
+            "quantity": "peak",
+            "scope": null,
+            "value": -8.69,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Peak",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "quantity": "gain",
+            "scope": "track",
+            "value": -6.00,
+            "unit": "dB",
+            "reference": {
+              "value": 89.00,
+              "unit": "dB SPL"
+            },
+            "field": "Radio Replay Gain",
+            "carrier": "LAME tag",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              5
+            ]
+          }
+        ],
         "encoder": "LAME 3.100",
         "encoderConfidence": "High",
         "series": [

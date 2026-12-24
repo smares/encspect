@@ -37522,6 +37522,81 @@
         "averageBitrate": 70.65081521739131,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "integratedLoudness",
+            "scope": "track",
+            "value": -16.00,
+            "unit": "LUFS",
+            "reference": null,
+            "field": "Program Loudness",
+            "carrier": "loudnessInfoSet",
+            "isFileLevel": false,
+            "isApplied": false,
+            "drcSetId": 1,
+            "downmixId": 0,
+            "measurementSystem": "2 (ITU-R BS.1770-4)",
+            "reliability": "3 (measured and accurate)",
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              0,
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "quantity": "samplePeak",
+            "scope": "track",
+            "value": 0.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "Sample Peak",
+            "carrier": "loudnessInfoSet",
+            "isFileLevel": false,
+            "isApplied": false,
+            "drcSetId": 1,
+            "downmixId": 0,
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              0,
+              30,
+              0,
+              1
+            ]
+          },
+          {
+            "quantity": "truePeak",
+            "scope": "track",
+            "value": 0.00,
+            "unit": "dBTP",
+            "reference": null,
+            "field": "True Peak",
+            "carrier": "loudnessInfoSet",
+            "isFileLevel": false,
+            "isApplied": false,
+            "drcSetId": 1,
+            "downmixId": 0,
+            "measurementSystem": "2 (ITU-R BS.1770-4)",
+            "reliability": "3 (measured and accurate)",
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              0,
+              30,
+              0,
+              2
+            ]
+          }
+        ],
         "series": [
           {
             "name": "Bitrate",

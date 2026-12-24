@@ -1,0 +1,330 @@
+{
+ "description": "HE-AAC v2, stereo 44.1 kHz, constant bitrate (24 kbit/s), M4A through the Sink Writer. Written by mfAACEnc.dll 6.2.26100.7309 (windows-2025 image) with scripts/fixtures/windows/AacFixtures.",
+ "encoder": {
+  "command": [
+   "aac-fixtures",
+   "windows-hev2-m4a-cbr-st44"
+  ]
+ },
+ "length": 5376,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   null,
+   24
+  ],
+  [
+   "uuid",
+   null,
+   39
+  ],
+  [
+   "mdat",
+   null,
+   4553
+  ],
+  [
+   "moov",
+   null,
+   760
+  ],
+  [
+   "moov/mvhd",
+   null,
+   108
+  ],
+  [
+   "moov/trak",
+   null,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   null,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   null,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   null,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   null,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   null,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   null,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   null,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   null,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   null,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   null,
+   102
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   null,
+   86
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   null,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   null,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   null,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   null,
+   148
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   null,
+   20
+  ],
+  [
+   "moov/udta",
+   null,
+   69
+  ],
+  [
+   "moov/udta/meta",
+   null,
+   53
+  ],
+  [
+   "moov/udta/meta/hdlr",
+   null,
+   33
+  ],
+  [
+   "moov/udta/meta/ilst",
+   null,
+   8
+  ],
+  [
+   "moov/udta/Xtra",
+   null,
+   8
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "is_vbr": true,
+   "ffprobe_profile": "HE-AACv2",
+   "samples": 65536
+  }
+ ],
+ "units": [
+  [
+   79,
+   183
+  ],
+  [
+   262,
+   180
+  ],
+  [
+   442,
+   217
+  ],
+  [
+   659,
+   194
+  ],
+  [
+   853,
+   167
+  ],
+  [
+   1020,
+   135
+  ],
+  [
+   1155,
+   150
+  ],
+  [
+   1305,
+   184
+  ],
+  [
+   1489,
+   161
+  ],
+  [
+   1650,
+   164
+  ],
+  [
+   1814,
+   164
+  ],
+  [
+   1978,
+   146
+  ],
+  [
+   2124,
+   150
+  ],
+  [
+   2274,
+   148
+  ],
+  [
+   2422,
+   149
+  ],
+  [
+   2571,
+   157
+  ],
+  [
+   2728,
+   118
+  ],
+  [
+   2846,
+   44
+  ],
+  [
+   2890,
+   19
+  ],
+  [
+   2909,
+   14
+  ],
+  [
+   2923,
+   138
+  ],
+  [
+   3061,
+   190
+  ],
+  [
+   3251,
+   179
+  ],
+  [
+   3430,
+   167
+  ],
+  [
+   3597,
+   158
+  ],
+  [
+   3755,
+   152
+  ],
+  [
+   3907,
+   128
+  ],
+  [
+   4035,
+   140
+  ],
+  [
+   4175,
+   127
+  ],
+  [
+   4302,
+   149
+  ],
+  [
+   4451,
+   146
+  ],
+  [
+   4597,
+   19
+  ]
+ ],
+ "fields": {
+  "MP4/moov/mvhd/Timescale": "44100 units per second",
+  "MP4/moov/mvhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/tkhd/Track ID": "2",
+  "MP4/moov/trak/tkhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/mdia/mdhd/Timescale": "44100 units per second",
+  "MP4/moov/trak/mdia/mdhd/Duration": "67584 (1.533 s)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Channels": "2",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Maximum Bitrate": "24000 bit/s",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/Average Bitrate": "24000 bit/s"
+ },
+ "findings": [
+  [
+   "mp4.moov-after-mdat",
+   "not optimized for streaming"
+  ],
+  [
+   "mp4.duration-mismatch",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "mp4box_samples": false,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ }
+}

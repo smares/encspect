@@ -60,6 +60,8 @@ def band_edges(rate):
 
 # The files that code noise substitution (each decoder draws its own noise, so the samples cannot match): compared by the energy of each band over windows of frames.
 NOISE = {
+    "windows-lc-adts-vbr-st44.aac": "codes noise substitution",
+    "windows-lc-m4a-vbr-st44.m4a": "codes noise substitution",
     "faac-1.31.1-adts.aac": "codes noise substitution",
     "faac-1.31.1.m4a": "codes noise substitution",
     "faac-1.40-adts.aac": "codes noise substitution",
@@ -175,6 +177,7 @@ LIBXAAC_DIFFERENCES = {
 # only in ER AAC LD and ELD (its ixheaacd_channel.c reads the scalefactors of ER AAC LC as Huffman codes) and refuses ER AAC LTP (object type 19) and epConfig 1 to 3.
 LIBXAAC_ER_NO_RVLC = "libxaac reads the scalefactors of ER AAC LC with Huffman codes also where aacScalefactorDataResilienceFlag is set (ixheaacd_channel.c applies RVLC to ER AAC LD and ELD only)"
 LIBXAAC_ER_NO_LTP = "libxaac refuses ER AAC LTP (object type 19) at initialization"
+LIBXAAC_ER_RESERVED = "an MPEG Surround configuration with the reserved bsFreqRes 0"
 LIBXAAC_ER_FIRST_BLOCK = set()
 # Hand-built DRC files whose output libxaac's test decoder cuts short: it reports "Element instance tag mismatch, because of new channel mode" (non fatal) and writes fewer samples than the
 # file holds (observed with this tool's build: 5,120 of the 8,192 of drc-dynamic-range-info, 3,072 of the 6,144 of drc-ancillary-data). A bisection with this build (blocks of one
@@ -183,12 +186,47 @@ LIBXAAC_ER_FIRST_BLOCK = set()
 #   - in a stream whose blocks carry a data stream element, a block with dynamic_range_info that follows a block without it.
 # Why libxaac drops its output there is not traced. FFmpeg's decoder agrees with the analyzer on all three files.
 LIBXAAC_CUT_SHORT = {"drc-dynamic-range-info.aac", "drc-ancillary-data.aac", "drc-ancillary-data-invalid.aac"}
+# ELD v2 (ER AAC ELD with low-delay MPEG Surround, tests/fixtures/aac): both outputs start at the coded stage, so the comparison is at lag 0 (find_start would settle on another
+# alignment for the files that withhold frames or that libxaac writes fewer of).
+ELD_MPS_PREFIXES = ("xaac-eld-v2-", "apple-aacg-")
+ELD_MPS_TNS = ("libxaac's 16-bit path for TNS filters in one or two channels (ixheaacd_pns_js_thumb.c): a libxaac build with 32-bit TNS agrees within 14 LSB on the files of 512 samples; "
+               "the same blocks differ where the MPEG Surround configuration is taken out of the file (a mono stream), so the difference is not the upmix's")
+ELD_MPS_480 = ("low-delay SBR over a core of 480 samples: the same blocks differ where the MPEG Surround configuration is taken out of the file (a mono stream), so the difference is not the upmix's, "
+               "and a libxaac build with 32-bit TNS differs as much, so it is not libxaac's TNS path either; the cause is open")
+ELD_MPS_APPLE = ("Apple's AudioConverter ends some MPEG Surround payloads before their smoothing data, which the analyzer reads as not smoothed (aac.ld-mps-smoothing-missing); libxaac writes no "
+                 "output for some of those units (in dual-b32 for 11 of the 16, and for no other unit), so its samples fall out of step")
+ELD_MPS_MONO = "the analyzer does not apply this configuration's upmix (decode.mps-not-applied) and writes the mono core, where libxaac writes two channels"
+# ELD v2 without SBR. FFmpeg's decoder writes the mono core (ELD_MPS_NO_SBR). libxaac's test decoder writes the upmix at about a third of the level of the analyzer's on these two files, cause
+# open, so they are not in the libxaac comparison (ELD_MPS_LIBXAAC_LEVEL); FDK AAC 2.0.2, run as a black box by hand, has the analyzer's output to 1 LSB for the smoothing file, and on temporal
+# processing differs from the analyzer and from libxaac (docs/design/eld-mps.md).
+ELD_MPS_LIBXAAC_LEVEL = "without SBR libxaac's test decoder writes the upmix at about a third of the level of the analyzer's (cause open), and reads these MP4 files in its MP4 mode only, where the run does not take them"
+ELD_MPS_NO_SBR = "low-delay MPEG Surround without SBR, which FFmpeg's decoder does not apply: it writes the mono core"
+# The ELD v2 files libxaac's output cannot be compared with by position or channel, each with the reason. An entry whose channels and length agree fails the run.
+LIBXAAC_ER_NOT_COMPARED = {
+    "apple-aacg-m4a-default-b24-st44.m4a": ELD_MPS_APPLE,
+    "apple-aacg-m4a-default-b64-st44.m4a": ELD_MPS_APPLE,
+    "apple-aacg-m4a-dual-b32-st44.m4a": ELD_MPS_APPLE,
+    "xaac-eld-v2-frame-length.m4a": ELD_MPS_MONO + " (the configuration states 15 time slots for a core frame of 16)",
+    "xaac-eld-v2-tree-5151.m4a": ELD_MPS_MONO + " (tree configuration 0, not 2-1-2)",
+}
 # Where libxaac's test decoder differs from the analyzer on an error resilient file otherwise, with the reason and the largest difference in LSB of 16 bits it is expected not to pass.
 LDSBR_REASON = "low-delay SBR of a hand-built file: libxaac's output bursts in blocks of the file (several times the analyzer's level in some, near silence in others), where FDK AAC 2.0.2 run as a black box has the analyzer's level"
 
 LTP_960 = ("long-term prediction over frames of 960 samples, which libxaac's decoder does not follow: the file's output differs from the analyzer's by up to 25,700 LSB, where the analyzer's equals the "
            "standard's N = 1,920 formulas (4.6.7.3) with the filter bank of the frame length and agrees with the ISO/IEC 14496-26 reference waveforms of the 1,024-sample streams")
 LIBXAAC_ER_DIFFERENCES = {
+    "xaac-eld-v2-32-480.m4a": (ELD_MPS_480, [11, 12, 23], 187),
+    "xaac-eld-v2-44-512.m4a": (ELD_MPS_TNS, [32, 35], 76),
+    "xaac-eld-v2-48-480.m4a": (ELD_MPS_480, [17, 34, 35], 93),
+    "xaac-eld-v2-48-512.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-decorr-1.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-decorr-2.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-no-configuration.m4a": (ELD_MPS_TNS, [35], 34),
+    "xaac-eld-v2-payloads.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-split-frame.m4a": (ELD_MPS_TNS, [35], 33),
+    "xaac-eld-v2-unit-lost.m4a": (ELD_MPS_TNS + " (an RMS of 1.1 LSB, the largest within the bound)", [], 32),
+    "xaac-eld-v2-header-differs.m4a": ("the header of unit 20 states another decorrelator configuration, which libxaac applies and the analyzer does not (aac.ld-mps-header-differs: the AudioSpecificConfig's holds, since ISO/IEC 23003-2 8.2.3 requires the two to be identical); block 35 as the other files", [20, 21, 22, 23, 24, 35], 8791),
+    "xaac-eld-v2-payload-cut.m4a": ("libxaac writes no output for the unit whose payload is cut, so its later output is 1,024 samples earlier, where the analyzer withholds the frames it cannot decode and keeps their place", [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45], 35636),
     "apple-aacl-m4a-cbr-mono44.m4a": ("AAC LD (object type 23) of an Apple encoder, decoded by libxaac's MP4 mode: its output differs from the analyzer's by an RMS of 7.6 LSB over the file, in block 0 (the largest difference is below); the cause is unverified", [0], 143),
     "ltp-960.m4a": (LTP_960, [2, 5, 6, 9, 10, 12, 13], 26000),
     "eld-sbr-mono-fixfix.m4a": (LDSBR_REASON, [0, 1, 2, 3, 4, 5], 563),
@@ -240,6 +278,8 @@ LIBXAAC_ER = {
     "eld-sbr-truncated.m4a": None,
     "eld-sbr-unfilled-bands.m4a": None,
     "eld-mono-plain.m4a": None,
+    # ELD v2: ER AAC ELD with low-delay MPEG Surround (docs/design/eld-mps.md), decoded by libxaac's MP4 mode.
+    "xaac-eld-v2-32-480.m4a": None, "xaac-eld-v2-44-512.m4a": None, "xaac-eld-v2-48-480.m4a": None, "xaac-eld-v2-48-512.m4a": None, "xaac-eld-v2-decorr-1.m4a": None, "xaac-eld-v2-decorr-2.m4a": None, "xaac-eld-v2-frame-length.m4a": None, "xaac-eld-v2-header-differs.m4a": None, "xaac-eld-v2-no-configuration.m4a": None, "xaac-eld-v2-payload-cut.m4a": None, "xaac-eld-v2-payloads.m4a": None, "xaac-eld-v2-reserved-resolution.m4a": LIBXAAC_ER_RESERVED, "xaac-eld-v2-split-frame.m4a": None, "xaac-eld-v2-tree-5151.m4a": None, "xaac-eld-v2-unit-lost.m4a": None, "apple-aacg-m4a-default-b24-st44.m4a": None, "apple-aacg-m4a-default-b64-st44.m4a": None, "apple-aacg-m4a-dual-b32-st44.m4a": None,
     "apple-aace-m4a-cbr-mono44.m4a": None,
     "er-lc-twin-plain.m4a": None,
     "er-ld-window-sequence.m4a": None,
@@ -291,6 +331,7 @@ FFMPEG_STOPS_EARLY = {
 }
 
 FFMPEG_NOTHING = {
+    **{name: FF_ELD_SBR for name in ("xaac-eld-v2-32-480.m4a", "xaac-eld-v2-44-512.m4a", "xaac-eld-v2-48-480.m4a", "xaac-eld-v2-48-512.m4a", "xaac-eld-v2-decorr-1.m4a", "xaac-eld-v2-decorr-2.m4a", "xaac-eld-v2-frame-length.m4a", "xaac-eld-v2-header-differs.m4a", "xaac-eld-v2-no-configuration.m4a", "xaac-eld-v2-payload-cut.m4a", "xaac-eld-v2-payloads.m4a", "xaac-eld-v2-reserved-resolution.m4a", "xaac-eld-v2-split-frame.m4a", "xaac-eld-v2-tree-5151.m4a", "xaac-eld-v2-unit-lost.m4a", "apple-aacg-m4a-default-b24-st44.m4a", "apple-aacg-m4a-default-b64-st44.m4a", "apple-aacg-m4a-dual-b32-st44.m4a")},
     **{name: FF_ELD_SBR for name in ("eld-sbr-crc.m4a", "eld-sbr-downsampled.m4a", "eld-sbr-mono-480.m4a", "eld-sbr-mono-480-fixfix4.m4a", "eld-sbr-mono-fixfix.m4a", "eld-sbr-mono-ldtran.m4a", "eld-sbr-stereo.m4a",
                                      "eld-sbr-truncated.m4a", "eld-sbr-unfilled-bands.m4a")},
     "zero-bytes-between-frames.aac": "observed with ffmpeg 8.0.1: FFmpeg refuses to open the file (\"Invalid data found when processing input\"): one or two zero bytes lie between its ADTS frames",
@@ -316,6 +357,8 @@ LX_MAIN = LX_OBJECT.format("Main")
 LX_LTP = LX_OBJECT.format("LTP")
 LX_SYNC = "libxaac's test decoder loses ADTS synchronization at the start (\"ADTS syncronization is lost. Re-syncing\") and writes no sample"
 LIBXAAC_NOTHING = {
+    **{name: ELD_MPS_LIBXAAC_LEVEL for name in ("eld-mps-smoothing-480.m4a", "eld-mps-temporal-shaping-512.m4a")},
+    "windows-hev2-adts-sinkwriter-st44.aac": "the headers state the output rate, so libxaac reads the blocks with the wrong tables (aac.header-rate-not-core)",
     **{name: "a coupling channel element, which libxaac's test decoder does not take (it writes no sample)" for name in ("coupling-dependent-after-tns-pce.aac", "coupling-dependent-before-tns-pce.aac", "coupling-gain-elements-pce.aac", "coupling-short-windows-pce.aac", "coupling-unsigned-pce.aac", "coupling-window-mismatch-pce.aac")},
     **{name: LX_MAIN for name in ("main-prediction-bands.aac", "main-prediction-crc-failed.aac", "main-prediction-gap.aac", "main-prediction-overdue.aac", "main-prediction-reset-cycle.aac",
                                   "main-prediction-reset-group-invalid.aac", "main-prediction-short.aac", "main-prediction.aac", "main-tns-order-20.aac", "ffmpeg-main-mono.m4a",
@@ -336,6 +379,9 @@ LIBXAAC_NOTHING = {
 # in what the specification leaves to the decoder and the hand-built files exercise.
 
 DIFFERENCES = {
+    "eld-mps-smoothing-480.m4a": ("samples", ELD_MPS_NO_SBR),
+    "eld-mps-temporal-shaping-512.m4a": ("samples", ELD_MPS_NO_SBR),
+    "windows-hev2-adts-sinkwriter-st44.aac": ("samples", "the headers state the output rate, so the blocks are read with the wrong tables: the analyzer loses 27 of its 32 blocks and reads the other five with the wrong tables (aac.header-rate-not-core), and FFmpeg writes what it makes of them"),
     "coupling-extreme-gain-pce.aac": ("samples", "a gain element sum of -480 at the largest scale: a gain of 2^480, beyond a float: FFmpeg's float output overflows where the analyzer holds the gain to 10^8 (CouplingGainLimit) and its spectra to 10^30"),
     "coupling-element-tags-pce.aac": ("samples", "a coupling channel element whose targets have element instance tag 1: FFmpeg's decoder couples to the elements of tag 0 only, so its output has no coupling in the single channel element and the pair (every other coupling-*-pce.aac file, whose targets have tag 0, equals it)"),
     "ltp-960.m4a": ("samples", "long-term prediction over frames of 960 samples, which FFmpeg 6.1.1's decoder does not follow (its output grows by a factor of about 50 a block and overflows by the eighth block), where the "
@@ -417,8 +463,7 @@ def default_files():
     # The hand-built error resilient files (aac_er_fixtures.py) are MP4 files of tests/fixtures/mp4, whose names start with "er-"; those of frames of 960 samples (aac_960_fixtures.py) start
     # with "lc-960-" and "ltp-960".
     mp4 = [p for pattern in ("er-*", "eld*", "lc-960-*", "ltp-960*", "sbr-960-*", "ps-960*", "sbr-crossover-rises*", "implicit-sbr*") for p in (FIXTURES / "mp4").glob(pattern) if p.suffix in EXTENSIONS]
-    # ELD v2: the analyzer writes the mono core and the references apply low-delay MPEG Surround; they are compared when the decoder applies it (docs/design/eld-mps.md).
-    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS and not p.name.startswith(("xaac-eld-v2-", "apple-aacg-"))] + mp4)
+    return sorted([p for p in (FIXTURES / "aac").rglob("*") if p.suffix in EXTENSIONS] + mp4)
 
 
 # Channel configuration 7 has two front pairs; FFmpeg takes such a stream for a wrongly labeled 7.1 with side speakers and reorders its channels unless told to follow the specification.
@@ -818,10 +863,16 @@ def main(argv=None):
                 elif values is None or len(values) == 0:
                     failed += 1
                     print(f"FAIL {path.name}: libxaac decodes nothing")
+                elif path.name in LIBXAAC_ER_NOT_COMPARED:
+                    if int.from_bytes(wav.read_bytes()[22:24], "little") == channels and len(values) // channels == len(mine) // channels:
+                        failed += 1
+                        print(f"FAIL {path.name}: listed in LIBXAAC_ER_NOT_COMPARED, but libxaac writes the analyzer's channels and samples")
+                    else:
+                        print(f"ok   {path.name} (libxaac not compared: {LIBXAAC_ER_NOT_COMPARED[path.name]})")
                 else:
                     pcm = base / "xaac.pcm"
                     pcm.write_bytes(values.tobytes())
-                    lag = find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (220, 0, 1024, 2112))
+                    lag = 0 if path.name.startswith(ELD_MPS_PREFIXES) else find_start([v * 32768.0 for v in mine], [float(v) for v in values], channels, (220, 0, 1024, 2112))
                     outcome2, found2 = compare(manifest, pcm, channels, lag, ["--skip-full-scale", "--max-lsb", str(LIBXAAC_MAX_LSB), "--rms-lsb", "1"], fmt="int16",
                                                exclude_first=path.name in LIBXAAC_ER_FIRST_BLOCK)
                     if path.name in LIBXAAC_ER_DIFFERENCES:

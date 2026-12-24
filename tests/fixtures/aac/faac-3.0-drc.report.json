@@ -36573,6 +36573,27 @@
         "averageBitrate": 125.45113636363637,
         "isVbr": true,
         "playbackGroup": 1,
+        "statedLevels": [
+          {
+            "quantity": "programReferenceLevel",
+            "scope": null,
+            "value": -23.00,
+            "unit": "dBFS",
+            "reference": null,
+            "field": "prog_ref_level",
+            "carrier": "AAC",
+            "isFileLevel": false,
+            "isApplied": false,
+            "path": [
+              0,
+              2,
+              3,
+              0,
+              1,
+              32
+            ]
+          }
+        ],
         "writer": "FAAC 3.0.0 (faac-3.0), ABR 128kbps, 44100Hz, cutoff 19293Hz, LC, drc music (ref -23.00 LUFS)",
         "writerConfidence": "Low",
         "series": [

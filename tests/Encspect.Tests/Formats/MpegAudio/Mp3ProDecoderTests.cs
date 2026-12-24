@@ -52,7 +52,7 @@ public class Mp3ProDecoderTests
     public void A_failed_checksum_in_the_last_frame_of_an_after_gap_span_withholds_its_dependent_frames()
     {
         (long failed, long afterGap) = Withheld("crc-at-gap-span-end");
-        Assert.Equal(3 * 1152, afterGap);
+        Assert.Equal((3 * 1152) + Mp3ProSpanTests.Delayed, afterGap);
         Assert.Equal(38 * 1152, failed);
         (_, VorbisStreams.RecordingSink sink) = Decode("crc-at-gap-span-end");
         Assert.Contains(sink.Blocks, b => b.Position >= 40 * 1152);
@@ -65,7 +65,8 @@ public class Mp3ProDecoderTests
     {
         (long failed, long afterGap) = Withheld("core-crc-fails");
         Assert.Equal(0, afterGap);
-        Assert.Equal(4 * 1152, failed);
+        // The frames and the delayed output of the last one, at the start of the next.
+        Assert.Equal((4 * 1152) + Mp3ProSpanTests.Delayed, failed);
     }
 
     // The core stage of the mp3PRO decoder (FrameDecoder.DecodeCore) must give, frame by frame, what MpegDecoder writes for the same frames, de-emphasis included.

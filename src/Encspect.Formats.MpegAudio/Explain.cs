@@ -187,6 +187,9 @@ internal static class Explain
     public const string Peak = "The largest sample value found while encoding, as a fraction of full scale, where 1.0 is the largest a sample can be without clipping. As LAME 3.94 and later store it: an unsigned fixed-point number with 23 fraction bits; zero means unknown.";
     public const string RadioGain = "The track gain: by how much a player changes the level to play this track at the ReplayGain reference loudness.";
     public const string AudiophileGain = "The album gain: by how much a player changes the level to play the album at the reference loudness, keeping the differences between its tracks.";
+    public const string StatedTrackGain = "The LAME tag's radio replay gain: by how much a player changes the level to play this track at the ReplayGain reference (89 dB SPL; 83 dB for LAME before 3.95). Written by the file's creator, not checked here.";
+    public const string StatedAlbumGain = "The LAME tag's audiophile replay gain: by how much a player changes the level to play the album at the ReplayGain reference (89 dB SPL; 83 dB for LAME before 3.95). Written by the file's creator, not checked here.";
+    public const string StatedPeak = "The LAME tag's peak: the largest sample the encoder found, as a fraction of full scale, given here in dB relative to full scale. It does not say whether it is a sample peak or a true peak. Written by the file's creator, not checked here.";
     public const string GainName = "Which gain the field holds: radio (track) or audiophile (album).";
     public const string GainOriginator = "Who set the gain: the artist, the user, or the encoder from its own measurement.";
     public const string GainReference = "The loudness the gain was computed against: LAME before 3.95 used 83 dB, later versions 89 dB.";

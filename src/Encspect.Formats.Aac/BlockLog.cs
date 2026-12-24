@@ -119,7 +119,8 @@ internal sealed class BlockLog
         }
 
         return new(context, stream, new DecodeConfig(config.ObjectType, config.CoreSampleRate, StreamSetup.SampleRateIndex(config.CoreSampleRate), config.CoreFrameLength,
-            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null), reason is null, config.Channels ?? 1);
+            config.Sbr == true, config.Ps == true, layout ?? config.OutputLayout, reason, config.Ps == false, IsDownsampled(config), config.Sbr == false, LdMps: config.ObjectType == 39 ? config.LdMps : null,
+            IsLdMpsApplied: config.HasLdMpsUpmix, LdMpsNotApplied: config.LdMpsNotApplied), reason is null, config.HasLdMpsUpmix ? 2 : config.Channels ?? 1);
     }
 
     // The delay SBR adds to the decoded output against the core's, in samples per channel at the output rate, and what the figure says (the "SBR Delay" node); null for a stream
@@ -134,7 +135,11 @@ internal sealed class BlockLog
 
         if (config.ObjectType == 39)
         {
+            // With low delay MPEG Surround applied, SBR runs in that tool's filter bank (ISO/IEC 14496-3 4.6.20.4), which delays more than low delay SBR's own.
             return !config.HasLowDelaySbr ? null
+                : config.HasLdMpsUpmix ? config.IsLowDelaySbrDualRate
+                    ? (NodeValue.Decimal(256.5, 1, "samples"), Explain.LowDelaySbrDelayWithSurround)
+                    : (NodeValue.Integer(128, "samples"), Explain.LowDelaySbrDelayWithSurroundDownsampled)
                 : config.IsLowDelaySbrDualRate ? (NodeValue.Decimal(64.5, 1, "samples"), Explain.LowDelaySbrDelay)
                 : (NodeValue.Integer(32, "samples"), Explain.LowDelaySbrDelayDownsampled);
         }
@@ -145,6 +150,13 @@ internal sealed class BlockLog
             : Tally.HasSbrEnhancements ? (NodeValue.Integer(3010, "samples"), Explain.SbrDelayEnhanced)
             : (NodeValue.Integer(962, "samples"), Explain.SbrDelayDualRate);
     }
+
+    // The delay of low delay MPEG Surround's filter bank on a stream without SBR, in samples per channel at the output rate (the "MPEG Surround Delay" node; with SBR, the delay is part of
+    // "SBR Delay"): ISO/IEC 23003-2 5.4.3.1 states 256 for the bank of 64 bands, and that of 32 bands takes half. Null where the upmix is not applied.
+    public static (NodeValue Value, string Description)? LdMpsDelay(AacConfig config) =>
+        !config.HasSbr && config.HasLdMpsUpmix
+            ? (NodeValue.Integer(config.LdMps!.FilterBankBands == 64 ? 256 : 128, "samples"), Explain.LowDelayMpsDelay)
+            : null;
 
     public CodingTally Tally { get; } = new();
 
@@ -346,8 +358,9 @@ internal sealed class BlockLog
     // The findings of what the stream's blocks hold as a whole: SBR and PS that the configuration
     // does not signal, or signals absent. node is the configuration's node, or the stream's; where
     // names the configuration ("The AudioSpecificConfig", "ADTS"). Implicit SBR and PS rest on the
-    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload.
-    public void ReportSignaling(AacConfig config, Node node, string where)
+    // evidence of AddEvidence, the signaled-absent findings on every block that holds a payload. isRateContradicted leaves out what would name the rate or explain the codec from blocks read
+    // at a rate they contradict.
+    public void ReportSignaling(AacConfig config, Node node, string where, bool isRateContradicted = false)
     {
         CodingTally tally = Tally;
         if (tally.PresentationModeOne is { } modeOne && (tally.DynamicRangeBlocks == 0 || !tally.CompressionValueSeen))
@@ -405,6 +418,12 @@ internal sealed class BlockLog
         {
             findings.AddNow(Severity.Warning, "aac.ps-signaled-absent",
                 $"{where} signals PS absent, but {tally.PsBlocks} of {tally.Blocks} raw data blocks carry the parametric stereo extension; ffmpeg's decoder warns and ignores it, as the report does.", node);
+        }
+
+        // Where the header's rate contradicts the blocks (aac.header-rate-not-core) the figures these rest on are not the audio's.
+        if (isRateContradicted)
+        {
+            return;
         }
 
         string units = $"{tally.SbrEvidenceBlocks} of {tally.EvidenceBlocks} raw data blocks";
