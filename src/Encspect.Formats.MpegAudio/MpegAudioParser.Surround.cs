@@ -98,8 +98,10 @@ public sealed partial class MpegAudioParser
             long where = r.Offset;
             if (r.Status == SurroundStatus.CrcFailed)
             {
+                // With fewer right CRCs than name a stream by themselves, damage is not the only explanation.
+                string cause = scan.Verified >= MinEnhancedSegments ? "the spatial data are damaged" : "the spatial data are damaged, or laid out in a way the analyzer does not know";
                 state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-crc-mismatch", SurroundFindingNode(scan, index), count =>
-                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; the spatial data are damaged, which leaves the stereo downmix as it is.");
+                    $"{Frames(count, "has", "have")} an MP3 Surround element whose CRC-12 differs from the one computed over its data, the first at {state.Findings.At(where)}; {cause}, which leaves the stereo downmix as it is.");
             }
             else
             {
@@ -112,6 +114,23 @@ public sealed partial class MpegAudioParser
     // The scans of the streams among the frames of the records start to end.
     private static List<SurroundScan> SurroundScansOf(StreamState state, int start, int end) =>
         [.. state.Build.SurroundScans.Where(s => s.Records[0].Frame >= start && s.Records[0].Frame < end)];
+
+    // One finding with the count of the stream's frames that have no element.
+    private static void ReportSurroundMissing(StreamState state, SurroundScan scan)
+    {
+        if (scan.Missing == 0)
+        {
+            return;
+        }
+
+        Entry first = state.Build.Frames[scan.FirstMissing];
+        for (int k = 0; k < scan.Missing; k++)
+        {
+            state.CheckCancellation(k);
+            state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-element-missing", FindingNode(first), count =>
+                $"{Frames(count, "has", "have")} no MP3 Surround element in {(count == 1 ? "its" : "their")} ancillary data, the first at {state.Findings.At(first.Offset)}; the stereo downmix is as it is.");
+        }
+    }
 
     // The "Surround" statistics of a region, over all its streams, under mp3PRO's names where the concept is the same.
     private static void AddSurroundStatistics(Node statistics, RegionState region, IReadOnlyList<SurroundScan> scans, long start, long length, long ticks, long bits)
@@ -130,6 +149,12 @@ public sealed partial class MpegAudioParser
             {
                 surround.Add("Failed Surround Checksums", start, length, NodeValue.Integer(failed, "elements", "element"), Explain.StatSurroundChecksumsFailed, Topics.Crc);
             }
+        }
+
+        int missing = scans.Sum(s => s.Missing);
+        if (missing > 0)
+        {
+            surround.Add("Without Surround data", start, length, Share(FramesText(missing), missing, records + missing), Explain.StatSurroundWithout);
         }
 
         if (ticks > 0 && elementBytes > 0)

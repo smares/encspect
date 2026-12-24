@@ -26,5 +26,5 @@ Back to the [index of the folders](../../README.md).
   - The fifth MP3 Surround element's length set to 255 bytes, more than the frame's ancillary data holds.
   - Alongside: [manifest](element-length-past-frame.expected.json), [report](element-length-past-frame.report.json), [decode golden](element-length-past-frame.decode.json).
 - [`element-sync-changed.mp3`](element-sync-changed.mp3): MPEG audio; derived from `mpeg-audio/external-fhg-surround-cbr.mp3` by `make_mp3_surround_fixtures.py`.
-  - The fifth MP3 Surround element's sync pattern changed, so the segment has no element: an ancillary segment like any other.
+  - The fifth MP3 Surround element's sync pattern changed, so the segment has no element.
   - Alongside: [manifest](element-sync-changed.expected.json), [report](element-sync-changed.report.json), [decode golden](element-sync-changed.decode.json).

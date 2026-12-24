@@ -10,9 +10,12 @@ it follows, confirms both (crosscheck_mpeg_fixtures.py). The definitions:
   the end of its data. A segment is skipped (None) where the next frame's main data starts before
   the stream, overlaps this frame's main data, or this frame's main data does not fit; a frame
   holding a VBR header is not part of the scan.
-- mp3PRO and MP3 Surround encoders start every segment with two signature bytes: the AND of the
-  first two bytes of all segments must keep the bits 0xC0 and 0x08 for mp3PRO, in MPEG-2 and 2.5,
-  and 0xCF and 0x30 for MP3 Surround, in MPEG-1 at 44100 or 48000 Hz. An empty segment clears both.
+- mp3PRO encoders start every segment with two signature bytes: the AND of the first two bytes of
+  all segments must keep the bits 0xC0 and 0x08, in MPEG-2 and 2.5. An empty segment clears both.
+- MP3 Surround, in MPEG-1 at 44100 or 48000 Hz, is named by its elements (at a segment's start, or
+  at byte 10 behind a first segment's 0xB4 0x08 block): 12 bits 0xCF3, the length in 8 bits, a
+  CRC-12 (0x80F, initial value 0xFFF) over the bytes from bit 32 on. MIN_SEGMENTS elements with a
+  right CRC name it, or else that many with a length that fits, in three quarters of the segments.
 - The first segment of an MPEG-1 stream may instead hold an OFL block: 0xB4, a 16-bit delay and a
   32-bit original length in samples, recognized as mp3guessenc does by its second byte, the delay's
   high byte, being 0x04 (plain MP3) or 0x08 (MP3 Surround, whose signature then follows at bytes
@@ -48,6 +51,39 @@ def ofl(segment, version):
     return int.from_bytes(segment[1:3], "big"), int.from_bytes(segment[3:7], "big"), SURROUND_OFL if segment[1] == 0x08 else PLAIN
 
 
+def surround_crc(data):
+    crc = 0xFFF
+    for byte in data:
+        crc ^= byte << 4
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x80F if crc & 0x800 else crc << 1) & 0xFFF
+    return crc
+
+
+def surround_element(data):
+    """An MP3 Surround element around data."""
+    length = len(data) + 4
+    crc = surround_crc(data)
+    return bytes([0xCF, 0x30 | length >> 4, (length & 15) << 4 | crc >> 8, crc & 0xFF]) + data
+
+
+def is_surround(segments, scanned):
+    marked = verified = 0
+    for k, segment in enumerate(segments):
+        if segment is None:
+            continue
+        if k == 0 and len(segment) > 10 and segment[:2] == b"\xb4\x08":
+            segment = segment[10:]
+        if len(segment) < 4 or segment[0] != 0xCF or segment[1] >> 4 != 3:
+            continue
+        length = (segment[1] & 15) << 4 | segment[2] >> 4
+        if not 4 <= length <= len(segment):
+            continue
+        marked += 1
+        verified += surround_crc(segment[4:length]) == ((segment[2] & 15) << 8 | segment[3])
+    return verified >= MIN_SEGMENTS or (marked >= MIN_SEGMENTS and marked * 4 >= scanned * 3)
+
+
 def scan(segments, version, rate):
     """segments: each audio frame's ancillary segment in stream order (bytes, or None when skipped).
     Returns the enhancement (MP3PRO, SURROUND or None), the scanned bytes, and the OFL block."""
@@ -72,9 +108,9 @@ def scan(segments, version, rate):
                 if len(segment) > i:
                     signature[i] &= segment[i]
     enhancement = None
-    if scanned >= MIN_SEGMENTS and total > 0:
-        if version != "MPEG-1" and signature[0] & 0xC0 == 0xC0 and signature[1] & 0x08 == 0x08:
+    if version != "MPEG-1":
+        if scanned >= MIN_SEGMENTS and total > 0 and signature[0] & 0xC0 == 0xC0 and signature[1] & 0x08 == 0x08:
             enhancement = MP3PRO
-        elif version == "MPEG-1" and rate in (44100, 48000) and signature[0] & 0xCF == 0xCF and signature[1] & 0x30 == 0x30:
-            enhancement = SURROUND
+    elif rate in (44100, 48000) and is_surround(segments, scanned):
+        enhancement = SURROUND
     return enhancement, total, block

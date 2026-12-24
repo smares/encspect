@@ -73,7 +73,7 @@ public class Mp3SurroundTests
         ];
         byte[] data = [.. first, .. SurroundBuilder.Frames(60, SurroundBuilder.Element(40), is48Khz: true)];
 
-        Report report = Analyzer.CreateDefault().Analyze("joined.mp3", new MemoryStream(data));
+        Report report = Analyze(data);
 
         Assert.Equal(2, report.Streams.Count);
         Assert.Equal(
@@ -82,6 +82,61 @@ public class Mp3SurroundTests
         Assert.Equal([22, 60], report.Streams.Select(s => s.Series.Single(x => x.Name == "Surround Data Size").Values.Length));
         Assert.Equal("82 frames", Find(report.Root, "Surround Frames").Single().Value!.ToString());
         Assert.Equal("5 elements", Find(report.Root, "Failed Surround Checksums").Single().Value!.ToString());
+    }
+
+    // The signature alone (every first byte keeps 0xCF, every second 0x30), and filler that has those bits too, name nothing.
+    [Theory]
+    [InlineData(new byte[] { 0xFF, 0xFF })]
+    [InlineData(new byte[] { 0xEF, 0xBF })]
+    [InlineData(new byte[] { 0xDF, 0x7F })]
+    public void Filler_with_the_signatures_bits_names_nothing(byte[] filler)
+    {
+        AssertNotNamed(Analyze(SurroundBuilder.Frames(300, filler)));
+    }
+
+    [Fact]
+    public void The_signature_without_elements_names_nothing() => AssertNotNamed(Fixtures.AnalyzeMpeg("mpeg-audio/layer3/mp3-surround-signature.mp3"));
+
+    // Eight elements with a right CRC-12 name the stream whatever their share; the other frames are one finding.
+    [Fact]
+    public void Eight_verified_elements_name_the_stream_in_any_share()
+    {
+        byte[] data = [.. SurroundBuilder.Frames(8, SurroundBuilder.Element()), .. SurroundBuilder.Frames(92, [])];
+
+        Report report = Analyze(data);
+
+        Finding missing = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-element-missing");
+        Assert.StartsWith("92 frames have no MP3 Surround element", missing.Message);
+        Assert.Equal("92 frames (92.0%)", Find(report.Root, "Without Surround data").Single().Value!.ToString());
+    }
+
+    [Fact]
+    public void Markers_and_lengths_in_most_segments_name_the_stream_though_no_crc_holds()
+    {
+        byte[] data = [.. SurroundBuilder.Frames(20, SurroundBuilder.Element(hasRightCrc: false))];
+
+        Report report = Analyze(data);
+
+        Assert.Contains("laid out in a way the analyzer does not know", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-crc-mismatch").Message);
+        Assert.Equal(20, Elements(report).Length);
+        Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround");
+    }
+
+    [Fact]
+    public void Markers_in_few_segments_without_a_right_crc_name_nothing()
+    {
+        byte[] data = [.. SurroundBuilder.Frames(20, SurroundBuilder.Element(hasRightCrc: false)), .. SurroundBuilder.Frames(20, [])];
+
+        AssertNotNamed(Analyze(data));
+    }
+
+    private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("surround.mp3", new MemoryStream(data));
+
+    private static void AssertNotNamed(Report report)
+    {
+        Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("mpeg-audio.mp3-surround", StringComparison.Ordinal));
+        Assert.Empty(Find(report.Root, "Surround Elements"));
+        Assert.Empty(Find(report.Root, "Enhancement"));
     }
 
     [Theory]

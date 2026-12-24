@@ -1,9 +1,11 @@
 {
- "description": "The fifth MP3 Surround element's sync pattern changed, so the segment has no element: an ancillary segment like any other.",
+ "description": "The fifth MP3 Surround element's sync pattern changed, so the segment has no element.",
  "derived": {
   "from": "mpeg-audio/external-fhg-surround-cbr.mp3",
   "tool": "make_mp3_surround_fixtures.py"
  },
- "findings": [],
+ "findings": [
+  "mpeg-audio.mp3-surround-element-missing"
+ ],
  "elements": 21
 }

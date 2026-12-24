@@ -363,6 +363,7 @@ internal static class Explain
     public const string SurroundData = "The spatial data, not decoded: their fields are not known. Only the stereo downmix is decoded.";
     public const string StatSurround = "MP3 Surround's elements. Their data are not decoded: only the stereo downmix is.";
     public const string StatSurroundFrames = "The frames that have an MP3 Surround element.";
+    public const string StatSurroundWithout = "The frames whose ancillary data hold no MP3 Surround element.";
     public const string StatSurroundChecksums = "The elements whose CRC-12 matches the covered bytes.";
     public const string StatSurroundChecksumsFailed = "The elements whose CRC-12 differs from the one computed.";
     public const string StatSurroundRate = "The bit rate of the elements: their bytes over the duration of the region's frames, with its share of the stream's bit rate. Padding in the ancillary data after an element is not counted.";

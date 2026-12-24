@@ -1331,6 +1331,12 @@
                       "length": 13772
                     },
                     {
+                      "name": "Without Surround data",
+                      "value": "1 frame (4.5%)",
+                      "offset": 0,
+                      "length": 13772
+                    },
+                    {
                       "name": "Surround Data Rate",
                       "value": "14978 bit/s (7.8% of the stream's bits)",
                       "offset": 0,
@@ -15419,6 +15425,18 @@
         "path": [
           0,
           1
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "mpeg-audio.mp3-surround-element-missing",
+        "message": "1 frame has no MP3 Surround element in its ancillary data, the first at 0x9C8; the stereo downmix is as it is.",
+        "offset": 2504,
+        "length": 626,
+        "path": [
+          0,
+          8
         ],
         "count": 1
       }

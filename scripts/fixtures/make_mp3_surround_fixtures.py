@@ -6,7 +6,7 @@ its MP3 Surround elements (docs/design/mp3-surround.md, "What the files show": s
 
 - element-crc-changed.mp3: one byte of the fifth element's data changed, so its CRC-12 fails.
 - element-length-past-frame.mp3: the fifth element's length byte set to 255, which runs past the frame's ancillary data.
-- element-sync-changed.mp3: the fifth element's first byte changed, so that segment has no element: no finding, one element fewer.
+- element-sync-changed.mp3: the fifth element's first byte changed, so that segment has no element: one element fewer and the finding that a frame has none.
 - element-cut.mp3: the file cut ten bytes into the last element, which cuts its last frame.
 """
 
@@ -71,7 +71,7 @@ def main():
 
     data = bytearray(source)
     data[at] ^= 0x10
-    write("element-sync-changed", data, "The fifth MP3 Surround element's sync pattern changed, so the segment has no element: an ancillary segment like any other.", [], 21)
+    write("element-sync-changed", data, "The fifth MP3 Surround element's sync pattern changed, so the segment has no element.", ["mpeg-audio.mp3-surround-element-missing"], 21)
 
     last, _ = found[-1]
     write("element-cut", source[:last + 10], "The file cut ten bytes into its last MP3 Surround element, which cuts the last frame.", ["mpeg-audio.frame-truncated"], 21)

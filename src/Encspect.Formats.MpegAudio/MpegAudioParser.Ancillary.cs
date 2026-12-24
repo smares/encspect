@@ -80,23 +80,19 @@ public sealed partial class MpegAudioParser
         long length = stream.AudioEnd - start;
         byte[] signature = stream.Signature;
         string? name = stream.PlusV is { HasEvidence: true } ? PlusVName : null;
-        // Verified elements are evidence of their own: damage that breaks the signature of one segment does not hide the rest.
+        // MP3 Surround is named by its elements alone: a marker of 16 bits or two fits filler too. Eight with a right CRC-12 are 24 matching bits each,
+        // so their share does not matter; without them, the marker and a length that fits in three quarters of the segments.
         SurroundScan? surround = stream.Surround;
-        if (name is null && surround is { Verified: >= MinEnhancedSegments } && surround.Verified * 4 >= stream.Segments * 3)
+        if (name is null && surround is not null && (surround.Verified >= MinEnhancedSegments
+            || (surround.Marked >= MinEnhancedSegments && surround.Marked * 4 >= stream.Segments * 3)))
         {
             name = "MP3 Surround";
         }
 
-        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0)
+        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0
+            && !header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
         {
-            if (!header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
-            {
-                name = "mp3PRO";
-            }
-            else if (header.IsMpeg1 && header.SampleRate is 44100 or 48000 && (signature[0] & 0xCF) == 0xCF && (signature[1] & 0x30) == 0x30)
-            {
-                name = "MP3 Surround";
-            }
+            name = "mp3PRO";
         }
 
         if (name is not null)
@@ -131,13 +127,13 @@ public sealed partial class MpegAudioParser
                     ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
                     : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the spatial data are checked but not decoded.";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
-                // Where not one element verifies, the layout is not the one known here (another encoder's, say), and the segments stay plain ancillary data.
-                if (name == "MP3 Surround" && surround is { Verified: > 0 } && SurroundElementsNode(state, surround) is { } elementsNode)
+                if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
                 {
                     region.Surrounds.Add(surround);
                     state.Build.SurroundScans.Add(surround);
                     region.MoreAncillary.Add(elementsNode);
                     ReportSurround(state, surround);
+                    ReportSurroundMissing(state, surround);
                 }
             }
         }
@@ -611,14 +607,10 @@ public sealed partial class MpegAudioParser
 
             long start = from + skip;
             int available = length - skip;
-            if (available < 2)
-            {
-                return;
-            }
-
-            byte[] data = Read(start, Math.Min(available, SurroundElement.MaximumBytes));
+            byte[] data = available < 2 ? [] : Read(start, Math.Min(available, SurroundElement.MaximumBytes));
             if (!SurroundElement.HasSync(data))
             {
+                scan.AddMissing(_previousIndex);
                 return;
             }
 

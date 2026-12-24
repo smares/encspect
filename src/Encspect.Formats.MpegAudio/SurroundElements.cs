@@ -69,6 +69,20 @@ internal sealed class SurroundScan
 
     public long ElementBytes { get; private set; }
 
+    // The elements whose marker is followed by a length that fits, whether or not the CRC holds.
+    public int Marked => Verified + Failed;
+
+    // The frames whose segment has no element, and the record of the first of them.
+    public int Missing { get; private set; }
+
+    public int FirstMissing { get; private set; }
+
+    public void AddMissing(int frame)
+    {
+        FirstMissing = Missing == 0 ? frame : FirstMissing;
+        Missing++;
+    }
+
     public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges)
     {
         if (ranges.Count > 1)
