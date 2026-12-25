@@ -921,7 +921,7 @@ public sealed partial class MpegAudioParser
                 string lost = lostToCuts == 0 ? string.Empty
                     : $" {Counts.Of(lostToCuts, "frame is", "frames are")} not decoded: where a frame cut in the middle of the file lost its bytes is not known.";
                 Add("mpeg-audio.extension-truncated", firstCut, cuts, at =>
-                    $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length {Counts.Agree(cuts, "it states", "they state")}, the {(cuts == 1 ? string.Empty : "first ")}paired with the frame at {at}.{lost}");
+                    $"{Counts.Of(cuts, "extension frame is", "extension frames are")} cut short of the length {Counts.Agree(cuts, "it states", "they state")}, {(cuts == 1 ? string.Empty : "the first ")}paired with the frame at {at}.{lost}");
             }
 
             if (_missing > 0)
