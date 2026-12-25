@@ -3,7 +3,7 @@
 
 Written from the clean-room description, not from the C# code. It writes what the encoder would write, which the analyzer must read back, and computes the MP3
 lines from random granules, which the analyzer's own computation must reproduce. Run without arguments, it prints the vectors of Mp3HdVectorTests.cs; with
---check, it compares them with the ones in that file.
+--check, it compares them with the ones in that file and in Mp3HdDataTests.cs.
 """
 
 import base64
@@ -547,9 +547,9 @@ def vectors():
 def main():
     out = vectors()
     if "--check" in sys.argv:
-        test = pathlib.Path(__file__).resolve().parents[2] / "tests/Encspect.Tests/Formats/MpegAudio/Mp3HdVectorTests.cs"
-        # The constants as the file has them, long strings joined again.
-        text = re.sub(r'" \+\s+"', "", test.read_text())
+        tests = pathlib.Path(__file__).resolve().parents[2] / "tests/Encspect.Tests/Formats/MpegAudio"
+        # The constants as the files have them, long strings joined again.
+        text = re.sub(r'" \+\s+"', "", "".join((tests / name).read_text() for name in ("Mp3HdVectorTests.cs", "Mp3HdDataTests.cs")))
         wanted = [c["data"] for c in out["residual"]] + [c["sha256"] for c in out["residual"]] + [out["lines"], out["stereo"], out["plain_between"]]
         wanted += [c["data"] for c in out["fields"] + out["modes"]] + list(out["seven"].values())
         missing = [w for w in wanted if w not in text]
