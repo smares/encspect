@@ -468,7 +468,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](eld-ld-sbr-7.expected.json), [report](eld-ld-sbr-7.report.json), [decode golden](eld-ld-sbr-7.decode.json).
 - [`eld-ld-sbr-ps-state.m4a`](eld-ld-sbr-ps-state.m4a): MP4; origin not recorded.
   - AAC ELD, channel configuration 3, with low-delay SBR and parametric stereo data: 20 synthetic access units of random SBR data, several broken, in some of which ps_data runs past its extension's stated size, so that where the SBR data end depends on the parametric stereo header in force.
-  - Alongside: [manifest](eld-ld-sbr-ps-state.expected.json).
+  - Alongside: [manifest](eld-ld-sbr-ps-state.expected.json), [report](eld-ld-sbr-ps-state.report.json), [decode golden](eld-ld-sbr-ps-state.decode.json).
 - [`eld-mono-plain.m4a`](eld-mono-plain.m4a): MP4; origin not recorded.
   - ER AAC ELD (512 samples) with no SBR, mono at 24000 Hz: a pattern of every Huffman codebook in six blocks, the core of the low-delay SBR files.
   - Alongside: [manifest](eld-mono-plain.expected.json), [report](eld-mono-plain.report.json), [decode golden](eld-mono-plain.decode.json).
