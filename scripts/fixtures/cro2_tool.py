@@ -1,4 +1,4 @@
-"""CrO2 (the DCC Museum's PASC and MPEG-1 Layer I encoder, MIT, "Copyright (c) 2026 Max Emig"), built from its release on crates.io.
+"""CrO2 (a PASC and MPEG-1 Layer I encoder, MIT), built from its release on crates.io.
 
 The crate is downloaded into the download cache, checked against a pinned SHA-256, unpacked into a temporary directory and built with cargo against its own Cargo.lock. The encoder is
 run on signals this project generates; what it writes is committed as test files, the program is not.
