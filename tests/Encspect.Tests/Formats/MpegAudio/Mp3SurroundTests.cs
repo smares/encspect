@@ -24,9 +24,11 @@ public class Mp3SurroundTests
         Assert.Equal((22L, 22L, 0L), (tally.Stored, tally.Checked, tally.Failed));
         Node[] elements = Elements(report);
         Assert.Equal(22, elements.Length);
-        Assert.All(elements, e => Assert.Equal(
-            ["Sync Pattern", "Element Length", "Element CRC", "Spatial Data"],
-            e.Children.Select(c => c.Name)));
+        Assert.All(elements, e =>
+        {
+            Assert.Equal(["Sync Pattern", "Element Length", "Element CRC"], e.Children.Take(3).Select(c => c.Name));
+            Assert.Contains(e.Children, c => c.Name == "Parameter Block");
+        });
         Assert.DoesNotContain(report.Findings, f => f.Severity != Severity.Info);
         Assert.Contains("Only the stereo downmix is decoded", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
     }

@@ -102,11 +102,131 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 140,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 140,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 140,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 140,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 140,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 140,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 140,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 140,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 141,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "none",
+                          "offset": 141,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Back Left, Back Right",
+                          "offset": 142,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 143,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 143,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over frequency",
+                          "offset": 143,
+                          "length": 10,
+                          "bitOffset": 7,
+                          "bitLength": 69
+                        },
+                        {
+                          "name": "Level Differences, Front Center",
+                          "value": "differences over time",
+                          "offset": 152,
+                          "length": 4,
+                          "bitOffset": 4,
+                          "bitLength": 28
+                        }
+                      ]
                     }
                   ]
                 },
@@ -143,11 +263,131 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 557,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 557,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 557,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 557,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 557,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 557,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 557,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 557,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 558,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "none",
+                          "offset": 558,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Front Center",
+                          "offset": 559,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 560,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 560,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over time",
+                          "offset": 560,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 94
+                        },
+                        {
+                          "name": "Level Differences, Front Center",
+                          "value": "plain numbers",
+                          "offset": 572,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        }
+                      ]
                     }
                   ]
                 },
@@ -184,11 +424,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 975,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 975,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 975,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 975,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 975,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 975,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 975,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 975,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 976,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Right",
+                          "offset": 976,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Center, LFE, Back Right",
+                          "offset": 977,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 978,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 978,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 978,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -225,11 +577,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 1393,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 1393,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 1393,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 1393,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 1393,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 1393,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 1393,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 1393,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 1394,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Right",
+                          "offset": 1394,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Front Right, Back Left",
+                          "offset": 1395,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 1396,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 1396,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 1396,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -266,11 +730,131 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 1811,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 1811,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 1811,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 1811,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 1811,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 1811,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 1811,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 1811,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 1812,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Left",
+                          "offset": 1812,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Right, LFE, Back Left, Back Right",
+                          "offset": 1813,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": true,
+                          "offset": 1814,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 1814,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over frequency",
+                          "offset": 1814,
+                          "length": 10,
+                          "bitOffset": 7,
+                          "bitLength": 70
+                        },
+                        {
+                          "name": "Level Differences, Front Center",
+                          "value": "differences over frequency",
+                          "offset": 1823,
+                          "length": 4,
+                          "bitOffset": 5,
+                          "bitLength": 27
+                        }
+                      ]
                     }
                   ]
                 },
@@ -307,11 +891,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 2229,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 2229,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 2229,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 2229,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 2229,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 2229,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 2229,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 2229,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 2230,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Left",
+                          "offset": 2230,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Front Right, Front Center, LFE",
+                          "offset": 2231,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": true,
+                          "offset": 2232,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 2232,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 2232,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -348,11 +1044,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 2647,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 2647,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 2647,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 2647,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 2647,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 2647,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 2647,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 2647,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 2648,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Left, Back Right",
+                          "offset": 2648,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Back Right",
+                          "offset": 2649,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": true,
+                          "offset": 2650,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 2650,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 2650,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -389,11 +1197,131 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 3065,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 3065,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 3065,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 3065,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 3065,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 3065,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 3065,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 3065,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 3066,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "none",
+                          "offset": 3066,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "LFE, Back Left",
+                          "offset": 3067,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 3068,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 3068,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over time",
+                          "offset": 3068,
+                          "length": 9,
+                          "bitOffset": 7,
+                          "bitLength": 60
+                        },
+                        {
+                          "name": "Level Differences, Front Center",
+                          "value": "differences over time",
+                          "offset": 3076,
+                          "length": 5,
+                          "bitOffset": 3,
+                          "bitLength": 37
+                        }
+                      ]
                     }
                   ]
                 },
@@ -430,11 +1358,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 3483,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 3483,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 3483,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 3483,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 3483,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 3483,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 3483,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 3483,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 3484,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "none",
+                          "offset": 3484,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Front Center, Back Left, Back Right",
+                          "offset": 3485,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 3486,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 3486,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over frequency",
+                          "offset": 3486,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -471,11 +1511,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 3901,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 3901,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 3901,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 3901,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 3901,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 3901,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 3901,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 3901,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 3902,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Right",
+                          "offset": 3902,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Right",
+                          "offset": 3903,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 3904,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": false,
+                          "offset": 3904,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 3904,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -512,11 +1664,123 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 4319,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 4319,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 4319,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 4319,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 4319,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 4319,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 4319,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 4319,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 4320,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Right",
+                          "offset": 4320,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Left, Front Right, LFE, Back Right",
+                          "offset": 4321,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": false,
+                          "offset": 4322,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 4322,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "plain numbers",
+                          "offset": 4322,
+                          "length": 13,
+                          "bitOffset": 7,
+                          "bitLength": 97
+                        }
+                      ]
                     }
                   ]
                 },
@@ -553,11 +1817,131 @@
                       "bitLength": 12
                     },
                     {
-                      "name": "Spatial Data",
-                      "value": 16,
-                      "unit": "bytes",
+                      "name": "Configuration",
+                      "value": "version 1",
                       "offset": 4737,
-                      "length": 16
+                      "length": 2,
+                      "bitOffset": 0,
+                      "bitLength": 12,
+                      "children": [
+                        {
+                          "name": "IsRepeated",
+                          "value": false,
+                          "offset": 4737,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsShortForm",
+                          "value": true,
+                          "offset": 4737,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Downmix Gain",
+                          "value": "-4.01 dB",
+                          "offset": 4737,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "IsDefaultDownmixGain",
+                          "value": true,
+                          "offset": 4737,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Layers",
+                          "value": 2,
+                          "unit": "layers",
+                          "offset": 4737,
+                          "length": 2,
+                          "bitOffset": 2,
+                          "bitLength": 10,
+                          "children": [
+                            {
+                              "name": "Layer 1",
+                              "value": "parameter block",
+                              "offset": 4737,
+                              "length": 1,
+                              "bitOffset": 5,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Layer 2",
+                              "value": "coherence",
+                              "offset": 4737,
+                              "length": 2,
+                              "bitOffset": 6,
+                              "bitLength": 6
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Parameter Block",
+                      "value": "2 sets",
+                      "offset": 4738,
+                      "length": 15,
+                      "bitOffset": 4,
+                      "bitLength": 116,
+                      "children": [
+                        {
+                          "name": "Active Channels, Set 1",
+                          "value": "Back Left",
+                          "offset": 4738,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "Active Channels, Set 2",
+                          "value": "Front Right, Front Center, Back Left",
+                          "offset": 4739,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 6
+                        },
+                        {
+                          "name": "IsIndependent",
+                          "value": true,
+                          "offset": 4740,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Decoded Backward",
+                          "value": true,
+                          "offset": 4740,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Level Differences, Front Right",
+                          "value": "differences over time",
+                          "offset": 4740,
+                          "length": 10,
+                          "bitOffset": 7,
+                          "bitLength": 69
+                        },
+                        {
+                          "name": "Level Differences, Front Center",
+                          "value": "differences over time",
+                          "offset": 4749,
+                          "length": 4,
+                          "bitOffset": 4,
+                          "bitLength": 28
+                        }
+                      ]
                     }
                   ]
                 }
@@ -964,6 +2348,47 @@
                           "length": 5015
                         }
                       ]
+                    },
+                    {
+                      "name": "Surround Decisions",
+                      "value": "12 frames",
+                      "offset": 0,
+                      "length": 5015,
+                      "children": [
+                        {
+                          "name": "Off",
+                          "value": "12 frames (100.0%)",
+                          "offset": 0,
+                          "length": 5015,
+                          "children": [
+                            {
+                              "name": "Data invalid",
+                              "value": "12 frames",
+                              "offset": 0,
+                              "length": 5015
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Downmix Gain",
+                      "value": "-4.01 dB",
+                      "offset": 0,
+                      "length": 5015
+                    },
+                    {
+                      "name": "Surround Layers",
+                      "value": "parameter block, coherence",
+                      "offset": 0,
+                      "length": 5015
+                    },
+                    {
+                      "name": "Surround Configurations",
+                      "value": 1,
+                      "unit": "configurations",
+                      "offset": 0,
+                      "length": 5015
                     }
                   ]
                 }
@@ -8733,6 +10158,35 @@
             "seconds": [
               0
             ]
+          },
+          {
+            "name": "Surround Decisions",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "Decoded",
+                "count": 0
+              },
+              {
+                "name": "Off",
+                "count": 12
+              },
+              {
+                "name": "Lost",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                1,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
           }
         ]
       }
@@ -8749,6 +10203,19 @@
           1
         ],
         "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "mpeg-audio.mp3-surround-data-invalid",
+        "message": "12 frames have an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at 0x88, which has data that end early; such a frame stays the stereo downmix.",
+        "offset": 136,
+        "length": 20,
+        "path": [
+          0,
+          2,
+          0
+        ],
+        "count": 12
       }
     ]
   }
