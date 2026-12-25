@@ -132,11 +132,15 @@ internal static class SurroundFigures
             overTime += (coding.TimeDifferenceFirst ? 1 : 0) + (coding.TimeDifferenceSecond ? 1 : 0);
         }
 
-        return 1u | (data.IsIndependentStart ? 2u : 0) | (data.IsRefined[0] ? 4u : 0) | (data.IsRefined[1] ? 8u : 0)
+        return 1u | (data.IsBaseMissing ? 0 : RefinementKnown) | (data.IsIndependentStart ? 2u : 0) | (data.IsRefined[0] ? 4u : 0) | (data.IsRefined[1] ? 8u : 0)
             | ((uint)data.Active[0] << 4) | ((uint)data.Active[1] << 10) | ((uint)overTime << 16);
     }
 
+    private const uint RefinementKnown = 1u << 20;
+
     public static bool HasLevels(uint figures) => (figures & 1) != 0;
+
+    public static bool HasRefinement(uint figures) => (figures & RefinementKnown) != 0;
 
     public static bool IsIndependent(uint figures) => (figures & 2) != 0;
 
@@ -228,6 +232,9 @@ internal sealed class SurroundScan
 
     public int RefinedSets { get; private set; }
 
+    // The elements whose refinement was read.
+    public int RefinementElements { get; private set; }
+
     public int CoherenceInvalid { get; private set; }
 
     private readonly SurroundBase _basis = new();
@@ -299,6 +306,7 @@ internal sealed class SurroundScan
             LevelElements++;
             Independent += SurroundFigures.IsIndependent(figures) ? 1 : 0;
             OverTime += SurroundFigures.OverTime(figures);
+            RefinementElements += SurroundFigures.HasRefinement(figures) ? 1 : 0;
             for (int set = 0; set < 2; set++)
             {
                 RefinedSets += SurroundFigures.IsRefined(figures, set) ? 1 : 0;

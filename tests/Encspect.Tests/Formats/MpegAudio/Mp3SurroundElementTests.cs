@@ -95,6 +95,16 @@ public class Mp3SurroundElementTests
         Assert.DoesNotContain(element.Children, c => c.Name == "Converter Flag");
     }
 
+    [Fact]
+    public void A_waiting_element_shows_no_refinement()
+    {
+        Node[] elements = [.. All(Analyze("missing").Root).Where(n => n.Name == "Surround Element")];
+        Node[] waiting = [.. elements.Where(e => All(e).Any(n => n.Value?.ToString() == "unknown"))];
+
+        Assert.NotEmpty(waiting);
+        Assert.All(waiting, e => Assert.DoesNotContain(All(e), n => n.Name.StartsWith("HasRefinement", StringComparison.Ordinal)));
+    }
+
     private static Report Analyze(string name) => Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/elements-{name}.mp3");
 
     private static JsonDocument Manifest(string name) =>

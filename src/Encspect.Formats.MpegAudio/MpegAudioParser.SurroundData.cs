@@ -198,7 +198,7 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            // Refinement bits behind an unknown level lie elsewhere, so no set of the element is then known.
+            // Without the refinement, which a missing base keeps from being read, no level of the element is known.
             bool isKnown = !data.IsBaseMissing;
             for (int set = 0; set < 2; set++)
             {
@@ -208,7 +208,7 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        for (int set = 0; set < 2; set++)
+        for (int set = 0; !data.IsBaseMissing && set < 2; set++)
         {
             fields.Add(block, $"HasRefinement, Set {set + 1}", data.RefinementFrom[set], data.RefinementTo[set], NodeValue.Boolean(data.IsRefined[set]), ExplainSurround.Refinement);
         }
@@ -273,10 +273,15 @@ public sealed partial class MpegAudioParser
             long overTime = scans.Sum(s => s.OverTime);
             long sets = (long)elements * SurroundFigures.ParameterSets;
             surround.Add("Surround Delta Coding", start, length, Share($"{Number(overTime)} of {Number(sets)} parameter sets", overTime, sets), ExplainSurround.StatDelta);
-            int refined = scans.Sum(s => s.RefinedSets);
-            Node refinement = surround.Add("Surround Level Refinement", start, length, Share($"{Number(refined)} of {Number(2L * elements)} sets", refined, 2L * elements), ExplainSurround.StatRefinement);
-            AddSurroundTally(refinement, SurroundCategories.Refinement, [refined, (2 * elements) - refined], SetsText, start, length);
-            nodes.SurroundRefinement = refinement;
+            int refinementElements = scans.Sum(s => s.RefinementElements);
+            if (refinementElements > 0)
+            {
+                int refined = scans.Sum(s => s.RefinedSets);
+                Node refinement = surround.Add("Surround Level Refinement", start, length, Share($"{Number(refined)} of {Number(2L * refinementElements)} sets", refined, 2L * refinementElements), ExplainSurround.StatRefinement);
+                AddSurroundTally(refinement, SurroundCategories.Refinement, [refined, (2 * refinementElements) - refined], SetsText, start, length);
+                nodes.SurroundRefinement = refinement;
+            }
+
             Node activity = surround.Add("Surround Channel Activity", start, length, $"{Number(2L * elements)} sets", ExplainSurround.StatActivity);
             nodes.SurroundActivity = activity;
             int[] activeSets = [.. Enumerable.Range(0, SurroundChannels.Length).Select(c => scans.Sum(s => s.ActiveSets[c]))];
@@ -444,7 +449,7 @@ public sealed partial class MpegAudioParser
             delta.Add(unit, second, hasLevels ? ShareTenths(SurroundFigures.OverTime(figures), SurroundFigures.ParameterSets) / 10.0 : null, 0);
             for (int set = 0; set < 2; set++)
             {
-                codes[set] = hasLevels ? (SurroundFigures.IsRefined(figures, set) ? (byte)0 : (byte)1) : CategorySeries.None;
+                codes[set] = SurroundFigures.HasRefinement(figures) ? (SurroundFigures.IsRefined(figures, set) ? (byte)0 : (byte)1) : CategorySeries.None;
             }
 
             refinement.Add(codes[..2]);

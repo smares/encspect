@@ -134,6 +134,7 @@ internal sealed class SurroundData
         ConfigurationFrom = ConfigurationTo = BlockFrom = BlockTo = 0;
         HasBlock = HasLevels = IsBaseMissing = HasCoherence = IsCoherenceValid = false;
         ConverterFlag = -1;
+        Array.Clear(IsRefined);
         Skipped.Clear();
         PaddingFrom = PaddingTo = 0;
     }
@@ -406,12 +407,18 @@ internal static class SurroundSyntax
         basis.Known = (basis.Known & SurroundBase.CoherenceKnown) | known;
         data.HasLevels = true;
         data.IsBaseMissing = known != SurroundBase.LevelsKnown;
-        Refine(ref bits, data);
-        data.BlockTo = bits.Position;
-        if (bits.IsOverrun && !data.IsBaseMissing)
+
+        // Which levels have a refinement bit depends on the coarse values, so with a base missing the refinement cannot be read.
+        if (!data.IsBaseMissing)
         {
-            data.Error = SurroundError.DataEnds;
+            Refine(ref bits, data);
+            if (bits.IsOverrun)
+            {
+                data.Error = SurroundError.DataEnds;
+            }
         }
+
+        data.BlockTo = bits.Position;
     }
 
     public static int Index(int set, int parameter, int band) => (((set * LevelParameters) + parameter) * Bands) + band;
@@ -440,8 +447,7 @@ internal static class SurroundSyntax
                     int bit = data.IsRefined[set] && value != MiddleLevel ? (int)bits.Read(1) : 0;
                     int q = (2 * value) + (value < MiddleLevel ? bit : -bit);
                     value = (short)q;
-                    // Differences from a level that is missing give no value to judge.
-                    if (q is < 0 or >= LevelSteps && !data.IsBaseMissing)
+                    if (q is < 0 or >= LevelSteps)
                     {
                         data.Error = SurroundError.LevelOutOfRange;
                     }
