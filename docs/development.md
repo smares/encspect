@@ -560,6 +560,7 @@ What changed (each its own commit; `--json` and `--csv` of every fixture folder 
   - Each script asserts the versions it was written for and fails naming the tool when they differ.
 - **Package lists:** every step that updates them runs `scripts/ci/apt_update.sh`, never `apt-get update` itself; the NativeAOT toolchain step, the same in `ci.yml` and `release.yml`, drops the source on the line before its update instead, since a repeated release checks out a tag that may predate the script.
   - The script first drops the image's `packages.microsoft.com` source, from which no job installs anything.
+  - The packages themselves come through `scripts/ci/apt_install.sh`: where the image's first mirror has not sent them after five minutes, it is dropped and the next one of the image's list sends the rest (on 2026-12-25 it sent 73 MB in 58 minutes, and two jobs of run 51741666794 ran into their time limit).
   - That source answered 403 Forbidden on some runs (2026-12-11 and 2026-12-12), and the failed update stopped the job before any check ran.
 - **No early-warning leg:** the nightly and manual runs have six platforms and no seventh leg on a moving label. The leg on `ubuntu-latest` only covered `build-test` and `unit-tests` on 24.04, which duplicated the pinned legs, and never the cross-checks. After the rollout it would repeat the `ubuntu-26.04` leg; the pins are updated deliberately at the next move.
 - `CiWorkflowTests` fails when:

@@ -165,6 +165,14 @@ public sealed class CiWorkflowTests
                 Assert.True(dropped, $"{name}:{i + 1} updates the package lists without scripts/ci/apt_update.sh");
             }
 
+            // The large downloads follow an update: they go through the script that leaves a slow mirror.
+            for (int i = 1; i < lines.Length; i++)
+            {
+                Assert.False(
+                    Regex.IsMatch(lines[i - 1], @"^\s*bash scripts/ci/apt_update\.sh\s*$") && Regex.IsMatch(lines[i], @"\bapt-get install\b"),
+                    $"{name}:{i + 1} installs packages without scripts/ci/apt_install.sh");
+            }
+
             calls += lines.Count(l => Regex.IsMatch(l, @"^\s*bash scripts/ci/apt_update\.sh\s*$"));
         }
 
@@ -180,7 +188,7 @@ public sealed class CiWorkflowTests
     {
         string[] job = ReadJobs()["mp4-crosscheck"];
         string text = string.Join('\n', job);
-        Assert.DoesNotMatch(@"apt-get install[^\n]*\bgpac\b", text);
+        Assert.DoesNotMatch(@"apt(-get |_)install[^\n]*\bgpac\b", text);
         Assert.Contains("python3 scripts/fixtures/gpac_tool.py", text, StringComparison.Ordinal);
         Assert.Contains("hashFiles('scripts/fixtures/gpac_tool.py')", text, StringComparison.Ordinal);
         Assert.Contains("GITHUB_PATH", text, StringComparison.Ordinal);
