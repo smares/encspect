@@ -80,11 +80,11 @@ R4 = (
 )
 R5 = (
     "FFmpeg 6.1.1 differs from the analyzer (largest 0.125 of full scale) in the granules of the ranges (FFMPEG_RANGES) of a stream whose channel mode changes (mpeg-audio.channel-mode-changed); the cause in FFmpeg's handling was not traced")
-R11 = (
+R14 = (
     "FFmpeg differs from the analyzer (largest 0.28 of full scale) in the granules at the join of two encodes' frames (FFMPEG_RANGES), where a short block follows a long one with no start block between. The error is "
     "FFmpeg's at such a join: the decode of the joined file must be that of the first part followed by silence plus that of silence followed by the second part, which mpg123 1.33.3 and the analyzer hold and FFmpeg does not; "
     "mpg123 1.33.3 matches the analyzer to 1.1e-6 (ISO/IEC 11172-3 2.4.3.4.10 windows each block by its own type)")
-R12 = (
+R15 = (
     "minimp3 takes the long block's overlap for a short block's saved half where a short block follows a long one with no start block between, as at this join of two encodes' frames, "
     "where ISO/IEC 11172-3 2.4.3.4.10 windows it by the long block's own type, as the analyzer and mpg123 1.33.3 do (mpg123 matches the analyzer to 1.1e-6)")
 R9 = (
@@ -191,10 +191,10 @@ EXPLAINED = {
     },
     "derived-nero-rom-mp3pro-cbr64-element-type-changed.mp3": {"ffmpeg": R5},
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
-    "mp3pro-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
-    "surround-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
-    "mp3pro-100-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
-    "mp3pro-short-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
+    "mp3pro-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "surround-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "mp3pro-100-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
+    "mp3pro-short-then-mp3v.mp3": {"ffmpeg": R14, "minimp3": R15},
     "mp3v-mono-core-then-mp3pro.mp3": {"ffmpeg": "the stream turns from mono to stereo at frame 60 and the analyzer keeps its one channel, averaging the two (docs/design/lossy-decoders.md, decision 13); FFmpeg outputs one channel as well and, "
                                                  "from there on (FFMPEG_RANGES), adds the two channels with 1/sqrt(2) each instead: its output is the square root of 2 times the analyzer's to a difference below 1e-6"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
