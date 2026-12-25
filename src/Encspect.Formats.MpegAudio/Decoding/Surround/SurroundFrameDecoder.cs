@@ -174,7 +174,6 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             _damage ??= WithholdReason.AfterGap;
         }
 
-        _hadOff = true;
         _skip = 1;
         _skipSecond = 1;
         _synthesis = new SurroundSynthesis(_stream.SampleRate);

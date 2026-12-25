@@ -22,13 +22,13 @@ public class Mp3SurroundDecoderTests
         return report.Streams[0].Measurements!;
     }
 
-    // A converter's file with a VBR header begins with frames whose main data are not there, and is trimmed as its LAME or VBRI tag says.
+    // A converter's file with a VBR header begins with frames whose main data are not there, which are neither written nor measured.
     [Theory]
-    [InlineData("external-mp3sx-fhg-cbr128-gaps", 41472, 41472)]
-    [InlineData("external-mp3sx-fhg-vbr-vbri", 40320, 37978)]
-    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 40320, 37978)]
-    [InlineData("external-mp3sx-lame-v2-xing", 40320, 37978)]
-    public void A_stream_with_an_element_in_every_frame_is_written_as_5_1(string name, int written, int measured)
+    [InlineData("external-mp3sx-fhg-cbr128-gaps", 41472)]
+    [InlineData("external-mp3sx-fhg-vbr-vbri", 40320)]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 40320)]
+    [InlineData("external-mp3sx-lame-v2-xing", 40320)]
+    public void A_stream_with_an_element_in_every_frame_is_written_as_5_1(string name, int written)
     {
         (Report report, VorbisStreams.RecordingSink sink) = Decode(name);
 
@@ -37,7 +37,7 @@ public class Mp3SurroundDecoderTests
         Assert.Equal(ChannelLayouts.FromWaveMask(0x3F, 6), stream.ChannelLayout);
         Assert.Equal(written, sink.Samples);
         Assert.All(sink.Blocks, b => Assert.Equal(6, b.Channels.Length));
-        Assert.Equal(measured, Measure(name).Samples);
+        Assert.Equal(written, Measure(name).Samples);
     }
 
     // The levels of the converter's elements leave the center and the back channels with a part of the downmix.
@@ -62,5 +62,20 @@ public class Mp3SurroundDecoderTests
         Assert.Equal(sink.Samples, m.Samples + m.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
         Assert.True(m.Samples > 0);
+    }
+
+    // The decoder's channels are fixed on the first 106 frames: elements that begin later leave the stream as its stereo downmix, and a finding says so.
+    [Fact]
+    public void Elements_that_begin_late_leave_the_stream_stereo()
+    {
+        byte[] file = [.. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-lame-stereo-music.mp3")),
+            .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-mp3sx-lame-v2-xing.mp3"))];
+
+        (Report report, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(file, "late.mp3");
+
+        Assert.Equal(2, report.Streams[0].Channels);
+        Assert.All(sink.Blocks, b => Assert.Equal(2, b.Channels.Length));
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-decoded-as-core" && f.Severity == Severity.Info);
+        Assert.Contains("Only the stereo downmix is decoded here", Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround").Message);
     }
 }
