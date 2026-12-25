@@ -111,6 +111,11 @@ def samples_of(name, rate, channels, count, signal):
     return pcm.tobytes()
 
 
+# The golden reports of these four show every frame; the others' leave the frames out, which keeps them small. Between them they have mixed stereo
+# (intensity), short blocks, and stuffed and unchecked check fields.
+SHOWS_FRAMES = {"chord-mo32-cbr64", "high-st32-cbr80", "clicks-st44-cbr128", "tone-st44-cbr320"}
+
+
 def take(name, arguments, rate, channels, description, source_sha256, target):
     stem = f"external-mp3hd-{name}"
     command = ["mp3hdEncoder", *arguments]
@@ -141,6 +146,8 @@ def take(name, arguments, rate, channels, description, source_sha256, target):
     if (ofl := external.guessenc_ofl(target)) is not None:
         manifest["mp3guessenc_ofl"] = ofl
     manifest["statistics"] = external.coding_statistics(target, manifest)
+    if name not in SHOWS_FRAMES:
+        manifest["golden_hides"] = ["frames"]
     provenance = {
         "tool": "mp3hdEncoder 1.5.0 (Linux, library 1.1.7)",
         "tool_sha256": ENCODER_SHA256,
