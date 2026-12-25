@@ -8,8 +8,9 @@ The script never starts that decoder. It is run by hand on the files first, and 
     python3 scripts/fixtures/check_mp3_surround.py --reference <folder> [--variants <folder>]
 
 Encspect's output (tests/Encspect.PcmDump, built in Release) is rounded to 16 bits, halves away from zero, and clipped. The bar is 1 LSB on every sample and at
-least 99% of the samples equal, outside the frames listed below with their reasons. A sample above 1 LSB is sorted by the test of the mp3PRO comparison: the core
-is scaled by 1 ± 2^-21, and where that moves the sample as much it is core precision and listed, otherwise a defect.
+least 99% of the samples equal, outside the frames listed below with their reasons. A sample above 1 LSB is sorted by the core's precision: noise at rounding
+level (each sample times 1 plus up to 2^-21 either way) is added to Encspect's core, four times, and where that moves the sample as much it is core precision and
+listed, otherwise a defect. A common factor on the core, the mp3PRO comparison's test, moves loud material that clips too little.
 """
 
 import argparse
@@ -49,12 +50,6 @@ LISTED = {
     "elements-invalid-noise": [(8, 16, DAMAGE)],
     "elements-missing-noise-led": [(1, 4, BEFORE), (13, None, MONO)],
 }
-# The converter's files with a Xing or VBRI frame: the program drops that frame and its element but keeps its bytes for the bit reservoir, which the first audio frame
-# reaches into; Encspect's core feeds no header frame, so that frame is lost and the synthesis starts a frame later. The synthesis is compared on a copy whose header
-# frame is an audio frame without an element (the tag's name and the element's sync pattern changed), which Encspect's output then follows 1,152 samples later.
-HEADER_RESERVOIR = ("external-mp3sx-lame-v2-xing", "external-mp3sx-fhg-vbr-vbri")
-
-
 def crafted_variants(folder):
     """The crafted fixtures' elements in frames of broadband noise, since the fixtures' own frames are silent. A variant "-led" starts with a plain element."""
     captured = {}
@@ -102,21 +97,10 @@ def files(variants):
     return found + (sorted(variants.glob("*.mp3")) if variants else [])
 
 
-def with_audio_header_frame(path, folder):
-    data = bytearray(path.read_bytes())
-    tag = max(data.find(b"Xing", 0, 200), data.find(b"VBRI", 0, 200))
-    data[tag + 3] ^= 0x20
-    element = next(k for k in range(4, 1500) if data[k] == 0xCF and data[k + 1] >> 4 == 3)
-    data[element] ^= 0x10
-    copy = folder / path.name
-    copy.write_bytes(data)
-    return copy
-
-
-def dump(paths, folder, core_scale=None):
+def dump(paths, folder, noise_seed=0):
     """Each file's output as (first sample, samples x channels in 16-bit units, unrounded)."""
-    scale = ["--surround-core-scale", repr(core_scale)] if core_scale else []
-    subprocess.run(["dotnet", str(PCM_DUMP), *scale, str(folder), *map(str, paths)], check=True, stdout=subprocess.DEVNULL)
+    noise = ["--surround-core-noise", str(noise_seed)] if noise_seed else []
+    subprocess.run(["dotnet", str(PCM_DUMP), *noise, str(folder), *map(str, paths)], check=True, stdout=subprocess.DEVNULL)
     outputs = []
     for index, path in enumerate(paths):
         meta = json.loads((folder / f"{index:04d}-{path.name}.pcm.json").read_text(encoding="utf-8"))
@@ -144,9 +128,7 @@ def is_listed(frame, ranges):
 def compare(name, path, output, reference, temp):
     start, samples = output
     shift = 0
-    if name in HEADER_RESERVOIR:
-        shift = -FRAME
-    elif b"Info" in path.read_bytes()[:200]:
+    if b"Info" in path.read_bytes()[:200]:
         shift = FRAME
     listed = LISTED.get(name, [])
     if isinstance(listed, tuple):
@@ -174,10 +156,10 @@ def compare(name, path, output, reference, temp):
     good = equal >= 99
     if over:
         explained = np.zeros_like(difference, dtype=bool)
-        for scale in (1 + 2.0 ** -21, 1 - 2.0 ** -21):
-            folder = temp / f"scaled-{name}-{scale > 1}"
+        for seed in range(1, 5):
+            folder = temp / f"noise-{name}-{seed}"
             folder.mkdir()
-            moved = dump([path], folder, scale)[0][1][skip:skip + count]
+            moved = dump([path], folder, seed)[0][1][skip:skip + count]
             explained |= np.abs(moved - ours) >= np.abs(ours - theirs) - 1
         defects = int(((difference > 1) & keep[:, None] & ~explained).sum())
         line += f", {over} above 1 LSB, {over - defects} of them core precision"
@@ -208,17 +190,15 @@ def main():
         parser.error("--reference is needed")
     with tempfile.TemporaryDirectory() as temporary:
         temp = pathlib.Path(temporary)
-        (temp / "copies").mkdir()
         (temp / "dump").mkdir()
-        inputs = [with_audio_header_frame(p, temp / "copies") if p.stem in HEADER_RESERVOIR else p for p in paths]
-        outputs = dump(inputs, temp / "dump")
+        outputs = dump(paths, temp / "dump")
         failed = []
-        for path, decoded, output in zip(paths, inputs, outputs):
+        for path, output in zip(paths, outputs):
             reference = args.reference / f"{path.stem}.wav"
             if not reference.exists():
                 print(f"{path.stem}: no reference")
                 failed.append(path.stem)
-            elif not compare(path.stem, decoded, output, read_reference(reference), temp):
+            elif not compare(path.stem, path, output, read_reference(reference), temp):
                 failed.append(path.stem)
     print(f"{len(paths)} files, {len(failed)} failed" + (f": {', '.join(failed)}" if failed else ""))
     sys.exit(1 if failed else 0)

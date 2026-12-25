@@ -371,6 +371,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - A cut last frame is left out too and has no band replication element decision.
 - **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz and its elements ([MP3 Surround elements](#mp3-surround-elements)) show it. The signature bytes are not used: filler such as 0xFF 0xFF keeps them.
   - At least 8 elements whose CRC holds, anywhere in their segments, and at least one in 1,000 segments: each matches in 24 bits, so chance reaches at most one segment in 11,000.
+  - Or, in a stream too short for that, at least 3 segments and an element whose CRC holds in every one of them.
   - Or at least 8 elements with the sync pattern and a length that fits, at the encoder's two places, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
   - Only a stream whose first audio frame has two channels; verified elements win over MP3+V where both would match.
   - mp3guessenc names MP3 Surround by the signature, so the cross-check lists the streams where the two differ.
@@ -444,7 +445,8 @@ The design, with the synthesis, is [mp3-surround.md](../design/mp3-surround.md#s
 - **The decision:** the stream is decoded to 5.1 if, within its first 106 frames (where the decoder's channels are fixed), its elements name it MP3 Surround and one of them can be applied. Elements that follow later leave it as the stereo downmix (`mpeg-audio.mp3-surround-decoded-as-core`).
 - **Output:** 5.1 (front left, front right, front center, LFE, back left, back right) at the stream's rate, 1152 samples a frame. The six channels lag 576 samples behind the downmix a plain decoder gives, and the back channels a further 27 ms (1190 samples at 44.1 kHz, 1296 at 48 kHz): the statistics "Surround Delay" and "Back Channel Delay". The Enhancement node says "Downmix: Stereo" and "Output: 5.1".
 - **Frames without a usable element** (none, off, or a mono frame) are written as the downmix in front left and right, silence elsewhere.
-- **Measurements** are of the 5.1 output. Frames without a usable element are left out as "no Surround element"; after damage (a failed frame or element CRC, lost audio, or an element that is missing after one was applied) everything to the end of the stream is left out.
+- **Header frames:** the bytes of a Xing, Info or VBRI frame behind its side information are kept for the bit reservoir, as Fraunhofer's MP3 Surround decoder keeps them, since the first audio frame of a converted file begins there. The plain MP3 decoder withholds such a frame.
+- **Measurements** are of the 5.1 output. Frames without a usable element are left out as "no Surround element"; after damage (a failed frame or element CRC, lost audio, also at the start of a cut stream, or an element that is missing after one was applied) everything to the end of the stream is left out.
 - **Not applied:** the coherence values.
 
 ### mp3PRO decoding

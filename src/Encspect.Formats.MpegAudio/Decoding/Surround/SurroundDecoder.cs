@@ -15,8 +15,9 @@ public sealed class SurroundDecoder : IDecoder
     // The smallest frame at 48 kHz, 96 bytes at 32 kbit/s, needs about 6,030 units per byte (docs/design/mp3-surround.md, "Cost").
     public long WorkPerInputByte => 8192;
 
-    // The factor on the downmix before the synthesis: 1, but in the black-box comparison's test of whether a difference comes of the core's precision.
-    public float CoreScale { get; init; } = 1;
+    // Where not 0, the seed of noise at rounding level on the downmix before the synthesis, for the black-box comparison's test of whether a difference comes of the
+    // core's precision.
+    public int CoreNoiseSeed { get; init; }
 
     public IFrameDecoder Open(DecodeContext context)
     {
@@ -33,6 +34,6 @@ public sealed class SurroundDecoder : IDecoder
             throw new InvalidDataException("The stream's first frame header is not an MPEG-1 Layer III one at 44.1 or 48 kHz");
         }
 
-        return new SurroundFrameDecoder(context, header, plan) { CoreScale = CoreScale };
+        return new SurroundFrameDecoder(context, header, plan) { CoreNoiseSeed = CoreNoiseSeed };
     }
 }

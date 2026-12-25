@@ -594,13 +594,13 @@ public sealed partial class MpegAudioParser
                         spatial.Current = surround!.FindRecord(i);
                     }
 
-                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset));
+                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset), spatial is not null);
                     isPending = false;
                 }
             }
         }
 
-        private void FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool isPending)
+        private void FeedLayer3(IDecodeSession session, StreamState state, in Entry entry, MpegHeader header, long firstSample, int samples, bool isPending, bool takesHeaderFrame = false)
         {
             int length = (int)entry.Length;
             long file = state.Build.Map?.FileOf(entry.Offset) ?? entry.Offset;
@@ -623,7 +623,7 @@ public sealed partial class MpegAudioParser
             Span<byte> frame = _frame.AsSpan(0, length);
             state.Blocks.ReadInto(entry.Offset, frame);
             WalkFacts facts = default;
-            if (entry.HasMainData)
+            if (entry.HasMainData || (takesHeaderFrame && entry.HasMainDataInHeaderFrame))
             {
                 ReadOnlySpan<byte> mainData = GatherMainData(state, entry.RunsBefore, entry.RunsAfter, entry.Offset, length, out int claimed);
                 facts = _walker.Walk(header, frame, mainData, planes, stride, claimed);

@@ -270,6 +270,36 @@ public class Mp3SurroundTests
         AssertNotNamed(Analyze(data));
     }
 
+    // A stream too short for 8 elements is named where every frame, of at least 3, has a verified element (the encoder's frames of 626 bytes).
+    [Theory]
+    [InlineData(2, -1, false)]
+    [InlineData(3, -1, true)]
+    [InlineData(7, -1, true)]
+    [InlineData(7, 3, false)]
+    public void A_short_stream_is_named_where_every_frame_has_an_element(int frames, int broken, bool named)
+    {
+        const int FrameBytes = 626;
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-fhg-surround-cbr.mp3"))[..(frames * FrameBytes)];
+        if (broken >= 0)
+        {
+            int at = broken * FrameBytes;
+            while (data[at] != 0xCF || data[at + 1] >> 4 != 3)
+            {
+                at++;
+            }
+
+            data[at] ^= 0x10;
+        }
+
+        Report report = Analyze(data);
+
+        Assert.Equal(named ? 6 : 2, Assert.Single(report.Streams).Channels);
+        if (!named)
+        {
+            AssertNotNamed(report);
+        }
+    }
+
     private static Report Analyze(byte[] data) => Analyzer.CreateDefault().Analyze("surround.mp3", new MemoryStream(data));
 
     private static void AssertNotNamed(Report report)

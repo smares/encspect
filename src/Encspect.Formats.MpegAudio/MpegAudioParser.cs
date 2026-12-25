@@ -565,6 +565,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 Earlier = placement.Value.Earlier,
                 ReservoirFill = (int)Math.Min(placement.Value.Reservoir, (1 << info.MainDataBegin.Length) - 1),
                 HasMainData = placement.Value is { Problem: MainDataProblem.None or MainDataProblem.AcrossGap, Overflows: false, IsLost: false },
+                HasMainDataInHeaderFrame = placement.Value is { Problem: MainDataProblem.InHeaderFrame, Overflows: false, IsLost: false },
             };
             if (isComplete)
             {
@@ -1968,6 +1969,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         private const byte UndefinedScalefactorFlag = 16;
         private const byte UnreadableFlag = 32;
         private const byte MainDataFlag = 64;
+        private const byte HeaderMainDataFlag = 128;
 
         private readonly ushort _crc;
         private readonly ushort _computedCrc;
@@ -2057,6 +2059,14 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         {
             get => (_flags & MainDataFlag) != 0;
             init => _flags = value ? (byte)(_flags | MainDataFlag) : _flags;
+        }
+
+        // The frame's main data begin in the VBR header frame before it. The plain decoder withholds it, as mpg123 and FFmpeg skip that frame; MP3 Surround's feeds it,
+        // as its reference decoder keeps the header frame's bytes in the reservoir.
+        public bool HasMainDataInHeaderFrame
+        {
+            get => (_flags & HeaderMainDataFlag) != 0;
+            init => _flags = value ? (byte)(_flags | HeaderMainDataFlag) : _flags;
         }
 
         public int DataLength { get => _dataLength; init => _dataLength = (ushort)value; }

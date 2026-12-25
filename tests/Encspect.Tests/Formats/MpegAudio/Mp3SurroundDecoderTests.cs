@@ -22,12 +22,12 @@ public class Mp3SurroundDecoderTests
         return report.Streams[0].Measurements!;
     }
 
-    // A converter's file with a VBR header begins with frames whose main data are not there, which are neither written nor measured.
+    // A converter's file with a header frame has a first audio frame whose main data begin in that frame, which the decoder keeps for the bit reservoir.
     [Theory]
     [InlineData("external-mp3sx-fhg-cbr128-gaps", 41472)]
-    [InlineData("external-mp3sx-fhg-vbr-vbri", 40320)]
-    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 40320)]
-    [InlineData("external-mp3sx-lame-v2-xing", 40320)]
+    [InlineData("external-mp3sx-fhg-vbr-vbri", 42624)]
+    [InlineData("external-mp3sx-lame-cbr192-info-gaps", 42624)]
+    [InlineData("external-mp3sx-lame-v2-xing", 42624)]
     public void A_stream_with_an_element_in_every_frame_is_written_as_5_1(string name, int written)
     {
         (Report report, VorbisStreams.RecordingSink sink) = Decode(name);
@@ -62,6 +62,24 @@ public class Mp3SurroundDecoderTests
         Assert.Equal(sink.Samples, m.Samples + m.WithheldByReason[WithholdReason.ChecksumFailed]);
         Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
         Assert.True(m.Samples > 0);
+    }
+
+    // A stream that starts without its main data, as one cut out of a longer file: nothing of it is measured, since the smoothing misses the lost frames.
+    [Fact]
+    public void A_start_without_main_data_leaves_the_stream_out_of_the_measurements()
+    {
+        const int FrameBytes = 626;
+        byte[] whole = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-fhg-moving-voices.mp3"));
+
+        Report report = Analyzer.CreateDefault().Analyze("cut.mp3", new MemoryStream(whole[(40 * FrameBytes)..]), new AnalysisOptions
+        {
+            Decoding = new DecodeOptions { Measure = new MeasureOptions { Include = MeasurementKinds.Levels } },
+        });
+
+        StreamMeasurements m = report.Streams[0].Measurements!;
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.MainDataUnavailable] > 0);
+        Assert.True(m.WithheldByReason[WithholdReason.AfterGap] > 0);
     }
 
     // The decoder's channels are fixed on the first 106 frames: elements that begin later leave the stream as its stereo downmix, and a finding says so.

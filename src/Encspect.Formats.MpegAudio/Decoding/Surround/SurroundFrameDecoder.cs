@@ -37,8 +37,12 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
     private int _skip;
     private int _skipSecond;
     private bool _isFresh = true;
+    private uint _noise;
 
-    public float CoreScale { get; init; } = 1;
+    public int CoreNoiseSeed
+    {
+        init => _noise = (uint)value;
+    }
 
     public SurroundFrameDecoder(DecodeContext context, MpegHeader stream, SurroundPlan plan)
     {
@@ -65,12 +69,9 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
             return 0;
         }
 
-        if (CoreScale != 1)
+        if (_noise != 0)
         {
-            foreach (ref float sample in _core.Planar.AsSpan())
-            {
-                sample *= CoreScale;
-            }
+            AddCoreNoise(_core.Planar);
         }
 
         if (frame.FollowsGap && !_isFresh)
@@ -176,13 +177,20 @@ internal sealed class SurroundFrameDecoder : IFrameDecoder
         return isApplied;
     }
 
+    // Each sample times 1 plus up to 2^-21 either way, from a linear congruential generator that runs through the stream.
+    private void AddCoreNoise(Span<float> samples)
+    {
+        foreach (ref float sample in samples)
+        {
+            _noise = (_noise * 1664525) + 1013904223;
+            sample += sample * ((int)(_noise >> 8) - (1 << 23)) * (1f / (1L << 44));
+        }
+    }
+
     private void Lose()
     {
-        // A loss before the first element is applied, as at the start of a stream cut out of a longer one, damages nothing that is measured.
-        if (_isStarted)
-        {
-            _damage ??= WithholdReason.AfterGap;
-        }
+        // Also before the first element is applied, as at the start of a stream cut out of a longer one: the smoothing and the averages miss the lost frames.
+        _damage ??= WithholdReason.AfterGap;
 
         _skip = 1;
         _skipSecond = 1;

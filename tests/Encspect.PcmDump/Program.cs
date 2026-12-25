@@ -15,7 +15,7 @@ internal static class Program
     private static bool s_coreOnly;
     private static bool s_measure;
     private static Action<long, double[][]>? s_plusVNoise;
-    private static float s_surroundCoreScale = 1;
+    private static int s_surroundCoreNoise;
     private static readonly Encspect.Formats.MpegAudio.MpegAudioParser s_corePlain = new() { FeedsLostFramesAsCore = true, DecodesSurroundAsCore = true };
 
     private static int Main(string[] args)
@@ -23,7 +23,7 @@ internal static class Program
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--surround-core-scale <factor>] [--measure] <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--surround-core-noise <seed>] [--measure] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
         }
 
@@ -35,10 +35,10 @@ internal static class Program
             args = args[2..];
         }
 
-        // --surround-core-scale: the MP3 Surround decoder's downmix times this factor, for the cross-check's test of core precision (check_mp3_surround.py).
-        if (args[0] == "--surround-core-scale")
+        // --surround-core-noise: noise at rounding level on the MP3 Surround decoder's downmix, for the cross-check's test of core precision (check_mp3_surround.py).
+        if (args[0] == "--surround-core-noise")
         {
-            s_surroundCoreScale = float.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture);
+            s_surroundCoreNoise = int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture);
             args = args[2..];
         }
 
@@ -187,8 +187,8 @@ internal static class Program
         };
     }
 
-    private static Analyzer CreateAnalyzer() => s_surroundCoreScale != 1
-        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3surround" ? new Encspect.Formats.MpegAudio.Decoding.SurroundDecoder { CoreScale = s_surroundCoreScale } : d))
+    private static Analyzer CreateAnalyzer() => s_surroundCoreNoise != 0
+        ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3surround" ? new Encspect.Formats.MpegAudio.Decoding.SurroundDecoder { CoreNoiseSeed = s_surroundCoreNoise } : d))
         : s_plusVNoise is not null
         ? new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, DefaultParsers.Decoders.Select(d => d.Id == "mp3v" ? new Encspect.Formats.MpegAudio.Decoding.PlusVDecoder { NoiseSource = s_plusVNoise } : d))
         : s_coreOnly

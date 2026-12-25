@@ -23,6 +23,9 @@ public sealed partial class MpegAudioParser
     // byte places, at most one segment in 11,000 with the largest frames.
     private const int MinVerifiedShare = 1000;
 
+    // A stream too short for MinEnhancedSegments is named where every one of its segments, and at least this many, has a verified element.
+    private const int MinSegmentsAllVerified = 3;
+
     private const string PlusVName = "MP3+V (PlusV)";
 
     // A short stream would match mp3PRO's three signature bits by chance: 1 in 8 per frame.
@@ -92,7 +95,8 @@ public sealed partial class MpegAudioParser
     }
 
     private static bool IsNamedByElements(SurroundScan surround, int segments) =>
-        surround.Verified >= MinEnhancedSegments && (long)surround.Verified * MinVerifiedShare >= segments;
+        (surround.Verified >= MinEnhancedSegments && (long)surround.Verified * MinVerifiedShare >= segments)
+        || (surround.Verified >= MinSegmentsAllVerified && surround.Verified >= segments);
 
     // Whether the frames a held stream's decision is made on name it MP3 Surround with an element to apply: two channels, and, where MP3+V's data are there as well,
     // elements enough with a right CRC-12 to win over them.
