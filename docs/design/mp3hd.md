@@ -197,7 +197,7 @@ It was tested with ordinary encodes of generated noise, some with tones: 11 whos
 
 - **Nothing in a cut file is damaged.** The header states the shortened length, the sizes fit, the last lossless frame is whole, and it decodes like any other.
 - **The tag** of the cut files ends 436 to 28,760 bytes below the limit.
-- **The group size shows the cut.** It is laid out for the source, before encoding. In all complete files it is (N - 2) / 100, rounded down and at least 1, N being the number of MP3 frames with the header frame; in a cut file it is the source's.
+- **The group size shows the cut.** It is laid out for the source, before encoding. In complete files with a full table of 100 entries it is (N - 2) / 100, rounded down, N being the number of MP3 frames with the header frame; in a cut file it is the source's. The shorter tables of very short files take other forms: 1 entry of 2 frames for 4 MP3 frames, 1 of 3 or 2 of 1 for 5, 2 of 2 or 3 of 1 for 6 (1,152 to 3,455 samples). The rule is applied to full tables only.
 - **The sample count** of a cut file is a multiple of 1,152 in all 11.
 - **Empty entries at the table's end** occur in 9 of the 11 and in no complete file. They add nothing: those 9 are the ones the group size shows, and a smaller cut leaves none.
 
@@ -239,7 +239,7 @@ A group size too large in a tag well below the limit is a `size-mismatch` of the
 | `XHD3` copied to another encode | most checks fail: `mp3hd.data-mismatch`, reported and decoded as MP3 |
 | MP3 stream or tag cut | the units present are decoded, the rest is lost |
 | Bytes removed from the lossless data or added to them | the table no longer fits after that point: the end of the data and the checks are what is left |
-| Files joined | the first tag's data go with the first stream; a later tag's are `mp3hd.not-decoded` |
+| Files joined | the first tag's data go with the first stream, held against it up to the next information frame. A second file's tag lies inside the stream and shows as lost sync; `mp3hd.not-decoded` comes for a second tag before the stream only |
 
 ### 5. What is named and not decoded
 

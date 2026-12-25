@@ -285,6 +285,7 @@ public class Mp3HdDataTests
             case "frames per entry":
                 builder.FramesPerEntry = 7;
                 builder.Mp3Width = 1;
+                builder.LosslessEntries = [.. Enumerable.Repeat(0L, 100)];
                 break;
             case "samples":
                 builder.Samples = 0;
@@ -357,7 +358,7 @@ public class Mp3HdDataTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
         if (severity == Severity.Warning)
         {
-            long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(finding!.Message, "at least (\\d+) samples").Groups[1].Value);
+            long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(finding!.Message, "about (\\d+) samples of the original or more").Groups[1].Value);
             Assert.InRange(missing, (1152L * ((100 * framesPerEntry) - 1)) - samples, lost);
         }
         else if (severity == Severity.Info)
@@ -375,6 +376,103 @@ public class Mp3HdDataTests
 
         Assert.Equal(Severity.Info, finding.Severity);
         Assert.EndsWith("may be cut short.", finding.Message);
+    }
+
+    // Ordinary encodes by mp3HD encoder 1.5.0 of 1,152 to 3,455 samples have tables of fewer than 100 entries: 1 of 2 frames, 1 of 3 or 2 of 1 for 5 MP3
+    // frames, 2 of 2 or 3 of 1 for 6.
+    [Theory]
+    [InlineData(1152, 2, 1)]
+    [InlineData(2303, 2, 1)]
+    [InlineData(3409, 3, 1)]
+    [InlineData(3455, 2, 2)]
+    public void A_short_table_has_no_rule_for_its_frames_per_entry(long samples, int framesPerEntry, int entries)
+    {
+        var builder = new Mp3HdBuilder
+        {
+            Samples = samples,
+            Mp3Width = 1,
+            FramesPerEntry = framesPerEntry,
+            LosslessEntries = [.. Enumerable.Repeat(0L, entries)],
+        };
+
+        Assert.DoesNotContain(builder.Analyze().Findings, f => f.Code == "mp3hd.size-mismatch");
+    }
+
+    // The "cut off" warning needs a table that otherwise fits; else the file only may be cut.
+    [Fact]
+    public void A_cut_is_not_certain_beside_a_table_that_does_not_fit()
+    {
+        var builder = new Mp3HdBuilder
+        {
+            Samples = 1152 * 1000,
+            Mp3Size = 0,
+            FramesPerEntry = 20,
+            Mp3Entries = [.. Enumerable.Repeat(1L, 100)],
+            LosslessEntries = [.. Enumerable.Repeat(0L, 100)],
+        };
+
+        Report report = builder.AnalyzeBigTag(Mp3HdBuilder.TagLimit - 100);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.tag-size-limit");
+        Assert.Equal(Severity.Info, finding.Severity);
+        Assert.EndsWith("may be cut short.", finding.Message);
+    }
+
+    // Under unsynchronization a stretch of FF 00 lies in one run of the file for every two bytes. A node over such a stretch has one range.
+    [Theory]
+    [InlineData(0x58)]
+    [InlineData(0x48)]
+    public void A_node_over_an_unsynchronized_stretch_has_no_range_for_each_of_its_runs(byte layerFlags)
+    {
+        var frames = new byte[2_000_000];
+        for (int i = 0; i < frames.Length; i += 2)
+        {
+            frames[i] = 0xFF;
+        }
+
+        byte[] payload = new Mp3HdBuilder { LayerFlags = layerFlags, FrameData = frames }.Payload();
+        var stored = new List<byte>(payload.Length * 2);
+        foreach (byte b in payload)
+        {
+            stored.Add(b);
+            if (b == 0xFF)
+            {
+                stored.Add(0);
+            }
+        }
+
+        byte[] file = [.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame([.. stored], 0x02)), .. Mp3HdBuilder.Audio];
+
+        Report report = Mp3HdBuilder.Analyze(file);
+
+        List<Node> nodes = Walk(Data(report)).ToList();
+        Assert.InRange(nodes.Sum(n => (long)(n.Ranges?.Count ?? 0)), 0, 10_000);
+        Node layer = At(Data(report), "Lossless Layer");
+        Assert.Null(layer.Ranges);
+        Assert.InRange(layer.Length, frames.Length * 3 / 2, stored.Count);
+    }
+
+    [Fact]
+    public void An_appended_file_does_not_change_the_first_ones_sizes()
+    {
+        byte[] one = [.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(new Mp3HdBuilder().Payload())), .. Mp3HdBuilder.Audio];
+
+        Report report = Mp3HdBuilder.Analyze([.. one, .. one]);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
+    }
+
+    [Fact]
+    public void The_frame_that_can_be_read_is_the_one_read()
+    {
+        byte[] payload = new Mp3HdBuilder().Payload();
+        byte[] compressed = Mp3HdBuilder.Frame([0, 0, 0, 1, 2, 3], 0x08);
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag([.. compressed, .. Mp3HdBuilder.Frame(payload)]), .. Mp3HdBuilder.Audio]);
+
+        Assert.Single(report.Findings, f => f.Code == "mp3hd.duplicate-data");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.not-decoded");
+        Assert.Single(Walk(report.Root), n => n.Name == "Lossless Layer");
     }
 
     private static List<string> Codes(Report report) => report.Findings.Select(f => f.Code).ToList();

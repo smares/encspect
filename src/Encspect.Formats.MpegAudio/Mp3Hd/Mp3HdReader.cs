@@ -31,8 +31,13 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 {
     private const int MaxSizeWidth = 5;
 
+    // A node over more bytes of the payload than this carries only where it starts and ends: under unsynchronization a stretch can lie in half as many runs of
+    // the file as it has bytes.
+    private const int MaxRangedLength = 4096;
+
     private readonly Mp3HdData _data = new();
     private long _position;
+    private bool _isRefused;
 
     // Which fields of the header differ from every file seen.
     private readonly List<string> _unknown = [];
@@ -63,6 +68,11 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         payload.Node.Add(header);
         ReportUnknown(header);
+        if (_isRefused && Left > 0)
+        {
+            payload.Node.Add(NewNode("Unread Data", _position, Left, NodeValue.Integer(Left, "bytes"), ExplainMp3Hd.Unread));
+        }
+
         if (!complete)
         {
             return;
@@ -136,11 +146,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         {
             // The reason says what is wrong; a list of values not seen would only repeat it.
             _unknown.Clear();
-
-            if (Left > 0)
-            {
-                fields.Add(Take("Unread Data", Left, NodeValue.Integer(Left, "bytes"), ExplainMp3Hd.Unread));
-            }
+            _isRefused = true;
 
             context.AddFinding(Severity.Info, "mp3hd.not-decoded", $"The mp3HD data are a variant that no known decoder plays: {refused}. The rest of the header is not read, and the file is analyzed as MP3.", payload.Node);
             return false;
@@ -302,7 +308,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             if (size > 0)
             {
                 Node node = payload.Node.Add(NewNode(name, at, length, NodeValue.Integer(size, "bytes"), description));
-                context.AddFinding(Severity.Info, "mp3hd.extra-layer", $"The mp3HD data hold an extra layer of {Counts.Of(size, "byte", "bytes")} ({name.Replace(" Layer", string.Empty, StringComparison.Ordinal).ToLowerInvariant()}), which is not read.", node);
+                context.AddFinding(Severity.Info, "mp3hd.extra-layer", $"The mp3HD header states an extra layer of {Counts.Of(size, "byte", "bytes")} ({name.Replace(" Layer", string.Empty, StringComparison.Ordinal).ToLowerInvariant()}), which is not read.", node);
             }
 
             at += length;
@@ -394,8 +400,14 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         }
     }
 
+    // Said once, where the layer sizes have not said it already.
     private void LayerCut(Node node)
     {
+        if (_data.IsTruncated)
+        {
+            return;
+        }
+
         _data.IsTruncated = true;
         context.AddFinding(Severity.Warning, "mp3hd.data-truncated", "The mp3HD data end inside the header or the frame access table of the lossless layer.", node);
     }
@@ -573,8 +585,11 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
     private Node NewNode(string name, long position, long length, NodeValue? value, string description)
     {
-        IReadOnlyList<ByteRange> ranges = payload.RangesOf(position, length);
-        long offset = ranges.Count > 0 ? ranges[0].Offset : payload.Node.Offset;
+        IReadOnlyList<ByteRange> ranges = length <= MaxRangedLength ? payload.RangesOf(position, length)
+            : payload.SpanOf(position, length) is { Length: > 0 } span ? [span] : [];
+
+        // Something of no bytes lies where the data end.
+        long offset = ranges.Count > 0 ? ranges[0].Offset : payload.Node.End;
         long extent = ranges.Count > 0 ? ranges[^1].End - offset : 0;
         return new Node(name, offset, extent, value) { Description = description, Topic = Topics.Mp3Hd, Ranges = ranges.Count > 1 ? ranges : null };
     }

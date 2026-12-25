@@ -19,7 +19,6 @@ internal static class ExplainMp3Hd
     public const string HasUnnamedLayer = "Whether the header states one more size, of a layer that has no name.";
     public const string HasMp3DataCheck = "Whether the header holds a 4-byte field for the MP3 data.";
     public const string HasStartOffset = "Whether the header gives a number of samples to drop at the start of the output.";
-    public const string UnknownByte = "A byte that follows the flags only in the streaming variant, whose meaning is unknown.";
     public const string SizeWidth = "The width in bytes of the integers that follow, which are stored in groups of 15 bits so that no MPEG sync word can occur in them.";
     public const string SampleCount = "The number of samples per channel of the original audio.";
     public const string Mp3Size = "The size in bytes of the MP3 stream, from its information frame on, without a trailing ID3v1 tag; 0 means unknown.";
@@ -30,7 +29,7 @@ internal static class ExplainMp3Hd
     public const string StartFrames = "Whole frames of 1,152 samples to drop.";
     public const string StartSamples = "Further samples to drop.";
     public const string Unread = "Bytes not read: the variant of the data they belong to is not one that is described.";
-    public const string Layer = "The lossless layer: a short header, an optional table of frame sizes and then the lossless frames, one for each MP3 frame.";
+    public const string Layer = "The lossless layer: a short header, an optional table of frame sizes and then the lossless frames. The first audio frame of the MP3 stream has none, and the last lossless frames have no MP3 frame.";
     public const string LayerHeader = "The header of the lossless layer.";
     public const string LayerSignature = "The two bytes \"cd\" that start the lossless layer.";
     public const string LayerFlags = "Flags of the lossless layer.";
@@ -57,4 +56,6 @@ internal static class ExplainMp3Hd
     public const string InfoCount = "The number of frame IDs that follow.";
     public const string InfoFrameId = "The ID of the ID3v2 frame that holds the lossless data.";
     public const string InfoUnknown = "A 4-byte field whose meaning is unknown.";
+    public const string InfoCommentLength = "The number of bytes of the comment that follows.";
+    public const string InfoComment = "The comment given to the encoder. The format states no character set, so a comment that is not printable ASCII is shown by its length.";
 }

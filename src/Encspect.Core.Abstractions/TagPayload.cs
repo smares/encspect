@@ -94,6 +94,22 @@ public sealed class TagPayload
         return read;
     }
 
+    // The file bytes from the first to the last that holds [position, position + length), as one range: for a node over a stretch of any length, which has as
+    // many runs as the stretch has inserted bytes. Empty where the payload holds none of it.
+    public ByteRange SpanOf(long position, long length)
+    {
+        length = Math.Min(length, Math.Max(0, Length - position));
+        IReadOnlyList<ByteRange> first = RangesOf(position, Math.Min(length, 1));
+        if (first.Count == 0)
+        {
+            return default;
+        }
+
+        IReadOnlyList<ByteRange> last = RangesOf(position + length - 1, 1);
+        long end = last.Count > 0 ? last[^1].End : first[0].End;
+        return new ByteRange(first[0].Offset, end - first[0].Offset);
+    }
+
     // The file bytes that hold [position, position + length), one range for each run of them, for the nodes of what is read there.
     public IReadOnlyList<ByteRange> RangesOf(long position, long length)
     {
