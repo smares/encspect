@@ -30,7 +30,7 @@ internal static class ExplainSurround
     public const string StatDecisions = "What becomes of each frame: its element reads whole and can be applied, it cannot (the downmix stands), or the frame's ancillary data cannot be located.";
     public const string DecisionDecoded = "The element reads whole, and every level it refers to is known.";
     public const string DecisionOff = "The frame has no element that can be applied, so it stays the stereo downmix.";
-    public const string DecisionLost = "The frame is cut or its main data are missing, so its ancillary data cannot be located.";
+    public const string DecisionLost = "The frame's main data are missing, so its ancillary data cannot be located. A cut frame has no decision.";
     public const string StatNoElement = "Frames whose ancillary data hold no element.";
     public const string StatCrcFailed = "Frames whose element's CRC-12 differs from the one computed.";
     public const string StatBadLength = "Frames whose element states a wrong length.";
