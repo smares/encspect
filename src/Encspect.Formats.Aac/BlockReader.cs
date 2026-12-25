@@ -22,6 +22,11 @@ internal sealed partial class BlockReader
     private CodingRecorder? _recorder;
     private readonly Dictionary<int, SbrHeader> _sbr = [];
 
+    // The low delay SBR headers and parametric stereo header states (packed, PackPsState) in force before the block being read: its length depends on both, so a block that breaks is
+    // read again with them (UnitStore.NoteSbrState).
+    private readonly List<KeyValuePair<int, SbrHeader>> _sbrBefore = [];
+    private readonly List<KeyValuePair<int, int>> _psBefore = [];
+
     // The key of the SBR header an ELD stream's extension payload holds: above every (id << 4) | index of the low delay SBR data.
     private const int EldExtensionKey = 0xFF0;
     private readonly Dictionary<int, int> _sbrHeaderBlock = [];
@@ -114,6 +119,21 @@ internal sealed partial class BlockReader
         _where = where;
         _block = blockIndex;
         _blockSbrLost = false;
+        _sbrBefore.Clear();
+        _psBefore.Clear();
+        if (_setup.HasLowDelaySbr)
+        {
+            foreach (KeyValuePair<int, SbrHeader> header in _sbr)
+            {
+                _sbrBefore.Add(header);
+            }
+
+            foreach (KeyValuePair<int, int[]> state in _psState)
+            {
+                _psBefore.Add(new(state.Key, PackPsState(state.Value)));
+            }
+        }
+
         var bits = new AacBits(data, start, limit);
         // A block that breaks later is lost whole (DecodeFeed.Lost), not by its payload: it counts once, as lost, not again as a lost payload.
         BlockResult result = Run(ref bits, null);
@@ -123,6 +143,46 @@ internal sealed partial class BlockReader
         }
 
         return result;
+    }
+
+    // The low delay SBR headers in force before the block read last.
+    public IReadOnlyList<KeyValuePair<int, SbrHeader>> SbrHeadersBefore => _sbrBefore;
+
+    // The parametric stereo header states in force before the block read last.
+    public IReadOnlyList<KeyValuePair<int, int>> PsStatesBefore => _psBefore;
+
+    // Takes the headers and states in force before a block that is read again.
+    public void RestoreSbrState(IReadOnlyList<KeyValuePair<int, SbrHeader>> headers, IReadOnlyList<KeyValuePair<int, int>> psStates)
+    {
+        foreach (KeyValuePair<int, int> state in psStates)
+        {
+            int[] values = new int[PsStateValues];
+            for (int i = 0; i < values.Length; i++)
+            {
+                values[i] = (state.Value >> (3 * i)) & 7;
+            }
+
+            _psState[state.Key] = values;
+        }
+
+        foreach (KeyValuePair<int, SbrHeader> header in headers)
+        {
+            _sbr[header.Key] = header.Value;
+        }
+    }
+
+    // The eight values of a parametric stereo header state (Sbr.ReadData), each below 8.
+    private const int PsStateValues = 8;
+
+    private static int PackPsState(ReadOnlySpan<int> values)
+    {
+        int packed = 0;
+        for (int i = 0; i < values.Length; i++)
+        {
+            packed |= values[i] << (3 * i);
+        }
+
+        return packed;
     }
 
     // The block's nodes, read from its bytes; error is what stopped the reading, with its node.
@@ -270,8 +330,8 @@ internal sealed partial class BlockReader
         }
         catch (BlockOverrun)
         {
-            // Every element catches its own overrun, so this one is the next element ID's: the block holds no END element.
-            var error = new BlockError("aac.element-past-end", "ends before its END element", null, toEnd: true) { Element = "raw data block" };
+            // Every element catches its own overrun, so this one is the next element ID's: the block holds no END element. The error resilient syntaxes have none.
+            var error = new BlockError("aac.element-past-end", _setup.IsEr ? "ends before its last element" : "ends before its END element", null, toEnd: true) { Element = "raw data block" };
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }

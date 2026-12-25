@@ -8,6 +8,9 @@ namespace Encspect.Formats.Aac.Decoding;
 // generator, complex prediction's MDST estimate and the window transitions. Streams with time-warped MDCT, or MPEG Surround 2-1-2 with stereoConfigIndex 3 and harmonic SBR, are refused.
 public sealed class UsacDecoder : IDecoder
 {
+    // For the tests that compare a damaged stream's decode with the undamaged one: noise filling and SBR's noise floor and sinusoids, whose state a gap restarts, are left out of the output.
+    internal bool ForComparison { get; init; }
+
     public string Id => DecodeFeed.UsacCodecId;
 
     public bool DeclaresChecksums => false;
@@ -34,6 +37,6 @@ public sealed class UsacDecoder : IDecoder
             throw new InvalidDataException("The configuration of the xHE-AAC stream is not one its access units can be decoded with");
         }
 
-        return new UsacFrameDecoder(context, config, usac);
+        return new UsacFrameDecoder(context, config, usac) { ForComparison = ForComparison };
     }
 }

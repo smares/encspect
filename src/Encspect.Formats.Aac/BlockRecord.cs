@@ -84,6 +84,9 @@ internal static class BlockRecord
     public const int UsacFlagPreviousFrame = 4;
     public const int UsacFlagTnsOnLeftRight = 8;
 
+    // The complex prediction coefficients are coded as differences from the unit before (delta_code_time).
+    public const int UsacFlagDeltaTime = 16;
+
     // The imaginary parts of complex prediction's coefficients (the real parts are in the place of the codebooks, as full ints), for the band pair that starts at sfb in group g at g * 32 + sfb / 2.
     public const int UsacAlphaImaginary = Prediction + PredictionInts;
 
