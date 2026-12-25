@@ -117,7 +117,6 @@ internal sealed class SbrElement
 
     public int K2 => _layout?.K2 ?? 64;
 
-    // Resets what crosses frames, at a loss.
     // SbrChannel.IsChirpUnsettled of the last frame, of any channel, and whether a failed unit is why.
     public bool IsChirpUnsettled => _channel.Take(_channels).Any(static x => x.IsChirpUnsettled);
 
@@ -131,6 +130,7 @@ internal sealed class SbrElement
         }
     }
 
+    // Resets what crosses frames, at a loss.
     public void Reset()
     {
         foreach (SbrChannel channel in _channel)

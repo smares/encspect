@@ -122,6 +122,7 @@ internal static class Id3v2FrameTexts
         ["GRP1"] = "Grouping. iTunes writes it; no ID3v2 version defines it.",
         ["MVNM"] = "Movement name. iTunes writes it; no ID3v2 version defines it.",
         ["MVIN"] = "Movement number. iTunes writes it; no ID3v2 version defines it.",
+        ["XHD3"] = "mp3HD's lossless data, the part that restores the original samples beside the MP3 stream. No ID3v2 version defines the frame, and no specification of its data is published; the analyzer shows their header and table of frame sizes and does not decode them.",
     };
 
     private static readonly Dictionary<string, string> V23Frames = Definitions.ToDictionary(
@@ -251,6 +252,7 @@ internal static class Id3v2FrameTexts
     public static string? TopicFor(int major, string id) => (major == 2 && V22Ids.TryGetValue(id, out (string Frame, string Section) v23) ? v23.Frame : id) switch
     {
         "TSSE" => Topics.EncoderDetection,
+        "XHD3" => Topics.Mp3Hd,
         _ => null,
     };
 }

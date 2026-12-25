@@ -133,6 +133,24 @@ public class ComplexityTests
         Assert.Equal(60_000, report.Root.Children.Count(c => c.Name == "ID3v2"));
     }
 
+    // MP3 Surround frames in stretches of nine, each behind an ID3v2.4 tag whose SEEK frame points past them to the next one: every stretch is a region of its
+    // own, and the size series once searched every region's elements for every frame (41 s for 8,000 stretches).
+    [Fact]
+    public void ManyRegionsOfSurroundElements()
+    {
+        byte[] frames = SurroundBuilder.Frames(9, SurroundBuilder.Element());
+        byte[] offset = new byte[4];
+        BinaryPrimitives.WriteInt32BigEndian(offset, frames.Length);
+        byte[] stretch = [.. Id3v2(Frame("SEEK", offset)), .. frames];
+        byte[] last = [.. Id3v2(Frame("TIT2", [0, .. "x"u8])), .. frames];
+
+        Report report = Timed([.. Repeat(stretch, 11_999), .. last]);
+
+        Series size = Assert.Single(report.Streams).Series.Single(s => s.Name == "Surround Data Size");
+        Assert.Equal(12_000 * 9, size.Values.Length);
+        Assert.Equal(30, size.Values.Span[^1]);
+    }
+
     // Packets of 40 bytes that each start a media object of 16 MiB and never finish it: the buffer of an object
     // grows with its fragments, where it was allocated at the size it stated (299 s for 200,000 of them).
     [Fact]

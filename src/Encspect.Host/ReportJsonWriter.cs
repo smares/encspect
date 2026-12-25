@@ -22,7 +22,9 @@ namespace Encspect.Host;
 // concept also has concept, and a numeric series that is a form of a quantity has quantity. A stream that may have a correction file has correction
 // after verification (status: consistent, inconsistent, missing, notWritten or unchecked; source; basis; problems of kind, count, offset and length;
 // reason), and the stream of a correction file isCorrectionFile; a report whose parser read a correction file has companions after findings, each with
-// role and the fields of a report, its offsets those of its own file. A stream of an analysis that
+// role and the fields of a report, its offsets those of its own file. A stream that announces an MPEG-2 extension
+// bitstream has extension there (status: consistent, inconsistent, missing or unchecked; source; isUsed; problems of kind, count, offset and length; reason), and
+// its file's entry in companions has the role extension. A stream of an analysis that
 // asked for measurements has measurements after verification: status, samples, firstPosition, lostSamples, gaps, sampleRate,
 // channels, channelsMeasured, the spectrum (rows in tenths of a dB, the cutoff in whole hertz and tenths of a dB as
 // {value, unit}; the bandwidth and its floor, the slope, the partialCutoff, the holes with their row shares, and the midSide spectra with their cutoffs and holes), the levels (samplePeak, rms, dcOffset and dcOffsetLevel as {value, unit, perChannel}, null for minus infinity;
@@ -375,6 +377,11 @@ public static class ReportJsonWriter
         if (stream.Correction is { } correction)
         {
             WriteCorrection(writer, correction);
+        }
+
+        if (stream.Extension is { } extension)
+        {
+            WriteExtension(writer, extension);
         }
 
         if (filter.ShowsStated && stream.StatedLevels.Count > 0)
@@ -2080,6 +2087,36 @@ public static class ReportJsonWriter
 
         writer.WriteEndArray();
         if (correction.Reason is { } reason)
+        {
+            writer.WriteString("reason", reason);
+        }
+
+        writer.WriteEndObject();
+    }
+
+    private static void WriteExtension(Utf8JsonWriter writer, ExtensionPairing extension)
+    {
+        writer.WriteStartObject("extension");
+        writer.WriteString("status", ExtensionText.Word(extension.Status));
+        if (extension.Source is { } source)
+        {
+            writer.WriteString("source", source);
+        }
+
+        writer.WriteBoolean("isUsed", extension.IsUsed);
+        writer.WriteStartArray("problems");
+        foreach (ExtensionProblem problem in extension.Problems)
+        {
+            writer.WriteStartObject();
+            writer.WriteString("kind", ExtensionText.Word(problem.Kind));
+            writer.WriteNumber("count", problem.Count);
+            writer.WriteNumber("offset", problem.Node.Offset);
+            writer.WriteNumber("length", problem.Node.Length);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        if (extension.Reason is { } reason)
         {
             writer.WriteString("reason", reason);
         }

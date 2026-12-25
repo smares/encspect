@@ -172,7 +172,7 @@ public sealed class Id3v2TagParser : ITagParser
         long end = Math.Min(declaredEnd, reader.End);
         var tag = new Node(Name, start, end - start, $"2.{major}.{revision}") { Kind = NodeKind.Tag, Description = Explain.Id3v2Tag, Topic = Topics.Id3v2 };
         bool truncated = declaredEnd > reader.End;
-        var state = new ParseState(tag, major) { IsTruncated = truncated };
+        var state = new ParseState(tag, major) { IsTruncated = truncated, DeclaredSize = size };
 
         state.Evidence.Add(new Evidence($"Signature \"ID3\" with version 2.{major}.{revision}", start, 5));
         state.Evidence.Add(new Evidence($"Syncsafe size of {Counts.Of(size, "byte", "bytes")}", start + 6, 4));
@@ -286,10 +286,10 @@ public sealed class Id3v2TagParser : ITagParser
                 $"The {what} of the ID3v2 tag stop at 0x{stop:X}, where its declared size cannot end; the tag is taken to end there.",
                 cut));
             return TagProbe.Accept(cut, signatureOffset, confidence, state.Evidence, state.Findings.Select(f => f.Node == tag ? f with { Node = cut } : f).ToList(), next,
-                EncoderClaims(state), gapless, stated);
+                EncoderClaims(state), gapless, stated, state.Payloads);
         }
 
-        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless, stated);
+        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless, stated, state.Payloads);
     }
 
     // TSSE (TSS in ID3v2.2): "the used audio encoder and its settings when the file was encoded"
@@ -1130,10 +1130,15 @@ public sealed class Id3v2TagParser : ITagParser
             }
         }
 
+        // The stretch of the file that holds the content, and whether unsynchronization has to be undone in it (the whole tag's in 2.2 and 2.3, the frame's in 2.4).
+        long contentStart = raw.OffsetOf(pos);
+        bool isUnsynchronized = major == 4 ? extras.IsUnsynchronized || tagUnsync : tagUnsync;
+
         if (extras.IsEncrypted)
         {
             long offset = raw.OffsetOf(pos);
-            frame.Add("Encrypted Data", offset, frameEnd - offset, NodeValue.Integer(frameEnd - offset, "bytes"), Explain.EncryptedData);
+            Node encrypted = frame.Add("Encrypted Data", offset, frameEnd - offset, NodeValue.Integer(frameEnd - offset, "bytes"), Explain.EncryptedData);
+            AddPayload(body, state, id, encrypted, contentStart, frameEnd, decodedSize, isUnsynchronized, "the frame is encrypted");
             findings.Add(new Finding(Severity.Info, "id3v2.frame-encrypted", $"Frame {id} is encrypted; its content is not decoded.", frame));
             return;
         }
@@ -1141,7 +1146,8 @@ public sealed class Id3v2TagParser : ITagParser
         if (extras.IsCompressed)
         {
             long offset = raw.OffsetOf(pos);
-            frame.Add("Compressed Data", offset, frameEnd - offset, NodeValue.Integer(frameEnd - offset, "bytes"), Explain.CompressedData);
+            Node compressed = frame.Add("Compressed Data", offset, frameEnd - offset, NodeValue.Integer(frameEnd - offset, "bytes"), Explain.CompressedData);
+            AddPayload(body, state, id, compressed, contentStart, frameEnd, decodedSize, isUnsynchronized, "the frame is compressed");
             MappedBytes? inflated = Decompress(state, frame, content, raw.Length < readTotal, dataLength, offset, frameEnd);
             if (inflated is null)
             {
@@ -1175,6 +1181,20 @@ public sealed class Id3v2TagParser : ITagParser
         if (image is { } info)
         {
             state.Images[frame] = info;
+        }
+
+        if (!extras.IsCompressed && frame.Children.FirstOrDefault(c => c.Name == Id3v2FrameDecoder.LosslessData) is { } lossless)
+        {
+            AddPayload(body, state, id, lossless, contentStart, frameEnd, decodedSize, isUnsynchronized, null);
+        }
+    }
+
+    // mp3HD's lossless data is read by the MPEG audio parser, from the file (TagPayload).
+    private static void AddPayload(Id3v2BodyReader body, ParseState state, string id, Node node, long start, long end, long length, bool isUnsynchronized, string? refusal)
+    {
+        if (id == Id3v2FrameDecoder.Mp3HdFrame)
+        {
+            state.Payloads.Add(new TagPayload(id, node, body.Reader, start, end, length, isUnsynchronized, state.Tag.Offset, state.DeclaredSize, refusal));
         }
     }
 
@@ -1446,6 +1466,10 @@ public sealed class Id3v2TagParser : ITagParser
         public bool HasProblems => Findings.Any(f => f.Severity >= Severity.Warning);
 
         public bool IsTruncated { get; init; }
+
+        public long DeclaredSize { get; init; }
+
+        public List<TagPayload> Payloads { get; } = [];
 
         // Frames that declare more bytes than the tag holds: shown as far as they go, but they state no gain or peak.
         public HashSet<Node> CutFrames { get; } = new(ReferenceEqualityComparer.Instance);

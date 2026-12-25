@@ -82,6 +82,11 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _outOfRange.Confine(_output, n, _channels, n, _bitDepth, frame.FirstSample, frame);
         _sink ??= _context.DeclareOutput(new PcmFormat((int)_cookie.SampleRate, _channels, _bitDepth, SampleFormat.Integer) { ChannelLayout = _cookie.Layout });
+        if (frame.FollowsGap)
+        {
+            _context.BreakMeasurements(frame.FirstSample);
+        }
+
         _sink.Write(new PcmBlock(frame.FirstSample, n, _channels, n, _output.AsSpan(0, _channels * n)));
         return n;
     }

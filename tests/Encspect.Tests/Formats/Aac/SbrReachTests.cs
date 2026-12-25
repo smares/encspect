@@ -88,4 +88,19 @@ public class SbrReachTests
 
         Assert.Equal(12288, withheld.AfterGap);
     }
+
+    // MPEG Surround 2-1-2 behind SBR, one unit lost: the decorrelator's slots count from the unit where SBR has settled (13.4 LSB of 16 bits otherwise).
+    [Fact]
+    public void TheUpmixSlotsAfterALossCountFromWhereSbrHasSettled()
+    {
+        const string name = "xhe-fdk-lead-24k.m4a";
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        units[8] = [0];
+        WithheldCounts withheld = Analyzer.CreateDefault().Analyze(name, new MemoryStream(LdMpsWithheldTests.MovieOf(entry, units, 2048)), options).Streams.Single().Measurements!.WithheldByReason;
+
+        Assert.Equal(35779, withheld.AfterGap);
+    }
 }

@@ -1,5 +1,5 @@
 {
- "description": "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with the MP3 Surround signature: every first byte keeps the bits 0xCF, every second byte the bits 0x30.",
+ "description": "Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data keeps the bits of MP3 Surround's signature (0xCF in every first byte, 0x30 in every second), which mp3guessenc takes for it, but holds no element with a right CRC-12: not MP3 Surround.",
  "length": 5015,
  "crosscheck": true,
  "regions": [
@@ -7,11 +7,6 @@
    "name": "MPEG Audio",
    "offset": 0,
    "length": 5015,
-   "ancillary": {
-    "Enhancement": "MP3 Surround",
-    "Enhancement/Ancillary Data": "3383 bytes",
-    "Enhancement/Data Rate": "86.3 kbps"
-   },
    "statistics": {
     "Statistics": "12 frames, 0.313 s",
     "Statistics/Frames": "12",
@@ -1925,12 +1920,7 @@
    "reservoir_fill_over_time": "258"
   }
  ],
- "findings": [
-  {
-   "code": "mpeg-audio.mp3-surround",
-   "contains": "3383 bytes"
-  }
- ],
+ "findings": [],
  "silent": true,
  "mp3guessenc": {
   "blocks": {
@@ -1961,10 +1951,7 @@
   "scalefac_scale_used": false,
   "scfsi_used": false
  },
- "detected_encoder": {
-  "name": "Fraunhofer MP3 Surround encoder",
-  "confidence": "Medium"
- },
+ "detected_encoder": null,
  "mp3guessenc_guess": "Fraunhofer IIS mp3Surround 5.1 encoder",
  "mp3guessenc_ofl": null
 }

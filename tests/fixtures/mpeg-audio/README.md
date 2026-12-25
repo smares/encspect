@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MPEG audio.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_extension_fixtures.py`, `make_mpeg_fixtures.py`, `make_layer2_fixtures.py`, `make_layer3_fixtures.py`, `make_layer3_derived_fixtures.py`, `make_mp3pro_fixtures.py`, `mp3pro_elements.py`, `import_mp3pro_encodes.py`, `make_mp3_surround_fixtures.py`, `import_mp3hd_encodes.py`, `make_plusv_fixtures.py`, `plusv_blocks.py`, `make_vbr_fixtures.py`, `make_stats_fixtures.py`, `make_emphasis_fixtures.py`, `make_external_mpeg_fixtures.py`.
 
 - Fixtures: 259.
 - With a manifest: 259, of which without a description: 0.
 - Without a manifest: 0.
 
-Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
+Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`extension`](extension/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 

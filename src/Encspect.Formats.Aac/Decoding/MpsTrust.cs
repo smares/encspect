@@ -2,7 +2,8 @@ namespace Encspect.Formats.Aac.Decoding;
 
 // What the upmix (low delay MPEG Surround of ELD v2, MPEG Surround of xHE-AAC) still lacks after a loss. It ends where all of these have: a frame that codes its parameters across frequency and the unit after it (matrices are interpolated from the
 // ones before), the slots of the tail of the decorrelator and the filter banks, and with smoothing on the smoothed matrices' memory of the unknown ones (without it, up to 3,390 LSB were left in xHE-AAC's conformance streams; the slots cover
-// their temporal shaping too). With no such frame it lasts.
+// their temporal shaping too). With no such frame it lasts. While SBR behind the core has not settled, the decorrelator is fed a wrong high band, so the slots count only from then on
+// (5.4 LSB on er_eld_ldmps_24khz unit 42 and 13.4 on xhe-fdk-lead-24k unit 8 otherwise).
 internal struct MpsTrust
 {
     // Time slots after a loss until the tail of the decorrelator and the filter banks is gone. The decorrelators' coefficients give the tail: USAC's (pole 0.900) is at -285 dB after 320 slots;
@@ -20,6 +21,7 @@ internal struct MpsTrust
 
     private bool _isLost;
     private bool _isParameterLost;
+    private int _tail;
     private int _slots;
     private int _after;
 
@@ -29,7 +31,8 @@ internal struct MpsTrust
         mps.Distrust();
         _isLost = true;
         _isParameterLost = true;
-        _slots = mps.IsLowDelay ? LowDelaySettleSlots : SettleSlots;
+        _tail = mps.IsLowDelay ? LowDelaySettleSlots : SettleSlots;
+        _slots = _tail;
     }
 
     // Before the unit's upmix; data is empty where the unit has none. While the parameters are unknown, so is what is smoothed from them.
@@ -51,15 +54,16 @@ internal struct MpsTrust
     }
 
     // After the unit's upmix: whether the unit is still affected.
-    public bool Step(int timeSlots, UsacMpsDecoder mps)
+    public bool Step(int timeSlots, UsacMpsDecoder mps, bool isSbrSettling)
     {
         if (!_isLost)
         {
             return false;
         }
 
+
         _isLost = _isParameterLost || _slots > 0 || _after > 0 || mps.SmoothingResidue >= Residue;
-        _slots = Math.Max(0, _slots - timeSlots);
+        _slots = isSbrSettling ? Math.Max(_slots, _tail) : Math.Max(0, _slots - timeSlots);
         _after = Math.Max(0, _after - 1);
         return _isLost;
     }

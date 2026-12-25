@@ -233,7 +233,7 @@ public class Mp3ProChannelSpanTests
         byte[][] before = WithBadElementCrc(FramesOf(Rewritten, 21), 20);
         byte[][] frames = [.. before, .. FramesOf(MonoFile, Mono), .. FramesOf(Stereo, 43).Skip(38)];
 
-        Assert.Equal([20, 21, 22, 23, 24, 25, 26], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
+        Assert.Equal([20, 21, 22, 23, 24, 25, 26, 27], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
     }
 
     // The frame after a left-out stereo frame takes its output through the band replication's delay, whatever its channels.
@@ -244,7 +244,7 @@ public class Mp3ProChannelSpanTests
         byte[][] mono = FramesOf(MonoFile, Mono);
         byte[][] frames = [.. before, .. mono, .. FramesOf(Stereo, 39).Skip(38), .. mono];
 
-        Assert.Equal([20, 21, 22, 23, 24, 25, 26], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
+        Assert.Equal([20, 21, 22, 23, 24, 25, 26, 27], LeftOut(frames, WithholdReason.ChecksumFailed, 20));
     }
 
     // A level out of range right after a gap keeps the core's state: the second channel's count of the frames the core's state reaches goes on through the lost frame.

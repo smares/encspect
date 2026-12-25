@@ -40,6 +40,13 @@
 - **iTunSMPB:** a COMM frame (COM in ID3v2.2) with the description `iTunSMPB`, whose text holds the hexadecimal words of Apple's gapless comment, is a gapless claim (`GaplessClaim`: the second word the encoder delay, the third the padding, the fourth the samples between them), which the host hands to the format parser with the encoder claims; MPEG audio reports it ([mpeg-audio.md](../formats/mpeg-audio.md)). A comment whose words are not three hexadecimal numbers after the first (of at most 16 digits and a value below 2^40) is no claim and gets the warning `id3v2.itunsmpb-invalid`, as MP4's malformed iTunSMPB does with `mp4.itunsmpb-invalid`.
 - A TSSE frame (TSS in ID3v2.2) is a claim of the encoder role: the specification defines it as the used audio encoder and its settings (ID3v2.3 section 4.2.1, ID3v2.4 frames section 4.2.5). The text of ffmpeg's muxer ("Lavf60.16.100"), which ffmpeg writes into it whatever encoded the audio, is a claim of the writer role, and its libavcodec encoder ID ("Lavc…") one of the encoder role. Either is low confidence, since the software that wrote the tag fills it in.
 
+## mp3HD
+
+- A frame with the ID `XHD3`, which no ID3v2 version defines, holds mp3HD's lossless data. Its value is "mp3HD lossless data (not decoded)", with a "Lossless Data" child of its size. Where MPEG-1 Layer III audio follows the tag, the MPEG audio parser adds the data's header and frame access table under it, with unsynchronization undone ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)).
+- ID3v2.3 sizes are plain integers and ID3v2.4 sizes syncsafe, as for any frame; the mp3HD encoder 1.5.0 writes ID3v2.4.
+- Where MPEG-1 Layer III audio (32, 44.1 or 48 kHz) follows the tag, the host adds `mp3hd.lossless-data` (info) with the stored size of the frames, their share of the file and their average bitrate; repeated frames are one finding with their count. Before any other audio (Layer I or II, MPEG-2 or 2.5 Layer III, another format), and before MP3 Surround or MP3+V, which no known encoder writes together with mp3HD, it adds the warning `mp3hd.unexpected-stream` instead. The first stream after the tag decides.
+- A frame whose size runs past the tag is `id3v2.frame-too-large`, and the data shown is what the tag holds.
+
 ## Stated gain and loudness
 
 Listed in each audio stream's Stated block, marked as the file's ([cli.md](../cli.md#stated-gain-and-loudness)):

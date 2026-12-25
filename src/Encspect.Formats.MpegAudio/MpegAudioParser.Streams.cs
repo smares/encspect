@@ -157,6 +157,7 @@ public sealed partial class MpegAudioParser
             }
         }
 
+        List<SurroundScan> surrounds = SurroundScansOf(state, start, end);
         bool isMp3Pro = pro is { IsMp3Pro: true };
         bool isDoubled = isMp3Pro || state.Build.PlusVScans.Any(p => p.FirstFrame >= start && p.FirstFrame < end && p.IsDoubled);
         if (isDoubled)
@@ -187,8 +188,9 @@ public sealed partial class MpegAudioParser
             CategorySeries = categories,
             StatedLevels = stated.Items,
             StatedLevelsOmitted = stated.Omitted,
+            Extension = ExtensionOf(state, start),
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
-                ? session.Finish(Checksums(pro, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed))
+                ? session.Finish([.. Checksums(pro, surrounds, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed), .. ExtensionChecksums(state, start)])
                 : null,
         };
     }
@@ -390,13 +392,19 @@ public sealed partial class MpegAudioParser
             });
         }
 
+        if (state.Build.Extension is { Pairing.IsUsed: true } extension && extension.StreamStart == start)
+        {
+            AddExtensionSeries(series, state, extension, start, end, offsets, starts, first.Distribution);
+        }
+
         var categories = new List<CategorySeries>();
         coding.Build(bitrate, new TimeIndex(starts, firstUnits.ToArray()), starts, series, categories);
+        AddSurroundSeries(state, start, end, offsets, starts, regions, SurroundScansOf(state, start, end), series);
         return (series, categories);
     }
 
-    // The checksums the stream states: the frames' CRC-16, for an mp3PRO stream the elements' 7-bit CRC and a VBRX header's CRC-16 over the bytes of its frame before it.
-    private static ChecksumTally[] Checksums(Mp3ProScan? pro, long stored, long checkedCount, long failed, long vbrxStored, long vbrxFailed)
+    // The checksums the stream states: the frames' CRC-16, for an mp3PRO stream the elements' 7-bit CRC, for an MP3 Surround stream the elements' CRC-12 and a VBRX header's CRC-16 over the bytes of its frame before it.
+    private static ChecksumTally[] Checksums(Mp3ProScan? pro, IReadOnlyList<SurroundScan> surrounds, long stored, long checkedCount, long failed, long vbrxStored, long vbrxFailed)
     {
         var tallies = new List<ChecksumTally>
         {
@@ -405,6 +413,19 @@ public sealed partial class MpegAudioParser
         if (pro is not null)
         {
             tallies.Add(new ChecksumTally { Name = SbrCrc, Covers = ChecksumCoverage.CodedData, Stored = pro.Tally.CrcStored, Checked = pro.Tally.CrcStored, Failed = pro.Tally.CrcFailed });
+        }
+
+        if (surrounds.Count > 0)
+        {
+            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + s.Headers.Count));
+            tallies.Add(new ChecksumTally
+            {
+                Name = SurroundCrc,
+                Covers = ChecksumCoverage.CodedData,
+                Stored = checkedElements + surrounds.Sum(s => (long)s.BadLength),
+                Checked = checkedElements,
+                Failed = surrounds.Sum(s => (long)s.Failed),
+            });
         }
 
         if (vbrxStored > 0)

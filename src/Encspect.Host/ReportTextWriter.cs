@@ -28,7 +28,12 @@ public static class ReportTextWriter
         foreach (CompanionReport companion in report.Companions)
         {
             writer.WriteLine();
-            writer.WriteLine($"{Escape(companion.Report.Source)} ({(companion.Role == CompanionReport.Correction ? "correction file" : companion.Role)})");
+            writer.WriteLine($"{Escape(companion.Report.Source)} ({(companion.Role switch
+            {
+                CompanionReport.Correction => "correction file",
+                CompanionReport.Extension => "extension bitstream",
+                _ => companion.Role,
+            })})");
             WriteBody(companion.Report, writer, showOffsets, filter, explain);
         }
     }
@@ -125,6 +130,21 @@ public static class ReportTextWriter
             }
         }
 
+        Dictionary<Node, List<(int Stream, string Text)>> extensions = new(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < report.Streams.Count; i++)
+        {
+            StreamInfo stream = report.Streams[i];
+            if (stream.Extension is { } pairing && stream.Nodes.Count > 0)
+            {
+                if (!extensions.TryGetValue(stream.Nodes[0], out List<(int, string)>? list))
+                {
+                    extensions[stream.Nodes[0]] = list = [];
+                }
+
+                list.Add((i + 1, ExtensionText.Describe(pairing)));
+            }
+        }
+
         Dictionary<Node, List<(int Stream, IReadOnlyList<StatedLine> Lines, string? Omitted)>> stated = new(ReferenceEqualityComparer.Instance);
         for (int i = 0; i < report.Streams.Count; i++)
         {
@@ -182,7 +202,7 @@ public static class ReportTextWriter
             }
         }
 
-        WriteNode(only ?? report.Root, writer, new Options(showOffsets, explain, filter, verified, shares) { Measured = measured, Corrections = corrections, Coded = coded, Stated = stated }, 0, anchored);
+        WriteNode(only ?? report.Root, writer, new Options(showOffsets, explain, filter, verified, shares) { Measured = measured, Corrections = corrections, Extensions = extensions, Coded = coded, Stated = stated }, 0, anchored);
         if (only is not null)
         {
             return;
@@ -275,6 +295,16 @@ public static class ReportTextWriter
                 Indent(writer, depth + 1);
                 writer.Write(verifications.Count > 1 ? $"Verified (stream {stream}): " : "Verified: ");
                 writer.WriteLine(Escape(verification));
+            }
+        }
+
+        if (options.Extensions.TryGetValue(node, out List<(int Stream, string Text)>? extended))
+        {
+            foreach ((int stream, string pairing) in extended)
+            {
+                Indent(writer, depth + 1);
+                writer.Write(extended.Count > 1 ? $"Extension bitstream (stream {stream}): " : "Extension bitstream: ");
+                writer.WriteLine(Escape(pairing));
             }
         }
 
@@ -502,6 +532,8 @@ public static class ReportTextWriter
         public Dictionary<Node, List<(int Stream, IReadOnlyList<MeasurementLine> Lines)>> Measured { get; init; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<Node, List<(int Stream, string Text)>> Corrections { get; init; } = new(ReferenceEqualityComparer.Instance);
+
+        public Dictionary<Node, List<(int Stream, string Text)>> Extensions { get; init; } = new(ReferenceEqualityComparer.Instance);
 
         public Dictionary<Node, List<(int Stream, IReadOnlyList<StatedLine> Lines, string? Omitted)>> Stated { get; init; } = new(ReferenceEqualityComparer.Instance);
 

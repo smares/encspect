@@ -1,0 +1,34 @@
+{
+  "description": "An ID3v2.4 XHD3 frame (mp3HD's lossless data) of 300 bytes, its size syncsafe, before MPEG frames, as the mp3HD encoder 1.5.0 writes it.",
+  "length": 1991,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.4.0",
+      "confidence": "High",
+      "fields": {
+        "XHD3": "mp3HD lossless data (not decoded)",
+        "XHD3/Header/Size": "300",
+        "XHD3/Lossless Data": "300 bytes"
+      },
+      "offset": 0,
+      "length": 323
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 323,
+      "length": 1668
+    }
+  ],
+  "findings": [
+    {
+      "code": "mp3hd.lossless-data",
+      "contains": "300 bytes in an ID3v2 XHD3 frame"
+    },
+    {
+      "code": "mp3hd.header-invalid",
+      "contains": "signature"
+    }
+  ],
+  "statedLevels": []
+}

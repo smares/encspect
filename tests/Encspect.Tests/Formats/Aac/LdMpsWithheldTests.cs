@@ -34,7 +34,7 @@ public class LdMpsWithheldTests
     }
 
     // Units withheld after a loss, where unit n holds frames(n): the run from the first unit on, as FrameDecoder.Upmix does it.
-    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400, int shaping = 0)
+    private static int Withheld(int slots, Func<int, int[]> frames, int units = 400, int shaping = 0, int settling = 0)
     {
         var config = new LdMpsConfig(48000, slots, 2, LdMpsConfig.Tree212, 0, false, 0, shaping, 0, 0, IsCut: false);
         var mps = new UsacMpsDecoder(config, slots, 64);
@@ -47,7 +47,7 @@ public class LdMpsWithheldTests
             int[] record = frames(n);
             trust.Read(record, mps);
             mps.Process(record, re, im, 64, [], [], 0);
-            if (!trust.Step(slots, mps))
+            if (!trust.Step(slots, mps, n < settling))
             {
                 return n;
             }
@@ -62,6 +62,13 @@ public class LdMpsWithheldTests
     [InlineData(16, 24)]
     public void TheSpanAfterALossIsCountedInSlots(int slots, int units) =>
         Assert.Equal(units, Withheld(slots, _ => Record(slots, true)));
+
+    // While SBR behind the core settles, the decorrelator is fed a wrong high band: the slots count from its end.
+    [Theory]
+    [InlineData(8, 48)]
+    [InlineData(16, 24)]
+    public void TheSlotsCountFromTheEndOfSbrsSettling(int slots, int units) =>
+        Assert.Equal(10 + units, Withheld(slots, _ => Record(slots, true), settling: 10));
 
     // The span also waits for a frame that codes its parameters across frequency, and the unit after it; with none it lasts.
     [Theory]

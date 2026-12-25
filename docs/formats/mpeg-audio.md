@@ -14,7 +14,7 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
   - **Dynamic crosstalk:** a channel that dynamic crosstalk leaves out and whose mode names no source copies the base channel on its own side, as ISO/IEC 13818-3 2.5.2.15 says: a left or left surround channel the left one, a right or right surround channel the right one, and a center or surround channel the one `dyn_cross_LR` names. The multichannel CRC checks it, since the number of scfsi fields it covers depends on which base channel a copy took its allocation from.
   - **The reference software's reading:** the ISO reference software was observed to let `dyn_cross_LR` name the source of every copy in 3/1 and 2/2, which the text does not say. A frame is read by the text first; where its multichannel CRC fails and the software's reading holds it, the frame is read that way and a warning (`mpeg-audio.multichannel-reference-software-reading`) says so.
 - **VBR headers:** Xing, Info, LAME, VBRI and VBRX. The LAME tag's CRC and its music CRC are verified, and the VBRX header's CRC-16.
-- **mp3PRO and MP3 Surround:** detected from the signature their encoders put into the ancillary data of every frame. mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; MP3 Surround's data are not.
+- **mp3PRO and MP3 Surround:** mp3PRO detected from the signature its encoders put into the ancillary data of every frame, MP3 Surround from the elements of its data (R4). mp3PRO's band replication elements are also read, as [mp3PRO elements](#mp3pro-elements) describes; of MP3 Surround's data only the frame around it is read, as [MP3 Surround elements](#mp3-surround-elements) describes.
 - **Fraunhofer's Original File Length block.**
 - **MP3+V (PlusV):** the blocks of VLSI Solution's high-band data, as [MP3+V](#mp3v-plusv) describes.
 
@@ -107,9 +107,16 @@ MP1, MP2 and MP3 (MPEG-1, MPEG-2 and MPEG-2.5, Layers I to III).
   - 3/2 + LFE is 5.1 in six channels; multilingual channels are counted apart.
   - A possible, unverified extension keeps the stereo base, and so does a stream whose configuration changes, with an info finding.
   - The conformance manifest records each stream's channels and layout, and mctoolamed's channel files and multilingual channels confirm them.
-- **The extension bitstream:** where one exists, the multichannel data continues in it, after the base frame's bits minus `n_ad_bytes` of MPEG-1 ancillary data at its end.
-  - It is a separate file, so frames whose multichannel side information does not fit the base frame are reported as continuing there, with their CRC not verified.
-  - Where no frame's side information fits, no CRC can confirm the extension. If nine in ten candidate frames carry the same multichannel header and continue in an extension bitstream, it is reported as a possible, unverified extension.
+- **The extension bitstream:** where one exists, the multichannel data continues in it, after the base frame's bits minus `n_ad_bytes` of MPEG-1 ancillary data at its end. It is a second file of frames, each with a sync word, a CRC, its length (at most 2,047 bytes) and the data (2.5.1.1.2, 2.5.1.5); the design is [mpeg2-extension.md](../design/mpeg2-extension.md).
+  - **The file** is the stream's name with the extension `.ext`, read as a [companion file](../architecture.md#companion-files); the parser asks only where at least two candidate frames set `ext_bit_stream_present`. The first such stream of a file gets it. A stream whose ancillary data the multichannel decision rejects causes no lookup.
+  - **Pairing:** the k-th base frame that announces an extension takes the k-th extension frame, since nothing numbers the frames. After a gap in either file the frames are paired on only where one number of lost frames fits the frame lengths beside it, and only while the multichannel CRCs and lengths hold; bytes that are no frame before the stream's first frame (all-zero padding excepted) or before the file's first one leave the file unused. Where the two files differ in their number of frames and no gap or cut explains it, the report says that the place is unknown (`FramesShort`, `FramesLeft`). Such a stream's pairs may be shifted.
+  - **With the file,** the multichannel side information is read from the two parts joined, so its CRC is verified wherever it continues; the fields past the break are shown in the extension file's tree, a field cut by the break in both. The stream reports the pairing (consistent, inconsistent, missing or unchecked; in JSON `extension`, in CSV `Extension Bitstream`), the extension frames' CRC count, and the figures "Frames With an Extension", "Header-Only Frames", "Extension Frame Size" and "Extension Bitrate" with a series each for the last two.
+  - **Decoding** still gives the base stereo.
+  - **Without the file** the frames whose side information does not fit are reported as continuing in the extension bitstream, with their CRC not verified. Where no frame's side information fits, no CRC can confirm the extension: if nine in ten candidate frames carry the same multichannel header and continue in an extension bitstream, it is reported as a possible, unverified extension.
+  - **A file that does not belong** is rejected where none of its first pairs can be read (64 frames past the damaged start of the base file, if any), and else where fewer than half of the announcing frames can; no more than twice the stream's frames and 64 are ever listed; a stretch of 1 MiB without a frame ends the reading.
+  - **The extension file opened alone** is recognized by a chain of frames ("MPEG-2 Extension Bitstream"): its frames, sizes and CRCs are listed, and nothing is decoded.
+  - **Findings:** `mpeg-audio.extension-crc-mismatch`, `-junk`, `-truncated`, `-frames-missing`, `-frames-left`, `-mismatch` (the file is not used) and `-unreadable` are warnings; `-missing`, `-unchecked`, `-bitstream` (a file opened alone) and `-id-bit` (the reserved bit is 1) are information.
+  - **What nothing detects:** the extension frame's CRC covers its length, the reserved bit and at most the 116 bits after them, and the multichannel CRC only the side information, so damage in the samples passes. Where the side information ends in the base frame, a file whose frames are in another order, or another stream's extension of the same frame size, reads as consistent.
 - Layers I and III can carry the extension too; the ISO conformance set has one stream of each (tests 22 and 23). They are not read yet.
 
 ### Xing, Info and VBRI headers
@@ -284,7 +291,7 @@ Each stream, which may span regions, reports its codec, duration, average bitrat
 
 ## Ancillary data
 
-The rules by which the analyzer finds the ancillary data of each frame, counts it and recognizes the mp3PRO and MP3 Surround signatures. No specification is public for these; the rules give the same results as mp3guessenc 0.27.6, which the MPEG cross-check confirms on the fixtures. They are written as rules, and the code follows them, not mp3guessenc's code. The code is not a clean-room rewrite as a whole: only `Segment()` and the Layer I and II count were rewritten from a description of the rules, and the rest of the scan (adding and closing areas, the skip logic) is Encspect's own earlier code, written with its own position arithmetic.
+The rules by which the analyzer finds the ancillary data of each frame, counts it and recognizes mp3PRO and MP3 Surround. No specification is public for these; the rules give the same results as mp3guessenc 0.27.6, which the MPEG cross-check confirms on the fixtures. They are written as rules, and the code follows them, not mp3guessenc's code. The code is not a clean-room rewrite as a whole: only `Segment()` and the Layer I and II count were rewritten from a description of the rules, and the rest of the scan (adding and closing areas, the skip logic) is Encspect's own earlier code, written with its own position arithmetic.
 
 ### Terms
 
@@ -316,7 +323,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 
 - **Start value:** the two signature bytes start as 0xFF, 0xFF.
 - **An empty segment** sets both to 0x00.
-- **Any other segment** ANDs its byte 0 into signature byte 0 and, if it has at least two bytes, its byte 1 into signature byte 1. R3 gives the exceptions for the first frame's segment.
+- **Any other segment** ANDs its byte 0 into signature byte 0 and, if it has at least two bytes, its byte 1 into signature byte 1.
 - **Frames known damaged are left out** (Encspect's rule; mp3guessenc has none, and the cross-check lists the difference): a frame with a failed CRC, a cut frame, a frame after bytes that are no frame (a resync) and a frame whose main data begin before the stream or inside the previous frame's main data (the first frame of a stream, whose main data may begin before the stream, is not one).
   - The frame's own segment adds nothing to the signature and is not counted among the 8 segments R4 needs; its bytes still count in the statistics.
   - The segment before the frame, which its main_data_begin bounds, is left out too where that value cannot be trusted (a failed CRC, a resync, main data that begin before the stream or inside the previous frame's); a cut frame's side information is intact, so the segment before it stays in.
@@ -333,8 +340,7 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 - **Plain MP3 or MP3 Surround** (MPEG-1): the segment is longer than 9 bytes, byte 0 is 0xB4, and byte 1 is 0x04 or 0x08.
   - The delay is a big-endian 16-bit value at bytes 1-2; the length is a big-endian 32-bit value at bytes 3-6, at the stream's rate.
   - Report the delay as stored.
-  - **Byte 1 is 0x08 (MP3 Surround):** AND byte 10 into signature byte 0 and byte 11 into signature byte 1, each only where the segment is that long, and do not AND bytes 0 and 1.
-  - **Byte 1 is 0x04:** the segment changes the signature not at all.
+  - **Byte 1 is 0x08 (MP3 Surround):** the first element follows at byte 10 ([MP3 Surround elements](#mp3-surround-elements)).
 - **Report as:**
   - the block's file offset;
   - the bytes it spans: 20 for mp3PRO and 7 for MPEG-1, mapped through the reservoir to file positions, as ranges where the bytes are not contiguous in the file (a block that continues into the next frame skips that frame's header and side information);
@@ -342,15 +348,19 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
 
 ### R4. Detection
 
-- **The test applies to each stream, and only when** the stream has at least 8 segments and their bytes total more than zero.
-- **mp3PRO:** the stream is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
+- **The test applies to each stream.**
+- **mp3PRO:** the stream has at least 8 segments whose bytes total more than zero, is not MPEG-1, signature byte 0 has all of the bits 0xC0 set, and byte 1 has the bit 0x08 set.
   - **Evidence and confidence:** where frames were left out as damaged (R2), the evidence reads "signature in the ancillary data of every frame but the one left out as damaged" (or "but the N left out as damaged") and the confidence of the name drops one step (low instead of medium). Where none were, it reads "of every frame".
   - **Encoder-written frames:** a frame whose main data begin before the stream or inside the previous frame's main data, among the stream's last four frames, stays out of the signature but is not counted as damage, so it changes neither the evidence nor the confidence. Encspect's test files show two encoders writing one ([the observation](../design/mp3pro.md#frames-encoders-write-near-the-end)); the analyzer uses it only for this rule.
   - **In Encspect's test files:** no real mp3PRO encode loses a confidence step. `external-musicmatch10-mp3pro-48k-vbr-q50.mp3` (the frame at 0x6690) and the sample kit's `external-nero-rom-mp3pro-vbr-low.mp3` (0xD134) have such a frame and are named from their VBRI header, whose confidence stays high; the other encodes have none. The derived files that are damaged on purpose lose the step (`derived-nero-rom-mp3pro-cbr64-core-crc-fails`, `-frame-dropped`, `-cut-mid-stream`, `-damaged-frame-signature`).
   - A cut last frame is left out too and has no band replication element decision.
-- **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz, byte 0 has all of the bits 0xCF set, and byte 1 has all of the bits 0x30 set.
+- **MP3 Surround:** the stream is MPEG-1 at 44100 or 48000 Hz and its elements ([MP3 Surround elements](#mp3-surround-elements)) show it. The signature bytes are not used: filler such as 0xFF 0xFF keeps them.
+  - At least 8 elements whose CRC holds, anywhere in their segments, and at least one in 1,000 segments: each matches in 24 bits, so chance reaches at most one segment in 11,000.
+  - Or at least 8 elements with the sync pattern and a length that fits, at the encoder's two places, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
+  - Only a stream whose first audio frame has two channels; verified elements win over MP3+V where both would match.
+  - mp3guessenc names MP3 Surround by the signature, so the cross-check lists the streams where the two differ.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
-- **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); MP3 Surround's is not read.
+- **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); of MP3 Surround's only the frame around it, under [MP3 Surround elements](#mp3-surround-elements).
 - **In the report:** the region gets an Enhancement node with the ancillary bytes and their data rate, and an info finding says that decoders without support play only the core or the downmix.
 - **The block's delay** counts the samples before the audio in a plain decoder's output, the decoder's 529 included, which ffmpeg's output of encoder-written fixtures confirms. mp3guessenc adds 576 for MP3 Surround; the report keeps the stored value.
 - **mp3PRO's block** counts at twice the core's sample rate, the rate an mp3PRO decoder outputs: a real encode by Thomson's mp3PRO encoder stores 88,200 samples for two seconds at 44,100 Hz in a 22,050 Hz stream.
@@ -384,6 +394,20 @@ The band replication data of an mp3PRO stream ([mp3pro.md](../design/mp3pro.md) 
 - **Findings:** `mpeg-audio.mp3pro-element-missing`, `-crc-mismatch`, `-data-invalid`, `-continuity-mismatch`, `-continuity-bit-clear`, `-header-rejected`, `-header-invalid`, `-border-mismatch`, `-envelope-out-of-range`, `-element-type-changed`, `-element-overlaps-main-data`, `-before-header`, `-reserved-bits`, `-decoded-as-core` and `-channels-changed`.
 - **Checksum:** the "SBR CRC-7" of the stream's verification covers the first 60 to 140 bits of each element, so it never counts as covering the audio.
 
+### MP3 Surround elements
+
+No specification of MP3 Surround is public. The frame around its data is the one Encspect's test files (Fraunhofer's MP3 Surround encoder 1.5) show ([mp3-surround.md](../design/mp3-surround.md#what-the-files-show)), and [MP3 Surround](../../src/Encspect.Host/Topics/mp3-surround.md) is the background article.
+
+- **Which streams:** MPEG-1 Layer III at 44.1 or 48 kHz that are named MP3 Surround (R4).
+- **Frames without an element** in such a stream are one warning with their count (`mpeg-audio.mp3-surround-element-missing`) and the statistic "Without Surround data".
+- **Where an element starts:** at the first place of the frame's ancillary segment that has the pattern, a length that fits and a right CRC: other ancillary bytes, such as LAME's version string, can come first (files of a converter that adds elements to an existing MP3). Without one, the segment's start, or 10 bytes later in a first segment that starts with the Original File Length block of MP3 Surround (bytes 0xB4, 0x08), decide between a failed CRC, a wrong length and no element.
+- **Layout:** 12 bits 0xCF3, 8 bits of length in bytes (these four bytes included), 12 bits of CRC-12 (polynomial 0x80F, initial value 0xFFF, no final inversion, most significant bit first) over the bytes from bit 32 to the element's end. A segment without the pattern there has no element.
+- **Header frames:** a Xing, Info or VBRI frame of the stream is searched too, from the end of its side information to where the next frame's main data begin: a converter writes an element there. A verified one is a "Surround Element" node and counts in the checksum tally, since the file stores it, but not in the frames, sizes, rate, series, naming or encoder evidence, as the frame has no audio. A header frame without one is nothing.
+- **Not read:** the data behind the CRC. Only the stereo downmix is decoded.
+- **In the report:** a list "Surround Elements" with a "Surround Element" node each (Sync Pattern, Element Length, Element CRC, Spatial Data); the region statistics a "Surround" node with the frames, the verified and failed checksums, the data rate of the elements (without the padding after them) and their sizes; the series "Surround Data Size" and "Surround Data Size Over Time".
+- **Checksum:** "MP3 Surround CRC-12" of the stream's verification, over the coded spatial data, so it never counts as covering the audio. Damage there does not withhold anything from the measurements, which are of the downmix.
+- **Findings:** `mpeg-audio.mp3-surround-crc-mismatch` and `mpeg-audio.mp3-surround-element-length` (a length past the frame's segment or below the header's four bytes).
+
 ### mp3PRO decoding
 
 The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO elements](#mp3pro-elements) decides are mp3PRO; any other stream of MPEG-2 Layer III at 16, 22.05 or 24 kHz is decoded as MPEG audio, as before.
@@ -401,7 +425,7 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
 
 - **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
-- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO and MP3 Surround signatures.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it.
 - **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
 - **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
 - **Reported:**
@@ -424,6 +448,47 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 - **Lost or cut MP3 frames:** not written, nor the two frames after them (one in a full-rate stream).
 - **A core CRC-16 that fails:** written, and left out of the measurements with the two frames after it (one in a full-rate stream).
 - **Cross-check:** against `plusv.exe` 1.10 ([development.md](../development.md#mp3v-decoding); figures in [mp3v.md](../design/mp3v.md#as-built-the-decoder)). The program damages the core of full-rate streams, so only their high band is compared.
+
+## mp3HD
+
+mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's three encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless frames are not read, and the stream is reported and decoded as MP3.
+
+**When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
+
+**What is read**, as nodes under the frame's "Lossless Data", with unsynchronization undone:
+
+- the header: signature `hd3`, version, flags, the number of samples of the original, the sizes of the MP3 stream, of the lossless layer and of any extra layer, and an optional field for the MP3 data and start offset. The integers are stored big endian in groups of 15 bits, so that no MPEG sync word occurs in them.
+- the lossless layer's header (signature `cd`, flags, an extension it may have) and the frame access table: the widths, the number of entries, the frames per entry and the sizes of the two lists of entries.
+- the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. The 2-byte length (big endian) and the comment given to the encoder follow them; the comment's character set is not stated, so one that is not printable ASCII is shown by its length.
+
+**What is checked:**
+
+- the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame up to the next one, if any (nothing is compared without one);
+- the sizes of the layers against the bytes there, and the lossless entries against the lossless frames' bytes;
+- a sample count of 0 beside coded frames. A count larger than the frames give is not checked yet.
+
+**Findings:**
+
+| Code | Severity | When |
+| --- | --- | --- |
+| `mp3hd.header-invalid` | warning | a signature, width or table that the format does not have |
+| `mp3hd.data-truncated` | warning | the data end inside the header or table, or the stated layers are not all there |
+| `mp3hd.size-mismatch` | warning | the samples, the MP3 size, the layer sizes or the table do not fit, once for each |
+| `mp3hd.duplicate-data` | warning | more than one `XHD3` frame in a tag |
+| `mp3hd.tag-size-limit` | warning or info | below |
+| `mp3hd.extra-layer` | info | a layer beyond the lossless one (high resolution, surround, extension or one without a name), whose content is unknown |
+| `mp3hd.unknown-value` | info | a field of unknown meaning differs from the encodes of the encoder 1.5.0 |
+| `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, or data in a later tag |
+
+**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the whole source before it encodes, so the table shows a cut. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1), with S the header's sample count; the shorter tables of very short files take other forms and are not held to it. For a tag that ends within 64 KiB of the limit:
+
+- a full table with more frames per entry, which otherwise fits, is a warning: the recording is cut off, by about 1,152 × (100 × frames per entry − 1) − S samples or more;
+- else, where S is a multiple of 1,152, it is info: the file may be cut; with a full table that fits, by fewer than 100 frames;
+- else nothing is reported.
+
+A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
+
+**Not covered:** the lossless frames and their checks, the content of extra layers, and the data of a second file appended to the first.
 
 ## Stated gain and loudness
 
@@ -458,7 +523,7 @@ Mono, stereo, or the two discrete programs of dual channel. Where the file carri
 - **LAME before 3.90 has no LAME tag.** Its VBR modes (`-v`, `--r3mix` from 3.88) write a Xing header with the version ("LAME3.20", "LAME3.88 (beta)") in the nine or more bytes after the header's fields, which names the encoder with medium confidence (checked on 3.20 to 3.89b). 3.80 and later also drain the version into the padding (low confidence alone). CBR streams before 3.80 (checked on 3.20, 3.34, 3.57 and 3.70) carry nothing that names the encoder, and the analyzer names none; mp3guessenc says only "dist10 encoder or other encoder". Those builds also leave a truncated last frame (`mpeg-audio.frame-truncated`).
 - **Helix:** the maintained Helix encoder (hmp3 5.2.4) writes a LAME tag whose encoder string is `LAMEH5.24`; it names Helix, not LAME, with the tag's confidence.
   - A fork of it with a lossless re-coding step (A1, below) writes the same tag and string, since it identifies itself as 5.2.4; the analyzer names its files "Helix MP3 Encoder 5.24" like the original's, and cannot tell the two apart from the tag.
-- **mp3PRO and MP3 Surround** name the encoder with medium confidence (low where the signature leaves damaged frames out, R4): Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data").
+- **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data"). It is low where damaged frames are left out (R4), and for MP3 Surround also where fewer than 8 elements have a CRC that holds. MP3 Surround elements name Fraunhofer only where the 12 bits behind the CRC are 0x603, as its encoder 1.5 writes them, and no LAME or Gogo string is in the ancillary data: another program can add elements to any stream.
 - **The Original File Length block** names Fraunhofer with medium confidence; a VBRI header still decides the encoder, with high confidence.
 
 ### Signatures in the padding
@@ -637,10 +702,11 @@ MP4 (one sample per frame or several), Matroska (`A_MPEG/L1`, `L2`, `L3`, also w
 ## Not yet covered
 
 - A per-unit check for the audio data: the CRC covers the header and the side information or allocations, not the main data or the sample codes, so damage there fails no check and the frame is measured as decoded. A frame without the protection bit has none at all. A Layer III frame whose main data reach back into a frame whose CRC failed is not withheld for that: only the span after the failed frame is, as after a gap.
-- The multilingual channels of the MPEG-2 multichannel extension are read for the CRC and counted, not decoded: no stream without an extension bitstream holds any.
-- An extension bitstream, the separate file ISO/IEC 13818-3 allows for data that does not fit the base frame, is never read: a stream whose frames set `ext_bit_stream_present` decodes its two base channels only, and its measurements say in their reason that only those were measured. Layers I and III with the extension (test22 and test23 of ISO/IEC 13818-4) are not read for it either.
+- The multilingual channels of the MPEG-2 multichannel extension are counted, not read or decoded. No conformance stream without an extension bitstream holds any, but the Philips encoder writes them there.
+- The extension bitstream is read, but the channels that continue in it are not decoded: a stream whose frames set `ext_bit_stream_present` decodes its two base channels only, and its measurements say in their reason that only those were measured. Layers I and III with the extension (test22 and test23 of ISO/IEC 13818-4) are not read.
 - Layer II samples and Layer III Huffman values are not shown as nodes; the report holds figures from them (Coded Bandwidth), not the values.
 - The Layer III intensity stereo bound is the frame's lowest intensity band in any granule: which granule or how many granules use intensity stereo is not reported, and the bound is read from the walk's quantized values, not from decoded audio.
 - **mp3PRO's band replication** is decoded where the stream passes the evidence test and the first-frame gate ([mp3PRO decoding](#mp3pro-decoding)); a stream the gate refuses decodes as its MP3 core. Out of scope for the reading: the meaning of the 2-bit "Frame Field" and the values of the slot-coded block, which the report shows without a meaning.
 - **MP3+V's high band** is read but not yet decoded.
-- **MP3 Surround's data** are detected, not decoded: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study of what could be read or decoded.
+- **MP3 Surround's data** behind each element's CRC are not read: the stream decodes as its downmix only, since no description or permissively licensed source of the syntax is known; [mp3-surround.md](../design/mp3-surround.md) is the study.
+- **mp3HD's lossless data** (the ID3v2 frame `XHD3` before the MP3 stream) are sized, and their header and table read ([mp3HD](#mp3hd)), not decoded. The host adds the info finding `mp3hd.lossless-data` with their share of the file and average bitrate; the format, figures and measurements stay the MP3 stream's. Before audio the encoder does not write them for (Layer I or II, MPEG-2 or 2.5), and before MP3 Surround or MP3+V, it adds the warning `mp3hd.unexpected-stream` instead.

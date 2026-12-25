@@ -156,6 +156,10 @@ public sealed partial class MpegAudioParser
 
         public Node? SbrDataSize { get; set; }
 
+        public Node? Surround { get; set; }
+
+        public Node? SurroundDataSize { get; set; }
+
         public Node? PlusV { get; set; }
 
         public Node? PlusVRange { get; set; }

@@ -5,6 +5,7 @@ internal static class Topics
 {
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string FrameSync = "frame-sync";
+    public const string ExtensionBitstream = "mpeg-extension-bitstream";
     public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string FrameHeader = "frame-header";
     public const string GranulesAndFrames = "granules-and-frames";
@@ -29,6 +30,7 @@ internal static class Topics
     public const string BitReservoir = "bit-reservoir";
     public const string SubbandCoding = "subband-coding";
     public const string AncillaryData = "ancillary-data";
+    public const string Mp3Hd = "mp3hd";
     public const string Multichannel = "mpeg-multichannel";
     public const string XingHeader = "xing-header";
     public const string VbriHeader = "vbri-header";
@@ -147,7 +149,7 @@ internal static class Explain
     public const string McDematrix = "dematrix_procedure: which matrix mixed the added channels into the stereo base, so the decoder can undo it.";
     public const string McMultilingualChannels = "no_of_multi_lingual_ch: how many additional commentary or language channels the frames carry.";
     public const string McMultilingualRate = "multi_lingual_fs: whether the multilingual channels use the main sample rate or half of it.";
-    public const string McMultilingualLayer = "multi_lingual_layer: the layer the multilingual channels are coded in.";
+    public const string McMultilingualLayer = "multi_lingual_layer (ISO/IEC 13818-3 2.5.2.13): the layer the multilingual channels are coded in, II for Layer II and III for Layer III.";
     public const string McCopyrightBit = "copyright_identification_bit: one bit of a copyright identifier that the frames carry a bit at a time.";
     public const string McCopyrightStart = "copyright_identification_start: whether the copyright identifier starts with this frame's bit.";
     public const string McCrc = "The multichannel CRC-16 over the multichannel header and the side information after it, which tells a real extension from random ancillary data (ISO/IEC 13818-3 2.5.2.14).";
@@ -164,6 +166,17 @@ internal static class Explain
     public const string McChannelLevels = "This transmission channel's allocation in the subband, as quantization levels, or None.";
     public const string McScfsi = "Scalefactor selection information of the added channels' coded subbands, read as in Layer II.";
     public const string McScfsiChannel = "How many scalefactors the subband sends for the frame's three parts: 0 three, 1 and 3 two, 2 one.";
+    public const string ExtensionStatistics = "The extension frames that the stream's frames take from the extension bitstream (ISO/IEC 13818-3 2.5).";
+    public const string ExtensionPaired = "The frames that are paired with an extension frame.";
+    public const string ExtensionHeaderOnly = "The extension frames that hold a header alone, for base frames that need no continuation.";
+    public const string ExtensionFrameSize = "The lengths of the extension frames (ext_length), header included.";
+    public const string ExtensionSizeSmallest = "The shortest extension frame.";
+    public const string ExtensionSizeMostCommon = "The most frequent extension frame length.";
+    public const string ExtensionSizeLargest = "The longest extension frame.";
+    public const string ExtensionSizeSeries = "The length of the extension frame that each frame takes (ext_length), 0 for a frame that has none.";
+    public const string ExtensionBitrateSeries = "The bitrate of the extension frames that start in each second of audio.";
+    public const string ExtensionBitrate = "The bitrate of the extension frames over the duration of the region's audio frames.";
+
     public const string McData = "The rest of the multichannel data: the added channels' scalefactors and samples, and any multilingual channels.";
 
     public const string Xing = "The Xing header: frame and byte counts and a seek table for the stream after it. LAME writes 'Info' instead of 'Xing' for a CBR stream.";
@@ -354,8 +367,28 @@ internal static class Explain
     public const string Evidence = "What points to the encoder, at the bytes it was found in.";
     public const string Lookalikes = "Other encoders that show the same habits in Encspect's test files, so the name given is not exclusive to this encoder.";
 
+    public const string SurroundElements = "The frame around MP3 Surround's spatial data in each frame's ancillary data. No specification describes it; the layout is the one Encspect's test files show. The data inside are not decoded.";
+    public const string SurroundElement = "One frame's MP3 Surround element: a sync pattern, the element's length, a CRC-12 and the spatial data. It lies in the frame's ancillary data: at their start, behind the Original File Length block of the first frame, or behind other ancillary bytes such as an encoder's version string.";
+    public const string SurroundHeaderElement = "An MP3 Surround element in the VBR header frame, behind the header's own bytes, as a converter that adds elements to an existing MP3 writes it. The frame has no audio, so the element is not used; its CRC-12 is checked and counted.";
+    public const string SurroundSync = "The pattern that starts the element, 0xCF3 in every element of Encspect's test files.";
+    public const string SurroundLength = "The element's length in bytes, its four header bytes included.";
+    public const string SurroundBadLength = "The element's length in bytes. It runs past the frame's ancillary data, or is shorter than the four bytes of the header, so the element is not checked.";
+    public const string SurroundCrcVerified = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It matches the one computed.";
+    public const string SurroundCrcFailed = "The CRC-12 of the element (polynomial 0x80F, initial value 0xFFF) over the bytes after it. It differs from the one computed: the element is damaged, or laid out in a way the analyzer does not know.";
+    public const string SurroundCrcUnchecked = "The CRC-12 of the element. It is not checked, since the element's length is wrong.";
+    public const string SurroundData = "The spatial data, not decoded yet (decoding is planned for 0.6). Only the stereo downmix is decoded.";
+    public const string StatSurround = "MP3 Surround's elements. Their data are not decoded: only the stereo downmix is.";
+    public const string StatSurroundFrames = "The frames that have an MP3 Surround element.";
+    public const string StatSurroundWithout = "The frames whose ancillary data hold no MP3 Surround element.";
+    public const string StatSurroundChecksums = "The elements whose CRC-12 matches the covered bytes.";
+    public const string StatSurroundChecksumsFailed = "The elements whose CRC-12 differs from the one computed.";
+    public const string StatSurroundRate = "The bit rate of the elements: their bytes over the duration of the region's frames, with its share of the stream's bit rate. Padding in the ancillary data after an element is not counted.";
+    public const string StatSurroundSize = "The element sizes in bytes per frame: the smallest, the most common and the largest.";
+    public const string SurroundSizeSeries = "The size of each frame's MP3 Surround element in bytes.";
     public const string Enhancement = "An extension carried in the ancillary data of every frame, found by its signature.";
     public const string EnhancementBytes = "The ancillary bytes that carry the extension.";
+    public const string SurroundEnhancement = "MP3 Surround's spatial data in the ancillary data of the frames, recognized by its elements: a sync pattern, a length that fits and a CRC-12.";
+    public const string SurroundEnhancementBytes = "The ancillary bytes of the stream's frames, which hold the elements and any padding behind them.";
     public const string EnhancementRate = "The data rate of those bytes.";
     public const string Ofl = "Fraunhofer's Original File Length block: the encoder's delay and the length of the audio it was given, in samples.";
     public const string OflDelay = "Samples before the audio in a decoder's output, the decoder's own delay included.";

@@ -69,6 +69,37 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(report);
     }
 
+    // A Layer II stream with its extension bitstream (the Philips encoder's pair, repeated to 25,000 frames of 1,152 bytes, which analyze
+    // twice as long as their base stream alone): the list of extension frames and the companion's tree stay compact.
+    [Fact]
+    public void ALongPairWithAnExtensionBitstreamStaysCompact()
+    {
+        string folder = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension");
+        static byte[] Repeated(string path, int times)
+        {
+            byte[] group = File.ReadAllBytes(path);
+            var all = new byte[times * group.Length];
+            for (int at = 0; at < all.Length; at += group.Length)
+            {
+                group.CopyTo(all, at);
+            }
+
+            return all;
+        }
+
+        byte[] data = Repeated(Path.Combine(folder, "philips-448-384.mp2"), Frames / 64);
+        byte[] extension = Repeated(Path.Combine(folder, "philips-448-384-ext.ext"), Frames / 64);
+        var options = new AnalysisOptions { Companions = CompanionSource.From(_ => new MemoryStream(extension)) };
+
+        (Report report, long kept, long peak) = Measure("pair.mp2", data, data[..(18432 * 8)], options);
+
+        Output.WriteLine($"{kept / (Frames / 4)} bytes kept and {peak / (Frames / 4)} bytes peak per frame");
+        Assert.Equal(ExtensionStatus.Consistent, report.Streams[0].Extension!.Status);
+        Assert.True(kept < Frames / 4 * 700L, $"The report keeps {kept / (Frames / 4)} bytes per frame.");
+        Assert.True(peak < Frames / 4 * 1000L, $"The live heap grew by {peak / (Frames / 4)} bytes per frame.");
+        GC.KeepAlive(report);
+    }
+
     // The same for MPEG-1 Layer II stereo frames of 417 bytes, whose series are channel modes 1, stereo coding 1, intensity stereo bounds
     // 1, coded bandwidth 8 and channel bit share 16: 27 bytes per frame at most.
     [Fact]
@@ -170,6 +201,27 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(keptPerFrame < 220, $"The report keeps {keptPerFrame:F2} bytes per further frame.");
         GC.KeepAlive(few);
         GC.KeepAlive(many);
+    }
+
+    // What MP3 Surround's elements keep per frame (a record and a size) on top of the frames themselves: the same frames with every element's pattern
+    // broken are the baseline.
+    [Fact]
+    public void SurroundElementsStayCompact()
+    {
+        const int frames = 20_000;
+        byte[] element = SurroundBuilder.Element();
+        byte[] broken = [.. element];
+        broken[0] ^= 0xFF;
+        byte[] warmUp = [.. SurroundBuilder.Frames(1_000, element)];
+
+        (Report plain, long plainKept) = MeasureKept("plain.mp3", [.. SurroundBuilder.Frames(frames, broken)], warmUp);
+        (Report surround, long kept) = MeasureKept("surround.mp3", [.. SurroundBuilder.Frames(frames, element)], warmUp);
+
+        double keptPerFrame = (kept - plainKept) / (double)frames;
+        Output.WriteLine($"{Hundredths(keptPerFrame)} bytes kept per frame for the elements");
+        Assert.True(keptPerFrame < 250, $"The elements keep {keptPerFrame:F2} bytes per frame.");
+        GC.KeepAlive(plain);
+        GC.KeepAlive(surround);
     }
 
     // An Ogg stream of a codec no parser reads keeps a record and a segment table per page, and the

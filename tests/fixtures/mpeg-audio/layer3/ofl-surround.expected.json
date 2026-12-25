@@ -1,5 +1,5 @@
 {
- "description": "MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay 2176, 11000 samples), and its signature follows at bytes 10 and 11. mp3guessenc adds 576 samples to the delay.",
+ "description": "MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay 2176, 11000 samples), and its first MP3 Surround element follows at byte 10. mp3guessenc adds 576 samples to the delay.",
  "length": 5015,
  "crosscheck": true,
  "regions": [

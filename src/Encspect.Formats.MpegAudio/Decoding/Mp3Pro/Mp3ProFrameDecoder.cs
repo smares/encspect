@@ -260,12 +260,13 @@ internal sealed class Mp3ProFrameDecoder : IFrameDecoder
             _bands[c].Synthesize(_synth[c]);
         }
 
-        // While a chirp factor may differ, this frame and the next, which the delay reaches, are left out of the measurements (written all the same).
+        // While a chirp factor may differ, this frame, the next, which takes the unsettled gains or prediction at its leading border, and the one the delay of that reaches are left out of the measurements
+        // (written all the same).
         foreach (Mp3ProChannel channel in _bands)
         {
             if (channel.IsChirpUnsettled)
             {
-                (_chirpSpan, _isChirpSpanByFailure) = (2, channel.IsChirpUnsettledByFailure);
+                (_chirpSpan, _isChirpSpanByFailure) = (3, channel.IsChirpUnsettledByFailure);
             }
 
             if (isNoHeader)

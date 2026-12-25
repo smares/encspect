@@ -39,7 +39,7 @@ public class CorruptMpegFileTests
 // The fixtures in tests/fixtures/mpeg-audio/layer2, mpeg-audio/layer3 and mpeg-audio/emphasis.
 public class CorruptLayerFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer3/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer3/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/extension/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]
@@ -50,6 +50,16 @@ public class CorruptLayerFileTests
 public class CorruptMp3ProFileTests
 {
     public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3pro/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/mp3v/", StringComparison.Ordinal));
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
+}
+
+// The files derived from an MP3 Surround encode in tests/fixtures/mpeg-audio/mp3-surround, and the mp3HD encodes in mpeg-audio/mp3hd.
+public class CorruptMp3ExtensionFileTests
+{
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/mp3-surround/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/mp3hd/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]

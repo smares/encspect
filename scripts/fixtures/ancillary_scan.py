@@ -10,9 +10,13 @@ it follows, confirms both (crosscheck_mpeg_fixtures.py). The definitions:
   the end of its data. A segment is skipped (None) where the next frame's main data starts before
   the stream, overlaps this frame's main data, or this frame's main data does not fit; a frame
   holding a VBR header is not part of the scan.
-- mp3PRO and MP3 Surround encoders start every segment with two signature bytes: the AND of the
-  first two bytes of all segments must keep the bits 0xC0 and 0x08 for mp3PRO, in MPEG-2 and 2.5,
-  and 0xCF and 0x30 for MP3 Surround, in MPEG-1 at 44100 or 48000 Hz. An empty segment clears both.
+- mp3PRO encoders start every segment with two signature bytes: the AND of the first two bytes of
+  all segments must keep the bits 0xC0 and 0x08, in MPEG-2 and 2.5. An empty segment clears both.
+- MP3 Surround, in MPEG-1 at 44100 or 48000 Hz with two channels, is named by its elements:
+  12 bits 0xCF3, the length in 8 bits, a CRC-12 (0x80F, initial value 0xFFF) over the bytes from
+  bit 32 on. MIN_SEGMENTS elements with a right CRC, anywhere in their segments, and at least one
+  in 1,000 segments name it; or else that many with a length that fits at the segment's start (byte
+  10 behind a first segment's 0xB4 0x08 block), in three quarters of the segments.
 - The first segment of an MPEG-1 stream may instead hold an OFL block: 0xB4, a 16-bit delay and a
   32-bit original length in samples, recognized as mp3guessenc does by its second byte, the delay's
   high byte, being 0x04 (plain MP3) or 0x08 (MP3 Surround, whose signature then follows at bytes
@@ -48,7 +52,49 @@ def ofl(segment, version):
     return int.from_bytes(segment[1:3], "big"), int.from_bytes(segment[3:7], "big"), SURROUND_OFL if segment[1] == 0x08 else PLAIN
 
 
-def scan(segments, version, rate):
+def surround_crc(data):
+    crc = 0xFFF
+    for byte in data:
+        crc ^= byte << 4
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x80F if crc & 0x800 else crc << 1) & 0xFFF
+    return crc
+
+
+def surround_element(data):
+    """An MP3 Surround element around data."""
+    length = len(data) + 4
+    crc = surround_crc(data)
+    return bytes([0xCF, 0x30 | length >> 4, (length & 15) << 4 | crc >> 8, crc & 0xFF]) + data
+
+
+def element_at(segment, at):
+    """Where a segment has the sync pattern at at: the element's CRC as verified (True), failed (False), or None."""
+    if len(segment) < at + 4 or segment[at] != 0xCF or segment[at + 1] >> 4 != 3:
+        return None
+    length = (segment[at + 1] & 15) << 4 | segment[at + 2] >> 4
+    if not 4 <= length <= len(segment) - at:
+        return None
+    return surround_crc(segment[at + 4 : at + length]) == ((segment[at + 2] & 15) << 8 | segment[at + 3])
+
+
+def is_surround(segments, scanned):
+    verified = in_place = failed = 0
+    for k, segment in enumerate(segments):
+        if segment is None:
+            continue
+        place = 10 if k == 0 and len(segment) > 10 and segment[:2] == b"\xb4\x08" else 0
+        found = next((at for at in range(len(segment)) if element_at(segment, at)), None)
+        if found is not None:
+            verified += 1
+            in_place += found == place
+        elif element_at(segment, place) is False:
+            failed += 1
+    marked = in_place + failed
+    return (verified >= MIN_SEGMENTS and verified * 1000 >= scanned) or (marked >= MIN_SEGMENTS and marked * 4 >= scanned * 3)
+
+
+def scan(segments, version, rate, mono=False):
     """segments: each audio frame's ancillary segment in stream order (bytes, or None when skipped).
     Returns the enhancement (MP3PRO, SURROUND or None), the scanned bytes, and the OFL block."""
     signature = [0xFF, 0xFF]
@@ -62,19 +108,14 @@ def scan(segments, version, rate):
         total += len(segment)
         if not segment:
             signature = [0, 0]
-        elif k == 0 and block is not None and block[2] != MP3PRO_OFL:
-            if block[2] == SURROUND_OFL:
-                for i in (0, 1):
-                    if len(segment) > 10 + i:
-                        signature[i] &= segment[10 + i]
         else:
             for i in (0, 1):
                 if len(segment) > i:
                     signature[i] &= segment[i]
     enhancement = None
-    if scanned >= MIN_SEGMENTS and total > 0:
-        if version != "MPEG-1" and signature[0] & 0xC0 == 0xC0 and signature[1] & 0x08 == 0x08:
+    if version != "MPEG-1":
+        if scanned >= MIN_SEGMENTS and total > 0 and signature[0] & 0xC0 == 0xC0 and signature[1] & 0x08 == 0x08:
             enhancement = MP3PRO
-        elif version == "MPEG-1" and rate in (44100, 48000) and signature[0] & 0xCF == 0xCF and signature[1] & 0x30 == 0x30:
-            enhancement = SURROUND
+    elif rate in (44100, 48000) and not mono and is_surround(segments, scanned):
+        enhancement = SURROUND
     return enhancement, total, block
