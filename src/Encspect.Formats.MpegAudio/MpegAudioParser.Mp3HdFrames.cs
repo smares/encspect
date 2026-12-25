@@ -12,6 +12,9 @@ public sealed partial class MpegAudioParser
     // The delay of the transforms, in samples at the start of the decoder's output.
     private const long Mp3HdDelay = 961;
 
+    // How many granules past the last MP3 frame's are read at most: the encoder's files have no more than a few, and the count they follow from is only stated.
+    private const long MaxGranulesPastMp3 = 16;
+
     // What a stream's lossless data gave, for its verification and series.
     private sealed class Mp3HdStream(int firstFrame)
     {
@@ -140,8 +143,8 @@ public sealed partial class MpegAudioParser
 
         // The granules the header's sample count needs after the delay. mp3HD encoder 1.5.0 writes exactly these: where they pass the last MP3 frame, the lines
         // of the lossless frames after it are zero, and the last may hold one granule.
-        long needed = data.SampleCount is { } samples and > 0 && samples <= (long)int.MaxValue * 576
-            ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576
+        long needed = data.SampleCount is { } samples and > 0
+            ? Math.Min(samples <= (long)int.MaxValue * 576 ? (Mp3HdDelay + data.StartOffset + samples + 575) / 576 : long.MaxValue, (2L * (mp3.Count - 1)) + MaxGranulesPastMp3)
             : 0;
         FrameAccessTable? table = data.Table;
         long tableSum = 0;

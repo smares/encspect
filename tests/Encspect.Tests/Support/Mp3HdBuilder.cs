@@ -10,6 +10,13 @@ internal sealed class Mp3HdBuilder
     public const long TagLimit = (1L << 28) - 1;
     public const int Mp3Bytes = 17097;
 
+    // The sizes of that encode's lossless frames; the last holds one granule.
+    public static readonly long[] FixtureFrameSizes =
+    [
+        2149, 2935, 2927, 2922, 2875, 2874, 2861, 2869, 2836, 2851, 2844, 2843, 2846, 2830, 2829, 2834, 2833, 2820, 2839, 2866,
+        2852, 2880, 2856, 2862, 2850, 2856, 2846, 2834, 2854, 2836, 2821, 2836, 2837, 2823, 2819, 2829, 2831, 2807, 2782, 980,
+    ];
+
     public byte Version { get; set; }
 
     public byte UnknownByte { get; set; }
@@ -51,11 +58,17 @@ internal sealed class Mp3HdBuilder
 
     public List<long> Mp3Entries { get; set; } = [.. Enumerable.Repeat(417L, 38)];
 
-    public List<long> LosslessEntries { get; set; } = [.. Enumerable.Repeat(10L, 38)];
+    public List<long> LosslessEntries { get; set; } = [0, .. FixtureFrameSizes.Take(37)];
 
-    public byte[] FrameData { get; set; } = new byte[1000];
+    // The lossless frames of the encode whose MP3 stream follows, so that their checks hold.
+    public byte[] FrameData { get; set; } = FixtureFrames;
 
-    public static byte[] Audio => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/external-mp3hd-st44-cbr128.mp3"))[^Mp3Bytes..];
+    // The encode's lossless frames start at byte 212 of the file.
+    public static byte[] FixtureFrames => Encode[212..(212 + FixtureFrameSizes.Sum(s => (int)s))];
+
+    public static byte[] Audio => Encode[^Mp3Bytes..];
+
+    private static byte[] Encode => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/external-mp3hd-st44-cbr128.mp3"));
 
     public byte[] Layer()
     {

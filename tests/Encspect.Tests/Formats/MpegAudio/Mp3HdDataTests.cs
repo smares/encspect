@@ -16,7 +16,7 @@ public class Mp3HdDataTests
         Assert.Equal(44100, Value(data, "Header", "Sample Count"));
         Assert.Equal(Mp3HdBuilder.Mp3Bytes, Value(data, "Header", "MP3 Size"));
         Assert.Equal("38 entries of 1 frame each", At(data, "Lossless Layer", "Frame Access Table").Value!.ToString());
-        Assert.Equal(1000, Value(data, "Lossless Layer", "Frame Data"));
+        Assert.Equal(40, Value(data, "Lossless Layer", "Lossless Frames"));
         Assert.All(Walk(data), n => Assert.True(n.Offset >= data.Offset && n.Offset + n.Length <= data.Offset + data.Length, n.Name));
     }
 
@@ -64,6 +64,8 @@ public class Mp3HdDataTests
         {
             Flags1 = 0x83,
             Flags2 = 0x7C,
+            // The start offset takes its samples from the end of what the frames give.
+            Samples = 40000,
             Check = [1, 2, 3, 4],
             StartOffset = [0x00, 0x41, 0x03],
             LayerFlags = 0x78,
@@ -129,13 +131,13 @@ public class Mp3HdDataTests
     [InlineData(false)]
     public void Unsynchronization_is_undone_and_nodes_point_at_the_file(bool wholeTag)
     {
-        // The three bytes 00 FF 00 and the sizes hold an $FF that unsynchronization follows with a $00.
-        var builder = new Mp3HdBuilder { Samples = 0xFF00, FrameData = [.. Enumerable.Repeat((byte)0xFF, 900), 0, 0] };
+        // The three bytes 00 FF 00 and the lossless frames hold $FF bytes that unsynchronization follows with a $00.
+        var builder = new Mp3HdBuilder();
         byte[] plain = builder.Payload();
         byte[] tag;
         if (wholeTag)
         {
-            byte[] frames = [.. "XHD3"u8, 0, 0, (byte)(plain.Length >> 8), (byte)plain.Length, 0, 0, .. plain];
+            byte[] frames = [.. "XHD3"u8, 0, (byte)(plain.Length >> 16), (byte)(plain.Length >> 8), (byte)plain.Length, 0, 0, .. plain];
             tag = Mp3HdBuilder.Tag(Unsynchronize(frames), 3, 0x80);
         }
         else
@@ -147,8 +149,8 @@ public class Mp3HdDataTests
         Report report = Mp3HdBuilder.Analyze(file);
 
         Node data = Data(report);
-        Assert.Equal(0xFF00, Value(data, "Header", "Sample Count"));
-        Assert.Equal(902, Value(data, "Lossless Layer", "Frame Data"));
+        Assert.Equal(44100, Value(data, "Header", "Sample Count"));
+        Assert.Equal(40, Value(data, "Lossless Layer", "Lossless Frames"));
         Node unknown = At(data, "Header", "Unknown Bytes");
         Assert.Equal("0x00FF00", unknown.Value!.ToString());
         // The inserted byte lies inside the field, which is then two runs of the file.
@@ -261,7 +263,7 @@ public class Mp3HdDataTests
     [InlineData("mp3 size", "an MP3 stream of 17000 bytes")]
     [InlineData("layer size", "are there")]
     [InlineData("mp3 entries", "MP3 entry 3")]
-    [InlineData("lossless entries", "add up to 3800 bytes")]
+    [InlineData("lossless entries", "add up to 1140000 bytes")]
     [InlineData("frames per entry", "7 frames per entry, more than the 1")]
     [InlineData("samples", "states no samples")]
     public void Sizes_that_do_not_fit_are_a_mismatch(string what, string message)
@@ -280,12 +282,17 @@ public class Mp3HdDataTests
                 builder.Mp3Entries[9] = 1;
                 break;
             case "lossless entries":
-                builder.LosslessEntries = [.. Enumerable.Repeat(100L, 38)];
+                // No group of this size is completed, so only the sum of the entries can be compared.
+                builder.FramesPerEntry = 50;
+                builder.Mp3Width = 1;
+                builder.LosslessEntries = [.. Enumerable.Repeat(30_000L, 38)];
                 break;
             case "frames per entry":
                 builder.FramesPerEntry = 7;
                 builder.Mp3Width = 1;
-                builder.LosslessEntries = [.. Enumerable.Repeat(0L, 100)];
+                // Entry j sums frames 7j-1 to 7j+5, so the entries fit the frames there are.
+                List<long> sizes = [0, .. Mp3HdBuilder.FixtureFrameSizes];
+                builder.LosslessEntries = [.. sizes.Chunk(7).Where(c => c.Length == 7).Select(c => c.Sum()), .. Enumerable.Repeat(0L, 95)];
                 break;
             case "samples":
                 builder.Samples = 0;
@@ -302,7 +309,7 @@ public class Mp3HdDataTests
     [Fact]
     public void A_stated_layer_larger_than_the_data_is_truncated()
     {
-        Report report = new Mp3HdBuilder { LayerSize = 100_000 }.Analyze();
+        Report report = new Mp3HdBuilder { LayerSize = 200_000 }.Analyze();
 
         Assert.Single(report.Findings, f => f.Code == "mp3hd.data-truncated");
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
@@ -355,7 +362,8 @@ public class Mp3HdDataTests
 
         Finding? finding = report.Findings.SingleOrDefault(f => f.Code == "mp3hd.tag-size-limit");
         Assert.Equal(severity, finding?.Severity);
-        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
+        // The built data hold the frames of a one-second encode only, so the header's sample count does not fit them.
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch" && !f.Message.Contains("but the frames give"));
         if (severity == Severity.Warning)
         {
             long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(finding!.Message, "about (\\d+) samples of the original or more").Groups[1].Value);
