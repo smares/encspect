@@ -216,6 +216,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("mpeg", StringComparison.Ordinal) => new MpegDecoder(),
         _ when name.StartsWith("mp3pro", StringComparison.Ordinal) => new Mp3ProDecoder(),
         _ when name.StartsWith("mp3v", StringComparison.Ordinal) => new PlusVDecoder(),
+        _ when name.StartsWith("mp3surround", StringComparison.Ordinal) => new SurroundDecoder(),
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => new VorbisDecoder(),
         _ when name.StartsWith("opus", StringComparison.Ordinal) => new OpusDecoder(),
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => new MusepackDecoder(),
@@ -244,7 +245,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("tak", StringComparison.Ordinal) => ".tak",
         _ when name.StartsWith("mpeg-layer2", StringComparison.Ordinal) => ".mp2",
         _ when name.StartsWith("mpeg-layer1", StringComparison.Ordinal) => ".mp1",
-        _ when name.StartsWith("mpeg", StringComparison.Ordinal) || name.StartsWith("mp3pro", StringComparison.Ordinal) || name.StartsWith("mp3v", StringComparison.Ordinal) => ".mp3",
+        _ when name.StartsWith("mpeg", StringComparison.Ordinal) || name.StartsWith("mp3pro", StringComparison.Ordinal) || name.StartsWith("mp3v", StringComparison.Ordinal) || name.StartsWith("mp3surround", StringComparison.Ordinal) => ".mp3",
         _ when name.StartsWith("vorbis", StringComparison.Ordinal) => ".ogg",
         _ when name.StartsWith("opus", StringComparison.Ordinal) => ".opus",
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => ".mpc",
@@ -441,6 +442,9 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         {
             Add("mp3v-" + label, () => new Case("mp3v-" + label, MpegCases.Repeated(file, decoder: () => new PlusVDecoder()), Decoder: () => new PlusVDecoder()));
         }
+
+        // MP3 Surround: a stereo downmix with an element in every frame, decoded to six channels.
+        Add("mp3surround-5-1", () => new Case("mp3surround-5-1", MpegCases.Repeated("mp3-surround/external-mp3sx-lame-v2-xing.mp3", decoder: () => new SurroundDecoder()), Decoder: () => new SurroundDecoder()));
 
         // Musepack SV8: stereo at the standard profile and at the highest (the largest resolutions, 36 samples in 14 bits), mono, noise substitution, 32 and 48 kHz. Each case repeats the audio packets of an encoder's file in one stream whose header states no length.
         foreach ((string label, string file) in new[]
