@@ -151,6 +151,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
 
         stream.Feed.DecodeCandidates(stream, FeedsLostFramesAsCore);
         AddStatistics(stream);
+        ReadMp3Hd(stream, context);
         if (map is not null)
         {
             foreach (RegionState region in stream.Regions)
@@ -160,7 +161,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         AddStreams(stream, context);
-        ReadMp3Hd(stream, context);
 
         // The region nodes' factories hold their RegionState; the scan holds the block reader, and
         // with it the input, which the report must not keep alive.
@@ -2038,6 +2038,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         public ParseContext? Context { get; set; }
 
         public DecodeFeed Feed { get; } = new();
+
+        // The lossless frames of mp3HD that belong to a stream.
+        public Mp3HdStream? Mp3Hd { get; set; }
 
         // The frames each VBR header describes, by the header frame's index.
         public Dictionary<int, Coverage> Coverages { get; } = [];
