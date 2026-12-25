@@ -79,6 +79,7 @@ public class DecoderSessionInvariantTests
         ["MPEG-2.5 Layer I"] = "mpeg-audio",
         ["MPEG-2.5 Layer II"] = "mpeg-audio",
         ["MPEG-2.5 Layer III"] = "mpeg-audio",
+        ["MPEG-2 multilingual Layer II"] = "mpeg-multilingual",
         ["Musepack SV4"] = "musepack",
         ["Musepack SV5"] = "musepack",
         ["Musepack SV6"] = "musepack",

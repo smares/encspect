@@ -1,0 +1,16 @@
+{
+  "description": "MPEG-1 Layer II, 2/0 at 32000 Hz with two multilingual channels at 16000 Hz, encoded by Philips' multichannel encoder 2.5 (pub_enc -C 200 -b 320 -B 320 -g) from sines with noise.",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "multilingual": {
+    "channels": 2,
+    "sample_rate": 16000
+  },
+  "findings": [],
+  "golden_hides": [
+    "frames"
+  ]
+}

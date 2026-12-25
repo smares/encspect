@@ -29,7 +29,7 @@ public sealed partial class MpegAudioParser
             var header = frames[i].Parsed;
             if (!isLimited && previous is { } last && !header.IsSameStream(last))
             {
-                context.AddStream(Stream(state, start, end));
+                AddWithMultilingual(state, context, start, end);
                 streams++;
                 start = -1;
                 isLimited = streams >= MaxStreams;
@@ -50,7 +50,19 @@ public sealed partial class MpegAudioParser
 
         if (start >= 0 && !isLimited)
         {
-            context.AddStream(Stream(state, start, end));
+            AddWithMultilingual(state, context, start, end);
+        }
+    }
+
+    // The stream, and after it that of its multilingual channels, which plays beside it (not counted toward MaxStreams).
+    private static void AddWithMultilingual(StreamState state, ParseContext context, int start, int end)
+    {
+        StreamInfo stream = Stream(state, start, end);
+        StreamInfo? multilingual = MultilingualStreamOf(state, start);
+        context.AddStream(multilingual is null ? stream : stream with { PlaybackGroup = multilingual.PlaybackGroup });
+        if (multilingual is not null)
+        {
+            context.AddStream(multilingual);
         }
     }
 
@@ -226,8 +238,21 @@ public sealed partial class MpegAudioParser
             return (layout, 0);
         }
 
-        (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: true);
-        return first is null || isChanged ? (layout, 0) : (first.Layout, first.MultilingualChannels);
+        (Layer2Multichannel? first, bool hasExtension, bool isChanged) = ScanMultichannel(state, start, end, isReporting: true);
+        if (first is null || isChanged)
+        {
+            return (layout, 0);
+        }
+
+        // The stream states its configuration's channels, but PlanFor gives the decoder none of them.
+        if (hasExtension && !IsDecodableWithExtension(state, start, end))
+        {
+            string configuration = first.Configuration;
+            state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-base-only", FindingNode(state.Build.Frames[start]), _ =>
+                $"Only the stereo base of the multichannel configuration ({configuration}) is decoded: the main channels' data do not fit every base frame, and the extension bitstream is missing or not used.");
+        }
+
+        return (first.Layout, first.MultilingualChannels);
     }
 
     // What the decoder is told of a stream with the multichannel extension: the speakers and the configuration, or null where the file carries none or its configuration
@@ -262,6 +287,10 @@ public sealed partial class MpegAudioParser
     private static bool AllMainDataFit(StreamState state, int start, int end)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
+
+        // Frames that nothing checks count as in ScanMultichannel, only where no frame's CRC holds: damage in one base allocation must cost that frame, not the stream's.
+        bool isAnyVerified = false;
+        bool isAnyContinued = false;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -274,13 +303,11 @@ public sealed partial class MpegAudioParser
             (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
             if (!mc.IsCrcValid)
             {
-                if (!mc.Fits && mc.HasExtension)
-                {
-                    return false;
-                }
-
+                isAnyContinued |= !mc.Fits && mc.HasExtension;
                 continue;
             }
+
+            isAnyVerified = true;
 
             if (mc.HasExtension)
             {
@@ -292,17 +319,22 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        return true;
+        return isAnyVerified || !isAnyContinued;
     }
 
-    // The first frame of the stream among the records start to end whose multichannel extension is verified or continues in an extension bitstream, whether any such
-    // frame has an extension bitstream, and whether a later one states other channels (reported once, where reporting).
+    // The first frame of the stream among the records start to end whose multichannel extension is verified, or, where none is, continues in an extension bitstream;
+    // whether any frame of the same kind has an extension bitstream, and whether a later one states other channels (reported once, where reporting).
     private static (Layer2Multichannel? First, bool HasExtension, bool IsChanged) ScanMultichannel(StreamState state, int start, int end, bool isReporting)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
-        Layer2Multichannel? first = null;
-        int firstIndex = -1;
-        bool hasExtension = false;
+
+        // What the frames whose CRC holds state, and what those whose side information continues in an extension bitstream that is not there state, which
+        // nothing checks. A frame whose CRC fails sets and changes nothing: damage in the base allocation moves the header, which then reads anything. The
+        // second counts only where no frame's CRC holds.
+        (Layer2Multichannel? First, int FirstIndex, Layer2Multichannel? Change, int ChangeIndex) verified = (null, -1, null, -1);
+        (Layer2Multichannel? First, int FirstIndex, Layer2Multichannel? Change, int ChangeIndex) unchecked_ = (null, -1, null, -1);
+        bool isExtensionVerified = false;
+        bool isExtensionUnchecked = false;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -318,26 +350,35 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            hasExtension |= mc.HasExtension;
-            if (first is null)
+            isExtensionVerified |= mc.IsCrcValid && mc.HasExtension;
+            isExtensionUnchecked |= !mc.IsCrcValid && mc.HasExtension;
+            ref var tally = ref mc.IsCrcValid ? ref verified : ref unchecked_;
+            if (tally.First is null)
             {
-                (first, firstIndex) = (mc, i);
+                (tally.First, tally.FirstIndex) = (mc, i);
             }
-            else if (mc.ChannelKey != first.ChannelKey)
+            else if (mc.ChannelKey != tally.First.ChannelKey && tally.Change is null)
             {
-                if (isReporting)
-                {
-                    Layer2Multichannel from = first;
-                    long offset = frame.Offset;
-                    state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-configuration-changes", FindingNode(frames[firstIndex]), _ =>
-                        $"The multichannel configuration changes within the stream, from {from.Configuration} to {mc.Configuration} at {state.Findings.At(offset)}, so the stream reports the channels of its stereo base.");
-                }
-
-                return (first, hasExtension, true);
+                (tally.Change, tally.ChangeIndex) = (mc, i);
             }
         }
 
-        return (first, hasExtension, false);
+        var found = verified.First is null ? unchecked_ : verified;
+        bool hasExtension = verified.First is null ? isExtensionUnchecked : isExtensionVerified;
+        if (found.Change is not { } to)
+        {
+            return (found.First, hasExtension, false);
+        }
+
+        if (isReporting)
+        {
+            Layer2Multichannel from = found.First!;
+            long offset = frames[found.ChangeIndex].Offset;
+            state.Findings.Add(Severity.Info, "mpeg-audio.multichannel-configuration-changes", FindingNode(frames[found.FirstIndex]), _ =>
+                $"The multichannel configuration changes within the stream, from {from.Configuration} to {to.Configuration} at {state.Findings.At(offset)}, so the stream reports the channels of its stereo base.");
+        }
+
+        return (found.First, hasExtension, true);
     }
 
     // The region that holds a record: the last that starts at or before it.

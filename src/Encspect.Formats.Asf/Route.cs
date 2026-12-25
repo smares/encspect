@@ -263,9 +263,17 @@ public sealed partial class AsfParser
     // What the stream's WAVEFORMATEX states against what the codec parser found in the frames: the sample rate and the channels.
     private static void CompareStreams(State state, StreamEntry entry, WaveFormat format, int streamsBefore, Node anchor)
     {
+        var groups = new HashSet<int>();
         for (int i = streamsBefore; i < state.Context.Streams.Count; i++)
         {
             StreamInfo stream = state.Context.Streams[i];
+
+            // The WAVEFORMATEX states the stream's main audio: the first of those that play together, not the ones beside it (multilingual channels, E-AC-3's further programs).
+            if (stream.PlaybackGroup is { } group && !groups.Add(group))
+            {
+                continue;
+            }
+
             if (stream.SampleRate != 0 && format.SamplesPerSecond != 0 && stream.SampleRate != format.SamplesPerSecond)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.sample-rate-differs",

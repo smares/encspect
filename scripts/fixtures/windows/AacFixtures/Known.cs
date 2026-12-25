@@ -11,7 +11,7 @@ public static class Known
     public static readonly Guid IidCodecApi = new("901db4c7-31ce-41a2-85dc-8fa0bf41b8da");
     public static readonly Guid AacEncoder = new("93af0c51-2275-45d2-a35b-f2ba21caed00");
 
-    // Not documented by Microsoft: the variable bitrate switch of the AAC encoder (ICodecAPI, VT_BOOL), as published in aacmfenc 1.0.0 (MIT license, posted on Hydrogenaudio).
+    // Not documented by Microsoft: the variable bitrate switch of the AAC encoder (ICodecAPI, VT_BOOL), as published in aacmfenc 1.0.0 (MIT license, posted on HydrogenAudio).
     public static readonly Guid AacVbrSwitch = new("e836bb98-fca3-44b6-9a39-24786be41be1");
 
     public static readonly Guid MajorType = new("48eba18e-f8c9-4687-bf11-0a74c9f96a8f");

@@ -432,6 +432,15 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             return new Case("mpeg-layer2-extension", Unpooled.Repeat(main, copies), Companion: Unpooled.Repeat(extension, copies));
         });
 
+        // Seven multilingual channels at the full rate, the most a stream states, which continue in the extension bitstream; only their decoder is registered.
+        Add("mpeg-layer2-multilingual-7-channels", () =>
+        {
+            byte[] main = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", "philips-ml-7.mp2"));
+            byte[] extension = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension", "philips-ml-7-ext.ext"));
+            int copies = MpegCases.Repeated("extension/philips-ml-7.mp2", Target / 3).Length / main.Length;
+            return new Case("mpeg-layer2-multilingual-7-channels", Unpooled.Repeat(main, copies), Companion: Unpooled.Repeat(extension, copies), Decoder: () => new MultilingualDecoder());
+        });
+
         // mp3PRO: a stereo stream and a mono core with the pseudo-stereo, each repeated whole as one stream; the decoder counts the core stage and its own.
         foreach ((string label, string file) in new[]
         {

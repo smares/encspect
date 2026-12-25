@@ -1,7 +1,7 @@
 ---
 id: mpeg-multichannel
 title: The MPEG-2 multichannel extension
-related: mpeg-extension-bitstream, ancillary-data, subband-coding, mpeg-versions, mp3-surround, channel-layouts
+related: mpeg-extension-bitstream, multilingual-channels, ancillary-data, subband-coding, mpeg-versions, mp3-surround, channel-layouts
 references: ISO/IEC 13818-3 2.5.1.12 to 2.5.1.17, 2.5.2.13 to 2.5.2.17, 2.5.3.1, 2.5.3.2.1, 2.5.3.2.4, 2.5.3.2.5
 ---
 
@@ -11,4 +11,4 @@ references: ISO/IEC 13818-3 2.5.1.12 to 2.5.1.17, 2.5.2.13 to 2.5.2.17, 2.5.3.1,
 
 A multichannel decoder first decodes the stereo base, then the additional transmission channels. Which channels they carry (the center, a surround channel, or a left or right channel the base mixes) is chosen per group of subbands, and the decoder undoes the matrix in the subbands with the equations for that choice and the stream's matrix procedure, then multiplies each channel by the factor that undoes the encoder's attenuation. The LFE channel is coded at 1/96 of the sample rate.
 
-The standard defines the extension for Layers I, II and III. **What you see.** In Layer II files the analyzer reads the multichannel header (center, surround and LFE channels, the matrix procedure, multilingual channels), the configuration such as 3/2 + LFE, its CRC and the extra channels' bit allocation. The frame header has no flag for the extension, so the analyzer accepts it only when its CRC holds across frames, as random ancillary data would not. The stream then reports the configuration's channels as its [channel layout](channel-layouts), with multilingual channels counted apart. Encspect decodes all main channels and the LFE, reading the extension bitstream, a separate file, where it holds part of the data; where that file is missing or cannot be paired and some frame's data do not fit its base frame, the decoder outputs the base stereo. The ISO conformance streams show every configuration.
+The standard defines the extension for Layers I, II and III. **What you see.** In Layer II files the analyzer reads the multichannel header (center, surround and LFE channels, the matrix procedure, multilingual channels), the configuration such as 3/2 + LFE, its CRC and the extra channels' bit allocation. The frame header has no flag for the extension, so the analyzer accepts it only when its CRC holds across frames, as random ancillary data would not. The stream then reports the configuration's channels as its [channel layout](channel-layouts), with [multilingual channels](multilingual-channels) counted apart and reported as a stream of their own. Encspect decodes all main channels and the LFE, reading the extension bitstream, a separate file, where it holds part of the data; where that file is missing or cannot be paired and some frame's data do not fit its base frame, the decoder outputs the base stereo. The ISO conformance streams show every configuration.

@@ -5,7 +5,7 @@ namespace Encspect.Formats.MpegAudio.Decoding;
 
 // The reconstruction of the MPEG-2 multichannel extension of Layer II (ISO/IEC 13818-3 2.5.3.2; docs/design/lossy-decoders.md, "MPEG-2 multichannel"): the additional
 // transmission channels T2 to T4 from their allocation, scalefactors and sample codes (the parser reads the codes into the lent buffers), dynamic crosstalk, prediction,
-// dematrixing and de-normalization in the subband domain, the LFE channel, and the polyphase synthesis of every output channel. The multilingual channels are not decoded.
+// dematrixing and de-normalization in the subband domain, the LFE channel, and the polyphase synthesis of every output channel. The multilingual channels are MultilingualDecoder's, a stream of their own.
 internal sealed class MultichannelDecoder
 {
     // A frame's subband samples of one channel: three parts of 32 subbands of 12 time slots.

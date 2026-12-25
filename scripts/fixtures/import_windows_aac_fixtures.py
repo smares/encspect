@@ -35,7 +35,7 @@ def main(argv):
                     "bytesPerSecondOfTheOfferedType": entry["kbps"] * 125, "variableBitrateSwitch": entry["variableBitrateSwitch"]}
         if entry["variableBitrateSwitch"]:
             settings["variableBitrateSwitchSource"] = ("ICodecAPI property e836bb98-fca3-44b6-9a39-24786be41be1, not documented by Microsoft, as published in aacmfenc 1.0.0 (MIT license, "
-                                                       "posted on Hydrogenaudio)")
+                                                       "posted on HydrogenAudio)")
         provenance = {
             "description": "A file of Windows' AAC encoder, written by the windows-aac-fixtures workflow with scripts/fixtures/windows/AacFixtures.",
             "encoder": {"tool": "Microsoft AAC Audio Encoder (mfAACEnc.dll)", "version": environment["mfAACEnc"], "settings": settings},

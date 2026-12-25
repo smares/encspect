@@ -23,7 +23,7 @@ every stream. This script confirms the manifest with independent tools:
   stream, with its extension bitstream, without a multichannel CRC error, into the listed number of
   channel files (one per channel, the LFE's included); where the analyzer verifies the extension,
   that is the stream's number of channels, and the multilingual channels it writes apart are the
-  stream's multilingual channels.
+  stream's multilingual channels, which the analyzer reports again as a stream of their own.
 
 With --analyzer, the analyzer's report on every stream (encspect --ndjson) must match the
 manifest instead: frame count, version, layer and sample rate, the stream's channels, layout and
@@ -125,6 +125,9 @@ def analyzer_problems(analyzer, path, stream):
         problems.append(f"the first frame is {header}, the manifest says {expected}")
     streams = [(s["channels"], s.get("channelLayout"), s.get("multilingualChannels", 0)) for s in report["streams"]]
     wanted = [(stream["channels"], stream["channel_layout"], stream.get("multilingual_channels", 0))]
+    # The multilingual channels are a stream of their own, after the main one.
+    if count := stream.get("multilingual_channels", 0):
+        wanted.append((count, ["discrete"] * count, 0))
     if streams != wanted:
         problems.append(f"the analyzer's streams have the channels, layout and multilingual channels {streams}, the manifest lists {wanted}")
     serious = sorted(f["code"] for f in report["findings"] if f["severity"] != "Info")
