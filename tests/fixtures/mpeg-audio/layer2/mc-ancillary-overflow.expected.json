@@ -2728,6 +2728,10 @@
  ],
  "findings": [
   {
+   "code": "mpeg-audio.extension-unchecked",
+   "contains": "not looked for"
+  },
+  {
    "code": "mpeg-audio.multichannel-ancillary-overflow",
    "contains": "1 frame declares more MPEG-1 ancillary bytes"
   }

@@ -274,6 +274,7 @@ public sealed partial class MpegAudioParser
         PlusVReason.NoData => "Off: no data",
         PlusVReason.DataInvalid => $"Off: data invalid, {PlusVFaultText(r.Fault)}",
         PlusVReason.ChannelsDiffer => "Off: channels differ",
+        PlusVReason.OtherExtension => "Off: another extension's data",
         _ => "Off: waiting for a fat block",
     };
 
@@ -457,6 +458,11 @@ public sealed partial class MpegAudioParser
             if (t.Waiting > 0)
             {
                 offNode.Add("Waiting for a fat block", start, length, FramesText(t.Waiting), ExplainPlusV.OffWaiting);
+            }
+
+            if (t.OtherExtension > 0)
+            {
+                offNode.Add("Another extension's data", start, length, FramesText(t.OtherExtension), ExplainPlusV.OffOtherExtension);
             }
         }
     }

@@ -69,6 +69,8 @@ public sealed partial class Analyzer
     // The names of the format parsers, in the order the host evaluates them.
     public IReadOnlyList<string> FormatNames => _formatParsers.Select(p => p.Name).ToList();
 
+    internal const string ExtensionFormat = "MPEG-2 Extension Bitstream";
+
     // The format parsers a name stands for, by the start of their names, ignoring case and spaces
     // ("mpeg" is MPEG Audio): the one whose name it is exactly, or else every one whose name starts
     // with it. One entry is a usable name for AnalysisOptions.ForcedFormat; none is an unknown name,
@@ -96,7 +98,9 @@ public sealed partial class Analyzer
             return [target];
         }
 
-        return names.Where(n => NormalizeFormat(n).StartsWith(wanted, StringComparison.Ordinal)).ToList();
+        // The extension bitstream is a second file beside an MPEG audio stream: a name that starts "MPEG" or "MPEG-2" means the stream, so only a longer one reaches it.
+        return names.Where(n => NormalizeFormat(n).StartsWith(wanted, StringComparison.Ordinal)
+            && (n != ExtensionFormat || wanted.Length > "mpeg2".Length)).ToList();
     }
 
     // Other names a format goes by: the codec or the file extension. Used only where a name is not
@@ -253,7 +257,8 @@ public sealed partial class Analyzer
             List<Node> inWindow = embedded.Where(c => c.Tag.Offset < formatEnd).Select(c => shown[c.Tag]).ToList();
             var sniff = new SniffContext(window, Path.GetExtension(source)) { FirstEmbeddedTag = inWindow.Count > 0 ? inWindow.Min(t => t.Offset) : null };
             using var companionSession = new CompanionSession(this, source, options.Companions ?? defaultCompanions, options.CancellationToken);
-            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, findings, failures, forced, decodeRun, companionSession);
+            List<TagPayload> payloads = leading.SelectMany(c => c.Probe.Payloads).ToList();
+            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, payloads, findings, failures, forced, decodeRun, companionSession);
             streams = WithTagLevels(streams, leading.Concat(embedded).Concat(trailing));
             companions = companionSession.Finish(decodeRun);
             Mp3Hd.Apply(leading.Select(c => c.Tag), root.Value?.ToString(), streams, reader.Length, findings);
@@ -893,7 +898,7 @@ public sealed partial class Analyzer
     }
 
     private (IReadOnlyList<StreamInfo> Streams, FormatDetection? Detection) ParseData(SniffContext sniff, Node root, List<Node> embedded, List<EncoderClaim> claims,
-        List<GaplessClaim> gaplessClaims, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
+        List<GaplessClaim> gaplessClaims, List<TagPayload> payloads, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
     {
         ByteReader window = sniff.Reader;
         List<Ranked> ranked = Rank(sniff, failures, out List<Ranked> weak);
@@ -932,7 +937,7 @@ public sealed partial class Analyzer
         root.Value = parser.Name;
         var router = new ParserRouter(_codecParsers, _tagParsers, _decoders, decoding, companions);
         companions.Begin(parser, router);
-        var context = new ParseContext(window, root, embedded, claims, router, gaplessClaims: gaplessClaims);
+        var context = new ParseContext(window, root, embedded, claims, router, gaplessClaims: gaplessClaims, tagPayloads: payloads);
 
         try
         {

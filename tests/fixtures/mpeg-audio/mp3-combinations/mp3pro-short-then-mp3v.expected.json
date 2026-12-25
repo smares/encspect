@@ -1,0 +1,13 @@
+{
+ "description": "20 mp3PRO frames, then 40 MP3+V frames: the stream is named MP3+V, which has more readable frames, and the mp3PRO frames are counted.",
+ "derived": {
+  "from": [
+   "mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.mp3",
+   "mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3"
+  ],
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}

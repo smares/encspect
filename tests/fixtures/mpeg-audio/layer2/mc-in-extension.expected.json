@@ -2620,6 +2620,10 @@
  ],
  "findings": [
   {
+   "code": "mpeg-audio.extension-unchecked",
+   "contains": "not looked for"
+  },
+  {
    "code": "mpeg-audio.multichannel-in-extension",
    "contains": "2 frames"
   }

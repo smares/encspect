@@ -1,0 +1,14 @@
+{
+ "description": "60 MP3+V frames whose blocks declare two channels over a mono core, then 30 mp3PRO frames: the stream is named MP3+V, decoded as the core alone.",
+ "derived": {
+  "from": [
+   "mpeg-audio/mp3v/external-plusv-44k-stereo-input-mono-core.mp3",
+   "mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.mp3"
+  ],
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension",
+  "mpeg-audio.mp3v-channels-mismatch"
+ ]
+}

@@ -66,4 +66,7 @@ public sealed record CompanionReport(string Role, Report Report)
 {
     // The role of a correction file (WavPack's .wvc, OptimFROG's .ofc).
     public const string Correction = "correction";
+
+    // The role of the extension bitstream of an MPEG-2 multichannel stream (.ext).
+    public const string Extension = "extension";
 }

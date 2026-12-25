@@ -148,7 +148,7 @@ internal sealed class PlusVFrameDecoder : IFrameDecoder
 
             if (isSilent || isRising)
             {
-                _context.WithholdFromMeasurements(first, samples, WithholdReason.NoFatBlock);
+                _context.WithholdFromMeasurements(first, samples, data.Reason == PlusVReason.OtherExtension ? WithholdReason.OtherExtension : WithholdReason.NoFatBlock);
             }
         }
 

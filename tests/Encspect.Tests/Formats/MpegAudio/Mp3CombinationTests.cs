@@ -7,7 +7,8 @@ namespace Encspect.Tests.Formats.MpegAudio;
 // Two extensions in one stream, and an extension's data where no encoder writes them (docs/design/mp3-combinations.md).
 public class Mp3CombinationTests
 {
-    public static TheoryData<string> Built => ["mp3pro-then-mp3v", "mp3v-then-mp3pro", "surround-then-mp3v", "surround-in-mpeg2", "mp3v-in-mpeg25"];
+    public static TheoryData<string> Built => ["mp3pro-then-mp3v", "mp3v-then-mp3pro", "surround-then-mp3v", "surround-in-mpeg2", "mp3v-in-mpeg25",
+        "mp3pro-short-then-mp3v", "mp3pro-100-then-mp3v", "mp3v-mono-core-then-mp3pro"];
 
     [Theory]
     [MemberData(nameof(Built))]
@@ -36,7 +37,7 @@ public class Mp3CombinationTests
         Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-combinations/{name}.mp3");
 
         string[] expected = [.. manifest.RootElement.GetProperty("findings").EnumerateArray().Select(e => e.GetString()!)];
-        Assert.Equal(expected, report.Findings.Where(f => f.Severity != Severity.Info).Select(f => f.Code).Distinct());
+        Assert.Equal(expected.Order(), report.Findings.Where(f => f.Severity != Severity.Info).Select(f => f.Code).Distinct().Order());
     }
 
     [Theory]
@@ -45,6 +46,9 @@ public class Mp3CombinationTests
     [InlineData("surround-then-mp3v", "MP3 Surround", "30 frames carry MP3+V data in a stream that is MP3 Surround")]
     [InlineData("surround-in-mpeg2", null, "20 frames carry MP3 Surround data, which belong to MPEG-1 Layer III")]
     [InlineData("mp3v-in-mpeg25", null, "40 frames carry MP3+V data, which belong to MPEG-1 and MPEG-2 Layer III")]
+    [InlineData("mp3pro-short-then-mp3v", "MP3+V", "20 frames carry mp3PRO data in a stream that is MP3+V")]
+    [InlineData("mp3pro-100-then-mp3v", "mp3PRO", "30 frames carry MP3+V data in a stream that is mp3PRO")]
+    [InlineData("mp3v-mono-core-then-mp3pro", "MP3+V", "30 frames carry mp3PRO data in a stream that is MP3+V; no known encoder writes both. The stream is decoded as the core alone.")]
     public void The_stream_is_named_once_and_the_other_data_are_counted(string name, string? extension, string message)
     {
         Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-combinations/{name}.mp3");

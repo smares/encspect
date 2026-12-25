@@ -108,7 +108,9 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        string treatment = name == "MP3 Surround" ? "The stereo downmix is as it is." : "They are written as the core alone and left out of the measurements.";
+        string treatment = name == "MP3 Surround" ? "The stereo downmix is as it is."
+            : stream.PlusV is { IsCoreAlone: true } && name == PlusVName ? "The stream is decoded as the core alone."
+            : "They are written as the core alone and left out of the measurements.";
         if (name is "MP3 Surround" or "mp3PRO")
         {
             Add(stream.ForeignPlusV, frames => $"{frames} MP3+V data in a stream that is {name}; no known encoder writes both. {treatment}");
@@ -158,17 +160,20 @@ public sealed partial class MpegAudioParser
         if (name is not null)
         {
             bool isSurround = name == "MP3 Surround";
-            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            // Another extension's frames break mp3PRO's signature and lie in the byte count.
+            bool isMixedPro = name == "mp3PRO" && stream.ForeignPlusV.Frames > 0;
+            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : isMixedPro ? Explain.MixedEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
             if (region.Enhancement is null)
             {
                 region.EnhancementLeftOut = stream.DamagedFrames;
             }
 
-            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), isSurround ? Explain.SurroundEnhancementBytes : Explain.EnhancementBytes);
+            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), isSurround ? Explain.SurroundEnhancementBytes : isMixedPro ? Explain.MixedEnhancementBytes : Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
             if (region.Enhancement is null)
             {
                 region.Enhancement = node;
+                region.IsMixedEnhancement = isMixedPro;
             }
             else
             {
@@ -184,8 +189,11 @@ public sealed partial class MpegAudioParser
             }
             else
             {
+                string carried = isMixedPro
+                    ? $"its ancillary data, {Counts.Of(stream.Bytes, "byte", "bytes")} with those of the frames that carry MP3+V data, carry its spectral band replication data"
+                    : $"{Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data";
                 string message = name == "mp3PRO"
-                    ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
+                    ? $"The stream is mp3PRO: {carried}. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
                     : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {surround.Verified} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the data inside the elements are not decoded.";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
                 if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
@@ -656,6 +664,7 @@ public sealed partial class MpegAudioParser
             }
 
             Func<int, bool>? isForeign = null;
+            Func<int, bool>? proVerified = null;
             if (stream.PlusV is { HasEvidence: true } found)
             {
                 (int Frames, int First) read = found.CountReadFrames();
@@ -672,6 +681,7 @@ public sealed partial class MpegAudioParser
                     if (stream.Pro is { VerifiedElements: >= MinEnhancedSegments } other)
                     {
                         stream.ForeignPro = (other.VerifiedElements, other.FirstVerifiedFrame);
+                        proVerified = other.IsVerified;
                     }
 
                     stream.Pro = null;
@@ -687,6 +697,8 @@ public sealed partial class MpegAudioParser
             {
                 stream.PlusV = null;
             }
+
+            stream.PlusV?.Summarize(stream.ForeignPro.Frames > 0 ? proVerified : null);
         }
 
         public void Close()

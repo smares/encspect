@@ -899,6 +899,42 @@ internal sealed class Mp3ProScan(int coreRate)
     // Whether the stream decodes as mp3PRO: the evidence holds and the first frame's gate does not.
     public bool IsMp3Pro => HasEvidence && !IsGated;
 
+    private void SetForeign(int i)
+    {
+        SbrRecord record = Records[i];
+        record.Decision = SbrDecision.Off;
+        record.Reason = SbrReason.OtherExtension;
+        record.Fault = SbrFault.None;
+        record.Flags = SbrFlags.None;
+        record.Offset = -1;
+        record.DataLength = 0;
+        Ranges.Remove(i);
+        Records.Set(i, record);
+    }
+
+    private void TakeForeign(int i, int neighbor)
+    {
+        if (Records[neighbor].Reason == SbrReason.OtherExtension && Records[i].Reason == SbrReason.NoElement)
+        {
+            SetForeign(i);
+        }
+    }
+
+    // Whether the frame's element reads with a right CRC.
+    public bool IsVerified(int frame)
+    {
+        int low = 0;
+        int high = Records.Count;
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            (low, high) = Records[middle].Frame < frame ? (middle + 1, high) : (low, middle);
+        }
+
+        return low < Records.Count && Records[low] is var record && record.Frame == frame && record.HasElement
+            && (record.Flags & SbrFlags.CrcFailed) == 0 && record.Fault == SbrFault.None && record.Reason != SbrReason.ReadFailed;
+    }
+
     // isForeign says which frames hold another extension's data: they are off and raise no finding.
     public void Finish(Func<int, bool>? isForeign = null)
     {
@@ -909,15 +945,19 @@ internal sealed class Mp3ProScan(int coreRate)
             SbrRecord record = Records[i];
             if (isForeign(record.Frame))
             {
-                record.Decision = SbrDecision.Off;
-                record.Reason = SbrReason.OtherExtension;
-                record.Fault = SbrFault.None;
-                record.Flags = SbrFlags.None;
-                record.Offset = -1;
-                record.DataLength = 0;
-                Ranges.Remove(i);
-                Records.Set(i, record);
+                SetForeign(i);
             }
+        }
+
+        // Frames without an element next to such a stretch are its own, of which the other extension's scan could not read them.
+        for (int i = 1; isForeign is not null && i < Records.Count; i++)
+        {
+            TakeForeign(i, i - 1);
+        }
+
+        for (int i = Records.Count - 2; isForeign is not null && i >= 0; i--)
+        {
+            TakeForeign(i, i + 1);
         }
 
         int last = -1;

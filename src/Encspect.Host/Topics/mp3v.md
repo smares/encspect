@@ -13,6 +13,6 @@ references: PlusV Specification revision 1.1 (2001-12-17, VLSI Solution); Encspe
 
 **What you see.** The decoder adds the sines and noise bands to the MP3 core, with noise of its own. The stream gets one PlusV Frame node per frame with data, listing its blocks, and a decision: the data are decoded, or are off because there are none, a block does not read whole, its earlier values are unknown until the next fat block, or the channel count differs from the core's. There is no checksum, so a changed level or frequency that stays within the rules goes unnoticed until the next fat block.
 
-**Against other extensions.** [mp3PRO](mp3pro) stores [spectral band replication](sbr) in the same place and marks each element with fixed bits; a PlusV stream has none of them, and its sync word and block rules are checked instead.
+**Against other extensions.** [mp3PRO](mp3pro) stores [spectral band replication](sbr) in the same place and marks each element with fixed bits; a PlusV stream has none of them, and its sync word and block rules are checked instead. Joined files can carry both.
 
 **Encoders seen.** In Encspect's test files, VLSI Solution's lamepv.exe 1.0 with plusv.exe 1.10 writes half-rate streams with level steps of 2.0 dB (the specification's 4 dB, which counts a factor of 2 in energy as 6 dB), 384-sample blocks at 32 kHz and 576-sample blocks at 44.1 and 48 kHz, and leaves some frames without data at 128 kbit/s.

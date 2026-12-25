@@ -1,13 +1,13 @@
 ---
 id: mpeg-multichannel
 title: The MPEG-2 multichannel extension
-related: ancillary-data, subband-coding, mpeg-versions, mp3-surround, channel-layouts
+related: mpeg-extension-bitstream, ancillary-data, subband-coding, mpeg-versions, mp3-surround, channel-layouts
 references: ISO/IEC 13818-3 2.5.1.12 to 2.5.1.17, 2.5.2.13 to 2.5.2.17, 2.5.3.1, 2.5.3.2.1, 2.5.3.2.4, 2.5.3.2.5
 ---
 
 **The problem.** MPEG-2 wanted surround sound without leaving behind the many MPEG-1 decoders that only play stereo.
 
-**How it works.** The encoder mixes the multichannel programme, up to 5.1 channels plus additional language channels, down into two channels by a known matrix, and codes those as an ordinary MPEG-1 stream, which every decoder plays. The extra channels' data, which an MPEG-2 decoder needs to undo the matrix and recover all channels, travels in the [ancillary data](ancillary-data) of each frame, where MPEG-1 decoders skip it. Tools such as dynamic crosstalk, where channels share some subbands, and prediction between channels save bits. Where the data does not fit the base frame, it continues in a separate extension bitstream.
+**How it works.** The encoder mixes the multichannel programme, up to 5.1 channels plus additional language channels, down into two channels by a known matrix, and codes those as an ordinary MPEG-1 stream, which every decoder plays. The extra channels' data, which an MPEG-2 decoder needs to undo the matrix and recover all channels, travels in the [ancillary data](ancillary-data) of each frame, where MPEG-1 decoders skip it. Tools such as dynamic crosstalk, where channels share some subbands, and prediction between channels save bits. Where the data does not fit the base frame, it continues in a separate [extension bitstream](mpeg-extension-bitstream).
 
 A multichannel decoder first decodes the stereo base, then the additional transmission channels. Which channels they carry (the center, a surround channel, or a left or right channel the base mixes) is chosen per group of subbands, and the decoder undoes the matrix in the subbands with the equations for that choice and the stream's matrix procedure, then multiplies each channel by the factor that undoes the encoder's attenuation. The LFE channel is coded at 1/96 of the sample rate.
 

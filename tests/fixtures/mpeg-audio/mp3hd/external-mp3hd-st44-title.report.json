@@ -447,7 +447,255 @@
                   "value": 111566,
                   "unit": "bytes",
                   "offset": 112,
-                  "length": 111566
+                  "length": 111566,
+                  "children": [
+                    {
+                      "name": "Header",
+                      "offset": 112,
+                      "length": 30,
+                      "children": [
+                        {
+                          "name": "Signature",
+                          "value": "hd3",
+                          "offset": 112,
+                          "length": 3
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 115,
+                          "length": 1
+                        },
+                        {
+                          "name": "Unknown Byte",
+                          "value": 0,
+                          "offset": 116,
+                          "length": 1
+                        },
+                        {
+                          "name": "Unknown Bytes",
+                          "value": 65280,
+                          "offset": 117,
+                          "length": 3
+                        },
+                        {
+                          "name": "Flags 1",
+                          "value": 128,
+                          "offset": 120,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "IsBit7Set",
+                              "value": true,
+                              "offset": 120,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasReservedFlags",
+                              "value": false,
+                              "offset": 120,
+                              "length": 1
+                            },
+                            {
+                              "name": "IsStreaming",
+                              "value": false,
+                              "offset": 120,
+                              "length": 1
+                            },
+                            {
+                              "name": "IsOtherVariant",
+                              "value": false,
+                              "offset": 120,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasHighResolutionLayer",
+                              "value": false,
+                              "offset": 120,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasSurroundLayer",
+                              "value": false,
+                              "offset": 120,
+                              "length": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Flags 2",
+                          "value": 8,
+                          "offset": 121,
+                          "length": 1,
+                          "children": [
+                            {
+                              "name": "HasExtensionLayer",
+                              "value": false,
+                              "offset": 121,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasUnnamedLayer",
+                              "value": false,
+                              "offset": 121,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasMp3DataCheck",
+                              "value": false,
+                              "offset": 121,
+                              "length": 1
+                            },
+                            {
+                              "name": "HasStartOffset",
+                              "value": false,
+                              "offset": 121,
+                              "length": 1
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Unknown Integer",
+                          "value": 0,
+                          "offset": 122,
+                          "length": 4
+                        },
+                        {
+                          "name": "Size Width",
+                          "value": 5,
+                          "offset": 126,
+                          "length": 1
+                        },
+                        {
+                          "name": "Sample Count",
+                          "value": 44100,
+                          "unit": "samples",
+                          "offset": 127,
+                          "length": 5
+                        },
+                        {
+                          "name": "MP3 Size",
+                          "value": 17097,
+                          "unit": "bytes",
+                          "offset": 132,
+                          "length": 5
+                        },
+                        {
+                          "name": "Lossless Layer Size",
+                          "value": 111536,
+                          "unit": "bytes",
+                          "offset": 137,
+                          "length": 5
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Lossless Layer",
+                      "offset": 142,
+                      "length": 111536,
+                      "children": [
+                        {
+                          "name": "Header",
+                          "offset": 142,
+                          "length": 3,
+                          "children": [
+                            {
+                              "name": "Signature",
+                              "value": "cd",
+                              "offset": 142,
+                              "length": 2
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 88,
+                              "offset": 144,
+                              "length": 1,
+                              "children": [
+                                {
+                                  "name": "Stereo Mode Width",
+                                  "value": 1,
+                                  "unit": "bits",
+                                  "offset": 144,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "HasExtension",
+                                  "value": false,
+                                  "offset": 144,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "HasFrameAccessTable",
+                                  "value": true,
+                                  "offset": 144,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "UsesBitStuffing",
+                                  "value": true,
+                                  "offset": 144,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "HasReservedFlags",
+                                  "value": false,
+                                  "offset": 144,
+                                  "length": 1
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame Access Table",
+                          "value": "38 entries of 1 frame each",
+                          "offset": 145,
+                          "length": 159,
+                          "children": [
+                            {
+                              "name": "Entry Widths",
+                              "value": "lossless 2 bytes, MP3 2 bytes",
+                              "offset": 145,
+                              "length": 1
+                            },
+                            {
+                              "name": "Entry Count",
+                              "value": 38,
+                              "offset": 146,
+                              "length": 2
+                            },
+                            {
+                              "name": "Frames per Entry",
+                              "value": 1,
+                              "offset": 148,
+                              "length": 4
+                            },
+                            {
+                              "name": "MP3 Entries",
+                              "value": 76,
+                              "unit": "bytes",
+                              "offset": 152,
+                              "length": 76
+                            },
+                            {
+                              "name": "Lossless Entries",
+                              "value": 76,
+                              "unit": "bytes",
+                              "offset": 228,
+                              "length": 76
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Frame Data",
+                          "value": 111374,
+                          "unit": "bytes",
+                          "offset": 304,
+                          "length": 111374
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -1743,10 +1991,56 @@
                 },
                 {
                   "name": "Unused",
-                  "value": 265,
+                  "value": 4,
                   "unit": "bytes",
                   "offset": 111833,
-                  "length": 265
+                  "length": 4
+                },
+                {
+                  "name": "mp3HD",
+                  "value": "mp3HD",
+                  "offset": 111837,
+                  "length": 16,
+                  "children": [
+                    {
+                      "name": "Signature",
+                      "value": "mp3HD",
+                      "offset": 111837,
+                      "length": 5
+                    },
+                    {
+                      "name": "Frame ID Count",
+                      "value": 1,
+                      "offset": 111842,
+                      "length": 1
+                    },
+                    {
+                      "name": "Frame ID",
+                      "value": "XHD3",
+                      "offset": 111843,
+                      "length": 4
+                    },
+                    {
+                      "name": "Unknown Bytes",
+                      "value": 0,
+                      "offset": 111847,
+                      "length": 4
+                    },
+                    {
+                      "name": "Comment Length",
+                      "value": 0,
+                      "unit": "bytes",
+                      "offset": 111851,
+                      "length": 2
+                    }
+                  ]
+                },
+                {
+                  "name": "Unused",
+                  "value": 245,
+                  "unit": "bytes",
+                  "offset": 111853,
+                  "length": 245
                 }
               ]
             },

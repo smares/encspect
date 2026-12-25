@@ -1,0 +1,13 @@
+{
+ "description": "100 mp3PRO frames, then 30 MP3+V frames: the join is at the last frame the MP3+V scan reads before it knows the stream.",
+ "derived": {
+  "from": [
+   "mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.mp3",
+   "mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3"
+  ],
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}
