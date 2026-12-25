@@ -128,14 +128,14 @@ public class AacFrames960Tests
     }
 
     // The fifth block lost at 960 samples: the block after it is withheld for its overlap (one block: 960 samples, 1,920 with SBR's output rate), and in the LTP file the blocks that predict from
-    // the history the gap emptied too (8 blocks: its lags reach 2,047). With SBR the blocks until the envelopes are coded across frequency again, and two more counted from the first block after the gap, are withheld too (3 blocks of 1,920 samples).
+    // the history the gap emptied too (8 blocks: its lags reach 2,047). With SBR the blocks until the envelopes are coded across frequency again, and two more counted from the first block after the gap, are withheld too (3 blocks of 1,920 samples, and with parametric stereo one more).
     // The lost block itself is not decoded (decode.frame-invalid). Nothing else is withheld, and nothing fails.
     [Theory]
     [InlineData("lc-960-windows.m4a", 4, 960)]
     [InlineData("lc-960-pair.m4a", 4, 960)]
     [InlineData("ltp-960.m4a", 4, 7680)]
-    [InlineData("sbr-960-stereo.m4a", 4, 5760)]
-    [InlineData("ps-960.m4a", 4, 5760)]
+    [InlineData("sbr-960-stereo.m4a", 4, 4 * 1920)]
+    [InlineData("ps-960.m4a", 4, 7680 + 962)]
     public void ABlockLostAt960SamplesWithholdsWhatDependsOnIt(string name, int lost, int withheld)
     {
         StreamInfo stream = Measured(WithAGap(name, lost), name);
@@ -151,7 +151,7 @@ public class AacFrames960Tests
     {
         StreamInfo stream = Measured(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", "sbr-960-crc-failed.m4a")), "sbr-960-crc-failed.m4a");
 
-        Assert.Equal(6 * 1920, stream.Measurements!.WithheldSamples);
+        Assert.Equal(7 * 1920, stream.Measurements!.WithheldSamples);
         Assert.Equal(stream.Measurements.WithheldSamples, stream.Measurements.WithheldByReason.ChecksumFailed);
         Assert.Equal(0, stream.Measurements.WithheldByReason.AfterGap);
     }

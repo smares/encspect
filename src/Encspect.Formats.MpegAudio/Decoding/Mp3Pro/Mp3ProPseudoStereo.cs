@@ -44,33 +44,39 @@ internal sealed class Mp3ProPseudoStereo
         _widthRise = 1 - DetMath.Exp(-frameSamples / (0.07 * outputRate));
     }
 
+    // Whether the width may still differ from that of a decode that kept its state: after a restart or damage, _low follows the recursion from the narrowest width and _high from the widest, so the
+    // unknown one lies between the two until they agree with this one's.
+    private bool _isSettling;
+    private double _lowEnd;
+    private double _lowTarget;
+    private double _high;
+    private double _highTarget;
+
+    // The width may differ this much once settled: an error in it reaches a sample by at most the two signals that make the side, so 1/16,384 of it is within 4 LSB of 16 bits at full scale
+    // (docs/design/damaged-units.md).
+    private const double Tolerance = 1.0 / 16384;
+
     // Starts again from silence, as after a gap.
     public void Reset()
     {
+        _isSettling = true;
+        Unknown();
         Array.Clear(_line);
         (_linePosition, _previousInput, _low, _d1, _d2, _width, _side, _target) = (0, 0, 0, 0, 0, 0, 1, 0);
     }
 
-    // Splits one frame of mono samples into left and right, with the header's width index.
+    private void Unknown() => (_lowEnd, _lowTarget, _high, _highTarget) = (0, 0, Targets[3], Targets[3]);
+
+    // Splits one frame of mono samples into left and right, with the header's width index; returns whether the width may differ from an undamaged decode's after a restart, which the measurements
+    // leave out. That ends with the frame that brings both ends within the tolerance of this width. isStated is false for a frame whose width is 0 only because the decoder could not use its element,
+    // which ends nothing; isDamaged says that the frame's element is lost or comes from a failed unit, so that an undamaged decode may have another width, which starts the settling.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public void Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right)
+    public bool Process(ReadOnlySpan<double> input, int width, Span<double> left, Span<double> right, bool isStated = true, bool isDamaged = false)
     {
         Flush();
         int count = input.Length;
         double target = Targets[width & 3];
-        double c;
-        if (width == 0)
-        {
-            c = 0;
-        }
-        else
-        {
-            c = (_widthB * (target + _target)) - (_widthA * _width);
-            if (c < target)
-            {
-                c += (target - c) * _widthRise;
-            }
-        }
+        double c = width == 0 ? 0 : Ramp(target, _target, _width);
 
         double s = Math.Sqrt(Math.Max(0, 1 - (c * c)));
         for (int n = 0; n < count; n++)
@@ -93,7 +99,27 @@ internal sealed class Mp3ProPseudoStereo
             right[n] = common - (cn * d);
         }
 
+        bool isSettling = _isSettling || isDamaged;
+        if (!isStated || isDamaged)
+        {
+            Unknown();
+            _isSettling = isSettling;
+        }
+        else if (isSettling)
+        {
+            (_lowEnd, _lowTarget) = (width == 0 ? 0 : Ramp(target, _lowTarget, _lowEnd), target);
+            (_high, _highTarget) = (width == 0 ? 0 : Ramp(target, _highTarget, _high), target);
+            _isSettling = Math.Max(_high - c, c - _lowEnd) > Tolerance;
+        }
+
         (_width, _side, _target) = (c, s, target);
+        return isSettling;
+    }
+
+    private double Ramp(double target, double previousTarget, double width)
+    {
+        double c = (_widthB * (target + previousTarget)) - (_widthA * width);
+        return c < target ? c + ((target - c) * _widthRise) : c;
     }
 
     private void Flush()

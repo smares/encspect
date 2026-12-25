@@ -47,6 +47,18 @@ internal sealed class SbrElement
     // esbr: USAC's enhanced SBR (the tables of ISO/IEC 23003-3 7.5, envelopes of up to 8, bs_sbr_preprocessing and inter-TES); isHarmonic: the stream's configuration has harmonic SBR, which
     // delays the low band by ESBR_HBE_DELAY_OFFSET slots whichever patching a frame uses.
     // bands: the analysis bank's width (32; 24 for the ratio 8:3 and 16 for 4:1, whose core frames of 768 and 1,024 samples make 32 and 64 slots).
+    // UsacDecoder.ForComparison.
+    public bool ForComparison
+    {
+        init
+        {
+            foreach (SbrChannel channel in _channel)
+            {
+                channel.ForComparison = value;
+            }
+        }
+    }
+
     public SbrElement(int rate, int lines = 1024, bool lowDelay = false, bool downsampled = false, bool esbr = false, bool isHarmonic = false, int bands = 32, bool isLdMps = false)
     {
         _bands = bands;
@@ -105,6 +117,19 @@ internal sealed class SbrElement
 
     public int K2 => _layout?.K2 ?? 64;
 
+    // SbrChannel.IsChirpUnsettled of the last frame, of any channel, and whether a failed unit is why.
+    public bool IsChirpUnsettled => _channel.Take(_channels).Any(static x => x.IsChirpUnsettled);
+
+    public bool IsChirpUnsettledByFailure => _channel.Take(_channels).Where(static x => x.IsChirpUnsettled).All(static x => x.IsChirpUnsettledByFailure);
+
+    public void ForgetChirp(bool failed)
+    {
+        foreach (SbrChannel channel in _channel)
+        {
+            channel.ForgetChirp(failed);
+        }
+    }
+
     // Resets what crosses frames, at a loss.
     public void Reset()
     {
@@ -133,6 +158,11 @@ internal sealed class SbrElement
         _afterUpmix = upmix is not null;
         bool valid = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 && (slot[SbrRecord.Pair] == 1) == (_channels == 2);
         bool reset = false;
+        foreach (SbrChannel channel in _channel)
+        {
+            channel.ClearChirpUnsettled();
+        }
+
         if (valid)
         {
             int previousKx = _previousKx;
