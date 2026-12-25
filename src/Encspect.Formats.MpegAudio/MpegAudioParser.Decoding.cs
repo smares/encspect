@@ -561,7 +561,7 @@ public sealed partial class MpegAudioParser
                     state.Build.Extension!.Blocks!.ReadInto(paired.DataOffset, data);
                 }
 
-                isReadable = !header.IsMono && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), data, plan, lent, firstSample, _scale);
+                isReadable = !header.IsMono && pair is not { IsLost: true } && ReadMultichannelData(header, _frame.AsSpan(0, length).ToArray(), data, plan, lent, firstSample, _scale);
             }
 
             if (isDecoding)

@@ -12,7 +12,7 @@ public class ExtensionDamageTests(ITestOutputHelper output)
     private const int Frame = 1152;
     private const double Bound = 4;
 
-    public enum Fault { BaseZeroed, BaseCut, ExtensionCrc, ExtensionSync, ExtensionCut }
+    public enum Fault { BaseZeroed, BaseCut, ExtensionCrc, ExtensionSync, ExtensionCut, Delete1, Delete3, Delete20 }
 
     private sealed record Decoded(Dictionary<long, float[][]> Blocks, List<(long From, long To)> Unmeasured, List<long> Frames, int Channels);
 
@@ -105,6 +105,12 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                 case Fault.ExtensionCut:
                     damagedExtension = [.. extension[..((k * extensionBytes) + (extensionBytes / 2))], .. extension[((k + 1) * extensionBytes)..]];
                     break;
+                case Fault.Delete1 or Fault.Delete3 or Fault.Delete20:
+                    // Bytes lost inside the frame, near its start, in its middle or near its end, in turn.
+                    int count = fault == Fault.Delete1 ? 1 : fault == Fault.Delete3 ? 3 : 20;
+                    int at = (k * extensionBytes) + (k % 3 == 0 ? 8 : k % 3 == 1 ? extensionBytes / 2 : extensionBytes - count - 2);
+                    damagedExtension = [.. extension[..at], .. extension[(at + count)..]];
+                    break;
             }
 
             Decoded actual = Decode(damagedMain, damagedExtension);
@@ -116,8 +122,8 @@ public class ExtensionDamageTests(ITestOutputHelper output)
 
             for (int j = 0; j < actual.Frames.Count; j++)
             {
-                long at = actual.Frames[j];
-                int i = intact.Frames.IndexOf(at < (k + 1) * baseBytes - removed ? at : at + removed);
+                long offset = actual.Frames[j];
+                int i = intact.Frames.IndexOf(offset < (k + 1) * baseBytes - removed ? offset : offset + removed);
                 if (i < 0)
                 {
                     continue;
