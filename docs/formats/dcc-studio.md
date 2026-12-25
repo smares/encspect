@@ -2,7 +2,7 @@
 
 The audio files of DCC-Studio, a PC program for Digital Compact Cassette (DCC) recorders. They hold PASC, DCC's coding, which is a restricted form of MPEG-1 Layer I. The frames are read, reported and decoded by the MPEG audio parser ([mpeg-audio.md](mpeg-audio.md)); what is not said here is as there. The background article is "PASC and DCC-Studio's files"; the sources are collected in [pasc.md](../design/pasc.md).
 
-**No file written by DCC-Studio itself was available.** The layout rests on a public description of the 44.1 kHz form, on DCCU (a converter between `.mpp` and `.mp1`, MIT: `README.md`, `HISTORY.md`, `DCCU/DCCU/DCCU.c`), and on two encoders:
+**No file written by DCC-Studio itself was available.** The layout rests on a public description of the 44.1 kHz form, on DCCU (a converter between `.mpp` and `.mp1`, MIT: its README, its history file and `DCCU/DCCU/DCCU.c`), and on two encoders:
 
 - **32 kHz:** CrO2 0.5.0 and DCCU.
 - **44.1 kHz:** the public description, DCCU, wav2pasc and CrO2.
