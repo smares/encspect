@@ -6,8 +6,8 @@ ASF and WMA.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_asf_fixtures.py`, `make_voice_fixtures.py`, `make_external_asf_fixtures.py`, `make_external_msaudio_fixtures.py`, `import_windows_wma_fixtures.py`.
 
-- Fixtures: 269.
-- With a manifest: 269, of which without a description: 0.
+- Fixtures: 272.
+- With a manifest: 272, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`sample-kit`](sample-kit/README.md).
@@ -443,7 +443,7 @@ Back to the [index of the folders](../README.md).
   - external-windows-wmavoice-cbr-mono-8k-5-speech.wma with the last 100 bytes of its seventh media object made padding: the next object cuts it off.
   - Alongside: [manifest](derived-windows-wmavoice-mono-8k-5-speech-object-short.expected.json), [report](derived-windows-wmavoice-mono-8k-5-speech-object-short.report.json), [decode golden](derived-windows-wmavoice-mono-8k-5-speech-object-short.decode.json), [provenance](derived-windows-wmavoice-mono-8k-5-speech-object-short.provenance.json).
 
-## Origin not recorded (128)
+## Origin not recorded (131)
 
 - [`ac3-channels-differ.asf`](ac3-channels-differ.asf): ASF; origin not recorded.
   - Stereo AC-3 in a stream whose WAVEFORMATEX states 6 channels.
@@ -718,6 +718,15 @@ Back to the [index of the folders](../README.md).
 - [`spread-span-3-chunks.asf`](spread-span-3-chunks.asf): ASF; origin not recorded.
   - A PCM stream whose error correction spreads the audio with a span of 3 and three chunks (span 3, virtual packet length 60, chunk size 20); each media object has 180 bytes.
   - Alongside: [manifest](spread-span-3-chunks.expected.json), [report](spread-span-3-chunks.report.json).
+- [`stated-gain.asf`](stated-gain.asf): ASF; origin not recorded.
+  - Two PCM streams and replaygain_* attributes: those of the whole file in the Extended Content Description Object and a track gain and peak of the second stream in a Metadata Object and a Metadata Library Object.
+  - Alongside: [manifest](stated-gain.expected.json), [report](stated-gain.report.json).
+- [`stated-gain-cut.asf`](stated-gain-cut.asf): ASF; origin not recorded.
+  - A PCM stream and a replaygain_track_gain attribute whose value the object cuts short, which states no gain.
+  - Alongside: [manifest](stated-gain-cut.expected.json), [report](stated-gain-cut.report.json).
+- [`stated-gain-invalid.asf`](stated-gain-invalid.asf): ASF; origin not recorded.
+  - A PCM stream and replaygain_* attributes that hold no readable value: a track gain that is no number and a negative peak; an album gain stored as a number is not read.
+  - Alongside: [manifest](stated-gain-invalid.expected.json), [report](stated-gain-invalid.report.json).
 - [`trailing-garbage.asf`](trailing-garbage.asf): ASF; origin not recorded.
   - Bytes after the last object that are not an object.
   - Alongside: [manifest](trailing-garbage.expected.json), [report](trailing-garbage.report.json).

@@ -53,6 +53,9 @@ internal sealed partial class FileReader
             case Schema.Tracks when _segment is not null:
                 _segment.TracksCount++;
                 break;
+            case 0x7373 or 0x67C8 when _segment is not null:
+                BeginStated(definition);
+                break;
         }
     }
 
@@ -71,6 +74,9 @@ internal sealed partial class FileReader
                 break;
             case 0x4DBB when _seekId is { } id && _seekPosition is { } position && _segment is not null:
                 _segment.Seeks.Add((id, position, node));
+                break;
+            case 0x7373 or 0x67C8 when _segment is not null:
+                EndStated(_segment, definition);
                 break;
         }
     }
@@ -106,6 +112,7 @@ internal sealed partial class FileReader
 
         if (_segment is { } segment)
         {
+            CollectStated(definition, header, node, leaf);
             CollectSegment(segment, definition, header, node, leaf);
         }
     }
