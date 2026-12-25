@@ -311,7 +311,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 - **Allowance:** the default of 2,048 units a byte. The cheapest coded value takes one bit, so a stereo frame of silence has at least 288 bytes of residual, plus its MP3 frame: about 1,200 units a byte. Step 3 confirms it on the silent fixture.
 - **Parser:** the residuals cost about what FLAC's do; the dequantizer adds a table lookup and two multiplications a line.
 - **Reading:** the file has two places of interest, the tag and the MP3 frames, so each has its own block window of 64 KiB, and the table a third. Nothing is loaded whole. A tag can have 256 MiB.
-- **Memory:** 16 bytes a lossless frame (position, size, stereo modes, results). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.
+- **Memory:** about 100 bytes a lossless frame (position, size, stereo modes, results, and where its parts lie in the file). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.
 - **Limits of the entropy code:** a prefix of more than 37 one bits, or a code parameter above 2^26, makes the block unreadable (`frame-invalid`). That is as far as the description is confirmed. 16-bit audio needs at most 28 bits and 2^22. Sums are unsigned 32-bit, the product with the table value 64-bit.
 
 ### 9. Fixtures and tests
@@ -373,7 +373,7 @@ Made on 2026-12-24, the first by the lead, the others as recommended.
 3. **"Verified" never says yes for mp3HD,** since the checks do not cover the samples.
 4. **Where lossless data are lost, the core alone is written** and left out of the measurements, instead of silence or a jump in time.
 5. **Fraunhofer's decoder runs on the crafted files as a black box,** and the manifests record the hashes of its output.
-6. **The parser reads residuals and compares the checks in every analysis.** The cost is an estimated 5 to 6 seconds for an hour of stereo, and the report says the same with and without `--measure`.
+6. **The parser reads residuals and compares the checks in every analysis.** The cost is about 12 seconds for an hour of stereo (measured with step 2: 2 s on top of the MP3 analysis for 10 minutes, two cores), and the report says the same with and without `--measure`.
 
 ## The study
 
