@@ -277,8 +277,17 @@ public class DccStudioTests
     private static byte[] Unpacked(string name)
     {
         byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
-        return Fixtures.LoadMpegManifest(name).GetProperty("frames").EnumerateArray()
-            .SelectMany(f => file.AsSpan(f[0].GetInt32(), f[1].GetInt32()).ToArray()).ToArray();
+        return Fixtures.LoadMpegManifest(name).GetProperty("frames").EnumerateArray().SelectMany(f =>
+        {
+            byte[] frame = file.AsSpan(f[0].GetInt32(), f[1].GetInt32()).ToArray();
+            // A padding bit that a record at 32 or 48 kHz has no room for would make the frame a cut one in a stream.
+            if ((frame[2] & 0x0C) != 0)
+            {
+                frame[2] &= 0xFD;
+            }
+
+            return frame;
+        }).ToArray();
     }
 
     private static (Report Report, PcmHashSink Sink) Decode(string source, byte[] data)

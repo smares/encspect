@@ -45,7 +45,8 @@ def write(name, data, description, findings, listed=None, shows_frames=False, to
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{name}.mpp").write_bytes(data)
     listed = frames(data) if listed is None else listed
-    start = listed[0][0] - 2
+    # The rate field stands at the start of the audio, behind the ID3v2 tag where there is one.
+    start = 10 + data[9] if data.startswith(b"ID3") else 0
     rate = frame_rate(data[listed[0][0] :])
     manifest = {
         "description": description,
