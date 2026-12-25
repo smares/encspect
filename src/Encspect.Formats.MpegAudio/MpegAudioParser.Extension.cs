@@ -187,8 +187,9 @@ public sealed partial class MpegAudioParser
         {
             case CompanionStatus.Missing:
                 own = new() { Status = ExtensionStatus.Missing, Source = companion.Source };
+                string anyway = IsDecodedFromBaseAlone(state, start, end) ? " Every frame's main channel data fit its base frame, so all main channels are decoded without it." : string.Empty;
                 state.Findings.Add(Severity.Info, "mpeg-audio.extension-missing", first, _ =>
-                    $"The stream announces an extension bitstream, and no {companion.Source} was found beside the file, so what it holds of the multichannel data cannot be read.");
+                    $"The stream announces an extension bitstream, and no {companion.Source} was found beside the file, so what it holds of the multichannel data cannot be read.{anyway}");
                 break;
             case CompanionStatus.Unchecked:
                 string? source = companion.Source.Length == 0 ? null : companion.Source;
