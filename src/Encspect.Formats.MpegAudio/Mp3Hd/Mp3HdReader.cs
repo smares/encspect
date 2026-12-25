@@ -134,6 +134,9 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             : null;
         if (refused is not null)
         {
+            // The reason says what is wrong; a list of values not seen would only repeat it.
+            _unknown.Clear();
+
             if (Left > 0)
             {
                 fields.Add(Take("Unread Data", Left, NodeValue.Integer(Left, "bytes"), ExplainMp3Hd.Unread));
