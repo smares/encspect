@@ -164,6 +164,9 @@ jobs:
           sudo apt-get install -y python3-numpy
           python3 scripts/dsd_filters.py --check
 
+      - name: Check the constants of the mp3HD vector test against the model
+        run: python3 scripts/fixtures/mp3hd_model.py --check
+
       - name: Test the change filter and the verdict
         run: |
           python3 scripts/ci/test_check_docs.py

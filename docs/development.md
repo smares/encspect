@@ -2736,6 +2736,7 @@ The models that compute the expected values are:
 - `dts_model.py` for DTS
 - `asf_model.py` for ASF
 - `matroska_model.py` for Matroska and WebM (an independent writer, which builds the elements and their CRCs, and reader, which works out the manifest from the bytes alone)
+- `mp3hd_model.py` for mp3HD's lossless layer: a writer of residual blocks, the integer inverse quantizer and joint stereo, written from the clean-room description; it writes the constants of `Mp3HdVectorTests`, which CI compares (`--check`)
 
 ## Conformance streams and downloads
 
