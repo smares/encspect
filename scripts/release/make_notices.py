@@ -225,7 +225,7 @@ def fetch_libopus():
     with tempfile.TemporaryDirectory(prefix="libopus-") as directory:
         with tarfile.open(opus_tool.fetch_libopus(directory)) as tar:
             LIBOPUS_COPYING.write_bytes(tar.extractfile("opus-1.5.2/COPYING").read())
-    print(f"libopus: opus-1.5.2/COPYING of {opus_tool.LIBOPUS_NAME} (SHA-256 {opus_tool.LIBOPUS_SHA256})")
+    print(f"libopus: opus-1.5.2/COPYING of {opus_tool.DERIVED_NAME} (SHA-256 {opus_tool.DERIVED_SHA256})")
 
 
 def fetch_libmpcdec():
