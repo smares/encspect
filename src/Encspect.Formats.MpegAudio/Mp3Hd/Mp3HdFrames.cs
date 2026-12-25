@@ -12,7 +12,7 @@ internal enum Mp3HdCheck : byte
 }
 
 // One granule of a lossless frame. Offsets and positions are bytes and bits from the frame's start. CheckStart is the first bit of the stored check, which ends
-// with the granule's last byte; CheckValue its value, the bits inverted; CheckBits the width of the sum it keeps.
+// with the granule's last byte; CheckValue its value, the bits inverted; CheckBits how many bits of it are stored (one less than the sum's width where one is lost to stuffing).
 internal readonly record struct Mp3HdGranule(int Offset, int CheckStart, int End, ushort CheckValue, byte CheckBits, byte StereoMode, Mp3HdCheck Check);
 
 // One lossless frame: its place in the payload and its granules. The last frame may hold only the first.
@@ -150,7 +150,7 @@ internal sealed class Mp3HdFrameReader(Mp3HdBitReader bits, int channels, int st
             check = value == (sum & ((1u << n) - 1)) >> shift ? Mp3HdCheck.Holds : Mp3HdCheck.Fails;
         }
 
-        granule = new Mp3HdGranule((int)(start - frameStart), startBit, (int)(last + 1 - frameStart), (ushort)value, (byte)n, (byte)mode, check);
+        granule = new Mp3HdGranule((int)(start - frameStart), startBit, (int)(last + 1 - frameStart), (ushort)value, (byte)length, (byte)mode, check);
         return true;
     }
 
