@@ -2,7 +2,7 @@
 
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
-- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Step 1](#10-steps) (route, header and table) is built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
+- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Steps 1 and 2](#10-steps) (route, header and table; residuals, lines and checks) are built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
 - **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
@@ -297,7 +297,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 | Sines and tangents of the integer MDCT, twiddles | 1,449 | 32 bits | computed |
 | Matrices and filters of the mapping (49 tables) | 12,874 | 16 bits | data only, see below |
 
-- **The computed tables are exact by formula.** This design found it: the value in single precision (tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
+- **The computed tables are exact by formula.** This design found it: the value in single precision (the integer MDCT's tangents with their argument in single precision too) times 2^31 - 1, rounded to the nearest; the twiddles the same in double precision with halves toward zero. Every value agrees but one, the last power, which is higher by 1 and is stated as an exception. The intensity ratios are computed differently, since a single precision argument gives two of the 14 wrong: the tangent and the ratio tan / (1 + tan) in double precision, rounded once to single precision, then scaled and rounded as the others. (The description has one more table of 32 values, for intensity positions above 7, which the decoder does not need.)
 - **Generator:** `scripts/fixtures/mp3hd_tables.py` writes the C# files from a committed JSON file of the 49 data tables and from the formulas. `--check` runs in CI and recomputes the first two groups.
 - **The 49 data tables have no formula.** They approximate a known chain: MP3's synthesis (ISO/IEC 11172-3) followed by an MDCT of 576 lines. Their checks:
   - a test runs that chain in floating point and holds the mapping to it, per block type and line, within bounds measured in step 3;
@@ -311,7 +311,7 @@ All with the prefix `mp3hd.`, which the host already uses.
 - **Allowance:** the default of 2,048 units a byte. The cheapest coded value takes one bit, so a stereo frame of silence has at least 288 bytes of residual, plus its MP3 frame: about 1,200 units a byte. Step 3 confirms it on the silent fixture.
 - **Parser:** the residuals cost about what FLAC's do; the dequantizer adds a table lookup and two multiplications a line.
 - **Reading:** the file has two places of interest, the tag and the MP3 frames, so each has its own block window of 64 KiB, and the table a third. Nothing is loaded whole. A tag can have 256 MiB.
-- **Memory:** 16 bytes a lossless frame (position, size, stereo modes, results). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.
+- **Memory:** about 100 bytes a lossless frame (position, size, stereo modes, results, and where its parts lie in the file). Frames are read only as far as MP3 frames and the tail need them. The decoder holds about 40 KiB a channel, whatever the length.
 - **Limits of the entropy code:** a prefix of more than 37 one bits, or a code parameter above 2^26, makes the block unreadable (`frame-invalid`). That is as far as the description is confirmed. 16-bit audio needs at most 28 bits and 2^22. Sums are unsigned 32-bit, the product with the table value 64-bit.
 
 ### 9. Fixtures and tests
@@ -324,23 +324,21 @@ With mp3HD encoder 1.5.0, 0.25 to 0.5 s each unless stated, imported by `import_
 | --- | --- |
 | The three committed ones | long blocks, mono and stereo, stereo modes 0 and 1, table |
 | Clicks, stereo, 44.1 kHz, 128 and 320 kbit/s | start, short and stop blocks, all lines |
-| Clicks in one channel only | block types that differ between the channels |
-| Stereo, 32 kHz, 80 kbit/s | intensity stereo |
+| Clicks in one channel only | channels of unlike content (the block types are equal in every granule) |
+| Stereo, 32 kHz, 80 kbit/s | intensity stereo, in one band of one granule (position 3) |
 | Stereo, 48 kHz, VBR; mono, 32 kHz | the other rates, changing frame sizes |
-| Loud noise near full scale, lowest bitrate | large residuals, long prefixes, wide products |
+| Loud noise (the encoder refuses a full-scale one) | large residuals, long prefixes, wide products |
 | Loud low tone, 320 kbit/s | large quantized values, escapes |
 | Silence; one silent channel; equal and opposite channels | shortest codes, no lines, mid/side |
 | Lengths around the frame and granule limits, and one sample | the tail, a last frame of one granule |
-| A heavily clipped signal at the lowest bitrate | a file the encoder cut short |
-| Mostly silent, 3 s | one frame per entry, and frames past the last entry |
-| Mostly silent, 5.5 s | two frames per entry |
+| Mostly silent, 5.5 s | two frames per entry, and frames past the last entry |
 | With a comment | the text after the Xing fields |
 
 - **Not committed:** the encodes around the size limit (about 290 MB each). Tests for `mp3hd.tag-size-limit` generate the tag as a stream, without a file on disk: one for each wording, and a complete file just below the limit without the finding.
 
 #### Crafted files
 
-Written by `mp3hd_model.py`, a second reader and writer in Python that another agent writes from the description. It does not copy the C# code, and it can write random MP3 frames, random residuals and right checks.
+Written by `mp3hd_model.py`, a second reader and writer in Python written from the description. It does not copy the C# code, and it can write random MP3 frames, random residuals and right checks. An independent reader written in the review of step 2 gives the same hashes for the lines and for joint stereo.
 
 - **Paths no encode uses:** stereo modes 2 and 3, the wider mode field, mixed blocks, every pair of block types in sequence, intensity stereo with and without mid/side in each block kind, exponents outside 0 to 127, small exponents whose values wrap at 32 bits, unchecked granules, checks with a stuffed byte, tables of more frames per entry and with wrong or zero entries, no table, no stuffing, the skipped extension, the start offset, extra layers, each refused variant.
 - **Damage:** a bit flipped in a lossless frame at the start of a group, inside one and past the last entry; a bit flipped in main data and in side information; a check changed; the data cut in each section; an MP3 frame removed, doubled or zeroed; stale sizes; an unsynchronized and a compressed tag; `XHD3` before another encode.
@@ -375,7 +373,7 @@ Made on 2026-12-24, the first by the lead, the others as recommended.
 3. **"Verified" never says yes for mp3HD,** since the checks do not cover the samples.
 4. **Where lossless data are lost, the core alone is written** and left out of the measurements, instead of silence or a jump in time.
 5. **Fraunhofer's decoder runs on the crafted files as a black box,** and the manifests record the hashes of its output.
-6. **The parser reads residuals and compares the checks in every analysis.** The cost is an estimated 5 to 6 seconds for an hour of stereo, and the report says the same with and without `--measure`.
+6. **The parser reads residuals and compares the checks in every analysis.** The cost is about 12 seconds for an hour of stereo (measured with step 2: 2 s on top of the MP3 analysis for 10 minutes, two cores), and the report says the same with and without `--measure`.
 
 ## The study
 

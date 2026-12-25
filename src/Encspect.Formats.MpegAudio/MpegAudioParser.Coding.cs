@@ -160,6 +160,16 @@ public sealed partial class MpegAudioParser
 
         public Node? SurroundDataSize { get; set; }
 
+        public Node? SurroundDecisions { get; set; }
+
+        public Node? SurroundIndependence { get; set; }
+
+        public Node? SurroundDelta { get; set; }
+
+        public Node? SurroundRefinement { get; set; }
+
+        public Node? SurroundActivity { get; set; }
+
         public Node? PlusV { get; set; }
 
         public Node? PlusVRange { get; set; }

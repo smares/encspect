@@ -129,7 +129,7 @@ public sealed partial class MpegAudioParser
         Node Field(string name, int start, int end, NodeValue? value, string description) =>
             Node.FromBits(name, mapped, start, Math.Min(end, totalBits), value, NodeKind.Detail, description, Topics.Mp3V);
 
-        Node frame = Node.FromBits("PlusV Frame", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.Detail, ExplainPlusV.Frame, Topics.Mp3V);
+        Node frame = Node.FromBits("PlusV Frame", mapped, 0, totalBits, Bytes(r.DataLength), NodeKind.FrameExtension, ExplainPlusV.Frame, Topics.Mp3V);
         int offset = 0;
         var trace = new List<PlusVField>();
         for (int b = 0; offset < data.Length; b++)

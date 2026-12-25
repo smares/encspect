@@ -117,7 +117,8 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         _context.CancellationToken.ThrowIfCancellationRequested();
         int samples = header.Samples;
-        if (frame.FollowsGap && _state != State.Fresh)
+        // Also before the first frame that decodes: a lost or failed first frame leaves the state the next one needs as unknown as any other.
+        if (frame.FollowsGap)
         {
             Reset();
             _state = State.Lost;
@@ -207,7 +208,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         _context.CancellationToken.ThrowIfCancellationRequested();
-        if (frame.FollowsGap && _state != State.Fresh)
+        // Also before the first frame that decodes: a lost or failed first frame leaves the state the next one needs as unknown as any other.
+        if (frame.FollowsGap)
         {
             Reset();
             _state = State.Lost;

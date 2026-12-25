@@ -55,7 +55,7 @@ public sealed class ReportFilter
         ReportSections section = node.Kind switch
         {
             NodeKind.Tag => ReportSections.Tags,
-            NodeKind.Frame => ReportSections.Frames,
+            NodeKind.Frame or NodeKind.FrameExtension => ReportSections.Frames,
             NodeKind.SideInfo => ReportSections.SideInfo,
             NodeKind.Statistics => ReportSections.Statistics,
             _ => ReportSections.None,

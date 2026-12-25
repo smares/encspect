@@ -34,8 +34,10 @@ internal sealed class Layer3Walker
     // the side information). planes is the session's lent buffer (Narrow, with its stride) or empty where nothing is decoded: the walk then fills scratch and keeps only
     // its facts. claimedBytes is how much of mainData the placement covers (the rest, bytes of the frame after them, is what a granule whose values overrun reads on into, as in
     // minimp3); -1 where all of it. Returns what the walk found; the Unreadable and PartsExceedData problems leave the planes as far as they got.
+    // lineCounts, where given, receives per granule and channel how many lines it codes as mp3HD counts them: the big values and the whole quadruples, less 4
+    // where the big values themselves run past the granule's length.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public WalkFacts Walk(MpegHeader header, ReadOnlySpan<byte> frame, ReadOnlySpan<byte> mainData, Span<int> planes, int stride, int claimedBytes = -1)
+    public WalkFacts Walk(MpegHeader header, ReadOnlySpan<byte> frame, ReadOnlySpan<byte> mainData, Span<int> planes, int stride, int claimedBytes = -1, Span<int> lineCounts = default)
     {
         var facts = new WalkFacts { IntensityLine = -1 };
         int mainDataBegin = Layer3Syntax.ReadSideInfo(frame, header, _granules, out int count, out int partsTotal);
@@ -86,6 +88,11 @@ internal sealed class Layer3Walker
                 facts.Overruns++;
             }
 
+            if (!lineCounts.IsEmpty)
+            {
+                lineCounts[index] = Math.Max(0, coded - (isOverrun ? 4 : 0));
+            }
+
             facts.CodedLines = Math.Max(facts.CodedLines, Top(gr, coded));
             if (isIntensity && channel == 1)
             {
@@ -108,6 +115,9 @@ internal sealed class Layer3Walker
             }
         }
     }
+
+    // The side information of a granule and channel of the frame walked last, in the order of Walk's lineCounts.
+    public GranuleSyntax Granule(int index) => _granules[index];
 
     // The lowest line, in the 576-line scale, of the bands from which a granule's right channel codes intensity positions, or -1 where it has none: the bands above the
     // last one in which the right channel has a nonzero pair, whose position is legal (ISO/IEC 11172-3 2.4.3.4.9.3), found as the decoder finds them (minimp3's

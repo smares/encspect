@@ -3,6 +3,7 @@
   "series": {
     "Channel Modes": { "form": "entries", "anchor": "Channel Modes", "denominator": "Frames", "findings": ["mpeg-audio.streams-limited"] },
     "Stereo Coding": { "form": "entries", "anchor": "Stereo Coding", "denominator": ["Channel Pairs", "Stereo Coding", "Frames"], "findings": ["monkeys-audio.frames-not-listed", "mpeg-audio.streams-limited"] },
+    "Lossless Stereo Coding": { "form": "entries", "anchor": "Lossless Stereo Coding", "denominator": "Lossless Stereo Coding", "findings": ["mpeg-audio.streams-limited"] },
     "Joint Stereo Modes": { "form": "entries", "anchor": "Joint Stereo Modes", "denominator": "Joint Stereo Modes", "findings": ["mpeg-audio.streams-limited"] },
     "Intensity Stereo Bounds": { "form": "entries", "anchor": "Intensity Stereo Bounds", "denominator": "Intensity Stereo Bounds", "findings": ["mpeg-audio.streams-limited"] },
     "Dynamic Crosstalk Use": { "form": "entries", "anchor": "Dynamic Crosstalk", "denominator": "Transmission Channel Coding", "findings": ["mpeg-audio.streams-limited"] },
@@ -60,6 +61,10 @@
     "PlusV Fat Blocks": { "form": "entries", "anchor": "PlusV Fat Blocks", "denominator": "PlusV Fat Blocks" },
     "PlusV Sines": { "form": "entries", "anchor": "PlusV Sines", "denominator": "PlusV Sines" },
     "PlusV Transitions": { "form": "entries", "anchor": "PlusV Transitions", "denominator": "PlusV Transitions" },
+    "Surround Decisions": { "form": "entries", "anchor": "Surround Decisions", "denominator": "Surround Decisions", "findings": ["mpeg-audio.streams-limited"] },
+    "Independent Surround Frames": { "form": "entries", "anchor": "Independent Surround Frames", "denominator": "@entries" },
+    "Surround Level Refinement": { "form": "entries", "anchor": "Surround Level Refinement", "denominator": "@entries" },
+    "Surround Channel Activity": { "form": "entries", "anchor": "Surround Channel Activity", "denominator": "@entries" },
     "SBR Decisions": { "form": "entries", "anchor": "SBR Decisions", "denominator": "SBR Decisions", "findings": ["mpeg-audio.streams-limited"] },
     "SBR Inverse Filtering": { "form": "entries", "anchor": "SBR Inverse Filtering", "denominator": "SBR Inverse Filtering", "findings": ["mpeg-audio.streams-limited"] },
     "Slot-Coded Blocks": { "form": "entries", "anchor": "Slot-Coded Blocks", "denominator": "Slot-Coded Blocks", "findings": ["mpeg-audio.streams-limited"] },

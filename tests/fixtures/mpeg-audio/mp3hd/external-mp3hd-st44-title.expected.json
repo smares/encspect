@@ -1,5 +1,6 @@
 {
- "description": "mp3hdEncoder 1.5.0 -br 128000 -Title Signal -Artist Encspect on the same signal as external-mp3hd-st44-cbr128, with a title and an artist. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.",
+ "description": "mp3hdEncoder 1.5.0 -br 128000 -Title Signal -Artist Encspect on the same signal as external-mp3hd-st44-cbr128, with a title and an artist at 44100 Hz. The ID3v2.4 tag holds the lossless data in an XHD3 frame before the MP3 stream.",
+ "source_sha256": "1f98cae4d824cfd7505326cf34b7fd1bbcd8f24b24a4aacc3b0ec8e3445907f2",
  "crosscheck": true,
  "encoder": {
   "command": [
@@ -366,5 +367,8 @@
   "Statistics/Scalefactor Scaling": "0.0 %",
   "Statistics/Average Main Data Begin": "339.4 bytes",
   "Statistics/Maximum Main Data Begin": "385 bytes"
- }
+ },
+ "golden_hides": [
+  "frames"
+ ]
 }
