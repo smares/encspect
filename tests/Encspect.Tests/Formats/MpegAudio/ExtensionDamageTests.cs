@@ -8,7 +8,7 @@ namespace Encspect.Tests.Formats.MpegAudio;
 // One frame of a Layer II pair with an MPEG-2 extension bitstream damaged, in every frame, the first and the last included (docs/design/damaged-units.md): every sample
 // that is written and measured must be within 4 LSB of 16 bits of the undamaged pair's. The damage is of the kinds listed in Fault, detected by a checksum, a sync
 // word or a length; damage past the bits a CRC covers that leaves those intact is not tested and passes unseen. A case that falls back to the stereo base, or whose
-// first frame is no longer the file's, is another stream and is left out.
+// first frame is no longer the file's, is another stream and is left out. The multilingual channels of a stream are held to the same bound.
 public class ExtensionDamageTests(ITestOutputHelper output)
 {
     private const int Frame = 1152;
@@ -50,16 +50,17 @@ public class ExtensionDamageTests(ITestOutputHelper output)
         }
     }
 
-    private static Decoded Decode(byte[] main, byte[] extension)
+    // The frames and the samples of one decoded stream: the main audio's, or with its codec ID the multilingual channels'.
+    private static Decoded Decode(byte[] main, byte[]? extension, string codec = "mpeg-audio")
     {
         var sink = new VorbisStreams.RecordingSink();
         var withheld = new List<(long, long)>();
-        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d is MpegDecoder ? new Recording(d, withheld) : d)];
+        IDecoder[] decoders = [.. DefaultParsers.Decoders.Select(d => d.Id == codec ? new Recording(d, withheld) : d)];
         var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, decoders);
         Report report = analyzer.Analyze("damaged.mp2", new MemoryStream(main), new AnalysisOptions
         {
-            Companions = CompanionSource.From(_ => new MemoryStream(extension)),
-            Decoding = new DecodeOptions { Output = _ => sink },
+            Companions = extension is null ? CompanionSource.None : CompanionSource.From(_ => new MemoryStream(extension)),
+            Decoding = new DecodeOptions { Output = stream => stream.CodecId == codec ? sink : null },
         });
         Assert.DoesNotContain(report.Findings, f => f.Code is "parse.failed" or "decode.failed");
         Node audio = report.Root.Children.First(n => n.Name == "MPEG Audio");
@@ -73,20 +74,40 @@ public class ExtensionDamageTests(ITestOutputHelper output)
     [MemberData(nameof(Cases))]
     public void Every_measured_sample_of_a_damaged_pair_is_the_undamaged_ones(string name, Fault fault)
     {
+        Check(name, fault, "mpeg-audio", Frame);
+    }
+
+    public enum Kind { OneInTheBase, SevenWithAnExtension, TwoAtHalfRate }
+
+    [Theory]
+    [MemberData(nameof(MultilingualCases))]
+    public void Every_measured_multilingual_sample_of_a_damaged_stream_is_the_undamaged_ones(Kind kind, Fault fault)
+    {
+        (string name, int samples) = kind switch
+        {
+            Kind.OneInTheBase => ("philips-ml-1", Frame),
+            Kind.SevenWithAnExtension => ("philips-ml-7", Frame),
+            _ => ("philips-ml-2-half", Frame / 2),
+        };
+        Check(name, fault, "mpeg-multilingual", samples);
+    }
+
+    private void Check(string name, Fault fault, string codec, int frameSamples)
+    {
         byte[] main = File.ReadAllBytes(PathOf($"{name}.mp2"));
-        byte[] extension = File.ReadAllBytes(PathOf($"{name}-ext.ext"));
-        Decoded intact = Decode(main, extension);
+        byte[]? extension = File.Exists(PathOf($"{name}-ext.ext")) ? File.ReadAllBytes(PathOf($"{name}-ext.ext")) : null;
+        Decoded intact = Decode(main, extension, codec);
         int frames = intact.Frames.Count;
         int baseBytes = main.Length / frames;
-        int extensionBytes = extension.Length / frames;
+        int extensionBytes = (extension?.Length ?? 0) / frames;
         var misses = new List<string>();
         long measured = 0;
         long left = 0;
-        Assert.True(intact.Channels > 2);
+        Assert.True(intact.Channels > (codec == "mpeg-audio" ? 2 : 0));
         for (int k = 0; k < frames; k++)
         {
             byte[] damagedMain = [.. main];
-            byte[] damagedExtension = [.. extension];
+            byte[] damagedExtension = [.. extension ?? []];
             long removed = 0;
             switch (fault)
             {
@@ -105,25 +126,25 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                     damagedExtension[k * extensionBytes] = 0;
                     break;
                 case Fault.ExtensionCut:
-                    damagedExtension = [.. extension[..((k * extensionBytes) + (extensionBytes / 2))], .. extension[((k + 1) * extensionBytes)..]];
+                    damagedExtension = [.. extension![..((k * extensionBytes) + (extensionBytes / 2))], .. extension![((k + 1) * extensionBytes)..]];
                     break;
                 case Fault.Delete1 or Fault.Delete3 or Fault.Delete20:
                     // Bytes lost inside the frame, near its start, in its middle or near its end, in turn.
                     int count = fault == Fault.Delete1 ? 1 : fault == Fault.Delete3 ? 3 : 20;
                     int at = (k * extensionBytes) + (k % 3 == 0 ? 8 : k % 3 == 1 ? extensionBytes / 2 : extensionBytes - count - 2);
-                    damagedExtension = [.. extension[..at], .. extension[(at + count)..]];
+                    damagedExtension = [.. extension![..at], .. extension![(at + count)..]];
                     break;
                 case Fault.Insert1 or Fault.Insert3 or Fault.Insert20:
                     // Bytes gained inside the frame: past what the CRC covers, near its end, or in its middle, in turn.
                     int added = fault == Fault.Insert1 ? 1 : fault == Fault.Insert3 ? 3 : 20;
                     int into = (k * extensionBytes) + (k % 3 == 0 ? 24 : k % 3 == 1 ? extensionBytes / 2 : extensionBytes - 2);
-                    damagedExtension = [.. extension[..into], .. new byte[added], .. extension[into..]];
+                    damagedExtension = [.. extension![..into], .. new byte[added], .. extension![into..]];
                     break;
             }
 
-            Decoded actual = Decode(damagedMain, damagedExtension);
+            Decoded actual = Decode(damagedMain, extension is null ? null : damagedExtension, codec);
             // Where the count of lost frames is unknown, or the pairs may be shifted, the stereo base is decoded, which is another stream.
-            if (actual.Channels != intact.Channels || actual.Frames[0] != 0 || actual.Frames.Count < 2)
+            if (actual.Channels != intact.Channels || actual.Frames[0] != 0 || actual.Frames.Count < 2 || actual.Blocks.Count == 0)
             {
                 continue;
             }
@@ -137,15 +158,15 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                     continue;
                 }
 
-                if (!actual.Blocks.TryGetValue((long)j * Frame, out float[][]? got) || !intact.Blocks.TryGetValue((long)i * Frame, out float[][]? want))
+                if (!actual.Blocks.TryGetValue((long)j * frameSamples, out float[][]? got) || !intact.Blocks.TryGetValue((long)i * frameSamples, out float[][]? want))
                 {
-                    left += Frame;
+                    left += frameSamples;
                     continue;
                 }
 
-                for (int n = 0; n < Frame; n++)
+                for (int n = 0; n < frameSamples; n++)
                 {
-                    long position = ((long)j * Frame) + n;
+                    long position = ((long)j * frameSamples) + n;
                     if (actual.Unmeasured.Any(u => position >= u.From && position < u.To))
                     {
                         left++;
@@ -159,7 +180,7 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                         if (d > Bound)
                         {
                             misses.Add($"frame {k} damaged: frame {i} channel {c} differs by {d:F0} LSB at {n}");
-                            n = Frame;
+                            n = frameSamples;
                             break;
                         }
                     }
@@ -171,6 +192,21 @@ public class ExtensionDamageTests(ITestOutputHelper output)
         Assert.True(measured > 0);
         Assert.True(left > 0);
         Assert.True(misses.Count == 0, $"{misses.Count} misses: " + string.Join("; ", misses.Take(12)));
+    }
+
+    public static TheoryData<Kind, Fault> MultilingualCases()
+    {
+        var cases = new TheoryData<Kind, Fault>();
+        foreach (Kind kind in Enum.GetValues<Kind>())
+        {
+            // A stream without an extension bitstream has no extension to damage.
+            foreach (Fault fault in Enum.GetValues<Fault>().Where(f => kind != Kind.OneInTheBase || f is Fault.BaseZeroed or Fault.BaseCut))
+            {
+                cases.Add(kind, fault);
+            }
+        }
+
+        return cases;
     }
 
     public static TheoryData<string, Fault> Cases()
