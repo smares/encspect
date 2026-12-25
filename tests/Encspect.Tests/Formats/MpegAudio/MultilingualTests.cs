@@ -29,4 +29,17 @@ public class MultilingualTests
         Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.extension-missing");
         Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.multilingual-too-long");
     }
+
+    [Fact]
+    public void AStreamWhoseEveryFrameWasLostSaysSo()
+    {
+        Report report = Analyzer.CreateDefault().Analyze("test.mp2", new MemoryStream(Fixture("philips-ml-7.mp2")),
+            new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        StreamInfo stream = MultilingualStream(report);
+        StreamMeasurements measurements = stream.Measurements!;
+        Assert.Equal(MeasurementStatus.NotPossible, measurements.Status);
+        Assert.Equal("every frame's data were lost", measurements.Reason);
+        Assert.Equal((stream.Samples, 7), (measurements.LostSamples, measurements.Channels));
+    }
 }
