@@ -193,6 +193,10 @@ EXPLAINED = {
     "derived-nero-rom-mp3pro-cbr64-channels-changed.mp3": {"ffmpeg": R5},
     "mp3pro-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
     "surround-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
+    "mp3pro-100-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
+    "mp3pro-short-then-mp3v.mp3": {"ffmpeg": R11, "minimp3": R12},
+    "mp3v-mono-core-then-mp3pro.mp3": {"ffmpeg": "the stream turns from mono to stereo at frame 60 and the analyzer keeps its one channel, averaging the two (docs/design/lossy-decoders.md, decision 13); FFmpeg outputs one channel as well and, "
+                                                 "from there on (FFMPEG_RANGES), adds the two channels with 1/sqrt(2) each instead: its output is the square root of 2 times the analyzer's to a difference below 1e-6"},
     "external-plugger-pro-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-cbr.mp3": {"ffmpeg": R1},
     "external-plugger-original.mp3": {"ffmpeg": R1},
@@ -302,6 +306,7 @@ NO_STREAM = (
 MINIMP3_NOTHING = {
     "handbuilt-plusv-mixed-channels.mp3": "the stream changes between stereo and mono, and minimp3's output changes its channel count",
     "handbuilt-plusv-mono-to-stereo.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
+    "mp3v-mono-core-then-mp3pro.mp3": "the stream changes from mono to stereo, and minimp3's output changes its channel count",
     "layer1-steps-32k-switch-none.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "layer1-steps-32k-switch-j17.mp1": "observed (minimp3 as pinned): its decode of this stereo stream with mono frames in the middle does not keep the analyzer's two channels (the script reads no single channel count from it)",
     "zero-bytes-after-every-frame.mp3": "observed (minimp3 as pinned): it lists no decoded frame of frames with a zero byte after each",
@@ -419,6 +424,9 @@ def minimp3_reference(binary, path, work, frame_offsets=None):
 FFMPEG_RANGES = {
     "mp3pro-then-mp3v.mp3": [[63360, 64512]],
     "surround-then-mp3v.mp3": [[23040, 24192]],
+    "mp3pro-100-then-mp3v.mp3": [[57600, 58752]],
+    "mp3pro-short-then-mp3v.mp3": [[11520, 12672]],
+    "mp3v-mono-core-then-mp3pro.mp3": [[34560, 51840]],
     "mixed-block-transitions.mp3": [[14976, 16128], [17856, 19008]],
     "mixed-external-helix-r11-mono.mp3": [[2304, 3456]],
     "external-nero-rom-mp3pro-cbr64.mp3": [[188352, 204480]],
