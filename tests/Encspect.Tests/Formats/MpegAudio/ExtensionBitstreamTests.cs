@@ -253,7 +253,7 @@ public class ExtensionBitstreamTests
     [Fact]
     public void TheExtensionCrcCoversTheBitsPastTheEndOfTheData()
     {
-        Report report = Analyzer.CreateDefault().AnalyzeFile(PathOf("philips-392-384.mp2"));
+        Report report = Analyze(File.ReadAllBytes(PathOf("philips-392-384.mp2")), File.ReadAllBytes(PathOf("philips-392-384-ext.ext")));
 
         Assert.Equal(ExtensionStatus.Consistent, report.Streams[0].Extension!.Status);
         Assert.Equal((16L, 0L), report.Streams[0].Verification!.Checksums.Where(c => c.Name.Contains("extension", StringComparison.OrdinalIgnoreCase)).Select(c => (c.Checked, c.Failed)).Single());
@@ -268,6 +268,7 @@ public class ExtensionBitstreamTests
     {
         byte[] main = [.. Enumerable.Repeat(File.ReadAllBytes(PathOf($"{Pair}.mp2")), 20).SelectMany(b => b)];
         byte[] extension = [.. Enumerable.Repeat(File.ReadAllBytes(PathOf($"{Pair}-ext.ext")), 20).SelectMany(b => b)];
+        Report whole = Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(File.ReadAllBytes(PathOf($"{Pair}.mp2"))));
         for (int i = 0; i < bad; i++)
         {
             // The multichannel header follows the base frame's samples; these positions break its CRC, or take all of it away.
@@ -278,8 +279,8 @@ public class ExtensionBitstreamTests
             }
             else
             {
-                Node multichannel = Fixtures.Resolve(Analyzer.CreateDefault().Analyze($"{Pair}.mp2", new MemoryStream(main, 0, (i + 1) * BaseFrameBytes)).Root, $"MPEG Audio/Frame[{i}]/Multichannel").Single();
-                frame[(int)(multichannel.Offset - (i * BaseFrameBytes)) + 3] ^= 0x55;
+                Node multichannel = Fixtures.Resolve(whole.Root, $"MPEG Audio/Frame[{i % Frames}]/Multichannel").Single();
+                frame[(int)(multichannel.Offset % BaseFrameBytes) + 3] ^= 0x55;
             }
         }
 
