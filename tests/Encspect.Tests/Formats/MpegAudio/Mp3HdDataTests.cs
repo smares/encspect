@@ -1,0 +1,404 @@
+using Encspect.Core;
+
+namespace Encspect.Tests.Formats.MpegAudio;
+
+// The header and the frame access table of mp3HD's data (docs/formats/mpeg-audio.md, "mp3HD"), on built data.
+public class Mp3HdDataTests
+{
+    [Fact]
+    public void The_header_the_layer_and_the_table_are_shown_and_fit()
+    {
+        Report report = new Mp3HdBuilder().Analyze();
+
+        Assert.Equal(["mp3hd.lossless-data"], Codes(report));
+        Node data = Data(report);
+        Assert.Equal(["Header", "Lossless Layer"], data.Children.Select(c => c.Name));
+        Assert.Equal(44100, Value(data, "Header", "Sample Count"));
+        Assert.Equal(Mp3HdBuilder.Mp3Bytes, Value(data, "Header", "MP3 Size"));
+        Assert.Equal("38 entries of 1 frame each", At(data, "Lossless Layer", "Frame Access Table").Value!.ToString());
+        Assert.Equal(1000, Value(data, "Lossless Layer", "Frame Data"));
+        Assert.All(Walk(data), n => Assert.True(n.Offset >= data.Offset && n.Offset + n.Length <= data.Offset + data.Length, n.Name));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void The_integers_have_the_width_the_header_states(int width)
+    {
+        // A width of 1 holds 7 bits.
+        var builder = new Mp3HdBuilder { Width = width, Samples = width == 1 ? 100 : 30000, Mp3Size = 0, LayerSize = width == 1 ? 100 : null, FrameData = new byte[width == 1 ? 0 : 1000] };
+        if (width == 1)
+        {
+            builder.LayerFlags = 0x48;
+            builder.FrameData = new byte[97];
+        }
+
+        Report report = builder.Analyze();
+
+        Assert.Equal(width == 1 ? 100 : 30000, Value(Data(report), "Header", "Sample Count"));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.header-invalid" or "mp3hd.data-truncated" or "mp3hd.size-mismatch");
+    }
+
+    // The fixtures' information frame holds what the encoder writes after the Xing fields.
+    [Theory]
+    [InlineData("st44-cbr128")]
+    [InlineData("mo48-cbr64")]
+    [InlineData("st44-title")]
+    public void The_information_frame_names_the_frame_with_the_data(string name)
+    {
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3hd/external-mp3hd-{name}.mp3");
+
+        Node block = Walk(report.Root).First(n => n.Name == "mp3HD");
+        Assert.Equal("XHD3", block.Children.Single(c => c.Name == "Frame ID").Value!.ToString());
+        Assert.Equal(1, block.Children.Single(c => c.Name == "Frame ID Count").Value!.AsInteger());
+        Assert.Equal(["mp3hd.lossless-data"], Codes(report));
+    }
+
+    [Fact]
+    public void Optional_fields_and_extra_layers_are_shown()
+    {
+        var builder = new Mp3HdBuilder
+        {
+            Flags1 = 0x83,
+            Flags2 = 0x7C,
+            Check = [1, 2, 3, 4],
+            StartOffset = [0x00, 0x41, 0x03],
+            LayerFlags = 0x78,
+            Extension = [9, 9, 9],
+            Extra = new byte[10],
+        };
+        builder.ExtraSizes.AddRange([4, 3, 2, 1]);
+
+        Report report = builder.Analyze();
+
+        Node data = Data(report);
+        Assert.Equal(2 * 1152 + (1 << 7) + 1, Value(data, "Header", "Start Offset"));
+        Assert.Equal(["Header", "Lossless Layer", "High-Resolution Layer", "Surround Layer", "Extension Layer", "Unnamed Layer"], data.Children.Select(c => c.Name));
+        Assert.Equal(4, report.Findings.Count(f => f.Code == "mp3hd.extra-layer"));
+        // The extension before the table is the one value here with no known meaning.
+        Assert.Contains("an extension of 3 bytes", Assert.Single(report.Findings, f => f.Code == "mp3hd.unknown-value").Message);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.header-invalid" or "mp3hd.data-truncated" or "mp3hd.size-mismatch");
+    }
+
+    [Fact]
+    public void Values_not_seen_in_the_encoders_files_are_noted_once()
+    {
+        Report report = new Mp3HdBuilder { Version = 1, UnknownByte = 2, UnknownBytes = [1, 2, 3], Flags2 = 0x0A, UnknownInteger = [0, 0, 0, 7], LayerFlags = 0x5A }.Analyze();
+
+        List<Finding> findings = report.Findings.Where(f => f.Code == "mp3hd.unknown-value").ToList();
+        Assert.Equal(2, findings.Count);
+        Assert.Contains("version 1, the byte after the version 0x02, the three bytes after it 0x010203, flags 2 0x0A, the 4-byte integer 0x00000007", findings[0].Message);
+        Assert.Contains("the lossless layer's flags 0x5A", findings[1].Message);
+    }
+
+    [Theory]
+    [InlineData(255, 0x80, "its version is 255")]
+    [InlineData(0, 0x00, "its first flags are all clear")]
+    [InlineData(0, 0x90, "its reserved flags are set")]
+    [InlineData(0, 0x88, "it is in a streaming mode")]
+    [InlineData(0, 0x84, "a variant marked as not supported")]
+    public void Variants_no_decoder_plays_are_not_read_further(int version, int flags1, string reason)
+    {
+        Report report = new Mp3HdBuilder { Version = (byte)version, Flags1 = (byte)flags1 }.Analyze();
+
+        Assert.Contains(reason, Assert.Single(report.Findings, f => f.Code == "mp3hd.not-decoded").Message);
+        Assert.DoesNotContain(Data(report).Children, c => c.Name == "Lossless Layer");
+    }
+
+    [Fact]
+    public void A_compressed_frame_is_not_read()
+    {
+        using var compressed = new MemoryStream();
+        using (var zlib = new System.IO.Compression.ZLibStream(compressed, System.IO.Compression.CompressionLevel.SmallestSize, leaveOpen: true))
+        {
+            zlib.Write(new Mp3HdBuilder().Payload());
+        }
+
+        byte[] body = [.. Mp3HdBuilder.Syncsafe(new Mp3HdBuilder().Payload().Length), .. compressed.ToArray()];
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(body, 0x09)), .. Mp3HdBuilder.Audio]);
+
+        Assert.Contains("the frame is compressed", Assert.Single(report.Findings, f => f.Code == "mp3hd.not-decoded").Message);
+        Assert.DoesNotContain(Walk(report.Root), n => n.Name == "Lossless Layer");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Unsynchronization_is_undone_and_nodes_point_at_the_file(bool wholeTag)
+    {
+        // The three bytes 00 FF 00 and the sizes hold an $FF that unsynchronization follows with a $00.
+        var builder = new Mp3HdBuilder { Samples = 0xFF00, FrameData = [.. Enumerable.Repeat((byte)0xFF, 900), 0, 0] };
+        byte[] plain = builder.Payload();
+        byte[] tag;
+        if (wholeTag)
+        {
+            byte[] frames = [.. "XHD3"u8, 0, 0, (byte)(plain.Length >> 8), (byte)plain.Length, 0, 0, .. plain];
+            tag = Mp3HdBuilder.Tag(Unsynchronize(frames), 3, 0x80);
+        }
+        else
+        {
+            tag = Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(Unsynchronize(plain), 0x02));
+        }
+
+        byte[] file = [.. tag, .. Mp3HdBuilder.Audio];
+        Report report = Mp3HdBuilder.Analyze(file);
+
+        Node data = Data(report);
+        Assert.Equal(0xFF00, Value(data, "Header", "Sample Count"));
+        Assert.Equal(902, Value(data, "Lossless Layer", "Frame Data"));
+        Node unknown = At(data, "Header", "Unknown Bytes");
+        Assert.Equal("0x00FF00", unknown.Value!.ToString());
+        // The inserted byte lies inside the field, which is then two runs of the file.
+        Assert.Equal(4, unknown.Length);
+        Assert.Equal(2, unknown.Ranges!.Count);
+        Assert.DoesNotContain(report.Findings, f => f.Code is "mp3hd.header-invalid" or "mp3hd.data-truncated" or "mp3hd.size-mismatch");
+    }
+
+    [Fact]
+    public void A_payload_is_read_at_any_position_of_an_unsynchronized_stretch()
+    {
+        var random = new Random(3);
+        var plain = new byte[300_000];
+        for (int i = 0; i < plain.Length; i++)
+        {
+            plain[i] = random.Next(3) switch { 0 => 0xFF, 1 => 0, _ => (byte)random.Next(256) };
+        }
+
+        byte[] stored = Unsynchronize(plain);
+        var reader = new ByteReader(new MemoryStream(stored));
+        var payload = new TagPayload("XHD3", new Node("Data", 0, stored.Length), reader, 0, stored.Length, plain.Length, true, 0, stored.Length);
+        var buffer = new byte[1000];
+        foreach (int position in new[] { 250_000, 0, 65_535, 65_536, 131_000, 299_500, 70_000 })
+        {
+            int read = payload.Read(position, buffer);
+
+            Assert.Equal(Math.Min(buffer.Length, plain.Length - position), read);
+            Assert.Equal(plain.AsSpan(position, read).ToArray(), buffer.AsSpan(0, read).ToArray());
+            IReadOnlyList<ByteRange> ranges = payload.RangesOf(position, read);
+            Assert.Equal(buffer.AsSpan(0, read).ToArray(), ranges.SelectMany(r => stored.AsSpan((int)r.Offset, (int)r.Length).ToArray()).ToArray());
+        }
+    }
+
+    [Fact]
+    public void Data_cut_anywhere_are_reported_and_never_a_failure()
+    {
+        byte[] payload = new Mp3HdBuilder { Flags2 = 0x1C, Check = new byte[4], StartOffset = new byte[3], LayerFlags = 0x78, Extension = [1] }.Payload();
+        for (int length = 1; length < payload.Length; length += length < 300 ? 1 : 97)
+        {
+            Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(payload[..length])), .. Mp3HdBuilder.Audio]);
+
+            Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
+            Assert.Contains(report.Findings, f => f.Code is "mp3hd.data-truncated" or "mp3hd.header-invalid");
+        }
+    }
+
+    [Fact]
+    public void Random_damage_is_never_a_failure()
+    {
+        byte[] plain = new Mp3HdBuilder().Payload();
+        var random = new Random(7);
+        for (int round = 0; round < 500; round++)
+        {
+            byte[] payload = [.. plain];
+            for (int i = random.Next(1, 6); i > 0; i--)
+            {
+                payload[random.Next(Math.Min(payload.Length, 200))] = (byte)random.Next(256);
+            }
+
+            byte flags = (byte)(random.Next(2) * 2);
+            Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(payload, flags)), .. Mp3HdBuilder.Audio]);
+
+            Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("parse.", StringComparison.Ordinal));
+        }
+    }
+
+    [Theory]
+    [InlineData("signature", "do not start with the signature")]
+    [InlineData("width", "a width of 9 bytes")]
+    [InlineData("layer", "does not start with the signature \"cd\"")]
+    [InlineData("entry width", "a width of 1 byte")]
+    [InlineData("stereo width", "stereo mode a width of 3")]
+    [InlineData("no frames", "gives its entries no frames")]
+    public void What_the_format_does_not_have_is_invalid(string what, string message)
+    {
+        var builder = new Mp3HdBuilder();
+        switch (what)
+        {
+            case "entry width":
+                builder.LosslessWidth = 1;
+                break;
+            case "stereo width":
+                builder.LayerFlags = 0xD8;
+                break;
+            case "no frames":
+                builder.FramesPerEntry = 0;
+                break;
+        }
+
+        byte[] payload = builder.Payload();
+        if (what == "signature")
+        {
+            payload[0] = (byte)'x';
+        }
+        else if (what == "width")
+        {
+            payload[14] = 9;
+        }
+        else if (what == "layer")
+        {
+            payload[30] = (byte)'x';
+        }
+
+        Report report = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(Mp3HdBuilder.Frame(payload)), .. Mp3HdBuilder.Audio]);
+
+        Assert.Contains(message, Assert.Single(report.Findings, f => f.Code == "mp3hd.header-invalid").Message);
+    }
+
+    [Theory]
+    [InlineData("mp3 size", "an MP3 stream of 17000 bytes")]
+    [InlineData("layer size", "are there")]
+    [InlineData("mp3 entries", "MP3 entry 3")]
+    [InlineData("lossless entries", "add up to 3800 bytes")]
+    [InlineData("frames per entry", "7 frames per entry, more than the 1")]
+    [InlineData("samples", "states no samples")]
+    public void Sizes_that_do_not_fit_are_a_mismatch(string what, string message)
+    {
+        var builder = new Mp3HdBuilder();
+        switch (what)
+        {
+            case "mp3 size":
+                builder.Mp3Size = 17000;
+                break;
+            case "layer size":
+                builder.Extra = new byte[5];
+                break;
+            case "mp3 entries":
+                builder.Mp3Entries[3] = 418;
+                builder.Mp3Entries[9] = 1;
+                break;
+            case "lossless entries":
+                builder.LosslessEntries = [.. Enumerable.Repeat(100L, 38)];
+                break;
+            case "frames per entry":
+                builder.FramesPerEntry = 7;
+                builder.Mp3Width = 1;
+                break;
+            case "samples":
+                builder.Samples = 0;
+                break;
+        }
+
+        Report report = builder.Analyze();
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.size-mismatch");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Contains(message, finding.Message);
+    }
+
+    [Fact]
+    public void A_stated_layer_larger_than_the_data_is_truncated()
+    {
+        Report report = new Mp3HdBuilder { LayerSize = 100_000 }.Analyze();
+
+        Assert.Single(report.Findings, f => f.Code == "mp3hd.data-truncated");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
+    }
+
+    [Fact]
+    public void More_frames_and_more_tags_are_not_read()
+    {
+        byte[] frame = Mp3HdBuilder.Frame(new Mp3HdBuilder().Payload());
+        Report two = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag([.. frame, .. frame, .. frame]), .. Mp3HdBuilder.Audio]);
+        Report tags = Mp3HdBuilder.Analyze([.. Mp3HdBuilder.Tag(frame), .. Mp3HdBuilder.Tag(frame), .. Mp3HdBuilder.Audio]);
+
+        Finding duplicate = Assert.Single(two.Findings, f => f.Code == "mp3hd.duplicate-data");
+        Assert.Equal(2, duplicate.Count);
+        Assert.Single(Walk(two.Root), n => n.Name == "Lossless Layer");
+        Assert.Contains("A later ID3v2 tag", Assert.Single(tags.Findings, f => f.Code == "mp3hd.not-decoded").Message);
+        Assert.Single(Walk(tags.Root), n => n.Name == "Lossless Layer");
+    }
+
+    // The encodes around ID3v2's limit of the design's table (docs/design/mp3hd.md, "At ID3v2's size limit"), as built headers and tables: the header's
+    // sample count, the table's frames per entry, how far below the limit the tag ends, the samples the source had beyond that count, and what is said.
+    [Theory]
+    [InlineData(75_556_530, 655, 88_498, 0, null)]
+    [InlineData(75_574_170, 656, 26_752, 0, null)]
+    [InlineData(75_575_808, 656, 20_699, 0, Severity.Info)]
+    [InlineData(75_575_809, 656, 20_700, 0, null)]
+    [InlineData(75_575_808, 656, 20_699, 33_642, Severity.Info)]
+    [InlineData(75_573_504, 656, 28_760, 35_946, Severity.Info)]
+    [InlineData(75_575_808, 658, 20_699, 276_192, Severity.Warning)]
+    [InlineData(75_575_808, 689, 20_699, 3_804_192, Severity.Warning)]
+    [InlineData(79_123_968, 687, 17_164, 76_032, Severity.Warning)]
+    [InlineData(71_458_560, 791, 13_733, 19_741_440, Severity.Warning)]
+    [InlineData(77_945_472, 694, 22_149, 2_054_528, Severity.Warning)]
+    [InlineData(151_500_672, 1378, 436, 7_259_328, Severity.Warning)]
+    [InlineData(79_135_488, 708, 23_076, 2_449_512, Severity.Warning)]
+    [InlineData(76_226_688, 668, 21_005, 727_812, Severity.Warning)]
+    [InlineData(80_701_056, 727, 22_939, 3_088_944, Severity.Warning)]
+    public void A_tag_at_the_size_limit_is_reported(long samples, int framesPerEntry, int below, long lost, Severity? severity)
+    {
+        var builder = new Mp3HdBuilder
+        {
+            Samples = samples,
+            Mp3Size = 0,
+            Mp3Width = 1,
+            FramesPerEntry = framesPerEntry,
+            LosslessEntries = [.. Enumerable.Repeat(0L, 100)],
+        };
+
+        Report report = builder.AnalyzeBigTag(Mp3HdBuilder.TagLimit - below);
+
+        Finding? finding = report.Findings.SingleOrDefault(f => f.Code == "mp3hd.tag-size-limit");
+        Assert.Equal(severity, finding?.Severity);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.size-mismatch");
+        if (severity == Severity.Warning)
+        {
+            long missing = long.Parse(System.Text.RegularExpressions.Regex.Match(finding!.Message, "at least (\\d+) samples").Groups[1].Value);
+            Assert.InRange(missing, (1152L * ((100 * framesPerEntry) - 1)) - samples, lost);
+        }
+        else if (severity == Severity.Info)
+        {
+            Assert.Contains("may be cut short. If it is, fewer than 100 frames are missing", finding!.Message);
+        }
+    }
+
+    [Fact]
+    public void A_tag_at_the_limit_without_a_table_may_be_cut()
+    {
+        var builder = new Mp3HdBuilder { Samples = 1152 * 1000, Mp3Size = 0, LayerFlags = 0x48 };
+
+        Finding finding = Assert.Single(builder.AnalyzeBigTag(Mp3HdBuilder.TagLimit - 100).Findings, f => f.Code == "mp3hd.tag-size-limit");
+
+        Assert.Equal(Severity.Info, finding.Severity);
+        Assert.EndsWith("may be cut short.", finding.Message);
+    }
+
+    private static List<string> Codes(Report report) => report.Findings.Select(f => f.Code).ToList();
+
+    private static Node Data(Report report) => Walk(report.Root).First(n => n.Name == "Lossless Data");
+
+    private static Node At(Node node, params string[] path) => path.Aggregate(node, (n, name) => n.Children.First(c => c.Name == name));
+
+    private static long Value(Node node, params string[] path) => At(node, path).Value!.AsInteger()!.Value;
+
+    private static IEnumerable<Node> Walk(Node node) => node.Children.SelectMany(Walk).Prepend(node);
+
+    private static byte[] Unsynchronize(byte[] data)
+    {
+        var output = new List<byte>(data.Length);
+        for (int i = 0; i < data.Length; i++)
+        {
+            output.Add(data[i]);
+            if (data[i] == 0xFF && (i + 1 == data.Length || data[i + 1] == 0 || data[i + 1] >= 0xE0))
+            {
+                output.Add(0);
+            }
+        }
+
+        return [.. output];
+    }
+}

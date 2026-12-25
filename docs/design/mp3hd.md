@@ -2,7 +2,7 @@
 
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
-- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. Nothing of it is built; the [decisions](#decisions) are made.
+- **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Step 1](#10-steps) (route, header and table) is built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
 - **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.

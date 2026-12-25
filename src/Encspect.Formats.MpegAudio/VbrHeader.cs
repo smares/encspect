@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Mp3Hd;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -574,12 +575,57 @@ internal sealed class VbrHeader
             nodes.Add(LameNode(frameOffset, musicCrc));
         }
 
-        if (_frame.Length > End)
+        int unused = End;
+        if (Mp3HdBlock() is { } block)
         {
-            nodes.Add(new Node("Unused", frameOffset + End, _frame.Length - End, NodeValue.Integer(_frame.Length - End, "bytes")) { Description = Explain.HeaderFrameUnused });
+            // The quality field's four bytes, which mp3HD's encoder leaves even where the flags give no quality.
+            if (block.Offset > unused)
+            {
+                nodes.Add(new Node("Unused", frameOffset + unused, block.Offset - unused, NodeValue.Integer(block.Offset - unused, "bytes")) { Description = Explain.HeaderFrameUnused });
+            }
+
+            nodes.Add(Mp3HdNode(frameOffset, block.Offset, block.Length));
+            unused = block.Offset + block.Length;
+        }
+
+        if (_frame.Length > unused)
+        {
+            nodes.Add(new Node("Unused", frameOffset + unused, _frame.Length - unused, NodeValue.Integer(_frame.Length - unused, "bytes")) { Description = Explain.HeaderFrameUnused });
         }
 
         return nodes;
+    }
+
+    // What mp3HD's encoder writes after the Xing fields, at one place: after the flags, frame count, byte count, table of contents and quality (docs/design/mp3hd.md):
+    // "mp3HD", a count, that many frame IDs and a 4-byte field. A 2-byte comment length and a comment follow, which are not shown.
+    private (int Offset, int Length)? Mp3HdBlock()
+    {
+        int at = Offset + 4 + 4 + 4 + 4 + 100 + 4;
+        if (IsVbri || at < End || at + 6 > _frame.Length || !_frame.AsSpan(at, 5).SequenceEqual("mp3HD"u8))
+        {
+            return null;
+        }
+
+        int length = 6 + (4 * _frame[at + 5]) + 4;
+        return at + length <= _frame.Length ? (at, length) : null;
+    }
+
+    private Node Mp3HdNode(long frameOffset, int at, int length)
+    {
+        Node node = Field("mp3HD", at, length, "mp3HD", ExplainMp3Hd.InfoBlock);
+        node.Add(Field("Signature", at, 5, "mp3HD", ExplainMp3Hd.InfoSignature));
+        int count = _frame[at + 5];
+        node.Add(Field("Frame ID Count", at + 5, 1, NodeValue.Integer(count), ExplainMp3Hd.InfoCount));
+        for (int i = 0; i < count; i++)
+        {
+            node.Add(Field("Frame ID", at + 6 + (4 * i), 4, System.Text.Encoding.Latin1.GetString(_frame.AsSpan(at + 6 + (4 * i), 4)), ExplainMp3Hd.InfoFrameId));
+        }
+
+        node.Add(Field("Unknown Bytes", at + length - 4, 4, NodeValue.Hex(UInt32At(at + length - 4), 8), ExplainMp3Hd.InfoUnknown));
+        return node;
+
+        Node Field(string name, int offset, int bytes, NodeValue value, string description) =>
+            new(name, frameOffset + offset, bytes, value) { Description = description, Topic = Topics.Mp3Hd };
     }
 
     private Node XingNode(long frameOffset)

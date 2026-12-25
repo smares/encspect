@@ -150,12 +150,13 @@ internal sealed class Id3v2FrameDecoder
         }
     }
 
-    // mp3HD's lossless data (docs/design/mp3hd.md). No layout of it is public, so the frame is named and its size shown, nothing more.
-    private const string Mp3HdFrame = "XHD3";
+    // mp3HD's lossless data (docs/design/mp3hd.md): the tag names the frame and hands the data to the MPEG audio parser, which shows its header and table.
+    public const string Mp3HdFrame = "XHD3";
+    public const string LosslessData = "Lossless Data";
 
     private string DecodeMp3Hd()
     {
-        AddBinary("Lossless Data", 0, Explain.Mp3HdData);
+        AddBinary(LosslessData, 0, Explain.Mp3HdData);
         return "mp3HD lossless data (not decoded)";
     }
 

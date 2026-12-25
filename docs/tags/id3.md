@@ -42,9 +42,9 @@
 
 ## mp3HD
 
-- A frame with the ID `XHD3`, which no ID3v2 version defines, holds mp3HD's lossless data ([mp3hd.md](../design/mp3hd.md)). Its value is "mp3HD lossless data (not decoded)", with a "Lossless Data" child of its size; nothing inside is read, since no layout is public.
+- A frame with the ID `XHD3`, which no ID3v2 version defines, holds mp3HD's lossless data. Its value is "mp3HD lossless data (not decoded)", with a "Lossless Data" child of its size. Where MPEG-1 Layer III audio follows the tag, the MPEG audio parser adds the data's header and frame access table under it, with unsynchronization undone ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)).
 - ID3v2.3 sizes are plain integers and ID3v2.4 sizes syncsafe, as for any frame; the mp3HD encoder 1.5.0 writes ID3v2.4.
-- Where MPEG-1 Layer III audio (32, 44.1 or 48 kHz) follows the tag, the host adds `mp3hd.lossless-data` (info) with the stored size of the frames, their share of the file and their average bitrate; repeated frames are one finding with their count. Before any other audio (Layer I or II, MPEG-2 or 2.5 Layer III, another format), and before MP3 Surround or MP3+V, which no known encoder writes together with mp3HD, it adds the warning `mp3hd.unexpected-stream` instead. The first stream after the tag decides. A tag with mp3HD data less than 64 KiB below ID3v2's limit of 268,435,455 bytes adds the info finding `mp3hd.tag-size-limit`: mp3hdEncoder 1.5.0 (one observation) ends the whole file there without a message. Not where an Original File Length block states no multiple of 1,152 samples (the file is complete).
+- Where MPEG-1 Layer III audio (32, 44.1 or 48 kHz) follows the tag, the host adds `mp3hd.lossless-data` (info) with the stored size of the frames, their share of the file and their average bitrate; repeated frames are one finding with their count. Before any other audio (Layer I or II, MPEG-2 or 2.5 Layer III, another format), and before MP3 Surround or MP3+V, which no known encoder writes together with mp3HD, it adds the warning `mp3hd.unexpected-stream` instead. The first stream after the tag decides.
 - A frame whose size runs past the tag is `id3v2.frame-too-large`, and the data shown is what the tag holds.
 
 ## Stated gain and loudness

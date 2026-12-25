@@ -4,7 +4,7 @@ public sealed class ParseContext : AnalysisContext
 {
     public ParseContext(ByteReader reader, Node root, IReadOnlyList<Node>? embeddedTags = null, IReadOnlyList<EncoderClaim>? encoderClaims = null,
         IParserRouter? router = null, AnalysisContext? decodingOwner = null,
-        IReadOnlyList<GaplessClaim>? gaplessClaims = null)
+        IReadOnlyList<GaplessClaim>? gaplessClaims = null, IReadOnlyList<TagPayload>? tagPayloads = null)
         : base((reader ?? throw new ArgumentNullException(nameof(reader))).CancellationToken, encoderClaims, router, decodingOwner, gaplessClaims)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -12,6 +12,7 @@ public sealed class ParseContext : AnalysisContext
         Reader = reader;
         Root = root;
         EmbeddedTags = embeddedTags ?? [];
+        TagPayloads = tagPayloads ?? [];
     }
 
     public ByteReader Reader { get; }
@@ -21,6 +22,9 @@ public sealed class ParseContext : AnalysisContext
     // Tags inside the reader's range (found through an ID3v2.4 SEEK frame) that the format
     // parser must skip; they are already in the report.
     public IReadOnlyList<Node> EmbeddedTags { get; }
+
+    // The data the leading tags hold for a format parser, in file order. The bytes lie before the reader's range.
+    public IReadOnlyList<TagPayload> TagPayloads { get; }
 
     // Asks the host for the file that belongs with this one by its extension (no dot, lower case: "wvc", "ofc"): the companion's name is the input's
     // without its last extension and then this one, in the folder of the input, which the host opens as a stream. A parser asks once per stream and
