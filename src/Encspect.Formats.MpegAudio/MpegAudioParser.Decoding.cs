@@ -595,6 +595,7 @@ public sealed partial class MpegAudioParser
                 bytes = Join(bytes, mc.End, extensionData);
                 mc = Layer2Multichannel.Read(bytes, audio.End, end, audio.BaseAllocation(), header.SampleRate, extensionData.Length * 8);
             }
+
             if (!mc.HeaderFits || !mc.IsCrcValid || mc.ChannelKey != plan.Key)
             {
                 return false;

@@ -682,7 +682,7 @@ def main(argv=None):
         print("no MPEG audio file")
         return 2
     binary = minimp3_tool.build_pcm()
-    failed = compared = multichannel = 0
+    failed = compared = multichannel = uncompared = 0
     seen_multiple = set()
     seen_none = set()
     seen_minimp3 = set()
@@ -761,7 +761,8 @@ def main(argv=None):
                         note += f"; {name} listed: {reason}"
                     elif name == "mctoolamed" and reference is not None and not problems:
                         problems.append(f"{name} agrees with the analyzer, so its EXPLAINED entry for {path.name} is not needed: remove it")
-                multichannel += 1
+                multichannel += reference is not None
+                uncompared += reference is None
                 failed += 1 if problems else 0
                 print(f"FAIL {path.name}: " + "; ".join(problems) if problems else f"ok   {path.name} ({note})")
                 continue
@@ -881,7 +882,7 @@ def main(argv=None):
         for name in sorted(set(FFMPEG_NOTHING) - seen_ffmpeg):
             print(f"FAIL {name}: listed in FFMPEG_NOTHING and FFmpeg decodes it, or it is not compared: remove it")
             failed += 1
-    print(f"{compared} files compared with minimp3, {multichannel} with mctoolamed, {failed} failed")
+    print(f"{compared} files compared with minimp3, {multichannel} with mctoolamed, {uncompared} multichannel with nothing, {failed} failed")
     return 1 if failed else 0
 
 
