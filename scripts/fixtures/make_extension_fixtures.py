@@ -130,13 +130,13 @@ def encode():
                 "description": f"MPEG-1 Layer II, 3/2 with LFE, {rates}, encoded by Philips' multichannel encoder 2.5 (pub_enc {' '.join(arguments)}) "
                                f"from six sines with noise: {continued} in the extension bitstream {name}-ext.ext.",
                 "companion": f"{name}-ext.ext",
-                "encoder": {"name": "Philips multichannel encoder", "version": "2.5"},
+                "encoder": {"tool": "philips_mc_tool.py", "name": "Philips multichannel encoder", "version": "2.5"},
                 "extension": {"status": "consistent", "frames": 16},
                 "findings": [],
             })
             write(f"{name}-ext.ext", (work / f"{name}.ext").read_bytes(), {
                 "description": f"The extension bitstream of {name}.mp2, as Philips' multichannel encoder 2.5 wrote it.",
-                "encoder": {"name": "Philips multichannel encoder", "version": "2.5"},
+                "encoder": {"tool": "philips_mc_tool.py", "name": "Philips multichannel encoder", "version": "2.5"},
                 "frames": 16,
                 "findings": ["mpeg-audio.extension-bitstream"],
             })
