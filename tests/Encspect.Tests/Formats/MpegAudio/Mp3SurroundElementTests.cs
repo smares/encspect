@@ -76,6 +76,15 @@ public class Mp3SurroundElementTests
         }
     }
 
+    [Theory]
+    [InlineData("configurations", "mpeg-audio.mp3-surround-configuration", Severity.Warning)]
+    [InlineData("invalid", "mpeg-audio.mp3-surround-data-invalid", Severity.Warning)]
+    [InlineData("invalid", "mpeg-audio.mp3-surround-coherence-invalid", Severity.Info)]
+    [InlineData("missing", "mpeg-audio.mp3-surround-waits", Severity.Warning)]
+    [InlineData("missing", "mpeg-audio.mp3-surround-late-start", Severity.Info)]
+    public void Each_finding_of_the_elements_has_its_severity(string name, string code, Severity severity) =>
+        Assert.Equal(severity, Assert.Single(Analyze(name).Findings, f => f.Code == code).Severity);
+
     private static Report Analyze(string name) => Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/elements-{name}.mp3");
 
     private static JsonDocument Manifest(string name) =>
