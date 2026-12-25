@@ -145,7 +145,8 @@ def take(name, arguments, rate, channels, description, source_sha256, target):
     manifest["enhancement"] = None
     if (ofl := external.guessenc_ofl(target)) is not None:
         manifest["mp3guessenc_ofl"] = ofl
-    manifest["statistics"] = external.coding_statistics(target, manifest)
+    # The stream is reported as mp3HD, whose statistics keep the MP3 frames' under "Core".
+    manifest["statistics"] = {key.replace("Statistics/", "Statistics/Core/", 1): value for key, value in external.coding_statistics(target, manifest).items()}
     if name not in SHOWS_FRAMES:
         manifest["golden_hides"] = ["frames"]
     provenance = {

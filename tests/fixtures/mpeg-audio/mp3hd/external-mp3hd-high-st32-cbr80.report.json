@@ -78,7 +78,7 @@
             },
             {
               "name": "XHD3",
-              "value": "mp3HD lossless data (not decoded)",
+              "value": "mp3HD lossless data",
               "offset": 10,
               "length": 27786,
               "children": [
@@ -1151,315 +1151,67 @@
               "length": 2880,
               "children": [
                 {
-                  "name": "Frames",
-                  "value": 8,
+                  "name": "Samples",
+                  "value": 8000,
                   "offset": 28159,
                   "length": 2880
                 },
                 {
-                  "name": "Samples",
+                  "name": "Coded Samples",
                   "value": 9216,
                   "offset": 28159,
                   "length": 2880
                 },
                 {
                   "name": "Duration",
-                  "value": 0.288,
+                  "value": 0.25,
                   "unit": "s",
                   "offset": 28159,
                   "length": 2880
                 },
                 {
-                  "name": "Bitrate Mode",
-                  "value": "constant",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
                   "name": "Average Bitrate",
+                  "value": 849.8,
+                  "unit": "kbps",
+                  "offset": 28159,
+                  "length": 2880
+                },
+                {
+                  "name": "Core Bitrate",
                   "value": 80,
                   "unit": "kbps",
                   "offset": 28159,
                   "length": 2880
                 },
                 {
-                  "name": "Minimum Bitrate",
-                  "value": 80,
+                  "name": "Lossless Bitrate",
+                  "value": 769.8,
                   "unit": "kbps",
                   "offset": 28159,
                   "length": 2880
                 },
                 {
-                  "name": "Maximum Bitrate",
-                  "value": 80,
-                  "unit": "kbps",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Bitrate Distribution",
-                  "value": 1,
-                  "unit": "bitrates",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "80 kbps",
-                      "value": "8 frames (100.0%)",
-                      "offset": 28159,
-                      "length": 2880,
-                      "children": [
-                        {
-                          "name": "Unpadded",
-                          "value": "8 frames of 360 bytes",
-                          "offset": 28159,
-                          "length": 2880
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "name": "Maximum Reservoir Fill",
-                  "value": 383,
-                  "unit": "bytes",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Average Reservoir Fill",
-                  "value": 283.1,
-                  "unit": "bytes",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Channel Modes",
-                  "value": 1,
-                  "unit": "modes",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Joint stereo",
-                      "value": "8 frames (100.0%)",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Stereo Coding",
-                  "value": 8,
-                  "unit": "frames",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Left/right stereo",
-                      "value": "7 frames (87.5%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Intensity stereo",
-                      "value": "1 frame (12.5%)",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Joint Stereo Modes",
-                  "value": 8,
-                  "unit": "frames",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Left/right stereo",
-                      "value": "7 frames (87.5%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Intensity stereo",
-                      "value": "1 frame (12.5%)",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Intensity Stereo Bound",
+                  "name": "Compression Ratio",
                   "offset": 28159,
                   "length": 2880,
                   "children": [
                     {
                       "name": "Lowest",
-                      "value": 10111,
-                      "unit": "Hz",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Highest",
-                      "value": 10111,
-                      "unit": "Hz",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Block Usage",
-                  "value": 32,
-                  "unit": "granules",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Long",
-                      "value": "26 granules (81.2%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Start",
-                      "value": "2 granules (6.2%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Short",
-                      "value": "2 granules (6.2%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Stop",
-                      "value": "2 granules (6.2%)",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Block Sizes",
-                  "value": 32,
-                  "unit": "granules",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Long, start and stop",
-                      "value": "30 granules (93.8%)",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Short",
-                      "value": "2 granules (6.2%)",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Global Gain",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Channel 0",
-                      "offset": 28159,
-                      "length": 2880,
-                      "children": [
-                        {
-                          "name": "Minimum",
-                          "value": 170,
-                          "offset": 28159,
-                          "length": 2880
-                        },
-                        {
-                          "name": "Maximum",
-                          "value": 199,
-                          "offset": 28159,
-                          "length": 2880
-                        }
-                      ]
-                    },
-                    {
-                      "name": "Channel 1",
-                      "offset": 28159,
-                      "length": 2880,
-                      "children": [
-                        {
-                          "name": "Minimum",
-                          "value": 175,
-                          "offset": 28159,
-                          "length": 2880
-                        },
-                        {
-                          "name": "Maximum",
-                          "value": 206,
-                          "offset": 28159,
-                          "length": 2880
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "name": "Coded Bandwidth",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Lowest",
-                      "value": 9056,
-                      "unit": "Hz",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Most Common",
-                      "value": 11000,
-                      "unit": "Hz",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Highest",
-                      "value": 11500,
-                      "unit": "Hz",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "Channel Bit Share",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Lowest",
-                      "value": 48.4,
+                      "value": 7.8,
                       "unit": "%",
                       "offset": 28159,
                       "length": 2880
                     },
                     {
                       "name": "Overall",
-                      "value": 50,
+                      "value": 83,
                       "unit": "%",
                       "offset": 28159,
                       "length": 2880
                     },
                     {
                       "name": "Highest",
-                      "value": 53,
+                      "value": 86.8,
                       "unit": "%",
                       "offset": 28159,
                       "length": 2880
@@ -1467,109 +1219,433 @@
                   ]
                 },
                 {
-                  "name": "Ancillary Data",
-                  "value": 401,
-                  "unit": "bytes",
+                  "name": "Core",
+                  "value": "8 frames, 0.288 s",
                   "offset": 28159,
                   "length": 2880,
                   "children": [
                     {
-                      "name": "Share",
-                      "value": 13.9,
-                      "unit": "%",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Data Rate",
-                      "value": 11.1,
-                      "unit": "kbps",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Smallest Nonzero Amount",
-                      "value": 10,
-                      "unit": "bytes",
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Largest Amount",
-                      "value": 391,
-                      "unit": "bytes",
-                      "offset": 28159,
-                      "length": 2880
-                    }
-                  ]
-                },
-                {
-                  "name": "UsesPadding",
-                  "value": false,
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "UsesScfsi",
-                  "value": false,
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "UsesScalefactorScaling",
-                  "value": true,
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Scalefactor Scaling",
-                  "value": 15.6,
-                  "unit": "%",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Average Main Data Begin",
-                  "value": 241.4,
-                  "unit": "bytes",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "Maximum Main Data Begin",
-                  "value": 383,
-                  "unit": "bytes",
-                  "offset": 28159,
-                  "length": 2880
-                },
-                {
-                  "name": "VBR Header",
-                  "offset": 28159,
-                  "length": 2880,
-                  "children": [
-                    {
-                      "name": "Claimed Frames",
-                      "value": 9,
-                      "offset": 28159,
-                      "length": 2880
-                    },
-                    {
-                      "name": "Counted Frames",
+                      "name": "Frames",
                       "value": 8,
                       "offset": 28159,
                       "length": 2880
                     },
                     {
-                      "name": "Claimed Bytes",
-                      "value": 3240,
+                      "name": "Samples",
+                      "value": 9216,
                       "offset": 28159,
                       "length": 2880
                     },
                     {
-                      "name": "Counted Bytes",
-                      "value": 3240,
+                      "name": "Duration",
+                      "value": 0.288,
+                      "unit": "s",
                       "offset": 28159,
                       "length": 2880
+                    },
+                    {
+                      "name": "Bitrate Mode",
+                      "value": "constant",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Average Bitrate",
+                      "value": 80,
+                      "unit": "kbps",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Minimum Bitrate",
+                      "value": 80,
+                      "unit": "kbps",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Maximum Bitrate",
+                      "value": 80,
+                      "unit": "kbps",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Bitrate Distribution",
+                      "value": 1,
+                      "unit": "bitrates",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "80 kbps",
+                          "value": "8 frames (100.0%)",
+                          "offset": 28159,
+                          "length": 2880,
+                          "children": [
+                            {
+                              "name": "Unpadded",
+                              "value": "8 frames of 360 bytes",
+                              "offset": 28159,
+                              "length": 2880
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Maximum Reservoir Fill",
+                      "value": 383,
+                      "unit": "bytes",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Average Reservoir Fill",
+                      "value": 283.1,
+                      "unit": "bytes",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Channel Modes",
+                      "value": 1,
+                      "unit": "modes",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Joint stereo",
+                          "value": "8 frames (100.0%)",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Stereo Coding",
+                      "value": 8,
+                      "unit": "frames",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Left/right stereo",
+                          "value": "7 frames (87.5%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Intensity stereo",
+                          "value": "1 frame (12.5%)",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Joint Stereo Modes",
+                      "value": 8,
+                      "unit": "frames",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Left/right stereo",
+                          "value": "7 frames (87.5%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Intensity stereo",
+                          "value": "1 frame (12.5%)",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Intensity Stereo Bound",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 10111,
+                          "unit": "Hz",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 10111,
+                          "unit": "Hz",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Usage",
+                      "value": 32,
+                      "unit": "granules",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Long",
+                          "value": "26 granules (81.2%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Start",
+                          "value": "2 granules (6.2%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Short",
+                          "value": "2 granules (6.2%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Stop",
+                          "value": "2 granules (6.2%)",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Block Sizes",
+                      "value": 32,
+                      "unit": "granules",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Long, start and stop",
+                          "value": "30 granules (93.8%)",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Short",
+                          "value": "2 granules (6.2%)",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Global Gain",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Channel 0",
+                          "offset": 28159,
+                          "length": 2880,
+                          "children": [
+                            {
+                              "name": "Minimum",
+                              "value": 170,
+                              "offset": 28159,
+                              "length": 2880
+                            },
+                            {
+                              "name": "Maximum",
+                              "value": 199,
+                              "offset": 28159,
+                              "length": 2880
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Channel 1",
+                          "offset": 28159,
+                          "length": 2880,
+                          "children": [
+                            {
+                              "name": "Minimum",
+                              "value": 175,
+                              "offset": 28159,
+                              "length": 2880
+                            },
+                            {
+                              "name": "Maximum",
+                              "value": 206,
+                              "offset": 28159,
+                              "length": 2880
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Coded Bandwidth",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 9056,
+                          "unit": "Hz",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Most Common",
+                          "value": 11000,
+                          "unit": "Hz",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 11500,
+                          "unit": "Hz",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Channel Bit Share",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 48.4,
+                          "unit": "%",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Overall",
+                          "value": 50,
+                          "unit": "%",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 53,
+                          "unit": "%",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Ancillary Data",
+                      "value": 401,
+                      "unit": "bytes",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Share",
+                          "value": 13.9,
+                          "unit": "%",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Data Rate",
+                          "value": 11.1,
+                          "unit": "kbps",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Smallest Nonzero Amount",
+                          "value": 10,
+                          "unit": "bytes",
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Largest Amount",
+                          "value": 391,
+                          "unit": "bytes",
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
+                    },
+                    {
+                      "name": "UsesPadding",
+                      "value": false,
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "UsesScfsi",
+                      "value": false,
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "UsesScalefactorScaling",
+                      "value": true,
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Scalefactor Scaling",
+                      "value": 15.6,
+                      "unit": "%",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Average Main Data Begin",
+                      "value": 241.4,
+                      "unit": "bytes",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "Maximum Main Data Begin",
+                      "value": 383,
+                      "unit": "bytes",
+                      "offset": 28159,
+                      "length": 2880
+                    },
+                    {
+                      "name": "VBR Header",
+                      "offset": 28159,
+                      "length": 2880,
+                      "children": [
+                        {
+                          "name": "Claimed Frames",
+                          "value": 9,
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Counted Frames",
+                          "value": 8,
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Claimed Bytes",
+                          "value": 3240,
+                          "offset": 28159,
+                          "length": 2880
+                        },
+                        {
+                          "name": "Counted Bytes",
+                          "value": 3240,
+                          "offset": 28159,
+                          "length": 2880
+                        }
+                      ]
                     }
                   ]
                 },
@@ -7263,8 +7339,8 @@
             1
           ]
         ],
-        "codec": "MPEG-1 Layer III",
-        "codingClass": "lossy",
+        "codec": "mp3HD",
+        "codingClass": "lossless",
         "sampleRate": 32000,
         "channels": 2,
         "channelMode": "Joint stereo",
@@ -7273,12 +7349,12 @@
           "front right"
         ],
         "channelLayoutName": "stereo",
-        "samples": 9216,
-        "duration": 0.288,
-        "averageBitrate": 80,
+        "bitsPerSample": 16,
+        "samples": 8000,
+        "duration": 0.25,
+        "averageBitrate": 849.7777777777778,
         "isVbr": false,
         "verification": {
-          "isLossy": true,
           "decoding": "notRequested",
           "decodedSamples": 0,
           "checksums": [
@@ -7576,6 +7652,46 @@
             ],
             "values": [
               3640
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              28159,
+              28519,
+              28879,
+              29239,
+              29599,
+              29959,
+              30319,
+              30679
+            ],
+            "values": [
+              7.8,
+              65.8,
+              86.8,
+              86.5,
+              86,
+              85.5,
+              85.3,
+              85.3
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              73.6
             ]
           }
         ],
@@ -7906,7 +8022,7 @@
       {
         "severity": "Info",
         "code": "mp3hd.lossless-data",
-        "message": "The file is MP3 with mp3HD lossless data: 27776 bytes in an ID3v2 XHD3 frame, 89.5% of the file and 772 kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
+        "message": "The file is MP3 with mp3HD lossless data: 27776 bytes in an ID3v2 XHD3 frame, 89.5% of the file and 889 kbit/s on average over the audio's duration (both computed from these sizes). They restore the original samples, so the format, the figures and the measurements are those of the restored audio.",
         "offset": 10,
         "length": 27786,
         "path": [
