@@ -210,7 +210,7 @@ Pull request 1 corrects both.
 
 - It carries the source name, the counts of the problems, each with the node of the main tree it concerns, and the reason.
 - **Why not `StreamInfo.Correction`:** its words, its claim and its verification are about a lossless pair. An extension changes how many channels there are, not whether they are lossless.
-- **Without the file** a stream decodes to its stereo base, as today, with one exception: where every frame's main multichannel data end in the base frame (test12), all main channels are decoded and only the multilingual ones are missing.
+- **Without the file** a stream decodes to its stereo base, as today, with one exception: where every frame's main multichannel data end in the base frame (test12), all main channels are decoded and only the multilingual ones are missing. Frames whose multichannel side information itself continues in the file are lost then, and the finding gives their number.
 
 ### The extension file opened alone
 

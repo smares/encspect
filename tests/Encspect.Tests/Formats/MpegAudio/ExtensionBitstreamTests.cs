@@ -297,6 +297,19 @@ public class ExtensionBitstreamTests
         Assert.True(report.Streams[0].Extension!.IsUsed, ExtensionText.Describe(report.Streams[0].Extension!));
     }
 
+    // The finding of a missing file counts the frames that are lost to it, where all others are decoded to every main channel.
+    [Theory]
+    [InlineData("mc-in-extension", "except in 2 frames")]
+    [InlineData("mc-ancillary-overflow", "except in 1 frame ")]
+    public void AMissingFileNamesTheFramesItCosts(string name, string words)
+    {
+        byte[] main = File.ReadAllBytes(PathOf($"../layer2/{name}.mp2"));
+
+        Report report = Analyzer.CreateDefault().Analyze($"{name}.mp2", new MemoryStream(main), new AnalysisOptions { Companions = CompanionSource.From(_ => null) });
+
+        Assert.Contains(words, Assert.Single(report.Findings, f => f.Code == "mpeg-audio.extension-missing").Message);
+    }
+
     // Pairs that may be shifted are not decoded from; where every frame's data fit its base frame, all channels are decoded all the same.
     [Theory]
     [InlineData("philips-392-384", 6, "all main channels are decoded from the base frames alone")]
