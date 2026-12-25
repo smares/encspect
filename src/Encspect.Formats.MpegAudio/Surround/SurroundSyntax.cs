@@ -510,7 +510,7 @@ internal static class SurroundSyntax
 
     // The differences of one parameter: of the first set in the first half of d, of the second in the second. step is 2 for the levels (the largest
     // absolute value is 2k + step: 2, 4, 6, 8) and 1 for the coherence (1, 3, 5, 7).
-    private static void ReadDifferences(ref Reader bits, int count, in SurroundCoding coding, uint[][] books, int step, Span<int> d)
+    private static void ReadDifferences(ref Reader bits, int count, in SurroundCoding coding, uint[][] books, int step, scoped Span<int> d)
     {
         bool isOverTimePairs = count % 2 != 0 || bits.Flag();
         int k = (int)bits.Read(2);
@@ -533,7 +533,7 @@ internal static class SurroundSyntax
 
         int Book(bool isTime, bool isTimePairs, int m) => (((isTime ? 2 : 0) + (isTimePairs ? 1 : 0)) * 4) + m;
 
-        void ReadList(ref Reader bits, int book, int largest, int pairs, int start, int apart, Span<int> d, Span<int> escaped, Span<int> values)
+        void ReadList(ref Reader bits, int book, int largest, int pairs, int start, int apart, scoped Span<int> d, scoped Span<int> escaped, scoped Span<int> values)
         {
             SurroundCodes codes = SurroundCodes.For(books, book);
             int escapes = 0;
@@ -595,7 +595,7 @@ internal static class SurroundSyntax
 
     // count plain values with that many levels, in groups that are one number each, the first value the most significant digit. A number too large for
     // its group leaves a first value past the levels, which the range checks find.
-    private static void ReadGrouped(ref Reader bits, int levels, int count, Span<int> values)
+    private static void ReadGrouped(ref Reader bits, int levels, int count, scoped Span<int> values)
     {
         int size = GroupSize(levels);
         for (int at = 0; at < count; at += size)

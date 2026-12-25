@@ -1,10 +1,11 @@
 using Encspect.Core;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
 // The frame around MP3 Surround's data, which no specification describes: the layout is the one Encspect's test files (Fraunhofer's MP3 Surround
 // encoder 1.5) show, docs/design/mp3-surround.md, "What the files show". Bits 0 to 11 are 0xCF3, bits 12 to 19 the element's length in bytes
-// (these four bytes included), bits 20 to 31 a CRC-12 over the bytes from bit 32 to the element's end. Nothing behind the CRC is read.
+// (these four bytes included), bits 20 to 31 a CRC-12 over the bytes from bit 32 to the element's end. What lies behind the CRC is read by SurroundSyntax.
 internal static class SurroundElement
 {
     public const int HeaderBytes = 4;
@@ -99,9 +100,69 @@ internal enum SurroundStatus : byte
     BadLength,
 }
 
+// What becomes of a frame (docs/design/mp3-surround.md, "Decisions per frame").
+internal enum SurroundDecision : byte
+{
+    Decoded,
+    NoElement,
+    CrcFailed,
+    BadLength,
+    DataInvalid,
+    NoConfiguration,
+    Unsupported,
+    Waits,
+    OneChannel,
+    Lost,
+}
+
+// What an element's figures say, in one number: whether its levels were read, whether it starts on its own, the refinement of each set, the active
+// channels of each set and how many of its ten parameter sets are coded over time.
+internal static class SurroundFigures
+{
+    public static uint Of(SurroundData data)
+    {
+        if (!data.HasLevels)
+        {
+            return 0;
+        }
+
+        int overTime = 0;
+        foreach (SurroundCoding coding in data.Levels)
+        {
+            overTime += (coding.TimeDifferenceFirst ? 1 : 0) + (coding.TimeDifferenceSecond ? 1 : 0);
+        }
+
+        return 1u | (data.IsIndependentStart ? 2u : 0) | (data.IsRefined[0] ? 4u : 0) | (data.IsRefined[1] ? 8u : 0)
+            | ((uint)data.Active[0] << 4) | ((uint)data.Active[1] << 10) | ((uint)overTime << 16);
+    }
+
+    public static bool HasLevels(uint figures) => (figures & 1) != 0;
+
+    public static bool IsIndependent(uint figures) => (figures & 2) != 0;
+
+    public static bool IsRefined(uint figures, int set) => (figures & (4u << set)) != 0;
+
+    // Channel 0 is the first bit of its set's six.
+    public static bool IsActive(uint figures, int set, int channel) => (figures >> (4 + (6 * set) + (5 - channel)) & 1) != 0;
+
+    public static int OverTime(uint figures) => (int)(figures >> 16) & 0xF;
+
+    public const int ParameterSets = 2 * SurroundSyntax.LevelParameters;
+}
+
 // One element: the frame it follows, the bytes of the file that hold it (those the frame has of it where the length is wrong), their place in the
 // byte store, the length it states (0 where even that is cut off) and the CRC it stores and the one computed.
-internal record struct SurroundRecord(int Frame, long Offset, int Bytes, uint Data, int StatedLength, int StoredCrc, int ComputedCrc, SurroundStatus Status);
+internal record struct SurroundRecord(int Frame, long Offset, int Bytes, uint Data, int StatedLength, int StoredCrc, int ComputedCrc, SurroundStatus Status)
+{
+    public SurroundDecision Decision;
+    public SurroundError Error;
+    public bool IsCoherenceInvalid;
+    public uint Figures;
+
+    // The configuration received before the element and, where it has differences over time to the element before, the values they refer to; -1 for none.
+    public int Configuration = -1;
+    public int Base = -1;
+}
 
 // The elements of one stream of an MPEG-1 Layer III stream.
 internal sealed class SurroundScan
@@ -144,8 +205,142 @@ internal sealed class SurroundScan
 
     public int FirstMissingAlone { get; private set; }
 
+    // The configurations received, each once, in the order they came.
+    public List<SurroundConfig> Configurations { get; } = [];
+
+    private readonly Dictionary<string, int> _configurationIndex = [];
+
+    // The values before the elements that refer to them, which the nodes need to read such an element again.
+    public List<SurroundBase> Bases { get; } = [];
+
+    // The audio frames whose ancillary data cannot be located: their main data are missing or the frame is cut.
+    public List<int> Lost { get; } = [];
+
+    public int[] Decisions { get; } = new int[Enum.GetValues<SurroundDecision>().Length];
+
+    public int[] ActiveSets { get; } = new int[6];
+
+    public int LevelElements { get; private set; }
+
+    public int Independent { get; private set; }
+
+    public long OverTime { get; private set; }
+
+    public int RefinedSets { get; private set; }
+
+    public int CoherenceInvalid { get; private set; }
+
+    private readonly SurroundBase _basis = new();
+    private readonly SurroundBase _before = new();
+    private readonly SurroundData _data = new();
+    private int _last = -1;
+
+    // The stream's first and last audio frame, -1 before any.
+    public int FirstFrame { get; private set; } = -1;
+
+    public int LastFrame { get; private set; } = -1;
+
+    public void Cover(int frame)
+    {
+        FirstFrame = FirstFrame < 0 ? frame : FirstFrame;
+        LastFrame = frame;
+    }
+
+    // What differences over time refer to is missing.
+    public void Break() => _basis.Known = 0;
+
+    public void AddLost(int frame)
+    {
+        Lost.Add(frame);
+        Decisions[(int)SurroundDecision.Lost]++;
+        Break();
+    }
+
+    // Reads the element behind a right CRC and decides what becomes of its frame.
+    private void Decide(ref SurroundRecord record, ReadOnlySpan<byte> element, bool isMono)
+    {
+        record.Configuration = _last;
+        if (isMono)
+        {
+            record.Decision = SurroundDecision.OneChannel;
+            Break();
+            return;
+        }
+
+        _before.CopyFrom(_basis);
+        SurroundData data = _data;
+        SurroundSyntax.Read(element, _last < 0 ? null : Configurations[_last], _basis, data);
+        if (!data.IsRepeated && data.Config is { } own)
+        {
+            _last = IndexOf(own);
+        }
+
+        record.Error = data.Error;
+        record.IsCoherenceInvalid = data.HasCoherence && !data.IsCoherenceValid;
+        record.Figures = SurroundFigures.Of(data);
+        record.Decision = data.Error == SurroundError.DataEnds && data.Config is null ? SurroundDecision.DataInvalid
+            : data.Config is null ? SurroundDecision.NoConfiguration
+            : !data.Config.IsAccepted ? SurroundDecision.Unsupported
+            : data.Error != SurroundError.None ? SurroundDecision.DataInvalid
+            : (_basis.Known & SurroundBase.LevelsKnown) != SurroundBase.LevelsKnown ? SurroundDecision.Waits
+            : SurroundDecision.Decoded;
+        if (RefersBack(data))
+        {
+            var kept = new SurroundBase();
+            kept.CopyFrom(_before);
+            record.Base = Bases.Count;
+            Bases.Add(kept);
+        }
+
+        CoherenceInvalid += record.IsCoherenceInvalid ? 1 : 0;
+        uint figures = record.Figures;
+        if (SurroundFigures.HasLevels(figures))
+        {
+            LevelElements++;
+            Independent += SurroundFigures.IsIndependent(figures) ? 1 : 0;
+            OverTime += SurroundFigures.OverTime(figures);
+            for (int set = 0; set < 2; set++)
+            {
+                RefinedSets += SurroundFigures.IsRefined(figures, set) ? 1 : 0;
+                for (int channel = 0; channel < ActiveSets.Length; channel++)
+                {
+                    ActiveSets[channel] += SurroundFigures.IsActive(figures, set, channel) ? 1 : 0;
+                }
+            }
+        }
+    }
+
+    private static bool RefersBack(SurroundData data)
+    {
+        bool refers = data.HasCoherence && !data.CoherenceCoding.IsPlain && data.CoherenceCoding.TimeDifferenceFirst;
+        if (data.HasBlock && !data.IsBackward)
+        {
+            foreach (SurroundCoding coding in data.Levels)
+            {
+                refers |= coding.TimeDifferenceFirst;
+            }
+        }
+
+        return refers;
+    }
+
+    private int IndexOf(SurroundConfig config)
+    {
+        string key = $"{config.IsShortForm} {config.Version} {config.IsSupportedBit} {config.GainCode} {string.Join(',', config.Layers)}";
+        if (!_configurationIndex.TryGetValue(key, out int index))
+        {
+            index = Configurations.Count;
+            Configurations.Add(config);
+            _configurationIndex.Add(key, index);
+        }
+
+        return index;
+    }
+
     public void AddMissing(int frame, bool hasPlusV)
     {
+        Decisions[(int)SurroundDecision.NoElement]++;
+        Break();
         FirstMissing = Missing == 0 ? frame : FirstMissing;
         Missing++;
         if (hasPlusV)
@@ -158,8 +353,22 @@ internal sealed class SurroundScan
         }
     }
 
-    public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges, bool isInPlace, int configuration)
+    // element holds the record's bytes; isMono is that of the record's frame.
+    public void Add(SurroundRecord record, IReadOnlyList<ByteRange> ranges, bool isInPlace, ReadOnlySpan<byte> element, bool isMono)
     {
+        int configuration = SurroundElement.Configuration(element);
+        if (record.Status == SurroundStatus.Verified)
+        {
+            Decide(ref record, element, isMono);
+        }
+        else
+        {
+            record.Configuration = _last;
+            record.Decision = record.Status == SurroundStatus.CrcFailed ? SurroundDecision.CrcFailed : SurroundDecision.BadLength;
+            Break();
+        }
+
+        Decisions[(int)record.Decision]++;
         if (ranges.Count > 1)
         {
             Ranges[Records.Count] = [.. ranges];

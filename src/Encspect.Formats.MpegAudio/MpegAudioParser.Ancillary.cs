@@ -195,10 +195,11 @@ public sealed partial class MpegAudioParser
                     region.MoreAncillary.Add(elementsNode);
                     foreach ((SurroundRecord Record, ByteRange[] Ranges) inHeader in surround.Headers)
                     {
-                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement));
+                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement, null, null));
                     }
 
                     ReportSurround(state, surround);
+                    ReportSurroundData(state, surround);
                     ReportSurroundMissing(state, surround, stream.ForeignPlusV.Frames > 0);
                 }
             }
@@ -336,6 +337,7 @@ public sealed partial class MpegAudioParser
         private bool _previousIsTruncated;
         private bool _previousIsDamaged;
         private int _previousIndex;
+        private bool _previousIsMono;
         private bool _afterResync;
 
         // Where the data of a VBR header frame of the stream begin in the reservoir, or -1, until the next frame says where its main data begin.
@@ -438,6 +440,11 @@ public sealed partial class MpegAudioParser
             }
 
             _position += entry.End - dataOffset;
+            if (IsAudio(entry))
+            {
+                stream.Surround?.Cover(index);
+            }
+
             if (!entry.HasSideInfo)
             {
                 if (entry.IsVbrHeader && stream.Surround is not null)
@@ -524,11 +531,22 @@ public sealed partial class MpegAudioParser
             {
                 Segment(previousEnd, begin, !_previousIsTruncated, _previousIsDamaged || isBeginUnreliable);
             }
+            else if (_hasPrevious)
+            {
+                stream.Surround?.AddLost(_previousIndex);
+            }
+
+            // Bytes that are not frames lie before this one: what its element's differences over time refer to may be among them.
+            if (afterResync)
+            {
+                stream.Surround?.Break();
+            }
 
             _hasPrevious = true;
             _previousIsDamaged = isDamaged;
             _previousIsFirst = entry.Offset == stream.First.Value.Offset;
             _previousIndex = index;
+            _previousIsMono = header.IsMono;
             _previousIsTruncated = entry.IsTruncated;
             _previousEnd = begin >= 0 && end <= _position ? end : null;
 
@@ -679,6 +697,10 @@ public sealed partial class MpegAudioParser
             {
                 Segment(previousEnd, _position, !_previousIsTruncated, _previousIsDamaged);
             }
+            else if (_hasPrevious)
+            {
+                _stream?.Surround?.AddLost(_previousIndex);
+            }
 
             Choose();
 
@@ -701,6 +723,7 @@ public sealed partial class MpegAudioParser
         {
             if (to < from || _stream is not { } stream)
             {
+                _stream?.Surround?.AddLost(_previousIndex);
                 _surroundLimit = -1;
                 return;
             }
@@ -722,6 +745,10 @@ public sealed partial class MpegAudioParser
             if (isCounted && stream.Surround is { } surround)
             {
                 ProcessSurround(surround, from, _surroundLimit >= from && _surroundLimit < to ? (int)(_surroundLimit - from) : length);
+            }
+            else if (!isCounted && stream.Surround is { } cut)
+            {
+                cut.AddLost(_previousIndex);
             }
             else if (isCounted && stream.Surround is null && length >= SurroundElement.HeaderBytes
                 && SurroundElement.Find(Read(from, Math.Min(length, MaximumSearchedBytes))) >= 0)
@@ -805,7 +832,7 @@ public sealed partial class MpegAudioParser
             IReadOnlyList<ByteRange> ranges = RangesOf(from + at, count);
             uint offset = store.Add(data[..count]);
             scan.Add(new SurroundRecord(_previousIndex, ranges[0].Offset, count, offset, stated, stored, computed, status), ranges, at == place,
-                SurroundElement.Configuration(data[..count]));
+                data[..count], _previousIsMono);
         }
 
         // The block's bytes are contiguous in the reservoir but may not be in the file: the pieces
