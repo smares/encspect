@@ -292,6 +292,7 @@ public class ExtensionBitstreamTests
     // An unused file says why.
     [Theory]
     [InlineData("ends-early", ExtensionProblemKind.FramesShort, "ends early")]
+    [InlineData("long-hole", ExtensionProblemKind.FramesShort, "more than 1 MiB without a frame")]
     [InlineData("first-frame-destroyed", ExtensionProblemKind.PairingLost, "before its first one")]
     [InlineData("foreign", ExtensionProblemKind.Mismatch, "fits")]
     public void AnUnusedFileSaysWhy(string kind, ExtensionProblemKind problem, string words)
@@ -302,6 +303,10 @@ public class ExtensionBitstreamTests
         {
             case "ends-early":
                 extension = extension[..(5 * FrameBytes)];
+                break;
+            case "long-hole":
+                // The rest of the file follows the hole, so it does not end early.
+                extension = [.. extension[..(5 * FrameBytes)], .. new byte[2 << 20], .. extension[(5 * FrameBytes)..]];
                 break;
             case "first-frame-destroyed":
                 extension[0] = 0;

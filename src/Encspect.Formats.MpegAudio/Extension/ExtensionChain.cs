@@ -40,6 +40,8 @@ internal readonly struct ExtensionEntry
 
     public bool IsTruncated => !IsGap && Length < Declared;
 
+    public ExtensionEntry CutAt(long end) => new(Offset, end - Offset, IsGap, IsCrcValid, IsIdBitSet, Declared, StoredCrc);
+
     public ExtensionEntry WithCrc(bool isValid) => new(Offset, Length, IsGap, isValid, IsIdBitSet, Declared, StoredCrc);
 
     public long End => Offset + Length;
@@ -106,6 +108,13 @@ internal sealed class ExtensionChain
 
             if (TryTake(blocks, position, end, out ExtensionEntry frame))
             {
+                // A frame that no sync word follows may have lost bytes: where another frame starts inside the length it states, it ends there, cut.
+                if (frame.End < end && !HasSync(blocks, frame.End)
+                    && Search(blocks, position + HeaderBytes, frame.End, end, cancellationToken) is var inside and >= 0)
+                {
+                    frame = frame.CutAt(inside);
+                }
+
                 chain.Add(frame);
                 position = frame.End;
                 continue;

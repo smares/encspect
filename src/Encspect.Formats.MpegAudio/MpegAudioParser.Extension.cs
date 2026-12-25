@@ -20,6 +20,9 @@ public sealed partial class MpegAudioParser
     private const int ProbeFrames = 64;
     private const long SearchLimit = 1 << 20;
 
+    // What is said instead of "ends early" where the file goes on after a stretch the chain does not search past (SearchLimit).
+    private const string UnsearchedStretch = "has more than 1 MiB without a frame, past which it is not read";
+
     // A base frame paired with an extension frame: the offset of the base frame, the extension frame's index in the chain, the bytes of its data that the
     // side information reaches (in the ByteStore) and all the bytes of its data.
     private readonly record struct PairedFrame(long Offset, int Entry, uint Data, ushort Kept, ushort DataLength, long DataOffset, bool FailsCrc, bool DataFits,
@@ -792,7 +795,7 @@ public sealed partial class MpegAudioParser
                     : _lost > 0
                         ? Reject(source, ExtensionProblemKind.PairingLost, $"is not used: only {readable} of the {announced} frames that announce an extension can be paired, the rest lying after a gap whose lost frames cannot be counted")
                         : Reject(source, _short > 0 ? ExtensionProblemKind.FramesShort : ExtensionProblemKind.FramesMissing,
-                            $"ends early: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
+                            $"{(chain.IsCapped ? UnsearchedStretch : "ends early")}: it fits {readable} of the {announced} frames that announce an extension, so it is not used", announced - readable);
             }
 
             int crcFailures = 0;
@@ -881,7 +884,7 @@ public sealed partial class MpegAudioParser
 
             if (firstCut >= 0)
             {
-                Add("mpeg-audio.extension-truncated", firstCut, 1, at => $"The last extension frame, paired with the frame at {at}, is cut short of the length it states.");
+                Add("mpeg-audio.extension-truncated", firstCut, 1, at => $"The extension frame paired with the frame at {at} is cut short of the length it states.");
             }
 
             if (_missing > 0)
@@ -893,7 +896,7 @@ public sealed partial class MpegAudioParser
             if (_short > 0)
             {
                 Add("mpeg-audio.extension-frames-missing", _firstAnnouncing, _short, _ =>
-                    $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame, and the stream is decoded as its stereo base alone.");
+                    $"{(chain.IsCapped ? $"The extension bitstream {UnsearchedStretch}: the frames read are {Counts.Of(_short, "frame", "frames")} fewer than the stream takes" : $"The extension bitstream holds {Counts.Of(_short, "frame", "frames")} fewer than the stream takes, and no gap or cut explains it")}: where {Counts.Agree(_short, "it is", "they are")} missing is not known, so frames may be paired with the wrong extension frame, and the stream is decoded as its stereo base alone.");
             }
 
             if (_lost > 0)
