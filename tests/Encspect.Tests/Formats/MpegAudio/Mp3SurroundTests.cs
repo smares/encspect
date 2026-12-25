@@ -14,6 +14,9 @@ public class Mp3SurroundTests
 
     public static TheoryData<string> Derived => ["element-crc-changed", "element-length-past-frame", "element-sync-changed", "element-cut"];
 
+    public static TheoryData<string> Converted =>
+        ["external-mp3sx-fhg-cbr128-gaps", "external-mp3sx-fhg-vbr-vbri", "external-mp3sx-lame-cbr192-info-gaps", "external-mp3sx-lame-v2-xing"];
+
     [Theory]
     [MemberData(nameof(Encoded))]
     public void Every_element_of_the_encoders_files_is_read_and_its_crc_holds(string name)
@@ -47,8 +50,28 @@ public class Mp3SurroundTests
         Assert.StartsWith("15674 bit/s", rate.Value!.ToString());
     }
 
+    // The files of Fraunhofer's MP3 SX converter: version 2 with its default gain and a flag of the converter's own in every element.
+    [Theory]
+    [MemberData(nameof(Converted))]
+    public void Every_element_of_the_converters_files_is_read_and_carries_its_flag(string name)
+    {
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3-surround", $"{name}.expected.json")));
+
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/mp3-surround/{name}.mp3");
+
+        ChecksumTally tally = Tally(report);
+        Assert.Equal(0L, tally.Failed);
+        Node[] elements = Elements(report);
+        Assert.Equal(manifest.RootElement.GetProperty("elements").GetInt32(), elements.Length);
+        Assert.All(elements, e => Assert.Equal(NodeValue.Boolean(true).ToString(), Assert.Single(e.Children, c => c.Name == "Converter Flag").Value!.ToString()));
+        Assert.Equal(
+            manifest.RootElement.GetProperty("findings").EnumerateArray().Select(f => f.GetString()!).Order(),
+            report.Findings.Select(f => f.Code).Distinct().Order());
+    }
+
     [Theory]
     [MemberData(nameof(Derived))]
+    [MemberData(nameof(Converted))]
     public void The_report_matches_the_golden_file(string name)
     {
         string fixture = $"mpeg-audio/mp3-surround/{name}.mp3";

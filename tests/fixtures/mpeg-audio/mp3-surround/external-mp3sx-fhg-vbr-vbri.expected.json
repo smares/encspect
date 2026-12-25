@@ -1,0 +1,42 @@
+{
+ "description": "MP3 Surround made by Fraunhofer's MP3 SX converter 1.1.0 from the variable bit rate of Fraunhofer's encoder for stereo, with a VBRI header frame. The signals are the project's own.",
+ "derived": {
+  "from": "none",
+  "tool": "MP3 SX converter 1.1.0 (Linux command line build)"
+ },
+ "converter": {
+  "command": [
+   "MP3SXconv_CMDL",
+   "-if",
+   "fhg-vbr-vbri.input.mp3",
+   "-of",
+   "fhg-vbr-vbri.sx.mp3"
+  ],
+  "sha256": "de68a3e9e6af9aa0800745a3b08ed46c986140a2deecd57ebfd9135d6158a382",
+  "input": {
+   "command": [
+    "mp3sEncoder",
+    "-br",
+    "0",
+    "-m",
+    "3",
+    "-vbri",
+    "source.wav",
+    "fhg-vbr-vbri.input.mp3"
+   ],
+   "tool": "Fraunhofer's MP3 Surround Commandline Encoder 1.5 with stereo input",
+   "sha256": "d3f3f56ac34e572ebac23ba98eba25f2c62417e8583f78f4264cefa6795e124d"
+  }
+ },
+ "sha256": "75489fb696fb569c2355036c70222346bd6d99504cc870a522dd1b785a8349dd",
+ "findings": [
+  "mpeg-audio.main-data-in-vbr-header-frame",
+  "mpeg-audio.mp3-surround",
+  "mpeg-audio.vbr-byte-count-mismatch",
+  "mpeg-audio.vbr-frame-count-mismatch"
+ ],
+ "elements": 37,
+ "golden_hides": [
+  "frames"
+ ]
+}

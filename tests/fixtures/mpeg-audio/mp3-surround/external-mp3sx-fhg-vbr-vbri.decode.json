@@ -1,0 +1,31 @@
+{
+  "streams": [
+    {
+      "decoding": "Decoded",
+      "decodedSamples": 40416,
+      "withheldSamples": 2208,
+      "withheldReasons": {
+        "afterGap": 1056,
+        "mainDataUnavailable": 1152
+      },
+      "gaps": 1,
+      "isVerified": null,
+      "checksums": [
+        {
+          "name": "frame CRC-16",
+          "stored": 0,
+          "checked": 0,
+          "failed": 0
+        },
+        {
+          "name": "MP3 Surround CRC-12",
+          "stored": 38,
+          "checked": 38,
+          "failed": 0
+        }
+      ],
+      "pcmSha256": "0998fc14218a2c6948a87418a6e352833710987c94cd20a72716ff84a4ed8956"
+    }
+  ],
+  "findings": []
+}

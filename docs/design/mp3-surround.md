@@ -362,7 +362,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 | LFE sweep, 20 to 400 Hz | the LFE band's end |
 | Front and back pairs from equal to independent noise | the coherence values |
 
-**MP3 SX converter 1.1.0:** four files of 1 s at 44.1 kHz, made as a black box from the project's own noise and tones (they exist and come in with step 0):
+**MP3 SX converter 1.1.0:** four files of 1 s at 44.1 kHz, made as a black box from the project's own noise and tones (committed with step 1):
 
 | Fixture | Input | Covers |
 |---|---|---|
