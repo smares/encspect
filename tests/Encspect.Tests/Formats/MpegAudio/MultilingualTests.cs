@@ -70,4 +70,20 @@ public class MultilingualTests
 
         Assert.Empty(changed);
     }
+
+    // The span after a lost first frame is withheld as after any other.
+    [Fact]
+    public void WhatFollowsALostFirstFrameIsWithheld()
+    {
+        byte[] intact = Fixture("philips-ml-1.mp2");
+        Node crc = Fixtures.Resolve(Analyzer.CreateDefault().Analyze("test.mp2", new MemoryStream(intact)).Root, "MPEG Audio/Frame[0]/Multichannel/CRC").Single();
+        byte[] damaged = [.. intact];
+        damaged[crc.Offset + 1] ^= 0x08;
+        var sink = new VorbisStreams.RecordingSink();
+
+        Report report = Analyze(damaged, sink: sink);
+
+        Assert.Equal(1152, MultilingualStream(report).LostSamples);
+        Assert.Equal(1152 + 480, sink.Blocks[0].Position);
+    }
 }
