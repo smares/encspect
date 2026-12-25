@@ -1,0 +1,10 @@
+{
+ "description": "20 silent MPEG-2 Layer III frames, each with an MP3 Surround element.",
+ "derived": {
+  "from": "hand-built",
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}

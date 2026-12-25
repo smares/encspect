@@ -10,7 +10,7 @@ Scripts of `scripts/fixtures` that write this folder (docs/development.md): `mak
 - With a manifest: 259, of which without a description: 0.
 - Without a manifest: 0.
 
-Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
+Subfolders: [`damaged-units`](damaged-units/README.md), [`emphasis`](emphasis/README.md), [`layer2`](layer2/README.md), [`layer3`](layer3/README.md), [`mp3-combinations`](mp3-combinations/README.md), [`mp3-surround`](mp3-surround/README.md), [`mp3hd`](mp3hd/README.md), [`mp3pro`](mp3pro/README.md), [`mp3v`](mp3v/README.md), [`music`](music/README.md), [`sample-kit`](sample-kit/README.md), [`stats`](stats/README.md), [`vbr`](vbr/README.md).
 
 Back to the [index of the folders](../README.md).
 

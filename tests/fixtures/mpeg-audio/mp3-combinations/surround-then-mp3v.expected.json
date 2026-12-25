@@ -1,0 +1,13 @@
+{
+ "description": "20 MP3 Surround frames, then 30 full-rate MP3+V frames: the elements' CRC-12 names the stream and the MP3+V frames are counted.",
+ "derived": {
+  "from": [
+   "mpeg-audio/external-fhg-surround-cbr.mp3",
+   "mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3"
+  ],
+  "tool": "make_mp3_combination_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.unexpected-extension"
+ ]
+}

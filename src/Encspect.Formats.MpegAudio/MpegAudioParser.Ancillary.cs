@@ -641,7 +641,8 @@ public sealed partial class MpegAudioParser
             if (stream.PlusV is { HasEvidence: true } found)
             {
                 (int Frames, int First) read = found.CountReadFrames();
-                int pro = stream.Pro is { IsMp3Pro: false } or null ? 0 : stream.Pro.VerifiedElements;
+                // Whether it is mp3PRO is decided at the latest in Finish below; until then only its count speaks.
+                int pro = stream.Pro is { IsDecided: true, IsMp3Pro: false } or null ? 0 : stream.Pro.VerifiedElements;
                 if (stream.Pro is { } candidate && candidate.VerifiedElements >= Mp3ProScan.EvidenceNeeded && candidate.EvidenceCount >= Mp3ProScan.EvidenceNeeded
                     && !candidate.IsGated && pro >= read.Frames)
                 {
@@ -874,6 +875,7 @@ public sealed partial class MpegAudioParser
                 }
             }
 
+            pro.StartsAsPlusV |= pro.FirstFrame < 0 && PlusVSyntax.StartsWithSync(head[..count]);
             pro.Process(index, isVbrHeader, isMono, framing, segment, offset, ranges, data, beforeStream);
         }
 

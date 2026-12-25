@@ -1,6 +1,6 @@
 # Invalid combinations of MP3 extensions
 
-The design section of the plan item of the same name ([plan.md](../plan.md)). No code yet.
+The design section of the plan item of the same name ([plan.md](../plan.md)). Built in 0.6 as below; "Today" is how it was before.
 
 - **Extensions:** mp3PRO, MP3+V, MP3 Surround (all in Layer III ancillary bytes), mp3HD (an ID3v2 frame before the stream), and MPEG-2 multichannel (in the base frame's ancillary bytes, with an optional extension file).
 - **The rule** (the lead, 2026-12-24): what no known encoder can write counts as mutually exclusive and gets a warning. Both parts stay in the report, nothing is called broken.
@@ -49,6 +49,7 @@ The mp3HD pairs keep `mp3hd.unexpected-stream`.
 - **Naming:** verified MP3 Surround first (as built). Between mp3PRO and MP3+V, the one with more readable frames, not the one seen in the first 101; the MP3+V scan has to look on where mp3PRO reports missing elements.
 - **Decoder:** another extension's frames are the core alone and left out of the measurements, never lost and never read as the named extension's data.
 - **Impossible places:** MP3 Surround elements in MPEG-2, 32 kHz or mono Layer III, and MP3+V in MPEG-2.5. Layers I and II are **not** searched: it would be a new scan over every Layer II file for data no tool writes there.
+- **The gate:** mp3PRO is judged by the stream's first frame. Where that frame holds MP3+V data, the gate waits for the first element whose CRC holds.
 - **No split:** a change of extension does not split the stream. The frame headers go on unchanged, so nothing shows that two files were joined; the finding gives the offset.
 
 ## Open

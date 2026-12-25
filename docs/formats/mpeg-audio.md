@@ -351,6 +351,11 @@ The rules by which the analyzer finds the ancillary data of each frame, counts i
   - At least 8 elements whose CRC holds, anywhere in their segments, and at least one in 1,000 segments: each matches in 24 bits, so chance reaches at most one segment in 11,000.
   - Or at least 8 elements with the sync pattern and a length that fits, at the encoder's two places, in at least three quarters of the segments. The stream is named, the failed CRCs are a finding, and the encoder's confidence is low.
   - Only a stream whose first audio frame has two channels; verified elements win over MP3+V where both would match.
+- **Two extensions in one stream** (joined files; [mp3-combinations.md](../design/mp3-combinations.md)): no known encoder writes both, so the stream is named for one and the other's frames are the warning `mpeg-audio.unexpected-extension`.
+  - Verified MP3 Surround comes first. Between mp3PRO and MP3+V, the one with more readable frames; only a CRC-7 or a block read whole counts, never a signature.
+  - Where MP3+V data start the stream, mp3PRO's first-frame gate waits for the first element whose CRC holds.
+  - The other extension's frames are written as the core alone and left out of the measurements (under MP3 Surround the downmix is as it is).
+- **Where an extension cannot be:** MP3 Surround elements in MPEG-2, 32 kHz or mono Layer III, and MP3+V data in MPEG-2.5, are the same warning, and nothing is decoded from them. Layers I and II are not searched.
   - mp3guessenc names MP3 Surround by the signature, so the cross-check lists the streams where the two differ.
 - **Report:** the total segment bytes and their data rate over the stream's audio frames.
 - **What the extensions are:** mp3PRO keeps spectral band replication data, from which an mp3PRO decoder restores the high frequencies of an MPEG-2 or 2.5 core; MP3 Surround keeps the spatial data that turns an MPEG-1 stereo downmix at 44.1 or 48 kHz back into 5.1 channels. What mp3PRO's extension data holds is read under [mp3PRO elements](#mp3pro-elements); of MP3 Surround's only the frame around it, under [MP3 Surround elements](#mp3-surround-elements).
@@ -418,7 +423,7 @@ The decoder (`Mp3ProDecoder`, codec `mp3pro`) takes the streams that [mp3PRO ele
 PlusV was developed by VLSI Solution Oy. Its data lie in the ancillary bytes of Layer III frames ([mp3v.md](../design/mp3v.md) is the design; [MP3+V](../../src/Encspect.Host/Topics/mp3v.md) the background article). The syntax is that of the PlusV Specification, revision 1.1.
 
 - **Candidates:** MPEG-1 and MPEG-2 Layer III. An MPEG-2 core means a half-rate stream, whose output has twice the core's rate; an MPEG-1 core a full-rate one. MPEG-2.5 is left out.
-- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it.
+- **Detection:** within the first 101 frames with side information, a frame's data start with the sync word and read whole as a mixed frame, and the next frame's continue it or the stream ends there. MP3+V evidence wins over the mp3PRO signature and over MP3 Surround's unverified elements; verified MP3 Surround elements (R4) win over it, and mp3PRO with more readable frames does.
 - **Read:** every block's fields. A frame's data can be decoded, or they are off because there are none, a block does not read whole, they wait for a fat block after missing or broken data or MP3 frames lost or cut, or the data declare another channel count than the core's (then every frame of the stream).
 - **Levels** are shown in dB relative to a full-scale sine. The specification counts a factor of 2 in energy as 6 dB, so its level steps of 4, 2 and 1 dB are shown as 2.0, 1.0 and 0.5 dB.
 - **Reported:**

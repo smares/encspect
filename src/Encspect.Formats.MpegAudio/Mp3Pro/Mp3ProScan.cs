@@ -229,6 +229,8 @@ internal sealed class Mp3ProScan(int coreRate)
     // The first frame's gate verdict, and whether the evidence holds.
     public bool IsGated { get; private set; }
 
+    public bool StartsAsPlusV { get; set; }
+
     public bool HasEvidence { get; private set; }
 
     public bool IsDecided { get; private set; }
@@ -290,7 +292,9 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         // The gate judges the first frame whose element lies inside the stream; the frames before it, whose main data begin before the stream, have no band replication.
-        bool isBefore = beforeStream && !_isJudged;
+        // Where MP3+V data start the stream (joined files), the gate waits for the first element whose CRC holds: judged on their frames, it would take the
+        // stream for one without band replication.
+        bool isBefore = !_isJudged && (beforeStream || (StartsAsPlusV && !HasRightCrc(framing, segment)));
         if (!_isJudged && !isBefore)
         {
             _isJudged = true;
@@ -387,6 +391,17 @@ internal sealed class Mp3ProScan(int coreRate)
         }
 
         return RejectsHeader(framing, segment);
+    }
+
+    private static bool HasRightCrc(in SbrFraming framing, byte[]? segment)
+    {
+        if (!framing.HasElement || framing.Reason != SbrNoElement.None || segment is null)
+        {
+            return false;
+        }
+
+        (int stored, int computed) = Mp3ProElement.Crc(segment, framing);
+        return stored == computed;
     }
 
     private static bool RejectsHeader(in SbrFraming framing, byte[]? segment)
