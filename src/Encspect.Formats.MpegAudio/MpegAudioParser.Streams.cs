@@ -276,23 +276,26 @@ public sealed partial class MpegAudioParser
     }
 
     private static bool IsDecodableWithExtension(StreamState state, int start, int end) =>
-        (state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start) || AllMainDataFit(state, start, end);
+        (state.Build.Extension is { IsDecodable: true } extension && extension.StreamStart == start) || AllMainDataFit(state, start, end, out _);
 
-    // Whether the stream is decoded to all its main channels without reading a second file: for the findings that say what was decoded.
-    private static bool IsDecodedFromBaseAlone(StreamState state, int start, int end)
+    // Whether the stream is decoded to all its main channels without reading a second file, and how many of its frames are lost to that because their side information
+    // continues in the file: for the findings that say what was decoded.
+    private static bool IsDecodedFromBaseAlone(StreamState state, int start, int end, out int lost)
     {
+        lost = 0;
         (Layer2Multichannel? first, _, bool isChanged) = ScanMultichannel(state, start, end, isReporting: false);
-        return first is not null && !isChanged && AllMainDataFit(state, start, end);
+        return first is not null && !isChanged && AllMainDataFit(state, start, end, out lost);
     }
 
-    // Whether the base frames hold the main channels' data whole, so that nothing needs the extension bitstream.
-    private static bool AllMainDataFit(StreamState state, int start, int end)
+    // Whether the base frames hold the main channels' data whole, so that nothing needs the extension bitstream but the frames that nothing checks, whose number is
+    // continued.
+    private static bool AllMainDataFit(StreamState state, int start, int end, out int continued)
     {
         ChunkedList<Entry> frames = state.Build.Frames;
 
         // Frames that nothing checks count as in ScanMultichannel, only where no frame's CRC holds: damage in one base allocation must cost that frame, not the stream's.
         bool isAnyVerified = false;
-        bool isAnyContinued = false;
+        continued = 0;
         for (int i = start; i < end; i++)
         {
             state.CheckCancellation(i - start);
@@ -305,7 +308,7 @@ public sealed partial class MpegAudioParser
             (Layer2Multichannel mc, byte[] bytes, _, _, _) = ReadCandidate(state.Build, frame, frame.Parsed);
             if (!mc.IsCrcValid)
             {
-                isAnyContinued |= !mc.Fits && mc.HasExtension;
+                continued += !mc.Fits && mc.HasExtension ? 1 : 0;
                 continue;
             }
 
@@ -321,7 +324,7 @@ public sealed partial class MpegAudioParser
             }
         }
 
-        return isAnyVerified || !isAnyContinued;
+        return isAnyVerified || continued == 0;
     }
 
     // The first frame of the stream among the records start to end whose multichannel extension is verified, or, where none is, continues in an extension bitstream;

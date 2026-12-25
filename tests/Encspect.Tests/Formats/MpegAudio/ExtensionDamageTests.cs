@@ -102,6 +102,8 @@ public class ExtensionDamageTests(ITestOutputHelper output)
     {
         byte[] main = File.ReadAllBytes(PathOf(name));
         Decoded intact = Decode(main, null, codec);
+        float[][] expected = Whole(intact);
+        int frameSamples = expected[0].Length / intact.Frames.Count;
         var random = new Random(1);
         var misses = new List<string>();
         for (int k = 0; k < cases; k++)
@@ -125,27 +127,33 @@ public class ExtensionDamageTests(ITestOutputHelper output)
                 continue;
             }
 
+            // After a gap the first block starts inside its frame, so the samples are compared by position.
+            long compared = 0;
             foreach ((long position, float[][] got) in actual.Blocks)
             {
-                if (!intact.Blocks.TryGetValue(position, out float[][]? want))
+                compared += got[0].Length;
+                int differing = Enumerable.Range(0, got[0].Length).FirstOrDefault(n =>
+                    !actual.Unmeasured.Any(u => position + n >= u.From && position + n < u.To)
+                    && got.Where((channel, c) => Math.Abs(channel[n] - expected[c][position + n]) * 32768.0 > Bound).Any(), -1);
+                if (differing >= 0)
                 {
-                    continue;
+                    misses.Add($"case {k}: sample {position + differing} differs");
                 }
+            }
 
-                for (int n = 0; n < got[0].Length; n++)
-                {
-                    long at = position + n;
-                    if (!actual.Unmeasured.Any(u => at >= u.From && at < u.To) && got.Where((channel, c) => Math.Abs(channel[n] - want[c][n]) * 32768.0 > Bound).Any())
-                    {
-                        misses.Add($"case {k}: sample {at} differs");
-                        break;
-                    }
-                }
+            // The damaged frame and the filter bank's start in the next one, never two whole frames.
+            if (expected[0].Length - compared >= 2 * frameSamples)
+            {
+                misses.Add($"case {k}: {expected[0].Length - compared} samples missing");
             }
         }
 
         Assert.True(misses.Count == 0, $"{misses.Count} misses: " + string.Join("; ", misses.Take(12)));
     }
+
+    // A decode's samples, channel by channel.
+    private static float[][] Whole(Decoded decoded) =>
+        [.. Enumerable.Range(0, decoded.Channels).Select(c => decoded.Blocks.OrderBy(block => block.Key).SelectMany(block => block.Value[c]).ToArray())];
 
     // Without its extension file a stream whose data do not fit the base frames is decoded as its stereo base, and a finding says so.
     [Theory]

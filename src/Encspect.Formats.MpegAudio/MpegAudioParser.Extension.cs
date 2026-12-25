@@ -187,7 +187,9 @@ public sealed partial class MpegAudioParser
         {
             case CompanionStatus.Missing:
                 own = new() { Status = ExtensionStatus.Missing, Source = companion.Source };
-                string anyway = IsDecodedFromBaseAlone(state, start, end) ? " Every frame's main channel data fit its base frame, so all main channels are decoded without it." : string.Empty;
+                string anyway = !IsDecodedFromBaseAlone(state, start, end, out int lost) ? string.Empty
+                    : lost == 0 ? " Every frame's main channel data fit its base frame, so all main channels are decoded without it."
+                    : $" All main channels are decoded without it, except in {Counts.Of(lost, "frame", "frames")} whose multichannel side information continues in it.";
                 state.Findings.Add(Severity.Info, "mpeg-audio.extension-missing", first, _ =>
                     $"The stream announces an extension bitstream, and no {companion.Source} was found beside the file, so what it holds of the multichannel data cannot be read.{anyway}");
                 break;
@@ -897,7 +899,9 @@ public sealed partial class MpegAudioParser
 
             // What happens to a stream whose pairs may be shifted.
             string shifted = _short == 0 && _left == 0 ? string.Empty
-                : IsDecodedFromBaseAlone(state, start, end) ? "the pairs are not used in decoding: every frame's main channel data fit its base frame, so all main channels are decoded from the base frames alone"
+                : IsDecodedFromBaseAlone(state, start, end, out int continued)
+                    ? continued == 0 ? "the pairs are not used in decoding: every frame's main channel data fit its base frame, so all main channels are decoded from the base frames alone"
+                    : $"the pairs are not used in decoding: all main channels are decoded from the base frames alone, except in {Counts.Of(continued, "frame", "frames")} whose multichannel side information continues in the extension bitstream"
                 : "the stream is decoded as its stereo base alone";
             void Add(string code, int index, long count, Func<string, string> message)
             {
