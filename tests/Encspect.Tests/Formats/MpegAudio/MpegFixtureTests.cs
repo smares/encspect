@@ -73,9 +73,15 @@ public class MpegFixtureTests
         {
             CheckEncoded(manifest, encoder, report);
         }
-        else
+        else if (manifest.TryGetProperty("regions", out _))
         {
             CheckHandBuilt(manifest, report);
+        }
+        else
+        {
+            // mp3HD's crafted files name only the samples Fraunhofer's decoder gives, which Mp3HdDecodingTests compares; their golden reports hold the rest.
+            Assert.Equal("mp3hd", Path.GetFileName(Path.GetDirectoryName(fileName)));
+            Assert.Equal(manifest.GetProperty("length").GetInt64(), report.Root.Length);
         }
 
         // The writer a rule of the generator names on its own (ffmpeg's muxer: its TSSE text, or a LAME tag laid out as it writes it).

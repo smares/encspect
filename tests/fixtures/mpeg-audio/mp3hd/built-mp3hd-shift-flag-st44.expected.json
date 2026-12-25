@@ -2,5 +2,8 @@
  "description": "Crafted: all block types and stereo modes, the transform's block scale at -6 with the noise flag off and on. Written by the project's own script, not by an encoder, and checked by the black-box comparison with Fraunhofer's mp3HD decoder 1.5.0, whose samples the manifest names.",
  "source_sha256": "f7dfe760fe938a6523eaffeaa02a12b2c03fcb239348e0486fa4cb653345abb1",
  "length": 11720,
- "crosscheck": false
+ "crosscheck": false,
+ "golden_hides": [
+  "frames"
+ ]
 }

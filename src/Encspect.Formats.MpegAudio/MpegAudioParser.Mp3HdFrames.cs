@@ -460,6 +460,7 @@ public sealed partial class MpegAudioParser
         node.Add(Make("Samples", NodeValue.Integer(samples), ExplainMp3Hd.StatSamples));
         node.Add(Make("Coded Samples", NodeValue.Integer(decoded), ExplainMp3Hd.StatCodedSamples));
         node.Add(Make("Duration", Duration((long)((Int128)samples * Clock / header.SampleRate)), ExplainMp3Hd.StatDuration));
+        node.Add(Make("Bitrate Mode", result.Audio.Count == 1 ? "unknown" : result.IsVbr ? "variable" : "constant", ExplainMp3Hd.StatBitrateMode));
         node.Add(Make("Average Bitrate", Kbps(result.AverageKbps), ExplainMp3Hd.StatAverageBitrate));
         node.Add(Make("Core Bitrate", Kbps(coreKbps), ExplainMp3Hd.StatCoreBitrate));
         node.Add(Make("Lossless Bitrate", Kbps(losslessKbps), ExplainMp3Hd.StatLosslessBitrate));

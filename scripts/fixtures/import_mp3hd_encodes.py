@@ -80,6 +80,32 @@ def mostly_silent(noise, t, channel):
     return chord(noise, t, channel) if t % 1.0 < 0.03 else 0
 
 
+# Very quiet signals of whole numbers, whose residuals reach the cases of the decoder's transform and mapping that loud audio does not. Their streams come
+# from Python's `random`, whose integer methods give the same numbers in every version.
+def sparse(seed, every):
+    r = random.Random(seed)
+    return [-int(r.randrange(every) == 0) for _ in range(8000)]
+
+
+def short_clicks(seed, count):
+    r = random.Random(seed)
+    samples = [0] * 8820
+    for _ in range(count):
+        position = r.randrange(len(samples) - 8)
+        value = r.randrange(-900, 901)
+        for i, divisor in enumerate((8, 4, 2, 2, 8)):
+            samples[position + i] += value // divisor
+    return samples
+
+
+# name -> (arguments, sample rate, the channels' samples, what the signal is)
+QUIET = {
+    "sparse-250-mo32-cbr64": (["-br", "64000"], 32000, lambda: [sparse(1, 250)], "0.25 s of silence with a few samples of -1 (about one in 250)"),
+    "sparse-60-mo32-cbr64": (["-br", "64000"], 32000, lambda: [sparse(0, 60)], "0.25 s of silence with a few samples of -1 (about one in 60)"),
+    "short-clicks-st44-cbr128": (["-br", "128000"], 44100, lambda: [short_clicks(6, 4), short_clicks(1006, 2)], "0.2 s of short quiet clicks in silence"),
+}
+
+
 # name -> (arguments, sample rate, channels, samples, signal, what the signal is)
 SIGNALS = {
     "clicks-st44-cbr128": (["-br", "128000"], 44100, 2, 11025, clicks, "0.25 s of decaying noise clicks in both channels"),
@@ -123,6 +149,8 @@ CRAFTED = {
                          "mono without bit stuffing", "4d931d13abad606f22941ca1c7a0837f4adef5d11074ebbc79053f3d2fb2d3db"),
     "no-stuffing-st48": ("c139-m1w1s0-chord-st48-vbr2.mp3", "28807c4e53ef6a75262ed89cbd6e8fdb5387a0ae35cf5075c76b795f5f696c6d",
                          "stereo without bit stuffing, at 48 kHz", "41d42e38b99e8f8245e59b557f9d506ab2ec708578087ee1d81d938ce387a3d3"),
+    "short-lengths-mo44": ("mp3hd-length-short-mo44.mp3", "76e27fc2679875aa7be0cbabcf035077d075907a93cabfb008e26c66176c230f",
+                           "short blocks, pure and mixed, with at most 8 lines, which end the mapping's collections at 9 or 10 lines", "04a81dbba52ca941543b0b40aba9ffeb592e4e28a946b9e4813f26398790319d"),
     "shift-quiet-mo44": ("mp3hd-shift-quiet-mo44.mp3", "671ebcfeeee1be064578255c0e13ae8c029f749a64518e82e054a482c0cabe19",
                          "residuals so small over silent MP3 lines that the transform's block scale is -6", "c8c063be3fc6abc33ac2f3f28c3a23f88704f8913900229dc00b9c5e0f712718"),
     "shift-flag-st44": ("mp3hd-shift-flag-st44.mp3", "99d34e09fa2f7babbe77cbdabb02441f0df5e56a76bacf9b4e713efd76b6f2fa",
@@ -145,6 +173,7 @@ def take_crafted(folder):
             "source_sha256": pcm,
             "length": len(data),
             "crosscheck": False,
+            "golden_hides": ["frames"],
         }
         (OUT / f"{stem}.expected.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8", newline="\n")
 
@@ -160,6 +189,19 @@ def samples_of(name, rate, channels, count, signal):
 # The golden reports of these four show every frame; the others' leave the frames out, which keeps them small. Between them they have intensity
 # stereo, short blocks, and stuffed and unchecked check fields.
 SHOWS_FRAMES = {"chord-mo32-cbr64", "high-st32-cbr80", "clicks-st44-cbr128", "tone-st44-cbr320"}
+
+
+def encode(encoder, arguments, rate, channels, pcm, target):
+    with tempfile.TemporaryDirectory() as work:
+        source = pathlib.Path(work) / "source.wav"
+        with wave.open(str(source), "wb") as out:
+            out.setnchannels(channels)
+            out.setsampwidth(2)
+            out.setframerate(rate)
+            out.writeframes(pcm)
+        encoded = pathlib.Path(work) / "encoded.mp3"
+        subprocess.run([str(encoder), "-if", str(source), "-of", str(encoded), "-quiet", *arguments], check=True, capture_output=True)
+        shutil.copyfile(encoded, target)
 
 
 def take(name, arguments, rate, channels, description, source_sha256, target):
@@ -214,25 +256,25 @@ def main():
     encoder = pathlib.Path(sys.argv[1]).resolve()
     if hashlib.sha256(encoder.read_bytes()).hexdigest() != ENCODER_SHA256:
         raise SystemExit("not the encoder the fixtures are made with")
-    names = sys.argv[2:] or [*FIRST, *SIGNALS]
+    names = sys.argv[2:] or [*FIRST, *SIGNALS, *QUIET]
     for name in names:
         target = OUT / f"external-mp3hd-{name}.mp3"
         if name in FIRST:
             arguments, rate, channels, description, sha = FIRST[name]
         else:
-            arguments, rate, channels, count, signal, description = SIGNALS[name]
-            pcm = samples_of(name, rate, channels, count, signal)
+            if name in QUIET:
+                arguments, rate, samples, description = QUIET[name]
+                sequences = samples()
+                channels = len(sequences)
+                pcm = array.array("h", (value for together in zip(*sequences) for value in together))
+                if sys.byteorder == "big":
+                    pcm.byteswap()
+                pcm = pcm.tobytes()
+            else:
+                arguments, rate, channels, count, signal, description = SIGNALS[name]
+                pcm = samples_of(name, rate, channels, count, signal)
             sha = hashlib.sha256(pcm).hexdigest()
-            with tempfile.TemporaryDirectory() as work:
-                source = pathlib.Path(work) / "source.wav"
-                with wave.open(str(source), "wb") as out:
-                    out.setnchannels(channels)
-                    out.setsampwidth(2)
-                    out.setframerate(rate)
-                    out.writeframes(pcm)
-                encoded = pathlib.Path(work) / "encoded.mp3"
-                subprocess.run([str(encoder), "-if", str(source), "-of", str(encoded), "-quiet", *arguments], check=True, capture_output=True)
-                shutil.copyfile(encoded, target)
+            encode(encoder, arguments, rate, channels, pcm, target)
         take(name, arguments, rate, channels, description, sha, target)
 
 

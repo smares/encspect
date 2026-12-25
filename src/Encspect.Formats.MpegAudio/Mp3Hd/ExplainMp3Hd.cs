@@ -68,6 +68,7 @@ internal static class ExplainMp3Hd
     public const string RatioSeries = "The coded size of each MP3 frame with its lossless frame as a share of the size of its audio as PCM, in percent. Frames without a lossless frame are left out.";
     public const string RatioOverTimeSeries = "The compression ratio of each second of audio, over the MP3 frames starting in it that have a lossless frame.";
     public const string StatAverageBitrate = "The bits of the MP3 frames and of the lossless frames together, over the playing time of the MP3 frames.";
+    public const string StatBitrateMode = "Whether the units of one MP3 frame and its lossless frame have the same bitrate (constant) or different ones (variable).";
 
     public const string StatCoreBitrate = "The bits of the MP3 frames over their playing time.";
 
