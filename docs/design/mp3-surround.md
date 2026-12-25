@@ -1,6 +1,6 @@
 # MP3 Surround: what can be built, and on what basis
 
-**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). Nothing is built. It collects the public sources, the patents, what the committed fixtures show and what a black-box study would need, and ends with a [recommendation](#recommendation), which the lead took on 2026-12-24: the frame around the data in 0.6, decoding after it.
+**Status:** study, written on 2026-12-24 by a Claude agent (Opus) for the 0.6 item "MP3 Surround decoding" of [plan.md](../plan.md). The study built nothing; what 0.6 built after it is in [mpeg-audio.md](../formats/mpeg-audio.md#mp3-surround-elements). It collects the public sources, the patents, what the committed fixtures show and what a black-box study would need, and ends with a [recommendation](#recommendation), which the lead took on 2026-12-24: the frame around the data in 0.6, decoding after it.
 
 MP3 Surround codes a stereo downmix as MPEG-1 Layer III and puts a description of the 5.1 image into the ancillary bytes of every frame. Encspect detects it and decodes the downmix ([mpeg-audio.md](../formats/mpeg-audio.md#ancillary-data), [the background article](../../src/Encspect.Host/Topics/mp3-surround.md)).
 
@@ -48,6 +48,7 @@ The texts of US 7,447,317, US 7,394,903, US 7,903,824 and US 7,805,313 were read
 
 - A specification, a white paper with a syntax, or a decoder under a permissive license.
 - Archived pages of mp3surround.com, which could not be opened from here.
+- The archived pages of the former all4mp3.com site, which the lead looked at on 2026-12-24: no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
 
 ## Patents
 

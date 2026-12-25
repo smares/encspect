@@ -352,6 +352,20 @@ A file cut short ends before the packet count its headers state (`asf.packet-cou
 - **Not changed:** Lost Samples and Samples, since the file states how many packets are missing but not how many samples they held.
 - **A packet missing from the middle** of a file whose headers were not rewritten sets the same condition, so its last frames are left out too.
 
+## Data that do not fit the coding
+
+The format tag of the WAVEFORMATEX says which of the four codings the packets are. Data under the wrong tag mostly fail a check of that coding (the codec-specific data or the frames), which gives a warning. Some WMA Voice data under the tag of versions 1 and 2 or of Professional pass those checks for a few frames and leave the rest unread.
+
+- **`wma.coding-mismatch`** (warning): the frames read, those counted as lost included, give under an eighth, or over eight times, the samples the stream should hold.
+- **Two figures** are compared:
+  - the length the container states (ASF's play duration, WAV's `fact` chunk, the span of a Matroska track's blocks);
+  - what the packets' bytes hold at the format's byte rate, which can only confirm: where both are known, both must be that far off.
+- **Why both:** a cut file states its whole length, and a byte rate can be far from the stream's own. For the same reason a byte rate alone never gives the finding: nothing is judged where no length is stated (a broadcast file). "Over eight times" needs the second figure far off too, since a variable bitrate takes few bytes in silence.
+- **Not judged:** a stream where either figure is under one second, or whose reading a records limit ended.
+- **Margin:** the lowest figure of a stream of the right coding seen is 0.19 of its expected samples (a derived file with held exponents), against a limit of 0.125.
+- **Routes:** the same from ASF, WAV and Matroska's A_MS/ACM, which hand over the same packets.
+- **Codec-specific data size** is further evidence: 18 bytes (Professional and Lossless) or 46 (Voice) under the tag of version 1 or 2, and 46 under the tag of Professional or Lossless, make `wma.codec-data-size` a warning. Versions 2 and 1 have 10 and 4 bytes. Lossless data under those tags can give a fifth of the samples or nearly all of them, so for them only the size shows it.
+
 ## Damaged input and Microsoft's decoder
 
 Microsoft's decoder was run on damaged copies of the committed Windows files (`windows-wma-decode.yml`, the Source Reader and the decoder DMO fed one media object at a time agree on every file; the runs and their files are in "Damaged input" of [development.md](../development.md#damaged-input)). Its rules, and what the analyzer does with them:

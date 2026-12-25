@@ -14,6 +14,7 @@ public sealed partial class MpegAudioParser
     internal const string FrameCrc = "frame CRC-16";
     internal const string SbrCrc = "SBR CRC-7";
     internal const string VbrxCrc = "VBRX CRC-16";
+    internal const string SurroundCrc = "MP3 Surround CRC-12";
 
     internal const string Mp3ProCodecId = "mp3pro";
     internal const string PlusVCodecId = "mp3v";
@@ -365,7 +366,7 @@ public sealed partial class MpegAudioParser
 
                     long firstSample = position;
                     position += header.Samples;
-                    if (FeedLayer2(session, state, entry, header, plan, firstSample, isPending))
+                    if (FeedLayer2(session, state, entry, header, plan, firstSample, isPending || state.Build.FollowsLoss(entry.Offset)))
                     {
                         frames.Set(i, entry with { IsUnreadable = true });
                     }
@@ -470,7 +471,7 @@ public sealed partial class MpegAudioParser
                         plus.Current = plusV!.FindRecord(i);
                     }
 
-                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending);
+                    FeedLayer3(session, state, entry, header, firstSample, header.Samples * scale, isPending || state.Build.FollowsLoss(entry.Offset));
                     isPending = false;
                 }
             }

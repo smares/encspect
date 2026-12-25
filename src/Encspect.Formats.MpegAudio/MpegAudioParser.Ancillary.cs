@@ -16,6 +16,13 @@ namespace Encspect.Formats.MpegAudio;
 // stream (checked by hand; check_restricted_encoders.py).
 public sealed partial class MpegAudioParser
 {
+    // More than any reservoir and frame hold, so a segment that junk has stretched is not read whole.
+    private const int MaximumSearchedBytes = 1 << 16;
+
+    // Verified elements name a stream where there are MinEnhancedSegments of them and at least one in this many segments: chance matches once in 2^24
+    // byte places, at most one segment in 11,000 with the largest frames.
+    private const int MinVerifiedShare = 1000;
+
     private const string PlusVName = "MP3+V (PlusV)";
 
     // A short stream would match mp3PRO's three signature bits by chance: 1 in 8 per frame.
@@ -46,6 +53,12 @@ public sealed partial class MpegAudioParser
         region.Ancillary = scan;
         foreach (StreamAncillary stream in scan.Streams)
         {
+            // Verified MP3 Surround elements win over MP3+V where both would match.
+            if (stream.Surround is { } verified && IsNamedByElements(verified, stream.Segments))
+            {
+                stream.PlusV = null;
+            }
+
             if (stream.PlusV is { HasEvidence: true } plusV)
             {
                 state.Build.PlusVScans.Add(plusV);
@@ -73,6 +86,9 @@ public sealed partial class MpegAudioParser
         }
     }
 
+    private static bool IsNamedByElements(SurroundScan surround, int segments) =>
+        surround.Verified >= MinEnhancedSegments && (long)surround.Verified * MinVerifiedShare >= segments;
+
     private static void Report(StreamState state, RegionState region, StreamAncillary stream)
     {
         MpegHeader header = stream.Header;
@@ -80,27 +96,31 @@ public sealed partial class MpegAudioParser
         long length = stream.AudioEnd - start;
         byte[] signature = stream.Signature;
         string? name = stream.PlusV is { HasEvidence: true } ? PlusVName : null;
-        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0)
+        // MP3 Surround is named by its elements alone: a marker of 16 bits or two fits filler too. Eight with a right CRC-12 (24 matching bits each) and at
+        // least one in a thousand segments; without them, the marker and a length that fits, at the encoder's places, in three quarters of the segments.
+        SurroundScan? surround = stream.Surround;
+        if (name is null && surround is not null && (IsNamedByElements(surround, stream.Segments)
+            || (surround.Marked >= MinEnhancedSegments && surround.Marked * 4 >= stream.Segments * 3)))
         {
-            if (!header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
-            {
-                name = "mp3PRO";
-            }
-            else if (header.IsMpeg1 && header.SampleRate is 44100 or 48000 && (signature[0] & 0xCF) == 0xCF && (signature[1] & 0x30) == 0x30)
-            {
-                name = "MP3 Surround";
-            }
+            name = "MP3 Surround";
+        }
+
+        if (name is null && stream.Segments >= MinEnhancedSegments && stream.Bytes > 0
+            && !header.IsMpeg1 && (signature[0] & 0xC0) == 0xC0 && (signature[1] & 0x08) == 0x08)
+        {
+            name = "mp3PRO";
         }
 
         if (name is not null)
         {
-            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
+            bool isSurround = name == "MP3 Surround";
+            Node node = new("Enhancement", start, length, name) { Description = name == PlusVName ? ExplainPlusV.Enhancement : isSurround ? Explain.SurroundEnhancement : Explain.Enhancement, Topic = name == PlusVName ? Topics.Mp3V : name == "mp3PRO" ? Topics.Mp3Pro : Topics.Mp3Surround };
             if (region.Enhancement is null)
             {
                 region.EnhancementLeftOut = stream.DamagedFrames;
             }
 
-            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), Explain.EnhancementBytes);
+            node.Add("Ancillary Data", start, length, Bytes(stream.Bytes), isSurround ? Explain.SurroundEnhancementBytes : Explain.EnhancementBytes);
             node.Add("Data Rate", start, length, NodeValue.Decimal(RoundHalfEven((Int128)stream.Bytes * 8 * Clock * 10, (Int128)stream.Ticks * 1000) / 10.0, 1, "kbps"), Explain.EnhancementRate);
             if (region.Enhancement is null)
             {
@@ -122,8 +142,21 @@ public sealed partial class MpegAudioParser
             {
                 string message = name == "mp3PRO"
                     ? $"The stream is mp3PRO: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry its spectral band replication data. Decoders without mp3PRO support play only the MP3 core at {header.SampleRate} Hz, without the high frequencies."
-                    : $"The stream is MP3 Surround: {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data carry the spatial data of its 5.1 channels. Decoders without MP3 Surround support play the stereo downmix.";
+                    : $"The stream is MP3 Surround: its {Counts.Of(stream.Bytes, "byte", "bytes")} of ancillary data hold {Counts.Of(surround!.Verified + surround.Failed, "element", "elements")} of spatial data, {surround.Verified} of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. Only the stereo downmix is decoded here, as decoders without MP3 Surround support play it; the data inside the elements are not decoded.";
                 state.Findings.AddNow(Severity.Info, name == "mp3PRO" ? "mpeg-audio.mp3pro" : "mpeg-audio.mp3-surround", message, node);
+                if (name == "MP3 Surround" && surround is not null && SurroundElementsNode(state, surround) is { } elementsNode)
+                {
+                    region.Surrounds.Add(surround);
+                    state.Build.SurroundScans.Add(surround);
+                    region.MoreAncillary.Add(elementsNode);
+                    foreach ((SurroundRecord Record, ByteRange[] Ranges) inHeader in surround.Headers)
+                    {
+                        region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement));
+                    }
+
+                    ReportSurround(state, surround);
+                    ReportSurroundMissing(state, surround);
+                }
             }
         }
 
@@ -198,6 +231,9 @@ public sealed partial class MpegAudioParser
 
         public OflBlock? Ofl { get; set; }
 
+        // MP3 Surround's elements, where the stream is MPEG-1 Layer III at a rate its encoder writes.
+        public SurroundScan? Surround { get; set; }
+
         // The PlusV data, where the stream is MPEG-1 or MPEG-2 Layer III.
         public PlusVScan? PlusV { get; set; }
 
@@ -244,7 +280,16 @@ public sealed partial class MpegAudioParser
         private bool _previousIsFirst;
         private bool _previousIsTruncated;
         private bool _previousIsDamaged;
+        private int _previousIndex;
         private bool _afterResync;
+
+        // Where the data of a VBR header frame of the stream begin in the reservoir, or -1, until the next frame says where its main data begin.
+        private long _headerFrom = -1;
+        private long _headerTo;
+        private int _headerIndex;
+
+        // Where a header frame's data begin that lie in the segment of the audio frame before it, or -1: its element is not that frame's.
+        private long _surroundLimit = -1;
 
         // The last frame with side information, whose segment the next frame gives (its index, or -1), and whether data were lost before it.
         private int _plusVFrame = -1;
@@ -305,6 +350,11 @@ public sealed partial class MpegAudioParser
                     stream.Pro = new Mp3ProScan(header.SampleRate);
                 }
 
+                if (header.Layer == 3 && header.IsMpeg1 && header.SampleRate is 44100 or 48000)
+                {
+                    stream.Surround = new SurroundScan();
+                }
+
                 if (header.Layer == 3 && header.SampleRate >= 16000)
                 {
                     stream.PlusV = new PlusVScan(header.SampleRate, store);
@@ -316,6 +366,12 @@ public sealed partial class MpegAudioParser
 
             if (IsAudio(entry))
             {
+                // Only a stream whose first audio frame has two channels: the reference decoder ignores elements in a mono stream.
+                if (stream.AudioFrames == 0 && header.IsMono)
+                {
+                    stream.Surround = null;
+                }
+
                 stream.AddAudio(entry);
             }
 
@@ -329,6 +385,14 @@ public sealed partial class MpegAudioParser
             _position += entry.End - dataOffset;
             if (!entry.HasSideInfo)
             {
+                if (entry.IsVbrHeader && stream.Surround is not null)
+                {
+                    _headerFrom = start;
+                    _headerTo = _position;
+                    _headerIndex = index;
+                    _surroundLimit = _surroundLimit < 0 ? start : _surroundLimit;
+                }
+
                 if (entry.IsVbrHeader && stream.Pro is { } vbrPro)
                 {
                     ProcessElement(vbrPro, entry, index, true, start);
@@ -395,6 +459,8 @@ public sealed partial class MpegAudioParser
                 _plusVLost = entry.IsTruncated;
             }
 
+            ProcessHeaderElement(Math.Min(begin, _headerTo));
+
             // R1: the segment between the previous frame and this one is skipped where this
             // frame's main data starts before the stream or inside the previous frame's, and the
             // previous frame has none where its main data does not fit the reservoir as it stands
@@ -407,11 +473,37 @@ public sealed partial class MpegAudioParser
             _hasPrevious = true;
             _previousIsDamaged = isDamaged;
             _previousIsFirst = entry.Offset == stream.First.Value.Offset;
+            _previousIndex = index;
             _previousIsTruncated = entry.IsTruncated;
             _previousEnd = begin >= 0 && end <= _position ? end : null;
 
             // main_data_begin reaches back at most 511 bytes.
             _areas.RemoveAll(a => a.Stream + a.Length <= start - 511);
+        }
+
+        // The header frame's bytes up to where the next frame's main data begin: only a right CRC makes an element of what is there.
+        private void ProcessHeaderElement(long to)
+        {
+            long from = _headerFrom;
+            _headerFrom = -1;
+            if (from < 0 || _stream?.Surround is not { } scan || to - from < SurroundElement.HeaderBytes)
+            {
+                return;
+            }
+
+            byte[] data = Read(from, (int)Math.Min(to - from, MaximumSearchedBytes));
+            int at = SurroundElement.Find(data);
+            if (at < 0)
+            {
+                return;
+            }
+
+            ReadOnlySpan<byte> element = data.AsSpan(at, SurroundElement.Length(data.AsSpan(at)));
+            int crc = SurroundElement.StoredCrc(element);
+            IReadOnlyList<ByteRange> ranges = RangesOf(from + at, element.Length);
+            uint offset = store.Add(element);
+            var record = new SurroundRecord(_headerIndex, ranges[0].Offset, element.Length, offset, element.Length, crc, crc, SurroundStatus.Verified);
+            scan.Headers.Add((record, [.. ranges]));
         }
 
         private void Await(in Entry entry, int index, bool isAfterGap)
@@ -454,6 +546,7 @@ public sealed partial class MpegAudioParser
 
         public void Close()
         {
+            ProcessHeaderElement(_headerTo);
             ProcessPlusV(_hasPrevious && _previousEnd is { } last ? last : -1, _position);
             if (_stream?.PlusV is { } plusV)
             {
@@ -481,6 +574,7 @@ public sealed partial class MpegAudioParser
             _areas.Clear();
             _stream = null;
             _position = 0;
+            _surroundLimit = -1;
             _previousEnd = null;
             _hasPrevious = false;
         }
@@ -493,6 +587,7 @@ public sealed partial class MpegAudioParser
         {
             if (to < from || _stream is not { } stream)
             {
+                _surroundLimit = -1;
                 return;
             }
 
@@ -510,6 +605,12 @@ public sealed partial class MpegAudioParser
                 }
             }
 
+            if (isCounted && stream.Surround is { } surround)
+            {
+                ProcessSurround(surround, from, _surroundLimit >= from && _surroundLimit < to ? (int)(_surroundLimit - from) : length);
+            }
+
+            _surroundLimit = -1;
             if (isLeftOut)
             {
                 return;
@@ -528,7 +629,6 @@ public sealed partial class MpegAudioParser
             // segment contributes its first two.
             bool mayHoldOfl = _previousIsFirst && stream.Ofl is null;
             byte[] data = Read(from, Math.Min(length, mayHoldOfl ? 20 : 2));
-            bool andFirstTwo = true;
             if (mayHoldOfl)
             {
                 if (!stream.Header.IsMpeg1 && length > 20 && data[0] == 0xE0 && data[1] == 0xBA)
@@ -542,30 +642,51 @@ public sealed partial class MpegAudioParser
                     int delay = data[1] << 8 | data[2];
                     long samples = (long)data[3] << 24 | (long)data[4] << 16 | (long)data[5] << 8 | data[6];
                     stream.Ofl = BlockAt(from, 7, delay, samples, false);
-                    andFirstTwo = false;
-                    if (data[1] == 0x08)
-                    {
-                        if (length > 10)
-                        {
-                            signature[0] &= data[10];
-                        }
-
-                        if (length > 11)
-                        {
-                            signature[1] &= data[11];
-                        }
-                    }
                 }
             }
 
-            if (andFirstTwo)
+            signature[0] &= data[0];
+            if (length >= 2)
             {
-                signature[0] &= data[0];
-                if (length >= 2)
-                {
-                    signature[1] &= data[1];
-                }
+                signature[1] &= data[1];
             }
+        }
+
+        // The element of the frame's segment (docs/design/mp3-surround.md, "What the frame reader must change"): the first place of the segment that has the
+        // sync pattern, a length that fits and a right CRC, since other ancillary bytes such as LAME's version string can come first. Without one, the two
+        // places the encoder writes it at decide between a failed CRC, a wrong length and no element: the segment's start, or behind the Original File Length
+        // block of the first frame's. A sync pattern elsewhere without a right CRC is chance.
+        private void ProcessSurround(SurroundScan scan, long from, int length)
+        {
+            byte[] segment = length < 2 ? [] : Read(from, Math.Min(length, MaximumSearchedBytes));
+            int place = _previousIsFirst && segment.Length > 10 && segment is [0xB4, 0x08, ..] ? 10 : 0;
+            int at = segment.Length < SurroundElement.HeaderBytes ? -1 : SurroundElement.Find(segment);
+            bool isVerified = at >= 0;
+            at = isVerified ? at : place;
+            ReadOnlySpan<byte> data = segment.Length <= at ? [] : segment.AsSpan(at, Math.Min(segment.Length - at, SurroundElement.MaximumBytes));
+            if (!SurroundElement.HasSync(data))
+            {
+                scan.AddMissing(_previousIndex);
+                return;
+            }
+
+            bool hasHeader = data.Length >= SurroundElement.HeaderBytes;
+            int stated = hasHeader ? SurroundElement.Length(data) : 0;
+            int stored = hasHeader ? SurroundElement.StoredCrc(data) : 0;
+            var status = SurroundStatus.BadLength;
+            int computed = 0;
+            int count = data.Length;
+            if (hasHeader && stated >= SurroundElement.HeaderBytes && stated <= data.Length)
+            {
+                count = stated;
+                computed = SurroundElement.Crc(data[SurroundElement.HeaderBytes..count]);
+                status = computed == stored ? SurroundStatus.Verified : SurroundStatus.CrcFailed;
+            }
+
+            IReadOnlyList<ByteRange> ranges = RangesOf(from + at, count);
+            uint offset = store.Add(data[..count]);
+            scan.Add(new SurroundRecord(_previousIndex, ranges[0].Offset, count, offset, stated, stored, computed, status), ranges, at == place,
+                SurroundElement.Configuration(data[..count]));
         }
 
         // The block's bytes are contiguous in the reservoir but may not be in the file: the pieces

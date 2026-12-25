@@ -6,8 +6,8 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer3_derived_fixtures.py`, `make_layer3_fixtures.py`.
 
-- Fixtures: 49.
-- With a manifest: 49, of which without a description: 0.
+- Fixtures: 50.
+- With a manifest: 50, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
@@ -26,7 +26,7 @@ Back to the [index of the folders](../../README.md).
   - Xing's tompg 3.0 at 112 kbit/s, 48,000 Hz stereo, with the original bit cleared in every frame: the analyzer names it Xing from its coding (no short blocks or scfsi, scalefactor scaling, the bit reservoir), not from the flag.
   - Alongside: [manifest](derived-xing-stereo-original-cleared.expected.json), [report](derived-xing-stereo-original-cleared.report.json), [decode golden](derived-xing-stereo-original-cleared.decode.json).
 
-## Origin not recorded (46)
+## Origin not recorded (47)
 
 - [`ancillary-streams-apart.mp3`](ancillary-streams-apart.mp3): MPEG audio; origin not recorded.
   - Five MPEG-2 Layer III frames at 22050 Hz and then five MPEG-1 frames at 44100 Hz, every ancillary segment starting 0xFF 0xFF. Each stream has fewer than the eight segments that detection needs, so neither is mp3PRO, though together they have ten.
@@ -67,8 +67,11 @@ Back to the [index of the folders](../../README.md).
 - [`mixed-region-boundary-mpeg25.mp3`](mixed-region-boundary-mpeg25.mp3): MPEG audio; origin not recorded.
   - MPEG-2.5 Layer III mono at 8000 Hz, mixed blocks of 100 pairs of 0 and 1 with Huffman table 1 below line 96 and table 2 above it: a decoder reads them as written only if its region 1 starts at line 96 (the start is in neither ISO/IEC 13818-3 nor the bitstream; FFmpeg uses 72, minimp3 and libmad 64, mpg123 108).
   - Alongside: [manifest](mixed-region-boundary-mpeg25.expected.json), [report](mixed-region-boundary-mpeg25.report.json), [decode golden](mixed-region-boundary-mpeg25.decode.json).
+- [`mp3-surround-elements.mp3`](mp3-surround-elements.mp3): MPEG audio; origin not recorded.
+  - Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with an MP3 Surround element with a right CRC-12.
+  - Alongside: [manifest](mp3-surround-elements.expected.json), [report](mp3-surround-elements.report.json), [decode golden](mp3-surround-elements.decode.json).
 - [`mp3-surround-signature.mp3`](mp3-surround-signature.mp3): MPEG audio; origin not recorded.
-  - Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data starts with the MP3 Surround signature: every first byte keeps the bits 0xCF, every second byte the bits 0x30.
+  - Twelve MPEG-1 Layer III frames at 44100 Hz whose ancillary data keeps the bits of MP3 Surround's signature (0xCF in every first byte, 0x30 in every second), which mp3guessenc takes for it, but holds no element with a right CRC-12: not MP3 Surround.
   - Alongside: [manifest](mp3-surround-signature.expected.json), [report](mp3-surround-signature.report.json), [decode golden](mp3-surround-signature.decode.json).
 - [`mp3-surround-signature-32khz.mp3`](mp3-surround-signature-32khz.mp3): MPEG audio; origin not recorded.
   - The MP3 Surround signature at 32000 Hz, a sample rate MP3 Surround does not use: not MP3 Surround.
@@ -110,7 +113,7 @@ Back to the [index of the folders](../../README.md).
   - An Original File Length block at the start of the first frame's ancillary data, as Fraunhofer's encoders write it for plain MP3: a delay of 1201 samples and 12000 samples of original audio, which the 13824 samples of the twelve frames hold.
   - Alongside: [manifest](ofl-plain.expected.json), [report](ofl-plain.report.json), [decode golden](ofl-plain.decode.json).
 - [`ofl-surround.mp3`](ofl-surround.mp3): MPEG audio; origin not recorded.
-  - MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay 2176, 11000 samples), and its signature follows at bytes 10 and 11. mp3guessenc adds 576 samples to the delay.
+  - MP3 Surround with an Original File Length block: the first frame's ancillary data starts with the block (delay 2176, 11000 samples), and its first MP3 Surround element follows at byte 10. mp3guessenc adds 576 samples to the delay.
   - Alongside: [manifest](ofl-surround.expected.json), [report](ofl-surround.report.json), [decode golden](ofl-surround.decode.json).
 - [`reservoir-across-gap.mp3`](reservoir-across-gap.mp3): MPEG audio; origin not recorded.
   - The reservoir chain with 40 bytes of junk between frames 3 and 4: frame 4's main data lies in frame 3, across the junk. ffmpeg keeps the reservoir across the gap; libmad skips the two frames that reach back, and minimp3, which does not decode the four frames before the junk, starts after it with an empty reservoir. Four frames come first, because two frames before junk are not a chain.

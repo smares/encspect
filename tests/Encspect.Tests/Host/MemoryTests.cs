@@ -172,6 +172,27 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(many);
     }
 
+    // What MP3 Surround's elements keep per frame (a record and a size) on top of the frames themselves: the same frames with every element's pattern
+    // broken are the baseline.
+    [Fact]
+    public void SurroundElementsStayCompact()
+    {
+        const int frames = 20_000;
+        byte[] element = SurroundBuilder.Element();
+        byte[] broken = [.. element];
+        broken[0] ^= 0xFF;
+        byte[] warmUp = [.. SurroundBuilder.Frames(1_000, element)];
+
+        (Report plain, long plainKept) = MeasureKept("plain.mp3", [.. SurroundBuilder.Frames(frames, broken)], warmUp);
+        (Report surround, long kept) = MeasureKept("surround.mp3", [.. SurroundBuilder.Frames(frames, element)], warmUp);
+
+        double keptPerFrame = (kept - plainKept) / (double)frames;
+        Output.WriteLine($"{Hundredths(keptPerFrame)} bytes kept per frame for the elements");
+        Assert.True(keptPerFrame < 250, $"The elements keep {keptPerFrame:F2} bytes per frame.");
+        GC.KeepAlive(plain);
+        GC.KeepAlive(surround);
+    }
+
     // An Ogg stream of a codec no parser reads keeps a record and a segment table per page, and the
     // scan never holds the pages' nodes or data (56 bytes kept per page and a few more for its
     // segment table and place in its stream, 62 in all on linux-x64, where macOS on arm64

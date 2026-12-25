@@ -1,0 +1,11 @@
+{
+ "description": "The file cut ten bytes into its last MP3 Surround element, which cuts the last frame.",
+ "derived": {
+  "from": "mpeg-audio/external-fhg-surround-cbr.mp3",
+  "tool": "make_mp3_surround_fixtures.py"
+ },
+ "findings": [
+  "mpeg-audio.frame-truncated"
+ ],
+ "elements": 21
+}

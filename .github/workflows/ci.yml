@@ -660,6 +660,7 @@ jobs:
           python3 scripts/fixtures/make_layer3_fixtures.py
           python3 scripts/fixtures/make_layer3_derived_fixtures.py
           python3 scripts/fixtures/make_mp3pro_fixtures.py
+          python3 scripts/fixtures/make_mp3_surround_fixtures.py
           python3 scripts/fixtures/make_plusv_fixtures.py
 
       - name: Regenerate the hand-built Layer II fixtures

@@ -23,8 +23,6 @@ internal static class LosslessFilterStream
         codec[0] = Bits;
         BitConverter.GetBytes(mask).CopyTo(codec, 2);
         codec[14] = 0x21;
-        byte[] properties = AsfBuilder.StreamProperties(1, 0x0163, channels, 44100, 16000, blockAlign, Bits, codec);
-
         List<byte[]> media = LosslessBuilder.Pack(blockAlign, frames, _ => frame.Count + 1, (w, _) =>
         {
             for (long b = 0; b < frame.Count; b++)
@@ -32,6 +30,9 @@ internal static class LosslessFilterStream
                 w.PutBit(frame.Bit(b));
             }
         });
+        // The byte rate of the stream the packets make, so that its bytes and its samples agree.
+        int bytesPerSecond = (int)(media.Sum(m => (long)m.Length) * 44100 / (frames * (long)FrameLength));
+        byte[] properties = AsfBuilder.StreamProperties(1, 0x0163, channels, 44100, bytesPerSecond, blockAlign, Bits, codec);
         var list = new List<byte[]>(media.Count);
         for (int i = 0; i < media.Count; i++)
         {

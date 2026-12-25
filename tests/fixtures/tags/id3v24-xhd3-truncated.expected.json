@@ -1,0 +1,32 @@
+{
+  "description": "An ID3v2.4 XHD3 frame that declares 1000 bytes where the tag holds 300.",
+  "length": 1988,
+  "regions": [
+    {
+      "name": "ID3v2",
+      "version": "2.4.0",
+      "confidence": "Medium",
+      "fields": {
+        "XHD3/Lossless Data": "300 bytes"
+      },
+      "offset": 0,
+      "length": 320
+    },
+    {
+      "name": "MPEG Audio",
+      "offset": 320,
+      "length": 1668
+    }
+  ],
+  "findings": [
+    {
+      "code": "id3v2.frame-too-large",
+      "contains": "XHD3"
+    },
+    {
+      "code": "mp3hd.lossless-data",
+      "contains": "300 bytes"
+    }
+  ],
+  "statedLevels": []
+}
