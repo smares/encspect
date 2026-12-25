@@ -188,8 +188,9 @@ public sealed partial class MpegAudioParser
             CategorySeries = categories,
             StatedLevels = stated.Items,
             StatedLevelsOmitted = stated.Omitted,
+            Extension = ExtensionOf(state, start),
             Verification = state.Feed.Sessions.TryGetValue(start, out IDecodeSession? session)
-                ? session.Finish(Checksums(pro, surrounds, state.Mp3Hd is { } hd && hd.FirstFrame >= start && hd.FirstFrame < end ? hd.Tally : null, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed))
+                ? session.Finish([.. Checksums(pro, surrounds, state.Mp3Hd is { } hd && hd.FirstFrame >= start && hd.FirstFrame < end ? hd.Tally : null, crcsStored, crcsChecked, crcsFailed, vbrxStored, vbrxFailed), .. ExtensionChecksums(state, start)])
                 : null,
         };
     }
@@ -389,6 +390,11 @@ public sealed partial class MpegAudioParser
                 Concept = GraphConcept.BitDistribution,
                 Quantity = "Reservoir Fill",
             });
+        }
+
+        if (state.Build.Extension is { Pairing.IsUsed: true } extension && extension.StreamStart == start)
+        {
+            AddExtensionSeries(series, state, extension, start, end, offsets, starts, first.Distribution);
         }
 
         var categories = new List<CategorySeries>();

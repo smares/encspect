@@ -32,6 +32,9 @@ public sealed partial class MpegAudioParser
 
         public Node? FramesNode { get; set; }
 
+        // The lossless frames that have an MP3 frame: those the series place, and so those the tally counts.
+        public int Paired { get; set; }
+
         public long Stored { get; set; }
 
         public long Checked { get; set; }
@@ -218,6 +221,7 @@ public sealed partial class MpegAudioParser
         }
 
         state.Mp3Hd = result;
+        result.Paired = Math.Min(result.Frames.Count, mp3.Count - 1);
         AddLosslessStatistics(state, first, result);
     }
 
@@ -333,7 +337,7 @@ public sealed partial class MpegAudioParser
             smallest = Math.Min(smallest, frame.Length);
             largest = Math.Max(largest, frame.Length);
             sizes[frame.Length] = sizes.GetValueOrDefault(frame.Length) + 1;
-            for (int g = 0; g < frame.Granules; g++)
+            for (int g = 0; g < frame.Granules && i < result.Paired; g++)
             {
                 codings[frame.Granule(g).StereoMode]++;
             }

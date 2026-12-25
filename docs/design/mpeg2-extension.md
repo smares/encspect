@@ -1,6 +1,6 @@
 # The MPEG-2 multichannel extension bitstream and multilingual channels
 
-Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day; not built yet. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
+Status: design of 2026-12-24, with the lead's [decisions](#decisions-for-the-lead) of that day. Pull request 1 (the extension file and the pair) is built. Plan 0.6, "The MPEG-2 multichannel extension bitstream and multilingual channels" ([plan.md](../plan.md)). Written at `main` 0db0d7ce6.
 
 An MPEG-1 Layer II frame can carry the data of further channels in its ancillary data (ISO/IEC 13818-3 2.5). Where they do not fit, they continue in a second file, the extension bitstream. Encspect reads and decodes the part in the base frames today; this design adds the second file and the multilingual channels, up to seven further programs coded beside the main ones.
 
@@ -47,7 +47,7 @@ The extension bitstream is a sequence of `ext_frame()` (2.5.1.1.2). For Layers I
 | Field | Bits | Clause | Meaning |
 | --- | --- | --- | --- |
 | `ext_syncword` | 12 | 2.5.1.10, 2.5.2.10 | 0x7FF. The base stream's sync word is 0xFFF, so neither can be taken for the other at the same bit |
-| `ext_crc_check` | 16 | the same | a CRC that is always there. It covers the 128 bits from `ext_length` on, or fewer where the data end earlier |
+| `ext_crc_check` | 16 | the same | a CRC that is always there. It covers the 128 bits from `ext_length` on; the text says fewer where the data end earlier, which the encoder does not follow ([as built](#as-built-pull-request-1)) |
 | `ext_length` | 11 | the same | the bytes of the whole extension frame, header included, so at most 2,047 |
 | `ext_ID_bit` | 1 | the same | reserved, 0 |
 | `ext_data` | varies | 2.5.1.12.3 | the continuation of the base frame's multichannel data |
@@ -55,7 +55,7 @@ The extension bitstream is a sequence of `ext_frame()` (2.5.1.1.2). For Layers I
 
 - **The header is 40 bits**, so an extension frame's data start on a byte.
 - **A header alone is a legal frame** of 5 bytes, for a base frame that needs no continuation (2.5.2.13).
-- **The CRC protects little:** the length, the reserved bit and the first 116 bits of the data. The rest has no check.
+- **The CRC protects little:** the length, the reserved bit and the 116 bits after them. The rest has no check.
 
 ### The joined data
 
@@ -163,7 +163,7 @@ So it is a reference for whole pairs, not for damaged ones.
 ### What rests on the text alone
 
 - `ext_ID_bit` set to 1;
-- the extension CRC of a frame of 6 to 19 bytes, whose data end before the 128 bits (header-only frames are confirmed);
+- the extension CRC of a frame whose data end before the 128 bits (settled by the encoder's pairs, [as built](#as-built-pull-request-1));
 - multilingual channels in Layer III, and under a Layer I base;
 - `ext_bit_stream_present` changing within a stream, and whether a base frame that clears it has an extension frame;
 - multilingual channels at 32 and 44.1 kHz (Table B.2b), and at half of those rates. The encoder can write them; the fixtures of [pull request 3](#pull-requests-in-order) settle it.
@@ -398,6 +398,23 @@ Lines are estimates from the size of the existing code (`Layer2Multichannel.cs` 
 - Each needs the one before it. In pull request 3, reading multilingual data from the base frames alone needs only pull request 1's correction, so it could start beside pull request 2.
 - **Risk:** the pairing after gaps is the part most likely to grow. If it does, it can leave pull request 1 with "no pairing after a gap" and come back as a fourth.
 - Each updates [mpeg-audio.md](../formats/mpeg-audio.md), [development.md](../development.md), the survey and [plan.md](../plan.md); pull request 1 also [architecture.md](../architecture.md#companion-files), [cli.md](../cli.md) and [gui.md](../gui.md).
+
+## As built: pull request 1
+
+The rules below were decided in the review of pull request 1 (the lead, 2026-12-24) and replace what [Pairing](#pairing) says where they differ.
+
+- **A gap before the base file's first frame** leaves the file unused: any bytes there may be what is left of a lost frame. Bytes that are all zero are padding, not a gap: the pair is used, and the totals check is the guard.
+- **Bytes before the extension file's first frame** leave it unused for the same reason.
+- **A gap in the base file** is counted only where one number of frames fits it, from the lengths of the frames on both sides (mixes of the two included; a byte of padding per frame at 44.1 kHz only). Otherwise nothing after it is paired.
+- **A difference of counts that no gap or cut explains** (an extension file that ends between two frames short, frames left over) is stated as such, with the place unknown. **Pull request 2 does not decode such a stream with its extension:** it decodes the base channels only and says why, since pairs that are shifted would reach the measurements.
+- **The extension CRC:** 2.5.2.10 says it covers 128 bits from `ext_length` on, or fewer where the end of `ext_data` is reached earlier. Philips' encoder covers 128 bits even where `ext_data` ends earlier (pairs with 24-byte frames: 392 over 384, 328 over 320, 200 over 192, 136 over 128 kbps), and mctoolamed, as a black box, checks 128 and rejects the shorter reading. So a CRC holds where it holds over the 128 bits (to the frame's end where that is nearer), and also over `ext_data` as far as a pair shows it (without multilingual channels, whose data are not read yet; for a file alone, over the length and ID bit alone).
+- **A file that does not belong** is judged by its first pairs: the probe reads 64 extension frames past those of the base frames before the first one whose multichannel CRC holds by itself (all of them where none does), and rejects the file where no pair can be read. Otherwise the file is read and the rule of half of the announcing frames decides. No more than twice the stream's frames and 64 are read or listed, and a search of 1 MiB without a frame ends the reading.
+- **An unused file says why:** it ends early, the frames after a gap cannot be counted, bytes come before a first frame, or it does not fit.
+- **Asked only** for a stream the multichannel decision accepts; a possible, unverified extension whose header reads forbidden values (padding) asks for nothing.
+- **Not in the fixtures:** a changing `ext_bit_stream_present`, the 640 and 1,002 kbps pairs and a pair of varying frame lengths, and a forbidden scalefactor that lies in the extension.
+
+- **The joined side information** gives the figures of the transmission channels for continued frames already, which the survey listed with pull request 2.
+- **A removed extension frame that leaves no gap** shifts the pairs; only the CRCs and lengths can show it.
 
 ## Decisions for the lead
 

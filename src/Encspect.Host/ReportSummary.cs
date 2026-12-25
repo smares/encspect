@@ -54,6 +54,9 @@ public sealed record ReportSummary(
     // How the first audio stream stands with its correction file (StreamInfo.Correction); null for a stream without the concept.
     public CorrectionStatus? Correction { get; init; }
 
+    // How the first audio stream stands with its extension bitstream (StreamInfo.Extension); null for a stream that announces none.
+    public ExtensionStatus? Extension { get; init; }
+
     // The lost samples of the streams Samples adds up (StreamInfo.LostSamples), counted the same way: the longest stream of a playback group once.
     public long LostSamples { get; init; }
 
@@ -184,6 +187,7 @@ public sealed record ReportSummary(
             LossyPartConfidence = lossyPart?.Confidence,
             CodingClass = first?.CodingClass,
             Correction = first?.Correction?.Status,
+            Extension = first?.Extension?.Status,
             LostSamples = lost,
             SpectralCutoff = first?.Measurements?.Spectrum?.Cutoff is { IsFound: true } cutoff ? cutoff.Frequency : null,
             SpectralBandwidth = first?.Measurements?.Spectrum?.Bandwidth is { IsFound: true } bandwidth ? bandwidth.Frequency : null,

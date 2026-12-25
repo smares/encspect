@@ -140,6 +140,9 @@ public sealed record StreamInfo
     // others. The parser sets it; the host words it as findings and lines.
     public CorrectionPairing? Correction { get; init; }
 
+    // The extension bitstream of an MPEG-2 multichannel stream; null for a stream that announces none.
+    public ExtensionPairing? Extension { get; init; }
+
     // True for a correction file's own stream: its data corrects the stream of another file and holds no audio of its own, so it is a report of its own beside the main file's (Report.Companions) and counts in no duration,
     // sample or bitrate of the main file; its own figures are those of the correction data alone.
     public bool IsCorrectionFile { get; init; }

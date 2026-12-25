@@ -3271,7 +3271,12 @@
    "bitrate_over_time": "384"
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "code": "mpeg-audio.extension-unchecked",
+   "contains": "not looked for"
+  }
+ ],
  "silent": true,
  "mp3guessenc_multichannel": {
   "extension": "yes",

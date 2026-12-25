@@ -1,0 +1,12 @@
+{
+  "description": "The extension bitstream of philips-392-384.mp2, as Philips' multichannel encoder 2.5 wrote it.",
+  "encoder": {
+    "tool": "philips_mc_tool.py",
+    "name": "Philips multichannel encoder",
+    "version": "2.5"
+  },
+  "frames": 16,
+  "findings": [
+    "mpeg-audio.extension-bitstream"
+  ]
+}
