@@ -149,7 +149,7 @@ public sealed partial class MpegAudioParser
                     region.Surrounds.Add(surround);
                     state.Build.SurroundScans.Add(surround);
                     region.MoreAncillary.Add(elementsNode);
-                    if (surround.Header is { } inHeader)
+                    foreach ((SurroundRecord Record, ByteRange[] Ranges) inHeader in surround.Headers)
                     {
                         region.MoreAncillary.Add(SurroundElementNode(state.Build, inHeader.Record, inHeader.Ranges, Explain.SurroundHeaderElement));
                     }
@@ -288,6 +288,9 @@ public sealed partial class MpegAudioParser
         private long _headerTo;
         private int _headerIndex;
 
+        // Where a header frame's data begin that lie in the segment of the audio frame before it, or -1: its element is not that frame's.
+        private long _surroundLimit = -1;
+
         // The last frame with side information, whose segment the next frame gives (its index, or -1), and whether data were lost before it.
         private int _plusVFrame = -1;
         private int _plusVChannels;
@@ -387,6 +390,7 @@ public sealed partial class MpegAudioParser
                     _headerFrom = start;
                     _headerTo = _position;
                     _headerIndex = index;
+                    _surroundLimit = _surroundLimit < 0 ? start : _surroundLimit;
                 }
 
                 if (entry.IsVbrHeader && stream.Pro is { } vbrPro)
@@ -499,7 +503,7 @@ public sealed partial class MpegAudioParser
             IReadOnlyList<ByteRange> ranges = RangesOf(from + at, element.Length);
             uint offset = store.Add(element);
             var record = new SurroundRecord(_headerIndex, ranges[0].Offset, element.Length, offset, element.Length, crc, crc, SurroundStatus.Verified);
-            scan.Header = (record, [.. ranges]);
+            scan.Headers.Add((record, [.. ranges]));
         }
 
         private void Await(in Entry entry, int index, bool isAfterGap)
@@ -570,6 +574,7 @@ public sealed partial class MpegAudioParser
             _areas.Clear();
             _stream = null;
             _position = 0;
+            _surroundLimit = -1;
             _previousEnd = null;
             _hasPrevious = false;
         }
@@ -582,6 +587,7 @@ public sealed partial class MpegAudioParser
         {
             if (to < from || _stream is not { } stream)
             {
+                _surroundLimit = -1;
                 return;
             }
 
@@ -601,9 +607,10 @@ public sealed partial class MpegAudioParser
 
             if (isCounted && stream.Surround is { } surround)
             {
-                ProcessSurround(surround, from, length);
+                ProcessSurround(surround, from, _surroundLimit >= from && _surroundLimit < to ? (int)(_surroundLimit - from) : length);
             }
 
+            _surroundLimit = -1;
             if (isLeftOut)
             {
                 return;

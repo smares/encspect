@@ -197,7 +197,7 @@ It was tested with ordinary encodes of generated noise, some with tones: 11 whos
 
 - **Nothing in a cut file is damaged.** The header states the shortened length, the sizes fit, the last lossless frame is whole, and it decodes like any other.
 - **The tag** of the cut files ends 436 to 28,760 bytes below the limit.
-- **The group size shows the cut.** It is laid out for the source, before encoding. In all complete files it is (N - 2) / 100, rounded down and at least 1, N being the number of MP3 frames with the header frame; in a cut file it is the source's.
+- **The group size shows the cut.** It is laid out for the source, before encoding. In complete files with a full table of 100 entries it is (N - 2) / 100, rounded down, N being the number of MP3 frames with the header frame; in a cut file it is the source's. The shorter tables of very short files take other forms: 1 entry of 2 frames for 4 MP3 frames, 1 of 3 or 2 of 1 for 5, 2 of 2 or 3 of 1 for 6 (1,152 to 3,455 samples). The rule is applied to full tables only.
 - **The sample count** of a cut file is a multiple of 1,152 in all 11.
 - **Empty entries at the table's end** occur in 9 of the 11 and in no complete file. They add nothing: those 9 are the ones the group size shows, and a smaller cut leaves none.
 
@@ -239,7 +239,7 @@ A group size too large in a tag well below the limit is a `size-mismatch` of the
 | `XHD3` copied to another encode | most checks fail: `mp3hd.data-mismatch`, reported and decoded as MP3 |
 | MP3 stream or tag cut | the units present are decoded, the rest is lost |
 | Bytes removed from the lossless data or added to them | the table no longer fits after that point: the end of the data and the checks are what is left |
-| Files joined | the first tag's data go with the first stream; a later tag's are `mp3hd.not-decoded` |
+| Files joined | the first tag's data go with the first stream, held against it up to the next information frame. A second file's tag lies inside the stream and shows as lost sync; `mp3hd.not-decoded` comes for a second tag before the stream only |
 
 ### 5. What is named and not decoded
 
@@ -544,7 +544,7 @@ This is built and holds until step 3 of the design replaces it.
 - US 8,428,941 describes a preferred form that puts the delay and the original length in the ancillary data of the first one or two MP3 frames and in the first lossless frame, and US 8,731,946 an ID section with the length. Neither gives a layout, so Encspect reports only what a Xing, Info, LAME or VBRI header or an iTunSMPB comment states, and otherwise the untrimmed count.
 - **Since then:** the header of the lossless data gives the original's sample count, and the decoder's delay is known ([The length](#the-length)).
 
-**ID3v2's size limit:** the tag's size field has 28 bits, at most 268,435,455 bytes. One observation with mp3hdEncoder 1.5.0 (30 minutes of our own noise, 44.1 kHz stereo): the encoder ends the whole file, MP3 stream included, when the tag is full, with exit code 0 and no message; 1,713.8 s of 1,800 remain, the tag has 268,414,756 bytes, and Xing's frame count and the Original File Length block state the shortened length. Encspect does not read the lossless data, so it judges by the tag's size alone and says no more than "may". At 28 minutes (tag 263,131,067 bytes) the file is complete. So a tag with mp3HD data that ends less than 64 KiB below the limit is noted (`mp3hd.tag-size-limit`, info): the recording may be cut short. Not where an Original File Length block states a count that is no multiple of 1,152 samples, since the encoder cuts at whole frames, so that file is complete. A warning for a certain cut needs the lossless data's header and table.
+**ID3v2's size limit:** the tag's size field has 28 bits, at most 268,435,455 bytes. mp3hdEncoder 1.5.0 ended all 11 test files of our own signals that would have gone beyond the limit there, MP3 stream included, with exit code 0 and no message. For example, of 30 minutes of noise at 44.1 kHz stereo 1,713.8 s remain, the tag has 268,414,756 bytes, and Xing's frame count and the Original File Length block state the shortened length. Encspect does not read the lossless data, so it judges by the tag's size alone and says no more than "may". At 28 minutes (tag 263,131,067 bytes) the file is complete. So a tag with mp3HD data that ends less than 64 KiB below the limit is noted (`mp3hd.tag-size-limit`, info): the recording may be cut short. Not where an Original File Length block states a count that is no multiple of 1,152 samples, since the encoder cuts at whole frames, so that file is complete. A warning for a certain cut needs the lossless data's header and table. **Since then:** they are read, and the rule is the design's ([At ID3v2's size limit](#at-id3v2s-size-limit)).
 
 **Damage:** a frame that runs past the tag or the file is a finding of the tag parser already. A file whose frame a tag editor removed is an ordinary MP3 file, and nothing is left to report.
 

@@ -11,6 +11,7 @@ public sealed partial class MpegAudioParser
     private const long TagSizeLimit = (1L << 28) - 1;
     private const long NearTagSizeLimit = 1 << 16;
     private const long SamplesPerMp3HdFrame = 1152;
+    private const int FullTableEntries = 100;
 
     private static void ReadMp3Hd(StreamState state, ParseContext context)
     {
@@ -19,7 +20,8 @@ public sealed partial class MpegAudioParser
             return;
         }
 
-        TagPayload payload = context.TagPayloads[0];
+        // The first that can be read, of the first tag that has any.
+        TagPayload payload = context.TagPayloads.FirstOrDefault(p => p.TagOffset == context.TagPayloads[0].TagOffset && p.Refusal is null) ?? context.TagPayloads[0];
         ReportFurtherPayloads(context, payload);
         if (payload.Refusal is { } refusal)
         {
@@ -47,13 +49,13 @@ public sealed partial class MpegAudioParser
         return null;
     }
 
-    // The first payload is read. More of them in its tag are duplicates; those of a later tag belong to no stream that is read.
+    // One payload is read. More of them in its tag are duplicates; those of a later tag belong to no stream that is read.
     private static void ReportFurtherPayloads(ParseContext context, TagPayload used)
     {
-        List<TagPayload> same = context.TagPayloads.Skip(1).Where(p => p.TagOffset == used.TagOffset).ToList();
+        List<TagPayload> same = context.TagPayloads.Where(p => p != used && p.TagOffset == used.TagOffset).ToList();
         if (same.Count > 0)
         {
-            context.AddFinding(Severity.Warning, "mp3hd.duplicate-data", $"The tag holds {Counts.Of(same.Count + 1, "XHD3 frame", "XHD3 frames")}; only the first is read.", same[0].Node, same.Count);
+            context.AddFinding(Severity.Warning, "mp3hd.duplicate-data", $"The tag holds {Counts.Of(same.Count + 1, "XHD3 frame", "XHD3 frames")}; only one is read.", same[0].Node, same.Count);
         }
 
         List<TagPayload> later = context.TagPayloads.Where(p => p.TagOffset != used.TagOffset).ToList();
@@ -97,7 +99,8 @@ public sealed partial class MpegAudioParser
                 continue;
             }
 
-            if (!header.IsSameStream(frame.Parsed))
+            // Another information frame starts a file that was appended, which the header's sizes and the table do not cover.
+            if (!header.IsSameStream(frame.Parsed) || frame.IsVbrHeader)
             {
                 break;
             }
@@ -158,17 +161,19 @@ public sealed partial class MpegAudioParser
         bool isNearLimit = TagSizeLimit - payload.TagSize < NearTagSizeLimit;
         long frames = (samples + SamplesPerMp3HdFrame - 1) / SamplesPerMp3HdFrame;
         long largest = Math.Max(1, (frames + 1) / 100);
-        bool isLaidOutForMore = table is { LosslessEntries.Count: > 0 } && table.FramesPerEntry > largest;
+        // The rule holds for the encoder's full table of 100 entries; the short tables of very short files take other forms.
+        bool isFull = table is { LosslessEntries.Count: FullTableEntries };
+        bool isLaidOutForMore = isFull && table!.FramesPerEntry > largest;
         string tag = $"The ID3v2 tag with the mp3HD data has {payload.TagSize} of at most {TagSizeLimit} bytes, where mp3HD encoder 1.5.0 stops the lossless data and the MP3 stream without a message.";
-        if (isLaidOutForMore && isNearLimit)
+        if (isLaidOutForMore && isNearLimit && !hasTableMismatch)
         {
             long missing = (SamplesPerMp3HdFrame * ((100 * table!.FramesPerEntry) - 1)) - samples;
             context.AddFinding(Severity.Warning, "mp3hd.tag-size-limit",
-                $"{tag} The recording is cut off: the frame access table is laid out for {table.FramesPerEntry} frames per entry, more than the header's sample count gives, so at least {Counts.Of(missing, "sample", "samples")} of the original are missing.", payload.Node);
+                $"{tag} The recording is cut off: the frame access table is laid out for {table.FramesPerEntry} frames per entry, more than the header's sample count gives, so about {Counts.Of(missing, "sample", "samples")} of the original or more are missing.", payload.Node);
         }
         else if (isNearLimit && samples % SamplesPerMp3HdFrame == 0)
         {
-            string extent = table is null ? string.Empty : " If it is, fewer than 100 frames are missing.";
+            string extent = isFull && !hasTableMismatch ? " If it is, fewer than 100 frames are missing." : string.Empty;
             context.AddFinding(Severity.Info, "mp3hd.tag-size-limit", $"{tag} The sample count is a whole number of frames, so the recording may be cut short.{extent}", payload.Node);
         }
         else if (isLaidOutForMore && !hasTableMismatch)

@@ -169,6 +169,10 @@ internal static class StdText
     public static string CodecDataSize(int version, int bytes, bool isTooShort) =>
         $"The codec-specific data of Windows Media Audio {Number(version)} is {Counts.Bytes(bytes)}; {(version == 1 ? "FFmpeg's encoder writes 4, the specification defines no version 1 layout" : "the ASF specification, section 11.1.1, has 10")}, and FFmpeg's decoder reads the options from {(version == 1 ? "4" : "6")} bytes on{(isTooShort ? ", so it takes none here" : string.Empty)}.";
 
+    public const string VoiceData = " That is the size of the data of Windows Media Audio Voice, so the data are probably not of the coding the container states.";
+
+    public const string AnotherCodingsData = " That is the size of the data of Windows Media Audio Professional and Lossless (18 bytes) or Voice (46), so the data are probably not of the coding the container states.";
+
     public const string VariableBlocksDisabled = "The encode options are 0x000D with variable block length. FFmpeg's decoder disables variable block length for them (its issue 1503), so frames are read with one block size.";
 
     public static string FormatUnsupported(string reason) => $"The stream is not analyzed: {reason}.";

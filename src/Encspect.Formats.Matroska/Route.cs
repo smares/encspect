@@ -242,7 +242,7 @@ internal sealed partial class FileReader
 
     // The configuration of an A_MS/ACM track's codec parser: the Windows Media Audio parsers are given the WAVEFORMATEX and the codec-specific data after it, as
     // ASF gives them; the others take their frames alone (AC-3 would read the structure's extra bytes as a dac3 or dec3 box).
-    private static CodecConfiguration? AcmConfiguration(AcmTrack acm, bool areFramesEncrypted, double seconds)
+    private static CodecConfiguration? AcmConfiguration(AcmTrack acm, bool areFramesEncrypted, double seconds, double span)
     {
         if (acm.Route is not ("wma" or "wma-pro" or "wma-lossless" or "wma-voice"))
         {
@@ -254,6 +254,7 @@ internal sealed partial class FileReader
             Format = acm.Format.ToAudioFormat(),
             AreSamplesEncrypted = areFramesEncrypted,
             Duration = seconds > 0 ? seconds : null,
+            SpanSamples = acm.Format.ToAudioFormat().SampleRate is > 0 and var rate && span > 0 && span * rate < long.MaxValue ? (long)Math.Floor((span * rate) + 0.5) : null,
         };
     }
 
@@ -426,7 +427,7 @@ internal sealed partial class FileReader
 
         // Encrypted frames give the codec parser no length to count, so the container's timing stands in, as in MP4's RouteEncrypted.
         double seconds = areFramesEncrypted ? EncryptedDuration(segment, track, privateData) : 0;
-        CodecConfiguration? configuration = acm is not null ? AcmConfiguration(acm, areFramesEncrypted, seconds)
+        CodecConfiguration? configuration = acm is not null ? AcmConfiguration(acm, areFramesEncrypted, seconds, ContainerDuration(segment, track))
             : privateData is not null && configurationNode is { } privateNode
             ? new CodecConfiguration(privateData, privateNode)
             {

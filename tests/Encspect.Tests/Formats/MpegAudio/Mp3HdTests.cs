@@ -85,6 +85,32 @@ public class Mp3HdTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
     }
 
+    // Junk between the tag and the first frame does not hide the extension.
+    [Fact]
+    public void Junk_before_the_first_frame_does_not_hide_another_extension()
+    {
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"));
+
+        Report report = Tagged(Tag(4, Frame(new byte[300])), [.. Enumerable.Repeat((byte)0x55, 3000), .. audio]);
+
+        Assert.Contains("no known encoder writes both", Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream").Message);
+    }
+
+    // The size limit is the mp3HD encoder's, which writes MPEG-1 Layer III only.
+    [Fact]
+    public void A_tag_near_the_limit_before_other_audio_is_not_noted()
+    {
+        int size = 268_435_455 - 100;
+        byte[] head = [.. "ID3"u8, 4, 0, 0, .. Syncsafe(size), .. "XHD3"u8, .. Syncsafe(size - 10), 0, 0];
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer2/external-mctoolame-2-1.mp2"));
+        using var stream = new GapStream(head, size - 10, audio);
+
+        Report report = Analyzer.CreateDefault().Analyze("long.mp2", stream);
+
+        Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.tag-size-limit");
+    }
+
     // An empty frame, a cut one and one that declares more than the tag holds change nothing about the audio.
     [Theory]
     [InlineData("mpeg-audio/layer2/external-mctoolame-2-1.mp2")]
@@ -117,6 +143,45 @@ public class Mp3HdTests
         $"{s.Codec}, {s.SampleRate} Hz, {s.ChannelMode}, {s.Samples} samples, {s.Duration} s, {s.AverageBitrate}, {s.CodingClass}, encoder {s.Encoder} ({s.EncoderConfidence}), "
         + string.Join("; ", s.Series.Select(x => $"{x.Name}:{x.Values.Length}"));
 
+
+    private static byte[] Syncsafe(int value) => [(byte)(value >> 21 & 0x7F), (byte)(value >> 14 & 0x7F), (byte)(value >> 7 & 0x7F), (byte)(value & 0x7F)];
+
+    // head, then gap zero bytes, then tail.
+    private sealed class GapStream(byte[] head, long gap, byte[] tail) : Stream
+    {
+        public override bool CanRead => true;
+
+        public override bool CanSeek => true;
+
+        public override bool CanWrite => false;
+
+        public override long Length => head.Length + gap + tail.Length;
+
+        public override long Position { get; set; }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            int done = 0;
+            for (; done < count && Position < Length; done++, Position++)
+            {
+                long at = Position;
+                buffer[offset + done] = at < head.Length ? head[at] : at < head.Length + gap ? (byte)0 : tail[at - head.Length - gap];
+            }
+
+            return done;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) =>
+            Position = origin == SeekOrigin.Begin ? offset : origin == SeekOrigin.Current ? Position + offset : Length + offset;
+
+        public override void Flush()
+        {
+        }
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
 
     private static byte[] Audio => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/mp3-surround-signature.mp3"));
 

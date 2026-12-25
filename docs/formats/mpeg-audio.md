@@ -446,17 +446,17 @@ The decoder (`PlusVDecoder`, codec `mp3v`) takes the streams that [MP3+V](#mp3v-
 
 mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3` before an ordinary MP3 stream ([ID3v2](../tags/id3.md#mp3hd)). No specification of it is published; the layout read here is that of the clean-room description, checked against Encspect's three encodes (mp3HD encoder 1.5.0) and the black-box comparison with Fraunhofer's mp3HD decoder ([design](../design/mp3hd.md)). The lossless frames are not read, and the stream is reported and decoded as MP3.
 
-**When it is read:** the first stream after the tag is MPEG-1 Layer III. Where the tags hold several `XHD3` frames, the first is read.
+**When it is read:** the first stream after the tag is MPEG-1 Layer III. Where a tag holds several `XHD3` frames, the first that can be read is the one. The data of a later tag before the stream are not read. In joined files the second file's tag lies inside the stream, where it shows as lost sync only, and the first file's data are held against the stream up to the next information frame.
 
 **What is read**, as nodes under the frame's "Lossless Data", with unsynchronization undone:
 
 - the header: signature `hd3`, version, flags, the number of samples of the original, the sizes of the MP3 stream, of the lossless layer and of any extra layer, and an optional field for the MP3 data and start offset. The integers are stored big endian in groups of 15 bits, so that no MPEG sync word occurs in them.
 - the lossless layer's header (signature `cd`, flags, an extension it may have) and the frame access table: the widths, the number of entries, the frames per entry and the sizes of the two lists of entries.
-- the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. Its comment is not shown.
+- the text `mp3HD`, the frame ID and a 4-byte field that the encoder writes into the information frame after the Xing fields, under "Xing" there. The 2-byte length (big endian) and the comment given to the encoder follow them; the comment's character set is not stated, so one that is not printable ASCII is shown by its length.
 
 **What is checked:**
 
-- the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame on (nothing is compared without one);
+- the MP3 size in the header and the MP3 entries of the table against the stream's frames, from the information frame up to the next one, if any (nothing is compared without one);
 - the sizes of the layers against the bytes there, and the lossless entries against the lossless frames' bytes;
 - a sample count of 0 beside coded frames. A count larger than the frames give is not checked yet.
 
@@ -473,15 +473,15 @@ mp3HD keeps the data that restores the original samples in the ID3v2 frame `XHD3
 | `mp3hd.unknown-value` | info | a field of unknown meaning differs from the encodes of the encoder 1.5.0 |
 | `mp3hd.not-decoded` | info | a compressed or encrypted frame, a variant that no known decoder plays, a layer of no bytes, or data in a later tag |
 
-**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the source before it encodes, so for a tag within 64 KiB of the limit, with S the header's sample count and a complete file having at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1):
+**A tag at ID3v2's size limit.** An ID3v2 tag holds at most 268,435,455 bytes, and the encoder 1.5.0 ends the whole file there, MP3 frames included, without a message. It lays out the table for the source before it encodes, so for a tag within 64 KiB of the limit, with S the header's sample count. A complete file whose table is full (100 entries) has at most g = (S / 1,152 rounded up, + 1) / 100 frames per entry (at least 1); the shorter tables of very short files take other forms and are not held to it.
 
-- a table with more frames per entry is a warning: the recording is cut off, by at least 1,152 × (100 × frames per entry − 1) − S samples;
-- else, where S is a multiple of 1,152, it is info: the file may be cut, and with a table by fewer than 100 frames;
+- a full table with more frames per entry, which otherwise fits, is a warning: the recording is cut off, by about 1,152 × (100 × frames per entry − 1) − S samples or more;
+- else, where S is a multiple of 1,152, it is info: the file may be cut, and with a full table that fits by fewer than 100 frames;
 - else nothing is reported.
 
-A group size too large in a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
+A group size too large in a full table of a tag below that is a `mp3hd.size-mismatch`. The rule rests on 11 cut and 110 complete encodes of generated signals.
 
-**Not covered:** the lossless frames and their checks, the content of extra layers, the comment in the information frame.
+**Not covered:** the lossless frames and their checks, the content of extra layers, and the data of a second file appended to the first.
 
 ## Stated gain and loudness
 

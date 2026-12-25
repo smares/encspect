@@ -45,7 +45,7 @@ internal static class Mp3Hd
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         if (format != "MPEG Audio" || audio.Codec != "MPEG-1 Layer III")
         {
-            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in a {format} file";
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {audio.SampleRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
                 first));
@@ -74,13 +74,15 @@ internal static class Mp3Hd
             first));
     }
 
-    // The extension of the stream's first run of frames: its Enhancement node starts where that run does, behind a header frame at most.
+    // The extension of the stream's first run of frames: its Enhancement node starts where that run does, behind a header frame at most. Junk can lie before
+    // the run, so the distance is from the first frame.
     private static string? OtherExtension(StreamInfo stream)
     {
         const int HeaderFrameBytes = 2048;
         Node region = stream.Nodes[0];
+        long start = region.Children.FirstOrDefault(c => c.Name == "Frame")?.Offset ?? region.Offset;
         return Leading(region)
-            .Where(c => c.Name == "Enhancement" && c.Offset - region.Offset < HeaderFrameBytes)
+            .Where(c => c.Name == "Enhancement" && c.Offset - start < HeaderFrameBytes)
             .Select(c => c.Value!.ToString())
             .FirstOrDefault(v => v is "MP3 Surround" or "MP3+V (PlusV)");
     }

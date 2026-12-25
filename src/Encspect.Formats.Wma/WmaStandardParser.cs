@@ -64,7 +64,8 @@ public sealed class WmaStandardParser : ICodecParser
         };
 
         var feed = new StdDecodeFeed(context, streamNode, parameters);
-        stream.Read(packets, MaxPackets, nodes, findings, feed, context.CancellationToken);
+        var fit = new CodingFit();
+        stream.Read(fit.Count(packets), MaxPackets, nodes, findings, feed, context.CancellationToken);
         StreamVerification verification = feed.Finish(stream.FinalBlockSize, stream.FinalNextBlockSize);
 
         stream.SetTail(feed.TailPositions(stream.FinalBlockSize, stream.FinalNextBlockSize));
@@ -111,6 +112,7 @@ public sealed class WmaStandardParser : ICodecParser
             }
         }
 
+        fit.Check(findings, parent, configuration, parameters.SampleRate, samples + stream.LostSamples, stream.Skipped > 0);
         IReadOnlyList<Series> series = statistics is not null ? StdReport.Series(parameters, stream, statistics, context.CancellationToken) : [];
         context.AddStream(new StreamInfo
         {
@@ -243,7 +245,10 @@ public sealed class WmaStandardParser : ICodecParser
 
         if (data.Length != expected)
         {
-            findings.AddNow(hasOptions ? Severity.Info : Severity.Warning, "wma.codec-data-size", StdText.CodecDataSize(version, data.Length, !hasOptions), holder);
+            // 18 bytes are Professional's and Lossless's data and 46 Voice's: under this tag they say that the data are another coding's.
+            bool isAnotherCodings = data.Length is ProParameters.DataSize or VoiceParameters.ExtraDataSize;
+            findings.AddNow(hasOptions && !isAnotherCodings ? Severity.Info : Severity.Warning, "wma.codec-data-size",
+                StdText.CodecDataSize(version, data.Length, !hasOptions) + (isAnotherCodings ? StdText.AnotherCodingsData : string.Empty), holder);
         }
     }
 }

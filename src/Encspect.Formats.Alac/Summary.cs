@@ -12,7 +12,7 @@ internal static class Summary
     public static void Finish(State s, CodecConfiguration? configuration)
     {
         Node stream = s.Stream;
-        Checks(s);
+        Checks(s, configuration);
         if (!HasStream(s))
         {
             // Without a usable cookie there is no stream to describe, but the frames are in the tree as the bytes they are.
@@ -65,9 +65,9 @@ internal static class Summary
 
     private static bool HasStream(State s) => s.Cookie is { IsComplete: true };
 
-    private static void Checks(State s)
+    private static void Checks(State s, CodecConfiguration? configuration)
     {
-        if (s.Cookie is { IsComplete: true, MaxFrameBytes: > 0 } cookie && s.Largest > cookie.MaxFrameBytes && s.CookieNode is { } cookieNode)
+        if (configuration is not { IsStatedForPart: true } && s.Cookie is { IsComplete: true, MaxFrameBytes: > 0 } cookie && s.Largest > cookie.MaxFrameBytes && s.CookieNode is { } cookieNode)
         {
             long largest = s.Largest;
             uint stated = cookie.MaxFrameBytes;

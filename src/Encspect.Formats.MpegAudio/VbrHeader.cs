@@ -597,7 +597,7 @@ internal sealed class VbrHeader
     }
 
     // What mp3HD's encoder writes after the Xing fields, at one place: after the flags, frame count, byte count, table of contents and quality (docs/design/mp3hd.md):
-    // "mp3HD", a count, that many frame IDs and a 4-byte field. A 2-byte comment length and a comment follow, which are not shown.
+    // "mp3HD", a count, that many frame IDs and a 4-byte field. A 2-byte comment length (big endian) and the comment follow.
     private (int Offset, int Length)? Mp3HdBlock()
     {
         int at = Offset + 4 + 4 + 4 + 4 + 100 + 4;
@@ -607,8 +607,21 @@ internal sealed class VbrHeader
         }
 
         int length = 6 + (4 * _frame[at + 5]) + 4;
-        return at + length <= _frame.Length ? (at, length) : null;
+        if (at + length > _frame.Length)
+        {
+            return null;
+        }
+
+        // The comment counts where it lies inside the frame.
+        if (at + length + 2 <= _frame.Length && at + length + 2 + CommentLength(at + length) <= _frame.Length)
+        {
+            length += 2 + CommentLength(at + length);
+        }
+
+        return (at, length);
     }
+
+    private int CommentLength(int at) => (_frame[at] << 8) | _frame[at + 1];
 
     private Node Mp3HdNode(long frameOffset, int at, int length)
     {
@@ -621,7 +634,21 @@ internal sealed class VbrHeader
             node.Add(Field("Frame ID", at + 6 + (4 * i), 4, System.Text.Encoding.Latin1.GetString(_frame.AsSpan(at + 6 + (4 * i), 4)), ExplainMp3Hd.InfoFrameId));
         }
 
-        node.Add(Field("Unknown Bytes", at + length - 4, 4, NodeValue.Hex(UInt32At(at + length - 4), 8), ExplainMp3Hd.InfoUnknown));
+        int unknown = at + 6 + (4 * count);
+        node.Add(Field("Unknown Bytes", unknown, 4, NodeValue.Hex(UInt32At(unknown), 8), ExplainMp3Hd.InfoUnknown));
+        if (at + length > unknown + 4)
+        {
+            int comment = CommentLength(unknown + 4);
+            node.Add(Field("Comment Length", unknown + 4, 2, NodeValue.Integer(comment, "bytes"), ExplainMp3Hd.InfoCommentLength));
+            if (comment > 0)
+            {
+                ReadOnlySpan<byte> text = _frame.AsSpan(unknown + 6, comment);
+                node.Add(Field("Comment", unknown + 6, comment, text.ContainsAnyExceptInRange((byte)0x20, (byte)0x7E)
+                    ? NodeValue.Integer(comment, "bytes")
+                    : System.Text.Encoding.ASCII.GetString(text), ExplainMp3Hd.InfoComment));
+            }
+        }
+
         return node;
 
         Node Field(string name, int offset, int bytes, NodeValue value, string description) =>

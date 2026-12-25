@@ -137,7 +137,7 @@ internal sealed class SurroundScan
 
     // A verified element in a VBR header frame, which has no audio: a converter writes one behind the header's own bytes. It counts in the checksum
     // tally only.
-    public (SurroundRecord Record, ByteRange[] Ranges)? Header { get; set; }
+    public List<(SurroundRecord Record, ByteRange[] Ranges)> Headers { get; } = [];
 
     public void AddMissing(int frame)
     {
